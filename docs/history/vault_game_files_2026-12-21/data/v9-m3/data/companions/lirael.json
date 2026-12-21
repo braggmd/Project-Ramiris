@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md; who they are: Claude/story/Companion_arcs_v1_OPTION.md",
+  "id": "lirael",
+  "name": "Lirael Mossvein",
+  "power": "Aqua",
+  "fightingStyle": "spear_roots",
+  "stats": {
+    "health": 140,
+    "speed": 5.2,
+    "damage": 12
+  },
+  "trust": {
+    "start": {
+      "lantern": 20,
+      "iron": 20
+    },
+    "weights": {
+      "lantern": 1,
+      "iron": 0.5
+    }
+  },
+  "gifts": {
+    "likedGroups": [
+      "healing",
+      "street_food",
+      "status"
+    ],
+    "dislikedGroup": "material",
+    "loved": "shrine_water",
+    "values": {
+      "loved": 6,
+      "liked": 4,
+      "neutral": 2,
+      "disliked": -2
+    },
+    "perDay": 1,
+    "cap": 30
+  },
+  "soulRest": "soulrest_ironroot_cathedral",
+  "home": "verdant_veil",
+  "rules": [
+    "leaves_if_lantern_below_15",
+    "hollow_leaves"
+  ],
+  "banter": "Claude/scripts/companion_banter/bk_lirael_*.json"
+}

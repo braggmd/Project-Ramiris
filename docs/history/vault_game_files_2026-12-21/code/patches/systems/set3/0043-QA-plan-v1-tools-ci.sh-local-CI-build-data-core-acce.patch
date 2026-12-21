@@ -1,0 +1,331 @@
+From 811da91a848ac0c773ee643d7d88fd40ddb3d29d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:04:08 +0000
+Subject: [PATCH] QA plan v1: tools/ci.sh local CI (build, data, core, access,
+ routes; --full adds regressions and the bench), QaRunner save fuzz (200
+ seeded saves through the migrator, always on) and route-bot matrix (nine
+ ending routes + slice x three origins, with --qa-matrix) (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Systems/QaRunner.cs    | 164 +++++++++++++++++++++++++
+ scripts/Remiris/Systems/SystemsData.cs |   1 +
+ tools/ci.sh                            | 122 ++++++++++++++++++
+ 3 files changed, 287 insertions(+)
+ create mode 100644 scripts/Remiris/Systems/QaRunner.cs
+ create mode 100755 tools/ci.sh
+
+diff --git a/scripts/Remiris/Systems/QaRunner.cs b/scripts/Remiris/Systems/QaRunner.cs
+new file mode 100644
+index 00000000..47cc9669
+--- /dev/null
++++ b/scripts/Remiris/Systems/QaRunner.cs
+@@ -0,0 +1,164 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// QA plan v1 helpers (systems thread 12/02, DRAFT). Two checks the local CI script (tools/ci.sh) drives through
++/// --validate-data, so no game file needs a new flag:
++///  * <see cref="SaveFuzz"/> (always on): seeded random flag lists, old and new, through <see cref="SaveV2.Migrate"/>.
++///    A migrated save must keep every flag (or its rename), be idempotent, end on the current version, never take a
++///    newer-build save apart, and never throw;
++///  * <see cref="RouteMatrix"/> (only with --qa-matrix): every route in data/tests/routes played by
++///    <see cref="QuestCampaign.PlayRoute"/>, ending routes with the family origin and the slice with all three origins.
++///    A quest chain that does not finish is an error; end flags set by options or levels, and other-household talks, are
++///    warnings (this bot ends talks and forces fights, it does not pick options).
++/// Results also go to user://qa/matrix.txt for the CI summary.
++/// </summary>
++public static class QaRunner
++{
++    public static readonly string[] Origins = { "family", "orphan", "escaped" };
++    public static readonly string[] EndingRoutes = { "main", "saiya", "watch", "parting", "redemption", "evil", "damnation", "unmaking", "final_king" };
++    public const string SliceRoute = "slice_v1";
++    public static int FuzzRuns = 200, FuzzSeed = 9001;
++
++    public static bool MatrixWanted => Godot.OS.GetCmdlineUserArgs().Contains("--qa-matrix");
++
++    public static List<string> Validate()
++    {
++        var errs = SaveFuzz(FuzzRuns, FuzzSeed);
++        if (MatrixWanted) errs.AddRange(RouteMatrix(out _));
++        return errs;
++    }
++
++    // ------------------------------------------------------------------ save/load fuzzing
++
++    static readonly string[] Plain =
++    {
++        "companion.kaelin.recruited", "companion.saiya.recruited", "companion.rhen.dead", "companion.wade.recruited",
++        "quest.rq_rf_8.done", "scene.rf_read_entry", "labyrinth.pyre.cleared", "labyrinth.rabbit_way", "household.brin",
++        "law.remember.tess", "rf.blood", "home.rabbit_folk_burrow.owned", "skill.haggle", "ending.seen.ascension", "x.unknown.flag",
++    };
++    static readonly string[] Values =
++    {
++        "wanted", "act", "origin", "heart.band", "marks", "clock.minutes", "law.heat", "party.slot1", "time.dawn_day", "rf.route",
++        "companion.kaelin.loyalty", "home.upkeep_owed", "debt.flat", "stash.shelter",
++    };
++    static readonly string[] Bands = { "absolute_good", "good", "neutral", "evil", "absolute_evil" };
++
++    static string RandomValue(Random r, string key) => key switch
++    {
++        "wanted" => r.Next(0, 6).ToString(), "act" => r.Next(1, 6).ToString(), "origin" => Origins[r.Next(3)],
++        "heart.band" => Bands[r.Next(Bands.Length)], "clock.minutes" => r.Next(0, 1440 * 40).ToString(),
++        "party.slot1" => new[] { "", "kaelin", "saiya", "rhen" }[r.Next(4)], _ => r.Next(-50, 5000).ToString(),
++    };
++
++    public static List<string> RandomSave(Random r, int version)
++    {
++        var list = new List<string>();
++        int n = r.Next(0, 40);
++        for (int i = 0; i < n; i++)
++        {
++            if (r.Next(2) == 0) list.Add(Plain[r.Next(Plain.Length)]);
++            else { var k = Values[r.Next(Values.Length)]; list.Add(WorldState.ValuePrefix + k + "=" + RandomValue(r, k)); }
++        }
++        foreach (var rn in FlagRegistry.Renames) if (r.Next(6) == 0) list.Add(rn.From);
++        if (r.Next(8) == 0 && list.Count > 0) list.Add(list[r.Next(list.Count)]);   // a duplicate
++        if (version > 1) list.Add(SaveV2.VersionFlag + "=" + version);
++        return list.OrderBy(_ => r.Next()).ToList();
++    }
++
++    /// <summary>The flag a save's flag should become after every rename that applies to its version.</summary>
++    static string Expected(string f, int from)
++    {
++        for (int g = 0; g < 8; g++)
++        {
++            int eq = f.IndexOf('='); string key = eq > 0 ? f[..eq] : f, tail = eq > 0 ? f[eq..] : "";
++            var r = FlagRegistry.Renames.FirstOrDefault(x => x.From == key && x.Since > from);
++            if (r.From == null) break;
++            f = r.To + tail;
++        }
++        return f;
++    }
++
++    public static List<string> SaveFuzz(int runs, int seed)
++    {
++        var errs = new List<string>();
++        var r = new Random(seed);
++        for (int i = 0; i < runs && errs.Count < 8; i++)
++        {
++            int version = r.Next(1, SaveV2.Current + 2);   // includes one newer than this build
++            var save = RandomSave(r, version);
++            try
++            {
++                var once = SaveV2.Migrate(save, out int from, out _);
++                if (version > SaveV2.Current)
++                {
++                    if (!once.SequenceEqual(save)) errs.Add($"save fuzz #{i}: a newer-build save (v{version}) was changed");
++                    continue;
++                }
++                if (from != version) errs.Add($"save fuzz #{i}: read as v{from}, written as v{version}");
++                if (SaveV2.VersionOf(once) != SaveV2.Current) errs.Add($"save fuzz #{i}: v{version} did not end on v{SaveV2.Current}");
++                var set = new HashSet<string>(once);
++                foreach (var f in save.Where(f => !f.StartsWith(SaveV2.VersionFlag + "=")))
++                {
++                    string want = Expected(f, version);
++                    // a v3 fill may set a ws. value again (one value per key); the key must still be there
++                    bool kept = set.Contains(want) || (want.StartsWith(WorldState.ValuePrefix) && want.Contains('=') && once.Any(o => o.StartsWith(want[..(want.IndexOf('=') + 1)])));
++                    if (!kept) { errs.Add($"save fuzz #{i}: v{version} lost '{f}'"); break; }
++                }
++                if (once.Count != set.Count) errs.Add($"save fuzz #{i}: duplicates after migrating");
++                var twice = SaveV2.Migrate(once, out _, out int renamed2);
++                if (!twice.ToHashSet().SetEquals(set) || renamed2 != 0) errs.Add($"save fuzz #{i}: migrating twice changed the save");
++            }
++            catch (Exception e) { errs.Add($"save fuzz #{i}: threw {e.GetType().Name}: {e.Message}"); }
++        }
++        // edge saves
++        foreach (var edge in new[] { new List<string>(), null, new List<string> { SaveV2.VersionFlag + "=junk" }, new List<string> { "=", "ws.=", "ws.wanted=" } })
++        {
++            try { var m = SaveV2.Migrate(edge, out _, out _); if (SaveV2.VersionOf(m) < 1) errs.Add("save fuzz: an edge save came out with no version"); }
++            catch (Exception e) { errs.Add($"save fuzz: an edge save threw {e.GetType().Name}: {e.Message}"); }
++        }
++        return errs;
++    }
++
++    // ------------------------------------------------------------------ route bots
++
++    /// <summary>Reached: the quest chain ran to its end and every expected end flag holds. ChainOk: the chain ran to its end
++    /// but some end flags did not hold; those are set by dialogue options or by levels, which this bot does not play (it ends
++    /// talks, it does not pick options, and it forces fights and rooms), so they are warnings for the in-game campaign bot.</summary>
++    public sealed record Cell(string Route, string Origin, bool Reached, bool ChainOk, int Quests, int Talks, int Forced, int OtherHousehold, string Note);
++
++    public static List<string> RouteMatrix(out List<Cell> cells)
++    {
++        var errs = new List<string>(); cells = new();
++        var plan = EndingRoutes.Select(r => (r, "family")).Concat(Origins.Select(o => (SliceRoute, o)));
++        foreach (var (route, origin) in plan)
++        {
++            if (!Godot.FileAccess.FileExists(QuestData.RouteFolder + route + ".json")) { errs.Add($"qa matrix: route {route} is missing"); continue; }
++            QuestCampaign.PlayReport rep;
++            try { rep = QuestCampaign.PlayRoute(route, "brin", origin); }
++            catch (Exception e) { errs.Add($"qa matrix: {route}/{origin} threw {e.GetType().Name}: {e.Message}"); continue; }
++            bool chain = rep.Problems.Count == 0 && rep.Quests > 0;
++            string note = rep.Problems.Count > 0 ? rep.Problems[0] : rep.Missing.Count > 0 ? "end flags from options or levels: " + string.Join(",", rep.Missing.Distinct()) : "";
++            cells.Add(new Cell(route, origin, rep.Reached, chain, rep.Quests, rep.Talks, rep.NonTalkForced, rep.OtherHouseholdTalks, note));
++            if (!chain) errs.Add($"qa matrix: {route}/{origin} quest chain did not finish ({rep.Quests} quests; {note})");
++            else if (!rep.Reached) Godot.GD.Print($"[qa] warn: {route}/{origin} chain ok, {note}");
++        }
++        WriteMatrix(cells);
++        return errs;
++    }
++
++    static void WriteMatrix(List<Cell> cells)
++    {
++        Godot.DirAccess.MakeDirRecursiveAbsolute("user://qa");
++        using var f = Godot.FileAccess.Open("user://qa/matrix.txt", Godot.FileAccess.ModeFlags.Write);
++        if (f == null) return;
++        f.StoreLine("route\torigin\treached\tchain\tquests\ttalks\tforced\tother_household\tnote");
++        foreach (var c in cells) f.StoreLine($"{c.Route}\t{c.Origin}\t{(c.Reached ? "yes" : "no")}\t{(c.ChainOk ? "ok" : "BROKEN")}\t{c.Quests}\t{c.Talks}\t{c.Forced}\t{c.OtherHousehold}\t{c.Note}");
++        Godot.GD.Print("[qa] matrix: " + string.Join(" ", cells.Select(c => $"{c.Route}/{c.Origin}={(c.Reached ? "ok" : c.ChainOk ? "chain" : "BROKEN")}")));
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 7475554b..4d94359a 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -33,6 +33,7 @@ public static class SystemsData
+         errs.AddRange(Property.Validate());
+         errs.AddRange(RabbitFolk.Validate());
+         errs.AddRange(MusicRules.Validate());
++        errs.AddRange(QaRunner.Validate());
+         return errs;
+     }
+ }
+diff --git a/tools/ci.sh b/tools/ci.sh
+new file mode 100755
+index 00000000..e686bf76
+--- /dev/null
++++ b/tools/ci.sh
+@@ -0,0 +1,122 @@
++#!/usr/bin/env bash
++# Local CI for Remiris (QA plan v1, systems thread 12/02, DRAFT). Runs the stages in order, keeps going after a
++# failure, prints one line per stage and a summary, and exits non-zero if any stage failed.
++#
++#   tools/ci.sh                 quick: build, data, core, access, routes
++#   tools/ci.sh --full          also the v5..v74 regression suites and the frame bench
++#   tools/ci.sh --only routes   one stage (build always runs first): build data core access routes regress bench
++#   GODOT=/path/to/godot tools/ci.sh    pick the Godot 4.7.1 mono binary (default: godot on PATH)
++#   REMIRIS_CI_OUT=dir          where logs go (default: $TMPDIR/remiris-ci/<stamp>)
++#
++# Stages
++#   build   dotnet build (headless Godot only loads the built assembly)
++#   data    --validate-data: every data file, every systems self-test, the save fuzz (200 seeded saves)
++#   core    scripts/dev/test.sh: the headless core-loop suite
++#   access  --access-test: the accessibility tab checks
++#   routes  --validate-data --qa-matrix: nine ending routes (family origin) + slice_v1 x three origins,
++#           table in user://qa/matrix.txt, copied next to the logs
++#   regress --v5 .. --v74 regression suites, one Godot run each (full only)
++#   bench   --bench on every bench path; needs a display or a GPU, skipped headless (full only).
++#           On a Steam Deck set SteamDeck=1 so the bench checks the Deck budget.
++set -uo pipefail
++
++ROOT="$(cd "$(dirname "$0")/.." && pwd)"
++cd "$ROOT"
++[[ -f scripts/dev/env.sh ]] && . scripts/dev/env.sh
++GODOT="${GODOT:-godot}"
++STAMP="$(date +%Y%m%d-%H%M%S)"
++OUT="${REMIRIS_CI_OUT:-${TMPDIR:-/tmp}/remiris-ci/$STAMP}"
++mkdir -p "$OUT"
++
++FULL=0; ONLY=""
++while [[ $# -gt 0 ]]; do
++  case "$1" in
++    --full) FULL=1 ;;
++    --only) ONLY="$2"; shift ;;
++    -h|--help) sed -n 2,22p "$0"; exit 0 ;;
++    *) echo "unknown option $1" >&2; exit 2 ;;
++  esac
++  shift
++done
++
++declare -a NAMES=() RESULTS=()
++FAILED=0
++
++want() { [[ -z "$ONLY" || "$ONLY" == "$1" ]]; }
++record() { NAMES+=("$1"); RESULTS+=("$2"); [[ "$2" == FAIL* ]] && FAILED=1; printf '%-8s %s\n' "$1" "$2"; }
++godot_run() { # log, timeout seconds, args...
++  local log="$1" t="$2"; shift 2
++  timeout "$t" "$GODOT" --headless --path . "$@" >"$log" 2>&1
++}
++restore_stamp() { git checkout -q -- scripts/Remiris/Core/BuildStamp.Generated.cs RemirisTest.csproj 2>/dev/null || true; }
++
++# ---- build (always)
++if timeout 600 dotnet build -nologo -v q >"$OUT/build.log" 2>&1; then
++  record build "ok ($(grep -cE 'warning' "$OUT/build.log" || true) warning lines)"
++else
++  record build "FAIL (see $OUT/build.log)"; restore_stamp
++  echo "build failed; nothing else can run"; exit 1
++fi
++restore_stamp
++
++# ---- data validators, systems self-tests, save fuzz
++if want data; then
++  if godot_run "$OUT/data.log" 600 -- --validate-data; then
++    record data "ok: $(grep -m1 '\[data\] OK' "$OUT/data.log" | cut -c1-90)"
++  else
++    record data "FAIL: $(grep -c '\[data\] ' "$OUT/data.log") line(s), first: $(grep -m1 -E '\[data\] .*' "$OUT/data.log" | cut -c1-120)"
++  fi
++fi
++
++# ---- core-loop suite
++if want core; then
++  if REMIRIS_TEST_LOG="$OUT/core.log" bash scripts/dev/test.sh >"$OUT/core.summary" 2>&1; then
++    record core "ok: $(grep -m1 'pass=' "$OUT/core.summary")"
++  else
++    record core "FAIL: $(grep -m1 'pass=' "$OUT/core.summary" || echo 'no summary') (see $OUT/core.log)"
++  fi
++fi
++
++# ---- accessibility
++if want access; then
++  if godot_run "$OUT/access.log" 300 --fixed-fps 60 -- --access-test; then record access ok
++  else record access "FAIL (see $OUT/access.log)"; fi
++fi
++
++# ---- route bots
++if want routes; then
++  if godot_run "$OUT/routes.log" 1200 -- --validate-data --qa-matrix; then
++    record routes "ok: $(grep -m1 '\[qa\] matrix' "$OUT/routes.log" | cut -c1-140)"
++  else
++    record routes "FAIL: $(grep -m1 'qa matrix:' "$OUT/routes.log" | cut -c1-140)"
++  fi
++  ud="$("$GODOT" --headless --path . --quit -- 2>/dev/null >/dev/null; echo "${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata")"
++  m="$(find "$ud" -path '*qa/matrix.txt' -newer "$OUT/build.log" 2>/dev/null | head -1)"
++  [[ -n "$m" ]] && cp "$m" "$OUT/matrix.txt"
++fi
++
++# ---- regression suites (full)
++if [[ $FULL -eq 1 ]] && want regress || [[ "$ONLY" == regress ]]; then
++  bad=()
++  for v in v5 v51 v52 v53 v54 v55 v56 v57 v6 v61 v621 v624 v625 v626 v627 v628 v629 v6210 v70 v71 v72 v73 v74; do
++    godot_run "$OUT/regress_$v.log" 600 --fixed-fps 60 -- "--$v" || bad+=("$v")
++  done
++  if [[ ${#bad[@]} -eq 0 ]]; then record regress "ok (23 suites)"; else record regress "FAIL: ${bad[*]}"; fi
++fi
++
++# ---- frame bench (full; needs a display)
++if [[ $FULL -eq 1 ]] && want bench || [[ "$ONLY" == bench ]]; then
++  if [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
++    record bench "skipped (no display; run on the PC or the Deck)"
++  else
++    if timeout 900 "$GODOT" --path . -- --bench="$OUT/bench" >"$OUT/bench.log" 2>&1; then
++      over=$(grep -ho '"drawOverPc": *true' "$OUT"/bench/bench_*.json 2>/dev/null | wc -l)
++      record bench "ok: $(grep -m1 '\[bench\] wrote' "$OUT/bench.log" | cut -c1-80); draw-call budget broken on $over path(s)"
++    else record bench "FAIL (see $OUT/bench.log)"; fi
++  fi
++fi
++
++echo
++echo "== summary ($OUT)"
++for i in "${!NAMES[@]}"; do printf '  %-8s %s\n' "${NAMES[$i]}" "${RESULTS[$i]}"; done
++exit $FAILED
+-- 
+2.43.0
+

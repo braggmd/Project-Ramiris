@@ -1,0 +1,141 @@
+From 74c7ed264756f7cd6d4f7189c6dc2574325b36d1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:04:52 +0000
+Subject: [PATCH] Tidy: the quest flow audit reads clean (it now sees flags and
+ places the code makes), and five code flags plus trophies join the flag
+ registry
+
+- tools/audit_quest_flow.py: reads C# prefix constants (fauna.seen., ...) and interpolated flags
+  (tree.<power>.tier<n>), and the places the code sets (WarrenKit's draw_gate, StealthGates' back
+  ways). Its 22 findings were all of that kind; it now reports 0.
+- data/story/flags.json: ob.yard.on/done/skipped, work.first_taken/first_paid and the
+  found.trophy_ prefix (the store-feat "not in the registry" warnings are gone);
+  act4.districts_dark lists TalkSpots as a setter.
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/story/flags.json     | 69 ++++++++++++++++++++++++++++++++++++++-
+ tools/audit_quest_flow.py |  6 ++++
+ 2 files changed, 74 insertions(+), 1 deletion(-)
+
+diff --git a/data/story/flags.json b/data/story/flags.json
+index a1603748..a0c1fd8c 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -6,6 +6,12 @@
+  "versionFlag": "save.v",
+  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
+  "prefixes": [
++  {
++   "prefix": "found.trophy_",
++   "type": "flag",
++   "setBy": "Systems/Pickups.cs (Give)",
++   "note": "12/04 tidy: a great-beast trophy was picked up (feats read found.trophy_<beast>)"
++  },
+   {
+    "prefix": "remix.told.",
+    "type": "flag",
+@@ -671,11 +677,72 @@
+   }
+  ],
+  "flags": [
++  {
++   "name": "ob.yard.on",
++   "type": "flag",
++   "set_by": [
++    "Story/CampaignYard.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "note": "the Muster Yard tutorial is running"
++  },
++  {
++   "name": "ob.yard.done",
++   "type": "flag",
++   "set_by": [
++    "Story/CampaignYard.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "note": "the Muster Yard tutorial was finished (feat cb_yard)"
++  },
++  {
++   "name": "ob.yard.skipped",
++   "type": "flag",
++   "set_by": [
++    "Story/CampaignYard.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "note": "the Muster Yard tutorial was skipped"
++  },
++  {
++   "name": "work.first_taken",
++   "type": "flag",
++   "set_by": [
++    "Systems/Bounties.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "note": "the first work-board job was taken"
++  },
++  {
++   "name": "work.first_paid",
++   "type": "flag",
++   "set_by": [
++    "Systems/Bounties.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "note": "the first work-board job was paid (feat cb_bounty; the work board quest's last step)"
++  },
+   {
+    "name": "act4.districts_dark",
+    "type": "flag",
+    "set_by": [
+-    "quest_talk"
++    "quest_talk",
++    "Systems/TalkSpots.cs (SyncAct, on reaching Act 4)"
+    ],
+    "read_by": [],
+    "from": [
+diff --git a/tools/audit_quest_flow.py b/tools/audit_quest_flow.py
+index b482889f..72762c08 100644
+--- a/tools/audit_quest_flow.py
++++ b/tools/audit_quest_flow.py
+@@ -44,6 +44,8 @@ for m in re.finditer(r'(?:StoryFlags\.Set|Flags\.Set|SetFlag|\.Set)\(\s*\$?"([a-
+     add_flag(m.group(1))
+ for m in re.finditer(r'(?:StoryFlags\.Set|SetFlag)\(\s*"([a-z0-9_.]+)"\s*\+', cs): prefixes.add(m.group(1))
+ for m in re.finditer(r'"([a-z0-9_]+\.[a-z0-9_.]*\.)"\s*\+', cs): prefixes.add(m.group(1))   # "quest." + key + ...
++for m in re.finditer(r'\b\w*Prefix\w*\s*=\s*"([a-z0-9_]+(?:\.[a-z0-9_]+)*\.)"', cs): prefixes.add(m.group(1))   # const SeenPrefix = "fauna.seen."
++for m in re.finditer(r'\$"([a-z0-9_]+(?:\.[a-z0-9_]+)*\.)\{', cs): prefixes.add(m.group(1))   # $"tree.{power}.tier{n}"
+ exact_nonquest |= exact
+ prefixes_code = set(prefixes)
+ # runtime-made flags
+@@ -53,6 +55,10 @@ encs = {os.path.basename(p)[:-5] for p in glob.glob(f"{ROOT}/data/encounters/*.j
+ mp = load(f"{ROOT}/data/world/map.json")
+ places = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]} | {r["id"] for r in mp["regions"]} | set(mp.get("where", {}).keys())
+ pointplaces = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]}
++# places the code sets itself (WarrenKit's draw_gate, the guarded places' back ways in AI/StealthGates)
++pointplaces |= set(re.findall(r'WorldState\.Set\("place",\s*"([a-z0-9_]+)"\)', cs))
++sg = f"{ROOT}/scripts/Remiris/AI/StealthGates.cs"
++if os.path.exists(sg): pointplaces |= set(re.findall(r'\["[a-z_]+"\]\s*=\s*"([a-z0-9_]+)"', open(sg, encoding="utf-8").read()))
+ # scene.x is set by any dialogue end (QuestCampaign) -> talk must exist
+ def set_somewhere(f):
+     if f in exact: return True
+-- 
+2.43.0
+

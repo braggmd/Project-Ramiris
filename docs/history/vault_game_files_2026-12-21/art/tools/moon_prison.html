@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moon Prison v2</title>
+<style>:root{--bg:#0c0f1c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;top:12px;max-width:600px;background:rgba(20,21,28,.82);padding:10px 12px;border-radius:8px}h1{margin:0 0 4px;font-size:17px;color:var(--acc)}p{margin:0 0 6px;color:var(--mut);font-size:12.5px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><h1>The moon prison</h1><p>v2 on Oriid's canon (12/02): two moons in Lucendra's sky, one real and one artificial. The artificial one is the Celestial's prison, entered through a gate like any labyrinth. Its first halls are just a labyrinth; the final chamber has a giant window onto the dead planet, black with corruption except one green living haven: the play area. Drag to orbit.</p><div id="tabs"></div></div>
+<script>
+// Moon prison arena: concept blockout in the locked look (Workshop toon). Layout from the story thread's brief v1.
+const GRAD=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:GRAD},o));
+const GL=(c,i=1.2)=>T(c,{emissive:c,emissiveIntensity:i});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c0f1c);scene.fog=new THREE.Fog(0x1a1e30,160,600);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.5,3000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0x7f90c8,0x1a1a24,.55);scene.add(hemi);
+const planetLight=new THREE.DirectionalLight(0x9fb0e0,.75);planetLight.position.set(-40,160,-120);planetLight.castShadow=true;planetLight.shadow.mapSize.set(2048,2048);Object.assign(planetLight.shadow.camera,{left:-100,right:100,top:100,bottom:-100,near:10,far:500});scene.add(planetLight);
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(p,geo,m,x,y,z,rx=0,ry=0,rz=0){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);p.add(o);return o}
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ANIMS=[];const PL={}; // place groups
+const DUST=T(0x8a8c96),DUST2=T(0x6e707c),GLASS=T(0xe8ecf4),IRON=T(0x24242c),SLAG=T(0x3a3236);
+const yAt=(x,z)=>0;
+// ---- the final chamber: a dome of black stone and white seams, floor of fitted slabs ----
+const STONE=T(0x2a2c36),STONE2=T(0x363844),SEAM=GL(0xdfe8ff,.9);
+{const g=new THREE.Group();scene.add(g);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(105,96),STONE2);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl);
+ for(let r=20;r<105;r+=17){const s=new THREE.Mesh(new THREE.RingGeometry(r,r+.25,96),SEAM);s.rotation.x=-Math.PI/2;s.position.y=.03;g.add(s)}
+ // dome with the window cut out on the south (+z) side
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(110,64,32,Math.PI*.35,Math.PI*1.3,0,Math.PI/2),STONE);dome.material=T(0x2a2c36,{side:THREE.BackSide});dome.rotation.y=Math.PI*.5;g.add(dome);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(110,64,16,0,Math.PI*2,0,Math.PI*.16),T(0x2a2c36,{side:THREE.BackSide}));g.add(cap);
+ // ribs
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;if(Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)))<Math.PI*.35)continue;
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(108,.9,6,40,Math.PI/2),STONE2);rib.rotation.set(0,-a,0);rib.rotation.order='YXZ';rib.rotateX(0);g.add(rib);
+  const pts=[];for(let k=0;k<=20;k++){const t=k/20*Math.PI/2;pts.push(new THREE.Vector3(Math.cos(a)*108*Math.cos(t),108*Math.sin(t),Math.sin(a)*108*Math.cos(t)))}
+  g.remove(rib);const cv=new THREE.CatmullRomCurve3(pts);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,20,.9,6),STONE2))}
+ // the window frame: mullions across the opening
+ for(let k=-5;k<=5;k++){const a=Math.PI/2+k*Math.PI*.065;const pts=[];for(let j=0;j<=20;j++){const t=j/20*Math.PI/2;pts.push(new THREE.Vector3(Math.cos(a)*109*Math.cos(t),109*Math.sin(t),Math.sin(a)*109*Math.cos(t)))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.6,6),STONE2))}
+ for(let j=1;j<4;j++){const t=j/4*Math.PI/2*.9;const r=109*Math.cos(t),y=109*Math.sin(t);const arc=new THREE.Mesh(new THREE.TorusGeometry(r,.5,6,30,Math.PI*.7),STONE2);arc.rotation.x=-Math.PI/2;arc.rotation.z=Math.PI/2-Math.PI*.35;arc.position.y=y;g.add(arc)}
+ // the sill: a low wall along the window
+ const sill=new THREE.Mesh(new THREE.TorusGeometry(104,1.5,6,40,Math.PI*.7),STONE2);sill.rotation.x=-Math.PI/2;sill.rotation.z=Math.PI/2-Math.PI*.35;sill.position.y=1.2;g.add(sill)}
+// ---- the dead planet, filling the window: black sludge, one green living haven ----
+function deadTex(){const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d');x.fillStyle='#2a2630';x.fillRect(0,0,2048,1024);
+ for(let i=0;i<2600;i++){const px=rnd()*2048,py=rnd()*1024,r=4+rnd()*40;x.fillStyle=['#121016','#3a3240','#2a2430','#463c4c','#18161c'][i%5];x.globalAlpha=.6;x.beginPath();x.ellipse(px,py,r*1.8,r,rnd()*3,0,7);x.fill()}
+ x.globalAlpha=.35;x.strokeStyle='#3a3046';x.lineWidth=2;for(let i=0;i<220;i++){x.beginPath();let px=rnd()*2048,py=rnd()*1024;x.moveTo(px,py);for(let k=0;k<6;k++){px+=(rnd()-.5)*90;py+=(rnd()-.5)*60;x.lineTo(px,py)}x.stroke()}
+ // dead seas: dull oily
+ x.globalAlpha=.5;for(let i=0;i<9;i++){x.fillStyle='#1b2028';x.beginPath();x.ellipse(rnd()*2048,200+rnd()*600,120+rnd()*200,60+rnd()*120,rnd()*3,0,7);x.fill()}
+ // the haven: centred at u=.5,v=.42
+ x.globalAlpha=1;const hx=1024,hy=430;
+ const sg=x.createRadialGradient(hx,hy,24,hx,hy,62);sg.addColorStop(0,'rgba(180,190,210,.0)');sg.addColorStop(.7,'rgba(190,200,220,.55)');sg.addColorStop(1,'rgba(40,40,50,0)');x.fillStyle=sg;x.beginPath();x.arc(hx,hy,62,0,7);x.fill();
+ const gg=x.createRadialGradient(hx-4,hy-3,2,hx,hy,34);gg.addColorStop(0,'#9cc86a');gg.addColorStop(.55,'#4f8a46');gg.addColorStop(.85,'#3a6a40');gg.addColorStop(1,'#20342a');x.fillStyle=gg;x.beginPath();x.ellipse(hx,hy,34,30,0,0,7);x.fill();
+ x.fillStyle='#2e6aa0';x.beginPath();x.ellipse(hx+16,hy+8,9,13,.4,0,7);x.fill();x.fillStyle='#e8eef2';x.beginPath();x.ellipse(hx-20,hy-4,5,8,0,0,7);x.fill();
+ x.fillStyle='#ffd070';for(let i=0;i<18;i++){x.beginPath();x.arc(hx-2+Math.cos(i)*4,hy+Math.sin(i)*3,1,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);return t}
+{const g=new THREE.Group();g.position.set(0,150,700);scene.add(g);
+ const P=new THREE.Mesh(new THREE.SphereGeometry(300,96,64),new THREE.MeshBasicMaterial({map:deadTex(),fog:false}));P.rotation.y=Math.PI/2;P.rotation.x=-.1;g.add(P);
+ const atm=new THREE.Mesh(new THREE.SphereGeometry(312,48,32),new THREE.MeshBasicMaterial({color:0x6a5a7a,transparent:true,opacity:.3,side:THREE.BackSide,fog:false}));g.add(atm);
+ const rm=new THREE.Mesh(new THREE.SphereGeometry(26,32,24),new THREE.MeshBasicMaterial({color:0xb8b2a6,fog:false}));rm.position.set(330,190,-60);g.add(rm);
+ PL.planet=g}
+// stars
+{const s=new THREE.BufferGeometry();const v=[];for(let i=0;i<1600;i++){const a=rnd()*Math.PI*2,b=rnd()*1.4;v.push(Math.cos(a)*Math.cos(b)*1500,Math.sin(b)*1500,Math.sin(a)*Math.cos(b)*1500)}s.setAttribute('position',new THREE.Float32BufferAttribute(v,3));scene.add(new THREE.Points(s,new THREE.PointsMaterial({color:0xdfe6ff,size:2,fog:false})))}
+function light(p,c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);p.add(l);return l}
+// ---- the landing: north rim ledge under the moon gate ----
+{const g=new THREE.Group();g.position.set(0,yAt(0,-76),-76);scene.add(g);PL.landing=g;
+ add(g,new THREE.BoxGeometry(22,2,10),DUST2,0,0,0);add(g,new THREE.BoxGeometry(22,.8,.8),T(0xbfc4d0),0,1.4,4.6);
+ const gate=add(g,new THREE.TorusGeometry(7,.7,10,48),GL(0xe8f0ff,1.4),0,9,-3);const disc=new THREE.Mesh(new THREE.CircleGeometry(6.3,40),new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,opacity:.5}));disc.position.set(0,9,-3.1);g.add(disc);
+ light(g,0xdfe8ff,.7,30,0,8,-1);
+ // companions (simple stand-ins)
+ [[-4,0xa07a58],[-2,0x6a7a96],[3,0x7a5a6a],[5,0x5a6a5a]].forEach(([x,c])=>{add(g,new THREE.CylinderGeometry(.35,.4,1.5,8),T(c),x,1.75,2);add(g,new THREE.SphereGeometry(.26,10,8),T(0xd9b391),x,2.8,2)})}
+// ---- the stair of seven: centre, column of light ----
+{const g=new THREE.Group();g.position.set(0,0,0);scene.add(g);PL.stair=g;const C=[0xff7a2e,0x96c4ff,0xc77dff,0x245cdc,0x3fe0b0,0x6b4fa8,0xffe296];
+ for(let i=0;i<7;i++){const w=16-i*1.6,h=1.7;add(g,new THREE.BoxGeometry(w,h,w),GLASS,0,h/2+i*h,0);const sk=add(g,new THREE.CylinderGeometry(.55,.55,.3,12),i<3?GL(C[i],1.4):T(0x3a3a44),0,i*h+h+.15,w/2-1.2);
+  if(i<3){light(g,C[i],1.1,10,0,i*h+h+1,w/2)}}
+ const col=new THREE.Mesh(new THREE.CylinderGeometry(3,3,600,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,fog:false}));col.position.y=12+300;g.add(col);
+ const col2=new THREE.Mesh(new THREE.CylinderGeometry(6,6,600,24,1,true),new THREE.MeshBasicMaterial({color:0xe8f0ff,transparent:true,opacity:.14,depthWrite:false,fog:false}));col2.position.y=12+300;g.add(col2);ANIMS.push(t=>col2.material.opacity=.12+.04*Math.sin(t*.7));
+ light(g,0xffffff,1.4,50,0,16,0)}
+// ---- the seal stone: east rim, warm candle light ----
+{const x=60,z=52;const g=new THREE.Group();g.position.set(x,yAt(x,z),z);scene.add(g);PL.stone=g;
+ const r=new THREE.Mesh(new THREE.RingGeometry(5.6,6.2,48),GL(0xffd9a0,1));r.rotation.x=-Math.PI/2;r.position.y=.12;g.add(r);
+ [-1,1].forEach(s=>add(g,new THREE.BoxGeometry(1.1,1.2,1.6),GLASS,s*.6,.6,0,0,0,s*.05));
+ light(g,0xffc880,1.6,22,0,2.5,1.5)}
+// ---- Cassius's iron ring: west, ember red, slag slope, the knife ----
+{const x=-56,z=4;const g=new THREE.Group();g.position.set(x,yAt(x,z),z);scene.add(g);PL.iron=g;
+ const sl=new THREE.Mesh(new THREE.CircleGeometry(8,24),SLAG);sl.rotation.x=-Math.PI/2;sl.position.y=.08;g.add(sl);
+ add(g,new THREE.TorusGeometry(2.6,.32,8,40),IRON,0,.3,0,Math.PI/2,0,0);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;add(g,new THREE.CylinderGeometry(.18,.22,1.1,8),IRON,Math.cos(a)*2.6,.85,Math.sin(a)*2.6);add(g,new THREE.TorusGeometry(.22,.07,6,12),GL(0xc8402a,.8),Math.cos(a)*2.6,1.45,Math.sin(a)*2.6,Math.PI/2,0,0)}
+ add(g,new THREE.BoxGeometry(.08,.04,.9),T(0x9a9aa4),3.4,.12,.6,0,.6,0);
+ const L=light(g,0xff4a28,1.4,18,0,1.5,0);ANIMS.push(t=>L.intensity=1.0+.6*Math.sin(t*1.1))}
+// ---- the black seam: south floor, swallows light ----
+{const x=-14,z=34;const g=new THREE.Group();g.position.set(x,yAt(x,z)+.05,z);g.rotation.y=.35;g.scale.set(1.3,1,1.6);scene.add(g);PL.seam=g;
+ const sh=new THREE.Shape();sh.moveTo(-10,0);for(let i=0;i<=20;i++){const u=i/20;sh.lineTo(-10+u*20,Math.sin(u*Math.PI)*1.1+(rnd()-.5)*.3)}for(let i=20;i>=0;i--){const u=i/20;sh.lineTo(-10+u*20,-Math.sin(u*Math.PI)*1.1+(rnd()-.5)*.3)}
+ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x000000}));m.rotation.x=-Math.PI/2;g.add(m);
+ const halo=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x05050a,transparent:true,opacity:.55}));halo.rotation.x=-Math.PI/2;halo.scale.set(1.15,2.4,1);halo.position.y=-.02;g.add(halo)}
+// ---- the lamp line: south rim, anchor lamp, chain to Lucendra ----
+{const x=34,z=72;const g=new THREE.Group();g.position.set(x,yAt(x,z),z);scene.add(g);PL.lamp=g;
+ add(g,new THREE.BoxGeometry(5,1.4,8),DUST2,0,.2,-2);add(g,new THREE.CylinderGeometry(.18,.25,5,8),IRON,0,2.5,0);add(g,new THREE.BoxGeometry(1.8,.2,.2),IRON,.8,5,0);
+ const an=add(g,new THREE.SphereGeometry(.65,12,10),GL(0xffd070,2),1.6,4.2,0);light(g,0xffc060,2.2,26,1.6,4,1);
+ const top=new THREE.Vector3().copy(PL.planet.position).sub(g.position);const n=26;for(let i=1;i<=n;i++){const u=i/n;const pt=new THREE.Vector3(1.6,5,0).lerp(top.clone().multiplyScalar(.55),Math.pow(u,1.6));const s=Math.max(.12,.5*(1-u));add(g,new THREE.SphereGeometry(s,8,6),new THREE.MeshBasicMaterial({color:0xffc870,fog:false}),pt.x,pt.y,pt.z)}}
+// ---- the Celestial: vast, many-limbed, half seen behind a membrane of light at the top of the stair ----
+{const g=new THREE.Group();g.position.set(0,12,0);scene.add(g);PL.celestial=g;
+ const mem=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshBasicMaterial({color:0xe8f0ff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false,fog:false}));mem.position.set(0,9,0);g.add(mem);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(9,.25,8,64),GL(0xffffff,1.2));rim.position.copy(mem.position);g.add(rim);
+ const BODY=new THREE.MeshBasicMaterial({color:0x1a1424,transparent:true,opacity:.8,fog:false});const EYE=new THREE.MeshBasicMaterial({color:0xb090ff,fog:false});
+ add(g,new THREE.SphereGeometry(9,20,16),BODY,0,12,16);for(let i=0;i<5;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),EYE);e.position.set(-3+i*1.5,13+Math.sin(i*2)*1.2,7.2);g.add(e)}
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3;const pts=[];for(let k=0;k<=10;k++){const u=k/10;pts.push(new THREE.Vector3(Math.cos(a)*(6+u*26)+Math.sin(u*4+i)*3,12+Math.sin(a)*(6+u*20)+Math.cos(u*3+i)*2,16+u*14))}
+  const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,1.8,8),BODY);g.add(t);const ph=i;ANIMS.push(tt=>{t.rotation.z=Math.sin(tt*.3+ph)*.05})}
+ ANIMS.push(t=>mem.material.opacity=.3+.08*Math.sin(t*.9))}
+// ---- vignette A: two moons over Lucendra (placed far away) ----
+const SKY=new THREE.Group();SKY.position.set(5000,0,0);scene.add(SKY);
+{const g=SKY;const city=T(0x1a1c28);for(let i=0;i<70;i++){const w=4+rnd()*8,h=6+rnd()*22;const b=add(g,new THREE.BoxGeometry(w,h,6),city,-140+i*4.2,h/2,-40-rnd()*20);if(rnd()<.6)for(let k=0;k<3;k++){const wi=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.3),GL(0xe8a050,.9));wi.position.set(b.position.x+(rnd()-.5)*w*.7,2+rnd()*(h-3),b.position.z+3.05);g.add(wi)}}
+ add(g,new THREE.ConeGeometry(30,60,8),T(0x22243a),-60,30,-120);add(g,new THREE.BoxGeometry(14,30,14),T(0x1a1c28),-60,62,-118);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(600,300),T(0x14151e));fl.rotation.x=-Math.PI/2;g.add(fl);
+ // the real moon: pale grey, cratered, the larger of the two
+ const mc=document.createElement('canvas');mc.width=mc.height=512;const x=mc.getContext('2d');x.fillStyle='#cfcbc2';x.fillRect(0,0,512,512);for(let i=0;i<160;i++){x.fillStyle=i%3?'rgba(120,112,100,.5)':'rgba(220,214,200,.5)';x.beginPath();x.arc(rnd()*512,rnd()*512,3+rnd()*26,0,7);x.fill()}
+ scene.background=new THREE.Color(0x0c0f1c);const real=new THREE.Mesh(new THREE.SphereGeometry(40,48,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mc),fog:false}));real.position.set(-90,150,-420);g.add(real);
+ // the false moon (Oriid 12/03): looks like a real moon but slightly yellow-gold, and smaller; faint seams of light
+ const ac=document.createElement('canvas');ac.width=1024;ac.height=512;const y=ac.getContext('2d');y.fillStyle='#e2cf98';y.fillRect(0,0,1024,512);y.strokeStyle='rgba(170,145,95,.55)';y.lineWidth=2;for(let i=1;i<8;i++){y.beginPath();y.moveTo(0,i*64);y.lineTo(1024,i*64);y.stroke()}for(let i=0;i<16;i++){y.beginPath();y.moveTo(i*64,0);y.lineTo(i*64,512);y.stroke()}
+ y.fillStyle='rgba(255,244,210,.9)';for(let i=0;i<24;i++){y.fillRect(rnd()*1024,rnd()*512,3,3)}
+ const art=new THREE.Mesh(new THREE.SphereGeometry(26,64,48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),fog:false}));art.position.set(90,185,-420);g.add(art);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(30,32,24),new THREE.MeshBasicMaterial({color:0xf0dca0,transparent:true,opacity:.18,side:THREE.BackSide,fog:false}));halo.position.copy(art.position);g.add(halo);
+ light(g,0xb8c4e0,.9,400,0,120,-100)}
+// ---- vignette B: the first halls of the eighth labyrinth ----
+const HALL=new THREE.Group();HALL.position.set(-5000,0,0);scene.add(HALL);
+{const g=HALL;for(let i=0;i<9;i++){const z=-i*14;
+  [-1,1].forEach(s=>{add(g,new THREE.BoxGeometry(2,18,12),STONE,s*9,9,z);const sl=new THREE.Mesh(new THREE.PlaneGeometry(.2,16),SEAM);sl.position.set(s*7.98,9,z);sl.rotation.y=-s*Math.PI/2;g.add(sl)});
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(8,1,6,24,Math.PI),STONE2);arch.position.set(0,12,z-6.5);g.add(arch);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,13.8),STONE2);fl.rotation.x=-Math.PI/2;fl.position.set(0,0,z);g.add(fl);const ln=new THREE.Mesh(new THREE.PlaneGeometry(.25,13.8),SEAM);ln.rotation.x=-Math.PI/2;ln.position.set(0,.03,z);g.add(ln)}
+ add(g,new THREE.BoxGeometry(16,1,130),STONE,0,20,-56);
+ const end=new THREE.Mesh(new THREE.PlaneGeometry(10,14),new THREE.MeshBasicMaterial({color:0xe8f0ff}));end.position.set(0,7,-126);g.add(end);light(g,0xdfe8ff,1.2,80,0,8,-110);
+ for(let i=0;i<4;i++)light(g,0xb8c8ff,.5,20,0,14,-i*30)}
+// ---- views ----
+const VIEWS={moons:[[5000,6,40],[5000,110,-420]],halls:[[-5000,4,6],[-5000,6,-60]],landing:[[0,9,-68],[0,26,60]],window:[[0,6,30],[0,90,500]],high:[[0,95,-100],[0,0,20]],
+ stair:[[0,6,30],[0,8,0]],stone:[[60,4,36],[60,1,52]],iron:[[-46,yAt(-46,10)+5,14],[-56,yAt(-56,4)+.5,4]],seam:[[-4,8,52],[-14,0,34]],lamp:[[56,12,90],[34,10,70]]};
+window.__view=k=>{const v=VIEWS[k];cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update()};
+// grey silhouette mode: everything flat mid grey on a pale ground, one place highlighted dark
+const allMeshes=[];scene.traverse(o=>{if(o.isMesh||o.isPoints)allMeshes.push(o)});allMeshes.forEach(o=>o.userData.m=o.material);
+const GREY_BG=new THREE.MeshBasicMaterial({color:0xcfcfcf}),GREY_FG=new THREE.MeshBasicMaterial({color:0x2a2a2a});
+window.__grey=key=>{const keep=new Set();if(key)PL[key].traverse(o=>keep.add(o));allMeshes.forEach(o=>{o.visible=true;o.material=key?(keep.has(o)?GREY_FG:GREY_BG):o.userData.m;if(key&&o.isPoints)o.visible=false});scene.background=new THREE.Color(key?0xe8e8e8:0x0c0f1c);scene.fog.color.set(key?0xe8e8e8:0x1a1e30);
+ if(key==='lamp'||key==='stair'){/* keep chain/column readable */}};
+const desc={landing:'From the landing: all five places in one look, Lucendra overhead.',high:'Whole bowl from above.'};
+const tabs=document.getElementById('tabs');[['moons','Two moons over Lucendra'],['halls','The first halls'],['landing','The window view'],['window','At the glass'],['high','Whole chamber'],['stair','Stair of seven'],['stone','Seal stone'],['iron','Iron ring'],['seam','Black seam'],['lamp','Lamp line']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{__grey(null);__view(k);tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};tabs.appendChild(b)});
+__view('moons');tabs.firstChild.classList.add('on');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

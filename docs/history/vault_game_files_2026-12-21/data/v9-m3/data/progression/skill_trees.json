@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Progression_gear_law_v1_OPTION.md",
+  "notes": "Skill names wait for Luna. Learned skills still level by use (built). Shared teacher skills are open to every class.",
+  "shared": [
+    "guard_and_parry",
+    "loose_grip",
+    "tight_grip",
+    "dual_wield",
+    "wall_run",
+    "mantle",
+    "soft_fall"
+  ],
+  "classes": [
+    {
+      "id": "duelist",
+      "name": "Duelist",
+      "mainAttributes": [
+        "precision",
+        "agility"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "opens": "start",
+          "skills": [
+            {
+              "id": "riposte",
+              "name": "Riposte",
+              "built": true
+            },
+            {
+              "id": "feint",
+              "name": "Feint"
+            },
+            {
+              "id": "measure",
+              "name": "Measure",
+              "desc": "read a foe's stance"
+            },
+            {
+              "id": "lunge",
+              "name": "Lunge"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "row1Used": true,
+            "attributePoints": 5
+          },
+          "skills": [
+            {
+              "id": "bind_the_blade",
+              "name": "Bind the blade"
+            },
+            {
+              "id": "off_hand_dagger",
+              "name": "Off-hand dagger"
+            },
+            {
+              "id": "counter_step",
+              "name": "Counter-step"
+            },
+            {
+              "id": "disarm",
+              "name": "Disarm"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "mainAttributeTier": "III"
+          },
+          "skills": [
+            {
+              "id": "perfect_line",
+              "name": "Perfect Line",
+              "desc": "a parried hit opens a free sync strike with any power",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bruiser",
+      "name": "Bruiser",
+      "mainAttributes": [
+        "might",
+        "stamina"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "opens": "start",
+          "skills": [
+            {
+              "id": "guard_break",
+              "name": "Guard Break",
+              "built": true
+            },
+            {
+              "id": "wild_swing",
+              "name": "Wild Swing",
+              "built": true
+            },
+            {
+              "id": "shoulder_check",
+              "name": "Shoulder Check"
+            },
+            {
+              "id": "grapple",
+              "name": "Grapple"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "row1Used": true,
+            "attributePoints": 5
+          },
+          "skills": [
+            {
+              "id": "throw",
+              "name": "Throw",
+              "desc": "foes into hazards"
+            },
+            {
+              "id": "brace",
+              "name": "Brace",
+              "desc": "no knockback"
+            },
+            {
+              "id": "wall_slam",
+              "name": "Wall Slam"
+            },
+            {
+              "id": "heavy_armour_training",
+              "name": "Heavy armour training"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "mainAttributeTier": "III"
+          },
+          "skills": [
+            {
+              "id": "unstoppable",
+              "name": "Unstoppable",
+              "desc": "a charge that breaks guards, doors and Rebuilt walls",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "mainAttributes": [
+        "agility",
+        "precision"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "opens": "start",
+          "skills": [
+            {
+              "id": "quiet_step",
+              "name": "Quiet Step"
+            },
+            {
+              "id": "pickpocket",
+              "name": "Pickpocket"
+            },
+            {
+              "id": "lockpick",
+              "name": "Lockpick"
+            },
+            {
+              "id": "backstab",
+              "name": "Backstab"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "row1Used": true,
+            "attributePoints": 5
+          },
+          "skills": [
+            {
+              "id": "smoke_and_vanish",
+              "name": "Smoke and vanish"
+            },
+            {
+              "id": "climb_fast",
+              "name": "Climb fast"
+            },
+            {
+              "id": "mark_a_target",
+              "name": "Mark a target"
+            },
+            {
+              "id": "poisoned_edge",
+              "name": "Poisoned edge",
+              "desc": "from Thrall sludge"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "mainAttributeTier": "III"
+          },
+          "skills": [
+            {
+              "id": "ghost",
+              "name": "Ghost",
+              "desc": "after a stealth kill you blend back into a crowd at once",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tinker",
+      "name": "Tinker",
+      "mainAttributes": [
+        "attunement",
+        "willpower"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "opens": "start",
+          "skills": [
+            {
+              "id": "field_repair",
+              "name": "Field Repair"
+            },
+            {
+              "id": "crystal_trap",
+              "name": "Crystal Trap"
+            },
+            {
+              "id": "read_a_conduit",
+              "name": "Read a Conduit"
+            },
+            {
+              "id": "overcharge_a_crystal",
+              "name": "Overcharge a crystal",
+              "desc": "a safe Blast"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "row1Used": true,
+            "attributePoints": 5
+          },
+          "skills": [
+            {
+              "id": "turret_lamp",
+              "name": "Turret lamp"
+            },
+            {
+              "id": "magazine_juggling",
+              "name": "Magazine juggling",
+              "desc": "swap crystals mid-cast"
+            },
+            {
+              "id": "rig",
+              "name": "Rig",
+              "desc": "wire a crystal to a trigger"
+            },
+            {
+              "id": "salvage",
+              "name": "Salvage"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "mainAttributeTier": "III"
+          },
+          "skills": [
+            {
+              "id": "grammar_engine",
+              "name": "Grammar Engine",
+              "desc": "one crystal set to fire any reaction you have seen",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "callings": [
+    {
+      "id": "warden",
+      "name": "Warden",
+      "faction": "King's Guard",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "arrest",
+              "name": "Arrest",
+              "desc": "take a criminal in alive"
+            },
+            {
+              "id": "baton_training",
+              "name": "Baton training"
+            },
+            {
+              "id": "call_for_backup",
+              "name": "Call for backup"
+            },
+            {
+              "id": "read_a_crowd",
+              "name": "Read a crowd"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "contract_knives",
+              "name": "Contract knives",
+              "desc": "(your 12/02 pick: throw, then teleport to the knife)"
+            },
+            {
+              "id": "pin",
+              "name": "Pin"
+            },
+            {
+              "id": "shield_wall",
+              "name": "Shield wall"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "kings_writ",
+              "name": "King's Writ",
+              "desc": "clear your own warrant once a day, or order a district lockdown",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shade",
+      "name": "Shade",
+      "faction": "Syndicates",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "fence",
+              "name": "Fence",
+              "desc": "sell hot goods"
+            },
+            {
+              "id": "forged_papers",
+              "name": "Forged papers"
+            },
+            {
+              "id": "safehouse_network",
+              "name": "Safehouse network"
+            },
+            {
+              "id": "bribe",
+              "name": "Bribe"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "heist_planning",
+              "name": "Heist planning"
+            },
+            {
+              "id": "crew_call",
+              "name": "Crew call"
+            },
+            {
+              "id": "smugglers_routes",
+              "name": "Smuggler's routes"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "vanish",
+              "name": "Vanish",
+              "desc": "drop a level 4 warrant to 1 if you reach a safehouse",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factor",
+      "name": "Factor",
+      "faction": "Houses",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "haggle",
+              "name": "Haggle"
+            },
+            {
+              "id": "house_credit",
+              "name": "House credit"
+            },
+            {
+              "id": "hire_retainers",
+              "name": "Hire retainers"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "buy_a_shop",
+              "name": "Buy a shop"
+            },
+            {
+              "id": "trade_routes",
+              "name": "Trade routes"
+            },
+            {
+              "id": "make_charges_disappear",
+              "name": "Make charges disappear"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "patron",
+              "name": "Patron",
+              "desc": "fund a district; its supply and mood rise",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "name": "Reader",
+      "faction": "Scholars",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "read_glyphs",
+              "name": "Read glyphs"
+            },
+            {
+              "id": "identify_relics",
+              "name": "Identify relics"
+            },
+            {
+              "id": "field_grammar_hint",
+              "name": "Field Grammar hint"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "resonant_crafting_at_grade_2",
+              "name": "Resonant crafting at grade 2"
+            },
+            {
+              "id": "ancient_tech",
+              "name": "Ancient tech"
+            },
+            {
+              "id": "lore_of_foes",
+              "name": "Lore of foes",
+              "desc": "see weaknesses"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "deep_reading",
+              "name": "Deep Reading",
+              "desc": "read a Field Grammar sentence in a fight to undo one enemy reaction",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keeper",
+      "name": "Keeper",
+      "faction": "Veiled Flame",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "silent_oath",
+              "name": "Silent oath"
+            },
+            {
+              "id": "flame_sight",
+              "name": "Flame sight"
+            },
+            {
+              "id": "knightly_forms",
+              "name": "Knightly forms"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "hunt_the_cult",
+              "name": "Hunt the Cult",
+              "desc": "track priests"
+            },
+            {
+              "id": "purge",
+              "name": "Purge",
+              "desc": "clean sludge"
+            },
+            {
+              "id": "hold_the_line",
+              "name": "Hold the line"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "veiled_edge",
+              "name": "Veiled Edge",
+              "desc": "an embodiment that adds a second element for 10 s",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outrider",
+      "name": "Outrider",
+      "faction": "outskirt groups",
+      "rows": [
+        {
+          "row": 1,
+          "opens": {
+            "standing": "trusted"
+          },
+          "skills": [
+            {
+              "id": "tracking",
+              "name": "Tracking"
+            },
+            {
+              "id": "mounts_or_rails_off_road",
+              "name": "Mounts or rails off-road",
+              "desc": "GUESS"
+            },
+            {
+              "id": "barter",
+              "name": "Barter"
+            },
+            {
+              "id": "field_cooking",
+              "name": "Field cooking"
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "opens": {
+            "standing": "trusted",
+            "row1Used": true
+          },
+          "skills": [
+            {
+              "id": "beast_lore",
+              "name": "Beast lore"
+            },
+            {
+              "id": "survive_the_storms",
+              "name": "Survive the storms"
+            },
+            {
+              "id": "guide_caravans",
+              "name": "Guide caravans"
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "opens": {
+            "standing": "sworn"
+          },
+          "skills": [
+            {
+              "id": "edge_walker",
+              "name": "Edge Walker",
+              "desc": "a short time inside the edge of the storm without dying",
+              "capstone": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "clashes": [
+      [
+        "warden",
+        "shade"
+      ]
+    ],
+    "clashRule": "cannot both reach sworn",
+    "matchingPairs": {
+      "rogue": "shade",
+      "duelist": "warden",
+      "tinker": "reader",
+      "bruiser": "outrider"
+    },
+    "matchBonus": "one bonus skill in the calling's row 2",
+    "cultIsNotACalling": true
+  }
+}

@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Labyrinth Interiors</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// Vertical slice places and pieces (Festival to the Pyre Keeper). Locked look: Workshop toon, dusk. DRAFT layouts. 1 unit = 1 m.
+const GRAD=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:GRAD},o));
+const GL=(c,i=1)=>T(c,{emissive:c,emissiveIntensity:i});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x4a5072);scene.fog=new THREE.Fog(0x5a5a78,40,140);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0x8090c8,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xff9a58,.62);sun.position.set(-30,24,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:200});scene.add(sun);scene.add(sun.target);
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=12,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function sph(p,r,x,y,z,m){const o=SH(new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m));o.position.set(x,y,z);p.add(o);return o}
+function pl(p,c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);p.add(l);return l}
+const M={brick:T(0x8a4e3a),brick2:T(0x6e3e30),stone:T(0xc7b99a),slate:T(0x4a4e63),basalt:T(0x2b2d3a),iron:T(0x2b2d3a),brass:T(0x967848),timber:T(0x655a48),plaster:T(0xd8ccb4),floor:T(0x7a6a58),cob:T(0x6d6559),cloth:T(0x7a6a55),wool:T(0x5d6a78),bread:T(0xc8964e),inh:T(0xe8e2d2),verd:T(0x5f8c80),dark:T(0x1a1820),wax:T(0x9a9088)};
+const LAMP=GL(0xe8b060,1.2),WIN=GL(0xd89040,.7);
+function lampPost(p,x,z,lit=true){cyl(p,.08,3.4,x,0,z,M.iron,8);box(p,.36,.5,.36,x,3.4,z,lit?LAMP:T(0x3a3a44));if(lit)pl(p,0xffb867,1,9,x,3.6,z)}
+function person(p,x,z,c=0x7a6a55,h=1.75){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);cyl(g,.22,h*.55,0,h*.05,0,T(c),10,.18);sph(g,.13,0,h*.88,0,T(0xd9b391));cyl(g,.09,h*.45,-.08,0,0,T(0x3a3430),8);cyl(g,.09,h*.45,.08,0,0,T(0x3a3430),8);return g}
+// Labyrinth interiors: key looks (DRAFT). Pocket worlds per Claude/scripts/levels/*_blockout.json. 1 unit = 1 m.
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,far:600});sun.shadow.camera.updateProjectionMatrix();
+const W={};let wx=0;function world(k){const g=new THREE.Group();g.position.x=wx;wx+=5000;scene.add(g);W[k]=g;return g}
+function ground(g,size,c){const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size,1,1),T(c));m.rotation.x=-Math.PI/2;m.receiveShadow=true;g.add(m);return m}
+function fig(g,x,y,z,c=0x6a5a48,h=1.75,ears=false){const p=person(g,x,z,c,h);p.position.y=y;if(ears){for(const s of[-1,1]){const e=SH(new THREE.Mesh(new THREE.CylinderGeometry(.04,.07,.5,6),T(0xb8a088)));e.position.set(s*.08,h+.15,0);e.rotation.z=s*.2;p.add(e)}}return p}
+const BASIC=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+// 1 Volt: Stormheart
+{const g=world('volt');ground(g,1400,0x5e5a46);
+ const cu=GL(0xc8783a,.35);for(let i=0;i<70;i++){const r=box(g,.25,.12,14+rnd()*30,(rnd()-.5)*160,0,-rnd()*240,cu);r.rotation.y=(rnd()-.5)*1.2}
+ const pylon=(x,z,h,m=M.iron)=>{const p=new THREE.Group();p.position.set(x,0,z);g.add(p);for(const a of[[-1,-1],[1,-1],[1,1],[-1,1]]){const l=SH(new THREE.Mesh(new THREE.CylinderGeometry(.15,.35,h,6),m));l.position.set(a[0]*h*.06,h/2,a[1]*h*.06);l.rotation.set(-a[1]*.05,0,a[0]*.05);p.add(l)}for(let y=h*.2;y<h;y+=h*.18)box(p,h*.12,.2,h*.12,0,y,0,m);box(p,h*.3,.3,.3,0,h*.82,0,m);return p};
+ pylon(0,-20,20);for(let i=0;i<14;i++)pylon((rnd()-.5)*500,-60-rnd()*400,10+rnd()*12);
+ const rise=new THREE.Mesh(new THREE.SphereGeometry(80,24,12,0,Math.PI*2,0,Math.PI/2),T(0x6a6450));rise.scale.y=.25;rise.position.set(0,0,-330);g.add(rise);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;pylon(Math.cos(a)*26,-330+Math.sin(a)*26,30,T(0x2b2d3a)).position.y=18}
+ const cloud=new THREE.Group();cloud.position.set(0,150,-330);g.add(cloud);for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,r=40+rnd()*170;const s=new THREE.Mesh(new THREE.SphereGeometry(30+rnd()*40,10,8),T(0x3d4158));s.position.set(Math.cos(a)*r,(rnd()-.5)*20,Math.sin(a)*r);s.scale.y=.45;cloud.add(s)}
+ const eye=new THREE.Mesh(new THREE.CircleGeometry(36,32),BASIC(0xb8d0ff));eye.rotation.x=Math.PI/2;eye.position.set(0,140,-330);g.add(eye);
+ const bolt=(x,z,top)=>{let px=x,py=top;const m=GL(0xd8eaff,2.2);while(py>18){const nx=px+(rnd()-.5)*14,ny=py-10-rnd()*8;const len=Math.hypot(nx-px,ny-py);const c=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,len,5),m);c.position.set((px+nx)/2,(py+ny)/2,z);c.rotation.z=Math.atan2(px-nx,ny-py);g.add(c);px=nx;py=ny}};bolt(10,-330,135);bolt(-40,-280,130);
+ pl(g,0xbcd4ff,3,200,0,60,-330);fig(g,2,0,8,0x8a6a4a,1.7)}
+// 2 Aqua: the Azure Shallows
+{const g=world('aqua');ground(g,2000,0xd8c49a);const water=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),T(0x5fb0a8,{transparent:true,opacity:.55}));water.rotation.x=-Math.PI/2;water.position.y=.35;g.add(water);
+ const coral=T(0xe08a6a),coral2=T(0xd8a07a);
+ const hall=(x,z,n,s=1,ry=0)=>{const h=new THREE.Group();h.position.set(x,0,z);h.rotation.y=ry;g.add(h);for(let i=0;i<n;i++){const r=SH(new THREE.Mesh(new THREE.TorusGeometry(9*s,.9*s,8,20,Math.PI),i%2?coral:coral2));r.position.z=-i*5*s;h.add(r);for(let k=0;k<4;k++)sph(h,.6*s,(rnd()-.5)*16*s,rnd()*7*s,-i*5*s,coral2)}};
+ hall(-22,-60,7);hall(22,-60,7,1);hall(-60,-200,9,1.4,.4);hall(70,-260,6,1.2,-.3);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(4,32),GL(0x60e0d0,.5));pool.rotation.x=-Math.PI/2;pool.position.set(0,.4,-14);g.add(pool);
+ const spire=new THREE.Group();spire.position.set(30,0,-700);g.add(spire);for(let i=0;i<7;i++)cyl(spire,14-i*1.8,18,0,i*16,0,i%2?coral:coral2,10,12-i*1.8);
+ for(let i=0;i<60;i++){const s=box(g,1+rnd()*3,.4+rnd()*1.2,1+rnd()*3,(rnd()-.5)*300,0,-rnd()*500,T(0xb89a78))}
+ const sunD=new THREE.Mesh(new THREE.CircleGeometry(30,32),BASIC(0xfff0c8));sunD.position.set(-260,40,-900);g.add(sunD);fig(g,1,0,-4,0x8a6a4a,1.7)}
+// 3 Thrum: Ironroot, an inverted world
+{const g=world('thrum');const R0=220;const shell=new THREE.Mesh(new THREE.SphereGeometry(R0,48,32),T(0x4f7a46,{side:THREE.BackSide}));shell.position.y=R0;g.add(shell);
+ const bark=T(0x5a5a62),leaf=T(0x5f9a4e),leaf2=T(0x7aa858);
+ const tree=(dir,h,r)=>{const t=new THREE.Group();t.position.copy(dir.clone().multiplyScalar(R0-.5)).add(new THREE.Vector3(0,R0,0));t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().negate());g.add(t);
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r,h,8),bark);tr.position.y=h/2;t.add(tr);const c=new THREE.Mesh(new THREE.SphereGeometry(h*.35,10,8),rnd()<.5?leaf:leaf2);c.position.y=h*.95;c.scale.y=.7;t.add(c);return t};
+ for(let i=0;i<420;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2;const d=new THREE.Vector3(Math.sqrt(1-u*u)*Math.cos(a),u,Math.sqrt(1-u*u)*Math.sin(a));if(d.y<-.97)continue;if(d.y>.9)continue;tree(d,14+rnd()*12,1+rnd()*.8)}
+ // ring of trees near the player, close and tall
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const d=new THREE.Vector3(Math.sin(a)*.18,-1,Math.cos(a)*.18).normalize();tree(d,22+rnd()*8,1.4)}
+ const bw=tree(new THREE.Vector3(0,1,0),90,9);
+ const split=new THREE.Group();split.position.set(0,0,-14);g.add(split);for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(2,2.4,16,10,1,false,s>0?0:Math.PI,Math.PI),bark);h.position.set(s*.9,8,0);h.rotation.y=Math.PI/2;split.add(h)}
+ const ringM=GL(0x9ff0c0,.9);for(let i=1;i<5;i++){const r=new THREE.Mesh(new THREE.RingGeometry(i*5,i*5+.35,48),ringM);r.rotation.x=-Math.PI/2;r.position.set(0,.3+0,-40);g.add(r)}
+ for(let i=0;i<7;i++){const sh=new THREE.Mesh(new THREE.CylinderGeometry(2,5,180,10,1,true),BASIC(0xfff0b0,.08));sh.position.set((rnd()-.5)*120,90,-rnd()*140);sh.rotation.z=(rnd()-.5)*.4;g.add(sh)}
+ pl(g,0xfff0c0,2.2,600,0,R0,0);fig(g,0,0,0,0x8a6a4a,1.7)}
+// 4 Draw: the Deep Warren, bent gravity
+{const g=world('draw');const earth=T(0x6e5a44,{side:THREE.BackSide}),earth2=T(0x5a4a3a,{side:THREE.BackSide});
+ const tun=new THREE.Mesh(new THREE.TorusGeometry(26,5,16,60),earth);tun.position.set(0,26,0);tun.rotation.y=Math.PI/2;g.add(tun);
+ const tun2=new THREE.Mesh(new THREE.CylinderGeometry(3,3,60,14,1,true),earth2);tun2.rotation.x=Math.PI/2;tun2.position.set(0,26,-30);g.add(tun2);
+ // lanterns and steps that keep their floor as the loop turns overhead
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const p=new THREE.Group();p.position.set(0,26-Math.cos(a)*25.2,Math.sin(a)*25.2);p.rotation.x=a;g.add(p);
+  box(p,3,.25,1.2,0,-4.4,0,T(0x8a7258));if(i%3==0){box(p,.3,.3,.3,1.8,-2.2,0,LAMP);pl(p,0xffb060,.8,10,1.6,-2.4,0)}if(i%4==1)box(p,1.2,1.6,.15,-2.4,-4.2,0,T(0xa89070))}
+ fig(g,.5,-4.3,2,0x8a6a4a,1.7);const guide=fig(g,-1,-4.2,-6,0x9a8a74,1.3,true);
+ const up=fig(g,0,0,0,0x9a8a74,1.3,true);up.position.set(0,26+20.6,-14);up.rotation.x=Math.PI*.68;
+ pl(g,0xffa050,1.4,40,0,0,-4);pl(g,0xffa050,1.2,40,0,20,-22)}
+// 5 Dawnlight: the Sunstone Waste and the tomb
+{const g=world('dawn');ground(g,3000,0xc8a474);const sand=T(0xd4b384),stone=T(0xd8c8a8),gold=GL(0xffd070,.6);
+ for(let i=0;i<40;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(40+rnd()*60,16,8),sand);d.scale.y=.12+rnd()*.08;d.position.set((rnd()-.5)*1400,0,-200-rnd()*900);d.receiveShadow=true;g.add(d)}
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=60+rnd()*200;box(g,2,4+rnd()*8,2,Math.cos(a)*r,0,-420+Math.sin(a)*r,stone,rnd())}
+ const tomb=new THREE.Group();tomb.position.set(0,0,-420);g.add(tomb);for(let i=0;i<5;i++)box(tomb,90-i*16,8,90-i*16,0,i*8,0,stone);box(tomb,8,12,1,0,0,45.2,T(0x2b2418));box(tomb,10,1,1.4,0,12,45.2,gold);
+ const band=new THREE.Mesh(new THREE.PlaneGeometry(10,420),BASIC(0xfff2c0,.7));band.rotation.x=-Math.PI/2;band.position.set(0,.15,-200);g.add(band);
+ const sunD=new THREE.Mesh(new THREE.CircleGeometry(60,40),BASIC(0xfffbe8));sunD.position.set(0,260,-1400);g.add(sunD);fig(g,0,0,-4,0x8a6a4a,1.7)}
+// 6 Moon: the Cult scaffold and the long ramp
+{const g=world('moon');const pale=T(0xe8e2d2),seam=T(0xc8c0ae),ironB=T(0x1c1c24),sludge=T(0x141018);
+ box(g,30,.4,60,0,0,0,pale);for(const s of[-1,1])box(g,1,40,60,s*15.5,0,0,pale);box(g,32,1,60,0,40,0,pale);
+ for(let z=-28;z<=28;z+=7)box(g,30.2,.05,.2,0,.4,z,seam);
+ for(let lv=1;lv<=3;lv++){const y=lv*9;for(const s of[-1,1]){box(g,6,.3,56,s*11.5,y,0,ironB);for(let z=-26;z<=26;z+=6.5){cyl(g,.12,y,s*9,0,z,ironB,6);box(g,.1,1,56,s*8.6,y+.3,0,ironB)}}box(g,17,.3,3,0,y,-26+lv*14,ironB)}
+ for(let i=0;i<16;i++){const x=(rnd()<.5?-1:1)*15,z=(rnd()-.5)*56,h=8+rnd()*26;box(g,.2,h,.6+rnd()*1.2,x*.985,40-h,z,sludge)}
+ for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1.5+rnd()*2.5,20),sludge);p.rotation.x=-Math.PI/2;p.position.set((rnd()-.5)*20,.42,(rnd()-.5)*50);g.add(p)}
+ for(let i=0;i<4;i++)fig(g,(rnd()-.5)*14,.4,(rnd()-.5)*30,0x2a2430,1.8);
+ // the long ramp beyond the far door, rising to white
+ box(g,8,12,.6,0,0,-30.2,T(0x2b2d3a));const ramp=new THREE.Group();ramp.position.set(0,0,-30);g.add(ramp);
+ const L=120,H=24,ang=Math.atan2(H,L);const rp=new THREE.Mesh(new THREE.BoxGeometry(8,.6,Math.hypot(L,H)),T(0xf4f0e6));rp.rotation.x=ang;rp.position.set(0,H/2,-L/2);ramp.add(rp);
+ for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(.6,10,Math.hypot(L,H)),T(0xf0ece2));w.rotation.x=ang;w.position.set(s*4.3,H/2+5,-L/2);ramp.add(w)}
+ for(let i=0;i<7;i++){const t=(i+1)/8;const m=new THREE.Mesh(new THREE.CircleGeometry(.35,16),GL(0xfff0b0,1.2));m.position.set(4,H*t+2.2,-L*t);m.rotation.y=-Math.PI/2;ramp.add(m);pl(ramp,0xfff0c0,.4,6,3,H*t+2.2,-L*t)}
+ const land=new THREE.Group();land.position.set(0,H,-L-8);ramp.add(land);box(land,16,.4,16,0,0,0,T(0xfbf8f0));
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const k=new THREE.Mesh(new THREE.CircleGeometry(.5,16),GL(0xfff6d8,.8));k.rotation.x=-Math.PI/2;k.position.set(Math.cos(a)*3,.42,Math.sin(a)*3);land.add(k)}
+ for(let i=0;i<3;i++)cyl(land,.6,1.4,-4+i*4,.4,-6,GL(0xfff2c0,1.1),8);pl(land,0xffffff,2,40,0,6,0);
+ for(let i=0;i<3;i++){box(g,.3,.4,.3,-14,9+i*9,-10+i*10,LAMP);pl(g,0xffb060,.7,14,-13,9+i*9,-10+i*10)}fig(g,0,.4,24,0x8a6a4a,1.7)}
+// ---- views ----
+const V={
+ volt:['Volt: Stormheart','A highland of copper roots and dead pylons under a thunderhead that never moves. Its eye sits over the Keeper\'s ring of six pylons on the rise, and lightning falls there on the beat. The player starts by the first dead pylon.',[4,6,22],[0,30,-200],{bg:0x2e3248,fog:[0x3a3e54,80,700],sun:[0xb8c8ff,.45,[-60,120,40]],hemi:[0x7080b0,0x3a3020,.5]}],
+ aqua:['Aqua: the Azure Shallows','An endless ankle-deep tidal flat under a green sky and a low sun. Coral halls rise like ribs, a tide pool glows at the start, and the coral spire over the Drowned Mercy\'s lagoon is always on the horizon.',[6,5,14],[0,4,-120],{bg:0x9cc8a6,fog:[0xb8d4b0,120,900],sun:[0xffc890,.85,[-200,60,-300]],hemi:[0xb0e0c8,0x8a7a58,.6]}],
+ thrum:['Thrum: Ironroot','A forest-cathedral in a tiny inverted world. The horizon curves up on every side and the far side hangs overhead, with the Bellwright, the giant tree at its centre, visible from anywhere. A Thrum pulse shows hidden paths as rings of light on the moss.',[0,4,22],[0,60,-60],{bg:0x4f7a46,fog:[0x9ab890,60,520],sun:[0xfff0c0,.3,[0,300,0]],hemi:[0xd8f0b8,0x4a5a38,.75]}],
+ draw:['Draw: the Deep Warren','Tight tunnels with no sky. Gravity bends, so the floor keeps its "down" as the tunnel loops up the wall and over the top. Lanterns and steps follow it round, a Warrenkin guide waits at the fork, and another walks overhead.',[0,-1.6,9],[0,7,-20],{bg:0x1a1410,fog:[0x2a2018,25,140],sun:[0xffa060,.05,[0,50,0]],hemi:[0x8a6a50,0x2a2018,.45]}],
+ dawn:['Dawnlight: the Sunstone Waste','A desert of pale sand and standing stones under a slow, enormous sun. The First King\'s stepped tomb sits at the centre. A band of light crosses the sand toward its gold door, and the player moves only where the light is.',[6,4,12],[0,14,-300],{bg:0xf2dcb0,fog:[0xf6e2bc,150,1400],sun:[0xfff2d0,.7,[0,200,-600]],hemi:[0xf0e0c0,0x8a6a48,.45]}],
+ moon:['Moon: the scaffold and the long ramp','The Cult\'s black iron scaffold climbs the pale stone hall on three levels, with sludge seeping down the walls and pooling on the floor. Through the far door, the long ramp rises 24 m to white, with seven hand marks for the seven labyrinths. At its top is the door landing: a kneel ring of six marks and three low pillars of hardened light.',[6,7,28],[0,12,-50],{bg:0x0e0f18,fog:[0x1a1a24,60,240],sun:[0xc8d0ff,.35,[30,80,60]],hemi:[0x9098c0,0x2a2a30,.55]}]};
+const tabs=document.getElementById('tabs'),desc=document.getElementById('desc');
+window.__show=k=>{const v=V[k],o=W[k].position,e=v[4];cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);cam.far=4000;cam.updateProjectionMatrix();ctl.update();
+ scene.background.set(e.bg);scene.fog.color.set(e.fog[0]);scene.fog.near=e.fog[1];scene.fog.far=e.fog[2];sun.color.set(e.sun[0]);sun.intensity=e.sun[1];sun.position.set(o.x+e.sun[2][0],e.sun[2][1],e.sun[2][2]);sun.target.position.set(o.x,0,-40);
+ hemi.color.set(e.hemi[0]);hemi.groundColor.set(e.hemi[1]);hemi.intensity=e.hemi[2];
+ desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].split(':')[0];b.onclick=()=>__show(k);tabs.appendChild(b)});
+__show('volt');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

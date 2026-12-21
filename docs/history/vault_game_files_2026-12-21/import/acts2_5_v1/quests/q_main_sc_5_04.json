@@ -1,0 +1,97 @@
+{
+  // [DRAFT - Claude] sc_5_04, Play, Unknown, then the prison's halls. From the Act scene breakdown.
+  "id": "q_main_sc_5_04",
+  "draft": true,
+  "kind": "main",
+  "title": "The final gate: the eighth labyrinth",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a5c_wade_gate",
+    "a5c_saiya_hall",
+    "a5c_rhen_hall",
+    "a5c_kaelin_hall",
+    "a5c_lirael_hall",
+    "mh_gate_in",
+    "mh_gate_jump",
+    "mh_h1_dark",
+    "mh_h1_breath",
+    "mh_h1_warm_saiya",
+    "mh_h1_warm_rhen",
+    "mh_h1_warm_kaelin",
+    "mh_h1_warm_lirael",
+    "mh_h1_wall",
+    "mh_h1_wall_hint",
+    "mh_h2_enter",
+    "mh_h2_iron",
+    "mh_h2_sludge",
+    "mh_h2_tools",
+    "mh_h2_tools_blind",
+    "mh_h2_clear",
+    "mh_h3_ramp",
+    "mh_h3_marks",
+    "mh_h3_marks_all",
+    "mh_h3_top",
+    "a5_shadow_cassius",
+    "sh_gate",
+    "sh_h1_wall",
+    "sh_h1_dark"
+  ],
+  "steps": [
+    {
+      "id": "fight_5_04",
+      "goal": "Win the fight: The Cult's scaffold.",
+      "done": [
+        "fight:enc_5_04"
+      ]
+    },
+    {
+      "id": "scene",
+      "goal": "The player goes through the final gate as through any labyrinth gate, unaware that it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
+      "done": [
+        "scene:a5c_wade_gate",
+        "scene:a5c_saiya_hall",
+        "scene:a5c_rhen_hall",
+        "scene:a5c_kaelin_hall",
+        "scene:a5c_lirael_hall",
+        "scene:mh_gate_in",
+        "scene:mh_gate_jump",
+        "scene:mh_h1_dark",
+        "scene:mh_h1_breath",
+        "scene:mh_h1_warm_saiya",
+        "scene:mh_h1_warm_rhen",
+        "scene:mh_h1_warm_kaelin",
+        "scene:mh_h1_warm_lirael",
+        "scene:mh_h1_wall",
+        "scene:mh_h1_wall_hint",
+        "scene:mh_h2_enter",
+        "scene:mh_h2_iron",
+        "scene:mh_h2_sludge",
+        "scene:mh_h2_tools",
+        "scene:mh_h2_tools_blind",
+        "scene:mh_h2_clear",
+        "scene:mh_h3_ramp",
+        "scene:mh_h3_marks",
+        "scene:mh_h3_marks_all",
+        "scene:mh_h3_top",
+        "scene:a5_shadow_cassius",
+        "scene:sh_gate",
+        "scene:sh_h1_wall",
+        "scene:sh_h1_dark"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_5_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

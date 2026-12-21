@@ -1,0 +1,893 @@
+{
+  "assumptions": {
+    "hitsPerSecond": 1.2,
+    "swingEvery": 2.2,
+    "avoid": {
+      "Harsh": 0.65,
+      "Easier": 0.75
+    }
+  },
+  "acts": {
+    "1": {
+      "fights": 17,
+      "medianHealthUsed": 0.2,
+      "medianSeconds": 13,
+      "player": [
+        36.62,
+        100,
+        0.22
+      ]
+    },
+    "2": {
+      "fights": 47,
+      "medianHealthUsed": 0.15,
+      "medianSeconds": 12,
+      "player": [
+        48.37,
+        125,
+        0.32
+      ]
+    },
+    "3": {
+      "fights": 33,
+      "medianHealthUsed": 0.11,
+      "medianSeconds": 13,
+      "player": [
+        61.1,
+        150,
+        0.45
+      ]
+    },
+    "4": {
+      "fights": 9,
+      "medianHealthUsed": 0.14,
+      "medianSeconds": 20,
+      "player": [
+        74.89,
+        175,
+        0.5
+      ]
+    },
+    "5": {
+      "fights": 3,
+      "medianHealthUsed": 0.18,
+      "medianSeconds": 31,
+      "player": [
+        78.85,
+        200,
+        0.5
+      ]
+    }
+  },
+  "flags": [
+    "SPIKE act 2: enc_2_06 'The raided road' costs 114% of health on Harsh over 3 waves, its worst wave 87% (act median fight 15%), 44 s",
+    "SPIKE act 2: enc_2_10 'The Mender's lab' costs 109% of health on Harsh over 3 waves, its worst wave 87% (act median fight 15%), 43 s",
+    "SPIKE act 2: enc_2_14 'Choke 3: the Spine gate' costs 188% of health on Harsh over 4 waves, its worst wave 126% (act median fight 15%), 85 s",
+    "EASIER WALL act 2: enc_2_14's worst wave still costs 63% of health on Easier",
+    "SPIKE act 3: enc_3_02b 'Sunscar Depths vault' costs 93% of health on Harsh over 1 waves, its worst wave 93% (act median fight 11%), 35 s"
+  ],
+  "ngplusLateActs": {
+    "Harsh act 1": [
+      0.2,
+      0.03,
+      0.04,
+      0.04,
+      0.04,
+      0.05,
+      0.05,
+      0.04
+    ],
+    "Harsh act 2": [
+      0.15,
+      0.05,
+      0.05,
+      0.05,
+      0.06,
+      0.06,
+      0.06,
+      0.06
+    ],
+    "Harsh act 3": [
+      0.11,
+      0.06,
+      0.07,
+      0.07,
+      0.08,
+      0.08,
+      0.08,
+      0.08
+    ],
+    "Harsh act 4": [
+      0.14,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.16,
+      0.16,
+      0.16
+    ],
+    "Harsh act 5": [
+      0.18,
+      0.17,
+      0.19,
+      0.2,
+      0.22,
+      0.24,
+      0.24,
+      0.24
+    ],
+    "Easier act 1": [
+      0.1,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+    ],
+    "Easier act 2": [
+      0.08,
+      0.02,
+      0.03,
+      0.03,
+      0.03,
+      0.03,
+      0.03,
+      0.03
+    ],
+    "Easier act 3": [
+      0.06,
+      0.03,
+      0.03,
+      0.04,
+      0.04,
+      0.04,
+      0.04,
+      0.04
+    ],
+    "Easier act 4": [
+      0.07,
+      0.06,
+      0.06,
+      0.07,
+      0.07,
+      0.08,
+      0.08,
+      0.08
+    ],
+    "Easier act 5": [
+      0.09,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.12,
+      0.12
+    ]
+  },
+  "whatIfHeavyBoss1_5": {
+    "enc_2_06": 0.52,
+    "enc_2_10": 0.52,
+    "enc_2_14": 0.91,
+    "enc_3_02b": 0.56
+  },
+  "keepers": {
+    "Harsh": {
+      "0": [
+        [
+          "pyre",
+          1,
+          34
+        ],
+        [
+          "hoarfrost",
+          1,
+          39
+        ],
+        [
+          "volt",
+          2,
+          34
+        ],
+        [
+          "aqua",
+          2,
+          38
+        ],
+        [
+          "thrum",
+          3,
+          34
+        ],
+        [
+          "draw",
+          3,
+          27
+        ],
+        [
+          "dawnlight",
+          5,
+          32
+        ]
+      ],
+      "1": [
+        [
+          "pyre",
+          1,
+          17
+        ],
+        [
+          "hoarfrost",
+          1,
+          20
+        ],
+        [
+          "volt",
+          2,
+          22
+        ],
+        [
+          "aqua",
+          2,
+          24
+        ],
+        [
+          "thrum",
+          3,
+          26
+        ],
+        [
+          "draw",
+          3,
+          20
+        ],
+        [
+          "dawnlight",
+          5,
+          28
+        ]
+      ],
+      "3": [
+        [
+          "pyre",
+          1,
+          19
+        ],
+        [
+          "hoarfrost",
+          1,
+          21
+        ],
+        [
+          "volt",
+          2,
+          23
+        ],
+        [
+          "aqua",
+          2,
+          25
+        ],
+        [
+          "thrum",
+          3,
+          27
+        ],
+        [
+          "draw",
+          3,
+          22
+        ],
+        [
+          "dawnlight",
+          5,
+          30
+        ]
+      ],
+      "5": [
+        [
+          "pyre",
+          1,
+          20
+        ],
+        [
+          "hoarfrost",
+          1,
+          22
+        ],
+        [
+          "volt",
+          2,
+          24
+        ],
+        [
+          "aqua",
+          2,
+          27
+        ],
+        [
+          "thrum",
+          3,
+          29
+        ],
+        [
+          "draw",
+          3,
+          23
+        ],
+        [
+          "dawnlight",
+          5,
+          33
+        ]
+      ]
+    },
+    "Easier": {
+      "0": [
+        [
+          "pyre",
+          1,
+          32
+        ],
+        [
+          "hoarfrost",
+          1,
+          36
+        ],
+        [
+          "volt",
+          2,
+          32
+        ],
+        [
+          "aqua",
+          2,
+          36
+        ],
+        [
+          "thrum",
+          3,
+          32
+        ],
+        [
+          "draw",
+          3,
+          26
+        ],
+        [
+          "dawnlight",
+          5,
+          30
+        ]
+      ],
+      "1": [
+        [
+          "pyre",
+          1,
+          16
+        ],
+        [
+          "hoarfrost",
+          1,
+          19
+        ],
+        [
+          "volt",
+          2,
+          20
+        ],
+        [
+          "aqua",
+          2,
+          22
+        ],
+        [
+          "thrum",
+          3,
+          24
+        ],
+        [
+          "draw",
+          3,
+          19
+        ],
+        [
+          "dawnlight",
+          5,
+          26
+        ]
+      ],
+      "3": [
+        [
+          "pyre",
+          1,
+          17
+        ],
+        [
+          "hoarfrost",
+          1,
+          20
+        ],
+        [
+          "volt",
+          2,
+          22
+        ],
+        [
+          "aqua",
+          2,
+          24
+        ],
+        [
+          "thrum",
+          3,
+          26
+        ],
+        [
+          "draw",
+          3,
+          21
+        ],
+        [
+          "dawnlight",
+          5,
+          28
+        ]
+      ],
+      "5": [
+        [
+          "pyre",
+          1,
+          18
+        ],
+        [
+          "hoarfrost",
+          1,
+          21
+        ],
+        [
+          "volt",
+          2,
+          23
+        ],
+        [
+          "aqua",
+          2,
+          25
+        ],
+        [
+          "thrum",
+          3,
+          27
+        ],
+        [
+          "draw",
+          3,
+          22
+        ],
+        [
+          "dawnlight",
+          5,
+          31
+        ]
+      ]
+    }
+  },
+  "money": {
+    "0": 28780,
+    "1": 32082,
+    "2": 34385,
+    "3": 36687,
+    "4": 38990,
+    "5": 41292,
+    "6": 41292,
+    "7": 41292,
+    "firstLifeReaching100k": null,
+    "note": "no single life banks 100,000 marks from fights (best 41,292); the 100,000 target stays aspirational: it needs trade, the merchant line or many lives"
+  },
+  "medians": {
+    "Harsh|1p|life0|act1": [
+      0.2,
+      13
+    ],
+    "Harsh|1p|life0|act2": [
+      0.15,
+      12
+    ],
+    "Harsh|1p|life0|act3": [
+      0.11,
+      13
+    ],
+    "Harsh|1p|life0|act4": [
+      0.14,
+      20
+    ],
+    "Harsh|1p|life0|act5": [
+      0.18,
+      31
+    ],
+    "Harsh|1p|life1|act1": [
+      0.03,
+      7
+    ],
+    "Harsh|1p|life1|act2": [
+      0.05,
+      7
+    ],
+    "Harsh|1p|life1|act3": [
+      0.06,
+      9
+    ],
+    "Harsh|1p|life1|act4": [
+      0.11,
+      17
+    ],
+    "Harsh|1p|life1|act5": [
+      0.17,
+      27
+    ],
+    "Harsh|1p|life3|act1": [
+      0.04,
+      7
+    ],
+    "Harsh|1p|life3|act2": [
+      0.05,
+      8
+    ],
+    "Harsh|1p|life3|act3": [
+      0.07,
+      10
+    ],
+    "Harsh|1p|life3|act4": [
+      0.13,
+      18
+    ],
+    "Harsh|1p|life3|act5": [
+      0.2,
+      29
+    ],
+    "Harsh|1p|life5|act1": [
+      0.05,
+      7
+    ],
+    "Harsh|1p|life5|act2": [
+      0.06,
+      8
+    ],
+    "Harsh|1p|life5|act3": [
+      0.08,
+      11
+    ],
+    "Harsh|1p|life5|act4": [
+      0.16,
+      19
+    ],
+    "Harsh|1p|life5|act5": [
+      0.24,
+      31
+    ],
+    "Harsh|1p|life7|act1": [
+      0.04,
+      7
+    ],
+    "Harsh|1p|life7|act2": [
+      0.06,
+      8
+    ],
+    "Harsh|1p|life7|act3": [
+      0.08,
+      10
+    ],
+    "Harsh|1p|life7|act4": [
+      0.16,
+      19
+    ],
+    "Harsh|1p|life7|act5": [
+      0.24,
+      31
+    ],
+    "Harsh|2p|life0|act1": [
+      0.16,
+      10
+    ],
+    "Harsh|2p|life0|act2": [
+      0.12,
+      10
+    ],
+    "Harsh|2p|life0|act3": [
+      0.09,
+      10
+    ],
+    "Harsh|2p|life0|act4": [
+      0.11,
+      16
+    ],
+    "Harsh|2p|life0|act5": [
+      0.14,
+      24
+    ],
+    "Harsh|2p|life1|act1": [
+      0.03,
+      5
+    ],
+    "Harsh|2p|life1|act2": [
+      0.04,
+      6
+    ],
+    "Harsh|2p|life1|act3": [
+      0.05,
+      8
+    ],
+    "Harsh|2p|life1|act4": [
+      0.09,
+      13
+    ],
+    "Harsh|2p|life1|act5": [
+      0.14,
+      22
+    ],
+    "Harsh|2p|life3|act1": [
+      0.03,
+      6
+    ],
+    "Harsh|2p|life3|act2": [
+      0.04,
+      6
+    ],
+    "Harsh|2p|life3|act3": [
+      0.06,
+      8
+    ],
+    "Harsh|2p|life3|act4": [
+      0.11,
+      14
+    ],
+    "Harsh|2p|life3|act5": [
+      0.16,
+      23
+    ],
+    "Harsh|2p|life5|act1": [
+      0.04,
+      6
+    ],
+    "Harsh|2p|life5|act2": [
+      0.05,
+      7
+    ],
+    "Harsh|2p|life5|act3": [
+      0.07,
+      9
+    ],
+    "Harsh|2p|life5|act4": [
+      0.12,
+      15
+    ],
+    "Harsh|2p|life5|act5": [
+      0.19,
+      25
+    ],
+    "Harsh|2p|life7|act1": [
+      0.04,
+      5
+    ],
+    "Harsh|2p|life7|act2": [
+      0.05,
+      6
+    ],
+    "Harsh|2p|life7|act3": [
+      0.07,
+      8
+    ],
+    "Harsh|2p|life7|act4": [
+      0.12,
+      15
+    ],
+    "Harsh|2p|life7|act5": [
+      0.19,
+      25
+    ],
+    "Easier|1p|life0|act1": [
+      0.1,
+      13
+    ],
+    "Easier|1p|life0|act2": [
+      0.08,
+      12
+    ],
+    "Easier|1p|life0|act3": [
+      0.06,
+      13
+    ],
+    "Easier|1p|life0|act4": [
+      0.07,
+      20
+    ],
+    "Easier|1p|life0|act5": [
+      0.09,
+      31
+    ],
+    "Easier|1p|life1|act1": [
+      0.02,
+      7
+    ],
+    "Easier|1p|life1|act2": [
+      0.02,
+      7
+    ],
+    "Easier|1p|life1|act3": [
+      0.03,
+      9
+    ],
+    "Easier|1p|life1|act4": [
+      0.06,
+      17
+    ],
+    "Easier|1p|life1|act5": [
+      0.08,
+      27
+    ],
+    "Easier|1p|life3|act1": [
+      0.02,
+      7
+    ],
+    "Easier|1p|life3|act2": [
+      0.03,
+      8
+    ],
+    "Easier|1p|life3|act3": [
+      0.04,
+      10
+    ],
+    "Easier|1p|life3|act4": [
+      0.07,
+      18
+    ],
+    "Easier|1p|life3|act5": [
+      0.1,
+      29
+    ],
+    "Easier|1p|life5|act1": [
+      0.02,
+      7
+    ],
+    "Easier|1p|life5|act2": [
+      0.03,
+      8
+    ],
+    "Easier|1p|life5|act3": [
+      0.04,
+      11
+    ],
+    "Easier|1p|life5|act4": [
+      0.08,
+      19
+    ],
+    "Easier|1p|life5|act5": [
+      0.12,
+      31
+    ],
+    "Easier|1p|life7|act1": [
+      0.02,
+      7
+    ],
+    "Easier|1p|life7|act2": [
+      0.03,
+      8
+    ],
+    "Easier|1p|life7|act3": [
+      0.04,
+      10
+    ],
+    "Easier|1p|life7|act4": [
+      0.08,
+      19
+    ],
+    "Easier|1p|life7|act5": [
+      0.12,
+      31
+    ],
+    "Easier|2p|life0|act1": [
+      0.08,
+      10
+    ],
+    "Easier|2p|life0|act2": [
+      0.06,
+      10
+    ],
+    "Easier|2p|life0|act3": [
+      0.04,
+      10
+    ],
+    "Easier|2p|life0|act4": [
+      0.06,
+      16
+    ],
+    "Easier|2p|life0|act5": [
+      0.07,
+      24
+    ],
+    "Easier|2p|life1|act1": [
+      0.01,
+      5
+    ],
+    "Easier|2p|life1|act2": [
+      0.02,
+      6
+    ],
+    "Easier|2p|life1|act3": [
+      0.02,
+      8
+    ],
+    "Easier|2p|life1|act4": [
+      0.04,
+      13
+    ],
+    "Easier|2p|life1|act5": [
+      0.07,
+      22
+    ],
+    "Easier|2p|life3|act1": [
+      0.02,
+      6
+    ],
+    "Easier|2p|life3|act2": [
+      0.02,
+      6
+    ],
+    "Easier|2p|life3|act3": [
+      0.03,
+      8
+    ],
+    "Easier|2p|life3|act4": [
+      0.05,
+      14
+    ],
+    "Easier|2p|life3|act5": [
+      0.08,
+      23
+    ],
+    "Easier|2p|life5|act1": [
+      0.02,
+      6
+    ],
+    "Easier|2p|life5|act2": [
+      0.03,
+      7
+    ],
+    "Easier|2p|life5|act3": [
+      0.03,
+      9
+    ],
+    "Easier|2p|life5|act4": [
+      0.06,
+      15
+    ],
+    "Easier|2p|life5|act5": [
+      0.1,
+      25
+    ],
+    "Easier|2p|life7|act1": [
+      0.02,
+      5
+    ],
+    "Easier|2p|life7|act2": [
+      0.02,
+      6
+    ],
+    "Easier|2p|life7|act3": [
+      0.03,
+      8
+    ],
+    "Easier|2p|life7|act4": [
+      0.06,
+      15
+    ],
+    "Easier|2p|life7|act5": [
+      0.1,
+      25
+    ]
+  }
+}

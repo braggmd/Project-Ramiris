@@ -1,0 +1,39 @@
+From c9dd1781d5c857e1477ccbfea6b6c54c78ce808d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:40:20 +0000
+Subject: [PATCH] Celestial lines: voice rule after Oriid 17:38, cel_t2_caught
+ 2 variants once a minute (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/celestial.json | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/data/bosses/celestial.json b/data/bosses/celestial.json
+index 6234ed9..70a4730 100644
+--- a/data/bosses/celestial.json
++++ b/data/bosses/celestial.json
+@@ -425,14 +425,16 @@
+     ],
+     "tier1Fix": "anchor_held uses the tether line (lamp motifs dropped 12/02): startsOn 'anchor_held (tether_line)', pressureByPlace key tether_line",
+     "lines": {
+-      "_from": "story thread Claude/scripts/celestial/ (commit 7318c1c); spoken or captions per Oriid's pending card",
++      "_from": "story thread Claude/scripts/celestial/ (commit 7318c1c, rewritten after Oriid 17:38)",
++      "voice": "tier 1 silent (a puppet; cel_notice is narration only); speaks from tier 2 on: one to four words, slow, monotone, mildly entertained, never threatened",
+       "tier1End": "cel_notice",
+       "tier2Start": "cel_tear",
+       "firstStepThrough": "cel_t2_step_through",
+       "caught": {
+         "id": "cel_t2_caught",
+-        "variants": 3,
+-        "when": "the player is hit by a tier 2 move"
++        "variants": 2,
++        "cooldownSeconds": 60,
++        "when": "the player is hit by a tier 2 move; at most once a minute"
+       },
+       "summit": {
+         "id": "cel_t2_summit",
+-- 
+2.43.0
+

@@ -1,0 +1,101 @@
+From aa6e101ac965e4301d993b5c91d08a4c0258aa23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:46:21 +0000
+Subject: [PATCH 24/25] Story region-chain flags and gap flag ids aligned with
+ story scripts (DRAFT)
+
+overworld.json gaps set edge.gap.rabbit_folk / edge.gap.reef / edge.gap.west_pass on crossing (the story's ids).
+flags.json: prefixes rc., gap., hunt.; flags rf.road.on, rf.road.end.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+(cherry picked from commit 8b357772a80ec9c050dffe757297ccd84129798d)
+---
+ data/story/flags.json     | 32 ++++++++++++++++++++++++++++++++
+ data/world/overworld.json |  6 +++---
+ 2 files changed, 35 insertions(+), 3 deletions(-)
+
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 70ad1d24..cac333d1 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -287,6 +287,24 @@
+    "type": "flag",
+    "setBy": "data/world/overworld.json",
+    "note": "Systems: waystone lit, mount owned"
++  },
++  {
++   "prefix": "rc.",
++   "type": "flag",
++   "setBy": "story thread scripts",
++   "note": "Story region chains (Claude/scripts/region_chains/)"
++  },
++  {
++   "prefix": "gap.",
++   "type": "flag",
++   "setBy": "story thread scripts",
++   "note": "Story gap scenes: gap.fleet.*, gap.pass.read"
++  },
++  {
++   "prefix": "hunt.",
++   "type": "flag",
++   "setBy": "story thread scripts",
++   "note": "Priest hunt clues, e.g. hunt.mender.clue_river"
+   }
+  ],
+  "renames": [
+@@ -11144,6 +11162,20 @@
+    "from": [
+     "code"
+    ]
++  },
++  {
++   "name": "rf.road.on",
++   "type": "flag",
++   "set_by": "rf_road (story)",
++   "read_by": "story region chains",
++   "from": "story thread 12/02"
++  },
++  {
++   "name": "rf.road.end",
++   "type": "value",
++   "set_by": "rf_road: guest|errand (story)",
++   "read_by": "story region chains",
++   "from": "story thread 12/02"
+   }
+  ]
+ }
+diff --git a/data/world/overworld.json b/data/world/overworld.json
+index 458a6e5c..78d99556 100644
+--- a/data/world/overworld.json
++++ b/data/world/overworld.json
+@@ -239,7 +239,7 @@
+         "from": "[Oriid Direct - 17:36 - 12/02/2026]",
+         "entry": "a rock chimney behind a frozen waterfall at the map's SE corner; the storm is thin enough to cross in 20 s with 1 band of glass dust",
+         "hint": "a Windborne trader's story of 'white hares past the end of the map'",
+-        "flag": "edge.gap.warren_gap.found",
++        "flag": "edge.gap.rabbit_folk",
+         "storyGate": "the map fills in only where walked; rf.state=open never draws the whole range",
+         "storyNeeds": "rf.state (story)"
+       },
+@@ -250,7 +250,7 @@
+         "entry": "follow the old fleet's bell on a calm low-tide night; the War-Currents part for 90 s",
+         "needs": "Aqua tier 2 (breath) or a Reefborn guide",
+         "hint": "a Reefborn diver who 'heard a bell where there is no ship'",
+-        "flag": "edge.gap.graveyard_gap.found"
++        "flag": "edge.gap.reef"
+       },
+       {
+         "id": "colony_pass",
+@@ -258,7 +258,7 @@
+         "leadsTo": "one colony-era ruin (found documents, colony group)",
+         "entry": "the old colony road the map shows ending at a rockfall; climb over it (or Draw/Pyre clears it)",
+         "hint": "a Scholar's note about 'the road before the rockfall'",
+-        "flag": "edge.gap.colony_pass.found"
++        "flag": "edge.gap.west_pass"
+       },
+       {
+         "id": "reserved_fourth",
+-- 
+2.43.0
+

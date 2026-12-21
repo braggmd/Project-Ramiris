@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+lb_syndicate_debt_1:b,P4 barks,Law barks,Law barks,Syndicate collector,"You did that on our turf. No warrant. Just a debt. {debt}, and we're friends again.",natural and conversational; a real person at a real distance,matter-of-fact,3,6.8,10,(opens the scene) A level 1 or 2 crime on Syndicate turf,lb_syndicate_debt_1:b,1/1,,A level 1 or 2 crime on Syndicate turf,

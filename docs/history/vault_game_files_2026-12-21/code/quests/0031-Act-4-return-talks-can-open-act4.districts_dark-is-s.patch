@@ -1,0 +1,66 @@
+From dce5f97bc6f7e6cd1dac71bccfe8b9a22b62fb31 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 19:31:34 +0000
+Subject: [PATCH] Act 4 return talks can open: act4.districts_dark is set once
+ the story reaches Act 4
+
+Nine Act 4 talks (qd_*_act4 and three faction turns) and the world codex's Act 4 pages read
+act4.districts_dark, and nothing set it. TalkSpots.SyncAct sets it on a quest change or a load in
+Act 4 or later. Test in "v10 silent content".
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ scripts/Remiris/Systems/TalkSpots.cs         | 12 ++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  5 +++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/scripts/Remiris/Systems/TalkSpots.cs b/scripts/Remiris/Systems/TalkSpots.cs
+index 924e46a6..2558c7f4 100644
+--- a/scripts/Remiris/Systems/TalkSpots.cs
++++ b/scripts/Remiris/Systems/TalkSpots.cs
+@@ -119,11 +119,23 @@ public static class TalkSpots
+         return n;
+     }
+ 
++    /// <summary>act4.districts_dark: the Act 4 return talks (nine qd_*_act4/_turn) and the world codex's Act 4 pages read it,
++    /// and nothing set it. Act 4 is when the districts go dark, so it is set once the story reaches Act 4.</summary>
++    public const string DarkFlag = "act4.districts_dark";
++    public static bool SyncAct()
++    {
++        if (StoryFlags.Has(DarkFlag) || Bounties.Act < 4) return false;
++        StoryFlags.Set(DarkFlag);
++        return true;
++    }
++
+     public static void Install()
+     {
+         if (_installed) return;
+         _installed = true;
+         Dialogue.Ended += id => RoadEnded(id);
++        QuestCampaign.QuestChanged += _ => SyncAct();
++        SaveV2.FlagsLoaded += () => SyncAct();
+     }
+ 
+     // ---------------------------------------------------------------- checks
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index db3b4343..ae92ccbf 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -920,6 +920,11 @@ public partial class CoreLoopTest
+         StoryFlags.Set("roadmeet.rd_reach_lame_mare.0");
+         int ch = TalkSpots.RoadEnded("rd_reach_lame_mare");
+         road &= ch == 0 && !StoryFlags.Has("roadmeet.rd_reach_lame_mare.0") && StoryFlags.Has("roadmeet.rd_reach_lame_mare.met") && TalkSpots.RoadEnded("a1_awaken") == -1;
++        // Act 4's return talks can open: the districts go dark when the story reaches Act 4
++        string qa0 = QuestLog.Act; StoryFlags.Clear(TalkSpots.DarkFlag);
++        QuestLog.Act = "3"; bool dark3 = TalkSpots.SyncAct();
++        QuestLog.Act = "4"; bool dark4 = TalkSpots.SyncAct() && StoryFlags.Has(TalkSpots.DarkFlag);
++        road &= !dark3 && dark4; QuestLog.Act = qa0;
+         TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
+         Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
+             "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
+-- 
+2.43.0
+

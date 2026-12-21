@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+rg_shrine_crew:n1,P3 side and world,Region chains in the field,Crowns chain: The Hill Shrine,Scrap boss,This is a claim. Find your own hill.,natural and conversational; a real person at a real distance,matter-of-fact,3,3.6,6,Narrator: and somebody is levering up the floor with a crowbar.,rg_shrine_crew:n1,1/1,,Reaching the shrine with rc.shrine.on,

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_crown_terraces_night_1:b,P4 barks,Ambient chatter,Ambient chatter,Maid,They dance when they're frightened. Haven't you noticed?,"natural and conversational; a real person at a real distance; lift on the last word, do not over-sell the question",curious,3,3.6,6,Footman: They're dancing again. Fourth night running.,amb_crown_terraces_night_1:b,1/1,,Passing two idle NPCs in crown_terraces at night,

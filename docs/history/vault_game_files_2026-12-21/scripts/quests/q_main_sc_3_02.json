@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown. The three vault flags are set in code when each vault's last room ends; the vaults give materials, conduit realizations and Grammar, no powers.
+  "id": "q_main_sc_3_02",
+  "draft": true,
+  "kind": "main",
+  "title": "The vaults (Q21 to Q23)",
+  "acts": [
+    "3"
+  ],
+  "heard": [
+    "vault.key"
+  ],
+  "start": [],
+  "talk": [
+    "mb_vaults_in",
+    "mb_vault_veil",
+    "mb_vault_sunscar",
+    "mb_vault_mire",
+    "mb_vaults_out",
+    "mb_vaults_kaelin"
+  ],
+  "steps": [
+    {
+      "id": "veil",
+      "goal": "Clear the Whispering Veil vault.",
+      "done": [
+        "vault.veil.cleared"
+      ]
+    },
+    {
+      "id": "sunscar",
+      "goal": "Clear the Sunscar Depths vault.",
+      "done": [
+        "vault.sunscar.cleared"
+      ]
+    },
+    {
+      "id": "fight_3_02a",
+      "goal": "Win the fight: Whispering Veil vault.",
+      "done": [
+        "fight:enc_3_02a"
+      ]
+    },
+    {
+      "id": "fight_3_02b",
+      "goal": "Win the fight: Sunscar Depths vault.",
+      "done": [
+        "fight:enc_3_02b"
+      ]
+    },
+    {
+      "id": "fight_3_02c",
+      "goal": "Win the fight: Abyssal Mire vault.",
+      "done": [
+        "fight:enc_3_02c"
+      ]
+    },
+    {
+      "id": "mire",
+      "goal": "Clear the Abyssal Mire vault.",
+      "done": [
+        "vault.mire.cleared"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_3_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

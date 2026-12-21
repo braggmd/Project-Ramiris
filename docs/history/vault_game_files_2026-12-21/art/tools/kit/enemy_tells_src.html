@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enemy Tells Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Enemy tells kit v2 · DRAFT · Cult lines redrawn as the hybrids (Pack Hunter hyena-jackal, Warden wolf, Hulk ox-boar, Skirler crow-bat, Binder ape-constrictor)</div><h1>Enemy Tells Kit</h1>
+<p class="lede">How every tier 1 and 2 enemy family warns you, and what it looks like broken and finished. Four beats per family: the windup, the perilous attack you cannot block, stagger broken, and the finisher. Then the Cinder Warden's three phases and the win, in its burning furnace hall.</p></header>
+<nav><a href="#lang">Tell language</a><a href="#a11y">Rings, marks and colour sets</a><a href="#fams">Families</a><a href="#warden">Cinder Warden</a><a href="#ids">Ids</a></nav>
+
+<h2 id="lang">Tell language</h2>
+<div class="card"><canvas id="cvLang" width="2300" height="460"></canvas><div class="spec">
+<div><b>Windup</b>Weight shifts back, the weapon climbs, and a cream glint (#ffe8b0) catches the striking edge on the last 6 frames. Parry on the release, not the glint.</div>
+<div><b>Perilous</b>A deep crimson glint (#b0182c) on the weapon and a white diamond over the head, with one low horn sting. Cannot be blocked or parried: dodge, jump or interrupt. Crimson is kept off every power colour and every ward.</div>
+<div><b>Broken</b>Posture bar full and white-edged, the body sags, a gold dashed ring on the floor. 2.2 s window. Weapon damage x1.5.</div>
+<div><b>Finisher</b>A crushing blow on a broken foe: one pale flash and a light-line. Thralls collapse like cut strings; people fall and stay down. No blood, no gore.</div>
+</div><p class="note">Thralls are mindless puppets. They have no tell of their own: the Handler's pull is their windup, drawn as violet strings that snap taut. A thrall without a Handler hangs slack and only swipes at what is close.</p></div>
+
+<h2 id="a11y">Rings, marks and colour sets (v3, accessibility)</h2>
+<p class="lede" style="margin-bottom:8px">From the combat accessibility pass: the old orange ring all but vanished over burning grass for red- and green-weak players. Now shape leads and colour backs it up. <b>Ordinary:</b> a thin single ring in pale amber <code>#f5d76e</code> and a "!" over the head. <b>Perilous:</b> a thick double ring in crimson <code>#b0182c</code> and the white diamond. Every ring has a white rim outside and every head mark sits on a dark backing, so amber reads on snow and crimson reads in shadow. The weapon glint stays windup cream <code>#ffe8b0</code>.</p>
+<div class="card"><div class="hd"><h3>On the three hard grounds</h3><span class="tier">burning grass, snow, dusk shadow</span></div><canvas id="cvA11y" width="2300" height="900"></canvas></div>
+<div class="card"><div class="hd"><h3>Before and after, simulated colour vision</h3><span class="tier">Machado 2009, full strength, over burning grass</span></div><canvas id="cvCvd" width="2300" height="700"></canvas><p class="note">Top row: the old orange ring and "!". Bottom row: the new amber ring with its white rim and dark backing. The columns run normal vision, protan, deutan and tritan.</p></div>
+<div class="card"><div class="hd"><h3>Colour sets</h3><span class="tier">extends colourblind_presets_3: tells only</span></div><canvas id="cvSets" width="2300" height="560"></canvas></div>
+<h2 id="fams">Families (tier 1 and 2)</h2>
+<p class="note">Attack names are art placeholders [DRAFT]. The combat thread's patterns and names win; the poses here are the readable silhouettes those patterns should hit.</p>
+<div id="famList"></div>
+
+<h2 id="warden">The Cinder Warden</h2>
+<p class="note">The Pyre Keeper, a lamp-headed iron construct about 4.2 m tall: a furnace chest with a grate, brass bands, and a caged glass lamp for a head. Furnace hall: radius 16 m, 12 m high, six braziers on a ring of 12 m, entry bridge south, exit gate north, a round vent in the ceiling. Source: Level design Pyre Lamp Cellars v1 and Labyrinth interiors Pyre and Hoarfrost v1.</p>
+<div class="card"><div class="hd"><h3>The furnace hall from above</h3><code>LV_pyre_furnace_hall</code></div><canvas id="cvPlan" width="2300" height="820"></canvas></div>
+<div id="phases"></div>
+
+<h2 id="ids">Ids and budget</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Ids</th><th>Rule</th></tr>
+<tr><td>Tell rings and head marks (v3)</td><td><code>KT_ui_tell_ring_ordinary</code>, <code>KT_ui_tell_ring_perilous</code>, <code>KT_ui_tell_mark_ordinary</code>, <code>KT_ui_perilous</code></td><td>Ground decal under the foe for the windup: ordinary thin single ring <code>#f5d76e</code>, perilous thick double ring <code>#b0182c</code>, both with a 2 px white rim outside. Head mark world space on a dark backing (rgba 10,8,14 at 78%) with a white edge. Colours come from the tell colour set (Default, Red-green, Blue-yellow); size from the Tell size setting (x1, x1.4, x1.8).</td></tr>
+<tr><td>Tell glints</td><td><code>KT_fx_tell_windup</code>, <code>KT_fx_tell_perilous</code></td><td>Glint on the weapon socket for the last 6 frames of the windup. Perilous adds the head diamond <code>KT_ui_perilous</code> (world space, 1 s) and the horn sting.</td></tr>
+<tr><td>Broken</td><td><code>KT_fx_broken_ring</code></td><td>Floor decal ring plus posture bar flash. Same for every family; scales with body size.</td></tr>
+<tr><td>Finisher</td><td><code>KT_fx_finisher</code>, <code>KT_anim_&lt;family&gt;_finished</code></td><td>One flash and one light-line, then the family's fall. Thralls: cut-strings collapse, sludge pool, no limbs come off.</td></tr>
+<tr><td>Handler pull</td><td><code>KT_fx_handler_pull</code></td><td>Violet dashed strings from the thrall to above-frame, taut on the windup, slack otherwise. Drop all strings when the Handler dies.</td></tr>
+<tr><td>Cinder Warden</td><td><code>BS_cinder_warden</code>, <code>KT_fx_ward_frost</code>, <code>KT_fx_ward_pyre</code>, <code>KT_fx_cinder_rush</code>, <code>KT_prop_brazier_lit|out</code></td><td>Warden is one rig, 2 materials (iron, brass) plus the emissive lamp and grate. Furnace glow scales with lit braziers. Reduce-flashes setting tones down the lamp flare and the rush trail.</td></tr>
+<tr><td>Budget</td><td></td><td>At most 2 perilous diamonds on screen; the rest play the sting only. Tells must read at 25 m and in the dark: glints are emissive.</td></tr>
+</table></div>
+<footer>2D stand-ins. Sources: Combat weapons and weave v1 (posture, poise, Broken, crushing blow), Bestiary art v1 (Cult lines), Bosses and Keepers v1 and the Pyre level design (Cinder Warden). Canon fix kept: Thralls are mindless puppets.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+function sky(c,W,H,a='#1a1c2c',b='#2a2a40',d='#3a3448'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(.75,b);g.addColorStop(1,d);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function lab(c,t,x,y,al='left',f='600 22px "Source Sans 3",sans-serif',col='rgba(255,250,240,.9)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function panel(c,x,y,w,h,t){c.fillStyle='rgba(255,255,255,.04)';c.fillRect(x,y,w,h);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=2;c.strokeRect(x+1,y+1,w-2,h-2);lab(c,t,x+18,y+34,'left','700 24px "Bricolage Grotesque",sans-serif')}
+const HERO={pose:'ready',body:'B',garment:'coat',c1:'#655a48',c2:'#d8ccb4',hair:'short',hairC:'#2e2018',skin:'#c98f69',scarf:'#9a5b43'};
+function famStrip(c,W,H,fid){sky(c,W,H,'#4a4060','#8a6a70','#b88a70');const F=FAMS[fid],p=W/4,gy=H-70;const px=Math.min(150,(H*.62)/Math.max(F.h,1.75));
+ const B=[['Windup','windup'],['Perilous (cannot block)','perilous'],['Stagger broken','broken'],['Finisher','finisher']];
+ B.forEach(([t,ps],i)=>{panel(c,i*p+8,8,p-16,H-16,t);c.fillStyle='#3a3640';c.fillRect(i*p+20,gy,p-40,6);const x=i*p+p*.62;
+  if(ps==='finisher'){drawPerson(c,i*p+p*.22,gy,px*.95,HERO);finisherFx(c,x-20,gy-F.h*px*.5,F.h*px*.5)}
+  if(ps==='broken')brokenMark(c,x,gy,F.h*px*.35);
+  if(F.puppet&&fid!=='hunter'&&(ps==='windup'||ps==='perilous'))pullLines(c,x,gy-F.h*px*.9,F.h*px*.35);
+  if(fid==='hunter'&&(ps==='windup'||ps==='perilous'))pullLines(c,x,gy-F.h*px*.7,F.h*px*.4);
+  enemy(c,x,gy,px,fid,ps);
+  if(ps==='windup'){footRing(c,x,gy,F.h*px*.38,'ordinary');headMark(c,x,gy-F.h*px-38,26,'ordinary')}
+  if(ps==='perilous'){footRing(c,x,gy,F.h*px*.38,'perilous');perilMark(c,x,gy-F.h*px-38,26)}
+  if(fid==='skirler'&&ps==='perilous'){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=3;for(let k=0;k<4;k++){c.beginPath();c.arc(x-30,gy-F.h*px*.88,40+k*28,Math.PI-.5,Math.PI+.5);c.stroke()}}
+  if(fid==='binder'&&ps==='perilous'){c.strokeStyle='#1a1418';c.lineWidth=8;c.beginPath();c.moveTo(x-40,gy-4);c.bezierCurveTo(x-120,gy-30,x-180,gy+4,i*p+40,gy-6);c.stroke()}
+  if(fid==='adept'&&ps==='perilous'){c.strokeStyle='rgba(36,92,220,.7)';c.lineWidth=4;for(let k=0;k<3;k++){c.beginPath();c.ellipse(x,gy,60+k*50,14+k*10,0,0,7);c.stroke()}}
+  if(fid==='hulk'&&ps==='finisher'){}
+ })}
+// tell language strip: one cultist through the four beats, plus a thrall idle vs pulled
+{const cv=document.getElementById('cvLang'),c=cv.getContext('2d');sky(c,2300,460,'#4a4060','#8a6a70','#b88a70');const gy=400,px=120;c.fillStyle='#3a3640';c.fillRect(0,gy,2300,6);
+ const S=[['idle','Ready'],['windup','Ordinary: thin amber ring + !'],['perilous','Perilous: thick double ring + diamond'],['broken','Broken: gold ring']];
+ S.forEach(([ps,t],i)=>{const x=170+i*330;if(ps==='broken')brokenMark(c,x,gy,64);if(ps==='windup'||ps==='perilous')footRing(c,x,gy,64,ps==='perilous'?'perilous':'ordinary');enemy(c,x,gy,px,'cultist',ps);if(ps==='perilous')perilMark(c,x,gy-1.75*px-38,26);if(ps==='windup')headMark(c,x,gy-1.75*px-38,26,'ordinary');lab(c,t,x,440,'center','600 20px "Source Sans 3"')});
+ const x1=1620,x2=1980;enemy(c,x1,gy,px,'thrall','idle');lab(c,'Thrall, slack',x1,440,'center','600 20px "Source Sans 3"');pullLines(c,x2,gy-1.7*px*.9,60);enemy(c,x2,gy,px,'thrall','windup');lab(c,'Thrall, pulled by a Handler',x2,440,'center','600 20px "Source Sans 3"')}
+const fl=document.getElementById('famList');
+Object.keys(FAMS).forEach(fid=>{const F=FAMS[fid];const card=document.createElement('div');card.className='card';
+ card.innerHTML=`<div class="hd"><h3>${F.n}</h3><span class="tier">tier ${F.tier} · <code>EN_${fid}</code></span></div>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=520;card.appendChild(cv);famStrip(cv.getContext('2d'),2300,520,fid);
+ card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Normal attack</b>${F.atk}</div><div><b>Perilous</b>${F.per}</div><div><b>Read</b>${F.note}</div></div>`);fl.appendChild(card)});
+// plan
+{const cv=document.getElementById('cvPlan'),c=cv.getContext('2d');const W=2300,H=820;c.fillStyle='#1a1214';c.fillRect(0,0,W,H);const cx=W*.36,cy=H/2,m=22;
+ c.fillStyle='#3a2a24';c.beginPath();c.arc(cx,cy,16*m,0,7);c.fill();c.strokeStyle='#5a4036';c.lineWidth=10;c.stroke();
+ c.strokeStyle='rgba(255,122,46,.25)';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.arc(cx,cy,12*m,0,7);c.stroke();c.setLineDash([]);
+ for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3+Math.PI/6;const bx=cx+Math.cos(a)*12*m,by=cy+Math.sin(a)*12*m;G(c,bx,by,40,'#FF7A2E',.9);c.fillStyle='#3a3640';c.beginPath();c.arc(bx,by,12,0,7);c.fill();lab(c,'B'+(i+1),bx,by-22,'center','700 18px "JetBrains Mono"')}
+ c.fillStyle='rgba(216,154,106,.25)';c.beginPath();c.arc(cx,cy,3*m,0,7);c.fill();lab(c,'vent above',cx,cy-3*m-8,'center','16px "JetBrains Mono"','rgba(255,250,240,.6)');
+ c.fillStyle='#e8a05a';c.beginPath();c.arc(cx,cy,26,0,7);c.fill();lab(c,'Warden',cx,cy+50,'center','700 18px "Source Sans 3"');
+ c.fillStyle='#5a5048';c.fillRect(cx-30,cy+16*m,60,110);lab(c,'S: entry bridge, retry stone',cx,cy+16*m+130,'center','18px "Source Sans 3"','rgba(255,250,240,.75)');
+ c.fillStyle='#2a2226';c.fillRect(cx-40,cy-16*m-20,80,26);lab(c,'N: exit gate (opens on the win)',cx,cy-16*m-30,'center','18px "Source Sans 3"','rgba(255,250,240,.75)');
+ c.fillStyle='rgba(255,250,240,.7)';c.fillRect(cx+16*m+40,H-60,4*m,4);lab(c,'4 m',cx+16*m+40+4*m+10,H-52,'left','16px "JetBrains Mono"','rgba(255,250,240,.7)');
+ const tx=W*.66;lab(c,'Reading the room',tx,90,'left','700 28px "Bricolage Grotesque"');
+ ['Six braziers on a ring of 12 m. Every lit one heals the Warden\'s ward,','and its glow is the Warden\'s strength: the chest grate is as bright','as the number of lit braziers.','','Two blade hits put a brazier out: a puff of grey smoke, the flame','gone, the floor round it goes dark. A player who learned room 4','starves it.','','The round vent is the buried sky. It stays black until the win,','then dusk light falls through it.'].forEach((l,i)=>lab(c,l,tx,140+i*34,'left','20px "Source Sans 3"','rgba(255,250,240,.8)'))}
+// phases
+const PH=[[1,'Phase 1: the frost ward','A crust of Hoarfrost ice over the lamp-head (pale #EAF4FF with #96C4FF seams). The lamp shows through dim. Pyre breaks it: the crust cracks white, then falls in plates.',[1,1,1,1,1,1]],
+ [2,'Phase 2: it drinks fire','The ward comes back as Pyre: an orange faceted shell round the whole body. The Warden drinks the player\'s casts: fire bends into the lamp and the grate flares. Pyre feeds it. Blade wear or a clean parry opens it.',[1,1,1,1,1,1]],
+ [3,'Phase 3: relight and cinder rush','It relights one brazier every 20 s (a spark arcs from the lamp to the bowl) and adds the cinder rush: a perilous charge leaving an ember trail on the floor. The wards alternate, leaning toward the Pyre ward.',[1,0,1,0,0,1]],
+ ['win','The win','All braziers out, the ward broken by blade or parry, then the finisher on the stagger. The lamp gutters to a coal, the grate goes dark, dusk light falls through the vent, and the north gate opens.',[0,0,0,0,0,0]]];
+const phl=document.getElementById('phases');
+PH.forEach(([ph,t,d,lit])=>{const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${t}</h3><code>BS_cinder_warden_p${ph}</code></div>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=820;card.appendChild(cv);const c=cv.getContext('2d');const W=2300,H=820;furnaceHall(c,W,H,ph);const gy=H*.86,px=118;
+ // braziers along the back (6) at varied depth
+ lit.forEach((l,i)=>brazier(c,180+i*(W-360)/5,gy-(i%2?40:10),i%2?70:90,l));
+ const wx=W*.6;
+ if(ph===3){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<30;i++){const R=rng(i*13+5);G(c,wx+120+i*22+R()*14,gy-6-R()*10,16,'#FF7A2E',.6)}c.restore();perilMark(c,wx,gy-4.95*px-50,28);
+  c.strokeStyle='rgba(255,180,90,.8)';c.lineWidth=4;c.setLineDash([10,10]);c.beginPath();c.moveTo(wx,gy-4.05*px);c.quadraticCurveTo(wx+300,gy-6*px*.95,180+2*(W-360)/5,gy-140);c.stroke();c.setLineDash([])}
+ cinderWarden(c,wx,gy,px,ph);
+ const hx=ph===3?W*.22:W*.3;drawPerson(c,hx,gy,px,Object.assign({},HERO,ph===2?{pose:'cast',power:'#FF7A2E'}:{}));
+ if(ph===2){c.save();c.globalCompositeOperation='lighter';const y0=gy-1.35*px,y1=gy-4.05*px;for(let i=0;i<18;i++){const u=i/17;const x=hx+70+(wx-hx-70)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*110;G(c,x,y,22-u*8,'#FF7A2E',.8)}c.restore()}
+ if(ph===1){c.save();c.globalCompositeOperation='lighter';G(c,wx,gy-4.1*px,90,'#96C4FF',.35);c.restore()}
+ if(ph==='win'){finisherFx(c,wx-40,gy-2.5*px,260);c.fillStyle='rgba(216,154,106,.9)';c.fillRect(W-170,gy-300,110,300);lab(c,'N gate open',W-115,gy-310,'center','600 18px "Source Sans 3"')}
+ lab(c,'Warden ~4.2 m · player 1.79 m',30,H-24,'left','16px "JetBrains Mono"','rgba(255,250,240,.65)');
+ card.insertAdjacentHTML('beforeend',`<p style="margin:8px 0 0;font-size:14px">${d}</p>`);phl.appendChild(card)});
+
+// accessibility v3 panels
+function groundBg(c,x,y,w,h,kind){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const R=rng(kind.length*31);
+ if(kind==='fire'){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#3a2418');g.addColorStop(1,'#6a3a1a');c.fillStyle=g;c.fillRect(x,y,w,h);for(let i=0;i<60;i++){const fx=x+R()*w,fy=y+h*.45+R()*h*.55,fh=30+R()*80;c.fillStyle=['#ff7a1a','#ff9a3a','#e0442a','#ffb050'][i%4];c.beginPath();c.moveTo(fx-14,fy);c.quadraticCurveTo(fx,fy-fh,fx+14,fy);c.fill()}}
+ if(kind==='snow'){c.fillStyle='#eaf0f6';c.fillRect(x,y,w,h);c.fillStyle='#ffffff';for(let i=0;i<40;i++){c.beginPath();c.ellipse(x+R()*w,y+h*.5+R()*h*.5,40+R()*60,8+R()*10,0,0,7);c.fill()}c.fillStyle='#c9d8e6';c.fillRect(x,y,w,h*.35)}
+ if(kind==='shadow'){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1a1622');g.addColorStop(1,'#2a2230');c.fillStyle=g;c.fillRect(x,y,w,h)}
+ c.restore()}
+{const c=document.getElementById('cvA11y').getContext('2d');c.fillStyle='#15161f';c.fillRect(0,0,2300,900);const cw=2300/3;
+ [['fire','Burning grass'],['snow','Snow'],['shadow','Dusk shadow']].forEach(([k,t],i)=>{const x0=i*cw+8;groundBg(c,x0,8,cw-16,884,k);
+  [['ordinary',.32],['perilous',.72]].forEach(([kind,fx])=>{const x=x0+(cw-16)*fx,gy=800,px=170;footRing(c,x,gy,86,kind);enemy(c,x,gy,px,'cultist',kind==='perilous'?'perilous':'windup');headMark(c,x,gy-1.75*px-44,34,kind);
+   lab(c,kind==='perilous'?'Perilous':'Ordinary',x,860,'center','700 22px "Source Sans 3"',k==='snow'?'#231f1a':'rgba(255,250,240,.95)')});
+  lab(c,t,x0+20,48,'left','700 28px "Bricolage Grotesque"',k==='snow'?'#231f1a':'rgba(255,250,240,.95)')})}
+{const cv=document.getElementById('cvCvd'),c=cv.getContext('2d');c.fillStyle='#15161f';c.fillRect(0,0,2300,700);const cw=2300/4,rh=340;
+ const MX={normal:null,protan:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],deutan:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.01182,.04294,.968881]],tritan:[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.3039]]};
+ const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},srgb=v=>{v=Math.max(0,Math.min(1,v));return 255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055)};
+ function cell(x,y,old){groundBg(c,x,y,cw-12,rh-12,'fire');const cx=x+(cw-12)/2,gy=y+rh-60;
+  if(old){c.save();c.strokeStyle='#ff7a1a';c.lineWidth=5;c.beginPath();c.ellipse(cx,gy,80,22,0,0,7);c.stroke();c.restore();enemy(c,cx,gy,120,'cultist','windup');c.fillStyle='#ff7a1a';c.font='900 44px "Source Sans 3"';c.textAlign='center';c.fillText('!',cx,gy-230)}
+  else{footRing(c,cx,gy,80,'ordinary');enemy(c,cx,gy,120,'cultist','windup');headMark(c,cx,gy-245,30,'ordinary')}}
+ Object.keys(MX).forEach((k,i)=>{[1,0].forEach((old,j)=>{const x=i*cw+6,y=j*rh+6;cell(x,y,old);const M=MX[k];if(M){const d=c.getImageData(x,y,cw-12,rh-12),a=d.data;for(let q=0;q<a.length;q+=4){const r=lin(a[q]),g=lin(a[q+1]),b=lin(a[q+2]);a[q]=srgb(M[0][0]*r+M[0][1]*g+M[0][2]*b);a[q+1]=srgb(M[1][0]*r+M[1][1]*g+M[1][2]*b);a[q+2]=srgb(M[2][0]*r+M[2][1]*g+M[2][2]*b)}c.putImageData(d,x,y)}
+  lab(c,(old?'Old orange · ':'New amber · ')+k,x+16,y+38,'left','700 22px "Source Sans 3"')})})}
+{const c=document.getElementById('cvSets').getContext('2d');c.fillStyle='#15161f';c.fillRect(0,0,2300,560);const cw=2300/3;
+ Object.keys(TELLSET).forEach((k,i)=>{const x0=i*cw+8;groundBg(c,x0,8,cw-16,544,'shadow');[['ordinary',.3],['perilous',.7]].forEach(([kind,fx])=>{const x=x0+(cw-16)*fx,gy=470;footRing(c,x,gy,70,kind,k);enemy(c,x,gy,130,'cultist',kind==='perilous'?'perilous':'windup');headMark(c,x,gy-1.75*130-40,28,kind,k)});
+  lab(c,TELLSET[k].n+': '+TELLSET[k].ord+' / '+TELLSET[k].per,x0+20,48,'left','700 26px "Bricolage Grotesque"')})}
+window.__ready=true;
+</script></body></html>

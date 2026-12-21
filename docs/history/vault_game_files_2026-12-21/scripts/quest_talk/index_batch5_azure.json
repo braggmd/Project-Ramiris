@@ -1,0 +1,31 @@
+{
+ "draft": true,
+ "about": "Azure Expanse sea quests (quests thread patch 0021) -> talk files. Suggested steps: a first step done on quest.az_<q>.met and a last step done on quest.az_<q>.told; qd_enc_az_* play through EncounterStage.",
+ "quests": {
+  "q_az_reef_warden": [
+   "qd_az_reef_warden_open",
+   "qd_az_reef_warden_sick",
+   "qd_az_reef_warden_calmed",
+   "qd_az_reef_warden_killed",
+   "qd_enc_az_reef_sludge_in",
+   "qd_enc_az_reef_sludge_after",
+   "qd_az_reef_warden_turn"
+  ],
+  "q_az_siren": [
+   "qd_az_siren_open",
+   "qd_enc_az_siren_in",
+   "qd_enc_az_siren_after",
+   "qd_az_siren_turn"
+  ],
+  "q_az_behemoth": [
+   "qd_az_behemoth_open",
+   "qd_enc_az_behemoth_in",
+   "qd_enc_az_behemoth_after",
+   "qd_az_behemoth_turn"
+  ],
+  "q_az_sky_whale": [
+   "qd_az_sky_whale_open",
+   "qd_az_sky_whale_seen"
+  ]
+ }
+}

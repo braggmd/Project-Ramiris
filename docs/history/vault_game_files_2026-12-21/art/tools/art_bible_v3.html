@@ -1,0 +1,317 @@
+<title>Ramiris Art Bible v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a dusk-lit workshop manual. One narrow reading column, swatch grids and tables break wider. */
+:root{
+  --bg:#1c1e2c; --panel:#262838; --line:#3a3c52; --fg:#ece4d6; --muted:#a9a3b4;
+  --brass:#d2a862; --ok:#7fc49a; --fix:#e8b060; --flag:#e07a5f;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f3efe8; --panel:#fffdf9; --line:#d8d0c2; --fg:#25222e; --muted:#665f72;
+  --brass:#8a6420; --ok:#2f7a4c; --fix:#9a5c10; --flag:#b3412a; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f3efe8; --panel:#fffdf9; --line:#d8d0c2; --fg:#25222e; --muted:#665f72;
+  --brass:#8a6420; --ok:#2f7a4c; --fix:#9a5c10; --flag:#b3412a; color-scheme:light}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+header{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+h1{font:700 clamp(36px,6vw,60px)/1.02 var(--display);margin:0;text-wrap:balance}
+h2{font:700 28px/1.15 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--display);margin:18px 0 6px}
+p,li{max-width:68ch}
+p{margin:0 0 10px}
+.lede{color:var(--muted);font-size:18px}
+section{display:flex;flex-direction:column;gap:10px}
+.dusk{height:14px;border-radius:7px;background:linear-gradient(90deg,#2d2f4d,#5a4466 35%,#c7735a 70%,#e0905a)}
+a{color:var(--brass)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 13px var(--mono)}
+nav a{text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.chip{height:56px;display:flex;align-items:flex-end;padding:6px}
+.chip span{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.sw div.t{padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.sw b{font:600 14px var(--display)}
+.sw .mono{color:var(--muted);font-size:12px}
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.mgrid .chip{height:40px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+.pill{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.06em;padding:4px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)} .fixd{color:var(--fix)} .flag{color:var(--flag)} .sup{color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.cols>div{min-width:0}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.card b{font:600 15px var(--display)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden}
+.summary{display:flex;flex-wrap:wrap;gap:10px}
+.summary .card{flex:1 1 160px}
+.big{font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Project Ramiris · Art · v3 · 2026-12-03 · OPTION</div>
+  <h1>Ramiris Art Bible</h1>
+  <p class="lede">The one reference for how Ramiris looks. Everything here is locked or decided unless it is marked as a flag. Pages that disagree with this bible are wrong and get fixed against it. The audit at the end lists every published art page and what was changed.</p>
+  <div class="dusk" role="img" aria-label="Dusk sky gradient"></div>
+  <nav aria-label="Sections"><a href="#style">Style</a><a href="#powers">Powers</a><a href="#materials">Materials</a><a href="#proportions">Proportions</a><a href="#cast">Cast</a><a href="#lighting">Lighting</a><a href="#vfx">VFX</a><a href="#ui">UI</a><a href="#icons">Icons</a><a href="#shader">Shader</a><a href="#naming">Naming</a><a href="#audit">Audit</a></nav>
+</header>
+
+<section id="style">
+  <div class="eyebrow">Locked 2026-12-02</div>
+  <h2>Style</h2>
+  <p><b>Lamplit Workshop.</b> Toon shading in three bands, no outlines. Dusk is the signature light: story beats, menus and the title all sit at dusk, and lamps are the warm counterweight to the cool shadow side. People blend maquette and grounded proportions, with hard brows and readable silhouettes. References are a mix of Jak and Daxter and Dark Cloud, pushed a little more realistic.</p>
+  <div class="cols">
+    <div><h3>Always</h3><ul>
+      <li>Three flat tone bands from one key light; the shadow band takes the ambient tint.</li>
+      <li>Shape and value carry form, never outlines or rim light.</li>
+      <li>Warm lamps against cool shadow. Every scene has one warm source.</li>
+      <li>The world reads vibrant in play. Death and corruption show only at the edges.</li>
+    </ul></div>
+    <div><h3>Never</h3><ul>
+      <li>Ink outlines, rim light, photoreal skin, painterly noise.</li>
+      <li>Blood or gore. Wounds show faint light.</li>
+      <li>Lamp lore: no Seventh Lamp, no lamp-bearer (the Open Hand replaces it), no lent shades.</li>
+      <li>The Vestal. She is cut; there are six priests.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="powers">
+  <div class="eyebrow">Locked hexes</div>
+  <h2>Power palette</h2>
+  <p>The seven powers and the Shadow. The large chip is the body or rim colour; the dot is the glyph, glow and HUD colour. Use these values exactly in VFX, HUD, icons, wards, labyrinth doors and gates.</p>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#E0442A"><span style="background:#FF7A2E"></span></div><div class="t"><b>Pyre</b><span class="mono">rim #E0442A</span><span class="mono">glyph/HUD #FF7A2E</span></div></div>
+    <div class="sw"><div class="chip" style="background:#EAF4FF"><span style="background:#96C4FF"></span></div><div class="t"><b>Hoarfrost</b><span class="mono">body #EAF4FF</span><span class="mono">halo/HUD #96C4FF</span></div></div>
+    <div class="sw"><div class="chip" style="background:#C77DFF"><span style="background:#F2E6FF"></span></div><div class="t"><b>Volt</b><span class="mono">body #C77DFF</span><span class="mono">core #F2E6FF</span></div></div>
+    <div class="sw"><div class="chip" style="background:#245CDC"><span style="background:#245CDC"></span></div><div class="t"><b>Aqua</b><span class="mono">#245CDC</span><span class="mono">one value</span></div></div>
+    <div class="sw"><div class="chip" style="background:#3FE0B0"><span style="background:#3FE0B0"></span></div><div class="t"><b>Thrum</b><span class="mono">#3FE0B0</span><span class="mono">one value</span></div></div>
+    <div class="sw"><div class="chip" style="background:#2A1A4A"><span style="background:#6B4FA8"></span></div><div class="t"><b>Draw</b><span class="mono">body #2A1A4A</span><span class="mono">glow/HUD #6B4FA8</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFE296"><span style="background:#FFE296"></span></div><div class="t"><b>Dawnlight</b><span class="mono">#FFE296</span><span class="mono">one value</span></div></div>
+    <div class="sw"><div class="chip" style="background:#0b0a0e"><span style="background:#6A3A8A"></span></div><div class="t"><b>Shadow</b><span class="mono">black body</span><span class="mono">rim #6A3A8A</span></div></div>
+  </div>
+  <p class="sup" style="font-size:14px">Retired values that the audit removed: frost #7CC8FF, draw #9C48C8 and #8A70FF, aqua #36B4DC and #3AA8C8 (as a power), luminous #F2E4A0, thrum lilac #C8A0F0, volt yellow #FFE14A. The Celestial's crater glow #B08AD8 is not a power and stays.</p>
+</section>
+
+<section id="materials">
+  <div class="eyebrow">Albedo, before lighting</div>
+  <h2>Material palette</h2>
+  <div class="grid mgrid">
+    <div class="sw"><div class="chip" style="background:#8A4E3A"></div><div class="t"><b>Brick</b><span class="mono">#8A4E3A</span></div></div>
+    <div class="sw"><div class="chip" style="background:#6E3E30"></div><div class="t"><b>Dark brick</b><span class="mono">#6E3E30</span></div></div>
+    <div class="sw"><div class="chip" style="background:#C7B99A"></div><div class="t"><b>Stone</b><span class="mono">#C7B99A</span></div></div>
+    <div class="sw"><div class="chip" style="background:#4A4E63"></div><div class="t"><b>Slate</b><span class="mono">#4A4E63</span></div></div>
+    <div class="sw"><div class="chip" style="background:#2B2D3A"></div><div class="t"><b>Basalt / iron</b><span class="mono">#2B2D3A</span></div></div>
+    <div class="sw"><div class="chip" style="background:#967848"></div><div class="t"><b>Brass</b><span class="mono">#967848</span></div></div>
+    <div class="sw"><div class="chip" style="background:#655A48"></div><div class="t"><b>Timber</b><span class="mono">#655A48</span></div></div>
+    <div class="sw"><div class="chip" style="background:#D8CCB4"></div><div class="t"><b>Plaster</b><span class="mono">#D8CCB4</span></div></div>
+    <div class="sw"><div class="chip" style="background:#6D6559"></div><div class="t"><b>Cobble</b><span class="mono">#6D6559</span></div></div>
+    <div class="sw"><div class="chip" style="background:#5F8C80"></div><div class="t"><b>Verdigris</b><span class="mono">#5F8C80</span></div></div>
+    <div class="sw"><div class="chip" style="background:#E8E2D2"></div><div class="t"><b>Inheritance stone</b><span class="mono">#E8E2D2</span></div></div>
+    <div class="sw"><div class="chip" style="background:#E9E5DC"></div><div class="t"><b>Calcified stone</b><span class="mono">#E9E5DC</span></div></div>
+    <div class="sw"><div class="chip" style="background:#E8B060"></div><div class="t"><b>Lamp</b><span class="mono">#E8B060</span></div></div>
+    <div class="sw"><div class="chip" style="background:#D89040"></div><div class="t"><b>Window</b><span class="mono">#D89040</span></div></div>
+    <div class="sw"><div class="chip" style="background:#141016"></div><div class="t"><b>Thrall goo</b><span class="mono">#141016</span></div></div>
+    <div class="sw"><div class="chip" style="background:#2A4A7A"></div><div class="t"><b>Guard blue</b><span class="mono">#2A4A7A</span></div></div>
+    <div class="sw"><div class="chip" style="background:#C9C6C0"></div><div class="t"><b>Cassius hair</b><span class="mono">#C9C6C0</span></div></div>
+  </div>
+</section>
+
+<section id="proportions">
+  <div class="eyebrow">Metres, Godot units</div>
+  <h2>Proportions and heights</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Figure</th><th>Height</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Adult (base rig)</td><td class="num">1.79 m</td><td>About 7 heads. Hands and feet slightly large, brows hard.</td></tr>
+      <tr><td>Teen</td><td class="num">1.58 m</td><td>Same rig scaled, head about 8% larger.</td></tr>
+      <tr><td>Wade</td><td class="num">1.97 m</td><td>Broadest silhouette in the cast.</td></tr>
+      <tr><td>Cassius</td><td class="num">1.90 m</td><td>Long, narrow, upright.</td></tr>
+      <tr><td>Child climb ledge</td><td class="num">1.20 m</td><td>Max ledge a child NPC can pull onto.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cast">
+  <div class="eyebrow">Who looks how</div>
+  <h2>Cast lineup</h2>
+  <div class="cards">
+    <div class="card"><b>Cassius</b>Cult leader, one of six priests. Silver hair #C9C6C0. Immortal since the First War.</div>
+    <div class="card"><b>Wade</b>Leads the Cult army. Brown hair, blue eyes, scars everywhere except the face, grey Cult tabard, a normal longsword.</div>
+    <div class="card"><b>The five fingers</b>Shepherd, Almoner, Reader, Chandler, Mender. With Cassius they make six priests. Each wears an adapting (tier 3) ward.</div>
+    <div class="card"><b>The King's Shadow</b>The First King's own wrath. Black body, #6A3A8A rim.</div>
+    <div class="card"><b>The Celestial</b>A fallen, higher-dimensional being closer to Cthulhu than Lucifer. Not a power colour.</div>
+  </div>
+  <p>Turnarounds and portraits live on these pages: <a href="https://claude.ai/artifact/3krXRNNCtVW2UHLehkoX4z">Cast Lineup</a>, <a href="https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx">Model Sheets</a>, <a href="https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr">Slice Cast</a>, <a href="https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt">Dialogue Portraits</a>, <a href="https://claude.ai/artifact/5AWpoMU77ywUR5m2RbbuxG">Companion Portraits</a>.</p>
+</section>
+
+<section id="lighting">
+  <div class="eyebrow">14 looks · full set on <a href="https://claude.ai/artifact/LXo5J8Liw8cDfLGvqRm8bT">Lighting Cards</a></div>
+  <h2>Lighting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Look</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dusk (signature)</b></td><td class="num">18:30 · key #FFA868 · ambient #9FB0E0 · sky #2D2F4D → #5A4466 → #C7735A → #E0905A · fog #C87A6A</td></tr>
+      <tr><td>Dawn, Midday</td><td>Same rig, sun moved. Midday is the least saturated look in the game.</td></tr>
+      <tr><td>Night, two moons</td><td>One real moon, one artificial (the prison). Lamps do the work.</td></tr>
+      <tr><td>Rain, Snow</td><td>Wet surfaces darken one band; snow lifts the shadow band toward the ambient blue.</td></tr>
+      <tr><td>Thunderstep, Chime, Veil storms</td><td>Each storm owns one signature particle and nothing else.</td></tr>
+      <tr><td>Healing, Calcification, Rotting bands</td><td>Saturation: healing full, calcification −1/3, rotting 1/3.</td></tr>
+      <tr><td>The Hem / White Wall</td><td>The map edge. Overexposed white, no shadow band.</td></tr>
+      <tr><td>Stopped time</td><td>The world goes grey. Only the fighters keep their colour.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="vfx">
+  <div class="eyebrow">Effects · <a href="https://claude.ai/artifact/1GoEBAn6kDgtQnEYkE9jTk">Power Effects</a></div>
+  <h2>VFX rules</h2>
+  <ul>
+    <li>No blood or gore. Dismemberment is allowed; cut and wound edges show faint light.</li>
+    <li>Thrall goo is black (#141016).</li>
+    <li>Death outside the city: a flash, then the body calcifies to white stone (#E9E5DC).</li>
+    <li>Wards: tier 1 none, tier 2 a fixed ward in one power colour, tier 3 an adapting ward that cycles. Only the answering power breaks a ward.</li>
+    <li>Embodiment is energy overflowing off the body in the power's colour, sustained and upgradable. The old oval aura is a placeholder.</li>
+    <li>Emissive only from lamps, embers, Lumen and glyphs. Glow threshold 0.9 keeps everything else flat.</li>
+  </ul>
+</section>
+
+<section id="ui">
+  <div class="eyebrow">Interface · <a href="https://claude.ai/artifact/XnfznjAHtYmo7CsrJjpfuy">HUD</a> · <a href="https://claude.ai/artifact/1twC9MRoAN1YRu7eqybPfJ">UI Motion</a></div>
+  <h2>UI and motion</h2>
+  <div class="cols">
+    <div><h3>Timing tokens</h3>
+      <div class="tbl"><table style="min-width:0"><tbody>
+        <tr><td>instant</td><td class="num">60 ms</td></tr><tr><td>fast</td><td class="num">120 ms</td></tr><tr><td>base</td><td class="num">200 ms</td></tr><tr><td>slow</td><td class="num">320 ms</td></tr><tr><td>story</td><td class="num">600 ms</td></tr>
+      </tbody></table></div></div>
+    <div><h3>Curves and rules</h3><ul>
+      <li>Out <code>cubic-bezier(.2,.8,.2,1)</code></li>
+      <li>In <code>cubic-bezier(.4,0,1,1)</code></li>
+      <li>Snap <code>cubic-bezier(.3,1.5,.5,1)</code></li>
+      <li>Death flash at 60% white.</li>
+      <li>Reduced motion swaps slides for fades and drops the flash.</li>
+      <li>HUD uses the power glyph/HUD hexes above, on brass and slate plates.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="icons">
+  <div class="eyebrow"><a href="https://claude.ai/artifact/LKsgkcF8EtSuibVTFqQPba">Icons</a></div>
+  <h2>Icon rules</h2>
+  <ul>
+    <li>Three plaque shapes: square for items, round for skills and powers, hex for status.</li>
+    <li>Colour never carries meaning alone; each state also changes shape or glyph.</li>
+    <li>Brass means good, rust means bad.</li>
+    <li>Power icons use the glyph/HUD hex from the power palette.</li>
+  </ul>
+</section>
+
+<section id="shader">
+  <div class="eyebrow">Godot 4.7 Forward+</div>
+  <h2>Toon shader parameters</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Ramp</td><td class="num">70 / 160 / 255 (tones .32 / .63 / 1.0)</td></tr>
+      <tr><td>Band edges</td><td class="num">N·L 0.10 and 0.55</td></tr>
+      <tr><td>Outlines</td><td>None</td></tr>
+      <tr><td>Shadow band</td><td>Ambient tint</td></tr>
+      <tr><td>Specular</td><td>Hard spot on metal only (mask R). No rim light.</td></tr>
+      <tr><td>Emissive</td><td class="num">lamps 1.5 · embers 2.0 · Lumen 3.0 · glyphs 2.5</td></tr>
+      <tr><td>Dusk sun</td><td class="num">elevation 4° · energy 0.9 · #FFA868</td></tr>
+      <tr><td>Ambient</td><td class="num">0.35</td></tr>
+      <tr><td>Glow</td><td class="num">threshold 0.9 · intensity 0.6</td></tr>
+      <tr><td>Tonemap</td><td>Filmic</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="naming">
+  <div class="eyebrow">Files and folders</div>
+  <h2>Asset naming</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Prefix</th><th>Use</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td class="num">CH_</td><td>Playable and story characters</td><td class="num">CH_wade</td></tr>
+      <tr><td class="num">NPC_</td><td>Crowd and townsfolk</td><td class="num">NPC_baker_f</td></tr>
+      <tr><td class="num">CR_ / EN_ / BS_</td><td>Creatures, enemies, bosses</td><td class="num">BS_shepherd</td></tr>
+      <tr><td class="num">KT_</td><td>Kit pieces: KT_&lt;kit&gt;_&lt;piece&gt;_&lt;size&gt;</td><td class="num">KT_city_wall_4m</td></tr>
+      <tr><td class="num">ENV_ / LM_</td><td>Environment sets, landmarks</td><td class="num">LM_council_hall</td></tr>
+      <tr><td class="num">PR_ / VH_ / FX_</td><td>Props, vehicles, effects</td><td class="num">FX_pyre_burst</td></tr>
+      <tr><td class="num">rig@action</td><td>Animations</td><td class="num">adult@run</td></tr>
+      <tr><td class="num">T_*_ALB/MSK/EMI/NRM</td><td>Textures (MSK R = metal spec)</td><td class="num">T_brick_ALB</td></tr>
+      <tr><td class="num">M_</td><td>Materials</td><td class="num">M_brass</td></tr>
+    </tbody>
+  </table></div>
+  <p>Everything lives under <code>res://art/</code>. LOD uses Godot auto-LOD with a 1 px threshold on PC and 2 px on Steam Deck.</p>
+</section>
+
+<section id="audit">
+  <div class="eyebrow">Consistency audit v1 · 2026-12-03</div>
+  <h2>Audit of published art pages</h2>
+  <p>Every published art page was checked against this bible for Cassius's hair, power colours, lamp imagery and the Vestal. The scan read each page's source, including the colour constants inside the 3D viewers.</p>
+  <div class="summary">
+    <div class="card"><span class="big ok">22</span>pages already matched</div>
+    <div class="card"><span class="big fixd">22</span>pages fixed and republished</div>
+    <div class="card"><span class="big flag">3</span>flags left for a decision</div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Page</th><th>Status</th><th>What changed or why</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx">Model Sheets</a></td><td><span class="pill fixd">FIXED</span></td><td>Embodiment auras: Hoarfrost, Volt, Aqua, Thrum and Draw particles, discs and lights moved to locked hexes.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/QYSZLszZjbreJ2f7e6kXEb">Keepers and Priests</a></td><td><span class="pill fixd">FIXED</span></td><td>"Lent shade" text and view removed; now "her Shadow".</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/Sf7xb26ssWvUqtsjF3MbGq">Celestial Final Fight</a></td><td><span class="pill fixd">FIXED</span></td><td>Seven power arcs moved to locked hexes.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/R5xBtgqRApHhJKuMUbXkR4">Ring Tower Moon Gate</a></td><td><span class="pill fixd">FIXED</span></td><td>Seven gate colours moved to locked hexes.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/M73wFvfDJMs1LK6Z8oSYAj">Tomb, Moon and Priests</a></td><td><span class="pill fixd">FIXED</span></td><td>Power constants moved to locked hexes. Six priests, Vestal cut, already correct.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/1CfYtSXiHnKVoufTtnsz3u">Moon Prison</a></td><td><span class="pill fixd">FIXED</span></td><td>Stair colours: frost and draw corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/WMb2F8oBtJK9yXv9J7XiEM">The King's Hands</a></td><td><span class="pill fixd">FIXED</span></td><td>Lance tip was yellow, now Volt #C77DFF; frost hand glow corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/ENx9jWETUCGnRMTymGLi1D">Labyrinth Doors</a></td><td><span class="pill fixd">FIXED</span></td><td>Frost and draw door lights corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/KFEJ5ttyRh99PJ7jn7opp7">Labyrinth Gates</a></td><td><span class="pill fixd">FIXED</span></td><td>Frost and draw gate lights corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/MRUa7UwfGpUYuQdagavVb4">Labyrinth Interiors 2</a></td><td><span class="pill fixd">FIXED</span></td><td>Power accents moved to locked hexes.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr">Slice Cast</a></td><td><span class="pill fixd">FIXED</span></td><td>Ward colour and sash corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/XQUAv4VbgwvPoukQrmMtLg">Bestiary</a></td><td><span class="pill fixd">FIXED</span></td><td>Ward table: Aqua and Dawnlight corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/GsJsZMvy4uZ9wyvy13xx6i">Wildlife</a></td><td><span class="pill fixd">FIXED</span></td><td>Ward table: Aqua and Dawnlight corrected.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/6Y826wixJPtAuX2SgnSYNK">Light Body</a></td><td><span class="pill fixd">FIXED</span></td><td>Lirael's staff tip is Aqua #245CDC.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/Eg5imbiRyd46kzu24cGVCK">Romance Companions</a></td><td><span class="pill fixd">FIXED</span></td><td>Lirael's staff tip is Aqua #245CDC.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/X2tZy7AtZaKJ11qXkTudoY">Shadow Look</a></td><td><span class="pill fixd">FIXED</span></td><td>Power colours corrected to the locked hexes.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8">Slice Places</a></td><td><span class="pill fixd">FIXED</span></td><td>Road ruling: west road to the Old Castle and mountains, north gate to the lake and Groves.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/MkQB5oyFbkZjpLsW5hzdPU">Slice Boards</a></td><td><span class="pill fixd">FIXED</span></td><td>Board L8 relabelled for the west road.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/XRbiiWNfUcUrKsbPw2Lci1">Slice Production Pack</a></td><td><span class="pill fixd">FIXED</span></td><td>L8 and the city gate kit renamed for the west road; open question closed.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/XnfznjAHtYmo7CsrJjpfuy">HUD</a> · <a href="https://claude.ai/artifact/LKsgkcF8EtSuibVTFqQPba">Icons</a> · <a href="https://claude.ai/artifact/MvDdNi7CCqr5FCuLPg77N1">Title Logo 2</a></td><td><span class="pill fixd">FIXED</span></td><td>Power hexes corrected in the earlier pass.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/5VCMtitSwinakhrPuSSFm7">Key Art</a></td><td><span class="pill flag">FLAG</span></td><td>The rendered images carry the old arc colours. Re-render after Oriid picks a frame.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/1JsQy7uQzvqFQrhLBn9VUp">Labyrinth Interiors v1</a></td><td><span class="pill flag">FLAG</span></td><td>Light shafts in #FFF0B0 sit close to Dawnlight. Minor; Interiors 2 replaces it.</td></tr>
+      <tr><td>Embodiment aura images (Drive)</td><td><span class="pill flag">FLAG</span></td><td>Old aura PNGs predate the hex lock. Model Sheets now shows the correct auras.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/LXo5J8Liw8cDfLGvqRm8bT">Lighting Cards</a>, <a href="https://claude.ai/artifact/1twC9MRoAN1YRu7eqybPfJ">UI Motion</a>, <a href="https://claude.ai/artifact/1GoEBAn6kDgtQnEYkE9jTk">Power Effects</a>, <a href="https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H">Slice Pose Sheets</a>, <a href="https://claude.ai/artifact/DFF7tT9GG1dUFVP1BHnQfb">Region Concepts</a>, <a href="https://claude.ai/artifact/5AWpoMU77ywUR5m2RbbuxG">Companion Portraits</a>, <a href="https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt">Dialogue Portraits</a>, <a href="https://claude.ai/artifact/WL9EYf4rM8mMciNu8dVr2t">Slice Environments</a>, <a href="https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1">Lumen Ring Crowds</a>, <a href="https://claude.ai/artifact/3sD35NoWvXsinrjNghA3Tx">Overtime Course</a>, <a href="https://claude.ai/artifact/MCEG9qFptLipzAH8PALmzb">Lucendra Landmarks</a>, <a href="https://claude.ai/artifact/5UtHhms2ScdpebSWstYSxQ">Rabbit Folk Warren</a>, <a href="https://claude.ai/artifact/4tsyXP1YqsXEnasdgJJ4fu">Seven Endings</a>, <a href="https://claude.ai/artifact/9d9TZWNWbgR4AHPJxcWVzz">Rebirth Creator</a>, <a href="https://claude.ai/artifact/6sftZjom6dfKt55WVA4YoA">World Regions</a>, <a href="https://claude.ai/artifact/WVkc46VwSHMj8yc7uSoZXS">Style Test</a>, <a href="https://claude.ai/artifact/N5C7eyfTjG7hG9TstKn38n">Five Hybrids</a>, <a href="https://claude.ai/artifact/3krXRNNCtVW2UHLehkoX4z">Cast Lineup</a>, <a href="https://claude.ai/artifact/J2LzHZsASfCtMnPSxVwCGo">Citadel Options</a>, <a href="https://claude.ai/artifact/Pefb7HWraYeuWkjmrsoczD">Lumen Ring Options</a>, <a href="https://claude.ai/artifact/QrX7vQ2D86bqyZ33toPr5d">Lucendra City</a>, <a href="https://claude.ai/artifact/1QtkUdBa9FbQNxDHfoPPVW">Art Direction</a></td><td><span class="pill ok">OK</span></td><td>No contradictions found. Ice, lamp and cloth blues on World Regions, Slice Places and the endings are environment or fabric colours, not powers.</td></tr>
+      <tr><td><a href="https://claude.ai/artifact/7CNvqumQ8MYXPPTSN7bqk7">Old Labyrinth Interiors</a>, <a href="https://claude.ai/artifact/6tb63kDt92EeZaofz1bVDx">Lumen Ring Concept</a></td><td><span class="pill sup">SUPERSEDED</span></td><td>Kept for history; newer pages replace them.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Checked and consistent everywhere</h3>
+  <ul>
+    <li>Cassius has silver hair #C9C6C0 on every page that shows him.</li>
+    <li>Wade matches canon: brown hair, blue eyes, face unscarred, grey tabard, normal longsword.</li>
+    <li>No page shows the Vestal. Priest pages list six.</li>
+    <li>No Seventh Lamp, lamp-bearer or lent shade remains in text or views.</li>
+  </ul>
+  <h3>Name checks, no change made</h3>
+  <ul>
+    <li>The Cinder Warden is "lamp-headed" and one labyrinth area is called the "Lamp Cellars". These are names of things, not lamp lore, so they stay unless the story thread says otherwise.</li>
+    <li>The Keepers page still holds an unused geometry group from the cut lent-shade view. It never renders.</li>
+  </ul>
+</section>
+</div>

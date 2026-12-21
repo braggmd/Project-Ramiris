@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "kings_tomb",
+  "band": "story",
+  "danger": 6,
+  "healthMult": 1.2,
+  "reachable": [
+    4,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "tomb_shadows",
+      "weight": 1,
+      "units": [
+        {
+          "def": "thrall_warden",
+          "count": 2
+        },
+        {
+          "def": "cult_adept",
+          "count": 1
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "wardPool": [
+        "Thermal",
+        "Aqua",
+        "Kinetic",
+        "Luminous"
+      ]
+    }
+  ]
+}

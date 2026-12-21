@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companions in Combat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Companions in combat v1 · DRAFT</div><h1>Companions in Combat</h1>
+<p class="lede">How each companion fights beside the player: their stance and job in a fight, the mark they leave on a foe, and the tandem where the player's weave art sets that mark off. Each mark has its own read on the foe, so the player can see at a glance which tandem is ready. Wade never speaks: his callouts are gestures for the camera and a small icon on the HUD. Roles, marks and set-offs follow the story thread's Companions in combat note; looks follow the cast sheet.</p></header>
+<nav><a href="#s0">Line-up</a><a href="#s1">Saiya</a><a href="#s2">Rhen</a><a href="#s3">Kaelin</a><a href="#s4">Lirael</a><a href="#s5">Wade</a><a href="#s6">Wade's gestures</a></nav>
+<div id="list"></div>
+<footer>2D stand-ins. Sources: Claude/story/Companions_in_combat_v1_OPTION.md and scripts/encounters/companion_combat_v1.json (roles, marks, set-offs, callouts), Claude/systems/Combat_weapons_and_weave_v1_OPTION.md (the weave arts), Claude/art/tools/cast_data.js (looks), Enemy Tells Kit (tells).</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*BOSS*/
+</script>
+<script>
+/*COMP*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(14,14,20,.82)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+function wrap(c,t,x,y,mw,lh=19,f='400 14px "Source Sans 3",sans-serif',col='rgba(255,250,240,.85)'){c.font=f;c.fillStyle=col;c.textAlign='left';let line='';t.split(' ').forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);y+=lh;line=w}else line=tt});if(line)c.fillText(line,x,y)}
+const W=2300;const DK=['#101018','#16161e'];
+const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+const k=110;
+function fourPanels(id,title,tg,P,notes){sec(id,title,tg,660,c=>{bands(c,0,0,W,660,DK);const pw=W/4,gy=520;P.forEach((p,i)=>{const x0=i*pw;c.save();c.beginPath();c.rect(x0+8,8,pw-16,644);c.clip();arena(c,x0,0,pw,660,i+id.length);p[2](c,x0,gy,pw);c.restore();tag(c,p[0],x0+30,44);wrap(c,p[1],x0+22,74,pw-60);});},notes)}
+
+sec('s0','Line-up','with the player, 1 m = 150 px',620,c=>{bands(c,0,0,W,620,DK);const gy=500,s=150,sp=W/6.4;
+ ['saiya','rhen','kaelin','lirael','wade'].forEach((id,i)=>{const x=sp*.9+i*sp;comp(c,id,x,gy,s);const C=CMP[id];tag(c,C.n,x,gy+50,'center');mono(c,C.w,x,gy+78,'center','rgba(255,250,240,.8)',13);mono(c,C.role+(C.pw?' · '+(id==='rhen'?'Volt':id==='kaelin'?'Thrum':'Aqua'):' · no power'),x,gy+100,'center',C.pw||'rgba(255,250,240,.6)',13)});
+ player(c,sp*.9+5*sp,gy,s,{pose:'ready'});tag(c,'the player',sp*.9+5*sp,gy+50,'center');
+ tag(c,'Each mark shows on the foe in the companion\'s colour, so the ready tandem reads without a callout.',40,40)},
+ 'Saiya keeps her merchant\'s hood and coat and fights with two stilettos. Rhen is in Clan hide and felt with the sickle sword. Kaelin wears the reed cloak and carries the quarterstaff. Lirael is in moss-green layers with the long boarding spear. Wade fights in plate with his visor down and his armoured left gauntlet, the same kit as in the duel, now on the player\'s side.');
+
+fourPanels('s1','Saiya: the knife','twin stilettos, no power; best finisher, worst at taking hits',[
+ ['In a fight','circles to the target\'s back and strings Jab (x2 from behind); never trades hits',(c,x0,gy,pw)=>{enemy(c,x0+pw*.5,gy,k,'cultist','windup');comp(c,'saiya',x0+pw*.78,gy,k);player(c,x0+pw*.18,gy,k,{pose:'ready'});c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.arc(x0+pw*.5,gy,pw*.3,0.2,Math.PI*.9);c.stroke();c.setLineDash([])}],
+ ['Mark: opened up','her flank cuts thin the guard: the break bar fills 25% faster for 6 s',(c,x0,gy,pw)=>{enemy(c,x0+pw*.5,gy,k,'cultist','idle');mkOpened(c,x0+pw*.5,gy,k);comp(c,'saiya',x0+pw*.8,gy,k)}],
+ ['Set off: any weave art','any art on an opened-up foe fills the rest of its break bar at once',(c,x0,gy,pw)=>{enemy(c,x0+pw*.6,gy,k,'cultist','broken');brokenMark(c,x0+pw*.6,gy-k*2.3,k*.35);player(c,x0+pw*.25,gy,k,{pose:'cast',power:'#E0442A'});artFx(c,'flame',x0+pw*.3,gy,k);comp(c,'saiya',x0+pw*.86,gy,k*.9)}],
+ ['Use your power here: salt flask','she has no power; once per fight she throws salt at the spot (blind 2 s)',(c,x0,gy,pw)=>{enemy(c,x0+pw*.65,gy,k,'cultist','idle');c.fillStyle='rgba(255,255,255,.85)';const R=rng(4);for(let i=0;i<60;i++)c.fillRect(x0+pw*.55+R()*90,gy-k*1.9+R()*60,3,3);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(x0+pw*.3,gy-k*1.3);c.quadraticCurveTo(x0+pw*.45,gy-k*2.3,x0+pw*.6,gy-k*1.7);c.stroke();c.setLineDash([]);comp(c,'saiya',x0+pw*.25,gy,k)}]],
+ 'Saiya\'s read is speed and position: she is always on the far side of the target, and her mark is three white cut lines on the foe with a cream bar. Her Gut stab on a reeling foe counts as a crushing blow, so she often takes the finish when the player is busy.');
+
+fourPanels('s2','Rhen: the rider\'s blade','sickle sword and Volt; holds the middle and draws the crowd',[
+ ['In a fight','mid range; the Slash string\'s last swing hits a wide arc, so two foes at once',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k*.9,'cultist','idle');enemy(c,x0+pw*.82,gy,k*.9,'thrall','idle');comp(c,'rhen',x0+pw*.35,gy,k);c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=6;c.beginPath();c.arc(x0+pw*.4,gy-k,k*1.6,-.8,.6);c.stroke();c.restore()}],
+ ['Mark: charged','his Volt leaves the strongest foe near the player charged for 8 s (every 12 s)',(c,x0,gy,pw)=>{enemy(c,x0+pw*.6,gy,k,'warden','idle');mkCharged(c,x0+pw*.6,gy,k);comp(c,'rhen',x0+pw*.22,gy,k,{cast:1})}],
+ ['Set off: Undertow','water on a charged foe: wet and charged at once, a burst that stuns all within 3 m',(c,x0,gy,pw)=>{[.5,.68,.84].forEach((f,j)=>enemy(c,x0+pw*f,gy,k*.85,'cultist','broken'));stunBurst(c,x0+pw*.66,gy-k*.8,k*1.6);player(c,x0+pw*.18,gy,k,{pose:'cast',power:'#245CDC'});artFx(c,'undertow',x0+pw*.2,gy,k)}],
+ ['Set off: Lightning lunge','a lunge into a charged foe chains to the two nearest foes',(c,x0,gy,pw)=>{enemy(c,x0+pw*.55,gy,k*.85,'warden','broken');enemy(c,x0+pw*.78,gy-20,k*.75,'cultist','broken');enemy(c,x0+pw*.88,gy+10,k*.75,'thrall','broken');player(c,x0+pw*.3,gy,k,{pose:'cast',power:'#C77DFF'});artFx(c,'lunge',x0+pw*.18,gy,k);voltArc(c,[[x0+pw*.55,gy-k*.9],[x0+pw*.78,gy-k*.9]],3,1);voltArc(c,[[x0+pw*.78,gy-k*.9],[x0+pw*.88,gy-k*.8]],4,1)}]],
+ 'Rhen\'s mark is Volt itself: violet arcs over the foe and a violet glow, the same read as live metal in the world. He shocks a pool foes stand in, never one the player stands in, and calls out wet foes. His "Use your power here" puts Volt at the spot: a pool goes live, a foe, crystal or metal is charged.');
+
+fourPanels('s3','Kaelin: the breaker','quarterstaff and Thrum; fills break bars fastest',[
+ ['In a fight','Blunt string on the foe with the fullest bar; the Overhead fills 40% by itself',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k,'hulk','idle');mkBar(c,x0+pw*.62,gy-k*2.6,k,.75,'#ffe8b0','break bar');comp(c,'kaelin',x0+pw*.3,gy,k);c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=6;c.beginPath();c.arc(x0+pw*.42,gy-k*1.2,k*.9,-2.4,-.4);c.stroke();c.restore()}],
+ ['Mark: rattled','Thrum every 14 s on the player\'s foe: its guard drops for 4 s',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k,'warden','idle');mkRattled(c,x0+pw*.62,gy,k);comp(c,'kaelin',x0+pw*.24,gy,k,{cast:1})}],
+ ['Set off: Ringing blow','on a rattled foe it breaks outright',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k,'warden','broken');brokenMark(c,x0+pw*.62,gy-k*2.3,k*.35);player(c,x0+pw*.3,gy,k,{pose:'cast',power:'#3FE0B0'});artFx(c,'ring',x0+pw*.3,gy,k)}],
+ ['Set off: Shatter slam','on a rattled group it breaks every foe with a bar over half',(c,x0,gy,pw)=>{[.3,.55,.8].forEach((f,j)=>{enemy(c,x0+pw*f,gy-(j%2)*10,k*.8,'cultist','broken');brokenMark(c,x0+pw*f,gy-k*2.0,k*.25)});artFx(c,'frost',x0+pw*.5,gy,k*1.3);c.save();c.globalAlpha=.85;player(c,x0+pw*.5,gy+30,k*.9,{pose:'cast',power:'#96C4FF'});c.restore()}]],
+ 'Kaelin\'s mark is Thrum\'s: teal rings around the foe\'s middle and a teal bar for the 4 s guard drop. Kaelin also rings cracked walls and glass near the player and calls them out. "Use your power here" rattles every foe within 4 m, rings cracked rebuilt stone apart, and shatters ice and glass.');
+
+fourPanels('s4','Lirael: the reach and the mend','boarding spear and Aqua; controls space',[
+ ['In a fight','fights at the far end of the spear\'s reach; Driving lunge closes on foes going for the player',(c,x0,gy,pw)=>{enemy(c,x0+pw*.75,gy,k,'hunter','windup');comp(c,'lirael',x0+pw*.28,gy,k);player(c,x0+pw*.1,gy,k*.9,{pose:'ready'})}],
+ ['Mark: wet','Aqua on the biggest group every 12 s: wet for 10 s; puts out fire near the player',(c,x0,gy,pw)=>{[.55,.75].forEach(f=>{enemy(c,x0+pw*f,gy,k*.9,'cultist','idle');mkWet(c,x0+pw*f,gy,k*.9)});comp(c,'lirael',x0+pw*.22,gy,k,{cast:1})}],
+ ['Set off: Shatter slam','on wet foes: frozen solid, a free crushing blow on each',(c,x0,gy,pw)=>{[.55,.78].forEach(f=>{enemy(c,x0+pw*f,gy,k*.9,'cultist','idle');frozenSolid(c,x0+pw*f,gy,k*.95)});player(c,x0+pw*.25,gy,k,{pose:'cast',power:'#96C4FF'});artFx(c,'frost',x0+pw*.25,gy,k)}],
+ ['Set off: Lightning lunge','into wet foes: the whole wet group is shocked',(c,x0,gy,pw)=>{[.55,.72,.88].forEach(f=>{enemy(c,x0+pw*f,gy,k*.8,'cultist','broken');mkWet(c,x0+pw*f,gy,k*.8,.6)});c.fillStyle='rgba(36,92,220,.35)';c.beginPath();c.ellipse(x0+pw*.72,gy+6,pw*.25,18,0,0,7);c.fill();voltArc(c,[[x0+pw*.5,gy],[x0+pw*.72,gy+8],[x0+pw*.92,gy]],8,1);player(c,x0+pw*.3,gy,k,{pose:'cast',power:'#C77DFF'});artFx(c,'lunge',x0+pw*.2,gy,k)}]],
+ 'Lirael\'s mark is Aqua\'s: blue drips on the foe and a wet patch at its feet, the same as soaked ground in the world. She mends the player once per fight under 30 percent health (not in co-op) and holds a chokepoint on Hold. "Use your power here" soaks every foe in 4 m and leaves a pool, or puts a fire out in steam.');
+
+fourPanels('s5','Wade: the wall','Good branch only, from the Act 4 door; silent',[
+ ['In a fight','steps between the player and the strongest foe; iron guard holds the front 2.5 s',(c,x0,gy,pw)=>{enemy(c,x0+pw*.75,gy,k,'hulk','windup');comp(c,'wade',x0+pw*.48,gy,k,{swordA:-.2});player(c,x0+pw*.15,gy,k*.9,{pose:'ready'})}],
+ ['Mark: held','a foe locked against his guard stands still for 3 s',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k,'warden','idle');mkHeld(c,x0+pw*.62,gy,k);comp(c,'wade',x0+pw*.4,gy,k,{swordA:.4})}],
+ ['Set off: any weave art','any art on a held foe lands as if it were broken',(c,x0,gy,pw)=>{enemy(c,x0+pw*.62,gy,k,'warden','broken');brokenMark(c,x0+pw*.62,gy-k*2.3,k*.35);comp(c,'wade',x0+pw*.42,gy,k*.9,{swordA:.4});player(c,x0+pw*.15,gy,k,{pose:'cast',power:'#3FE0B0'});artFx(c,'ring',x0+pw*.18,gy,k)}],
+ ['Set off: Flame arc','round a held group: every one of them burning',(c,x0,gy,pw)=>{[.55,.72,.88].forEach(f=>{enemy(c,x0+pw*f,gy,k*.8,'cultist','idle');c.save();c.globalCompositeOperation='lighter';G(c,x0+pw*f,gy-k*.6,k*.6,'#FF7A2E',.7);c.restore()});comp(c,'wade',x0+pw*.42,gy,k*.9,{swordA:.4});player(c,x0+pw*.15,gy,k,{pose:'cast',power:'#E0442A'});artFx(c,'flame',x0+pw*.4,gy,k*1.3)}]],
+ 'Wade\'s mark is his own body: the foe is pinned against his gauntlet, shown with a steel ring and a steel bar. He never takes a kill the player is closer to, and parries a string aimed at the player once every 10 s. "Use your power here" plants him at the spot in iron guard until told otherwise.');
+
+sec('s6','Wade\'s gestures','every callout is a gesture for the camera, plus a small HUD icon',760,c=>{bands(c,0,0,W,760,DK);const G8=[['unblockable_tell','shoves you clear with his gauntlet, takes it on his shoulder','hand'],['behind_you','turns his helm to your back and points the sword','back'],['tandem_ready','locks a foe on his gauntlet and looks at you','shield'],['tandem_done','nods once','nod'],['player_low','plants himself in front of you, sword low','plant'],['revived_player','holds out the gauntlet and pulls you up','hand'],['order_follow','two fingers to his helm','two'],['order_hold','drives the sword point into the ground','plant']];
+ const pw=W/4;G8.forEach((g,i)=>{const x0=(i%4)*pw,y0=Math.floor(i/4)*370;c.save();c.beginPath();c.rect(x0+8,y0+8,pw-16,354);c.clip();arena(c,x0,y0,pw,370,30+i);const gy=y0+320;
+  if(i===0){comp(c,'wade',x0+pw*.5,gy,95,{swordA:.3});player(c,x0+pw*.2,gy,90);c.save();c.globalCompositeOperation='lighter';G(c,x0+pw*.8,gy-120,60,'#b0182c',.6);c.restore()}
+  else if(i===4){player(c,x0+pw*.2,gy,90,{pose:'idle'});comp(c,'wade',x0+pw*.48,gy,95,{swordA:.9});enemy(c,x0+pw*.8,gy,85,'cultist','windup')}
+  else if(i===1){player(c,x0+pw*.3,gy,90);enemy(c,x0+pw*.1,gy,85,'cultist','windup');comp(c,'wade',x0+pw*.65,gy,95,{swordA:-1.4})}
+  else if(i===2){enemy(c,x0+pw*.72,gy,95,'warden','idle');mkHeld(c,x0+pw*.72,gy,95);comp(c,'wade',x0+pw*.5,gy,95,{swordA:.4});player(c,x0+pw*.18,gy,85)}
+  else if(i===5){comp(c,'wade',x0+pw*.4,gy,95,{swordA:.2});kneelFig(c,x0+pw*.7,gy,90,'#655a48','#2e2018',{skin:'#c98f69',legs:'#2b2d3a'})}
+  else if(i===6){comp(c,'wade',x0+pw*.5,gy,100,{swordA:.2});c.fillStyle='#4a4e58';c.fillRect(x0+pw*.5-18,gy-190,10,40)}
+  else if(i===7){comp(c,'wade',x0+pw*.5,gy,100,{sword:false});bbSword(c,x0+pw*.5+45,gy-110,120,Math.PI,'#c8ccd6',4)}
+  else comp(c,'wade',x0+pw*.5,gy,100,{swordA:[0,-1.2,.4,0,0,.3,0,0][i]});
+  gestureIcon(c,x0+pw-50,y0+60,26,g[2]);c.restore();tag(c,g[0],x0+28,y0+44);wrap(c,g[1],x0+20,y0+74,pw-110,18,'400 13px "Source Sans 3",sans-serif')});
+ },'The HUD shows each gesture as a small round icon by Wade\'s portrait for 2 s, so it reads even when he is off camera. The animator owns the gestures; these frames only fix what each one is. Narration never covers them and they are never recorded.');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

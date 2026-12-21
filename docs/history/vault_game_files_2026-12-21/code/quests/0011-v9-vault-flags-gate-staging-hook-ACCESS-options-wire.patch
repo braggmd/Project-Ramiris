@@ -1,0 +1,657 @@
+From 897f9b2c2c2f7ac9c78c65586629e5f5d0e942ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 02:17:52 +0000
+Subject: [PATCH] v9: vault flags, gate staging hook, ACCESS options wired or
+ pruned [DRAFT]
+
+- Encounters "sets": flags set when a fight ends won or spared; the three
+  vault fights (enc_3_02a/b/c) set vault.veil/sunscar/mire.cleared.
+- Systems/GateStage: the four gates' world spots and a Stage hook for the
+  combat thread's GateFights.Stage; RegionKit calls it once per approach
+  (60 m in, re-armed past 120 m).
+- ACCESS wired: text size (interface scale), sound captions with the side
+  (data/text/sound_captions.json, UI/AccessOverlay), the beat ring (the
+  Bellwright's bells), aim help (lock aim damping 0.5), auto pick-up (ready
+  nodes within 2.5 m), puzzle timing assist (puzzle time x0.67).
+- Pruned: sound direction marks (captions carry the side; COMBAT has
+  off-screen tells), one-hand layout (remap + hold-or-toggle), puzzle outlines.
+- Test: levels (loose ends 12/04).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/enc_3_02a.json               |   1 +
+ data/encounters/enc_3_02b.json               |   1 +
+ data/encounters/enc_3_02c.json               |   1 +
+ data/text/sound_captions.json                |  31 +++++
+ scripts/Remiris/Audio/AudioHooks.cs          |   3 +
+ scripts/Remiris/Core/AccessOptions.cs        |  33 +++--
+ scripts/Remiris/Levels/HoarfrostKit.cs       |   2 +-
+ scripts/Remiris/Levels/KeeperArena.cs        |   1 +
+ scripts/Remiris/Levels/OpenKits.cs           |   2 +-
+ scripts/Remiris/Levels/PyreKit.cs            |   2 +-
+ scripts/Remiris/Levels/RegionKit.cs          |  40 +++++-
+ scripts/Remiris/Player/PlayerController.cs   |   2 +-
+ scripts/Remiris/Story/Encounters.cs          |   4 +
+ scripts/Remiris/Systems/GateStage.cs         |  23 ++++
+ scripts/Remiris/Systems/SystemsBoot.cs       |   3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  48 +++++++
+ scripts/Remiris/UI/AccessOverlay.cs          | 127 +++++++++++++++++++
+ scripts/Remiris/UI/SettingsMenu.cs           |   9 +-
+ 18 files changed, 309 insertions(+), 24 deletions(-)
+ create mode 100644 data/text/sound_captions.json
+ create mode 100644 scripts/Remiris/Systems/GateStage.cs
+ create mode 100644 scripts/Remiris/UI/AccessOverlay.cs
+
+diff --git a/data/encounters/enc_3_02a.json b/data/encounters/enc_3_02a.json
+index e8617a3..d6e3bc8 100644
+--- a/data/encounters/enc_3_02a.json
++++ b/data/encounters/enc_3_02a.json
+@@ -10,6 +10,7 @@
+   "goal": "Win the fight: Whispering Veil vault.",
+   "win": "boss_down",
+   "teaches": "Fight under the trees.",
++  "sets": ["vault.veil.cleared"],
+   "ends_on": "The roost's Warden.",
+   "waves": [
+     {
+diff --git a/data/encounters/enc_3_02b.json b/data/encounters/enc_3_02b.json
+index 3cab2ce..e553694 100644
+--- a/data/encounters/enc_3_02b.json
++++ b/data/encounters/enc_3_02b.json
+@@ -10,6 +10,7 @@
+   "goal": "Win the fight: Sunscar Depths vault.",
+   "win": "all_down",
+   "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
++  "sets": ["vault.sunscar.cleared"],
+   "ends_on": "Both Hulks.",
+   "waves": [
+     {
+diff --git a/data/encounters/enc_3_02c.json b/data/encounters/enc_3_02c.json
+index 9161e3f..4e0962d 100644
+--- a/data/encounters/enc_3_02c.json
++++ b/data/encounters/enc_3_02c.json
+@@ -9,6 +9,7 @@
+   "order": "before",
+   "goal": "Win the fight: Abyssal Mire vault.",
+   "win": "boss_down",
++  "sets": ["vault.mire.cleared"],
+   "ends_on": "The heronry's tallest Stiltwing.",
+   "waves": [
+     {
+diff --git a/data/text/sound_captions.json b/data/text/sound_captions.json
+new file mode 100644
+index 0000000..a72114d
+--- /dev/null
++++ b/data/text/sound_captions.json
+@@ -0,0 +1,31 @@
++{
++  "_comment": "[DRAFT - Claude] 12/04: sound captions (ACCESS tab). Sound id (Audio/AudioCatalog) to the words shown. The page adds the side (left, right, behind) for sounds that play somewhere. Sounds not listed get no caption. Story text owners may reword.",
++  "captions": {
++    "thrall_growl": "growl",
++    "thrall_snarl": "snarl",
++    "hulk_roar": "roar",
++    "hulk_step": "heavy steps",
++    "thrall_step": "footsteps",
++    "thrall_sniff": "sniffing",
++    "perilous_horn": "a horn: an unblockable strike",
++    "enemy_tell": "a strike winding up",
++    "guard_clash": "blades clash",
++    "scream_far": "a scream, far off",
++    "scream_near": "a scream",
++    "lockdown_horn": "the lockdown horn",
++    "nomad_whistle": "a whistle",
++    "sting_seen": "you've been seen",
++    "sting_chase": "they're chasing you",
++    "sting_search": "they're searching",
++    "spotted_sting": "spotted",
++    "heartbeat": "your heartbeat",
++    "overload_warning": "your power strains",
++    "overload_critical": "your power is about to break",
++    "lamp_shatter": "glass shatters",
++    "conduit_ring": "a conduit rings",
++    "equinox_chime": "a chime",
++    "boss_phase": "the fight turns",
++    "crowd_murmur": "a crowd murmurs",
++    "rock_impact": "a stone lands"
++  }
++}
+diff --git a/scripts/Remiris/Audio/AudioHooks.cs b/scripts/Remiris/Audio/AudioHooks.cs
+index 2dfbfa8..b8a89e5 100644
+--- a/scripts/Remiris/Audio/AudioHooks.cs
++++ b/scripts/Remiris/Audio/AudioHooks.cs
+@@ -18,6 +18,8 @@ public partial class AudioHooks : Node
+     public static int Missing { get; private set; }
+     public static int TotalPlays { get; private set; }
+     public static event Action<string> Played;
++    /// <summary>12/04: a sound with where it played (null: not positional), for the sound captions.</summary>
++    public static event Action<string, Vector3?> PlayedAt;
+ 
+     readonly List<AudioStreamPlayer> _p2 = new();
+     readonly List<AudioStreamPlayer3D> _p3 = new();
+@@ -53,6 +55,7 @@ public partial class AudioHooks : Node
+         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
+         PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec);
+         Played?.Invoke(id);
++        PlayedAt?.Invoke(id, at);
+         if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
+         var stream = Stream(id);
+         if (spec.Positional && at.HasValue)
+diff --git a/scripts/Remiris/Core/AccessOptions.cs b/scripts/Remiris/Core/AccessOptions.cs
+index c4f0a9b..80bbd2a 100644
+--- a/scripts/Remiris/Core/AccessOptions.cs
++++ b/scripts/Remiris/Core/AccessOptions.cs
+@@ -29,29 +29,38 @@ public static class AccessOptions
+     public static float SubtitleBackground = 0.6f; // 0 = none, 1 = solid
+     public static bool SpeakerNames = true;
+     public static bool SoundCaptions;              // "[growl, left]", "[bells: warrant 2]"
+-    public static bool SoundDirectionMarks;        // off-screen attacks and alarms
++    // (12/04 pruned: sound direction marks; sound captions say the side, and the COMBAT tab has off-screen tells)
+     public static bool VisualBeatRing;             // the Bellwright's rhythm as a ring
+     public static float VolVoice = 0.9f, VolInterface = 0.7f;
+     // ---- Moving and timing
+     public static bool ToggleSprint, ToggleAim, ToggleCrouch;   // block and wheels stay GameOptions.HoldBlock / HoldWheels
+     public static bool SlowOnPerfectParry, AimHelp, AutoPickUp;
+     public static bool PuzzleTimingAssist;         // timing rooms run slower, same answer
+-    public static bool OneHandLayout;              // a preset on top of rebinding
++    // (12/04 pruned: the one-hand layout; the remap screen and hold-or-toggle cover it)
+     public static bool CardDiceTimersOff, FishingHoldOnly;      // side activities
+     // ---- Thinking and reading
+-    public static bool PuzzleOutlines;
++    // (12/04 pruned: puzzle outlines; every puzzle piece already glows by its power)
+     public static bool QuestPinAlways = true;
+ 
+     public static event Action Changed;
+ 
++    // ---- 12/04 read points (Systems wiring: UI/AccessOverlay, RegionKit, OpenKits, PlayerController)
++    /// <summary>Puzzle time runs at this rate with the timing assist on: the same answer, more time to give it.</summary>
++    public static float PuzzleTimeScale => PuzzleTimingAssist ? 0.67f : 1f;
++    /// <summary>Mouse yaw damping toward a locked foe (built 0.2); aim help raises it.</summary>
++    public static float LockAimDamping(float built) => AimHelp ? Math.Max(built, 0.5f) : built;
++    public const float AutoPickUpReach = 2.5f;
++    /// <summary>Tell listeners an option changed (the menu calls it after a row writes).</summary>
++    public static void NotifyChanged() => Changed?.Invoke();
++
+     public static void ResetDefaults()
+     {
+         ColourMode = 0; HighContrastTells = false; ElementShapes = true; TextSize = 0;
+-        SubtitleSize = 1; SubtitleBackground = 0.6f; SpeakerNames = true; SoundCaptions = SoundDirectionMarks = VisualBeatRing = false;
++        SubtitleSize = 1; SubtitleBackground = 0.6f; SpeakerNames = true; SoundCaptions = VisualBeatRing = false;
+         VolVoice = 0.9f; VolInterface = 0.7f;
+         ToggleSprint = ToggleAim = ToggleCrouch = false; SlowOnPerfectParry = AimHelp = AutoPickUp = false;
+-        PuzzleTimingAssist = OneHandLayout = CardDiceTimersOff = FishingHoldOnly = false;
+-        PuzzleOutlines = false; QuestPinAlways = true;
++        PuzzleTimingAssist = CardDiceTimersOff = FishingHoldOnly = false;
++        QuestPinAlways = true;
+         Changed?.Invoke();
+     }
+ 
+@@ -61,13 +70,13 @@ public static class AccessOptions
+         S("version", Version);
+         S("colour_mode", ColourMode); S("high_contrast_tells", HighContrastTells); S("element_shapes", ElementShapes); S("text_size", TextSize);
+         S("subtitle_size", SubtitleSize); S("subtitle_background", SubtitleBackground); S("speaker_names", SpeakerNames);
+-        S("sound_captions", SoundCaptions); S("sound_direction_marks", SoundDirectionMarks); S("visual_beat_ring", VisualBeatRing);
++        S("sound_captions", SoundCaptions); S("visual_beat_ring", VisualBeatRing);
+         S("vol_voice", VolVoice); S("vol_interface", VolInterface);
+         S("toggle_sprint", ToggleSprint); S("toggle_aim", ToggleAim); S("toggle_crouch", ToggleCrouch);
+         S("slow_on_perfect_parry", SlowOnPerfectParry); S("aim_help", AimHelp); S("auto_pick_up", AutoPickUp);
+-        S("puzzle_timing_assist", PuzzleTimingAssist); S("one_hand_layout", OneHandLayout);
++        S("puzzle_timing_assist", PuzzleTimingAssist);
+         S("card_dice_timers_off", CardDiceTimersOff); S("fishing_hold_only", FishingHoldOnly);
+-        S("puzzle_outlines", PuzzleOutlines); S("quest_pin_always", QuestPinAlways);
++        S("quest_pin_always", QuestPinAlways);
+     }
+ 
+     /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
+@@ -81,13 +90,13 @@ public static class AccessOptions
+         ElementShapes = B("element_shapes", true); TextSize = I("text_size", 0, TextSizes.Length - 1);
+         SubtitleSize = I("subtitle_size", 1, SubtitleSizes.Length - 1); SubtitleBackground = F("subtitle_background", 0.6f);
+         SpeakerNames = B("speaker_names", true); SoundCaptions = B("sound_captions", false);
+-        SoundDirectionMarks = B("sound_direction_marks", false); VisualBeatRing = B("visual_beat_ring", false);
++        VisualBeatRing = B("visual_beat_ring", false);
+         VolVoice = F("vol_voice", 0.9f); VolInterface = F("vol_interface", 0.7f);
+         ToggleSprint = B("toggle_sprint", false); ToggleAim = B("toggle_aim", false); ToggleCrouch = B("toggle_crouch", false);
+         SlowOnPerfectParry = B("slow_on_perfect_parry", false); AimHelp = B("aim_help", false); AutoPickUp = B("auto_pick_up", false);
+-        PuzzleTimingAssist = B("puzzle_timing_assist", false); OneHandLayout = B("one_hand_layout", false);
++        PuzzleTimingAssist = B("puzzle_timing_assist", false);
+         CardDiceTimersOff = B("card_dice_timers_off", false); FishingHoldOnly = B("fishing_hold_only", false);
+-        PuzzleOutlines = B("puzzle_outlines", false); QuestPinAlways = B("quest_pin_always", true);
++        QuestPinAlways = B("quest_pin_always", true);
+         Changed?.Invoke();
+     }
+ 
+diff --git a/scripts/Remiris/Levels/HoarfrostKit.cs b/scripts/Remiris/Levels/HoarfrostKit.cs
+index 0e9bacd..64b850d 100644
+--- a/scripts/Remiris/Levels/HoarfrostKit.cs
++++ b/scripts/Remiris/Levels/HoarfrostKit.cs
+@@ -183,7 +183,7 @@ public partial class HoarfrostKit : Node3D
+     static bool Hot(StatusHost h) => h != null && (h.Has(StatusIds.Heated) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Burn));
+     static void Clear(StatusHost h) { foreach (var id in h.Active.Keys.ToList()) h.Remove(id); }
+ 
+-    public override void _PhysicsProcess(double delta) => Step((float)delta);
++    public override void _PhysicsProcess(double delta) => Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale);   // 12/04: puzzle timing assist
+ 
+     /// <summary>One slice of puzzle time (tests call it).</summary>
+     public void Step(float d)
+diff --git a/scripts/Remiris/Levels/KeeperArena.cs b/scripts/Remiris/Levels/KeeperArena.cs
+index 838d793..fb17706 100644
+--- a/scripts/Remiris/Levels/KeeperArena.cs
++++ b/scripts/Remiris/Levels/KeeperArena.cs
+@@ -254,6 +254,7 @@ public partial class KeeperArena : SiteKit
+         _answerLeft = LevelTuning.AnswerWindow;
+         _beatLeft = LevelTuning.BellBeat;
+         Ring?.Invoke(_ringing);
++        Remiris.UI.AccessOverlay.Beat();   // 12/04: the beat ring (ACCESS) for players who can't hear the bells
+         if (KaelinHums && _pattern.Count > 0) RingSoon?.Invoke(_pattern.Peek());
+     }
+ 
+diff --git a/scripts/Remiris/Levels/OpenKits.cs b/scripts/Remiris/Levels/OpenKits.cs
+index 31a9c63..41a4115 100644
+--- a/scripts/Remiris/Levels/OpenKits.cs
++++ b/scripts/Remiris/Levels/OpenKits.cs
+@@ -109,7 +109,7 @@ public abstract partial class SiteKit : Node3D
+         bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use)
+                    || Remiris.Coop.CoopWorld.OtherSeatUse(GetTree());   // v9 co-op: either player works a piece
+         HookSeatCasts();
+-        Step((float)delta, use);
++        Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale, use);   // 12/04: the puzzle timing assist
+     }
+ 
+     /// <summary>One step (tests drive it with their own Use state).</summary>
+diff --git a/scripts/Remiris/Levels/PyreKit.cs b/scripts/Remiris/Levels/PyreKit.cs
+index d5a0888..40bf12c 100644
+--- a/scripts/Remiris/Levels/PyreKit.cs
++++ b/scripts/Remiris/Levels/PyreKit.cs
+@@ -168,7 +168,7 @@ public partial class PyreKit : Node3D
+         if (cages.Count > 0 && cages.All(c => c.Count(l => l.Lit) == 1)) Level.OpenDoor(_sealDoor);
+     }
+ 
+-    public override void _PhysicsProcess(double delta) => Step((float)delta);
++    public override void _PhysicsProcess(double delta) => Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale);   // 12/04: puzzle timing assist
+ 
+     /// <summary>One slice of puzzle time (tests call it).</summary>
+     public void Step(float d)
+diff --git a/scripts/Remiris/Levels/RegionKit.cs b/scripts/Remiris/Levels/RegionKit.cs
+index cf32a22..03358ea 100644
+--- a/scripts/Remiris/Levels/RegionKit.cs
++++ b/scripts/Remiris/Levels/RegionKit.cs
+@@ -107,7 +107,44 @@ public partial class RegionKit : SliceKit
+     }
+ 
+     // ------------------------------------------------------------------ the world map (Systems/WorldMap, world map thread 12/04)
+-    float _mapT;
++    float _mapT, _gateT;
++    /// <summary>12/04: the four gates' spots (local), filled at build from settlements, sites and the district ring.</summary>
++    public readonly System.Collections.Generic.Dictionary<string, Vector3> GateSpots = new();
++    readonly System.Collections.Generic.HashSet<string> _gateArmed = new();
++    public System.Collections.Generic.List<string> GatesStaged = new();
++    void GateTick(Vector3 local)
++    {
++        if (GateSpots.Count == 0) FindGates();
++        foreach (var (gate, at) in GateSpots)
++        {
++            float dist = (at with { Y = 0 }).DistanceTo(local with { Y = 0 });
++            if (dist > Remiris.Systems.GateStage.Far) { _gateArmed.Add(gate); continue; }
++            if (dist <= Remiris.Systems.GateStage.Near && _gateArmed.Remove(gate))
++            {
++                GatesStaged.Add(gate);
++                Remiris.Systems.GateStage.Call(Level, gate, Level.ToGlobal(at), Level.Player);
++            }
++        }
++    }
++    /// <summary>12/04 ACCESS auto pick-up: ready gathering nodes within reach are taken without pressing Use.</summary>
++    public int AutoPicked { get; private set; }
++    void AutoPick(Vector3 me)
++    {
++        if (!Remiris.Core.AccessOptions.AutoPickUp) return;
++        foreach (var n in Nodes.Where(n => NodeReady(n) && (n.At with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= Remiris.Core.AccessOptions.AutoPickUpReach).ToList())
++            if (Gather(n)) AutoPicked++;
++    }
++    void FindGates()
++    {
++        foreach (var (gate, site) in Remiris.Systems.GateStage.Places)
++        {
++            if (DistrictAt.TryGetValue(site, out var da)) { GateSpots[gate] = Level.ToLocal(da.Item1); continue; }
++            if (Settlements.FirstOrDefault(x => x.Id == site) is { } st) { GateSpots[gate] = Level.ToLocal(st.At); continue; }
++            if (Remiris.Systems.WorldMap.Places.FirstOrDefault(p => p.Id == site) is { } pl) { GateSpots[gate] = new Vector3(pl.X, 0, pl.Z); continue; }
++            if (DistrictRing.FirstOrDefault(x => x.id == site) is { id.Length: > 0 } dr) { float a = Mathf.DegToRad(dr.angle); GateSpots[gate] = new Vector3(Mathf.Cos(a) * dr.r, 0, -Mathf.Sin(a) * dr.r); }
++        }
++        foreach (var g in GateSpots.Keys) _gateArmed.Add(g);
++    }
+     bool _mapHooked;
+     /// <summary>The world level (it has the waystones) feeds the map: where the player is, how travel moves them, and what
+     /// refuses it. Map metres are this level's local x and z.</summary>
+@@ -420,6 +457,7 @@ public partial class RegionKit : SliceKit
+         bool real = me.X < 9e5f;
+         if (CellSize > 0f && real) { _streamT -= d; if (_streamT <= 0f) { _streamT = 0.5f; StreamAt(Level.ToLocal(me)); } }
+         if (_mapHooked && real) { _mapT -= d; if (_mapT <= 0f) { _mapT = 0.5f; var ml = Level.ToLocal(me); Remiris.Systems.WorldMap.Visit(ml.X, ml.Z); } }
++        if (real) { _gateT -= d; if (_gateT <= 0f) { _gateT = 0.5f; GateTick(Level.ToLocal(me)); AutoPick(me); } }
+         if (_doorCooldown > 0f) _doorCooldown -= d;
+         bool storm = real && _storms.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < x.r);
+         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 4455390..a9e6db7 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -487,7 +487,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
+             if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
+             if (CoopYaw != null) CoopLookMouse(mm.Relative.X * ms);   // C1: the co-op camera owns the heading
+-            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
++            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - Remiris.Core.AccessOptions.LockAimDamping(LiveTuning.LockAimAssist) : 1f));
+             Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
+         }
+         else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && !roomMenu && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
+diff --git a/scripts/Remiris/Story/Encounters.cs b/scripts/Remiris/Story/Encounters.cs
+index 9befdef..cbb5c44 100644
+--- a/scripts/Remiris/Story/Encounters.cs
++++ b/scripts/Remiris/Story/Encounters.cs
+@@ -31,6 +31,8 @@ public static class Encounters
+         public string Id = "", Title = "", Act = "", Scene = "", Quest = "", Win = "", Teaches = "", EndsOn = "", Protect = "", Companion = "", Priest = "";
+         /// <summary>The journal line for the fight step, and where it sits in its quest ("before" the last talk, or "after" it).</summary>
+         public string Goal = "", Order = "before";
++        /// <summary>Flags the fight sets when it ends won or spared (12/04: the vaults set vault.&lt;id&gt;.cleared).</summary>
++        public string[] Sets = System.Array.Empty<string>();
+         public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
+         public bool Crowd, Counter, Repeat, Powers = true;
+         public int Moment;
+@@ -96,6 +98,7 @@ public static class Encounters
+             d.Win = Str(r, "win"); d.Teaches = Str(r, "teaches"); d.EndsOn = Str(r, "ends_on"); d.Protect = Str(r, "protect");
+             d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest"); d.Goal = Str(r, "goal");
+             if (Str(r, "order") is { Length: > 0 } ord) d.Order = ord;
++            if (r.TryGetProperty("sets", out var st) && st.ValueKind == JsonValueKind.Array) d.Sets = st.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToArray();
+             d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
+             if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
+             if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
+@@ -188,6 +191,7 @@ public static class Encounters
+         StoryFlags.Clear(Flag(id, "lost"));
+         StoryFlags.Set(Flag(id, outcome));
+         if (outcome == "won") WorldState.Add("encounter.wins");
++        if (Get(id) is { Sets.Length: > 0 } sd) foreach (var f in sd.Sets) StoryFlags.Set(f);
+         Ended?.Invoke(id, outcome);
+         Remiris.Systems.QuestCampaign.Poke();
+     }
+diff --git a/scripts/Remiris/Systems/GateStage.cs b/scripts/Remiris/Systems/GateStage.cs
+new file mode 100644
+index 0000000..6383e87
+--- /dev/null
++++ b/scripts/Remiris/Systems/GateStage.cs
+@@ -0,0 +1,23 @@
++using System;
++using Godot;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: where the four guarded places' guards stand on the world level, and the
++/// hook that stages them. The combat thread's GateFights.Stage(root, gate, centre, player) decides what to stage (the
++/// reckoning when ws.gate.&lt;x&gt; is hostile, the forcing fight when the gate was refused and not yet forced, else
++/// nothing) and sets gate.&lt;x&gt;.forced on a win or spare. Combat wires <see cref="Stage"/> to it; Levels/RegionKit
++/// calls it once each time the player comes within <see cref="Near"/> of a gate (again after leaving past <see cref="Far"/>).</summary>
++public static class GateStage
++{
++    /// <summary>(level root, gate id, the gate's world position, player) to whatever the stage returns (null: nothing staged).</summary>
++    public static Func<Node, string, Vector3, Node3D, object> Stage;
++    public const float Near = 60f, Far = 120f;
++    /// <summary>gate id (data/places/gates.json) to the world-level site or district it sits at.</summary>
++    public static readonly (string Gate, string Site)[] Places =
++    {
++        ("windborne", "windborne_camp"), ("reefborn", "reefborn_village"), ("flame", "w_old_castle"), ("vaults", "civic_heart"),
++    };
++    public static int Calls { get; private set; }
++    public static object Call(Node root, string gate, Vector3 at, Node3D player) { Calls++; return Stage?.Invoke(root, gate, at, player); }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 42be61e..d8deaba 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -13,6 +13,7 @@ public partial class SystemsBoot : Node
+         Shelter.AutoBuild();
+         Growth.Install();   // v9 progression: level table, string growth, smith caps, trust payoffs
+         NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
+-        Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
++        Wealth.Install();
++        Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
+     }
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index a5a357a..91f40a1 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -237,6 +237,7 @@ public partial class CoreLoopTest
+         await WorldTests(origin);
+         await WorldMapTests(origin);
+         await MenusV9Tests();
++        await LooseEndsTests(origin);
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -297,6 +298,53 @@ public partial class CoreLoopTest
+             $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+     }
+ 
++    async Task LooseEndsTests(Vector3 origin)
++    {
++        // ---- 12/04: the vaults set their cleared flags; the gates stage their guards; the ACCESS options are read
++        StoryFlags.ClearPrefix("vault."); StoryFlags.ClearPrefix("encounter.enc_3_02");
++        Encounters.Report("enc_3_02a", "won"); Encounters.Report("enc_3_02b", "spared"); Encounters.Report("enc_3_02c", "lost");
++        bool vaults = StoryFlags.Has("vault.veil.cleared") && StoryFlags.Has("vault.sunscar.cleared") && !StoryFlags.Has("vault.mire.cleared");
++        StoryFlags.ClearPrefix("vault."); StoryFlags.ClearPrefix("encounter.enc_3_02");
++        // gates: walking up to the Windborne camp calls the stage once; leaving and coming back calls it again
++        var staged = new List<string>(); var stage0 = Remiris.Systems.GateStage.Stage;
++        Remiris.Systems.GateStage.Stage = (root, gate, at, pl) => { staged.Add(gate); return null; };
++        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
++        await Frames(3);
++        var k = (RegionKit)lv.Kit;
++        k.Feet = lv.ToGlobal(Vector3.Zero); k.Step(0.6f);
++        var camp = new { At = lv.ToGlobal(k.GateSpots["windborne"]) };
++        k.Feet = camp.At + new Vector3(20, 0, 0); k.Step(0.6f); k.Step(0.6f);
++        int first = staged.Count(g => g == "windborne");
++        k.Feet = camp.At + new Vector3(300, 0, 0); k.Step(0.6f);
++        k.Feet = camp.At; k.Step(0.6f);
++        bool gates = first == 1 && staged.Count(g => g == "windborne") == 2 && k.GateSpots.Count == 4;
++        // auto pick-up takes a ready node in reach
++        Remiris.Core.AccessOptions.AutoPickUp = true;
++        var node = k.Nodes.FirstOrDefault(n => k.NodeReady(n));
++        bool picked = true;
++        if (node != null) { k.Feet = node.At; k.Step(0.6f); picked = k.AutoPicked > 0 && !k.NodeReady(node); }
++        Remiris.Core.AccessOptions.AutoPickUp = false;
++        k.Feet = null; lv.QueueFree(); await Frames(2);
++        Remiris.Systems.GateStage.Stage = stage0;
++        // captions and the beat ring
++        Remiris.UI.AccessOverlay.Install(this); await Frames(2);
++        Remiris.Core.AccessOptions.SoundCaptions = true; Remiris.UI.AccessOverlay.Lines.Clear();
++        Remiris.Audio.AudioHooks.Play("hulk_roar"); Remiris.Audio.AudioHooks.Play("ui_move");
++        bool captions = Remiris.UI.AccessOverlay.Lines.Count == 1 && Remiris.UI.AccessOverlay.Lines[0].Text.StartsWith("[roar");
++        Remiris.Core.AccessOptions.SoundCaptions = false; Remiris.UI.AccessOverlay.Lines.Clear();
++        Remiris.Core.AccessOptions.VisualBeatRing = true; int b0 = Remiris.UI.AccessOverlay.Beats; Remiris.UI.AccessOverlay.Beat();
++        bool beat = Remiris.UI.AccessOverlay.Beats == b0 + 1 && Remiris.UI.AccessOverlay.BeatLeft > 0f;
++        Remiris.Core.AccessOptions.VisualBeatRing = false;
++        Remiris.Core.AccessOptions.PuzzleTimingAssist = true; float slow = Remiris.Core.AccessOptions.PuzzleTimeScale; Remiris.Core.AccessOptions.PuzzleTimingAssist = false;
++        Remiris.Core.AccessOptions.AimHelp = true; float aim = Remiris.Core.AccessOptions.LockAimDamping(0.2f); Remiris.Core.AccessOptions.AimHelp = false;
++        Remiris.Core.AccessOptions.TextSize = 2; await Frames(2);
++        bool text = Mathf.IsEqualApprox(GetTree().Root.ContentScaleFactor, 1.5f);
++        Remiris.Core.AccessOptions.TextSize = 0; await Frames(2);
++        Check(vaults && gates && picked && captions && beat && slow < 1f && aim > 0.2f && text,
++            "levels (loose ends 12/04): a vault fight won or spared sets its vault.<id>.cleared; coming within reach of a gate calls the gate stage once per visit; auto pick-up gathers a ready node in reach; captions name a sound with its side and skip uncaptioned ones; the beat ring pulses; puzzle time slows, aim help rises and text size scales the interface",
++            $"vaults={vaults} gates={gates} ({string.Join(",", staged)}) picked={picked} captions={captions} beat={beat} slow={slow} aim={aim} text={text}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/UI/AccessOverlay.cs b/scripts/Remiris/UI/AccessOverlay.cs
+new file mode 100644
+index 0000000..ef86580
+--- /dev/null
++++ b/scripts/Remiris/UI/AccessOverlay.cs
+@@ -0,0 +1,127 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++
++namespace Remiris.UI;
++
++/// <summary>[DRAFT - Claude] 12/04: the ACCESS options that draw on screen. Sound captions ("[growl, left]") from
++/// data/text/sound_captions.json, the beat ring (the Bellwright's bells and any rhythm a level calls <see cref="Beat"/> for),
++/// and text size (the interface scale). One layer on the tree root, made by SystemsBoot.</summary>
++public partial class AccessOverlay : CanvasLayer
++{
++    public const string CaptionPath = "res://data/text/sound_captions.json";
++    public const float CaptionSeconds = 2.5f, BeatSeconds = 0.6f;
++    static AccessOverlay _inst;
++    static readonly Dictionary<string, string> _captions = new();
++    static bool _loaded, _hooked;
++    public static readonly List<(string Text, float Left)> Lines = new();
++    public static int Beats { get; private set; }
++    public static float BeatLeft { get; private set; }
++    float _scale = -1f;
++    Label _label;
++    BeatDraw _ring;
++
++    public static void Install(Node anyNode)
++    {
++        if (!_hooked) { _hooked = true; Remiris.Audio.AudioHooks.PlayedAt += OnSound; }
++        if (_inst != null && IsInstanceValid(_inst)) return;
++        _inst = new AccessOverlay { Name = "AccessOverlay", Layer = 90 };
++        anyNode.GetTree().Root.CallDeferred(Node.MethodName.AddChild, _inst);
++    }
++
++    static void Load()
++    {
++        _loaded = true; _captions.Clear();
++        if (!Godot.FileAccess.FileExists(CaptionPath)) return;
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(CaptionPath));
++            foreach (var p in doc.RootElement.GetProperty("captions").EnumerateObject()) _captions[p.Name] = p.Value.GetString() ?? "";
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { GD.PushWarning("[access] captions: " + ex.Message); }
++    }
++
++    public static string CaptionFor(string id) { if (!_loaded) Load(); return _captions.GetValueOrDefault(id ?? "", ""); }
++
++    /// <summary>Which side a sound is on, from the active camera: "left", "right", "behind" or "" (ahead or not placed).</summary>
++    public static string SideOf(Vector3? at)
++    {
++        if (at == null || _inst == null || !IsInstanceValid(_inst) || !_inst.IsInsideTree()) return "";
++        var cam = _inst.GetViewport()?.GetCamera3D();
++        if (cam == null) return "";
++        var local = cam.GlobalTransform.AffineInverse() * at.Value;
++        if (local.Length() < 2f) return "";
++        if (local.Z > 0f && Mathf.Abs(local.X) < local.Z) return "behind";
++        if (Mathf.Abs(local.X) < -local.Z * 0.5f) return "";
++        return local.X < 0 ? "left" : "right";
++    }
++
++    static void OnSound(string id, Vector3? at)
++    {
++        if (!AccessOptions.SoundCaptions) return;
++        string words = CaptionFor(id);
++        if (words.Length == 0) return;
++        string side = SideOf(at);
++        string text = "[" + words + (side.Length > 0 ? ", " + side : "") + "]";
++        Lines.RemoveAll(l => l.Text == text);
++        Lines.Add((text, CaptionSeconds));
++        while (Lines.Count > 3) Lines.RemoveAt(0);
++        _inst?.Refresh();
++    }
++
++    /// <summary>A beat a player should see as well as hear (the Bellwright's bells). Shows a ring when the option is on.</summary>
++    public static void Beat()
++    {
++        if (!AccessOptions.VisualBeatRing) return;
++        Beats++; BeatLeft = BeatSeconds;
++        _inst?._ring?.QueueRedraw();
++    }
++
++    public override void _Ready()
++    {
++        ProcessMode = ProcessModeEnum.Always;
++        _label = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
++        _label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
++        _label.OffsetLeft = 40; _label.OffsetTop = -260; _label.OffsetRight = 640; _label.OffsetBottom = -150;
++        _label.VerticalAlignment = VerticalAlignment.Bottom;
++        _label.AddThemeFontSizeOverride("font_size", 22);
++        _label.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
++        _label.AddThemeConstantOverride("outline_size", 6);
++        AddChild(_label);
++        _ring = new BeatDraw { MouseFilter = Control.MouseFilterEnum.Ignore };
++        _ring.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        AddChild(_ring);
++    }
++
++    void Refresh() { if (_label != null) _label.Text = string.Join("\n", Lines.Select(l => l.Text)); }
++
++    public override void _Process(double delta)
++    {
++        float d = (float)delta;
++        if (Lines.Count > 0)
++        {
++            for (int i = 0; i < Lines.Count; i++) Lines[i] = (Lines[i].Text, Lines[i].Left - d);
++            int n = Lines.RemoveAll(l => l.Left <= 0f);
++            if (n > 0) Refresh();
++        }
++        if (BeatLeft > 0f) { BeatLeft = Mathf.Max(0f, BeatLeft - d); _ring.QueueRedraw(); }
++        // text size: the interface scale (menus, HUD, notes). 3D is unchanged.
++        float want = AccessOptions.TextScale[Math.Clamp(AccessOptions.TextSize, 0, AccessOptions.TextScale.Length - 1)];
++        if (!Mathf.IsEqualApprox(want, _scale)) { _scale = want; GetTree().Root.ContentScaleFactor = want; }
++    }
++
++    partial class BeatDraw : Control
++    {
++        public override void _Draw()
++        {
++            if (BeatLeft <= 0f) return;
++            float k = 1f - BeatLeft / BeatSeconds;
++            var c = Size * 0.5f;
++            float r = 40f + 140f * k;
++            DrawArc(c, r, 0, Mathf.Tau, 64, new Color(1f, 0.95f, 0.7f, 1f - k), 6f);
++        }
++    }
++}
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index f6fa9ce..12fcbd6 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -312,7 +312,6 @@ public partial class SettingsMenu : CanvasLayer
+         Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
+         Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
+         Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
+-        Toggle_(p, "acc_sound_marks", "Sound direction marks", "Marks at the screen edge for off-screen attacks and alarms.", () => AccessOptions.SoundDirectionMarks, v => AccessOptions.SoundDirectionMarks = v);
+         Toggle_(p, "acc_beat_ring", "Visual beat ring", "Shows a rhythm as a ring (the Bellwright's fight).", () => AccessOptions.VisualBeatRing, v => AccessOptions.VisualBeatRing = v);
+         Slider(p, "vol_voice", "Voice volume", "Spoken lines and barks.", 0f, 1f, 0.05f, () => AccessOptions.VolVoice, v => AccessOptions.VolVoice = v, Pct);
+         Slider(p, "vol_interface", "Interface volume", "Menu moves, confirms, saves and quest stings.", 0f, 1f, 0.05f, () => AccessOptions.VolInterface, v => AccessOptions.VolInterface = v, Pct);
+@@ -324,12 +323,10 @@ public partial class SettingsMenu : CanvasLayer
+         Toggle_(p, "acc_aim_help", "Aim help", "Throws and casts bend a little toward the target.", () => AccessOptions.AimHelp, v => AccessOptions.AimHelp = v);
+         Toggle_(p, "acc_auto_pickup", "Auto pick-up", "Walk over loot to take it.", () => AccessOptions.AutoPickUp, v => AccessOptions.AutoPickUp = v);
+         Toggle_(p, "acc_puzzle_timing", "Puzzle timing assist", "Timing rooms run slower. Same answer.", () => AccessOptions.PuzzleTimingAssist, v => AccessOptions.PuzzleTimingAssist = v);
+-        Toggle_(p, "acc_one_hand", "One-hand layout", "A preset on top of your bindings.", () => AccessOptions.OneHandLayout, v => AccessOptions.OneHandLayout = v);
+         Toggle_(p, "acc_card_timers_off", "No timers in card and dice games", "Tavern games wait for you.", () => AccessOptions.CardDiceTimersOff, v => AccessOptions.CardDiceTimersOff = v);
+         Toggle_(p, "acc_fishing_hold", "Fishing: hold only", "No button mashing when reeling.", () => AccessOptions.FishingHoldOnly, v => AccessOptions.FishingHoldOnly = v);
+         p.AddChild(UiKit.Text("Pad triggers can be rebound on the CONTROLS tab: select an action, then pull the trigger.", 16, UiKit.Muted));
+         Header(p, "THINKING AND READING");
+-        Toggle_(p, "acc_puzzle_outlines", "Puzzle outlines", "Outlines the parts of a puzzle you can use.", () => AccessOptions.PuzzleOutlines, v => AccessOptions.PuzzleOutlines = v);
+         Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
+         var reset = UiKit.MenuButton("RESET ACCESSIBILITY", new Vector2(340, 52), 18);
+         reset.Pressed += () => GameOptions.Set(() => { AccessOptions.ResetDefaults(); HoldToggle.ClearAll(); });
+@@ -459,11 +456,11 @@ public partial class SettingsMenu : CanvasLayer
+         S("brightness", GameOptions.Brightness);
+         S("vol_voice", AccessOptions.VolVoice); S("vol_interface", AccessOptions.VolInterface); S("acc_subtitle_bg", AccessOptions.SubtitleBackground);
+         foreach (var (id, v) in new[] { ("acc_high_contrast", AccessOptions.HighContrastTells), ("acc_element_shapes", AccessOptions.ElementShapes), ("acc_speaker_names", AccessOptions.SpeakerNames),
+-            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_sound_marks", AccessOptions.SoundDirectionMarks), ("acc_beat_ring", AccessOptions.VisualBeatRing),
++            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_beat_ring", AccessOptions.VisualBeatRing),
+             ("acc_toggle_sprint", AccessOptions.ToggleSprint), ("acc_toggle_aim", AccessOptions.ToggleAim), ("acc_toggle_crouch", AccessOptions.ToggleCrouch),
+             ("acc_slow_parry", AccessOptions.SlowOnPerfectParry), ("acc_aim_help", AccessOptions.AimHelp), ("acc_auto_pickup", AccessOptions.AutoPickUp),
+-            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_one_hand", AccessOptions.OneHandLayout), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
+-            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_puzzle_outlines", AccessOptions.PuzzleOutlines), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
++            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
++            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
+         void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
+         C("cb_timing_window", CombatAssists.TimingWindow); C("cb_tell_lead", CombatAssists.TellLead); C("cb_slow_perilous", CombatAssists.SlowOnPerilous ? 1 : 0);
+         C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_tell_colours", CombatAssists.ColourSet);
+-- 
+2.43.0
+

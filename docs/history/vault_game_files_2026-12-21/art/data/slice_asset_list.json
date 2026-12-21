@@ -1,0 +1,775 @@
+{
+ "locations": [
+  {
+   "id": "L1",
+   "name": "The family flat",
+   "when": "Origin night, 0:00",
+   "assets": [
+    {
+     "id": "ENV_flat_shell",
+     "name": "Flat interior shell (two rooms under the eaves)",
+     "class": "Kit piece",
+     "priority": "P1",
+     "notes": "Plaster walls, timber beams, one window onto the festival"
+    },
+    {
+     "id": "PR_flat_stove",
+     "name": "Iron stove with fire glow",
+     "class": "Prop, large",
+     "priority": "P1",
+     "notes": "Emissive fire, the first Pyre echo"
+    },
+    {
+     "id": "PR_flat_table_set",
+     "name": "Table, three stools, bed, wool rug",
+     "class": "Prop, small",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "NPC_family_parents",
+     "name": "Two parents (Loving family origin)",
+     "class": "Named NPC",
+     "priority": "P1",
+     "notes": "Crowd base bodies with unique heads"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "The Lumen Ring at the Festival, and the escape streets",
+   "when": "Festival, speech, Cascade, 0:02 to 0:26; teen job, 0:48",
+   "assets": [
+    {
+     "id": "LM_ring_pillar",
+     "name": "Lumen pillar (Inheritance light at the centre)",
+     "class": "Hero landmark",
+     "priority": "P0",
+     "notes": "Seamless pale stone, light at the top; the walk-toward light"
+    },
+    {
+     "id": "LM_ring_halo",
+     "name": "Halo viaduct ring, 184 m across, 14 m up",
+     "class": "Hero landmark",
+     "priority": "P0",
+     "notes": "Walkway on top, built as 16 repeating arch segments"
+    },
+    {
+     "id": "KT_ring_arcade",
+     "name": "Arcade kit: arch, shopfront, corner, stair",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Brick and timber Rebuilt layer"
+    },
+    {
+     "id": "KT_street_house",
+     "name": "Street house kit: 3 widths, 2 to 4 floors, roof ridges, chimneys, gutters",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Also the rooftop parkour route"
+    },
+    {
+     "id": "PR_fest_stall",
+     "name": "Market stall, three roof colours, a collapsed version",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Low roofs at child climb height (1.2 m)"
+    },
+    {
+     "id": "PR_fest_dais",
+     "name": "The Dais and speaking stage",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "PR_fest_cart_gap",
+     "name": "Cart with crawl space beneath",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Child hides here for the speech"
+    },
+    {
+     "id": "PR_fest_bellpost",
+     "name": "Bell post for the bell game, plus the alley bell",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "Bell must ring visibly (swing animation)"
+    },
+    {
+     "id": "PR_lamp_post",
+     "name": "Street lamp, lit and dark variants",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "Emissive glass; the lamp row goes dark down one side"
+    },
+    {
+     "id": "PR_fest_lanterns",
+     "name": "Festival lantern strings",
+     "class": "Prop, small",
+     "priority": "P1",
+     "notes": "Instanced; sway shader, no cloth sim"
+    },
+    {
+     "id": "PR_street_grate",
+     "name": "Sewer grate, closed and burst open",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "Thralls come up through these at the Cascade"
+    },
+    {
+     "id": "PR_fest_wick",
+     "name": "Lamp-tender's wick pole",
+     "class": "Prop, small",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "NPC_ring_folk",
+     "name": "Eight Ring folk (lamp-tender, Guard, stall keepers)",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "CR_crowd_kit",
+     "name": "Crowd kit: 4 age stages, 6 jobs, district colour sets",
+     "class": "Crowd NPC",
+     "priority": "P0",
+     "notes": "See the Lumen Ring crowds page"
+    },
+    {
+     "id": "NPC_hooded_child",
+     "name": "The hooded child (face never shown)",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "NPC_cassius",
+     "name": "Cassius at the speech (silver hair)",
+     "class": "Hero character",
+     "priority": "P0",
+     "notes": "Cutscene only in the slice"
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "The Citadel stair",
+   "when": "The first fight, 0:26",
+   "assets": [
+    {
+     "id": "KT_cit_stair",
+     "name": "Citadel stair kit: flight, landing, wrought rail, gate arch",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Star Bastion design"
+    },
+    {
+     "id": "PR_cit_banner",
+     "name": "Guard banners (blue, gold trim)",
+     "class": "Prop, small",
+     "priority": "P1",
+     "notes": "Rigid, sway shader"
+    },
+    {
+     "id": "PR_corpse_blade",
+     "name": "Fallen Guard's blade (pickup)",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "The first weapon"
+    },
+    {
+     "id": "NPC_wade",
+     "name": "Wade (grey Cult tabard, longsword, scars off the face)",
+     "class": "Hero character",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "NPC_katrina",
+     "name": "Katrina",
+     "class": "Hero character",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "NPC_guard",
+     "name": "King's Guard (blue-grey cape)",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": "Shared rig, three head swaps"
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "name": "The overflow shelter",
+   "when": "Lockdown, 0:30",
+   "assets": [
+    {
+     "id": "ENV_shelter_hall",
+     "name": "Brick hall under iron arches",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "PR_shelter_cot",
+     "name": "Cot (made and slept-in)",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Instanced in two rows"
+    },
+    {
+     "id": "PR_shelter_doors",
+     "name": "Four household doors with lamps; Tovik's door has the only cold blue lamp",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "NPC_household_heads",
+     "name": "Brin, Pell, Rook, Tovik",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": "Brin is the full household in the slice"
+    },
+    {
+     "id": "NPC_shelter_elder",
+     "name": "Shelter elder",
+     "class": "Named NPC",
+     "priority": "P1",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "name": "Brin's Muster Stair and the teen job",
+   "when": "The years and the Guard roll, 0:42 to 0:58",
+   "assets": [
+    {
+     "id": "KT_muster_stair",
+     "name": "Broad civic stair and brick Guard post",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Iron notice boards, no cloth"
+    },
+    {
+     "id": "PR_training_set",
+     "name": "Training dummies, weapon rack",
+     "class": "Prop, large",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "PR_pay_table",
+     "name": "Pay table and food stall",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "First wage and the first shop"
+    },
+    {
+     "id": "LM_crystal_shrine",
+     "name": "Crystal shrine (save, rest, Soul Level)",
+     "class": "Hero landmark",
+     "priority": "P0",
+     "notes": "Used across the whole game"
+    },
+    {
+     "id": "NPC_brin",
+     "name": "Brin Calder",
+     "class": "Hero character",
+     "priority": "P0",
+     "notes": "Three frames: stance, dodge, parry"
+    }
+   ]
+  },
+  {
+   "id": "L6",
+   "name": "The Warrenrow relief hall",
+   "when": "The Almoner, 0:38",
+   "assets": [
+    {
+     "id": "ENV_relief_hall",
+     "name": "Relief hall interior",
+     "class": "Kit piece",
+     "priority": "P1",
+     "notes": "Warm and safe on purpose"
+    },
+    {
+     "id": "PR_hall_ovens",
+     "name": "Three bread ovens, loaf tables, blanket stacks",
+     "class": "Prop, large",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "NPC_ysolde",
+     "name": "Ysolde Varn, the Almoner",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "id": "L7",
+   "name": "The First King's temple",
+   "when": "The Awakening, 0:58",
+   "assets": [
+    {
+     "id": "LM_temple_colonnade",
+     "name": "Open-roof Inheritance colonnade",
+     "class": "Hero landmark",
+     "priority": "P0",
+     "notes": "Seamless pale stone, no joints"
+    },
+    {
+     "id": "PR_temple_seal",
+     "name": "Dawnlight floor seal with seven sockets",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Sockets light as powers are won (later)"
+    },
+    {
+     "id": "PR_temple_stone",
+     "name": "Waist-high stone with the glowing hand mark",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Emissive hand"
+    },
+    {
+     "id": "NPC_temple_keeper",
+     "name": "The temple keeper",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "id": "L8",
+   "name": "The rail, the city gate and the road to the Crowns",
+   "when": "The road west, 1:02",
+   "assets": [
+    {
+     "id": "KT_rail_platform",
+     "name": "Stone platform, verdigris canopy",
+     "class": "Kit piece",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "VH_tram_car",
+     "name": "Short brick tram car",
+     "class": "Prop, large",
+     "priority": "P1",
+     "notes": "Animated doors, wheels"
+    },
+    {
+     "id": "KT_city_gate",
+     "name": "Gate arch between round towers",
+     "class": "Kit piece",
+     "priority": "P1",
+     "notes": ""
+    },
+    {
+     "id": "ENV_crowns_road",
+     "name": "Road, quarry terraces, Crowns terrain",
+     "class": "Kit piece",
+     "priority": "P1",
+     "notes": "Terrain plus 6 rock pieces"
+    },
+    {
+     "id": "LM_observatory",
+     "name": "Aetherium Observatory, green copper dome",
+     "class": "Hero landmark",
+     "priority": "P1",
+     "notes": "Seen from the road and the Pyre gate"
+    },
+    {
+     "id": "LM_pyre_gate",
+     "name": "Iron oven door in the rock (the Pyre gate)",
+     "class": "Hero landmark",
+     "priority": "P0",
+     "notes": "Riveted, warm, ember seams"
+    }
+   ]
+  },
+  {
+   "id": "L9",
+   "name": "Labyrinth 1: the Lamp Cellars (rooms 1 to 6)",
+   "when": "Pyre, 1:07 to 1:34",
+   "assets": [
+    {
+     "id": "KT_cellar",
+     "name": "Cellar stone kit: wall, floor, arch, stair, roots",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Dark basalt, root mass and fibres"
+    },
+    {
+     "id": "PR_cellar_lamp",
+     "name": "Cellar lamp, cold and lit",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "The puzzle object; reads at 20 m"
+    },
+    {
+     "id": "PR_root_door",
+     "name": "Root door (burnable)",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Burn states: whole, charring, gone"
+    },
+    {
+     "id": "PR_oil_channel",
+     "name": "Oil channel pieces",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Fire travels along it (VFX)"
+    },
+    {
+     "id": "PR_cage_set",
+     "name": "r4 cages: round, square, three-sided, a pair each",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": "Shapes carry the puzzle, colour-blind safe"
+    },
+    {
+     "id": "PR_wax_seal",
+     "name": "Door wax seals: grey, amber, running orange",
+     "class": "Prop, small",
+     "priority": "P0",
+     "notes": "Stamped with the cage shape"
+    },
+    {
+     "id": "PR_smoke_gallery",
+     "name": "Smoke gallery hangings and grates",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "PR_sealed_store",
+     "name": "Sealed store, burn and climb routes, blast crack",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "EN_thrall",
+     "name": "Thrall (goat-skull sludge body)",
+     "class": "Enemy, common",
+     "priority": "P0",
+     "notes": "Also the Cascade"
+    },
+    {
+     "id": "EN_handler",
+     "name": "Cult Handler",
+     "class": "Enemy, common",
+     "priority": "P0",
+     "notes": "Also the Cascade"
+    },
+    {
+     "id": "EN_pack_hunter",
+     "name": "Pack Hunter",
+     "class": "Enemy, common",
+     "priority": "P0",
+     "notes": "Also the stair"
+    },
+    {
+     "id": "EN_ward_adept",
+     "name": "Ward adept, tier 2, frost ward",
+     "class": "Enemy, warded",
+     "priority": "P0",
+     "notes": "Room 5"
+    },
+    {
+     "id": "NPC_echo",
+     "name": "The Echo (a figure of light)",
+     "class": "Named NPC",
+     "priority": "P0",
+     "notes": "Shader on the player body, no new mesh"
+    }
+   ]
+  },
+  {
+   "id": "L10",
+   "name": "The Keeper arena: the furnace hall",
+   "when": "The Cinder Warden, 1:34 to 1:42",
+   "assets": [
+    {
+     "id": "ENV_furnace_hall",
+     "name": "Round furnace hall with the ceiling vent",
+     "class": "Kit piece",
+     "priority": "P0",
+     "notes": "Vent shows the buried dusk sky"
+    },
+    {
+     "id": "PR_brazier",
+     "name": "Brazier, six, three states (cold, lit, feeding the Warden)",
+     "class": "Prop, large",
+     "priority": "P0",
+     "notes": ""
+    },
+    {
+     "id": "BS_cinder_warden",
+     "name": "The Cinder Warden, lamp-headed construct",
+     "class": "Keeper boss",
+     "priority": "P0",
+     "notes": "Adapting ward, phase 2 drinks fire"
+    }
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "rig": "Player, child",
+   "priority": "P0",
+   "clips": "idle, walk, run, sprint, crouch-sneak, crawl, climb 1.2 m, throw, use, pick up, hide-still breathing, grab and struggle, escape shove, fall, land, cower, talk idle"
+  },
+  {
+   "rig": "Player, teen and adult",
+   "priority": "P0",
+   "clips": "all of the child set at adult size, plus light combo (3), heavy (2), parry, counter, dodge (4 ways), hit (front, back, heavy), wall-run, wall kick, high climb, mantle, cast Pyre (tap, hold, release), finisher Forge Fall, death into the calcify hold pose, sit, sleep on a cot, talk gestures (6)"
+  },
+  {
+   "rig": "Wade",
+   "priority": "P0",
+   "clips": "idle, walk, head turn (the speech), longsword draw, overhead strike (cutscene), stand guard"
+  },
+  {
+   "rig": "Brin",
+   "priority": "P0",
+   "clips": "idle, demonstrate stance, slow attack (teaching), parry and counter, talk gestures (4)"
+  },
+  {
+   "rig": "Named NPCs (shared rig)",
+   "priority": "P0",
+   "clips": "idle (3), walk, talk gestures (6), kneel, sit, point, give item, sweep, vendor call"
+  },
+  {
+   "rig": "Crowd (shared rig)",
+   "priority": "P0",
+   "clips": "idle (4), walk (2 speeds), cheer, clap, flee, cower, look up, child run and tag"
+  },
+  {
+   "rig": "King's Guard",
+   "priority": "P0",
+   "clips": "idle, patrol walk, alert, attack, block, death (flash and stone)"
+  },
+  {
+   "rig": "Thrall",
+   "priority": "P0",
+   "clips": "shamble, lurch run, sniff and turn to noise, grab, attack, hit, death (black goo)"
+  },
+  {
+   "rig": "Handler",
+   "priority": "P0",
+   "clips": "walk, command gesture, attack, hit, death"
+  },
+  {
+   "rig": "Pack Hunter",
+   "priority": "P0",
+   "clips": "prowl, run, rear tell, lunge, bite, staggered by a parry, hit, death"
+  },
+  {
+   "rig": "Ward adept",
+   "priority": "P0",
+   "clips": "walk, cast frost, raise ward, ward cracks reaction, hit, death"
+  },
+  {
+   "rig": "Cinder Warden",
+   "priority": "P0",
+   "clips": "idle, walk, slam, sweep, lamp-head flare, drink from a brazier (phase 2), stagger, receive the finisher, collapse"
+  },
+  {
+   "rig": "Faces (heroes and named NPCs)",
+   "priority": "P1",
+   "clips": "blend shapes for neutral, glad, angry, afraid, hurt; blink; jaw open for speech. Matches the dialogue portraits"
+  }
+ ],
+ "vfx": [
+  {
+   "effect": "Pyre cast, hit, ward break, finisher",
+   "priority": "P0",
+   "ref": "Power effects page: Pyre row"
+  },
+  {
+   "effect": "Frost ward shell, tier 2, and its crack",
+   "priority": "P0",
+   "ref": "Power effects page: ward shells"
+  },
+  {
+   "effect": "Adapting ward, tier 3 (Cinder Warden)",
+   "priority": "P0",
+   "ref": "Power effects page: ward shells"
+  },
+  {
+   "effect": "Death flash and white-stone calcify",
+   "priority": "P0",
+   "ref": "Power effects page: calcification stages"
+  },
+  {
+   "effect": "Wounds: faint light (people), black goo (Cult and Thralls)",
+   "priority": "P0",
+   "ref": "Pose sheets: hit frames"
+  },
+  {
+   "effect": "Embodiment level 1, Pyre overflow",
+   "priority": "P1",
+   "ref": "Model sheets: embodiment"
+  },
+  {
+   "effect": "Lamps, lanterns, ember seams, the Lumen pillar light",
+   "priority": "P0",
+   "ref": "Emissive materials plus glow, no particles"
+  },
+  {
+   "effect": "Bell ring ripple (the noise lesson)",
+   "priority": "P0",
+   "ref": "One ring decal, 400 ms"
+  },
+  {
+   "effect": "Sludge from the grates (Cascade)",
+   "priority": "P0",
+   "ref": "Mesh plus scrolling material"
+  },
+  {
+   "effect": "Fire along the oil channel, root door burning",
+   "priority": "P0",
+   "ref": "Flipbook flames in toon bands"
+  },
+  {
+   "effect": "Smoke gallery smoke (cover)",
+   "priority": "P0",
+   "ref": "Large soft cards, 3 band colours"
+  },
+  {
+   "effect": "The Echo (light figure, one lamp ahead)",
+   "priority": "P0",
+   "ref": "Shader on the player mesh"
+  },
+  {
+   "effect": "Awakening: hand mark glow and the vision",
+   "priority": "P0",
+   "ref": "Emissive plus a full-screen dusk wash"
+  },
+  {
+   "effect": "Brazier fire, and the Warden drinking it",
+   "priority": "P0",
+   "ref": "Fire stream flipbook toward the head"
+  },
+  {
+   "effect": "Parry spark, hit spark, dust on landing",
+   "priority": "P1",
+   "ref": "Shared small kit"
+  }
+ ],
+ "tiers": [
+  {
+   "class": "Hero character",
+   "examples": "Player (child, teen), Wade, Brin, Katrina",
+   "pc_tris": "25k",
+   "deck_tris": "15k",
+   "lods": "3 (50%, 25%)",
+   "tex_pc": "2048 albedo + 1024 mask",
+   "tex_deck": "1024 + 512",
+   "bones": "90 (30 face)"
+  },
+  {
+   "class": "Named NPC",
+   "examples": "Ysolde, temple keeper, lamp-tender, household heads, hooded child",
+   "pc_tris": "12k",
+   "deck_tris": "8k",
+   "lods": "3",
+   "tex_pc": "1024",
+   "tex_deck": "512",
+   "bones": "65 (12 face)"
+  },
+  {
+   "class": "Crowd NPC",
+   "examples": "Festival crowd, shelter, city streets",
+   "pc_tris": "4k",
+   "deck_tris": "2.5k",
+   "lods": "2 + impostor",
+   "tex_pc": "shared 1024 atlas",
+   "tex_deck": "shared 512 atlas",
+   "bones": "35, no face"
+  },
+  {
+   "class": "Enemy, common",
+   "examples": "Thrall, Handler, Pack Hunter",
+   "pc_tris": "8k to 10k",
+   "deck_tris": "5k to 6k",
+   "lods": "3",
+   "tex_pc": "1024",
+   "tex_deck": "512",
+   "bones": "55"
+  },
+  {
+   "class": "Enemy, warded",
+   "examples": "Ward adept (tier 2)",
+   "pc_tris": "12k",
+   "deck_tris": "8k",
+   "lods": "3",
+   "tex_pc": "1024 + ward shell",
+   "tex_deck": "512",
+   "bones": "60"
+  },
+  {
+   "class": "Keeper boss",
+   "examples": "Cinder Warden",
+   "pc_tris": "40k",
+   "deck_tris": "25k",
+   "lods": "3",
+   "tex_pc": "2048 + emissive",
+   "tex_deck": "1024",
+   "bones": "110"
+  },
+  {
+   "class": "Hero landmark",
+   "examples": "Lumen pillar, Halo ring, Observatory dome, oven door, temple stone",
+   "pc_tris": "30k to 60k",
+   "deck_tris": "20k to 35k",
+   "lods": "auto 4 + far impostor",
+   "tex_pc": "2048 (trim + unique)",
+   "tex_deck": "1024",
+   "bones": "-"
+  },
+  {
+   "class": "Kit piece (modular)",
+   "examples": "Arcade wall, stair flight, cellar wall, roof ridge",
+   "pc_tris": "0.5k to 3k",
+   "deck_tris": "same, fewer pieces placed",
+   "lods": "auto",
+   "tex_pc": "shared trim sheets 2048",
+   "tex_deck": "1024",
+   "bones": "-"
+  },
+  {
+   "class": "Prop, large",
+   "examples": "Stall, cot row, oven, tram car, brazier",
+   "pc_tris": "2k to 8k",
+   "deck_tris": "1.5k to 5k",
+   "lods": "auto",
+   "tex_pc": "shared atlas or 512 unique",
+   "tex_deck": "256",
+   "bones": "-"
+  },
+  {
+   "class": "Prop, small",
+   "examples": "Bell, wick, cup, ledger, blade",
+   "pc_tris": "0.2k to 1.5k",
+   "deck_tris": "0.2k to 1k",
+   "lods": "auto, cull at 40 m",
+   "tex_pc": "shared atlas",
+   "tex_deck": "shared atlas",
+   "bones": "-"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_crown_terraces_rain_1:b,P4 barks,Ambient chatter,Ambient chatter,Courier,It's raining on the white stone. Tell the rain.,natural and conversational; a real person at a real distance,matter-of-fact,3,4.0,6,Retainer: Keep your boots off the white stone.,amb_crown_terraces_rain_1:b,1/1,,Passing two idle NPCs in crown_terraces at rain,

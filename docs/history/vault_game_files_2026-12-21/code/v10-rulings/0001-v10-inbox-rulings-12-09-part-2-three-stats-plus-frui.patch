@@ -1,0 +1,2247 @@
+From ebfc34323875aefa25f2307834baf1f5d5f1bfe4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 22:04:54 +0000
+Subject: [PATCH] v10 inbox rulings (12/09) part 2: three stats plus fruit, the
+ talk ring, the coaching reader [DRAFT - Claude]
+
+- RAM-11 (Design C, genre lock 12/05): Attr is Physical, Magical, Intelligence. Might/Stamina/Agility -> Physical,
+  Willpower/Attunement -> Magical, Precision/Presence -> Intelligence. One point and one fruit a Soul Level; a finished
+  relic set pays one extra fruit (Growth.RelicSetDone). Physical drives weapon damage (0.018 a point, Oriid's card),
+  Intelligence the price cut. Old saves and reborn souls naming the old seven get their points back (AttrFold.Restore).
+  gen_progression.py: pointsPerLevel 1, fruitPerLevel 1. Skills page shows the three by name and the fruit count.
+- RAM-14/42/10: the talk ring (Systems/TalkRing, data/world/talk_ring.json from tools/gen_talk_ring.py). Hold LT /
+  right mouse on someone in reach out of a fight: Y/1 Greet, B/2 Antagonise, X/3 Ask (tier 2+, the talk file's first
+  questions), A/4 Talk (tier 1). On the Ring's folk in open play. E still opens a talk (or the smith); R1 is block only.
+  While the ring is open the triggers, jump and hotkeys 1-4 wait. Antagonise: shove rule (first of a day free, then
+  disorder with a Guard in sight); moods talk.mood.<name>. Teach-once card tp_focus_ring.
+- RAM-41: Systems/Coaching reads coaching.json: once per save, nudge after 3 fails (never on Harsh), Settings toggle
+  "Coaching lines", talks that already speak a line mark it taught, Help GUIDE lists "What you have learned".
+  Wired: wanted, lose wanted, first bed, first lead, first virtue movement.
+- Validate: TalkRing and Coaching join --validate-data (OK; every silent talk has its talk_spots row).
+
+Tests: new tag rulings 4/4. Full suite 1692 passed + 13 failed on missing local art (LFS stubs in this checkout);
+after restoring the art, the failed tags (anim, castanim, festart, lefthand, m1, onboard, stageart, yard, frontart) all
+pass. Baseline on 7972aa8: 1709 passed, 1 failed (yard flake).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVGQkh1axEbw8crG9tm
+---
+ data/progression/growth.json                  | 223 ++++++++---------
+ data/text/combat_onboarding.json              |  16 +-
+ data/text/skills.json                         |  10 +-
+ data/world/talk_ring.json                     | 233 ++++++++++++++++++
+ project.godot                                 |  20 ++
+ scripts/Remiris/Core/GameOptions.cs           |   5 +-
+ scripts/Remiris/Levels/Rebirth.cs             |   3 +-
+ scripts/Remiris/Levels/SliceKit.cs            |   1 +
+ scripts/Remiris/Levels/WorldSaves.cs          |   6 +-
+ scripts/Remiris/Player/PlayerController.cs    |   9 +-
+ .../Player/PlayerControllerTalkRing.cs        |  16 ++
+ scripts/Remiris/Shared/Constants.cs           |   2 +-
+ scripts/Remiris/Story/Campaign.cs             |  63 ++++-
+ scripts/Remiris/Story/CombatBarks.cs          |   7 +
+ scripts/Remiris/Story/CombatPrompts.cs        |   2 +
+ scripts/Remiris/Story/Law.cs                  |   2 +
+ scripts/Remiris/Systems/Coaching.cs           | 127 ++++++++++
+ scripts/Remiris/Systems/Growth.cs             |  65 +++--
+ scripts/Remiris/Systems/SystemsBoot.cs        |   1 +
+ scripts/Remiris/Systems/SystemsData.cs        |   2 +
+ scripts/Remiris/Systems/TalkRing.cs           | 225 +++++++++++++++++
+ scripts/Remiris/Systems/Virtues.cs            |   1 +
+ scripts/Remiris/Systems/WorldContent.cs       |   2 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels3.cs  |   4 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |   4 +-
+ scripts/Remiris/Tests/CoreLoopTestOnboard.cs  |   4 +-
+ scripts/Remiris/Tests/CoreLoopTestRulings.cs  | 112 +++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs       |   1 +
+ scripts/Remiris/Tests/CoreLoopTestV6b.cs      |  24 +-
+ scripts/Remiris/Tests/ScreenshotDirectorV6.cs |   2 +-
+ scripts/Remiris/UI/FieldBookPage.cs           |   7 +
+ scripts/Remiris/UI/SettingsMenu.cs            |   3 +-
+ scripts/Remiris/UI/SkillsPage.cs              |   5 +-
+ scripts/Remiris/UI/TalkInput.cs               |  16 +-
+ scripts/Remiris/V6/Skills.cs                  |  77 ++++--
+ tools/gen_progression.py                      |  18 +-
+ tools/gen_talk_ring.py                        | 128 ++++++++++
+ tools/sim_balance.py                          |   2 +-
+ 38 files changed, 1240 insertions(+), 208 deletions(-)
+ create mode 100644 data/world/talk_ring.json
+ create mode 100644 scripts/Remiris/Player/PlayerControllerTalkRing.cs
+ create mode 100644 scripts/Remiris/Systems/Coaching.cs
+ create mode 100644 scripts/Remiris/Systems/TalkRing.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestRulings.cs
+ create mode 100644 tools/gen_talk_ring.py
+
+diff --git a/data/progression/growth.json b/data/progression/growth.json
+index 1de8c04..b30dbff 100644
+--- a/data/progression/growth.json
++++ b/data/progression/growth.json
+@@ -3,70 +3,71 @@
+   "schemaVersion": 1,
+   "status": "DRAFT",
+   "soul": {
+-    "useShare": 0.023,
++    "useShare": 0.024,
+     "levels": [
+       0,
+-      81,
+-      167,
+-      258,
+-      354,
+-      455,
+-      561,
+-      672,
+-      788,
+-      910,
+-      1005,
+-      1106,
+-      1213,
+-      1324,
+-      1441,
+-      1563,
+-      1691,
+-      1824,
+-      1962,
+-      2105,
+-      2203,
+-      2306,
+-      2412,
+-      2524,
+-      2639,
+-      2759,
+-      2884,
+-      3013,
+-      3146,
+-      3284,
+-      3427,
+-      3573,
+-      3697,
+-      3830,
+-      3971,
+-      4121,
+-      4280,
+-      4448,
+-      4625,
+-      4811,
+-      5004,
+-      5221,
+-      5463,
+-      5729,
+-      6019,
+-      6326,
+-      6652,
+-      6998,
+-      7364,
+-      7752,
+-      8163,
+-      8600,
+-      9062,
+-      9552,
+-      10071,
+-      10622,
+-      11205,
+-      11824,
+-      12480,
+-      13175
++      82,
++      169,
++      261,
++      358,
++      460,
++      567,
++      679,
++      797,
++      920,
++      1018,
++      1123,
++      1232,
++      1348,
++      1468,
++      1595,
++      1726,
++      1864,
++      2006,
++      2155,
++      2255,
++      2361,
++      2471,
++      2585,
++      2704,
++      2828,
++      2956,
++      3089,
++      3226,
++      3368,
++      3514,
++      3665,
++      3793,
++      3929,
++      4075,
++      4229,
++      4393,
++      4566,
++      4748,
++      4939,
++      5160,
++      5409,
++      5685,
++      5989,
++      6321,
++      6673,
++      7045,
++      7440,
++      7859,
++      8303,
++      8773,
++      9272,
++      9801,
++      10361,
++      10955,
++      11585,
++      12252,
++      12960,
++      13710,
++      14505
+     ],
+-    "pointsPerLevel": 2,
++    "pointsPerLevel": 1,
++    "fruitPerLevel": 1,
+     "attrStart": 10,
+     "attrSoftCap": 75,
+     "attrCap": 90,
+@@ -82,14 +83,14 @@
+   "attributes": {
+     "damagePerPoint": 0.018,
+     "weaponStat": {
+-      "Slash": "Might",
+-      "Blunt": "Might",
+-      "Pierce": "Precision",
+-      "Jab": "Agility",
+-      "None": "Might"
++      "Slash": "Physical",
++      "Blunt": "Physical",
++      "Pierce": "Physical",
++      "Jab": "Physical",
++      "None": "Physical"
+     },
+-    "presenceDiscountPerPoint": 0.002,
+-    "presenceDiscountCap": 0.15
++    "intelligenceDiscountPerPoint": 0.004,
++    "intelligenceDiscountCap": 0.15
+   },
+   "strings": {
+     "extraHitAtGrade": 2,
+@@ -209,48 +210,48 @@
+     ],
+     "hitsPerHour": 540,
+     "questXpByAct": [
+-      391,
++      377,
+       299,
+       506,
+       418,
+-      895
++      1060
+     ],
+     "questMarksByAct": [
+-      235,
+-      225,
+-      1077,
+-      590,
+-      648
++      251,
++      255,
++      1117,
++      729,
++      1060
+     ],
+     "soulAtActEnd": [
+       {
+-        "xp": 930,
++        "xp": 940,
+         "level": 10
+       },
+       {
+-        "xp": 2163,
++        "xp": 2214,
+         "level": 20
+       },
+       {
+-        "xp": 3676,
++        "xp": 3771,
+         "level": 32
+       },
+       {
+-        "xp": 4960,
++        "xp": 5093,
+         "level": 40
+       },
+       {
+-        "xp": 6215,
++        "xp": 6529,
+         "level": 45
+       }
+     ],
+-    "questShareOfSoul": 0.4,
++    "questShareOfSoul": 0.41,
+     "money": [
+       {
+         "act": "1",
+-        "income": 695,
++        "income": 711,
+         "spent": 400,
+-        "bank": 345,
++        "bank": 361,
+         "weaponGrade": 3,
+         "quality": "common",
+         "armorGrade": 1,
+@@ -259,9 +260,9 @@
+       },
+       {
+         "act": "2",
+-        "income": 1550,
++        "income": 1580,
+         "spent": 1128,
+-        "bank": 767,
++        "bank": 813,
+         "weaponGrade": 3,
+         "quality": "common",
+         "armorGrade": 2,
+@@ -270,9 +271,9 @@
+       },
+       {
+         "act": "3",
+-        "income": 4227,
++        "income": 4267,
+         "spent": 4380,
+-        "bank": 614,
++        "bank": 700,
+         "weaponGrade": 4,
+         "quality": "fine",
+         "armorGrade": 3,
+@@ -281,9 +282,9 @@
+       },
+       {
+         "act": "4",
+-        "income": 4689,
++        "income": 4829,
+         "spent": 3892,
+-        "bank": 1411,
++        "bank": 1637,
+         "weaponGrade": 5,
+         "quality": "master",
+         "armorGrade": 4,
+@@ -292,9 +293,9 @@
+       },
+       {
+         "act": "5",
+-        "income": 1707,
++        "income": 2120,
+         "spent": 912,
+-        "bank": 2207,
++        "bank": 2845,
+         "weaponGrade": 5,
+         "quality": "master",
+         "armorGrade": 5,
+@@ -308,16 +309,16 @@
+         {
+           "act": "1",
+           "days": 5,
+-          "bank": 386,
+-          "netWorth": 386,
++          "bank": 396,
++          "netWorth": 396,
+           "businesses": [],
+           "cart": "pack"
+         },
+         {
+           "act": "2",
+           "days": 16,
+-          "bank": 2605,
+-          "netWorth": 2965,
++          "bank": 2705,
++          "netWorth": 3065,
+           "businesses": [
+             "market_stall"
+           ],
+@@ -326,8 +327,8 @@
+         {
+           "act": "3",
+           "days": 18,
+-          "bank": 2359,
+-          "netWorth": 7219,
++          "bank": 2753,
++          "netWorth": 7613,
+           "businesses": [
+             "market_stall",
+             "workshop",
+@@ -338,8 +339,8 @@
+         {
+           "act": "4",
+           "days": 15,
+-          "bank": 8074,
+-          "netWorth": 12934,
++          "bank": 9136,
++          "netWorth": 13996,
+           "businesses": [
+             "market_stall",
+             "workshop",
+@@ -350,8 +351,8 @@
+         {
+           "act": "5",
+           "days": 6,
+-          "bank": 7095,
+-          "netWorth": 19155,
++          "bank": 7613,
++          "netWorth": 19673,
+           "businesses": [
+             "market_stall",
+             "workshop",
+@@ -365,16 +366,16 @@
+         {
+           "act": "1",
+           "days": 5,
+-          "bank": 386,
+-          "netWorth": 386,
++          "bank": 396,
++          "netWorth": 396,
+           "businesses": [],
+           "cart": "pack"
+         },
+         {
+           "act": "2",
+           "days": 28,
+-          "bank": 3448,
+-          "netWorth": 5308,
++          "bank": 3624,
++          "netWorth": 5484,
+           "businesses": [
+             "market_stall",
+             "workshop"
+@@ -384,8 +385,8 @@
+         {
+           "act": "3",
+           "days": 30,
+-          "bank": 11925,
+-          "netWorth": 16785,
++          "bank": 12926,
++          "netWorth": 17786,
+           "businesses": [
+             "market_stall",
+             "workshop",
+@@ -396,8 +397,8 @@
+         {
+           "act": "4",
+           "days": 27,
+-          "bank": 28310,
+-          "netWorth": 58370,
++          "bank": 30403,
++          "netWorth": 60463,
+           "businesses": [
+             "market_stall",
+             "workshop",
+@@ -410,8 +411,8 @@
+         {
+           "act": "5",
+           "days": 10,
+-          "bank": 15695,
+-          "netWorth": 75755,
++          "bank": 19027,
++          "netWorth": 79087,
+           "businesses": [
+             "market_stall",
+             "workshop",
+diff --git a/data/text/combat_onboarding.json b/data/text/combat_onboarding.json
+index aa825ef..64c104f 100644
+--- a/data/text/combat_onboarding.json
++++ b/data/text/combat_onboarding.json
+@@ -491,6 +491,20 @@
+    "teaches": "calling a Tandem",
+    "inputs": [],
+    "hook": "show after cp_tandem_went; the call id is tandem_now (text/coop_wheel.json)"
++  },
++  {
++   "id": "tp_focus_ring",
++   "where": "the Festival plaza, the first time someone is in reach",
++   "trigger": "first person in talking reach out of a fight",
++   "text": "Hold to focus on someone, then greet them, needle them, ask a question or talk.",
++   "teaches": "the talk ring (RAM-14, RAM-42)",
++   "inputs": [
++    "TalkFocus+TalkGreet",
++    "TalkAntagonise",
++    "TalkAsk",
++    "TalkTalk"
++   ],
++   "hook": "TalkRing focus (Campaign open play)"
+   }
+  ]
+-}
+\ No newline at end of file
++}
+diff --git a/data/text/skills.json b/data/text/skills.json
+index 09d7f65..4adefcd 100644
+--- a/data/text/skills.json
++++ b/data/text/skills.json
+@@ -459,13 +459,9 @@
+   "outrider": "Outrider"
+  },
+  "attributes": {
+-  "might": "Might",
+-  "stamina": "Stamina",
+-  "agility": "Agility",
+-  "precision": "Precision",
+-  "willpower": "Willpower",
+-  "attunement": "Attunement",
+-  "presence": "Presence"
++  "physical": "Physical",
++  "magical": "Magical",
++  "intelligence": "Intelligence"
+  },
+  "grades": [
+   "Novice",
+diff --git a/data/world/talk_ring.json b/data/world/talk_ring.json
+new file mode 100644
+index 0000000..c01ca2f
+--- /dev/null
++++ b/data/world/talk_ring.json
+@@ -0,0 +1,233 @@
++{
++ "_comment": "[DRAFT - Claude] generated by tools/gen_talk_ring.py (v10 inbox rulings 12/09, RAM-14/42). Edit the script, not this file.",
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "draft": true,
++ "about": "The talk ring: hold the left trigger (right mouse) to focus on someone, then Greet, Antagonise, Ask or Talk by their tier. Anyone not listed is tier 3.",
++ "tiers": {
++  "Aldric Sterling": 1,
++  "Arcade stall-keeper": 2,
++  "Baltasar Ondrák, the Mender": 2,
++  "Bell-keeper": 2,
++  "Brin": 2,
++  "Brin Calder": 2,
++  "Brother Callum Wren": 2,
++  "Brother Wren": 2,
++  "Cassius": 1,
++  "Cassius Thorne": 1,
++  "Crane foreman": 2,
++  "Dace": 2,
++  "Dame Ysra Vale": 2,
++  "Edda Lorn": 2,
++  "Elder Irena Havel": 1,
++  "Elder Thornwhisper": 2,
++  "Esen Pell": 2,
++  "First King": 2,
++  "Gardener": 2,
++  "Garran Holt": 2,
++  "Gatekeeper": 2,
++  "Grove Warden": 2,
++  "Guard recruit": 2,
++  "Guard widow": 2,
++  "Hesk": 2,
++  "Hesper": 2,
++  "House son": 2,
++  "House steward": 2,
++  "Kaelin": 1,
++  "Kaelin Windreed": 1,
++  "Katrina": 1,
++  "Katrina Novák": 1,
++  "Khaness Stormrider": 2,
++  "Konstantin Ruhl, the Reader": 2,
++  "Lamplighter": 2,
++  "Lirael": 1,
++  "Lirael Mossvein": 1,
++  "Mathilde Saur": 2,
++  "Matron Silverwhisper": 2,
++  "Nell Fane": 2,
++  "Old Marn": 2,
++  "Old copyist": 2,
++  "Orren Mask": 2,
++  "Pickpocket": 2,
++  "Pillar keeper": 2,
++  "Pip Arden": 2,
++  "Radomir Kessel, the Shepherd": 2,
++  "Reading teacher": 2,
++  "Reefborn diver": 2,
++  "Relief hall cook": 2,
++  "Rhen": 1,
++  "Rhen Windmane": 1,
++  "Rook Vane": 2,
++  "Saiya": 1,
++  "Scholar": 2,
++  "Sela Brand": 2,
++  "Sergeant Holm": 2,
++  "Shelter child": 2,
++  "Shift foreman": 2,
++  "Student": 2,
++  "Syndicate crew boss": 2,
++  "Tamsin Horne": 2,
++  "Tapper": 2,
++  "The First King": 2,
++  "The lender": 2,
++  "Tovik Reed": 2,
++  "Veyra gate porter": 2,
++  "Wade": 1,
++  "Wade Merrick": 1,
++  "Warrenrow neighbour": 2,
++  "Wounded rider": 2,
++  "Ysolde Varn": 2
++ },
++ "kinds": {
++  "Ring Guard": "guard",
++  "guard": "guard",
++  "Guard": "guard",
++  "bread seller": "vendor",
++  "stall keeper": "vendor",
++  "Ring smith": "vendor",
++  "stall_keeper": "vendor",
++  "fence": "vendor",
++  "bread_seller": "vendor",
++  "smith": "vendor",
++  "lamp trimmer": "labourer",
++  "letter runner": "labourer",
++  "street sweeper": "labourer",
++  "sweeper": "labourer",
++  "dock_porter": "labourer",
++  "letter_runner": "labourer",
++  "lamp_trimmer": "labourer",
++  "gardener": "labourer",
++  "errand child": "child",
++  "child": "child",
++  "clerk": "noble",
++  "house_servant": "labourer"
++ },
++ "lines": {
++  "default": {
++   "greet": [
++    "Evening.",
++    "Fair light to you.",
++    "Mind the step there.",
++    "Good to see a face that isn't scowling."
++   ],
++   "antagonise": [
++    "Charming.",
++    "Keep walking.",
++    "Say that again and see.",
++    "Who raised you, the gutter?"
++   ]
++  },
++  "guard": {
++   "greet": [
++    "Move along, and keep safe.",
++    "Light's holding. Stay in it.",
++    "Citizen."
++   ],
++   "antagonise": [
++    "Careful.",
++    "One more word and you'll spend the night in the cells.",
++    "I've written up better than you."
++   ]
++  },
++  "vendor": {
++   "greet": [
++    "Fresh today, if you're buying.",
++    "Ah, a customer. Or a browser?",
++    "Coin talks, friend."
++   ],
++   "antagonise": [
++    "Off my stall.",
++    "I've had better insults from the gulls.",
++    "Guard! This one's trouble!"
++   ]
++  },
++  "labourer": {
++   "greet": [
++    "Long day. Good to see you.",
++    "Hands full, but hello.",
++    "Light keep you."
++   ],
++   "antagonise": [
++    "I don't have time for this.",
++    "Go bother someone with a softer jaw.",
++    "Push me again. Go on."
++   ]
++  },
++  "noble": {
++   "greet": [
++    "Yes? Make it brief.",
++    "Good evening.",
++    "One does try to be civil."
++   ],
++   "antagonise": [
++    "How tiresome.",
++    "I'll remember your face.",
++    "The Guard will hear of this."
++   ]
++  },
++  "child": {
++   "greet": [
++    "Hi! Did you see the lamps?",
++    "Wanna race?",
++    "My mam says don't talk to strangers. Hi."
++   ],
++   "antagonise": [
++    "You're mean!",
++    "I'm telling!",
++    "Meanie!"
++   ]
++  },
++  "cult_sympathiser": {
++   "greet": [
++    "The light gutters for all of us, friend.",
++    "Walk softly.",
++    "Mm."
++   ],
++   "antagonise": [
++    "You'll learn.",
++    "Laugh while you can.",
++    "Some of us remember faces."
++   ]
++  }
++ },
++ "react": {
++  "default": [
++   "walk_off",
++   "shove"
++  ],
++  "guard": [
++   "warn",
++   "warn"
++  ],
++  "vendor": [
++   "call_guard",
++   "call_guard"
++  ],
++  "labourer": [
++   "walk_off",
++   "shove"
++  ],
++  "noble": [
++   "walk_off",
++   "call_guard"
++  ],
++  "child": [
++   "walk_off",
++   "walk_off"
++  ],
++  "cult_sympathiser": [
++   "walk_off",
++   "walk_off"
++  ]
++ },
++ "reactLines": {
++  "walk_off": "{name} walks off.",
++  "shove": "{name} shoves you back.",
++  "call_guard": "{name} shouts for the Guard.",
++  "warn": "{name} warns you off."
++ },
++ "ask": {
++  "max": 3,
++  "empty": "Nothing more to ask."
++ }
++}
+diff --git a/project.godot b/project.godot
+index 01edfbb..42e378d 100644
+--- a/project.godot
++++ b/project.godot
+@@ -157,6 +157,26 @@ Use={
+ "deadzone": 0.2,
+ "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":2,"pressure":0.0,"pressed":false,"script":null)]
+ }
++TalkFocus={
++"deadzone": 0.35,
++"events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":2,"canceled":false,"pressed":false,"double_click":false,"script":null), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":4,"axis_value":1.0,"script":null)]
++}
++TalkGreet={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":49,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":3,"pressure":0.0,"pressed":false,"script":null)]
++}
++TalkAntagonise={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":50,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":1,"pressure":0.0,"pressed":false,"script":null)]
++}
++TalkAsk={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":51,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":2,"pressure":0.0,"pressed":false,"script":null)]
++}
++TalkTalk={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":52,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":0,"pressure":0.0,"pressed":false,"script":null)]
++}
+ LockOn={
+ "deadzone": 0.2,
+ "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":84,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":8,"pressure":0.0,"pressed":false,"script":null)]
+diff --git a/scripts/Remiris/Core/GameOptions.cs b/scripts/Remiris/Core/GameOptions.cs
+index 6c3f57b..cd3f9aa 100644
+--- a/scripts/Remiris/Core/GameOptions.cs
++++ b/scripts/Remiris/Core/GameOptions.cs
+@@ -22,6 +22,8 @@ public static class GameOptions
+     /// <summary>As-built combat is hold-to-block and hold-to-wheel. These stay on.</summary>
+     public static bool HoldBlock = true, HoldWheels = true;
+     public static bool Subtitles = true;
++    /// <summary>v10 (12/09, RAM-41): coaching lines (data/text/coaching.json). On by default.</summary>
++    public static bool Coaching = true;
+     /// <summary>Grab-escape assist. The defaults live in Constants.GrabAssistOnHarsh and GrabAssistOnEasier.</summary>
+     public static bool GrabAssist;
+     /// <summary>Stuck hints (offload 8.10): Gentle is the default, so only the world tell shows. On adds the direct hint.</summary>
+@@ -79,7 +81,7 @@ public static class GameOptions
+         cfg.SetValue("options", "fov", Fov); cfg.SetValue("options", "mouse_sens", MouseSens); cfg.SetValue("options", "stick_sens", StickSens);
+         cfg.SetValue("options", "shake_amount", ShakeAmount); cfg.SetValue("options", "head_bob", HeadBob); cfg.SetValue("options", "motion_blur", MotionBlur);
+         cfg.SetValue("options", "reduce_flashes", ReduceFlashes); cfg.SetValue("options", "hold_block", HoldBlock); cfg.SetValue("options", "hold_wheels", HoldWheels);
+-        cfg.SetValue("options", "subtitles", Subtitles); cfg.SetValue("options", "grab_assist", GrabAssist); cfg.SetValue("options", "direct_hints", DirectHints);
++        cfg.SetValue("options", "subtitles", Subtitles); cfg.SetValue("options", "coaching", Coaching); cfg.SetValue("options", "grab_assist", GrabAssist); cfg.SetValue("options", "direct_hints", DirectHints);
+         cfg.SetValue("options", "invert_y_mouse", InvertYMouse); cfg.SetValue("options", "invert_y_pad", InvertYPad);
+         cfg.SetValue("options", "vol_master", VolMaster); cfg.SetValue("options", "vol_music", VolMusic);
+         cfg.SetValue("options", "vol_effects", VolEffects); cfg.SetValue("options", "vol_ambience", VolAmbience);
+@@ -99,6 +101,7 @@ public static class GameOptions
+         ShakeAmount = F("shake_amount", 1f, 0f, 1f); HeadBob = B("head_bob", false); MotionBlur = B("motion_blur", false);
+         ReduceFlashes = B("reduce_flashes", false); HoldBlock = B("hold_block", true); HoldWheels = B("hold_wheels", true);
+         Subtitles = B("subtitles", true);
++        Coaching = B("coaching", true);
+         GrabAssist = B("grab_assist", Remiris.AI.StealthTuning.Mode == Remiris.AI.Difficulty.Easier ? Constants.GrabAssistOnEasier : Constants.GrabAssistOnHarsh);
+         DirectHints = B("direct_hints", false);
+         InvertYMouse = B("invert_y_mouse", false); InvertYPad = B("invert_y_pad", false);
+diff --git a/scripts/Remiris/Levels/Rebirth.cs b/scripts/Remiris/Levels/Rebirth.cs
+index dce8354..199e900 100644
+--- a/scripts/Remiris/Levels/Rebirth.cs
++++ b/scripts/Remiris/Levels/Rebirth.cs
+@@ -160,8 +160,7 @@ public static class Rebirth
+         SoulProgress.Reset();
+         SoulProgress.Restore(c.SoulXp);
+         SkillBook.Attrs.Reset();
+-        foreach (var (k, v) in c.AttrBase) if (Enum.TryParse<Attr>(k, out var a)) SkillBook.Attrs.Base[a] = v;
+-        foreach (var (k, v) in c.AttrPermanent) if (Enum.TryParse<Attr>(k, out var a)) SkillBook.Attrs.Permanent[a] = v;
++        Remiris.Skills.AttrFold.Restore(SkillBook.Attrs, c.AttrBase, c.AttrPermanent);   // 12/09: old seven-attribute souls fold
+         foreach (var (id, xp) in c.SkillXp)
+         {
+             if (!SkillBook.State.TryGetValue(id, out var st)) SkillBook.State[id] = st = new SkillState();
+diff --git a/scripts/Remiris/Levels/SliceKit.cs b/scripts/Remiris/Levels/SliceKit.cs
+index 37925f5..114962e 100644
+--- a/scripts/Remiris/Levels/SliceKit.cs
++++ b/scripts/Remiris/Levels/SliceKit.cs
+@@ -269,6 +269,7 @@ public partial class SliceKit : ActKit
+         if (Talk.Running) return;
+         foreach (var s in Spots)
+             if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
++        if (CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Remiris.Systems.Coaching.Say("save_bed");   // 12/09 coaching reader: the first bed
+         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
+         if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
+         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
+diff --git a/scripts/Remiris/Levels/WorldSaves.cs b/scripts/Remiris/Levels/WorldSaves.cs
+index 4399408..eaa8e04 100644
+--- a/scripts/Remiris/Levels/WorldSaves.cs
++++ b/scripts/Remiris/Levels/WorldSaves.cs
+@@ -164,11 +164,7 @@ public partial class WorldSaves : Node
+         try { sh = JsonSerializer.Deserialize<Sheet>(json); } catch (JsonException) { return false; }
+         if (sh == null) return false;
+         Remiris.Skills.SoulProgress.Restore(sh.Xp);
+-        foreach (var a in Enum.GetValues<Attr>())
+-        {
+-            if (sh.Attrs.TryGetValue(a.ToString(), out var v)) Sk.Attrs.Base[a] = v;
+-            if (sh.Merged.TryGetValue(a.ToString(), out var m)) Sk.Attrs.Permanent[a] = m;
+-        }
++        Remiris.Skills.AttrFold.Restore(Sk.Attrs, sh.Attrs, sh.Merged);   // 12/09: a sheet from before the three-stat fold comes back with its points free
+         Sk.State.Clear();
+         foreach (var (id, xp) in sh.Skills) Sk.Of(id).Xp = xp;
+         foreach (var id in sh.Learned) Sk.Of(id).Learned = true;
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 42cc2d2..9788537 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -535,7 +535,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         }
+         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
+         for (int n = 1; n <= Constants.HotkeyCount; n++)
+-            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
++            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null && !TalkRingOpen) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+         if (e.IsActionReleased(A(InputActions.PolarityRadial)) && (GameOptions.HoldWheels || !pickerOpen || _wheelToggleShut))   // 12/04: toggle mode closes on the second press
+         {
+             _wheelToggleShut = false;
+@@ -757,13 +757,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock || CoopTradeOpen;   // v9 co-op: the trade window holds the body
+         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
+         bool coopWheel = CoopWheelOpen;   // v9 co-op: the interaction wheel (PlayerControllerCoop.cs)
+-        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel;
++        bool talkRing = TalkRingOpen;   // v10 (12/09, RAM-14): the talk ring holds the triggers and face buttons
++        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel || talkRing;
+         WatchUi(blocked || wheel);
+ 
+         // ---- right stick: camera look, or point the element wheel
+         var look = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
+         if (coopWheel) CoopWheelStick(look);
+-        else if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
++        else if (wheel && !talkRing) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
+         else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
+         else if (!blocked && look != Vector2.Zero)
+         {
+@@ -837,7 +838,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         var mi = new MoveInput
+         {
+             Move = blocked || stag || coopWheel && CoopWheelOnMove ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
+-            JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
++            JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag && !talkRing,
+             JumpHeld = Held(InputActions.Jump) && !blocked,
+             Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
+                          stop: blocked || stag || Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)) == Vector2.Zero) && !_ateL3 && !completeL,
+diff --git a/scripts/Remiris/Player/PlayerControllerTalkRing.cs b/scripts/Remiris/Player/PlayerControllerTalkRing.cs
+new file mode 100644
+index 0000000..c87ddf4
+--- /dev/null
++++ b/scripts/Remiris/Player/PlayerControllerTalkRing.cs
+@@ -0,0 +1,16 @@
++using Godot;
++
++namespace Remiris.Player;
++
++/// <summary>v10 inbox ruling (12/09, RAM-14): while the talk ring is open (focus held, someone in talking reach, out of a
++/// fight) the triggers, jump, dodge and the 1-4 hotkeys belong to the ring. Whoever offers people to talk to marks the
++/// player every frame someone is in reach (MarkTalkTarget); a frame without the mark, or letting go of focus, closes the
++/// ring, and the hands come back (the held trigger is swallowed, so letting go never swings).</summary>
++public partial class PlayerController
++{
++    ulong _talkTargetFrame = ulong.MaxValue;
++    /// <summary>Someone the player can talk to is in reach this frame (the campaign's open play and talk waits call it).</summary>
++    public void MarkTalkTarget() => _talkTargetFrame = Engine.GetProcessFrames();
++    public bool TalkTargetNear => _talkTargetFrame != ulong.MaxValue && Engine.GetProcessFrames() - _talkTargetFrame <= 1;
++    public bool TalkRingOpen => TalkTargetNear && Remiris.Systems.TalkRing.FocusHeld(this);
++}
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 61df28a..4b15aad 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -864,7 +864,7 @@ public static class Constants
+     public const float TalkFloatHeight = 2.25f;         // PROTOTYPE [GUESS]. Style C: metres above a speaker's feet where the line floats.
+     public const float TalkFloatRange = 18f;            // PROTOTYPE [GUESS]. Style C: a speaker further than this talks in style B.
+     public const float TalkFadeSeconds = 0.18f;         // PROTOTYPE [GUESS]. A talk line fades in over this.
+-    public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. R1 / E starts a talk within this.
++    public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. E (or the talk ring, 12/09) starts a talk within this.
+     // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
+     // Cutscenes and dev tools (v9 M0)
+     public const float CutsceneSkipHold = 0.6f;         // PROTOTYPE [GUESS] s. Hold Jump this long to skip a cutscene.
+diff --git a/scripts/Remiris/Story/Campaign.cs b/scripts/Remiris/Story/Campaign.cs
+index 7ad495b..1e91d6b 100644
+--- a/scripts/Remiris/Story/Campaign.cs
++++ b/scripts/Remiris/Story/Campaign.cs
+@@ -734,12 +734,7 @@ public partial class Campaign : Node3D
+                             }
+                         }
+                     }
+-                    var talker = RingFolk.Instance?.NearestTalker(_kid.GlobalPosition, 2.2f);
+-                    if (talker != null)
+-                    {
+-                        Ui.Prompt = $"{Remiris.UI.TalkInput.Glyph} Talk to {talker.Name}";
+-                        if (Remiris.UI.TalkInput.JustPressed(_kid) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
+-                    }
++                    if (RingTalkTick() is { } talkTo) { Ui.Prompt = ""; await FolkTalk(g, talkTo); }
+                 }
+                 if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance) && StreetDirector.Instance.TakeTalk())
+                 {   // a street moment the player walked into: the next unseen Lumen Ring scene from the story's library
+@@ -1158,6 +1153,62 @@ public partial class Campaign : Node3D
+ 
+     /// <summary>Tests: talk to this Ring person as soon as the player is beside them.</summary>
+     public string DebugTalkTo = "";
++    /// <summary>The Ask list open beside someone (tier 2 and up), or null.</summary>
++    public List<Remiris.Systems.TalkRing.Question> AskOpen { get; private set; }
++    string _askTalk = "", _askWho = "";
++    public string LastRingLine { get; private set; } = "";
++
++    /// <summary>v10 inbox ruling (12/09, RAM-14 / RAM-42): the talk ring on the Ring's folk during open play. Anyone out in
++    /// the street within reach can be focused (hold LT / right mouse): Greet and Antagonise for everyone, Ask for
++    /// secondary people with a talk file, Talk for the primary cast. A quick E still opens a talker's full talk (or the
++    /// smith's page: trade stays on interact). Returns the name to hold a full talk with, or null.</summary>
++    string RingTalkTick()
++    {
++        var near = RingFolk.Instance?.NearestOut(_kid.GlobalPosition, Remiris.Systems.TalkRing.Reach);
++        if (near == null) { AskOpen = null; return null; }
++        var (who, body) = near.Value;
++        string name = who.Name;
++        if (DebugTalkTo == name) { DebugTalkTo = ""; return RingFolk.Talks.ContainsKey(name) ? name : null; }
++        _kid.MarkTalkTarget();
++        Remiris.Story.CombatPrompts.Show(_kid, Remiris.Systems.TalkRing.TeachCard);   // taught with the first teach-once card (RAM-42)
++        bool hasTalk = RingFolk.Talks.TryGetValue(name, out var talkId);
++        int tier = Remiris.Systems.TalkRing.TierOf(name);
++        if (!Remiris.Systems.TalkRing.FocusHeld(_kid))
++        {
++            AskOpen = null;
++            Ui.Prompt = Remiris.Systems.TalkRing.HintFor(name, hasTalk);
++            return hasTalk && Input.IsActionJustPressed(InputActions.Use) ? name : null;
++        }
++        Ui.Anchor = body;
++        if (AskOpen != null && _askWho == name)
++        {   // the small Ask list beside them: the first three picks choose a question, Talk (A / 4) goes back to the ring
++            Ui.Prompt = name + "   " + string.Join("   ", AskOpen.Select((q, i) => $"[{i + 1}] {q.Text}"));
++            var pick = Remiris.Systems.TalkRing.ReadPick(1);
++            int qi = pick switch { Remiris.Systems.TalkRing.Pick.Greet => 0, Remiris.Systems.TalkRing.Pick.Antagonise => 1, Remiris.Systems.TalkRing.Pick.Ask => 2, _ => -1 };
++            if (qi >= 0 && qi < AskOpen.Count) { Say(Remiris.Systems.TalkRing.Answer(_askTalk, AskOpen[qi])); AskOpen = null; }
++            else if (pick == Remiris.Systems.TalkRing.Pick.Talk) AskOpen = null;
++            return null;
++        }
++        Ui.Prompt = Remiris.Systems.TalkRing.PromptFor(name, tier);
++        switch (Remiris.Systems.TalkRing.ReadPick(tier))
++        {
++            case Remiris.Systems.TalkRing.Pick.Greet: Say(Remiris.Systems.TalkRing.Greet(name, Remiris.Systems.TalkRing.KindOf(who.Role))); break;
++            case Remiris.Systems.TalkRing.Pick.Antagonise:
++                var r = Remiris.Systems.TalkRing.Antagonise(name, Remiris.Systems.TalkRing.KindOf(who.Role), body.GlobalPosition);
++                Say(r.ReactionLine.Length > 0 ? $"{r.Line}  {r.ReactionLine}" : r.Line);
++                break;
++            case Remiris.Systems.TalkRing.Pick.Ask:
++                var qs = hasTalk && talkId != RingFolk.SmithTalk ? Remiris.Systems.TalkRing.AskOf(talkId) : new List<Remiris.Systems.TalkRing.Question>();
++                if (qs.Count == 0) Say(Remiris.Systems.TalkRing.AskEmpty);
++                else { AskOpen = qs; _askTalk = talkId; _askWho = name; }
++                break;
++            case Remiris.Systems.TalkRing.Pick.Talk:
++                if (hasTalk) return name;
++                break;
++        }
++        return null;
++    }
++    void Say(string line) { LastRingLine = line ?? ""; if (!string.IsNullOrEmpty(line)) Ui.Subtitle(line); }
+     async Task FolkTalk(int g, string name)
+     {
+         if (RingFolk.Talks.TryGetValue(name, out var t) && t == RingFolk.SmithTalk) { await SmithVisit(g); return; }
+diff --git a/scripts/Remiris/Story/CombatBarks.cs b/scripts/Remiris/Story/CombatBarks.cs
+index a1b8842..bd1eebd 100644
+--- a/scripts/Remiris/Story/CombatBarks.cs
++++ b/scripts/Remiris/Story/CombatBarks.cs
+@@ -197,6 +197,13 @@ public static partial class CombatBarks
+         return true;
+     }
+ 
++    /// <summary>A line on the subtitle bar: the campaign's when one runs, else the fallback bar (v10 coaching reader, 12/09).</summary>
++    public static void SubtitleLine(string line)
++    {
++        if (Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
++        else if (Fallback(Engine.GetMainLoop() as SceneTree) is { } f && f.IsNodeReady()) f.Subtitle(line);   // a bar made this frame has no label yet
++    }
++
+     /// <summary>The subtitle bar when no campaign is running (a lone fight, a test arena, a clip).</summary>
+     static StoryUi _fallback;
+     public static int FallbackSubtitles { get; private set; }
+diff --git a/scripts/Remiris/Story/CombatPrompts.cs b/scripts/Remiris/Story/CombatPrompts.cs
+index a2240be..c31d30f 100644
+--- a/scripts/Remiris/Story/CombatPrompts.cs
++++ b/scripts/Remiris/Story/CombatPrompts.cs
+@@ -56,6 +56,8 @@ public static class CombatPrompts
+     }
+ 
+     public static bool Seen(string id) => StoryFlags.Has("prompt." + id);
++    /// <summary>The card exists in combat_onboarding.json.</summary>
++    public static bool Has(string id) { Ensure(); return _text.ContainsKey(id); }
+     public static string[] InputsOf(string id) { Ensure(); return _inputs.TryGetValue(id, out var a) ? a : System.Array.Empty<string>(); }
+ 
+     /// <summary>'hand:weapon' / 'hand:power' → HandLeft or HandRight by what each hand holds now. The weapon is in the
+diff --git a/scripts/Remiris/Story/Law.cs b/scripts/Remiris/Story/Law.cs
+index 769b395..6df9704 100644
+--- a/scripts/Remiris/Story/Law.cs
++++ b/scripts/Remiris/Story/Law.cs
+@@ -113,6 +113,7 @@ public partial class Law : Node
+         var seen = RingFolk.Instance?.NearestOut(at, Constants.LawWitnessRange);
+         if (seen == null) { Unseen++; Last = $"{crime}: nobody saw"; return false; }
+         Witnessed++;
++        Remiris.Systems.Coaching.Say("wanted");   // 12/09 coaching reader: the first crime someone sees
+         var who = seen.Value.who;
+         if (IsGuard(who)) Report(crime, who.Name);
+         else { _pending.Add((crime, LawData.ReportSeconds, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); }
+@@ -167,6 +168,7 @@ public partial class Law : Node
+             return;
+         }
+         _unseenT += d;
++        if (Level > 0 && _unseenT >= 2f) Remiris.Systems.Coaching.Say("lose_wanted");   // 12/09 coaching reader: wanted, out of every Guard's sight
+         var row = LawData.For(Heat);
+         if (_unseenT >= (row?.LoseSeconds ?? 0f))
+         {
+diff --git a/scripts/Remiris/Systems/Coaching.cs b/scripts/Remiris/Systems/Coaching.cs
+new file mode 100644
+index 0000000..fd2d6c3
+--- /dev/null
++++ b/scripts/Remiris/Systems/Coaching.cs
+@@ -0,0 +1,127 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] v10 inbox ruling (12/09, RAM-41): the reader for data/text/coaching.json, the story thread's
++/// tutorial coaching lines ("coach without babying: the world teaches", Oriid 12/02). Each line shows once per save as a
++/// subtitle from its speaker, or as a passing thought (no name). A second nudge, where the data has one, shows once
++/// after the verb fails three times (Failed); never on Harsh. Settings: Coaching lines on / off (GameOptions.Coaching,
++/// default on). Lines already spoken inside a talk (the Prologue's lamp-tender, bell game, cascade, hooded child, lamp
++/// row) count as taught when that talk ends, so the Help screen's recall list (help.json "recall") shows them too.
++/// Flags: coach.&lt;id&gt; shown, coach.nudge.&lt;id&gt; nudged; world value coach.fail.&lt;id&gt; counts failures.</summary>
++public static class Coaching
++{
++    public const string DataPath = "res://data/text/coaching.json", HelpPath = "res://data/text/help.json";
++    public const string ShownPrefix = "coach.", NudgePrefix = "coach.nudge.", FailPrefix = "coach.fail.";
++    public static int NudgeAfter = 3;
++    public sealed record Line(string Id, string Verb, string Speaker, string Text, string Nudge, string Where);
++    public sealed record Recall(string Id, string Verb, string Speaker, string Text);
++    static readonly Dictionary<string, Line> _lines = new();
++    static readonly List<Recall> _recall = new();
++    static bool _loaded, _hooked;
++    /// <summary>Where a line goes (tests swap it). Default: the subtitle bar.</summary>
++    public static Action<string> Out = CombatBarks.SubtitleLine;
++    public static string LastShown { get; private set; } = "";
++    public static int ShownCount { get; private set; }
++
++    static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true; _lines.Clear(); _recall.Clear();
++        try
++        {
++            using (var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(DataPath), Opts))
++                foreach (var kv in doc.RootElement.GetProperty("lines").EnumerateObject())
++                {
++                    var v = kv.Value;
++                    string S(string k) => v.TryGetProperty(k, out var x) && x.ValueKind == JsonValueKind.String ? x.GetString() ?? "" : "";
++                    _lines[kv.Name] = new Line(kv.Name, S("verb"), S("speaker"), S("line"), S("nudge"), S("where"));
++                }
++            using (var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(HelpPath), Opts))
++                if (doc.RootElement.TryGetProperty("recall", out var rec))
++                    foreach (var r in rec.EnumerateArray())
++                        _recall.Add(new Recall(r.GetProperty("id").GetString() ?? "", r.GetProperty("verb").GetString() ?? "", r.GetProperty("speaker").GetString() ?? "", r.GetProperty("line").GetString() ?? ""));
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException) { errs.Add("coaching: " + ex.Message); }
++        return errs;
++    }
++    static void Ensure()
++    {
++        if (!_loaded) foreach (var e in Load()) GD.PushWarning("[coaching] " + e);
++        if (!_hooked) { _hooked = true; Dialogue.Ended += OnTalkEnded; }
++    }
++
++    /// <summary>Loads the lines and listens for talks ending. Safe to call again.</summary>
++    public static void Install() => Ensure();
++
++    public static IReadOnlyDictionary<string, Line> Lines { get { Ensure(); return _lines; } }
++    public static bool Taught(string id) => StoryFlags.Has(ShownPrefix + id);
++
++    /// <summary>"thought: The light's where they look." is a thought; anything else is the line's speaker.</summary>
++    static string Format(string speaker, string text)
++    {
++        if (text.StartsWith("thought:", StringComparison.OrdinalIgnoreCase)) return text["thought:".Length..].Trim();
++        return speaker.Length == 0 || speaker.Equals("thought", StringComparison.OrdinalIgnoreCase) ? text : $"{speaker}: \"{text}\"";
++    }
++
++    /// <summary>The world teaches a verb: its line shows once per save (if coaching is on). False when it was shown already,
++    /// the id is unknown or coaching is off (an off line is not marked, so turning coaching on later still shows it).</summary>
++    public static bool Say(string id)
++    {
++        Ensure();
++        if (!_lines.TryGetValue(id ?? "", out var l) || Taught(id) || !Remiris.Core.GameOptions.Coaching) return false;
++        StoryFlags.Set(ShownPrefix + id);
++        Show(Format(l.Speaker, l.Text));
++        Remiris.Playtest.PlaytestLog.Ev("coach.say", ("id", id));
++        return true;
++    }
++
++    /// <summary>The verb failed once here. After NudgeAfter failures the second nudge shows, once, never on Harsh.
++    /// Returns true when the nudge showed.</summary>
++    public static bool Failed(string id)
++    {
++        Ensure();
++        if (!_lines.TryGetValue(id ?? "", out var l)) return false;
++        int n = WorldState.GetInt(FailPrefix + id) + 1;
++        WorldState.Set(FailPrefix + id, n);
++        if (n < NudgeAfter || l.Nudge.Length == 0 || StoryFlags.Has(NudgePrefix + id) || !Remiris.Core.GameOptions.Coaching) return false;
++        if (Remiris.AI.StealthTuning.Mode == Remiris.AI.Difficulty.Harsh) return false;
++        StoryFlags.Set(NudgePrefix + id);
++        Show(Format(l.Speaker, l.Nudge));
++        return true;
++    }
++
++    static void Show(string line) { LastShown = line; ShownCount++; Out?.Invoke(line); }
++
++    /// <summary>A talk that already speaks a coaching line (the Prologue's) teaches it: mark it for the recall list.</summary>
++    static void OnTalkEnded(string talkId)
++    {
++        var errs = new List<string>();
++        var s = Dialogue.Load(talkId, errs);
++        if (s == null) return;
++        foreach (var l in _lines.Values)
++            if (!Taught(l.Id) && l.Text.Length > 0 && s.Nodes.Values.Any(n => n.Line.Contains(l.Text, StringComparison.Ordinal))) StoryFlags.Set(ShownPrefix + l.Id);
++    }
++
++    /// <summary>The Help screen's recall list: what the world has taught so far, in the data's order.</summary>
++    public static List<Recall> Recalled() { Ensure(); return _recall.Where(r => Taught(r.Id)).ToList(); }
++    public static string RecallText(Recall r) => $"{r.Verb}: {Format(r.Speaker, r.Text)}";
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        if (_lines.Count == 0) errs.Add("coaching: no lines");
++        foreach (var r in _recall) if (!_lines.ContainsKey(r.Id)) errs.Add($"coaching: help recall {r.Id} has no coaching line");
++        foreach (var l in _lines.Values) if (l.Text.Length == 0) errs.Add($"coaching: {l.Id} has no line");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/Growth.cs b/scripts/Remiris/Systems/Growth.cs
+index 7900082..fb97f90 100644
+--- a/scripts/Remiris/Systems/Growth.cs
++++ b/scripts/Remiris/Systems/Growth.cs
+@@ -14,9 +14,12 @@ namespace Remiris.Systems;
+ /// <list type="bullet">
+ /// <item>Soul Level from a table (data/progression/growth.json, made by tools/gen_progression.py) fitted to L10/20/32/40/45
+ /// at the ends of Acts 1-5. A share of skill-use XP feeds the soul so quests stay about 40% of it.</item>
+-/// <item>Each level gives attribute points. Spent points are read back from Skills.Attrs.Base (start 10), so a rebirth that
+-/// carries the attributes carries what was spent. Above 75 a point costs 2. A shrine respec, once an act, costs marks.</item>
+-/// <item>The weapon's stat adds a little damage (Oriid's card sets how much); Presence takes a little off the smith's prices.</item>
++/// <item>Three stats plus fruit (Design C, Oriid 12/05; folded 12/09, RAM-11): each level gives one point into Physical,
++/// Magical or Intelligence and one fruit for a perk on Oriid's tree. Spent points are read back from Skills.Attrs.Base
++/// (start 10), so a rebirth that carries the stats carries what was spent. Above 75 a point costs 2. A shrine respec, once
++/// an act, costs marks and frees the points (not the fruit). A finished relic set pays one extra fruit.</item>
++/// <item>Physical adds a little weapon damage (Oriid's card sets how much); Intelligence takes a little off the smith's
++/// and the traders' prices; each skill's side speeds its use XP.</item>
+ /// <item>Weapon strings grow with the smith's grade (combat's Extend hook): a 4th hit before the finisher, then a finisher
+ /// link. Only damage and steps: posture per step, windows, tells and the weave window are combat's.</item>
+ /// <item>Weapon quality caps the grade; the smith reforges quality from Act 3 (fine) and Act 4 (master), the late money sink.</item>
+@@ -32,11 +35,11 @@ public static class Growth
+ 
+     public static float UseShare = 0.023f;
+     public static int[] Levels = Array.Empty<int>();
+-    public static int PointsPerLevel = 2, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
++    public static int PointsPerLevel = 1, FruitPerLevel = 1, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
+     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
+-    public static float DamagePerPoint = 0.018f, PresencePer = 0.002f, PresenceCap = 0.15f;
++    public static float DamagePerPoint = 0.018f, PresencePer = 0.004f, PresenceCap = 0.15f;
+     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
+-    { [WeaponClass.Slash] = Attr.Might, [WeaponClass.Blunt] = Attr.Might, [WeaponClass.Pierce] = Attr.Precision, [WeaponClass.Jab] = Attr.Agility, [WeaponClass.None] = Attr.Might };
++    { [WeaponClass.Slash] = Attr.Physical, [WeaponClass.Blunt] = Attr.Physical, [WeaponClass.Pierce] = Attr.Physical, [WeaponClass.Jab] = Attr.Physical, [WeaponClass.None] = Attr.Physical };
+     public static int ExtraHitAt = 2, LinkAt = 4;
+     public static float ExtraHitDamage = 0.9f, LinkDamage = 1.15f;
+     public static string DefaultQuality = "common";
+@@ -74,14 +77,15 @@ public static class Growth
+             UseShare = (float)soul.GetProperty("useShare").GetDouble();
+             Levels = soul.GetProperty("levels").EnumerateArray().Select(x => x.GetInt32()).ToArray();
+             PointsPerLevel = soul.GetProperty("pointsPerLevel").GetInt32();
++            FruitPerLevel = soul.TryGetProperty("fruitPerLevel", out var fp) ? fp.GetInt32() : 1;
+             AttrStart = soul.GetProperty("attrStart").GetInt32(); AttrSoft = soul.GetProperty("attrSoftCap").GetInt32(); AttrCap = soul.GetProperty("attrCap").GetInt32();
+             RespecFee = soul.GetProperty("respecFeeByAct").EnumerateArray().Select(x => x.GetInt32()).ToArray();
+             var at = r.GetProperty("attributes");
+             DamagePerPoint = (float)at.GetProperty("damagePerPoint").GetDouble();
+             foreach (var kv in at.GetProperty("weaponStat").EnumerateObject())
+-                if (Enum.TryParse<WeaponClass>(kv.Name, out var wc) && Enum.TryParse<Attr>(kv.Value.GetString(), out var a)) WeaponStat[wc] = a;
+-                else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and an attribute");
+-            PresencePer = (float)at.GetProperty("presenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("presenceDiscountCap").GetDouble();
++                if (Enum.TryParse<WeaponClass>(kv.Name, out var wc) && AttrFold.TryParse(kv.Value.GetString(), out var a, out bool old) && !old) WeaponStat[wc] = a;
++                else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and one of Physical, Magical, Intelligence");
++            PresencePer = (float)at.GetProperty("intelligenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("intelligenceDiscountCap").GetDouble();
+             var st = r.GetProperty("strings");
+             ExtraHitAt = st.GetProperty("extraHitAtGrade").GetInt32(); LinkAt = st.GetProperty("finisherLinkAtGrade").GetInt32();
+             ExtraHitDamage = (float)st.GetProperty("extraHitDamage").GetDouble(); LinkDamage = (float)st.GetProperty("linkDamage").GetDouble();
+@@ -149,6 +153,31 @@ public static class Growth
+         return true;
+     }
+ 
++    // ---------------------------------------------------------------- fruit (Design C: one a level, plus relic sets)
++    public const string FruitTakenKey = "soul.fruit.taken", FruitBonusKey = "soul.fruit.bonus", RelicSetKey = "relic.set.";
++    /// <summary>Fruit earned: one a Soul Level past the first, plus one for each finished relic set.</summary>
++    public static int FruitEarned => Math.Max(0, SoulProgress.Level - 1) * FruitPerLevel + WorldState.GetInt(FruitBonusKey);
++    /// <summary>The perks taken with fruit, in order (ids on Oriid's tree; the tree screen is a later build).</summary>
++    public static string[] FruitTaken => WorldState.Get(FruitTakenKey).Split(',', StringSplitOptions.RemoveEmptyEntries);
++    public static int FruitFree => Math.Max(0, FruitEarned - FruitTaken.Length);
++    /// <summary>Spends one fruit on a perk. False with no fruit free, or the perk already taken.</summary>
++    public static bool TakeFruit(string perk)
++    {
++        if (string.IsNullOrWhiteSpace(perk) || perk.Contains(',') || FruitFree <= 0 || FruitTaken.Contains(perk)) return false;
++        WorldState.Set(FruitTakenKey, string.Join(",", FruitTaken.Append(perk)));
++        Remiris.Playtest.PlaytestLog.Ev("soul.fruit", ("perk", perk));
++        return true;
++    }
++    public static bool HasPerk(string perk) => FruitTaken.Contains(perk);
++    /// <summary>A region's relic set is complete (the Collector's book calls this): one extra fruit, once per region.</summary>
++    public static bool RelicSetDone(string region)
++    {
++        if (string.IsNullOrEmpty(region) || WorldState.GetInt(RelicSetKey + region) > 0) return false;
++        WorldState.Set(RelicSetKey + region, 1);
++        WorldState.Set(FruitBonusKey, WorldState.GetInt(FruitBonusKey) + 1);
++        return true;
++    }
++
+     public static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
+     /// <summary>True when the player stands at a shrine, where the skills page offers the respec. Default: within
+     /// ShrineReach metres of a lit waystone (the waystones are the road shrines; a guess until the world names shrines).</summary>
+@@ -172,8 +201,9 @@ public static class Growth
+ 
+     static int Above(Attr a) => Math.Max(0, Remiris.Skills.Skills.Attrs.Combined(a) - AttrStart);
+     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
+-    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Might))) * SmithWork.DamageMult(w?.Id); }
+-    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Presence)); } }
++    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * SmithWork.DamageMult(w?.Id); }
++    /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
++    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)); } }
+ 
+     // ---------------------------------------------------------------- weapons: quality, reforge, strings
+     public static string Quality(string itemId)
+@@ -317,10 +347,17 @@ public static class Growth
+             SoulProgress.Restore(Levels[9]);
+             if (SoulProgress.Level != 10) errs.Add($"growth: {Levels[9]} soul xp reads as level {SoulProgress.Level}, not 10");
+             if (Unspent != 9 * PointsPerLevel) errs.Add($"growth: level 10 has {Unspent} points, expected {9 * PointsPerLevel}");
+-            for (int i = 0; i < 5; i++) Raise(Attr.Might);
+-            if (Remiris.Skills.Skills.Attrs.Base[Attr.Might] != AttrStart + 5 || PointsSpent != 5) errs.Add("growth: raising Might five times did not spend five points");
++            for (int i = 0; i < 5; i++) Raise(Attr.Physical);
++            if (Remiris.Skills.Skills.Attrs.Base[Attr.Physical] != AttrStart + 5 || PointsSpent != 5) errs.Add("growth: raising Physical five times did not spend five points");
+             var blade = new ItemDefinition { Id = "growth_selftest_blade", Class = WeaponClass.Slash };
+-            if (!(StatDamageMult(blade) > 1f)) errs.Add("growth: Might did not add slash damage");
++            if (!(StatDamageMult(blade) > 1f)) errs.Add("growth: Physical did not add slash damage");
++            string taken0 = WorldState.Get(FruitTakenKey); int bonus0 = WorldState.GetInt(FruitBonusKey);
++            WorldState.Set(FruitTakenKey, ""); WorldState.Set(FruitBonusKey, 0);
++            if (FruitFree != 9 * FruitPerLevel) errs.Add($"growth: level 10 has {FruitFree} fruit, expected {9 * FruitPerLevel}");
++            if (!TakeFruit("selftest_perk") || TakeFruit("selftest_perk") || FruitFree != 9 * FruitPerLevel - 1) errs.Add("growth: a fruit did not buy a perk once");
++            int rs0 = WorldState.GetInt(RelicSetKey + "selftest");
++            if (!RelicSetDone("selftest") || RelicSetDone("selftest") || FruitFree != 9 * FruitPerLevel) errs.Add("growth: a relic set did not pay one extra fruit, once");
++            WorldState.Set(FruitTakenKey, taken0); WorldState.Set(FruitBonusKey, bonus0); WorldState.Set(RelicSetKey + "selftest", rs0);
+             Purse.Earn(RespecPrice, "growth selftest");
+             if (!Respec(out var why) || PointsSpent != 0 || Respec(out _)) errs.Add("growth: the respec failed, or worked twice in one act " + why);
+ 
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index bd3e41b..61c1e39 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -67,6 +67,7 @@ public partial class SystemsBoot : Node
+         QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+         TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
++        Coaching.Install();         // 12/09 v10 rulings: talks that speak a coaching line mark it taught (Help recall list)
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 51a9758..6bb524e 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -44,6 +44,8 @@ public static class SystemsData
+         errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach
+         errs.AddRange(QuestRemix.Validate());   // 12/04: NG+ quest remixes
+         errs.AddRange(TalkSpots.Validate());    // 12/04 v10: every silent talk has a spot, every road meeting a talk
++        errs.AddRange(TalkRing.Validate());     // 12/09 v10 rulings: the talk ring tiers, lines and inputs (RAM-14, RAM-42)
++        errs.AddRange(Coaching.Validate());     // 12/09 v10 rulings: the coaching reader (RAM-41)
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Systems/TalkRing.cs b/scripts/Remiris/Systems/TalkRing.cs
+new file mode 100644
+index 0000000..f4e7ce9
+--- /dev/null
++++ b/scripts/Remiris/Systems/TalkRing.cs
+@@ -0,0 +1,225 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] v10 inbox rulings (12/09, RAM-14 / RAM-42 / RAM-10): the talk ring, Oriid's three talk tiers
++/// (12/06, genre doc v3). Hold the left trigger (right mouse) out of a fight with someone in reach to focus on them; the
++/// ring offers what their tier allows:
++/// <list type="bullet">
++/// <item>tier 3, ordinary people (anyone not listed): Y / 1 Greet, B / 2 Antagonise. One short line each way, no pause.</item>
++/// <item>tier 2, secondary characters: + X / 3 Ask, two or three questions from their talk file's opening options.</item>
++/// <item>tier 1, primary cast and companions: + A / 4 Talk, the full conversation.</item>
++/// </list>
++/// The ring replaces TalkInput's start: a quick E (pad X) still starts a talk as a shortcut, and R1 is block only again.
++/// Antagonise fires the shove rule (RAM-10): nothing the first time in a day; after that, with a Guard in sight, the
++/// crime <c>disorder</c> (law level 1 only warns, RAM-44). A person calling the Guard fires nothing on the player.
++/// Secondary people remember how they were treated (world value talk.mood.&lt;name&gt;, -3..3).
++/// Data: data/world/talk_ring.json from tools/gen_talk_ring.py. Taught once with card tp_focus_ring.</summary>
++public static class TalkRing
++{
++    public const string DataPath = "res://data/world/talk_ring.json", TeachCard = "tp_focus_ring";
++    public const string MoodKey = "talk.mood.", RudeDayKey = "talk.rude.day", RudeCountKey = "talk.rude.count";
++    public enum Pick { None, Greet, Antagonise, Ask, Talk }
++
++    /// <summary>Hold to focus (LT / right mouse), then the four picks (Y B X A / keys 1 to 4). project.godot binds them.</summary>
++    public const string FocusAction = "TalkFocus", GreetAction = "TalkGreet", AntagoniseAction = "TalkAntagonise", AskAction = "TalkAsk", TalkAction = "TalkTalk";
++    public static readonly string[] Actions = { FocusAction, GreetAction, AntagoniseAction, AskAction, TalkAction };
++    /// <summary>How close someone must stand to be focused (metres).</summary>
++    public static float Reach = 3f;
++
++    static readonly Dictionary<string, int> Tiers = new(StringComparer.OrdinalIgnoreCase);
++    static readonly Dictionary<string, string> Kinds = new(StringComparer.OrdinalIgnoreCase);
++    static readonly Dictionary<string, (string[] greet, string[] rude)> Lines = new();
++    static readonly Dictionary<string, string[]> React = new();
++    static readonly Dictionary<string, string> ReactLines = new();
++    static int _askMax = 3;
++    static string _askEmpty = "";
++    static bool _loaded;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true;
++        Tiers.Clear(); Kinds.Clear(); Lines.Clear(); React.Clear(); ReactLines.Clear();
++        if (!Godot.FileAccess.FileExists(DataPath)) { errs.Add("talk ring: data/world/talk_ring.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(DataPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++            var r = doc.RootElement;
++            foreach (var kv in r.GetProperty("tiers").EnumerateObject()) Tiers[kv.Name] = kv.Value.GetInt32();
++            foreach (var kv in r.GetProperty("kinds").EnumerateObject()) Kinds[kv.Name] = kv.Value.GetString() ?? "default";
++            foreach (var kv in r.GetProperty("lines").EnumerateObject())
++                Lines[kv.Name] = (kv.Value.GetProperty("greet").EnumerateArray().Select(x => x.GetString() ?? "").ToArray(),
++                                  kv.Value.GetProperty("antagonise").EnumerateArray().Select(x => x.GetString() ?? "").ToArray());
++            foreach (var kv in r.GetProperty("react").EnumerateObject()) React[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
++            foreach (var kv in r.GetProperty("reactLines").EnumerateObject()) ReactLines[kv.Name] = kv.Value.GetString() ?? "";
++            var ask = r.GetProperty("ask");
++            _askMax = ask.GetProperty("max").GetInt32(); _askEmpty = ask.GetProperty("empty").GetString() ?? "";
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { errs.Add("talk ring: " + ex.Message); }
++        return errs;
++    }
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[talk ring] " + e); }
++
++    // ---------------------------------------------------------------- who gets what
++    /// <summary>1 primary, 2 secondary, 3 everyone else. A talk_spots.json speaker is at least 2.</summary>
++    public static int TierOf(string name)
++    {
++        Ensure();
++        if (string.IsNullOrEmpty(name)) return 3;
++        if (Tiers.TryGetValue(name, out int t)) return t;
++        return TalkSpots.Entries().Any(e => e.Who == name) ? 2 : 3;
++    }
++    public static string KindOf(string roleOrJob) { Ensure(); return roleOrJob != null && Kinds.TryGetValue(roleOrJob, out var k) ? k : "default"; }
++    /// <summary>What the ring offers a tier, in pick order.</summary>
++    public static Pick[] Offers(int tier) => tier <= 1 ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask, Pick.Talk }
++        : tier == 2 ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask } : new[] { Pick.Greet, Pick.Antagonise };
++
++    static string ActionOf(Pick p) => p switch { Pick.Greet => GreetAction, Pick.Antagonise => AntagoniseAction, Pick.Ask => AskAction, Pick.Talk => TalkAction, _ => "" };
++    static string Word(Pick p) => p switch { Pick.Greet => "Greet", Pick.Antagonise => "Antagonise", Pick.Ask => "Ask", Pick.Talk => "Talk", _ => "" };
++
++    // ---------------------------------------------------------------- input
++    /// <summary>Tests and the co-op seat can drive the ring without the real buttons.</summary>
++    public static bool? FocusOverride;
++    public static Pick ForcePick;
++    /// <summary>The focus button is held (never in a fight: there the triggers are the hands).</summary>
++    public static bool FocusHeld(Remiris.Player.PlayerController p)
++    {
++        if (p != null && GodotObject.IsInstanceValid(p) && p.InCombat) return false;
++        return FocusOverride ?? (InputMap.HasAction(FocusAction) && Input.IsActionPressed(FocusAction));
++    }
++    /// <summary>The pick pressed this frame among what the tier offers (None when nothing, or not offered).</summary>
++    public static Pick ReadPick(int tier)
++    {
++        var offers = Offers(tier);
++        if (ForcePick != Pick.None) { var f = ForcePick; ForcePick = Pick.None; return offers.Contains(f) ? f : Pick.None; }
++        foreach (var o in offers) { var a = ActionOf(o); if (InputMap.HasAction(a) && Input.IsActionJustPressed(a)) return o; }
++        return Pick.None;
++    }
++    /// <summary>The prompt while focused: the glyph chip and word of each pick the tier offers.</summary>
++    public static string PromptFor(string name, int tier)
++    {
++        var f = Remiris.Story.CombatPrompts.FamilyNow();
++        return name + "   " + string.Join("   ", Offers(tier).Select(o => $"[{Remiris.Story.CombatPrompts.ChipText(Remiris.Platform.InputGlyphs.For(ActionOf(o), f))}] {Word(o)}"));
++    }
++    /// <summary>The hint while not focused, near someone: hold to focus (and E still talks to a tier 1 or 2 talker).</summary>
++    public static string HintFor(string name, bool canTalk)
++    {
++        var f = Remiris.Story.CombatPrompts.FamilyNow();
++        string hold = $"[hold {Remiris.Story.CombatPrompts.ChipText(Remiris.Platform.InputGlyphs.For(FocusAction, f))}] {name}";
++        return canTalk ? $"{Remiris.UI.TalkInput.Glyph} Talk to {name}   {hold}" : hold;
++    }
++
++    // ---------------------------------------------------------------- the lines
++    static string PickLine(string[] set, string name, int salt)
++    {
++        if (set == null || set.Length == 0) return "";
++        int i = (int)((uint)(StableHash(name) + salt * 7919 + Remiris.World.CityClock.Day) % (uint)set.Length);
++        return set[i];
++    }
++    static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }
++    static (string[] greet, string[] rude) SetOf(string kind) { Ensure(); return Lines.TryGetValue(kind ?? "default", out var l) ? l : Lines.GetValueOrDefault("default"); }
++
++    /// <summary>A friendly word: their answer as a subtitle line ("Name: line"). Secondary people warm up a step.</summary>
++    public static string Greet(string name, string kind)
++    {
++        var line = PickLine(SetOf(kind).greet, name, WorldState.GetInt(MoodKey + name) + 3);
++        Mood(name, +1);
++        Remiris.Playtest.PlaytestLog.Ev("talk.greet", ("who", name));
++        return $"{name}: \"{line}\"";
++    }
++
++    public sealed record Rude(string Line, string Reaction, string ReactionLine, bool Crime);
++    /// <summary>An insult. Their answer and how they react (walk off, shove back, call the Guard, warn). The shove rule:
++    /// the first antagonise of a day is free; after that a Guard in sight writes up <c>disorder</c> (guardNear tells).</summary>
++    public static Rude Antagonise(string name, string kind, Vector3 at, Func<Vector3, bool> guardNear = null)
++    {
++        Ensure();
++        int day = Remiris.World.CityClock.Day;
++        if (WorldState.GetInt(RudeDayKey, -1) != day) { WorldState.Set(RudeDayKey, day); WorldState.Set(RudeCountKey, 0); }
++        int n = WorldState.GetInt(RudeCountKey) + 1;
++        WorldState.Set(RudeCountKey, n);
++        int mood = Mood(name, -1);
++        var line = PickLine(SetOf(kind).rude, name, -mood);
++        var react = React.GetValueOrDefault(kind ?? "default") ?? React.GetValueOrDefault("default") ?? new[] { "walk_off" };
++        string r = react.Length == 0 ? "walk_off" : react[Math.Min(react.Length - 1, mood <= -2 ? 1 : 0)];
++        bool crime = false;
++        if (n >= 2 && (guardNear ?? GuardNear)(at))
++        {
++            var law = Law.Current;
++            crime = law != null && GodotObject.IsInstanceValid(law) && law.Commit("disorder", at);
++        }
++        Remiris.Playtest.PlaytestLog.Ev("talk.antagonise", ("who", name), ("react", r), ("crime", crime));
++        string rl = ReactLines.TryGetValue(r, out var t) ? t.Replace("{name}", name) : "";
++        return new Rude($"{name}: \"{line}\"", r, rl, crime);
++    }
++    /// <summary>A Guard is within the law's witness range (the Ring's folk; elsewhere nobody, until the city's guards say).</summary>
++    public static Func<Vector3, bool> GuardNear = at =>
++        RingFolk.Instance is { } f && GodotObject.IsInstanceValid(f) && f.NearestOut(at, Remiris.Shared.Constants.LawWitnessRange, w => w.Role.Contains("Guard")) != null;
++
++    /// <summary>How a person feels about the player, -3..3. Returns the new value.</summary>
++    public static int Mood(string name, int add)
++    {
++        int m = Math.Clamp(WorldState.GetInt(MoodKey + name) + add, -3, 3);
++        if (add != 0) WorldState.Set(MoodKey + name, m);
++        return m;
++    }
++
++    // ---------------------------------------------------------------- Ask (tier 2 and up)
++    public sealed record Question(string Text, string Goto);
++    /// <summary>The Ask list: the talk file's opening options, without the goodbye (an option that goes straight to the
++    /// node the other answers end in), at most the data's max (3).</summary>
++    public static List<Question> AskOf(string talkId)
++    {
++        Ensure();
++        var list = new List<Question>();
++        if (string.IsNullOrEmpty(talkId) || !Dialogue.Playable(talkId)) return list;
++        var errs = new List<string>();
++        var s = Dialogue.Load(talkId, errs);
++        if (s == null || errs.Count > 0 || !s.Nodes.TryGetValue(s.Start, out var start)) return list;
++        var endings = new HashSet<string>(s.Nodes.Values.Where(n => n.Next.Length > 0).Select(n => n.Next));
++        foreach (var o in start.Options)
++        {
++            if (o.Goto.Length == 0 || !s.Nodes.TryGetValue(o.Goto, out var to)) continue;
++            if (endings.Contains(o.Goto) && to.Options.Count == 0 && to.Next.Length == 0) continue;   // the goodbye
++            if (o.Need.Count > 0 && !o.Need.All(Dialogue.Session.Met)) continue;
++            list.Add(new Question(Dialogue.Session.FillDefaults(o.Text), o.Goto));
++            if (list.Count >= _askMax) break;
++        }
++        return list;
++    }
++    /// <summary>The answer to one Ask question: the line it leads to ("Who: line"). Sets nothing: Ask is a quick
++    /// question in passing; the full conversation (and its flags) is tier 1's Talk.</summary>
++    public static string Answer(string talkId, Question q)
++    {
++        var errs = new List<string>();
++        var s = Dialogue.Load(talkId, errs);
++        if (s == null || q == null || !s.Nodes.TryGetValue(q.Goto, out var n)) return _askEmpty;
++        Remiris.Playtest.PlaytestLog.Ev("talk.ask", ("talk", talkId), ("goto", q.Goto));
++        return $"{Dialogue.Session.FillDefaults(n.Who)}: \"{Dialogue.Session.FillDefaults(n.Line)}\"";
++    }
++    public static string AskEmpty { get { Ensure(); return _askEmpty; } }
++
++    // ---------------------------------------------------------------- validate
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        foreach (var a in Actions) if (!InputMap.HasAction(a)) errs.Add($"talk ring: input action {a} is not in project.godot");
++        foreach (var (n, t) in Tiers) if (t is < 1 or > 3) errs.Add($"talk ring: {n} has tier {t}");
++        if (!Lines.ContainsKey("default")) errs.Add("talk ring: no default line set");
++        foreach (var (k, l) in Lines) if (l.greet.Length == 0 || l.rude.Length == 0) errs.Add($"talk ring: kind {k} needs greet and antagonise lines");
++        foreach (var k in Kinds.Values.Distinct()) if (!Lines.ContainsKey(k)) errs.Add($"talk ring: kind {k} has no lines");
++        foreach (var (k, rs) in React) foreach (var r in rs) if (!ReactLines.ContainsKey(r)) errs.Add($"talk ring: {k} reacts with {r}, which has no line");
++        foreach (var (name, talk) in RingFolk.Talks)
++            if (talk != RingFolk.SmithTalk && TierOf(name) == 2 && AskOf(talk).Count == 0) errs.Add($"talk ring: {name} is tier 2 but {talk} gives nothing to ask");
++        if (!CombatPrompts.Has(TeachCard)) errs.Add($"talk ring: teach-once card {TeachCard} is missing from combat_onboarding.json");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/Virtues.cs b/scripts/Remiris/Systems/Virtues.cs
+index 979730a..5b76508 100644
+--- a/scripts/Remiris/Systems/Virtues.cs
++++ b/scripts/Remiris/Systems/Virtues.cs
+@@ -110,6 +110,7 @@ public static class Virtues
+     public static void Act(string power, float weight, string why = "")
+     {
+         Hook();
++        if (weight != 0f) Coaching.Say("virtue_first");   // 12/09 coaching reader: the first time a virtue meter moves
+         if (NoCount || weight == 0 || Index(power) < 0) return;
+         SetF(power + ".recent", Mathf.Clamp(Recent(power) + weight, -MeterCap, MeterCap));
+         Remiris.Playtest.PlaytestLog.Ev("virtue.deed", ("power", power), ("w", weight), ("why", why));
+diff --git a/scripts/Remiris/Systems/WorldContent.cs b/scripts/Remiris/Systems/WorldContent.cs
+index 505389e..fe57195 100644
+--- a/scripts/Remiris/Systems/WorldContent.cs
++++ b/scripts/Remiris/Systems/WorldContent.cs
+@@ -367,7 +367,7 @@ public static class WorldContent
+     {
+         Ensure();
+         if (!Leads.ContainsKey("lead." + Bare(id))) { GD.PushWarning("[world content] unknown lead " + id); return; }
+-        if (tier > LeadTierOf(id)) WorldState.Set("lead." + Bare(id) + ".tier", Math.Min(tier, 3));
++        if (tier > LeadTierOf(id)) { WorldState.Set("lead." + Bare(id) + ".tier", Math.Min(tier, 3)); Coaching.Say("journal"); }   // 12/09 coaching reader: the first lead
+     }
+ 
+     public static string LeadText(string id) { Ensure(); int t = LeadTierOf(id); return t == 0 ? "" : Leads["lead." + Bare(id)].Tiers.FirstOrDefault(x => x.Tier == t)?.Text ?? ""; }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels3.cs b/scripts/Remiris/Tests/CoreLoopTestLevels3.cs
+index 51ca55f..ee2103c 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels3.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels3.cs
+@@ -137,7 +137,7 @@ public partial class CoreLoopTest
+             var skill = SkillBook.Defs[0].Id;
+             if (!SkillBook.State.TryGetValue(skill, out var st)) SkillBook.State[skill] = st = new Remiris.Skills.SkillState();
+             st.Xp = 123f; st.Learned = true;
+-            SkillBook.Attrs.Base[Remiris.Skills.Attr.Might] += 7;
++            SkillBook.Attrs.Base[Remiris.Skills.Attr.Physical] += 7;
+             StoryFlags.Set("labyrinth.pyre.trial"); StoryFlags.Set("power.volt");
+             WorldState.Set("heart.major.01", "lift"); WorldState.Set(Remiris.Systems.Purse.MoneyKey, 4000);
+             var carry = Rebirth.Gather("the_watch");
+@@ -155,7 +155,7 @@ public partial class CoreLoopTest
+             screen.Confirm(true);
+             await Frames(1);
+             bool soul = Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, 250f) && SkillBook.State.TryGetValue(skill, out var st2) && Mathf.IsEqualApprox(st2.Xp, 123f) && st2.Learned
+-                        && SkillBook.Attrs.Base[Remiris.Skills.Attr.Might] == Constants.AttributeStart + 7;
++                        && SkillBook.Attrs.Base[Remiris.Skills.Attr.Physical] == Constants.AttributeStart + 7;
+             bool carries = StoryFlags.Has("carried.volt") && StoryFlags.Has("power.volt") && StoryFlags.Has("ngplus.seen.the_watch") && WorldState.Get("ngplus.memory.01") == "lift"
+                            && WorldState.GetInt("ngplus.run") == 1 && WorldState.GetInt(Remiris.Systems.Purse.MoneyKey) == 1000;
+             bool resets = !StoryFlags.Has("labyrinth.pyre.trial") && WorldState.Get("heart.major.01") == "";
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 4da368e..3221858 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -1274,10 +1274,10 @@ public partial class CoreLoopTest
+         Remiris.Systems.Growth.AtShrine = () => true;
+         sp.Open(); await Frames(1);
+         int free = Remiris.Systems.Growth.Unspent;
+-        bool raised = free > 0 && sp.RaiseButtons[Attr.Might].Visible && sp.RaiseAttr(Attr.Might) && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
++        bool raised = free > 0 && sp.RaiseButtons[Attr.Physical].Visible && sp.RaiseAttr(Attr.Physical) && Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
+         Remiris.Systems.Purse.Earn(5000, "test");
+         StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
+-        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
++        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
+         sp.QueueFree();
+         // reforge at the smith
+         var smith = new Remiris.UI.SmithPage(); AddChild(smith); await Frames(1);
+diff --git a/scripts/Remiris/Tests/CoreLoopTestOnboard.cs b/scripts/Remiris/Tests/CoreLoopTestOnboard.cs
+index d5bd5aa..96ac335 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestOnboard.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestOnboard.cs
+@@ -34,8 +34,8 @@ public partial class CoreLoopTest
+             .SelectMany(i => i.Split('+')).Select(t => CombatPrompts.Resolve(P, t.Trim())).Distinct().ToList();
+         var bad = allInputs.Where(a => !InputMap.HasAction(a)).ToList();
+         var sectionsMissing = MoveList.Rows.Where(r => MoveList.Sections.All(s => s.Id != r.Section)).Select(r => r.Id).ToList();
+-        Check(cards.Count == 50 && hooks == 15 && CombatPrompts.Text.Count == 50 && bad.Count == 0 && MoveList.Rows.Count == 64 && sectionsMissing.Count == 0,
+-            "onboard v2 data: 50 cards (15 with hooks) and 64 move rows; every input is a real action once hand:weapon / hand:power resolve",
++        Check(cards.Count == 51 && hooks == 16 && CombatPrompts.Text.Count == 51 && bad.Count == 0 && MoveList.Rows.Count == 64 && sectionsMissing.Count == 0,
++            "onboard v2 data: 51 cards (16 with hooks; 12/09 adds the talk ring's tp_focus_ring) and 64 move rows; every input is a real action once hand:weapon / hand:power resolve",
+             $"cards={cards.Count} hooks={hooks} loaded={CombatPrompts.Text.Count} rows={MoveList.Rows.Count} bad={string.Join(",", bad)} noSection={string.Join(",", sectionsMissing)}", "onboard");
+ 
+         // ---- hand tokens follow what each hand holds; glyphs follow the device
+diff --git a/scripts/Remiris/Tests/CoreLoopTestRulings.cs b/scripts/Remiris/Tests/CoreLoopTestRulings.cs
+new file mode 100644
+index 0000000..42603b6
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestRulings.cs
+@@ -0,0 +1,112 @@
++using System.Collections.Generic;
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Core;
++using Remiris.Skills;
++using Remiris.Story;
++using Remiris.Systems;
++
++namespace Remiris.Tests;
++
++public partial class CoreLoopTest
++{
++    /// <summary>v10 inbox rulings (12/09): the three-stat fold with fruit (RAM-11), the talk ring (RAM-14, RAM-42, RAM-10)
++    /// and the coaching reader (RAM-41).</summary>
++    async Task RulingsTests()
++    {
++        var flags0 = StoryFlags.All.ToList(); float xp0 = SoulProgress.Xp;
++        var base0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Base[a]);
++        var perm0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Permanent[a]);
++
++        // ---- RAM-11: seven attributes folded into three, one point and one fruit a level, old saves get their points back
++        Growth.Install();
++        var errs = Growth.Validate();
++        bool three = System.Enum.GetValues<Attr>().Length == 3 && Growth.PointsPerLevel == 1 && Growth.FruitPerLevel == 1;
++        SoulProgress.Restore(Growth.Levels[4]);   // level 5
++        foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = Growth.AttrStart; Remiris.Skills.Skills.Attrs.Permanent[a] = 0; }
++        WorldState.Set(Growth.FruitTakenKey, ""); WorldState.Set(Growth.FruitBonusKey, 0);
++        bool points = Growth.Unspent == 4 && Growth.FruitFree == 4;
++        var oldBase = new Dictionary<string, int> { ["Might"] = 18, ["Presence"] = 14 };
++        var oldPerm = new Dictionary<string, int> { ["Attunement"] = 2, ["Willpower"] = 3, ["Agility"] = 1 };
++        AttrFold.Restore(Remiris.Skills.Skills.Attrs, oldBase, oldPerm);
++        bool folded = Remiris.Skills.Skills.Attrs.Base.Values.All(v => v == Growth.AttrStart) && Growth.Unspent == 4
++                      && Remiris.Skills.Skills.Attrs.Permanent[Attr.Magical] == 3 && Remiris.Skills.Skills.Attrs.Permanent[Attr.Physical] == 1;
++        AttrFold.Restore(Remiris.Skills.Skills.Attrs, new Dictionary<string, int> { ["Physical"] = 13 }, null);
++        bool kept = Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == 13 && Growth.Unspent == 1;
++        bool gates = Remiris.Skills.Skills.Defs.All(d => d.Needs.Keys.All(k => System.Enum.IsDefined(k)))
++                     && Remiris.Skills.Skills.Def(Remiris.Skills.Skills.TightGrip).MainStat == Attr.Physical && Remiris.Skills.Skills.Def("ignite").MainStat == Attr.Magical;
++        Check(errs.Count == 0 && three && points && folded && kept && gates,
++            "rulings RAM-11: the seven attributes fold into Physical, Magical and Intelligence; each Soul Level gives one point and one fruit; a save naming the old seven comes back with its points free (merges go to their side); skill gates read the three",
++            $"errs=[{string.Join("; ", errs.Take(3))}] three={three} points={points} (unspent {Growth.Unspent}, fruit {Growth.FruitFree}) folded={folded} kept={kept} gates={gates}", "rulings");
++
++        // ---- RAM-14 / RAM-42: tiers, offers, Ask from the talk file, the shove rule, mood
++        var ringErrs = TalkRing.Validate();
++        bool tiers = TalkRing.TierOf("Saiya") == 1 && TalkRing.TierOf("Aldric Sterling") == 1 && TalkRing.TierOf("Dace") == 2 && TalkRing.TierOf("Tam") == 3
++                     && TalkRing.TierOf("Scholar") == 2 && TalkRing.Offers(3).Length == 2 && TalkRing.Offers(2).Contains(TalkRing.Pick.Ask) && TalkRing.Offers(1).Contains(TalkRing.Pick.Talk);
++        var ask = TalkRing.AskOf("ring_dace");
++        string answer = ask.Count > 0 ? TalkRing.Answer("ring_dace", ask[0]) : "";
++        bool asks = ask.Count == 2 && !ask.Any(q => q.Text.StartsWith("Keep well")) && answer.StartsWith("Dace:");
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
++        string greet = TalkRing.Greet("Tam", TalkRing.KindOf("street sweeper"));
++        var r1 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
++        var r2 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
++        var r3 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
++        bool rude = greet.StartsWith("Tam: \"") && r1.Line.StartsWith("Tam:") && r1.Reaction == "walk_off" && r3.Reaction == "shove"
++                    && WorldState.GetInt(TalkRing.RudeCountKey) == 3 && TalkRing.Mood("Tam", 0) == -2;
++        bool law = !r1.Crime;   // the first of the day is free; later ones need a Law in the scene to write disorder up
++        Check(ringErrs.Count == 0 && tiers && asks && rude && law,
++            "rulings RAM-14/42: the talk ring gives ordinary people Greet and Antagonise, secondary people Ask (their talk file's questions, not the goodbye), the main cast Talk; antagonising runs the shove rule (first one free) and people remember it",
++            $"errs=[{string.Join("; ", ringErrs.Take(3))}] tiers={tiers} asks={asks} ({ask.Count}: {answer}) rude={rude} ({r1.Reaction}/{r3.Reaction}, mood {TalkRing.Mood("Tam", 0)}) law={law}", "rulings");
++
++        // the ring holds the triggers: focus held with someone in reach, a trigger press does not swing
++        P.Inventory.LoadDebugKit(); await Frames(2);
++        P.Stamina.Refill();
++        int swings0 = P.Combat.SwingsStarted;
++        TalkRing.FocusOverride = true;
++        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
++        bool open = false;
++        for (int i = 0; i < 20; i++) { P.MarkTalkTarget(); open |= P.TalkRingOpen; await Frame(); }
++        Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight);
++        for (int i = 0; i < 3; i++) { P.MarkTalkTarget(); await Frame(); }
++        bool noSwing = P.Combat.SwingsStarted == swings0;
++        TalkRing.ForcePick = TalkRing.Pick.Talk;
++        bool talk = Remiris.UI.TalkInput.JustPressed(P);
++        TalkRing.FocusOverride = false;
++        bool r1Free = !Remiris.UI.TalkInput.JustPressed(P);   // R1 / block no longer starts a talk
++        await Frames(30);
++        bool closed = !P.TalkRingOpen;
++        TalkRing.FocusOverride = null;
++        Check(open && noSwing && talk && r1Free && closed,
++            "rulings RAM-14: holding focus on someone in reach opens the ring: the triggers don't swing, A / 4 starts the talk; R1 is block only; letting go closes the ring",
++            $"open={open} noSwing={noSwing} (swings {swings0}->{P.Combat.SwingsStarted}) talk={talk} r1Free={r1Free} closed={closed}", "rulings");
++
++        // ---- RAM-41: the coaching reader
++        var coachErrs = Coaching.Validate();
++        var said = new List<string>(); var out0 = Coaching.Out; Coaching.Out = said.Add;
++        bool on0 = GameOptions.Coaching; var mode0 = Remiris.AI.StealthTuning.Mode;
++        StoryFlags.ClearPrefix(Coaching.ShownPrefix); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Coaching.FailPrefix);
++        GameOptions.Coaching = false;
++        bool off = !Coaching.Say("save_bed");
++        GameOptions.Coaching = true;
++        bool once = Coaching.Say("save_bed") && !Coaching.Say("save_bed") && said.Count == 1 && !said[0].Contains("thought");
++        bool speaker = Coaching.Say("work_board") && said[^1].StartsWith("Garran Holt: \"");
++        Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Harsh;
++        bool harsh = !Coaching.Failed("throw") && !Coaching.Failed("throw") && !Coaching.Failed("throw");
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + Coaching.FailPrefix);
++        Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Easier;
++        bool nudge = !Coaching.Failed("throw") && !Coaching.Failed("throw") && Coaching.Failed("throw") && !Coaching.Failed("throw") && said[^1].StartsWith("Stall keeper:");
++        Dialogue.RaiseEnded("pro_ring_lamp");
++        var recall = Coaching.Recalled().Select(r => r.Id).ToList();
++        bool recalled = recall.Contains("use") && recall.Contains("save_bed") && !recall.Contains("sprint")
++                        && Remiris.UI.FieldBookPage.Guide().body.Contains("What you have learned");
++        Remiris.AI.StealthTuning.Mode = mode0; GameOptions.Coaching = on0; Coaching.Out = out0;
++        Check(coachErrs.Count == 0 && off && once && speaker && harsh && nudge && recalled,
++            "rulings RAM-41: coaching lines show once per save from their speaker (or as a thought), not when Coaching is off; the second nudge comes after three fails, never on Harsh; lines a talk already spoke count as taught; the Help guide lists what was learned",
++            $"errs=[{string.Join("; ", coachErrs.Take(3))}] off={off} once={once} speaker={speaker} harsh={harsh} nudge={nudge} recalled={recalled} ({string.Join(",", recall)}) said={said.Count}", "rulings");
++
++        StoryFlags.Load(flags0); SoulProgress.Restore(xp0);
++        foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = base0[a]; Remiris.Skills.Skills.Attrs.Permanent[a] = perm0[a]; }
++        await Frames(2);
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index 398cd17..a9fccc3 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -75,6 +75,7 @@ public partial class CoreLoopTest
+         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
+         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
+         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
++        if (TagOn("rulings")) await RulingsTests();   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
+         if (TagOn("stageart")) await StageArtTests();   // v9 art: cutscene staging - sets, bodies, light per shot (art thread 12/04)
+         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
+         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6b.cs b/scripts/Remiris/Tests/CoreLoopTestV6b.cs
+index 17142ed..638e8f2 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6b.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6b.cs
+@@ -129,8 +129,8 @@ public partial class CoreLoopTest
+         var at = Remiris.Skills.Skills.Attrs;
+         // tiers + Soul Level + combined value with +N
+         bool tiers = Attributes.Tier(9) == 0 && Attributes.Tier(10) == 1 && Attributes.Tier(24) == 1 && Attributes.Tier(25) == 2 && Attributes.Tier(50) == 3 && Attributes.Tier(75) == 4 && Attributes.Tier(95) == 5 && Attributes.Tier(99) == 5 && Attributes.Tier(100) == 6;
+-        at.Base[Attr.Might] = 14; at.Temporary[Attr.Might] = 3; at.Base[Attr.Agility] = 120;
+-        bool combined = at.Combined(Attr.Might) == 17 && at.Buff(Attr.Might) == 3 && at.Combined(Attr.Agility) == 100 && at.SoulLevel == 1 + 4 + 90;
++        at.Base[Attr.Physical] = 14; at.Temporary[Attr.Physical] = 3; at.Base[Attr.Magical] = 120;
++        bool combined = at.Combined(Attr.Physical) == 17 && at.Buff(Attr.Physical) == 3 && at.Combined(Attr.Magical) == 100 && at.SoulLevel == 1 + 4 + 90;
+         Remiris.Skills.Skills.Reset();
+         Check(tiers && combined,
+             "v6 6. Attributes 0-100 shown as ONE combined value with a small +N for buffs (layers internal); Soul Level; tiers I 10-25, II 25-50, III 50-75, IV 75-95, V 95-99, VI 100",
+@@ -147,9 +147,9 @@ public partial class CoreLoopTest
+         Remiris.Skills.Skills.DominantHand = () => Hand.Left;   // swap: the bonus moves at once, earned XP untouched
+         float swapped = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Left);
+         bool noRetro = Near(Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp, before + swapped, 0.001f);
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 30;   // +20 over 10 -> x1.4
++        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 30;   // +20 over 10 -> x1.4
+         float boosted = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Right);
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 100;   // capped x2
++        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 100;   // capped x2
+         float capped = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Right);
+         Remiris.Skills.Skills.DominantHand = () => P.Caster.PrimaryHand;
+         float u = Constants.XpPerUse;
+@@ -177,7 +177,7 @@ public partial class CoreLoopTest
+         Remiris.Skills.Skills.Reset();
+         var cleaver = ItemDatabase.Get(ItemDatabase.StreetCleaver);
+         float e0 = WeaponEfficiency.For(cleaver, Grip.Loose, true), t0 = Remiris.Skills.Skills.DualTracking;
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 12;
++        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 12;
+         bool learned = Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.DualWield);
+         Remiris.Skills.Skills.Of(Remiris.Skills.Skills.DualWield).Xp = Constants.SkillLevelXp[5]; Remiris.Skills.Skills.SyncHooks();
+         float e5 = WeaponEfficiency.For(cleaver, Grip.Loose, true), t5 = Remiris.Skills.Skills.DualTracking;
+@@ -185,15 +185,15 @@ public partial class CoreLoopTest
+                       && Near(Remiris.Skills.Skills.Potency(1), 0.6f, 0.001f) && Near(Remiris.Skills.Skills.Potency(5), 1f, 0.001f);
+         Remiris.Skills.Skills.Reset();
+         Check(Near(e0, 0.75f, 0.001f) && Near(t0, Constants.DualUnskilledTracking, 0.001f) && learned && e5 > e0 && t5 > t0 && levels && Remiris.Skills.Skills.ComboHook == null && Remiris.Skills.Skills.BranchHook == null,
+-            "v6 6. Dual Wield is a learned skill (needs Agility 12, Stamina 10): unlearned keeps the v5.7 dual values; its level raises the dual-efficiency hook and tracking. Levels 1-5 discovered (weaker), 5-10 full. Combos / level-3 branching = hooks only",
++            "v6 6. Dual Wield is a learned skill (needs Physical 12; Agility 12 and Stamina 10 before the 12/09 fold): unlearned keeps the v5.7 dual values; its level raises the dual-efficiency hook and tracking. Levels 1-5 discovered (weaker), 5-10 full. Combos / level-3 branching = hooks only",
+             $"unlearned eff {e0:0.00} tracking {t0:0.00}; learned lv5 eff {e5:0.000} tracking {t5:0.00}; levels ok={levels}", "skills");
+         // reveal tiers + story lock + the page
+         Remiris.Skills.Skills.Reset();
+         var tide = Remiris.Skills.Skills.Def("tide"); var chain = Remiris.Skills.Skills.Def("chain_lightning"); var unbind = Remiris.Skills.Skills.Def("unbind"); var ignite = Remiris.Skills.Skills.Def("ignite");
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 26; Remiris.Skills.Skills.Attrs.Base[Attr.Precision] = 20;
++        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 26; Remiris.Skills.Skills.Attrs.Base[Attr.Intelligence] = 20;
+         var rTide = Remiris.Skills.Skills.RevealOf(tide);       // 50 - 26 = 24 short -> blacked
+         var rChain = Remiris.Skills.Skills.RevealOf(chain);     // 35 - 26 = 9 short -> gray
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 31;
++        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 31;
+         var rChain5 = Remiris.Skills.Skills.RevealOf(chain);    // 4 short -> full
+         var rUnbind = Remiris.Skills.Skills.RevealOf(unbind);   // story gate -> locked door
+         bool cannot = !Remiris.Skills.Skills.Learn("unbind");
+@@ -204,20 +204,20 @@ public partial class CoreLoopTest
+             "v6 6 (A-6 / A-7). Reveal: blacked out > 20 points short, gray with attribute marks within 20, full with the name within 5; a story-locked skill shows the locked door even with prerequisites met, until its quest / teacher node opens",
+             $"tide {rTide}, chain lightning {rChain} -> {rChain5}, unbind {rUnbind} (learn refused={cannot}) -> {rUnbind2} once found", "skills");
+         // the page: SKILLS button, glyph art, grade art, glow loop, door icon
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 26;
++        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 26;
+         P.PauseUi.Open(); await Frames(2);
+         P.PauseUi.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(3);
+         var page = P.PauseUi.SkillsUi;
+         bool shown = page.IsOpen && page.Shown["unbind"] == Reveal.StoryLocked && page.Glyphs["unbind"].Texture?.ResourcePath == SkillsPage.DoorIcon
+-                     && page.Shown["tide"] == Reveal.Blacked && page.Names["chain_lightning"].Text.Contains("ATT") && page.Names["ignite"].Text.Contains("Ignite");
++                     && page.Shown["tide"] == Reveal.Blacked && page.Names["chain_lightning"].Text.Contains("MAG") && page.Names["ignite"].Text.Contains("Ignite");
+         bool glyphs = Remiris.Skills.Skills.Defs.Where(d => d.Glyph != null).All(d => ResourceLoader.Exists(Remiris.Skills.Skills.GlyphPath(d)));
+-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 31; Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];
++        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 31; Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];
+         bool grade = Remiris.Skills.Skills.GlyphPath(Remiris.Skills.Skills.Def("repel")).EndsWith("repel_master_230.png") && ResourceLoader.Exists(Remiris.Skills.Skills.GlyphPath(Remiris.Skills.Skills.Def("repel")));
+         page.Refresh(); page.Select("ignite"); await Frames(2);
+         var seen = new HashSet<string>();
+         for (int i = 0; i < 30; i++) { await Frame(); seen.Add(page.Glyphs["ignite"].Texture?.ResourcePath ?? ""); }
+         bool glow = seen.Count(s => s.Contains("ignite_shift_f")) == 3;
+-        bool soul = page.SoulLabel.Text.StartsWith("Soul Level") && page.AttrLabels[Attr.Attunement].Text.Contains("ATT 31");
++        bool soul = page.SoulLabel.Text.StartsWith("Soul Level") && page.AttrLabels[Attr.Magical].Text.Contains("Magical 31");
+         page.Close(); P.PauseUi.Close(); await Frames(2);
+         Remiris.Skills.Skills.Reset();
+         Check(shown && glyphs && grade && glow && soul,
+diff --git a/scripts/Remiris/Tests/ScreenshotDirectorV6.cs b/scripts/Remiris/Tests/ScreenshotDirectorV6.cs
+index 402c75b..af74f6e 100644
+--- a/scripts/Remiris/Tests/ScreenshotDirectorV6.cs
++++ b/scripts/Remiris/Tests/ScreenshotDirectorV6.cs
+@@ -64,7 +64,7 @@ public partial class ScreenshotDirector
+         // ---- 05 skills page: reveal tiers + locked door + glow
+         Remiris.Skills.Skills.Reset();
+         var at = Remiris.Skills.Skills.Attrs;
+-        at.Base[Attr.Attunement] = 31; at.Base[Attr.Agility] = 14; at.Base[Attr.Precision] = 22; at.Temporary[Attr.Might] = 3;
++        at.Base[Attr.Magical] = 31; at.Base[Attr.Physical] = 14; at.Base[Attr.Intelligence] = 22; at.Temporary[Attr.Physical] = 3;
+         Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.DualWield); Remiris.Skills.Skills.Of(Remiris.Skills.Skills.DualWield).Xp = Constants.SkillLevelXp[3];
+         Remiris.Skills.Skills.Learn("ignite"); Remiris.Skills.Skills.Of("ignite").Xp = Constants.SkillLevelXp[6];
+         Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];
+diff --git a/scripts/Remiris/UI/FieldBookPage.cs b/scripts/Remiris/UI/FieldBookPage.cs
+index 641f15d..77943eb 100644
+--- a/scripts/Remiris/UI/FieldBookPage.cs
++++ b/scripts/Remiris/UI/FieldBookPage.cs
+@@ -211,6 +211,13 @@ public partial class FieldBookPage : Control
+                     }
+                 sb.Append('\n');
+             }
++        // 12/09 (RAM-41): the recall list, what the world has already taught (coaching lines shown or spoken in a talk)
++        var recalled = Remiris.Systems.Coaching.Recalled();
++        if (recalled.Count > 0)
++        {
++            sb.Append("[b][color=#c9a24a]What you have learned[/color][/b]\n");
++            foreach (var r in recalled) sb.Append(Esc(Remiris.Systems.Coaching.RecallText(r))).Append('\n');
++        }
+         return ($"{shown} topics", sb.ToString());
+     }
+ 
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 42506e6..8bd2743 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -205,6 +205,7 @@ public partial class SettingsMenu : CanvasLayer
+         Toggle_(p, "motion_blur", "Motion blur", "Off by default.", () => GameOptions.MotionBlur, v => GameOptions.MotionBlur = v);
+         Toggle_(p, "hold_wheels", "Hold to open wheels", "On keeps today's hold.", () => GameOptions.HoldWheels, v => GameOptions.HoldWheels = v);
+         Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
++        Toggle_(p, "coaching", "Coaching lines", "People and your own thoughts point things out the first time. Off: nobody does.", () => GameOptions.Coaching, v => GameOptions.Coaching = v);
+         Toggle_(p, "grab_assist", "Grab-escape assist", "A separate wider escape zone. Off on Harsh and on Easier until you turn it on.", () => GameOptions.GrabAssist, v => GameOptions.GrabAssist = v);
+         Toggle_(p, "direct_hints", "Direct hints when stuck", "Off (Gentle): a stuck run only gets a light over the goal. On: it also tells you where to go.", () => GameOptions.DirectHints, v => GameOptions.DirectHints = v);
+         p.AddChild(UiKit.Text(GameOptions.DifficultyLine, 16, UiKit.Muted));
+@@ -497,7 +498,7 @@ public partial class SettingsMenu : CanvasLayer
+         C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
+         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
+         T("motion_blur", GameOptions.MotionBlur);
+-        T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
++        T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("coaching", GameOptions.Coaching); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
+         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
+         if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);
+         if (ResolutionRow != null) ResolutionRow.Visible = true;
+diff --git a/scripts/Remiris/UI/SkillsPage.cs b/scripts/Remiris/UI/SkillsPage.cs
+index b43d446..d061ee9 100644
+--- a/scripts/Remiris/UI/SkillsPage.cs
++++ b/scripts/Remiris/UI/SkillsPage.cs
+@@ -138,10 +138,11 @@ public partial class SkillsPage : Control
+         foreach (var (a, l) in AttrLabels)
+         {
+             int c = at.Combined(a), b = at.Buff(a);
+-            l.Text = $"{Attributes.Symbol(a)} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";
++            l.Text = $"{a} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";   // 12/09: the three sides by name
+         }
+         int free = Remiris.Systems.Growth.Unspent;
+-        PointsLabel.Text = free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend";
++        int fruit = Remiris.Systems.Growth.FruitFree;   // Design C (12/09 fold): a fruit a level for Oriid's tree
++        PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
+         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
+         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
+         RespecButton.Visible = shrine;
+diff --git a/scripts/Remiris/UI/TalkInput.cs b/scripts/Remiris/UI/TalkInput.cs
+index f102276..ad9047d 100644
+--- a/scripts/Remiris/UI/TalkInput.cs
++++ b/scripts/Remiris/UI/TalkInput.cs
+@@ -1,20 +1,22 @@
+ using Godot;
+ using Remiris.Core;
+ using Remiris.Player;
++using Remiris.Systems;
+ 
+ namespace Remiris.UI;
+ 
+-/// <summary>Starting a talk with someone (Oriid direct, 12/02/2026): the button that is lock-on or block in a fight, R1 on a
+-/// pad, starts a conversation out of combat. E / pad X (Use) still works. In combat R1 stays block and stored charge
+-/// (canon.md:238, :244-247), so it never opens a talk while the player is fighting.</summary>
++/// <summary>Starting a talk with someone. v10 inbox ruling (12/09, RAM-14): the talk ring replaces the old start. Hold the
++/// left trigger (right mouse) to focus, then A (key 4) to Talk; a quick E (pad X, Use) still starts a talk as a shortcut.
++/// R1 is block only again (it no longer opens a talk out of a fight; Oriid direct 12/02's R1 start is retired).
++/// The caller asks only while someone is in reach; then holding focus opens the ring and the hands, jump and hotkeys wait.</summary>
+ public static class TalkInput
+ {
+-    public const string Glyph = "[R1 / E]";
++    public const string Glyph = "[E]";
+ 
+     public static bool JustPressed(PlayerController p)
+     {
+-        if (Input.IsActionJustPressed(InputActions.Use)) return true;
+-        bool fighting = p != null && GodotObject.IsInstanceValid(p) && p.InCombat;
+-        return !fighting && Input.IsActionJustPressed(InputActions.Block);
++        if (p != null && GodotObject.IsInstanceValid(p)) p.MarkTalkTarget();
++        if (TalkRing.FocusHeld(p)) return TalkRing.ReadPick(1) == TalkRing.Pick.Talk;
++        return Input.IsActionJustPressed(InputActions.Use);
+     }
+ }
+diff --git a/scripts/Remiris/V6/Skills.cs b/scripts/Remiris/V6/Skills.cs
+index fe423b9..fb53937 100644
+--- a/scripts/Remiris/V6/Skills.cs
++++ b/scripts/Remiris/V6/Skills.cs
+@@ -11,7 +11,48 @@ namespace Remiris.Skills;
+ /// <summary>v6 skill + attribute FOUNDATION (Researcher's skill plan, Oriid A-2..A-7). Minimal on purpose: attributes,
+ /// Soul Level, tiers, use-based proficiency XP, the Dual Wield skill, three-tier reveal and story-lock gates. NOT built
+ /// (hooks only): skill combinations and level-3 branching. Every number lives in Constants (v6 PROTOTYPE block).</summary>
+-public enum Attr { Might, Stamina, Agility, Precision, Willpower, Attunement, Presence }
++/// <remarks>v10 (12/09, RAM-11; genre lock 12/05, Design C): the seven v6 attributes folded into the three sides of Oriid's
++/// tree. Physical took Might, Stamina and Agility; Magical took Willpower and Attunement; Intelligence took Precision and
++/// Presence. A skill's main stat is its family's side (martial = Physical, powers = Magical); its needs moved with the
++/// fold (two needs on one side keep the higher). Old saves name the old seven: their points come back free (the one
++/// respec when the fold lands), see <see cref="AttrFold"/>.</remarks>
++public enum Attr { Physical, Magical, Intelligence }
++
++/// <summary>v10 (12/09): where each of the seven old attribute names went, for old saves and old data.</summary>
++public static class AttrFold
++{
++    public static readonly IReadOnlyDictionary<string, Attr> Old = new Dictionary<string, Attr>(StringComparer.OrdinalIgnoreCase)
++    {
++        ["Might"] = Attr.Physical, ["Stamina"] = Attr.Physical, ["Agility"] = Attr.Physical,
++        ["Willpower"] = Attr.Magical, ["Attunement"] = Attr.Magical,
++        ["Precision"] = Attr.Intelligence, ["Presence"] = Attr.Intelligence,
++    };
++    /// <summary>A stat name from a save or data: one of the three (old = false), or one of the old seven (old = true,
++    /// a = its side).</summary>
++    public static bool TryParse(string name, out Attr a, out bool old)
++    {
++        old = false;
++        if (Enum.TryParse(name, false, out a) && Enum.IsDefined(a)) return true;
++        old = Old.TryGetValue(name ?? "", out a);
++        return old;
++    }
++    /// <summary>Puts saved stat values back. Three-stat names load as they are. A save from before the fold names the old
++    /// seven: their base points are not carried (the stats stay at the start, so every point is free again: the one
++    /// respec), and their permanent merges go to their side, the highest of each side kept.</summary>
++    public static void Restore(Attributes at, IReadOnlyDictionary<string, int> baseVals, IReadOnlyDictionary<string, int> perm)
++    {
++        if (baseVals != null) foreach (var (k, v) in baseVals) if (TryParse(k, out var a, out bool old) && !old) at.Base[a] = v;
++        if (perm == null) return;
++        var folded = new Dictionary<Attr, int>();
++        foreach (var (k, v) in perm)
++            if (TryParse(k, out var a, out bool old))
++            {
++                if (!old) at.Permanent[a] = v;
++                else folded[a] = Math.Max(folded.GetValueOrDefault(a), v);
++            }
++        foreach (var (a, v) in folded) at.Permanent[a] = Math.Max(at.Permanent[a], v);
++    }
++}
+ 
+ /// <summary>Where a use happened - sets the XP multiplier (Oriid: air &lt; dummy &lt; enemy &lt; teacher).</summary>
+ public enum XpSource { Air, Dummy, Enemy, Teacher }
+@@ -36,7 +77,7 @@ public sealed class Attributes
+     /// Boundaries belong to the higher tier.</summary>
+     public static int Tier(int v) => v >= 100 ? 6 : v >= 95 ? 5 : v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : v >= 10 ? 1 : 0;
+     public static string TierName(int t) => t switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", _ => "-" };
+-    public static string Symbol(Attr a) => a switch { Attr.Might => "MGT", Attr.Stamina => "STA", Attr.Agility => "AGI", Attr.Precision => "PRE", Attr.Willpower => "WIL", Attr.Attunement => "ATT", _ => "PRS" };
++    public static string Symbol(Attr a) => a switch { Attr.Physical => "PHY", Attr.Magical => "MAG", _ => "INT" };
+ }
+ 
+ /// <summary>One skill. Glyph = Framer's Skill Glyphs v1.1 placeholder id (res://textures/v6/glyphs/remiris_skill_{Glyph}_420.png;
+@@ -76,22 +117,22 @@ public static class Skills
+     /// PROTOTYPE placeholders (some deliberately high so the three reveal tiers show).</summary>
+     public static readonly List<SkillDef> Defs = new()
+     {
+-        new(LooseGrip,  "Loose Grip",      "Martial", Attr.Agility,   N((Attr.Agility, 8))),
+-        new(TightGrip,  "Tight Grip",      "Martial", Attr.Might,     N((Attr.Might, 10))),
+-        new(DualWield,  "Dual Wield",      "Martial", Attr.Agility,   N((Attr.Agility, 12), (Attr.Stamina, 10))),
+-        new(Parry,      "Guard and Parry", "Martial", Attr.Precision, N((Attr.Precision, 6))),
+-        new("ignite",   "Ignite",          "Remiris", Attr.Attunement, N((Attr.Attunement, 8), (Attr.Willpower, 6)),  "ignite",  Polarity.Thermal),
+-        new("frost",    "Frost",           "Remiris", Attr.Attunement, N((Attr.Attunement, 8)),                       "frost",   Polarity.Kinetic),
+-        new("rime_form","Rime Form",       "Remiris", Attr.Willpower,  N((Attr.Willpower, 22)),                       "rime_form", Polarity.Kinetic),
+-        new("shock",    "Shock",           "Remiris", Attr.Attunement, N((Attr.Attunement, 10)),                      "shock",   Polarity.Electrostatic),
+-        new("chain_lightning", "Chain Lightning", "Remiris", Attr.Attunement, N((Attr.Attunement, 35), (Attr.Precision, 20)), "chain_lightning", Polarity.Electrostatic),
+-        new("mend",     "Mend",            "Remiris", Attr.Presence,   N((Attr.Presence, 12)),                        "mend",    Polarity.Luminous),
+-        new("well",     "Well",            "Remiris", Attr.Precision,  N((Attr.Attunement, 10), (Attr.Precision, 8)), "well",    Polarity.Gravitational),
+-        new("anchor",   "Anchor",          "Remiris", Attr.Might,      N((Attr.Might, 40)),                           "anchor",  Polarity.Gravitational),
+-        new("repel",    "Repel",           "Remiris", Attr.Might,      N((Attr.Attunement, 9)),                       "repel",   Polarity.Resonant, GradeArt: "repel"),
+-        new("unbind",   "Unbind",          "Remiris", Attr.Attunement, N((Attr.Attunement, 14)),                      "unbind",  Polarity.Resonant, StoryGate: "teacher_unbind"),
+-        new("douse",    "Douse",           "Remiris", Attr.Attunement, N((Attr.Attunement, 8)),                       "douse",   Polarity.Aqua),
+-        new("tide",     "Tide",            "Remiris", Attr.Attunement, N((Attr.Attunement, 50)),                      "tide",    Polarity.Aqua),
++        new(LooseGrip,  "Loose Grip",      "Martial", Attr.Physical, N((Attr.Physical, 8))),
++        new(TightGrip,  "Tight Grip",      "Martial", Attr.Physical, N((Attr.Physical, 10))),
++        new(DualWield,  "Dual Wield",      "Martial", Attr.Physical, N((Attr.Physical, 12))),
++        new(Parry,      "Guard and Parry", "Martial", Attr.Physical, N((Attr.Intelligence, 6))),
++        new("ignite",   "Ignite",          "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "ignite",  Polarity.Thermal),
++        new("frost",    "Frost",           "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "frost",   Polarity.Kinetic),
++        new("rime_form","Rime Form",       "Remiris", Attr.Magical,  N((Attr.Magical, 22)),                           "rime_form", Polarity.Kinetic),
++        new("shock",    "Shock",           "Remiris", Attr.Magical,  N((Attr.Magical, 10)),                           "shock",   Polarity.Electrostatic),
++        new("chain_lightning", "Chain Lightning", "Remiris", Attr.Magical, N((Attr.Magical, 35), (Attr.Intelligence, 20)), "chain_lightning", Polarity.Electrostatic),
++        new("mend",     "Mend",            "Remiris", Attr.Magical,  N((Attr.Intelligence, 12)),                      "mend",    Polarity.Luminous),
++        new("well",     "Well",            "Remiris", Attr.Magical,  N((Attr.Magical, 10), (Attr.Intelligence, 8)),  "well",    Polarity.Gravitational),
++        new("anchor",   "Anchor",          "Remiris", Attr.Magical,  N((Attr.Physical, 40)),                          "anchor",  Polarity.Gravitational),
++        new("repel",    "Repel",           "Remiris", Attr.Magical,  N((Attr.Magical, 9)),                            "repel",   Polarity.Resonant, GradeArt: "repel"),
++        new("unbind",   "Unbind",          "Remiris", Attr.Magical,  N((Attr.Magical, 14)),                           "unbind",  Polarity.Resonant, StoryGate: "teacher_unbind"),
++        new("douse",    "Douse",           "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "douse",   Polarity.Aqua),
++        new("tide",     "Tide",            "Remiris", Attr.Magical,  N((Attr.Magical, 50)),                           "tide",    Polarity.Aqua),
+     };
+     public static SkillDef Def(string id) => Defs.FirstOrDefault(d => d.Id == id);
+     public static SkillState Of(string id) { if (!State.TryGetValue(id, out var s)) State[id] = s = new SkillState(); return s; }
+diff --git a/tools/gen_progression.py b/tools/gen_progression.py
+index 754f581..259ff4b 100644
+--- a/tools/gen_progression.py
++++ b/tools/gen_progression.py
+@@ -32,12 +32,14 @@ HOURS = [3.6, 5.2, 4.8, 3.6, 1.4]          # median hours per act incl. side wor
+ HITS_PER_HOUR = 540                        # landed hits and power uses on foes per played hour (45% of time fighting)
+ XP_PER_USE, HAND = 10.0, 1.15              # Constants.XpPerUse; dominant-hand share
+ STAT_BONUS, STAT_CAP = 0.02, 2.0           # Constants.XpStatBonusPerPoint / XpStatBonusCap
+-MAIN_SHARE = 0.5                           # a median build puts half its points into its main stat
++MAIN_SHARE = 1.0                           # 12/09 fold: with three sides a median build puts its one point a level into its main side (same main-stat pace as 2 points, half in main, with seven)
+ LEVEL_TARGET = {0: 1, 1: 10, 2: 20, 3: 32, 4: 40, 5: 45}   # act -> Soul Level at its end (0 = the start)
+ QUEST_SHARE_WANTED = 0.40                  # quests should be about 40% of the soul's XP
+ 
+-# attributes (0-100 scale, start 10)
+-POINTS_PER_LEVEL = 2
++# three stats plus fruit (Design C, Oriid 12/05; seven attributes folded 12/09, RAM-11), 0-100 scale, start 10
++POINTS_PER_LEVEL = 1                       # one point a level into Physical, Magical or Intelligence
++FRUIT_PER_LEVEL = 1                        # and one fruit for a perk on Oriid's tree (relic sets pay one more each)
++DAMAGE_AT_45 = 0.79                        # Oriid's "A lot" (12/03): about +80% weapon damage at L45 on a median build
+ ATTR_START, ATTR_SOFT, ATTR_CAP = 10, 75, 90   # above 75 a point costs 2
+ 
+ # money
+@@ -211,15 +213,17 @@ def main():
+             "useShare": share,
+             "levels": table,
+             "pointsPerLevel": POINTS_PER_LEVEL,
++            "fruitPerLevel": FRUIT_PER_LEVEL,
+             "attrStart": ATTR_START, "attrSoftCap": ATTR_SOFT, "attrCap": ATTR_CAP,
+             "respecFeeByAct": RESPEC_FEE,
+             "respecsPerAct": 1,
+         },
+-        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): damagePerPoint 0.018, about +80% at L45. Other options were 0.007 and 0.
++        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): about +80% at L45 (0.018 a point with seven attributes).
++        # 12/09 fold to three stats: Physical drives every weapon; the rate keeps +80% at L45 for a median build.
+         "attributes": {
+-            "damagePerPoint": 0.018,
+-            "weaponStat": {"Slash": "Might", "Blunt": "Might", "Pierce": "Precision", "Jab": "Agility", "None": "Might"},
+-            "presenceDiscountPerPoint": 0.002, "presenceDiscountCap": 0.15,
++            "damagePerPoint": round(DAMAGE_AT_45 / (44 * POINTS_PER_LEVEL * MAIN_SHARE), 3),
++            "weaponStat": {"Slash": "Physical", "Blunt": "Physical", "Pierce": "Physical", "Jab": "Physical", "None": "Physical"},
++            "intelligenceDiscountPerPoint": 0.004, "intelligenceDiscountCap": 0.15,
+         },
+         "strings": {"extraHitAtGrade": 2, "finisherLinkAtGrade": 4, "extraHitDamage": 0.9, "linkDamage": 1.15},
+         "quality": {
+diff --git a/tools/gen_talk_ring.py b/tools/gen_talk_ring.py
+new file mode 100644
+index 0000000..5e3d10b
+--- /dev/null
++++ b/tools/gen_talk_ring.py
+@@ -0,0 +1,128 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] v10 inbox rulings (12/09, RAM-14 / RAM-42): data for the talk ring (data/world/talk_ring.json).
++
++Oriid's three talk tiers (12/06, genre doc v3 "Talking to people: three tiers"):
++  tier 3, ordinary people (default): Greet, Antagonise
++  tier 2, secondary characters: + Ask (two or three questions from their talk file's opening options)
++  tier 1, primary cast and companions: + Talk (the full conversation)
++Tiers come from the people codex (companions and the main cast sheet = 1, every other named person = 2), the
++speakers of data/world/talk_spots.json (a row promotes a crowd person to 2) and the Ring folk who carry a talk file.
++Greet and Antagonise lines are short sets by kind of person. Run: python3 tools/gen_talk_ring.py
++"""
++import json
++import os
++import re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++def load(rel):
++    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
++        text = f.read()
++    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
++    return json.loads(text)
++
++
++# The main cast sheet (art/cast, 12/02) plus every companion: tier 1. Ids are people_codex ids.
++MAIN_CAST = ["saiya", "rhen", "kaelin", "lirael", "wade", "cassius", "aldric", "katrina", "irena"]
++
++# Ring folk with a talk file (Story/RingFolk.Talks): secondary people.
++RING_TALKERS = ["Old Marn", "Dace"]
++
++# What kind of person a Ring folk role or a crowd job is, for the line sets.
++KINDS = {
++    "Ring Guard": "guard", "guard": "guard", "Guard": "guard",
++    "bread seller": "vendor", "stall keeper": "vendor", "Ring smith": "vendor", "stall_keeper": "vendor", "fence": "vendor",
++    "bread_seller": "vendor", "smith": "vendor",
++    "lamp trimmer": "labourer", "letter runner": "labourer", "street sweeper": "labourer", "sweeper": "labourer",
++    "dock_porter": "labourer", "letter_runner": "labourer", "lamp_trimmer": "labourer", "gardener": "labourer",
++    "errand child": "child", "child": "child",
++    "clerk": "noble", "house_servant": "labourer",
++}
++
++LINES = {
++    "default": {
++        "greet": ["Evening.", "Fair light to you.", "Mind the step there.", "Good to see a face that isn't scowling."],
++        "antagonise": ["Charming.", "Keep walking.", "Say that again and see.", "Who raised you, the gutter?"],
++    },
++    "guard": {
++        "greet": ["Move along, and keep safe.", "Light's holding. Stay in it.", "Citizen."],
++        "antagonise": ["Careful.", "One more word and you'll spend the night in the cells.", "I've written up better than you."],
++    },
++    "vendor": {
++        "greet": ["Fresh today, if you're buying.", "Ah, a customer. Or a browser?", "Coin talks, friend."],
++        "antagonise": ["Off my stall.", "I've had better insults from the gulls.", "Guard! This one's trouble!"],
++    },
++    "labourer": {
++        "greet": ["Long day. Good to see you.", "Hands full, but hello.", "Light keep you."],
++        "antagonise": ["I don't have time for this.", "Go bother someone with a softer jaw.", "Push me again. Go on."],
++    },
++    "noble": {
++        "greet": ["Yes? Make it brief.", "Good evening.", "One does try to be civil."],
++        "antagonise": ["How tiresome.", "I'll remember your face.", "The Guard will hear of this."],
++    },
++    "child": {
++        "greet": ["Hi! Did you see the lamps?", "Wanna race?", "My mam says don't talk to strangers. Hi."],
++        "antagonise": ["You're mean!", "I'm telling!", "Meanie!"],
++    },
++    "cult_sympathiser": {
++        "greet": ["The light gutters for all of us, friend.", "Walk softly.", "Mm."],
++        "antagonise": ["You'll learn.", "Laugh while you can.", "Some of us remember faces."],
++    },
++}
++
++# How an antagonised person reacts, by kind: the first time, then when it keeps happening.
++REACT = {
++    "default": ["walk_off", "shove"],
++    "guard": ["warn", "warn"],
++    "vendor": ["call_guard", "call_guard"],
++    "labourer": ["walk_off", "shove"],
++    "noble": ["walk_off", "call_guard"],
++    "child": ["walk_off", "walk_off"],
++    "cult_sympathiser": ["walk_off", "walk_off"],
++}
++
++
++def main():
++    codex = load("data/text/people_codex.json")
++    spots = load("data/world/talk_spots.json")["spots"]
++    tiers = {}
++    for e in codex["entries"]:
++        tier = 1 if e["group"] == "companions" or e["id"] in MAIN_CAST else 2
++        for name in [e["name"]] + (e.get("speakers") or []):
++            if "(" in name:
++                continue
++            tiers[name] = min(tier, tiers.get(name, 3))
++    for s in spots:
++        who = s.get("who", "")
++        if who and who != "Narration":
++            tiers.setdefault(who, 2)
++    for who in RING_TALKERS:
++        tiers.setdefault(who, 2)
++    out = {
++        "_comment": "[DRAFT - Claude] generated by tools/gen_talk_ring.py (v10 inbox rulings 12/09, RAM-14/42). Edit the script, not this file.",
++        "schemaVersion": 1,
++        "status": "DRAFT",
++        "draft": True,
++        "about": "The talk ring: hold the left trigger (right mouse) to focus on someone, then Greet, Antagonise, Ask or Talk by their tier. Anyone not listed is tier 3.",
++        "tiers": dict(sorted(tiers.items())),
++        "kinds": KINDS,
++        "lines": LINES,
++        "react": REACT,
++        "reactLines": {
++            "walk_off": "{name} walks off.",
++            "shove": "{name} shoves you back.",
++            "call_guard": "{name} shouts for the Guard.",
++            "warn": "{name} warns you off.",
++        },
++        "ask": {"max": 3, "empty": "Nothing more to ask."},
++    }
++    with open(os.path.join(ROOT, "data/world/talk_ring.json"), "w", encoding="utf-8") as f:
++        json.dump(out, f, ensure_ascii=False, indent=1)
++        f.write("\n")
++    counts = {t: sum(1 for v in tiers.values() if v == t) for t in (1, 2)}
++    print(f"talk_ring.json: {len(tiers)} named people, tier 1 {counts[1]}, tier 2 {counts[2]}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/sim_balance.py b/tools/sim_balance.py
+index 65a5e04..52ba42a 100644
+--- a/tools/sim_balance.py
++++ b/tools/sim_balance.py
+@@ -116,7 +116,7 @@ ARMOUR = [(x["act"], x["guard"], x["id"]) for x in LOOT["items"] if x.get("slot"
+ def player(act, run, levels_per_life=LEVEL_END[-1]):
+     """Damage per landed hit, health and guard for a life (run) at the end of an act."""
+     lvl = LEVEL_END[act - 1] if run == 0 else min(99, levels_per_life + LEVEL_END[act - 1] // 2 + (run - 1) * 4)   # the soul carries; later lives level slower
+-    might = min(90, 10 + (lvl - 1) * 2 * 0.5)
++    might = min(90, 10 + (lvl - 1) * GROWTH["soul"]["pointsPerLevel"] * 1.0)   # Physical (12/09 fold): a median build puts its point a level there
+     grade = MONEY[act - 1]["weaponGrade"] if run == 0 else 5   # gear keeps its grade
+     base = 22.5 if act == 1 and run == 0 else 25.0              # a Keeper's weapon from the first Keeper on
+     work = WORKS["queen_stinger"] if act >= 4 else WORKS["shard_edge"] if act >= 2 else WORKS["sludge_quench"]
+-- 
+2.43.0
+

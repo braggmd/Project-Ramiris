@@ -1,0 +1,822 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT (story thread 12/03): phase beats, event lines and move answers for the big non-Keeper fights",
+ "about": "Phase beats are talk cards in Claude/scripts/big_fights/ (gf_*). Event lines here use the same events as boss_fight_lines_v1.json. Move answers name what beats each move, a parry or a dodge or a weave art. Numbers stay in v9-data/data/bosses/*.json.",
+ "events": {
+  "parried": "The player parries one of its swings.",
+  "broken": "Its break bar fills; it reels for its stagger time.",
+  "player_down": "The player is knocked down.",
+  "last_quarter": "Below 25 percent health.",
+  "phase_2": "The first ward re-form or phase change.",
+  "phase_3": "The second re-form or phase change.",
+  "ultimate_lands": "Celestial tier 2 only: a power ultimate lands."
+ },
+ "bosses": {
+  "celestial": {
+   "name": "The Celestial",
+   "data": "celestial.json",
+   "where": "The moon prison (tier 1), the stopped sky (tier 2), the crater on the Endless Reach (tier 3)",
+   "voice": "Phase 1 is silent: the puppet never makes a sound, and every card is narration. Phase 2 is the chorus: many voices speaking as one, sparse, with long gaps (written as ...), faintly amused, the way you'd talk to something under a glass. It never shouts. It never explains itself. Sin lines (cel_sin_*) are one voice alone, once each.",
+   "phases": [
+    {
+     "phase": "1: the puppet (tier 1)",
+     "trigger": "An act begins at any place in the window room",
+     "adds": "One sin game per stage (sweep, mirror, gather, lull, swallow, lure; fold on the stair only)",
+     "cards": [
+      "gf_cel_puppet",
+      "gf_cel_puppet_silent",
+      "gf_cel_puppet_slack",
+      "gf_cel_puppet_thread",
+      "gf_cel_game_*",
+      "gf_cel_puppet_caught",
+      "gf_cel_puppet_companion",
+      "gf_cel_puppet_still"
+     ],
+     "fight": "The puppet has a break bar and no ward. Clean hits and parries on its slaps fill the bar; a break hangs it slack for the 2.2 s reel, which is the window to finish the current step (light a socket, set a token, hold an anchor). A crushing blow on the slack puppet cuts one thread and slows its next game by a quarter. It never tries to kill: being caught knocks the player back 6 m and undoes the step."
+    },
+    {
+     "phase": "Shift",
+     "trigger": "Best route: socket 7 lit with the player on the top step",
+     "adds": "none",
+     "cards": [
+      "cel_notice",
+      "gf_cel_chorus_first",
+      "cel_tear"
+     ],
+     "fight": "The puppet goes slack; the chorus puts itself inside; the room tears. No input for the cut."
+    },
+    {
+     "phase": "2: the chorus in the sky (tier 2)",
+     "trigger": "cel_tear",
+     "adds": "sky_tear, then horizon_fold, then pull_down",
+     "cards": [
+      "gf_cel_ultra",
+      "gf_cel_frozen_city",
+      "gf_cel_bolt",
+      "cel_t2_*",
+      "cel_sin_*"
+     ],
+     "fight": "Flight combat with the ultra form. No ward and no break bar: it takes damage only from ultimates and from stopped-world props thrown into it (a frozen bolt or wave). A perfect dodge stops one attack in the air for a free walk-round. Lines on events below."
+    },
+    {
+     "phase": "3: the chorus on the land (tier 3)",
+     "trigger": "pull_down finishes (cel_crash)",
+     "adds": "paper_ground, then sin_storm",
+     "cards": [
+      "cel_crash",
+      "cel_t3_*",
+      "cel_stalemate"
+     ],
+     "fight": "Ground combat with the full kit in a frozen world. Here it has a break bar again: each break lets one weave art land as a crushing blow. Frozen people are cover, and hits pass through them. Both health bars lock at the stalemate."
+    }
+   ],
+   "moves": [
+    {
+     "id": "sweep",
+     "phase": "1",
+     "tell": "Both arms lift; a dark gap line shows on the floor 2 s ahead",
+     "answer": "Dodge into the gap",
+     "weave": "Lightning lunge crosses a band in one step"
+    },
+    {
+     "id": "mirror",
+     "phase": "1",
+     "tell": "An empty hand held up; the player's last cast blooms in it",
+     "answer": "Parry the copy, or answer with a different power",
+     "weave": "Any art of a different element breaks the copy"
+    },
+    {
+     "id": "gather",
+     "phase": "1",
+     "tell": "A crooked finger; lit things slide toward it",
+     "answer": "Stand on what is lit to hold it",
+     "weave": "Reeling hook pulls a socket token back"
+    },
+    {
+     "id": "lull",
+     "phase": "1",
+     "tell": "It sits; a ring of thick air spreads",
+     "answer": "Dash out",
+     "weave": "Lightning lunge or Undertow carries the player clear"
+    },
+    {
+     "id": "swallow",
+     "phase": "1",
+     "tell": "The smooth face opens; a cone darkens",
+     "answer": "Stand in a lit socket's glow",
+     "weave": "Dawn cut lights a pool it cannot drink"
+    },
+    {
+     "id": "lure",
+     "phase": "1",
+     "tell": "A known voice from the wrong place",
+     "answer": "Follow the real one",
+     "weave": "none"
+    },
+    {
+     "id": "fold",
+     "phase": "1, stair only",
+     "tell": "It takes the floor by one corner",
+     "answer": "Read the new layout",
+     "weave": "none"
+    },
+    {
+     "id": "sky_tear",
+     "phase": "2",
+     "tell": "A line of white across the sky, then silence",
+     "answer": "Perfect dodge to stop it",
+     "weave": "Ultimates only"
+    },
+    {
+     "id": "horizon_fold",
+     "phase": "2",
+     "tell": "The horizon lifts at the edges like paper",
+     "answer": "Fly under the fold, never over it",
+     "weave": "Ultimates only"
+    },
+    {
+     "id": "pull_down",
+     "phase": "2",
+     "tell": "Every limb reaches down at once",
+     "answer": "Unanswerable by design: it drags both into the land",
+     "weave": "none"
+    },
+    {
+     "id": "paper_ground",
+     "phase": "3",
+     "tell": "The ground creases in a line",
+     "answer": "Step off the crease",
+     "weave": "Shatter slam on the crease breaks it early"
+    },
+    {
+     "id": "sin_storm",
+     "phase": "3",
+     "tell": "Its voices split apart, one per sin",
+     "answer": "Each sin repeats its tier 1 game, faster",
+     "weave": "Answers as in tier 1"
+    }
+   ],
+   "lines": {
+    "parried": [
+     {
+      "who": "The Celestial (chorus)",
+      "line": "...Oh. ...Again."
+     },
+     {
+      "who": "The Celestial (chorus)",
+      "line": "...It... pushed... back."
+     }
+    ],
+    "broken": [
+     {
+      "who": "The Celestial (chorus)",
+      "line": "...Hm. ...That... stung."
+     },
+     {
+      "who": "The Celestial (chorus)",
+      "line": "...Look... at... it... go."
+     }
+    ],
+    "player_down": {
+     "who": "The Celestial (chorus)",
+     "line": "...Up. ...Up... little... thing."
+    },
+    "last_quarter": {
+     "who": "The Celestial (chorus)",
+     "line": "...Nearly... as... loud... as... the... first... one."
+    },
+    "ultimate_lands": {
+     "who": "The Celestial (chorus)",
+     "line": "...Ha."
+    },
+    "phase_2": {
+     "who": "The Celestial (chorus)",
+     "line": "...Hm."
+    },
+    "phase_3": {
+     "who": "The Celestial (chorus)",
+     "line": "...Ground."
+    }
+   }
+  },
+  "cassius": {
+   "name": "Cassius",
+   "data": "archon_cassius.json",
+   "where": "Overtime on the outskirts (sc_4_07, only if every priest is dead) and the door landing inside the false moon (sc_5_02)",
+   "voice": "Calm, courteous, very old. Never raises his voice and never uses a title for himself. He talks to the player like a teacher who has buried every student.",
+   "phases": [
+    {
+     "phase": "Overtime (sc_4_07)",
+     "trigger": "Every priest dead",
+     "adds": "Three rite-points along the outskirts road",
+     "cards": [
+      "gf_cas_ot_start",
+      "gf_cas_ot_stop",
+      "gf_cas_ot_saved",
+      "gf_cas_ot_lost",
+      "gf_cas_ot_end"
+     ],
+     "fight": "Ride to each rite-point. While he kneels his guard fills slowly by itself; the player must break it before the bar on the steading runs out. He only fights back with first_war_blade and thrust_step here. He cannot be killed in Overtime: at 50 percent health he stands and walks on."
+    },
+    {
+     "phase": "Door 0: the blade",
+     "trigger": "Fight start",
+     "adds": "first_war_blade, thrust_step",
+     "cards": [
+      "gf_cas_door_open",
+      "gf_cas_door_parries"
+     ],
+     "fight": "A sword duel. His guard bar is long and refills fast unless the player parries: three clean parries in a row stagger him for a full 2.2 s reel. Weave arts landing on a reel count as crushing blows."
+    },
+    {
+     "phase": "Door 1: the fingers",
+     "trigger": "First ward break",
+     "adds": "priest_pattern (one per living priest)",
+     "cards": [
+      "gf_cas_door_priests",
+      "gf_cas_door_spend",
+      "gf_cas_door_alone"
+     ],
+     "fight": "Each living priest adds one twisted craft: binding crook (parry or cut it in the air), hostage ring (break either sludge figure), sludge tide (Aqua cleans a path), stolen clause (read it back to break it), dimmed arena (Pyre lights the dark stretches). Each spent kneeling priest heals him a little."
+    },
+    {
+     "phase": "Door 2: the seal",
+     "trigger": "Second ward break",
+     "adds": "seal_pull",
+     "cards": [
+      "gf_cas_door_pull",
+      "gf_cas_door_anchor"
+     ],
+     "fight": "The door light drags the player. Hoarfrost (ice boots) or Draw (pull against it) anchors; cover pillars break the line. Reaching the door ends nothing: it throws the player back with damage."
+    },
+    {
+     "phase": "Door 3: the mantle",
+     "trigger": "Third ward break",
+     "adds": "celestial_mantle, hand_of_five",
+     "cards": [
+      "gf_cas_door_mantle",
+      "gf_cas_door_hand",
+      "gf_cas_door_dazzle",
+      "gf_cas_door_last"
+     ],
+     "fight": "The mantle shortens his reel to 1.2 s. Dawn cut dazzles him and restores the full 2.2 s for that break. The hand closes is the only white-glow move in the fight: dodge, never guard."
+    }
+   ],
+   "moves": [
+    {
+     "id": "first_war_blade",
+     "phase": "0",
+     "tell": "The blade drinks the light around it",
+     "answer": "Parry",
+     "weave": "Ringing blow fills his guard bar fastest"
+    },
+    {
+     "id": "thrust_step",
+     "phase": "0",
+     "tell": "He sets his back foot",
+     "answer": "Sidestep, or parry late for a counter",
+     "weave": "Reeling hook interrupts the step"
+    },
+    {
+     "id": "ward_turn",
+     "phase": "any",
+     "tell": "His ward ring spins",
+     "answer": "Reposition; he takes no free hits",
+     "weave": "none"
+    },
+    {
+     "id": "priest_pattern",
+     "phase": "1",
+     "tell": "A dead or living priest's colour in his palm",
+     "answer": "Per craft (see phase 1)",
+     "weave": "Per craft"
+    },
+    {
+     "id": "seal_pull",
+     "phase": "2",
+     "tell": "The door light floods the floor in a line",
+     "answer": "Anchor with Hoarfrost or Draw, or break the line behind a pillar",
+     "weave": "Undertow carries the player across the line"
+    },
+    {
+     "id": "celestial_mantle",
+     "phase": "3",
+     "tell": "The black seam opens behind him",
+     "answer": "Fight inside Dawn cut's light",
+     "weave": "Dawn cut dazzles"
+    },
+    {
+     "id": "hand_of_five",
+     "phase": "3",
+     "tell": "Five lights rise from the floor in a ring, white at the edges",
+     "answer": "Dodge out. Unblockable",
+     "weave": "Lightning lunge clears the ring"
+    }
+   ],
+   "lines": {
+    "parried": [
+     {
+      "who": "Cassius Thorne",
+      "line": "Good."
+     },
+     {
+      "who": "Cassius Thorne",
+      "line": "Again. Like that."
+     }
+    ],
+    "broken": [
+     {
+      "who": "Cassius Thorne",
+      "line": "Ah."
+     },
+     {
+      "who": "Cassius Thorne",
+      "line": "I'd forgotten that feeling."
+     }
+    ],
+    "player_down": {
+     "who": "Cassius Thorne",
+     "line": "Take a breath. I'm in no hurry. I never am."
+    },
+    "last_quarter": {
+     "who": "Cassius Thorne",
+     "line": "You're nearly there. So was he, once."
+    },
+    "phase_2": {
+     "who": "Cassius Thorne",
+     "line": "Now we see who wants it more."
+    },
+    "phase_3": {
+     "who": "Cassius Thorne",
+     "line": "I'm sorry. This part isn't me."
+    }
+   }
+  },
+  "wade": {
+   "name": "Wade Merrick",
+   "data": "army_wade.json",
+   "where": "The plaza door, Choke 4 (sc_4_06), bad branch only (ws.wade_branch=bad). Good Wade fights beside the player; Ugly Wade walks away",
+   "voice": "Silent, as in his data (silent: true). Every beat is a gesture the narration reads; he never speaks in the duel.",
+   "phases": [
+    {
+     "phase": "0: the guard",
+     "trigger": "Fight start",
+     "adds": "cleave, shield_wall",
+     "cards": [
+      "gf_wade_open",
+      "gf_wade_guard",
+      "gf_wade_ring"
+     ],
+     "fight": "A heavy swordsman. Iron guard stops blows from the front; it breaks to Thrum fastest, or to a clean parry of the cleave that follows it."
+    },
+    {
+     "phase": "1: the rows",
+     "trigger": "First break",
+     "adds": "formation_call",
+     "cards": [
+      "gf_wade_rows"
+     ],
+     "fight": "The shield rows shrink the arena and push back anyone driven into them. They never attack. Shatter slam into a row opens a gap for the fight to spill into."
+    },
+    {
+     "phase": "2: the weight",
+     "trigger": "Second break",
+     "adds": "ground_well, charge",
+     "cards": [
+      "gf_wade_well",
+      "gf_wade_charge",
+      "gf_wade_helm",
+      "gf_wade_last"
+     ],
+     "fight": "His Gravitational ward pulls the player in for the cleave. Draw answers the ward; dashing out of the well ring works too. A parried charge drops him for a full 2.2 s reel and the next weave art is a crushing blow."
+    }
+   ],
+   "moves": [
+    {
+     "id": "cleave",
+     "phase": "0",
+     "tell": "Sword drawn back to the shoulder, two-handed grip",
+     "answer": "Parry",
+     "weave": "Flame arc staggers him on the recovery"
+    },
+    {
+     "id": "shield_wall",
+     "phase": "0",
+     "tell": "Armoured left gauntlet raised across the body, sword low",
+     "answer": "Go round it, or break it",
+     "weave": "Ringing blow"
+    },
+    {
+     "id": "formation_call",
+     "phase": "1",
+     "tell": "Fist raised, no sound",
+     "answer": "Keep away from the rows",
+     "weave": "Shatter slam opens a row"
+    },
+    {
+     "id": "ground_well",
+     "phase": "2",
+     "tell": "The ground dents in a ring round him",
+     "answer": "Dash out of the ring",
+     "weave": "Reeling hook pulls him off his footing"
+    },
+    {
+     "id": "charge",
+     "phase": "2",
+     "tell": "Head down, armoured shoulder forward",
+     "answer": "Parry for a full reel, or sidestep",
+     "weave": "Lightning lunge behind him"
+    }
+   ],
+   "lines": {
+    "parried": [
+     {
+      "who": "Narration",
+      "line": "He nods once, very slightly."
+     },
+     {
+      "who": "Narration",
+      "line": "He resets his feet without a sound."
+     }
+    ],
+    "broken": [
+     {
+      "who": "Narration",
+      "line": "He takes a step back. Only one."
+     },
+     {
+      "who": "Narration",
+      "line": "His breath comes hard behind the visor. He lifts the sword again."
+     }
+    ],
+    "player_down": {
+     "who": "Narration",
+     "line": "He stands over you and waits. He doesn't strike a fallen opponent. He never has."
+    },
+    "last_quarter": {
+     "who": "Narration",
+     "line": "He looks past you at the door, once, then back."
+    },
+    "phase_2": {
+     "who": "Narration",
+     "line": "He raises a fist. The rows close in."
+    },
+    "phase_3": {
+     "who": "Narration",
+     "line": "He plants his feet, and the ground goes heavy round him."
+    }
+   }
+  },
+  "almoner": {
+   "name": "Ysolde Varn, the Almoner",
+   "data": "hunt_almoner.json",
+   "where": "The great relief hall in the lower lattice",
+   "voice": "As in boss_talk/bs_hunt_almoner_* ; these add the event lines.",
+   "phases": [
+    {
+     "phase": "Stand, beat 1",
+     "trigger": "arena",
+     "cards": [
+      "gf_almoner_arena"
+     ]
+    },
+    {
+     "phase": "Stand, beat 2",
+     "trigger": "ledger",
+     "cards": [
+      "gf_almoner_ledger"
+     ]
+    },
+    {
+     "phase": "Stand, beat 3",
+     "trigger": "hostage",
+     "cards": [
+      "gf_almoner_hostage"
+     ]
+    },
+    {
+     "phase": "Stand, beat 4",
+     "trigger": "storm",
+     "cards": [
+      "gf_almoner_storm"
+     ]
+    },
+    {
+     "phase": "Stand, beat 5",
+     "trigger": "withdraw",
+     "cards": [
+      "gf_almoner_withdraw"
+     ]
+    }
+   ],
+   "edge": "Thrum edge (her Resonant edge power): Ringing blow shatters the hostage rings in one hit.",
+   "lines": {
+    "parried": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "Ungrateful."
+    },
+    "broken": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "You'd hit a woman holding a ladle?"
+    },
+    "player_down": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "Lie there. I'll bring you a blanket after."
+    },
+    "last_quarter": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "Everyone in this hall owes me. Remember that."
+    },
+    "phase_2": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "Hold them tighter."
+    },
+    "phase_3": {
+     "who": "Ysolde Varn, the Almoner",
+     "line": "Then take it all."
+    }
+   }
+  },
+  "shepherd": {
+   "name": "Radomir Kessel, the Shepherd",
+   "data": "hunt_shepherd.json",
+   "where": "The pens on the Reach edge near the Veinworks raid-gate",
+   "voice": "As in boss_talk/bs_hunt_shepherd_* ; these add the event lines.",
+   "phases": [
+    {
+     "phase": "Stand, beat 1",
+     "trigger": "arena",
+     "cards": [
+      "gf_shepherd_arena"
+     ]
+    },
+    {
+     "phase": "Stand, beat 2",
+     "trigger": "crook",
+     "cards": [
+      "gf_shepherd_crook"
+     ]
+    },
+    {
+     "phase": "Stand, beat 3",
+     "trigger": "warden",
+     "cards": [
+      "gf_shepherd_warden"
+     ]
+    },
+    {
+     "phase": "Stand, beat 4",
+     "trigger": "hulk",
+     "cards": [
+      "gf_shepherd_hulk"
+     ]
+    },
+    {
+     "phase": "Stand, beat 5",
+     "trigger": "withdraw",
+     "cards": [
+      "gf_shepherd_withdraw"
+     ]
+    }
+   ],
+   "edge": "Draw edge (his Gravitational edge power): Reeling hook yanks the crook out of his hands for one phase.",
+   "lines": {
+    "parried": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "Stubborn. Good stock."
+    },
+    "broken": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "Easy. Easy now."
+    },
+    "player_down": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "Stay down. That's a good one."
+    },
+    "last_quarter": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "I'll have to cull something tonight."
+    },
+    "phase_2": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "Go on. Fetch."
+    },
+    "phase_3": {
+     "who": "Radomir Kessel, the Shepherd",
+     "line": "Let the big one off."
+    }
+   }
+  },
+  "mender": {
+   "name": "Baltasar Ondrák, the Mender",
+   "data": "hunt_mender.json",
+   "where": "The lab under the Warrenrow digs",
+   "voice": "As in boss_talk/bs_hunt_mender_* ; these add the event lines.",
+   "phases": [
+    {
+     "phase": "Stand, beat 1",
+     "trigger": "arena",
+     "cards": [
+      "gf_mender_arena"
+     ]
+    },
+    {
+     "phase": "Stand, beat 2",
+     "trigger": "flock",
+     "cards": [
+      "gf_mender_flock"
+     ]
+    },
+    {
+     "phase": "Stand, beat 3",
+     "trigger": "regrow",
+     "cards": [
+      "gf_mender_regrow"
+     ]
+    },
+    {
+     "phase": "Stand, beat 4",
+     "trigger": "stitch",
+     "cards": [
+      "gf_mender_stitch"
+     ]
+    },
+    {
+     "phase": "Stand, beat 5",
+     "trigger": "withdraw",
+     "cards": [
+      "gf_mender_withdraw"
+     ]
+    }
+   ],
+   "edge": "Aqua edge: cleaning a sludge pool takes away the Warden's regrowth for the rest of the fight.",
+   "lines": {
+    "parried": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "Mind my instruments."
+    },
+    "broken": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "Ah. Ah, that's a nasty one."
+    },
+    "player_down": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "Don't move. I'll have a look at you in a moment."
+    },
+    "last_quarter": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "I'm running out of beds."
+    },
+    "phase_2": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "Up you get."
+    },
+    "phase_3": {
+     "who": "Baltasar Ondrák, the Mender",
+     "line": "Hold still, everyone."
+    }
+   }
+  },
+  "reader": {
+   "name": "Konstantin Ruhl, the Reader",
+   "data": "hunt_reader.json",
+   "where": "The deep stacks under Inkward",
+   "voice": "As in boss_talk/bs_hunt_reader_* ; these add the event lines.",
+   "phases": [
+    {
+     "phase": "Stand, beat 1",
+     "trigger": "arena",
+     "cards": [
+      "gf_reader_arena"
+     ]
+    },
+    {
+     "phase": "Stand, beat 2",
+     "trigger": "clause",
+     "cards": [
+      "gf_reader_clause"
+     ]
+    },
+    {
+     "phase": "Stand, beat 3",
+     "trigger": "copy",
+     "cards": [
+      "gf_reader_copy"
+     ]
+    },
+    {
+     "phase": "Stand, beat 4",
+     "trigger": "unwrite",
+     "cards": [
+      "gf_reader_unwrite"
+     ]
+    },
+    {
+     "phase": "Stand, beat 5",
+     "trigger": "withdraw",
+     "cards": [
+      "gf_reader_withdraw"
+     ]
+    }
+   ],
+   "edge": "Volt edge (his Electrostatic edge power): a charged clause blows apart when read back, staggering him.",
+   "lines": {
+    "parried": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "Footnote."
+    },
+    "broken": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "You've torn the page."
+    },
+    "player_down": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "Stay on the line I wrote you."
+    },
+    "last_quarter": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "Only a few lines left. For one of us."
+    },
+    "phase_2": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "Let's see how you're spelled."
+    },
+    "phase_3": {
+     "who": "Konstantin Ruhl, the Reader",
+     "line": "Out of the sentence with you."
+    }
+   }
+  },
+  "chandler": {
+   "name": "Mathilde Saur, the Chandler",
+   "data": "hunt_chandler.json",
+   "where": "A substation at or under the Lumen Ring",
+   "voice": "As in boss_talk/bs_hunt_chandler_* ; these add the event lines.",
+   "phases": [
+    {
+     "phase": "Stand, beat 1",
+     "trigger": "arena",
+     "cards": [
+      "gf_chandler_arena"
+     ]
+    },
+    {
+     "phase": "Stand, beat 2",
+     "trigger": "dark",
+     "cards": [
+      "gf_chandler_dark"
+     ]
+    },
+    {
+     "phase": "Stand, beat 3",
+     "trigger": "dawn",
+     "cards": [
+      "gf_chandler_dawn"
+     ]
+    },
+    {
+     "phase": "Stand, beat 4",
+     "trigger": "drink",
+     "cards": [
+      "gf_chandler_drink"
+     ]
+    },
+    {
+     "phase": "Stand, beat 5",
+     "trigger": "withdraw",
+     "cards": [
+      "gf_chandler_withdraw"
+     ]
+    }
+   ],
+   "edge": "Pyre edge (her Thermal edge power): a lit Flame arc keeps a dark stretch lit for the whole phase.",
+   "lines": {
+    "parried": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "That'll cost you."
+    },
+    "broken": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "Overdrawn."
+    },
+    "player_down": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "Lights out for you."
+    },
+    "last_quarter": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "The account's nearly closed."
+    },
+    "phase_2": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "Look. Morning."
+    },
+    "phase_3": {
+     "who": "Mathilde Saur, the Chandler",
+     "line": "All of it back. Every drop."
+    }
+   }
+  }
+ }
+}

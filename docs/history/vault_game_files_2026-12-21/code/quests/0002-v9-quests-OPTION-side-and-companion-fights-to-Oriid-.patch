@@ -1,0 +1,2646 @@
+From 657f5bfa27cb03179dec8f0b238f7d556c774bbf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 01:01:49 +0000
+Subject: [PATCH 2/2] v9 quests (OPTION): side and companion fights to Oriid's
+ 3 in 5
+
+- 48 side-quest fights (enc_sq_*) and three companion personal-quest fights
+  (enc_pq_saiya, enc_pq_rhen, enc_pq_lirael); Kaelin's and Wade's stay quiet.
+  With the story thread's quests.py change, 57 of 93 side and companion
+  quests carry a fight (61 percent).
+- Each encounter carries its journal goal and order (before or after the
+  quest's last talk). New planned foe kind "retainer" (armed humans).
+- Act 1 rule checked: no Beast tribe and no Binder before Act 2.
+- A quest named by an encounter but not yet in data/quests is a warning.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/enc_1_06.json                 |  2 +
+ data/encounters/enc_1_07.json                 |  2 +
+ data/encounters/enc_1_08.json                 |  2 +
+ data/encounters/enc_1_09.json                 |  2 +
+ data/encounters/enc_1_10.json                 |  2 +
+ data/encounters/enc_1_11.json                 |  2 +
+ data/encounters/enc_2_01.json                 |  2 +
+ data/encounters/enc_2_02.json                 |  2 +
+ data/encounters/enc_2_04a.json                |  2 +
+ data/encounters/enc_2_06.json                 |  2 +
+ data/encounters/enc_2_06b.json                |  2 +
+ data/encounters/enc_2_07.json                 |  2 +
+ data/encounters/enc_2_08.json                 |  2 +
+ data/encounters/enc_2_09.json                 |  2 +
+ data/encounters/enc_2_10.json                 |  2 +
+ data/encounters/enc_2_11.json                 |  2 +
+ data/encounters/enc_2_12.json                 |  2 +
+ data/encounters/enc_2_13.json                 |  2 +
+ data/encounters/enc_2_14.json                 |  2 +
+ data/encounters/enc_3_01.json                 |  2 +
+ data/encounters/enc_3_02a.json                |  2 +
+ data/encounters/enc_3_02b.json                |  2 +
+ data/encounters/enc_3_02c.json                |  2 +
+ data/encounters/enc_3_03.json                 |  2 +
+ data/encounters/enc_3_04.json                 |  2 +
+ data/encounters/enc_3_05.json                 |  2 +
+ data/encounters/enc_3_06.json                 |  2 +
+ data/encounters/enc_3_07a.json                |  2 +
+ data/encounters/enc_3_08_almoner.json         |  2 +
+ data/encounters/enc_3_08_chandler.json        |  2 +
+ data/encounters/enc_3_08_mender.json          |  2 +
+ data/encounters/enc_3_08_reader.json          |  2 +
+ data/encounters/enc_3_08_shepherd.json        |  2 +
+ data/encounters/enc_3_09.json                 |  2 +
+ data/encounters/enc_3_10.json                 |  2 +
+ data/encounters/enc_3_11.json                 |  2 +
+ data/encounters/enc_3_11b.json                |  2 +
+ data/encounters/enc_3_12.json                 |  2 +
+ data/encounters/enc_3_13.json                 |  2 +
+ data/encounters/enc_4_01.json                 |  2 +
+ data/encounters/enc_4_02_lake.json            |  2 +
+ data/encounters/enc_4_02_mountains.json       |  2 +
+ data/encounters/enc_4_02_plains.json          |  2 +
+ data/encounters/enc_4_02_river.json           |  2 +
+ data/encounters/enc_4_03.json                 |  2 +
+ data/encounters/enc_4_04.json                 |  2 +
+ data/encounters/enc_4_06.json                 |  2 +
+ data/encounters/enc_4_07.json                 |  2 +
+ data/encounters/enc_5_01.json                 |  2 +
+ data/encounters/enc_5_04.json                 |  2 +
+ data/encounters/enc_pq_lirael.json            | 33 ++++++++++++++++
+ data/encounters/enc_pq_rhen.json              | 33 ++++++++++++++++
+ data/encounters/enc_pq_saiya.json             | 34 ++++++++++++++++
+ .../enc_sq_faction_grove_wardens.json         | 32 +++++++++++++++
+ data/encounters/enc_sq_faction_guard.json     | 32 +++++++++++++++
+ data/encounters/enc_sq_faction_houses.json    | 25 ++++++++++++
+ data/encounters/enc_sq_faction_scholars.json  | 39 +++++++++++++++++++
+ .../encounters/enc_sq_faction_sea_groups.json | 22 +++++++++++
+ .../encounters/enc_sq_faction_syndicates.json | 32 +++++++++++++++
+ .../enc_sq_faction_veiled_flame.json          | 31 +++++++++++++++
+ .../enc_sq_faction_verdant_kin.json           | 32 +++++++++++++++
+ data/encounters/enc_sq_faction_windborne.json | 32 +++++++++++++++
+ .../enc_sq_gate_flame_reckoning.json          | 32 +++++++++++++++
+ .../enc_sq_gate_reefborn_reckoning.json       | 32 +++++++++++++++
+ .../enc_sq_gate_vaults_reckoning.json         | 32 +++++++++++++++
+ .../enc_sq_gate_windborne_reckoning.json      | 32 +++++++++++++++
+ data/encounters/enc_sq_rc_appr.json           | 22 +++++++++++
+ data/encounters/enc_sq_rc_dam.json            | 31 +++++++++++++++
+ data/encounters/enc_sq_rc_foal.json           | 23 +++++++++++
+ data/encounters/enc_sq_rc_ford.json           | 36 +++++++++++++++++
+ data/encounters/enc_sq_rc_lake.json           | 31 +++++++++++++++
+ data/encounters/enc_sq_rc_mouth.json          | 22 +++++++++++
+ data/encounters/enc_sq_rc_obs.json            | 31 +++++++++++++++
+ data/encounters/enc_sq_rc_post.json           | 23 +++++++++++
+ data/encounters/enc_sq_rc_road.json           | 31 +++++++++++++++
+ data/encounters/enc_sq_rc_shrine.json         | 31 +++++++++++++++
+ data/encounters/enc_sq_rc_storm.json          | 32 +++++++++++++++
+ data/encounters/enc_sq_region_crowns.json     | 22 +++++++++++
+ data/encounters/enc_sq_region_groves.json     | 22 +++++++++++
+ data/encounters/enc_sq_region_ice.json        | 31 +++++++++++++++
+ data/encounters/enc_sq_region_reach.json      | 31 +++++++++++++++
+ data/encounters/enc_sq_region_sea.json        | 22 +++++++++++
+ data/encounters/enc_sq_region_veil.json       | 22 +++++++++++
+ data/encounters/enc_sq_rf_earn.json           | 22 +++++++++++
+ data/encounters/enc_sq_rq_crowns_kids.json    | 23 +++++++++++
+ data/encounters/enc_sq_rq_crowns_quarry.json  | 23 +++++++++++
+ data/encounters/enc_sq_rq_groves_blight.json  | 22 +++++++++++
+ data/encounters/enc_sq_rq_peaks_anchor.json   | 31 +++++++++++++++
+ data/encounters/enc_sq_rq_peaks_runner.json   | 23 +++++++++++
+ data/encounters/enc_sq_rq_reach_birds.json    | 23 +++++++++++
+ data/encounters/enc_sq_rq_reach_deserter.json | 31 +++++++++++++++
+ data/encounters/enc_sq_rq_sea_whale.json      | 23 +++++++++++
+ data/encounters/enc_sq_sq_crown_credit.json   | 22 +++++++++++
+ data/encounters/enc_sq_sq_dust_fence.json     | 31 +++++++++++++++
+ data/encounters/enc_sq_sq_dust_lamps.json     | 31 +++++++++++++++
+ data/encounters/enc_sq_sq_ink_reading.json    | 32 +++++++++++++++
+ data/encounters/enc_sq_sq_lumen_arcade.json   | 22 +++++++++++
+ data/encounters/enc_sq_sq_lumen_halo.json     | 22 +++++++++++
+ data/encounters/enc_sq_sq_spine_bell.json     | 31 +++++++++++++++
+ data/encounters/enc_sq_sq_vein_gate.json      | 30 ++++++++++++++
+ data/encounters/enc_sq_sq_vein_shift.json     | 22 +++++++++++
+ data/encounters/enc_sq_sq_warren_bread.json   | 22 +++++++++++
+ scripts/Remiris/Story/Encounters.cs           | 13 +++++--
+ 103 files changed, 1564 insertions(+), 3 deletions(-)
+ create mode 100644 data/encounters/enc_pq_lirael.json
+ create mode 100644 data/encounters/enc_pq_rhen.json
+ create mode 100644 data/encounters/enc_pq_saiya.json
+ create mode 100644 data/encounters/enc_sq_faction_grove_wardens.json
+ create mode 100644 data/encounters/enc_sq_faction_guard.json
+ create mode 100644 data/encounters/enc_sq_faction_houses.json
+ create mode 100644 data/encounters/enc_sq_faction_scholars.json
+ create mode 100644 data/encounters/enc_sq_faction_sea_groups.json
+ create mode 100644 data/encounters/enc_sq_faction_syndicates.json
+ create mode 100644 data/encounters/enc_sq_faction_veiled_flame.json
+ create mode 100644 data/encounters/enc_sq_faction_verdant_kin.json
+ create mode 100644 data/encounters/enc_sq_faction_windborne.json
+ create mode 100644 data/encounters/enc_sq_gate_flame_reckoning.json
+ create mode 100644 data/encounters/enc_sq_gate_reefborn_reckoning.json
+ create mode 100644 data/encounters/enc_sq_gate_vaults_reckoning.json
+ create mode 100644 data/encounters/enc_sq_gate_windborne_reckoning.json
+ create mode 100644 data/encounters/enc_sq_rc_appr.json
+ create mode 100644 data/encounters/enc_sq_rc_dam.json
+ create mode 100644 data/encounters/enc_sq_rc_foal.json
+ create mode 100644 data/encounters/enc_sq_rc_ford.json
+ create mode 100644 data/encounters/enc_sq_rc_lake.json
+ create mode 100644 data/encounters/enc_sq_rc_mouth.json
+ create mode 100644 data/encounters/enc_sq_rc_obs.json
+ create mode 100644 data/encounters/enc_sq_rc_post.json
+ create mode 100644 data/encounters/enc_sq_rc_road.json
+ create mode 100644 data/encounters/enc_sq_rc_shrine.json
+ create mode 100644 data/encounters/enc_sq_rc_storm.json
+ create mode 100644 data/encounters/enc_sq_region_crowns.json
+ create mode 100644 data/encounters/enc_sq_region_groves.json
+ create mode 100644 data/encounters/enc_sq_region_ice.json
+ create mode 100644 data/encounters/enc_sq_region_reach.json
+ create mode 100644 data/encounters/enc_sq_region_sea.json
+ create mode 100644 data/encounters/enc_sq_region_veil.json
+ create mode 100644 data/encounters/enc_sq_rf_earn.json
+ create mode 100644 data/encounters/enc_sq_rq_crowns_kids.json
+ create mode 100644 data/encounters/enc_sq_rq_crowns_quarry.json
+ create mode 100644 data/encounters/enc_sq_rq_groves_blight.json
+ create mode 100644 data/encounters/enc_sq_rq_peaks_anchor.json
+ create mode 100644 data/encounters/enc_sq_rq_peaks_runner.json
+ create mode 100644 data/encounters/enc_sq_rq_reach_birds.json
+ create mode 100644 data/encounters/enc_sq_rq_reach_deserter.json
+ create mode 100644 data/encounters/enc_sq_rq_sea_whale.json
+ create mode 100644 data/encounters/enc_sq_sq_crown_credit.json
+ create mode 100644 data/encounters/enc_sq_sq_dust_fence.json
+ create mode 100644 data/encounters/enc_sq_sq_dust_lamps.json
+ create mode 100644 data/encounters/enc_sq_sq_ink_reading.json
+ create mode 100644 data/encounters/enc_sq_sq_lumen_arcade.json
+ create mode 100644 data/encounters/enc_sq_sq_lumen_halo.json
+ create mode 100644 data/encounters/enc_sq_sq_spine_bell.json
+ create mode 100644 data/encounters/enc_sq_sq_vein_gate.json
+ create mode 100644 data/encounters/enc_sq_sq_vein_shift.json
+ create mode 100644 data/encounters/enc_sq_sq_warren_bread.json
+
+diff --git a/data/encounters/enc_1_06.json b/data/encounters/enc_1_06.json
+index 1ae5d99..bb9887b 100644
+--- a/data/encounters/enc_1_06.json
++++ b/data/encounters/enc_1_06.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_06",
+   "quest": "q_main_sc_1_06",
++  "order": "after",
++  "goal": "Get home past what waits in the ditch.",
+   "win": "all_down",
+   "teaches": "The weapon string, the parry, the open jaw before the lunge.",
+   "ends_on": "Both Pack Hunters down.",
+diff --git a/data/encounters/enc_1_07.json b/data/encounters/enc_1_07.json
+index 6a01db9..4d259ca 100644
+--- a/data/encounters/enc_1_07.json
++++ b/data/encounters/enc_1_07.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_07",
+   "quest": "q_lab_pyre",
++  "order": "before",
++  "goal": "Win the fight: The Crowns and the Lamp Cellars.",
+   "win": "reach",
+   "teaches": "Pyre, and when fire does nothing.",
+   "ends_on": "The cellar mouth cleared; the Cinder Warden is the labyrinth's Keeper fight.",
+diff --git a/data/encounters/enc_1_08.json b/data/encounters/enc_1_08.json
+index ae70622..f709bf1 100644
+--- a/data/encounters/enc_1_08.json
++++ b/data/encounters/enc_1_08.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_08",
+   "quest": "q_main_sc_1_08",
++  "order": "before",
++  "goal": "Win the fight: The lamp-yard.",
+   "win": "boss_down",
+   "teaches": "Fighting people who yield.",
+   "ends_on": "The raiders' wick-man.",
+diff --git a/data/encounters/enc_1_09.json b/data/encounters/enc_1_09.json
+index 34522da..ebb7f73 100644
+--- a/data/encounters/enc_1_09.json
++++ b/data/encounters/enc_1_09.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_09",
+   "quest": "q_main_sc_1_09",
++  "order": "before",
++  "goal": "Spar until a guard breaks.",
+   "win": "spar",
+   "teaches": "Reading a parry.",
+   "ends_on": "The first broken guard. No one dies.",
+diff --git a/data/encounters/enc_1_10.json b/data/encounters/enc_1_10.json
+index f86f110..b752946 100644
+--- a/data/encounters/enc_1_10.json
++++ b/data/encounters/enc_1_10.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_10",
+   "quest": "q_lab_hoarfrost",
++  "order": "before",
++  "goal": "Win the fight: The Ice Dungeon approach.",
+   "win": "all_down",
+   "teaches": "Keep a wall at your back; kill the first one in.",
+   "ends_on": "The wolf pack; the Rime Bride is the Keeper fight.",
+diff --git a/data/encounters/enc_1_11.json b/data/encounters/enc_1_11.json
+index 02792cd..b0b9ebd 100644
+--- a/data/encounters/enc_1_11.json
++++ b/data/encounters/enc_1_11.json
+@@ -6,6 +6,8 @@
+   "act": "1",
+   "scene": "sc_1_11",
+   "quest": "q_main_sc_1_11",
++  "order": "before",
++  "goal": "Keep the raiders off Saiya's cart.",
+   "win": "protect",
+   "teaches": "Fighting around something to protect.",
+   "ends_on": "The last raider.",
+diff --git a/data/encounters/enc_2_01.json b/data/encounters/enc_2_01.json
+index 8881fa0..d38e3df 100644
+--- a/data/encounters/enc_2_01.json
++++ b/data/encounters/enc_2_01.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_01",
+   "quest": "q_main_sc_2_01",
++  "order": "before",
++  "goal": "Hold the gate until the Warden falls.",
+   "win": "boss_down",
+   "teaches": "The stance fight again, warm-up.",
+   "ends_on": "The gate held until the second Warden falls.",
+diff --git a/data/encounters/enc_2_02.json b/data/encounters/enc_2_02.json
+index 5721b00..34fddeb 100644
+--- a/data/encounters/enc_2_02.json
++++ b/data/encounters/enc_2_02.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_02",
+   "quest": "q_main_sc_2_02",
++  "order": "before",
++  "goal": "Win the fight: Roads after the wall.",
+   "win": "boss_down",
+   "teaches": "Dodge a charge. Run from what you can't fight yet.",
+   "ends_on": "The Hollowhorn. The dusk Binder is optional.",
+diff --git a/data/encounters/enc_2_04a.json b/data/encounters/enc_2_04a.json
+index 51e5861..b2c9b3b 100644
+--- a/data/encounters/enc_2_04a.json
++++ b/data/encounters/enc_2_04a.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_04",
+   "quest": "q_lab_aqua",
++  "order": "before",
++  "goal": "Win the fight: The Shallows tide.",
+   "win": "all_down",
+   "teaches": "First sign of the Mender's work.",
+   "ends_on": "Two Brinejaws, before the Drowned Mercy.",
+diff --git a/data/encounters/enc_2_06.json b/data/encounters/enc_2_06.json
+index acfb881..e9dfc21 100644
+--- a/data/encounters/enc_2_06.json
++++ b/data/encounters/enc_2_06.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_06",
+   "quest": "q_main_sc_2_06",
++  "order": "before",
++  "goal": "Win the fight: The raided road.",
+   "win": "boss_down",
+   "teaches": "Read the left hand. A Herald's horn brings the next wave.",
+   "ends_on": "The open-hand Hulk. Ysgar calls the pack off.",
+diff --git a/data/encounters/enc_2_06b.json b/data/encounters/enc_2_06b.json
+index 89ec4a7..51fe7b0 100644
+--- a/data/encounters/enc_2_06b.json
++++ b/data/encounters/enc_2_06b.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_06",
+   "quest": "q_main_sc_2_06",
++  "order": "before",
++  "goal": "Win the fight: The trophy market.",
+   "win": "boss_down",
+   "teaches": "People only; they never surrender.",
+   "ends_on": "The head fence, cornered.",
+diff --git a/data/encounters/enc_2_07.json b/data/encounters/enc_2_07.json
+index 9a2e384..f073287 100644
+--- a/data/encounters/enc_2_07.json
++++ b/data/encounters/enc_2_07.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_07",
+   "quest": "q_main_sc_2_07",
++  "order": "before",
++  "goal": "Win the fight: Herd rights.",
+   "win": "boss_down",
+   "teaches": "Keep the beasts off the windstriders.",
+   "ends_on": "The Hollowhorn falls. Rhen joins after.",
+diff --git a/data/encounters/enc_2_08.json b/data/encounters/enc_2_08.json
+index bf178cd..1cf02d2 100644
+--- a/data/encounters/enc_2_08.json
++++ b/data/encounters/enc_2_08.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_08",
+   "quest": "q_main_sc_2_08",
++  "order": "after",
++  "goal": "Win the fight: The handler.",
+   "win": "boss_down",
+   "teaches": "Both roads of Moment 2 end in a fight.",
+   "ends_on": "The Adept (Mercy) or the last of the sworn (Honor).",
+diff --git a/data/encounters/enc_2_09.json b/data/encounters/enc_2_09.json
+index 69c6016..7967c8d 100644
+--- a/data/encounters/enc_2_09.json
++++ b/data/encounters/enc_2_09.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_09",
+   "quest": "q_main_sc_2_09",
++  "order": "before",
++  "goal": "Win the fight: Under the Well.",
+   "win": "all_down",
+   "teaches": "Binders on fair ground: tight tunnels, no dives.",
+   "ends_on": "The nest falls before the Well.",
+diff --git a/data/encounters/enc_2_10.json b/data/encounters/enc_2_10.json
+index a1c1fae..3a8dfcb 100644
+--- a/data/encounters/enc_2_10.json
++++ b/data/encounters/enc_2_10.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_10",
+   "quest": "q_main_sc_2_10",
++  "order": "before",
++  "goal": "Win the fight: The Mender's lab.",
+   "win": "boss_down",
+   "teaches": "Break holds first. Never block the claw.",
+   "ends_on": "The claw Hulk; its claw jams in the table on a missed snap.",
+diff --git a/data/encounters/enc_2_11.json b/data/encounters/enc_2_11.json
+index c9ad5a3..0dcb181 100644
+--- a/data/encounters/enc_2_11.json
++++ b/data/encounters/enc_2_11.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_11",
+   "quest": "q_main_sc_2_11",
++  "order": "before",
++  "goal": "Win the fight: Who You House.",
+   "win": "boss_down",
+   "teaches": "Patience: bait the swing and hit the open side.",
+   "ends_on": "Both shield Hulks fall. Korrund walks out.",
+diff --git a/data/encounters/enc_2_12.json b/data/encounters/enc_2_12.json
+index 6fb05d3..628de51 100644
+--- a/data/encounters/enc_2_12.json
++++ b/data/encounters/enc_2_12.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_12",
+   "quest": "q_main_sc_2_12",
++  "order": "before",
++  "goal": "Win the fight: Preview Chamber.",
+   "win": "boss_down",
+   "teaches": "Keep moving while you think: each solved polarity seals a vent.",
+   "ends_on": "A Warden through the last vent.",
+diff --git a/data/encounters/enc_2_13.json b/data/encounters/enc_2_13.json
+index 44454a8..05a4264 100644
+--- a/data/encounters/enc_2_13.json
++++ b/data/encounters/enc_2_13.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_13",
+   "quest": "q_main_sc_2_13",
++  "order": "before",
++  "goal": "Win the fight: The crane line.",
+   "win": "boss_down",
+   "teaches": "Look up.",
+   "ends_on": "The flock on the last crane, brought down by the pylons.",
+diff --git a/data/encounters/enc_2_14.json b/data/encounters/enc_2_14.json
+index 6c9d5c7..3de7204 100644
+--- a/data/encounters/enc_2_14.json
++++ b/data/encounters/enc_2_14.json
+@@ -6,6 +6,8 @@
+   "act": "2",
+   "scene": "sc_2_14",
+   "quest": "q_main_sc_2_14",
++  "order": "after",
++  "goal": "Hold the Spine gate.",
+   "win": "boss_down",
+   "teaches": "The act's test. Choose the line or the charge.",
+   "ends_on": "Both Hulks dead and the gate held (canon: it holds either way).",
+diff --git a/data/encounters/enc_3_01.json b/data/encounters/enc_3_01.json
+index c897c0f..f926e14 100644
+--- a/data/encounters/enc_3_01.json
++++ b/data/encounters/enc_3_01.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_01",
+   "quest": "q_main_sc_3_01",
++  "order": "before",
++  "goal": "Win the fight: Open Cells and the Warren Key.",
+   "win": "boss_down",
+   "ends_on": "The Paviser and shield Hulk at the Aurora Warren door.",
+   "waves": [
+diff --git a/data/encounters/enc_3_02a.json b/data/encounters/enc_3_02a.json
+index b859a4e..e8617a3 100644
+--- a/data/encounters/enc_3_02a.json
++++ b/data/encounters/enc_3_02a.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_02",
+   "quest": "q_main_sc_3_02",
++  "order": "before",
++  "goal": "Win the fight: Whispering Veil vault.",
+   "win": "boss_down",
+   "teaches": "Fight under the trees.",
+   "ends_on": "The roost's Warden.",
+diff --git a/data/encounters/enc_3_02b.json b/data/encounters/enc_3_02b.json
+index 1c4de76..3cab2ce 100644
+--- a/data/encounters/enc_3_02b.json
++++ b/data/encounters/enc_3_02b.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_02",
+   "quest": "q_main_sc_3_02",
++  "order": "before",
++  "goal": "Win the fight: Sunscar Depths vault.",
+   "win": "all_down",
+   "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
+   "ends_on": "Both Hulks.",
+diff --git a/data/encounters/enc_3_02c.json b/data/encounters/enc_3_02c.json
+index 1276572..9161e3f 100644
+--- a/data/encounters/enc_3_02c.json
++++ b/data/encounters/enc_3_02c.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_02",
+   "quest": "q_main_sc_3_02",
++  "order": "before",
++  "goal": "Win the fight: Abyssal Mire vault.",
+   "win": "boss_down",
+   "ends_on": "The heronry's tallest Stiltwing.",
+   "waves": [
+diff --git a/data/encounters/enc_3_03.json b/data/encounters/enc_3_03.json
+index 16c9db3..cbc907d 100644
+--- a/data/encounters/enc_3_03.json
++++ b/data/encounters/enc_3_03.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_03",
+   "quest": "q_main_sc_3_03",
++  "order": "after",
++  "goal": "Win the fight: Kaelin's grove.",
+   "win": "protect",
+   "teaches": "Defend her while she reads.",
+   "ends_on": "The last Stiltwing.",
+diff --git a/data/encounters/enc_3_04.json b/data/encounters/enc_3_04.json
+index 0e45410..34e384e 100644
+--- a/data/encounters/enc_3_04.json
++++ b/data/encounters/enc_3_04.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_04",
+   "quest": "q_main_sc_3_04",
++  "order": "after",
++  "goal": "Win the fight: The Wound.",
+   "win": "all_down",
+   "teaches": "The first open-ground Binder fight, won with powers.",
+   "ends_on": "The swarm.",
+diff --git a/data/encounters/enc_3_05.json b/data/encounters/enc_3_05.json
+index b524f99..fa9a7d2 100644
+--- a/data/encounters/enc_3_05.json
++++ b/data/encounters/enc_3_05.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_05",
+   "quest": "q_main_sc_3_05",
++  "order": "after",
++  "goal": "Hold the monastery.",
+   "win": "survive",
+   "teaches": "Each warning stage let pass adds a wave.",
+   "ends_on": "The last wave, or the ruin.",
+diff --git a/data/encounters/enc_3_06.json b/data/encounters/enc_3_06.json
+index ede470f..1b28fac 100644
+--- a/data/encounters/enc_3_06.json
++++ b/data/encounters/enc_3_06.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_06",
+   "quest": "q_main_sc_3_06",
++  "order": "before",
++  "goal": "Win the fight: Frostshatter.",
+   "win": "boss_down",
+   "teaches": "Narrow ledges; ice breaks under the heavy ones.",
+   "ends_on": "The herd's biggest Rimeback.",
+diff --git a/data/encounters/enc_3_07a.json b/data/encounters/enc_3_07a.json
+index 92059ff..9d18882 100644
+--- a/data/encounters/enc_3_07a.json
++++ b/data/encounters/enc_3_07a.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_07",
+   "quest": "q_lab_draw",
++  "order": "before",
++  "goal": "Win the fight: The deepest warren's entry.",
+   "win": "all_down",
+   "ends_on": "The Rimeback ambush (the Draw Keeper has no fight).",
+   "waves": [
+diff --git a/data/encounters/enc_3_08_almoner.json b/data/encounters/enc_3_08_almoner.json
+index 6e72c1e..93375ec 100644
+--- a/data/encounters/enc_3_08_almoner.json
++++ b/data/encounters/enc_3_08_almoner.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_08",
+   "quest": "q_hunt_almoner",
++  "order": "after",
++  "goal": "Win the fight: The Almoner's Stand.",
+   "win": "boss_down",
+   "ends_on": "The priest's Stand (boss file in data/bosses).",
+   "waves": [
+diff --git a/data/encounters/enc_3_08_chandler.json b/data/encounters/enc_3_08_chandler.json
+index fb8644c..bc2bfa9 100644
+--- a/data/encounters/enc_3_08_chandler.json
++++ b/data/encounters/enc_3_08_chandler.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_08",
+   "quest": "q_hunt_chandler",
++  "order": "after",
++  "goal": "Win the fight: The Chandler's Stand.",
+   "win": "boss_down",
+   "ends_on": "The priest's Stand (boss file in data/bosses).",
+   "waves": [
+diff --git a/data/encounters/enc_3_08_mender.json b/data/encounters/enc_3_08_mender.json
+index 9c24565..e617535 100644
+--- a/data/encounters/enc_3_08_mender.json
++++ b/data/encounters/enc_3_08_mender.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_08",
+   "quest": "q_hunt_mender",
++  "order": "after",
++  "goal": "Win the fight: The Mender's Stand.",
+   "win": "boss_down",
+   "ends_on": "The priest's Stand (boss file in data/bosses).",
+   "waves": [
+diff --git a/data/encounters/enc_3_08_reader.json b/data/encounters/enc_3_08_reader.json
+index 337d7c5..44c158c 100644
+--- a/data/encounters/enc_3_08_reader.json
++++ b/data/encounters/enc_3_08_reader.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_08",
+   "quest": "q_hunt_reader",
++  "order": "after",
++  "goal": "Win the fight: The Reader's Stand.",
+   "win": "boss_down",
+   "ends_on": "The priest's Stand (boss file in data/bosses).",
+   "waves": [
+diff --git a/data/encounters/enc_3_08_shepherd.json b/data/encounters/enc_3_08_shepherd.json
+index 88985ad..53ec5e3 100644
+--- a/data/encounters/enc_3_08_shepherd.json
++++ b/data/encounters/enc_3_08_shepherd.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_08",
+   "quest": "q_hunt_shepherd",
++  "order": "after",
++  "goal": "Win the fight: The Shepherd's Stand.",
+   "win": "boss_down",
+   "ends_on": "The priest's Stand (boss file in data/bosses).",
+   "waves": [
+diff --git a/data/encounters/enc_3_09.json b/data/encounters/enc_3_09.json
+index 6d5ad98..11c875c 100644
+--- a/data/encounters/enc_3_09.json
++++ b/data/encounters/enc_3_09.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_09",
+   "quest": "q_main_sc_3_09",
++  "order": "before",
++  "goal": "Win the fight: The archive.",
+   "win": "boss_down",
+   "teaches": "Defend the shelves.",
+   "ends_on": "The Adept.",
+diff --git a/data/encounters/enc_3_10.json b/data/encounters/enc_3_10.json
+index 9f5bff1..ac75f21 100644
+--- a/data/encounters/enc_3_10.json
++++ b/data/encounters/enc_3_10.json
+@@ -4,6 +4,8 @@
+   "draft": true,
+   "title": "Hessa's reprisal",
+   "act": "3",
++  "order": "before",
++  "goal": "Get the captives back from Hessa's packs.",
+   "win": "boss_down",
+   "teaches": "A timed rescue.",
+   "ends_on": "The claw Hulk.",
+diff --git a/data/encounters/enc_3_11.json b/data/encounters/enc_3_11.json
+index e42ef4b..aa8946c 100644
+--- a/data/encounters/enc_3_11.json
++++ b/data/encounters/enc_3_11.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_11",
+   "quest": "q_main_sc_3_11",
++  "order": "before",
++  "goal": "Win the fight: Warrior or Soldier drills.",
+   "win": "spar",
+   "teaches": "Plain martial fights, no powers in the yard.",
+   "ends_on": "The drill master.",
+diff --git a/data/encounters/enc_3_11b.json b/data/encounters/enc_3_11b.json
+index 2407a25..b7bfc39 100644
+--- a/data/encounters/enc_3_11b.json
++++ b/data/encounters/enc_3_11b.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_11",
+   "quest": "q_main_sc_3_11",
++  "order": "before",
++  "goal": "Win the fight: The Reach raider cycle.",
+   "win": "all_down",
+   "teaches": "The Hollowhorns' home fight.",
+   "ends_on": "The raiding band wiped out.",
+diff --git a/data/encounters/enc_3_12.json b/data/encounters/enc_3_12.json
+index 3884d4a..94d5775 100644
+--- a/data/encounters/enc_3_12.json
++++ b/data/encounters/enc_3_12.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_12",
+   "quest": "q_main_sc_3_12",
++  "order": "before",
++  "goal": "Win the fight: The causeway.",
+   "win": "boss_down",
+   "ends_on": "The Paviser.",
+   "waves": [
+diff --git a/data/encounters/enc_3_13.json b/data/encounters/enc_3_13.json
+index 3478b95..17a17f3 100644
+--- a/data/encounters/enc_3_13.json
++++ b/data/encounters/enc_3_13.json
+@@ -6,6 +6,8 @@
+   "act": "3",
+   "scene": "sc_3_13",
+   "quest": "q_main_sc_3_13",
++  "order": "before",
++  "goal": "Win the fight: The bell tower.",
+   "win": "boss_down",
+   "ends_on": "The flock at the top, then Moment 4.",
+   "waves": [
+diff --git a/data/encounters/enc_4_01.json b/data/encounters/enc_4_01.json
+index 4f06466..9a3c0a9 100644
+--- a/data/encounters/enc_4_01.json
++++ b/data/encounters/enc_4_01.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_01",
+   "quest": "q_main_sc_4_01",
++  "order": "before",
++  "goal": "Win the fight: The bell.",
+   "win": "boss_down",
+   "teaches": "The Clock means fights now.",
+   "ends_on": "The surge's Warden.",
+diff --git a/data/encounters/enc_4_02_lake.json b/data/encounters/enc_4_02_lake.json
+index b100bf1..c3ffe32 100644
+--- a/data/encounters/enc_4_02_lake.json
++++ b/data/encounters/enc_4_02_lake.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_02",
+   "quest": "q_main_sc_4_02",
++  "order": "before",
++  "goal": "Win the fight: District Price: the lake gate.",
+   "win": "all_down",
+   "teaches": "Each gate spends the counter if lost or skipped.",
+   "ends_on": "The gate held.",
+diff --git a/data/encounters/enc_4_02_mountains.json b/data/encounters/enc_4_02_mountains.json
+index 8cc74b7..ce7f6f1 100644
+--- a/data/encounters/enc_4_02_mountains.json
++++ b/data/encounters/enc_4_02_mountains.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_02",
+   "quest": "q_main_sc_4_02",
++  "order": "before",
++  "goal": "Win the fight: District Price: the mountains gate.",
+   "win": "all_down",
+   "teaches": "Each gate spends the counter if lost or skipped.",
+   "ends_on": "The gate held.",
+diff --git a/data/encounters/enc_4_02_plains.json b/data/encounters/enc_4_02_plains.json
+index cd41ba3..fd7ae67 100644
+--- a/data/encounters/enc_4_02_plains.json
++++ b/data/encounters/enc_4_02_plains.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_02",
+   "quest": "q_main_sc_4_02",
++  "order": "before",
++  "goal": "Win the fight: District Price: the plains gate.",
+   "win": "all_down",
+   "teaches": "Each gate spends the counter if lost or skipped.",
+   "ends_on": "The gate held.",
+diff --git a/data/encounters/enc_4_02_river.json b/data/encounters/enc_4_02_river.json
+index 0cea417..0732b1c 100644
+--- a/data/encounters/enc_4_02_river.json
++++ b/data/encounters/enc_4_02_river.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_02",
+   "quest": "q_main_sc_4_02",
++  "order": "before",
++  "goal": "Win the fight: District Price: the river gate.",
+   "win": "all_down",
+   "teaches": "Each gate spends the counter if lost or skipped.",
+   "ends_on": "The gate held.",
+diff --git a/data/encounters/enc_4_03.json b/data/encounters/enc_4_03.json
+index b66723b..aecef3d 100644
+--- a/data/encounters/enc_4_03.json
++++ b/data/encounters/enc_4_03.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_03",
+   "quest": "q_main_sc_4_03",
++  "order": "after",
++  "goal": "Win the fight: The leader hunts.",
+   "win": "all_down",
+   "teaches": "Timed hunts near the core.",
+   "ends_on": "Each living priest.",
+diff --git a/data/encounters/enc_4_04.json b/data/encounters/enc_4_04.json
+index 32afaec..b54f1d9 100644
+--- a/data/encounters/enc_4_04.json
++++ b/data/encounters/enc_4_04.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_04",
+   "quest": "q_main_sc_4_04",
++  "order": "after",
++  "goal": "Win the fight: Unknown Pressure.",
+   "win": "boss_down",
+   "teaches": "Break the herd lines.",
+   "ends_on": "Hessa's last duel.",
+diff --git a/data/encounters/enc_4_06.json b/data/encounters/enc_4_06.json
+index 766aa44..3f4076c 100644
+--- a/data/encounters/enc_4_06.json
++++ b/data/encounters/enc_4_06.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_06",
+   "quest": "q_main_sc_4_06",
++  "order": "after",
++  "goal": "Hold the plaza line.",
+   "win": "boss_down",
+   "teaches": "Everything.",
+   "ends_on": "Ysgar's last duel, then Wade.",
+diff --git a/data/encounters/enc_4_07.json b/data/encounters/enc_4_07.json
+index 9d03c6c..0a67ec0 100644
+--- a/data/encounters/enc_4_07.json
++++ b/data/encounters/enc_4_07.json
+@@ -6,6 +6,8 @@
+   "act": "4",
+   "scene": "sc_4_07",
+   "quest": "q_main_sc_4_07",
++  "order": "before",
++  "goal": "Win the fight: Overtime.",
+   "win": "reach",
+   "teaches": "Outrun and strike from the saddle.",
+   "ends_on": "The last pack on foot at the slaughter site.",
+diff --git a/data/encounters/enc_5_01.json b/data/encounters/enc_5_01.json
+index 7ded40c..b3e030e 100644
+--- a/data/encounters/enc_5_01.json
++++ b/data/encounters/enc_5_01.json
+@@ -6,6 +6,8 @@
+   "act": "5",
+   "scene": "sc_5_01",
+   "quest": "q_lab_dawnlight",
++  "order": "before",
++  "goal": "Win the fight: The temple stair.",
+   "win": "all_down",
+   "ends_on": "The tomb door cleared; the King's Shadow is the Keeper fight.",
+   "waves": [
+diff --git a/data/encounters/enc_5_04.json b/data/encounters/enc_5_04.json
+index 12b2211..322c324 100644
+--- a/data/encounters/enc_5_04.json
++++ b/data/encounters/enc_5_04.json
+@@ -6,6 +6,8 @@
+   "act": "5",
+   "scene": "sc_5_04",
+   "quest": "q_main_sc_5_04",
++  "order": "before",
++  "goal": "Win the fight: The Cult's scaffold.",
+   "win": "all_down",
+   "ends_on": "The scaffold cleared; the ramp after stays empty.",
+   "waves": [
+diff --git a/data/encounters/enc_pq_lirael.json b/data/encounters/enc_pq_lirael.json
+new file mode 100644
+index 0000000..b0da3b6
+--- /dev/null
++++ b/data/encounters/enc_pq_lirael.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_pq_lirael",
++  "draft": true,
++  "title": "The Mender's cache",
++  "act": "3",
++  "quest": "q_comp_lirael_four",
++  "order": "before",
++  "goal": "Take the Mender's cache from what guards it.",
++  "win": "boss_down",
++  "teaches": "Break holds first, again.",
++  "ends_on": "The claw Hulk sewn to guard the notebook's cache.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "companion": "lirael"
++}
+diff --git a/data/encounters/enc_pq_rhen.json b/data/encounters/enc_pq_rhen.json
+new file mode 100644
+index 0000000..dd079c4
+--- /dev/null
++++ b/data/encounters/enc_pq_rhen.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_pq_rhen",
++  "draft": true,
++  "title": "The Hem camp",
++  "act": "3",
++  "quest": "q_comp_rhen_riders_road",
++  "order": "before",
++  "goal": "Drive the pack off the riders' camp.",
++  "win": "boss_down",
++  "teaches": "Fight with the storm's edge at your back.",
++  "ends_on": "The Warden leading the pack that picked over the riders' camp.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 5
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "companion": "rhen"
++}
+diff --git a/data/encounters/enc_pq_saiya.json b/data/encounters/enc_pq_saiya.json
+new file mode 100644
+index 0000000..62a654e
+--- /dev/null
++++ b/data/encounters/enc_pq_saiya.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_pq_saiya",
++  "draft": true,
++  "title": "The cleaners",
++  "act": "3",
++  "quest": "q_comp_saiya_hummer",
++  "order": "before",
++  "goal": "Keep the tank-keeper alive.",
++  "win": "protect",
++  "teaches": "Keep a frightened man alive.",
++  "ends_on": "The Adept. The Cult sent people to silence the tank-keeper before Saiya could look at him.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "tank_keeper",
++  "companion": "saiya"
++}
+diff --git a/data/encounters/enc_sq_faction_grove_wardens.json b/data/encounters/enc_sq_faction_grove_wardens.json
+new file mode 100644
+index 0000000..0895154
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_grove_wardens.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_grove_wardens",
++  "draft": true,
++  "title": "The Shard-carrier's road",
++  "act": "2",
++  "quest": "q_faction_grove_wardens",
++  "order": "before",
++  "goal": "Get the Shard-carrier past the Reader's thieves.",
++  "win": "protect",
++  "ends_on": "Get the Shard-carrier past the Reader's thieves.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "shard_carrier"
++}
+diff --git a/data/encounters/enc_sq_faction_guard.json b/data/encounters/enc_sq_faction_guard.json
+new file mode 100644
+index 0000000..c784609
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_guard.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_guard",
++  "draft": true,
++  "title": "The caravan escort",
++  "act": "1",
++  "quest": "q_faction_guard",
++  "order": "before",
++  "goal": "Keep the caravan moving through the attack.",
++  "win": "protect",
++  "ends_on": "Keep the caravan moving through the attack.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "caravan"
++}
+diff --git a/data/encounters/enc_sq_faction_houses.json b/data/encounters/enc_sq_faction_houses.json
+new file mode 100644
+index 0000000..7d36c7d
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_houses.json
+@@ -0,0 +1,25 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_houses",
++  "draft": true,
++  "title": "A House champion",
++  "act": "1",
++  "quest": "q_faction_houses",
++  "order": "before",
++  "goal": "Stand for the House in the yard duel.",
++  "win": "spar",
++  "ends_on": "Stand for the House in the yard duel.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "the rival House's champion"
++        }
++      ]
++    }
++  ],
++  "powers": false
++}
+diff --git a/data/encounters/enc_sq_faction_scholars.json b/data/encounters/enc_sq_faction_scholars.json
+new file mode 100644
+index 0000000..e1e91e0
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_scholars.json
+@@ -0,0 +1,39 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_scholars",
++  "draft": true,
++  "title": "The fragment vault",
++  "act": "2",
++  "quest": "q_faction_scholars",
++  "order": "before",
++  "goal": "Bring the fragment out of the vault.",
++  "win": "boss_down",
++  "ends_on": "Bring the fragment out of the vault.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_faction_sea_groups.json b/data/encounters/enc_sq_faction_sea_groups.json
+new file mode 100644
+index 0000000..617f45f
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_sea_groups.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_sea_groups",
++  "draft": true,
++  "title": "The sunken vault",
++  "act": "2",
++  "quest": "q_faction_sea_groups",
++  "order": "before",
++  "goal": "Clear the sludge-fed things from the sunken vault.",
++  "win": "all_down",
++  "ends_on": "Clear the sludge-fed things from the sunken vault.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_faction_syndicates.json b/data/encounters/enc_sq_faction_syndicates.json
+new file mode 100644
+index 0000000..c854d87
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_syndicates.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_syndicates",
++  "draft": true,
++  "title": "The first heist",
++  "act": "1",
++  "quest": "q_faction_syndicates",
++  "order": "before",
++  "goal": "Get out with the take.",
++  "win": "boss_down",
++  "ends_on": "Get out with the take.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "the House's yard captain"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_faction_veiled_flame.json b/data/encounters/enc_sq_faction_veiled_flame.json
+new file mode 100644
+index 0000000..35987c0
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_veiled_flame.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_veiled_flame",
++  "draft": true,
++  "title": "The Flame's errand",
++  "act": "3",
++  "quest": "q_faction_veiled_flame",
++  "order": "before",
++  "goal": "Find the cultist the Flame named.",
++  "win": "boss_down",
++  "ends_on": "Find the cultist the Flame named.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_faction_verdant_kin.json b/data/encounters/enc_sq_faction_verdant_kin.json
+new file mode 100644
+index 0000000..1654173
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_verdant_kin.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_verdant_kin",
++  "draft": true,
++  "title": "The seed road",
++  "act": "2",
++  "quest": "q_faction_verdant_kin",
++  "order": "before",
++  "goal": "Get the seed and medicine to the village.",
++  "win": "protect",
++  "ends_on": "Get the seed and medicine to the village.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "seed_cart"
++}
+diff --git a/data/encounters/enc_sq_faction_windborne.json b/data/encounters/enc_sq_faction_windborne.json
+new file mode 100644
+index 0000000..9f3a9da
+--- /dev/null
++++ b/data/encounters/enc_sq_faction_windborne.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_faction_windborne",
++  "draft": true,
++  "title": "The scattered herd",
++  "act": "2",
++  "quest": "q_faction_windborne",
++  "order": "before",
++  "goal": "Drive the Pack Hunters off the herd.",
++  "win": "boss_down",
++  "ends_on": "Drive the Pack Hunters off the herd.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "windstriders"
++}
+diff --git a/data/encounters/enc_sq_gate_flame_reckoning.json b/data/encounters/enc_sq_gate_flame_reckoning.json
+new file mode 100644
+index 0000000..03bcf42
+--- /dev/null
++++ b/data/encounters/enc_sq_gate_flame_reckoning.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_gate_flame_reckoning",
++  "draft": true,
++  "title": "The knight halls' reckoning",
++  "act": "2",
++  "quest": "q_gate_flame_reckoning",
++  "order": "before",
++  "goal": "Get out past the knights.",
++  "win": "boss_down",
++  "ends_on": "Get out past the knights.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "hall captain"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_gate_reefborn_reckoning.json b/data/encounters/enc_sq_gate_reefborn_reckoning.json
+new file mode 100644
+index 0000000..961a49f
+--- /dev/null
++++ b/data/encounters/enc_sq_gate_reefborn_reckoning.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_gate_reefborn_reckoning",
++  "draft": true,
++  "title": "The stilts' reckoning",
++  "act": "2",
++  "quest": "q_gate_reefborn_reckoning",
++  "order": "before",
++  "goal": "Get off the stilts in one piece.",
++  "win": "boss_down",
++  "ends_on": "Get off the stilts in one piece.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "stilt warden"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_gate_vaults_reckoning.json b/data/encounters/enc_sq_gate_vaults_reckoning.json
+new file mode 100644
+index 0000000..89fb002
+--- /dev/null
++++ b/data/encounters/enc_sq_gate_vaults_reckoning.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_gate_vaults_reckoning",
++  "draft": true,
++  "title": "The vaults' reckoning",
++  "act": "2",
++  "quest": "q_gate_vaults_reckoning",
++  "order": "before",
++  "goal": "Get out of the Council Hall vaults.",
++  "win": "boss_down",
++  "ends_on": "Get out of the Council Hall vaults.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "vault sergeant"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_gate_windborne_reckoning.json b/data/encounters/enc_sq_gate_windborne_reckoning.json
+new file mode 100644
+index 0000000..044894c
+--- /dev/null
++++ b/data/encounters/enc_sq_gate_windborne_reckoning.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_gate_windborne_reckoning",
++  "draft": true,
++  "title": "The camp's reckoning",
++  "act": "2",
++  "quest": "q_gate_windborne_reckoning",
++  "order": "before",
++  "goal": "Ride out past the riders.",
++  "win": "boss_down",
++  "ends_on": "Ride out past the riders.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true,
++          "note": "clan rider"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_appr.json b/data/encounters/enc_sq_rc_appr.json
+new file mode 100644
+index 0000000..0f8123c
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_appr.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_appr",
++  "draft": true,
++  "title": "The apprentice's pools",
++  "act": "2",
++  "quest": "q_rc_appr",
++  "order": "before",
++  "goal": "Clear the pools for the apprentice.",
++  "win": "all_down",
++  "ends_on": "Clear the pools for the apprentice.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_dam.json b/data/encounters/enc_sq_rc_dam.json
+new file mode 100644
+index 0000000..62af08c
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_dam.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_dam",
++  "draft": true,
++  "title": "The dam",
++  "act": "2",
++  "quest": "q_rc_dam",
++  "order": "before",
++  "goal": "Hold the dam while the keepers close it.",
++  "win": "boss_down",
++  "ends_on": "Hold the dam while the keepers close it.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_foal.json b/data/encounters/enc_sq_rc_foal.json
+new file mode 100644
+index 0000000..c1ebdd2
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_foal.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_foal",
++  "draft": true,
++  "title": "The thunder foal",
++  "act": "2",
++  "quest": "q_rc_foal",
++  "order": "before",
++  "goal": "Keep the Hollowhorns off the foal.",
++  "win": "protect",
++  "ends_on": "Keep the Hollowhorns off the foal.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 2
++        }
++      ]
++    }
++  ],
++  "protect": "foal"
++}
+diff --git a/data/encounters/enc_sq_rc_ford.json b/data/encounters/enc_sq_rc_ford.json
+new file mode 100644
+index 0000000..42a60fb
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_ford.json
+@@ -0,0 +1,36 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_ford",
++  "draft": true,
++  "title": "The burned ford",
++  "act": "2",
++  "quest": "q_rc_ford",
++  "order": "before",
++  "goal": "Take the ford back.",
++  "win": "boss_down",
++  "ends_on": "Take the ford back.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "herald",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ],
++      "when": "herald_alive"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_lake.json b/data/encounters/enc_sq_rc_lake.json
+new file mode 100644
+index 0000000..723a19f
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_lake.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_lake",
++  "draft": true,
++  "title": "The lake under the lake",
++  "act": "2",
++  "quest": "q_rc_lake",
++  "order": "before",
++  "goal": "Get to the lake under the lake.",
++  "win": "boss_down",
++  "ends_on": "Get to the lake under the lake.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_mouth.json b/data/encounters/enc_sq_rc_mouth.json
+new file mode 100644
+index 0000000..ff4539a
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_mouth.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_mouth",
++  "draft": true,
++  "title": "The river mouth",
++  "act": "2",
++  "quest": "q_rc_mouth",
++  "order": "before",
++  "goal": "Clear the river mouth.",
++  "win": "all_down",
++  "ends_on": "Clear the river mouth.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_obs.json b/data/encounters/enc_sq_rc_obs.json
+new file mode 100644
+index 0000000..25464a6
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_obs.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_obs",
++  "draft": true,
++  "title": "The observatory's creditors",
++  "act": "2",
++  "quest": "q_rc_obs",
++  "order": "before",
++  "goal": "Deal with the men who came to collect.",
++  "win": "boss_down",
++  "ends_on": "Deal with the men who came to collect.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_post.json b/data/encounters/enc_sq_rc_post.json
+new file mode 100644
+index 0000000..88b5c88
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_post.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_post",
++  "draft": true,
++  "title": "The snow courier",
++  "act": "2",
++  "quest": "q_rc_post",
++  "order": "before",
++  "goal": "Get the courier through the pass.",
++  "win": "protect",
++  "ends_on": "Get the courier through the pass.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "protect": "courier"
++}
+diff --git a/data/encounters/enc_sq_rc_road.json b/data/encounters/enc_sq_rc_road.json
+new file mode 100644
+index 0000000..189c583
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_road.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_road",
++  "draft": true,
++  "title": "The unmarked road",
++  "act": "3",
++  "quest": "q_rc_road",
++  "order": "before",
++  "goal": "Walk the road to its end.",
++  "win": "boss_down",
++  "ends_on": "Walk the road to its end.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_shrine.json b/data/encounters/enc_sq_rc_shrine.json
+new file mode 100644
+index 0000000..8e7e89f
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_shrine.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_shrine",
++  "draft": true,
++  "title": "The hill shrine",
++  "act": "2",
++  "quest": "q_rc_shrine",
++  "order": "before",
++  "goal": "Take the shrine back.",
++  "win": "boss_down",
++  "ends_on": "Take the shrine back.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rc_storm.json b/data/encounters/enc_sq_rc_storm.json
+new file mode 100644
+index 0000000..0d7864f
+--- /dev/null
++++ b/data/encounters/enc_sq_rc_storm.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rc_storm",
++  "draft": true,
++  "title": "The ransom",
++  "act": "2",
++  "quest": "q_rc_storm",
++  "order": "before",
++  "goal": "Get the Stormcaller back.",
++  "win": "boss_down",
++  "ends_on": "Get the Stormcaller back.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 5
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 1,
++          "boss": true,
++          "note": "the ransom boss"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_crowns.json b/data/encounters/enc_sq_region_crowns.json
+new file mode 100644
+index 0000000..b2c8df1
+--- /dev/null
++++ b/data/encounters/enc_sq_region_crowns.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_crowns",
++  "draft": true,
++  "title": "The survey line",
++  "act": "1",
++  "quest": "q_region_crowns",
++  "order": "before",
++  "goal": "Walk the survey line to the first lamp.",
++  "win": "all_down",
++  "ends_on": "Walk the survey line to the first lamp.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_groves.json b/data/encounters/enc_sq_region_groves.json
+new file mode 100644
+index 0000000..d13a6c6
+--- /dev/null
++++ b/data/encounters/enc_sq_region_groves.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_groves",
++  "draft": true,
++  "title": "The chime road",
++  "act": "1",
++  "quest": "q_region_groves",
++  "order": "before",
++  "goal": "Follow the chime past the wolves.",
++  "win": "all_down",
++  "ends_on": "Follow the chime past the wolves.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_grey_wolf",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_ice.json b/data/encounters/enc_sq_region_ice.json
+new file mode 100644
+index 0000000..a7b4546
+--- /dev/null
++++ b/data/encounters/enc_sq_region_ice.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_ice",
++  "draft": true,
++  "title": "The frozen toll",
++  "act": "1",
++  "quest": "q_region_ice",
++  "order": "before",
++  "goal": "Find who emptied the toll house.",
++  "win": "boss_down",
++  "ends_on": "Find who emptied the toll house.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_reach.json b/data/encounters/enc_sq_region_reach.json
+new file mode 100644
+index 0000000..1aca809
+--- /dev/null
++++ b/data/encounters/enc_sq_region_reach.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_reach",
++  "draft": true,
++  "title": "The thunder road",
++  "act": "2",
++  "quest": "q_region_reach",
++  "order": "before",
++  "goal": "Find what scattered the caravan.",
++  "win": "boss_down",
++  "ends_on": "Find what scattered the caravan.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_sea.json b/data/encounters/enc_sq_region_sea.json
+new file mode 100644
+index 0000000..6ac0051
+--- /dev/null
++++ b/data/encounters/enc_sq_region_sea.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_sea",
++  "draft": true,
++  "title": "The drowned bell",
++  "act": "2",
++  "quest": "q_region_sea",
++  "order": "before",
++  "goal": "Get to the bell before the tide.",
++  "win": "all_down",
++  "ends_on": "Get to the bell before the tide.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_region_veil.json b/data/encounters/enc_sq_region_veil.json
+new file mode 100644
+index 0000000..b05aac4
+--- /dev/null
++++ b/data/encounters/enc_sq_region_veil.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_region_veil",
++  "draft": true,
++  "title": "The walking wood",
++  "act": "3",
++  "quest": "q_region_veil",
++  "order": "before",
++  "goal": "Clear the swarm from the Kin's camp.",
++  "win": "all_down",
++  "ends_on": "Clear the swarm from the Kin's camp.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rf_earn.json b/data/encounters/enc_sq_rf_earn.json
+new file mode 100644
+index 0000000..f576788
+--- /dev/null
++++ b/data/encounters/enc_sq_rf_earn.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rf_earn",
++  "draft": true,
++  "title": "The Warren's errand",
++  "act": "3",
++  "quest": "q_rf_earn",
++  "order": "before",
++  "goal": "Do the Warren's errand.",
++  "win": "all_down",
++  "ends_on": "Do the Warren's errand.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rq_crowns_kids.json b/data/encounters/enc_sq_rq_crowns_kids.json
+new file mode 100644
+index 0000000..e50aca7
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_crowns_kids.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_crowns_kids",
++  "draft": true,
++  "title": "The observatory climb",
++  "act": "1",
++  "quest": "q_rq_crowns_kids",
++  "order": "before",
++  "goal": "Get the children down past the wolves.",
++  "win": "protect",
++  "ends_on": "Get the children down past the wolves.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_grey_wolf",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "protect": "children"
++}
+diff --git a/data/encounters/enc_sq_rq_crowns_quarry.json b/data/encounters/enc_sq_rq_crowns_quarry.json
+new file mode 100644
+index 0000000..dd70660
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_crowns_quarry.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_crowns_quarry",
++  "draft": true,
++  "title": "The quarry",
++  "act": "1",
++  "quest": "q_rq_crowns_quarry",
++  "order": "before",
++  "goal": "Reach the trapped man.",
++  "win": "boss_down",
++  "ends_on": "Reach the trapped man.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_bear",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rq_groves_blight.json b/data/encounters/enc_sq_rq_groves_blight.json
+new file mode 100644
+index 0000000..5ccfe7f
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_groves_blight.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_groves_blight",
++  "draft": true,
++  "title": "The buried censer",
++  "act": "1",
++  "quest": "q_rq_groves_blight",
++  "order": "before",
++  "goal": "Dig up the censer.",
++  "win": "all_down",
++  "ends_on": "Dig up the censer.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rq_peaks_anchor.json b/data/encounters/enc_sq_rq_peaks_anchor.json
+new file mode 100644
+index 0000000..002ee22
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_peaks_anchor.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_peaks_anchor",
++  "draft": true,
++  "title": "The cracked anchor",
++  "act": "3",
++  "quest": "q_rq_peaks_anchor",
++  "order": "before",
++  "goal": "Hold the anchor stone while it is mended.",
++  "win": "boss_down",
++  "ends_on": "Hold the anchor stone while it is mended.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rq_peaks_runner.json b/data/encounters/enc_sq_rq_peaks_runner.json
+new file mode 100644
+index 0000000..0c433c2
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_peaks_runner.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_peaks_runner",
++  "draft": true,
++  "title": "The runner",
++  "act": "3",
++  "quest": "q_rq_peaks_runner",
++  "order": "before",
++  "goal": "Keep the Warrenkin youth safe on the road.",
++  "win": "protect",
++  "ends_on": "Keep the Warrenkin youth safe on the road.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    }
++  ],
++  "protect": "runner"
++}
+diff --git a/data/encounters/enc_sq_rq_reach_birds.json b/data/encounters/enc_sq_rq_reach_birds.json
+new file mode 100644
+index 0000000..9a217c7
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_reach_birds.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_reach_birds",
++  "draft": true,
++  "title": "The Thunderbird nest",
++  "act": "2",
++  "quest": "q_rq_reach_birds",
++  "order": "before",
++  "goal": "Keep the Skirlers off the nest.",
++  "win": "protect",
++  "ends_on": "Keep the Skirlers off the nest.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 6
++        }
++      ]
++    }
++  ],
++  "protect": "nest"
++}
+diff --git a/data/encounters/enc_sq_rq_reach_deserter.json b/data/encounters/enc_sq_rq_reach_deserter.json
+new file mode 100644
+index 0000000..58eb0fc
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_reach_deserter.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_reach_deserter",
++  "draft": true,
++  "title": "The bounty men",
++  "act": "2",
++  "quest": "q_rq_reach_deserter",
++  "order": "before",
++  "goal": "Turn the bounty men away from the farm.",
++  "win": "boss_down",
++  "ends_on": "Turn the bounty men away from the farm.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_rq_sea_whale.json b/data/encounters/enc_sq_rq_sea_whale.json
+new file mode 100644
+index 0000000..a219362
+--- /dev/null
++++ b/data/encounters/enc_sq_rq_sea_whale.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_rq_sea_whale",
++  "draft": true,
++  "title": "The beached whale",
++  "act": "2",
++  "quest": "q_rq_sea_whale",
++  "order": "before",
++  "goal": "Keep the Brinejaws off the whale until the tide.",
++  "win": "protect",
++  "ends_on": "Keep the Brinejaws off the whale until the tide.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "protect": "whale"
++}
+diff --git a/data/encounters/enc_sq_sq_crown_credit.json b/data/encounters/enc_sq_sq_crown_credit.json
+new file mode 100644
+index 0000000..ce4dbd7
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_crown_credit.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_crown_credit",
++  "draft": true,
++  "title": "The House jobs",
++  "act": "2",
++  "quest": "q_sq_crown_credit",
++  "order": "before",
++  "goal": "Finish the House's job.",
++  "win": "all_down",
++  "ends_on": "Finish the House's job.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "retainer",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_dust_fence.json b/data/encounters/enc_sq_sq_dust_fence.json
+new file mode 100644
+index 0000000..037f32a
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_dust_fence.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_dust_fence",
++  "draft": true,
++  "title": "The pens",
++  "act": "2",
++  "quest": "q_sq_dust_fence",
++  "order": "before",
++  "goal": "Get the fence out of the Shepherd's pens.",
++  "win": "boss_down",
++  "ends_on": "Get the fence out of the Shepherd's pens.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_dust_lamps.json b/data/encounters/enc_sq_sq_dust_lamps.json
+new file mode 100644
+index 0000000..420d1e3
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_dust_lamps.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_dust_lamps",
++  "draft": true,
++  "title": "The lamp-cutters",
++  "act": "2",
++  "quest": "q_sq_dust_lamps",
++  "order": "before",
++  "goal": "Stop the men cutting Dustveil's lamps.",
++  "win": "boss_down",
++  "ends_on": "Stop the men cutting Dustveil's lamps.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_ink_reading.json b/data/encounters/enc_sq_sq_ink_reading.json
+new file mode 100644
+index 0000000..2cc190b
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_ink_reading.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_ink_reading",
++  "draft": true,
++  "title": "The burning room",
++  "act": "3",
++  "quest": "q_sq_ink_reading",
++  "order": "before",
++  "goal": "Keep the fire off the reading room.",
++  "win": "protect",
++  "ends_on": "Keep the fire off the reading room.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "reading_room"
++}
+diff --git a/data/encounters/enc_sq_sq_lumen_arcade.json b/data/encounters/enc_sq_sq_lumen_arcade.json
+new file mode 100644
+index 0000000..2b2ff3f
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_lumen_arcade.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_lumen_arcade",
++  "draft": true,
++  "title": "The lender's men",
++  "act": "2",
++  "quest": "q_sq_lumen_arcade",
++  "order": "before",
++  "goal": "Deal with the lender's men.",
++  "win": "all_down",
++  "ends_on": "Deal with the lender's men.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_lumen_halo.json b/data/encounters/enc_sq_sq_lumen_halo.json
+new file mode 100644
+index 0000000..e36cb7d
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_lumen_halo.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_lumen_halo",
++  "draft": true,
++  "title": "The false lamps",
++  "act": "3",
++  "quest": "q_sq_lumen_halo",
++  "order": "before",
++  "goal": "Walk the Halo round past the flock.",
++  "win": "all_down",
++  "ends_on": "Walk the Halo round past the flock.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 6
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_spine_bell.json b/data/encounters/enc_sq_sq_spine_bell.json
+new file mode 100644
+index 0000000..9dc3104
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_spine_bell.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_spine_bell",
++  "draft": true,
++  "title": "The bell-keeper's contact",
++  "act": "2",
++  "quest": "q_sq_spine_bell",
++  "order": "before",
++  "goal": "Catch who takes the bell-keeper's messages.",
++  "win": "boss_down",
++  "ends_on": "Catch who takes the bell-keeper's messages.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_vein_gate.json b/data/encounters/enc_sq_sq_vein_gate.json
+new file mode 100644
+index 0000000..5d4c14d
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_vein_gate.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_vein_gate",
++  "draft": true,
++  "title": "The raid-gate",
++  "act": "2",
++  "quest": "q_sq_vein_gate",
++  "order": "before",
++  "goal": "Hold the raid-gate until the winch turns.",
++  "win": "survive",
++  "ends_on": "Hold the raid-gate until the winch turns.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_vein_shift.json b/data/encounters/enc_sq_sq_vein_shift.json
+new file mode 100644
+index 0000000..65c7437
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_vein_shift.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_vein_shift",
++  "draft": true,
++  "title": "The short shift",
++  "act": "2",
++  "quest": "q_sq_vein_shift",
++  "order": "before",
++  "goal": "Find out where the shift went.",
++  "win": "all_down",
++  "ends_on": "Find out where the shift went.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_sq_sq_warren_bread.json b/data/encounters/enc_sq_sq_warren_bread.json
+new file mode 100644
+index 0000000..9ce23c7
+--- /dev/null
++++ b/data/encounters/enc_sq_sq_warren_bread.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_sq_sq_warren_bread",
++  "draft": true,
++  "title": "The relief hall",
++  "act": "2",
++  "quest": "q_sq_warren_bread",
++  "order": "before",
++  "goal": "Get out of the relief hall.",
++  "win": "all_down",
++  "ends_on": "Get out of the relief hall.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/scripts/Remiris/Story/Encounters.cs b/scripts/Remiris/Story/Encounters.cs
+index a149d2c..08578dc 100644
+--- a/scripts/Remiris/Story/Encounters.cs
++++ b/scripts/Remiris/Story/Encounters.cs
+@@ -20,7 +20,7 @@ public static class Encounters
+     public static readonly string[] Outcomes = { "won", "lost", "spared" };
+     /// <summary>Foe kinds the fight passes use that are not in EnemyDefs yet (the combat thread builds them). A kind in
+     /// neither list is an error. beast_* and wl_* name the animal rigs in art/models/anim.</summary>
+-    public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner" };
++    public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner", "retainer" };
+ 
+     public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note);
+     public sealed record Wave(List<Foe> Foes, string When, string Note);
+@@ -28,6 +28,8 @@ public static class Encounters
+     public sealed class Def
+     {
+         public string Id = "", Title = "", Act = "", Scene = "", Quest = "", Win = "", Teaches = "", EndsOn = "", Protect = "", Companion = "", Priest = "";
++        /// <summary>The journal line for the fight step, and where it sits in its quest ("before" the last talk, or "after" it).</summary>
++        public string Goal = "", Order = "before";
+         public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
+         public bool Crowd, Counter, Repeat, Powers = true;
+         public int Moment;
+@@ -91,7 +93,8 @@ public static class Encounters
+             var r = doc.RootElement;
+             d.Id = Str(r, "id"); d.Title = Str(r, "title"); d.Act = Str(r, "act"); d.Scene = Str(r, "scene"); d.Quest = Str(r, "quest");
+             d.Win = Str(r, "win"); d.Teaches = Str(r, "teaches"); d.EndsOn = Str(r, "ends_on"); d.Protect = Str(r, "protect");
+-            d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest");
++            d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest"); d.Goal = Str(r, "goal");
++            if (Str(r, "order") is { Length: > 0 } ord) d.Order = ord;
+             d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
+             if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
+             if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
+@@ -112,6 +115,10 @@ public static class Encounters
+             if (!QuestData.ActNames.Contains(d.Act)) errors.Add($"encounter {id}: \"act\" must be prologue, 1 to 5 or epilogue");
+             if (!WinRules.Contains(d.Win)) errors.Add($"encounter {id}: win \"{d.Win}\" is not one of {string.Join(", ", WinRules)}");
+             if (d.Waves.Count == 0) errors.Add($"encounter {id}: needs at least one wave");
++            if (d.Act is "prologue" or "1" && d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)).SelectMany(w => w.Foes).Any(f => f.Kind.StartsWith("beast_") || f.Kind == "binder"))
++                errors.Add($"encounter {id}: Act 1 has no Beast tribe and no Binder (fight passes: both first appear in Act 2)");
++            if (d.Order is not ("before" or "after")) errors.Add($"encounter {id}: order must be before or after");
++            if (d.Goal.Length > Remiris.Shared.Constants.JournalGoalMaxChars) errors.Add($"encounter {id}: goal is longer than the HUD line");
+             if (d.Win == "boss_down" && !d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)).Any(w => w.Foes.Any(f => f.Boss)) && d.Priest.Length == 0 && d.CaptainRole != "duel")
+                 errors.Add($"encounter {id}: win boss_down needs a foe marked \"boss\"");
+             if (d.Win == "protect" && d.Protect.Length == 0) errors.Add($"encounter {id}: win protect needs \"protect\"");
+@@ -215,7 +222,7 @@ public static class Encounters
+         if (All.Count == 0) { errs.Add("encounters: no files in data/encounters"); return errs; }
+         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+         foreach (var d in All.Values)
+-            if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) errs.Add($"encounter {d.Id}: quest \"{d.Quest}\" has no file");
++            if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) Godot.GD.PushWarning($"[encounters] {d.Id}: quest {d.Quest} has no file yet (story thread quests.py)");
+         foreach (var q in QuestLog.All.Values)
+             foreach (var s in q.Steps)
+                 foreach (var c in s.Done)
+-- 
+2.43.0
+

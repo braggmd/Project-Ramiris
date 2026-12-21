@@ -1,0 +1,742 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Name and description for every item in data/items/items.json (159 rows, the 39 new ones added), smith grade strings, forage and trophy strings. Drop-in for data/text/items.json.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
+ "items": {
+  "street_cleaver": {
+   "name": "Street Cleaver",
+   "desc": "A butcher's chopper someone sharpened past its purpose. Heavy at the tip, honest in the hand."
+  },
+  "knights_sword": {
+   "name": "Knight's Sword",
+   "desc": "A Guard officer's straight blade, balanced for long days. The crossguard carries the old sun, half worn away."
+  },
+  "lamplighters_hookblade": {
+   "name": "Lamplighter's Hookblade",
+   "desc": "A lamplighter's hook with an edge ground into the curve. It still trims wicks between fights."
+  },
+  "solari_sunsabre": {
+   "name": "Solari Sunsabre",
+   "desc": "A House Solari sabre with a gilded guard. Fast and showy, and the gold scratches if you parry steel."
+  },
+  "clan_sickle_sword": {
+   "name": "Clan Sickle-sword",
+   "desc": "A Windborne bronze sickle-sword, curved for cutting from the saddle. Rhen's Clan names theirs."
+  },
+  "guard_flechette": {
+   "name": "Guard Flechette",
+   "desc": "A short Guard thrusting blade, narrow enough to find gaps in plate."
+  },
+  "guard_pike": {
+   "name": "Guard Pike",
+   "desc": "An ash pike from the Muster Stair racks. Keep them at the end of it."
+  },
+  "thalor_boarding_spear": {
+   "name": "Thalor Boarding Spear",
+   "desc": "A House Thalor spear with a hooked head for pulling men off rails and ladders."
+  },
+  "hunters_javelin": {
+   "name": "Hunter's Javelin",
+   "desc": "A light throwing spear from the outskirts. Wood shaft, so it burns if you let it."
+  },
+  "shadow_needle": {
+   "name": "Dusk Needle",
+   "desc": "A Syndicate needle-blade, thin as a reed. Made for one quiet strike."
+  },
+  "rondel_dagger": {
+   "name": "Rondel Dagger",
+   "desc": "A round-guarded dagger made to punch through mail. Old Guard issue."
+  },
+  "twin_stilettos": {
+   "name": "Twin Stilettos",
+   "desc": "A matched pair of stilettos, light enough to fight with both hands."
+  },
+  "knuckle_spikes": {
+   "name": "Knuckle Spikes",
+   "desc": "Iron knuckles with short spikes. Dustveil's answer to a closed door."
+  },
+  "iron_maul": {
+   "name": "Iron Maul",
+   "desc": "A long-hafted maul. Slow to swing and hard to stop."
+  },
+  "shock_baton": {
+   "name": "Shock Baton",
+   "desc": "A Guard baton with a crystal cell in the grip. A charged hit stuns."
+  },
+  "veyra_ore_hammer": {
+   "name": "Veyra Ore-Hammer",
+   "desc": "A House Veyra mining hammer of ore-iron. It cracks stone and the things hiding behind it."
+  },
+  "quarterstaff": {
+   "name": "Quarterstaff",
+   "desc": "A plain hardwood staff. Reach, guard and a good walking stick."
+  },
+  "masons_mallet": {
+   "name": "Mason's Mallet",
+   "desc": "A stone-headed mallet from the Spine works. It carries no current, which matters when Volt is in the air."
+  },
+  "field_bandage": {
+   "name": "Field Bandage",
+   "desc": "A rolled Guard bandage. Stops the light leaking from a small wound."
+  },
+  "linen_wrap": {
+   "name": "Linen Wrap",
+   "desc": "Clean linen, boiled twice. Slower than a bandage, kinder to the skin."
+  },
+  "herbal_salve": {
+   "name": "Herbal Salve",
+   "desc": "Grove herbs in fat. Takes the sting out and helps a wound close."
+  },
+  "menders_poultice": {
+   "name": "Relief Poultice",
+   "desc": "A relief-hall poultice. It works. Nobody asks where the recipe came from."
+  },
+  "stitch_kit": {
+   "name": "Stitch Kit",
+   "desc": "Needle, gut thread and a steady hand. Closes a deep cut for good."
+  },
+  "shrine_water": {
+   "name": "Shrine Water",
+   "desc": "Water drawn at a crystal shrine. It feels warm going down."
+  },
+  "healers_draught": {
+   "name": "Healer's Draught",
+   "desc": "A bitter tonic from an Inkward apothecary. Heals a great deal, slowly."
+  },
+  "bone_set_splint": {
+   "name": "Bone-set Splint",
+   "desc": "Two slats and a strap. Sets a broken limb so you can keep moving."
+  },
+  "echo_vial_harmony": {
+   "name": "Echo Vial: Harmony",
+   "desc": "A crystal vial that hums one clean note. Steadies your energy over a short while."
+  },
+  "echo_vial_steady": {
+   "name": "Echo Vial: Steady",
+   "desc": "A vial with a low, even hum. Your energy stops draining for a moment."
+  },
+  "echo_vial_surge": {
+   "name": "Echo Vial: Surge",
+   "desc": "A vial that rings sharp when shaken. A fast burst of energy, and a headache after."
+  },
+  "crystal_dust_tea": {
+   "name": "Crystal-dust Tea",
+   "desc": "Tea with a pinch of crystal dust. The Veinworks crews drink it on night shifts."
+  },
+  "charge_salts": {
+   "name": "Charge Salts",
+   "desc": "Salts that crackle on the tongue. Restores energy in one go."
+  },
+  "overload_ward": {
+   "name": "Overload Ward",
+   "desc": "A small charm of wound wire. Holds off overload for a few seconds when your hands are too full of power."
+  },
+  "festival_skewers": {
+   "name": "Festival Skewers",
+   "desc": "Grilled meat on a stick, sold on every corner of the Ring at Equinox."
+  },
+  "ring_bread": {
+   "name": "Ring Bread",
+   "desc": "A round loaf with a hole in the middle, for carrying on a string. Lumen Ring's bread."
+  },
+  "lantern_pie": {
+   "name": "Lantern Pie",
+   "desc": "A small pie with a sugar window in the crust. Crown Terraces sells them warm."
+  },
+  "dustveil_noodles": {
+   "name": "Dustveil Noodles",
+   "desc": "Hot noodles in a paper cone, heavy on pepper. Cheap, and they keep you going."
+  },
+  "smoked_eel": {
+   "name": "Smoked Eel",
+   "desc": "Eel smoked over Veinworks furnace heat. Salty, rich, very filling."
+  },
+  "honey_cakes": {
+   "name": "Honey Cakes",
+   "desc": "Small cakes the Inkward stalls sell to students. Sweet enough to study through."
+  },
+  "clan_jerky": {
+   "name": "Clan Jerky",
+   "desc": "Dried bison from the Endless Reach. Keeps for a month in a saddlebag."
+  },
+  "grove_berries": {
+   "name": "Grove Berries",
+   "desc": "Dark berries from the Whispering Groves. The Wardens say they help you hear."
+  },
+  "roast_chestnuts": {
+   "name": "Roast Chestnuts",
+   "desc": "Chestnuts roasted in a Warrenrow brazier. Hot in the hand on a cold night."
+  },
+  "plains_milk": {
+   "name": "Plains Milk",
+   "desc": "Fresh milk from the East Farms. Simple and good."
+  },
+  "lantern_sugar": {
+   "name": "Lantern Sugar",
+   "desc": "Burnt sugar on a stick, sold under the Ring's lamps. Sticky fingers for an hour."
+  },
+  "drying_powder": {
+   "name": "Drying Powder",
+   "desc": "Chalky powder that pulls water out of cloth and skin. Clears being wet."
+  },
+  "warming_tea": {
+   "name": "Warming Tea",
+   "desc": "Spiced tea that keeps the cold off for a while."
+  },
+  "cooling_salve": {
+   "name": "Cooling Salve",
+   "desc": "Mint and clay. Keeps heat and burning off you for a while."
+  },
+  "grounding_chalk": {
+   "name": "Grounding Chalk",
+   "desc": "Rub it on your hands and charge runs into the ground instead of you."
+  },
+  "sludge_purge": {
+   "name": "Sludge Purge",
+   "desc": "A foul draught that makes you sick and takes the Cult's black sludge out with it."
+  },
+  "smelling_salts": {
+   "name": "Smelling Salts",
+   "desc": "One breath and the dazzle clears from your eyes."
+  },
+  "antidote": {
+   "name": "Antidote",
+   "desc": "Clears poison, including the kind on a Shade's blade."
+  },
+  "ear_plugs": {
+   "name": "Ear Plugs",
+   "desc": "Waxed plugs. Rattling sound and Thrum shocks hit you much less."
+  },
+  "night_drops": {
+   "name": "Night Drops",
+   "desc": "Two drops in each eye and the dark goes grey instead of black."
+  },
+  "focus_incense": {
+   "name": "Focus Incense",
+   "desc": "Burn it and breathe. Your aim steadies for a while."
+  },
+  "sunfire_peppers": {
+   "name": "Sunfire Peppers",
+   "desc": "Red peppers grown on the Solari terraces. Small and fierce. Warms you through, and the Solari remember who brings them good food."
+  },
+  "ember_glazed_duck": {
+   "name": "Ember-glazed Duck",
+   "desc": "Duck glazed over open coals until the skin cracks. Warms you through, and the Solari remember who brings them good food."
+  },
+  "gilded_honey_wine": {
+   "name": "Gilded Honey Wine",
+   "desc": "Honey wine with gold leaf floating in it. Warms you through, and the Solari remember who brings them good food."
+  },
+  "spun_lantern_sugar": {
+   "name": "Spun Lantern Sugar",
+   "desc": "Sugar spun fine as hair, a Solari treat. Eat it and the cold stays off a while."
+  },
+  "radiant_tea": {
+   "name": "Radiant Tea",
+   "desc": "A bright yellow tea served in Solari halls. Warms you through, and the Solari remember who brings them good food."
+  },
+  "solar_loaf": {
+   "name": "Solar Loaf",
+   "desc": "A sweet loaf baked in a sun shape. Warms you through, and the Solari remember who brings them good food."
+  },
+  "flamebrandy": {
+   "name": "Flamebrandy",
+   "desc": "Brandy served lit. Warms you through, and the Solari remember who brings them good food."
+  },
+  "frost_oysters": {
+   "name": "Frost Oysters",
+   "desc": "Oysters packed in ice from the Thalor docks. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "ice_wine": {
+   "name": "Ice Wine",
+   "desc": "Wine pressed from frozen grapes. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "pearl_custard": {
+   "name": "Pearl Custard",
+   "desc": "A pale custard set in a shell. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "sea_salt_essence": {
+   "name": "Sea-salt Essence",
+   "desc": "A few drops of distilled sea salt, used on the best fish. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "snow_sorbet": {
+   "name": "Snow Sorbet",
+   "desc": "Shaved ice with fruit syrup. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "glacier_trout": {
+   "name": "Glacier Trout",
+   "desc": "Trout from the cold lakes in the ice range. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "mist_liqueur": {
+   "name": "Mist Liqueur",
+   "desc": "A clear liqueur that smokes when poured. Cools you for a while, and pleases anyone from House Thalor."
+  },
+  "stone_baked_roast": {
+   "name": "Stone-baked Roast",
+   "desc": "A roast cooked slowly on hot stone. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "orebread": {
+   "name": "Orebread",
+   "desc": "A dark heavy bread from the Veyra mines. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "deep_mushroom_pie": {
+   "name": "Deep Mushroom Pie",
+   "desc": "A pie of mushrooms grown in Veyra's deep cellars. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "iron_stout": {
+   "name": "Iron Stout",
+   "desc": "A black beer the miners swear by. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "root_truffles": {
+   "name": "Root Truffles",
+   "desc": "Truffles dug from under the old roots. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "quarry_cheese": {
+   "name": "Quarry Cheese",
+   "desc": "A hard cheese aged in the quarry caves. Steadies your feet and hands for a while, and pleases anyone from House Veyra."
+  },
+  "ore_scrap": {
+   "name": "Ore (scrap)",
+   "desc": "Scrap ore from old fittings and broken tools. Fine for repairs."
+  },
+  "ore_iron": {
+   "name": "Ore (iron)",
+   "desc": "Good iron ore. A smith can make real gear from it."
+  },
+  "ore_fine": {
+   "name": "Ore (fine)",
+   "desc": "Fine ore with almost no slag. The best a city smith can work."
+  },
+  "timber_green": {
+   "name": "Timber (green)",
+   "desc": "Fresh-cut timber. It warps if you use it too soon."
+  },
+  "timber_seasoned": {
+   "name": "Timber (seasoned)",
+   "desc": "Timber dried for a year. Straight and reliable."
+  },
+  "timber_heartwood": {
+   "name": "Timber (heartwood)",
+   "desc": "Heartwood from a very old tree. Hard as horn."
+  },
+  "cloth_and_hide_rough": {
+   "name": "Cloth and Hide (rough)",
+   "desc": "Rough cloth and raw hide."
+  },
+  "cloth_and_hide_woven": {
+   "name": "Cloth and Hide (woven)",
+   "desc": "Tight-woven cloth and tanned hide."
+  },
+  "cloth_and_hide_oiled": {
+   "name": "Cloth and Hide (waxed)",
+   "desc": "Waxed cloth and hide that sheds water."
+  },
+  "thermal_shard_chip": {
+   "name": "Thermal Shard (chip)",
+   "desc": "A Pyre crystal. It is warm to touch. A chip, good for a small fix or a trade."
+  },
+  "thermal_shard_cut": {
+   "name": "Thermal Shard (cut)",
+   "desc": "A Pyre crystal. It is warm to touch. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "thermal_shard_flawless": {
+   "name": "Thermal Shard (flawless)",
+   "desc": "A Pyre crystal. It is warm to touch. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "kinetic_shard_chip": {
+   "name": "Kinetic Shard (chip)",
+   "desc": "A Hoarfrost crystal. Frost forms on it in your palm. A chip, good for a small fix or a trade."
+  },
+  "kinetic_shard_cut": {
+   "name": "Kinetic Shard (cut)",
+   "desc": "A Hoarfrost crystal. Frost forms on it in your palm. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "kinetic_shard_flawless": {
+   "name": "Kinetic Shard (flawless)",
+   "desc": "A Hoarfrost crystal. Frost forms on it in your palm. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "electrostatic_shard_chip": {
+   "name": "Electrostatic Shard (chip)",
+   "desc": "A Volt crystal. It snaps when you hold it near metal. A chip, good for a small fix or a trade."
+  },
+  "electrostatic_shard_cut": {
+   "name": "Electrostatic Shard (cut)",
+   "desc": "A Volt crystal. It snaps when you hold it near metal. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "electrostatic_shard_flawless": {
+   "name": "Electrostatic Shard (flawless)",
+   "desc": "A Volt crystal. It snaps when you hold it near metal. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "aqua_shard_chip": {
+   "name": "Aqua Shard (chip)",
+   "desc": "A Aqua crystal. It feels damp, though it isn't. A chip, good for a small fix or a trade."
+  },
+  "aqua_shard_cut": {
+   "name": "Aqua Shard (cut)",
+   "desc": "A Aqua crystal. It feels damp, though it isn't. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "aqua_shard_flawless": {
+   "name": "Aqua Shard (flawless)",
+   "desc": "A Aqua crystal. It feels damp, though it isn't. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "resonant_shard_chip": {
+   "name": "Resonant Shard (chip)",
+   "desc": "A Thrum crystal. It hums when you tap it. A chip, good for a small fix or a trade."
+  },
+  "resonant_shard_cut": {
+   "name": "Resonant Shard (cut)",
+   "desc": "A Thrum crystal. It hums when you tap it. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "resonant_shard_flawless": {
+   "name": "Resonant Shard (flawless)",
+   "desc": "A Thrum crystal. It hums when you tap it. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "gravitational_shard_chip": {
+   "name": "Gravitational Shard (chip)",
+   "desc": "A Draw crystal. It is heavier than it looks. A chip, good for a small fix or a trade."
+  },
+  "gravitational_shard_cut": {
+   "name": "Gravitational Shard (cut)",
+   "desc": "A Draw crystal. It is heavier than it looks. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "gravitational_shard_flawless": {
+   "name": "Gravitational Shard (flawless)",
+   "desc": "A Draw crystal. It is heavier than it looks. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "luminous_shard_chip": {
+   "name": "Luminous Shard (chip)",
+   "desc": "A Dawnlight crystal. It glows faintly in the dark. A chip, good for a small fix or a trade."
+  },
+  "luminous_shard_cut": {
+   "name": "Luminous Shard (cut)",
+   "desc": "A Dawnlight crystal. It glows faintly in the dark. Cut by a jeweller. A smith or the Resonant bench can use it."
+  },
+  "luminous_shard_flawless": {
+   "name": "Luminous Shard (flawless)",
+   "desc": "A Dawnlight crystal. It glows faintly in the dark. Flawless. Rare, and worth a great deal to the right bench."
+  },
+  "lockpick_set_bent": {
+   "name": "Lockpick Set (bent)",
+   "desc": "Bent picks from a Dustveil stall. They break if you force them."
+  },
+  "lockpick_set_steel": {
+   "name": "Lockpick Set (steel)",
+   "desc": "Proper steel picks. Most city locks give in to them."
+  },
+  "lockpick_set_master": {
+   "name": "Lockpick Set (master)",
+   "desc": "A master's set in a leather roll. Even the Houses' locks open, given time."
+  },
+  "aetherium": {
+   "name": "Aetherium",
+   "desc": "A clear crystal that holds a charge of every kind. The Houses guard their stock of it, and the labyrinths keep the rest."
+  },
+  "veilshard": {
+   "name": "Veilshard",
+   "desc": "A sliver of crystal you can half see through. Light bends wrongly around it."
+  },
+  "teraforge": {
+   "name": "Teraforge",
+   "desc": "Old metal from the colony ships, harder than anything the city forges now. Only a master can work it."
+  },
+  "whetstone": {
+   "name": "Whetstone",
+   "desc": "A smooth grey stone. Puts the edge back on any blade."
+  },
+  "oath_token_saiya": {
+   "name": "Oath Token Saiya",
+   "desc": "Saiya's crescent pin, the one she turned when she lied. She gave it to you."
+  },
+  "oath_token_rhen": {
+   "name": "Oath Token Rhen",
+   "desc": "A storm-glass bead from Rhen's braid. A Clan oath is tied with one."
+  },
+  "oath_token_kaelin": {
+   "name": "Oath Token Kaelin",
+   "desc": "A Whisper Shard from Kaelin's wrist. It chimes when she's near."
+  },
+  "oath_token_lirael": {
+   "name": "Oath Token Lirael",
+   "desc": "A cutting from Lirael's vines, rooted in a clay pot. Keep it green."
+  },
+  "oath_token_wade": {
+   "name": "Oath Token Wade",
+   "desc": "A plate scale from Wade's gauntlet. He didn't say a word when he gave it."
+  },
+  "council_seal": {
+   "name": "Council Seal",
+   "desc": "The Council's wax seal on an iron handle. Doors in the vaults open for it."
+  },
+  "flame_signet": {
+   "name": "Flame Signet",
+   "desc": "A heavy ring with a flame cut in the face. In the Old Castle, it means you're expected."
+  },
+  "officer_badges": {
+   "name": "Officer Badges",
+   "desc": "Guard officers' badges, taken off the fallen. Each one is a name for the stair."
+  },
+  "first_kings_lamp": {
+   "name": "First King's Lamp",
+   "desc": "An old lamp from the King's tomb. It burns with no fuel, and the dark backs away from it."
+  },
+  "barter_bundle": {
+   "name": "Barter Bundle",
+   "desc": "Goods tied up for trade: salt, cloth, needles, tea. Worth more far from the city than in it."
+  },
+  "herb": {
+   "name": "Wild Herb",
+   "desc": "A bitter green leaf the relief-hall healers chew for cuts. It tastes like a scolding and works like one.",
+   "heals": {
+    "hp": 9
+   }
+  },
+  "berry": {
+   "name": "Wild Berries",
+   "desc": "A handful of hedge berries, sour until the first frost. Good for the legs on a long road.",
+   "heals": {
+    "hp": 6,
+    "stamina": 15
+   }
+  },
+  "honey": {
+   "name": "Wild Honey",
+   "desc": "A comb cut from a wild hive, still warm from the sun. Mends a little and puts heart back in your stride.",
+   "heals": {
+    "hp": 12,
+    "stamina": 20
+   }
+  },
+  "mushroom": {
+   "name": "Ring Mushroom",
+   "desc": "A pale mushroom that grows in circles where the grass is thin. Safe to eat. The circles are a different story.",
+   "heals": {
+    "hp": 8
+   }
+  },
+  "root": {
+   "name": "Bitter Root",
+   "desc": "A twist of root the Windborne chew on night rides. Keeps the eyes open and the stomach quiet.",
+   "heals": {
+    "hp": 6,
+    "stamina": 10
+   }
+  },
+  "glow_moss": {
+   "name": "Glow Moss",
+   "desc": "Moss that holds a faint light after dark. Held on the tongue, it steadies a power's charge.",
+   "heals": {
+    "energy": 10
+   }
+  },
+  "meat_small": {
+   "name": "Small Game Meat",
+   "desc": "Rabbit or bird, cooked over whatever fire you had. Plain food for a hard day.",
+   "heals": {
+    "hp": 8,
+    "stamina": 6
+   }
+  },
+  "meat": {
+   "name": "Game Meat",
+   "desc": "A good cut from a deer or a boar. Eat it hot and the next hill looks smaller.",
+   "heals": {
+    "hp": 14,
+    "stamina": 10
+   }
+  },
+  "fish_glow": {
+   "name": "Glowfin",
+   "desc": "A shore fish that shines blue-green in the dark. It mends the body and wakes up a tired power.",
+   "heals": {
+    "hp": 10,
+    "stamina": 10,
+    "energy": 6
+   }
+  },
+  "salt": {
+   "name": "Pan Salt",
+   "desc": "Grey salt raked from the shore pans. Every cook in the Ring wants it, and the far villages want it more."
+  },
+  "calcified_bone": {
+   "name": "Calcified Bone",
+   "desc": "Bone gone white and stony at the joints. Apothecaries grind it for the stiffness sickness, which seems backwards."
+  },
+  "tallow": {
+   "name": "Tallow",
+   "desc": "Rendered animal fat poured into a block. It makes candles in the Ring and keeps boots dry on the road."
+  },
+  "fat": {
+   "name": "Rendered Fat",
+   "desc": "Cooked-down fat in a waxed pot. Kitchens pay well for it in the cold months."
+  },
+  "sludge": {
+   "name": "Sealed Sludge Jar",
+   "desc": "Thrall sludge sealed under wax. The apothecaries buy it and won't say what for. It moves when you aren't looking."
+  },
+  "hybrid_part": {
+   "name": "Hybrid Gland",
+   "desc": "A gland cut from a hybrid corpse, still faintly warm. Healers pay for it. Most of them don't ask where you got it."
+  },
+  "antler": {
+   "name": "Antler",
+   "desc": "A shed antler from a Reach stag. Worn on a cord, it says you walked far enough to find one."
+  },
+  "horn": {
+   "name": "Horn",
+   "desc": "A curved horn from a plains bull. Polished up, it hangs well from a belt."
+  },
+  "tusk": {
+   "name": "Tusk",
+   "desc": "A yellowed boar's tusk, still sharp. Hunters wear them so other hunters stop asking."
+  },
+  "fang": {
+   "name": "Fang",
+   "desc": "A long fang from a hill cat. Strung on a thong, it clicks against your collar when you run."
+  },
+  "claw": {
+   "name": "Claw",
+   "desc": "A hooked claw from a cave bear. The Windborne say it keeps bad dreams on the far side of the tent."
+  },
+  "storm_horn": {
+   "name": "Storm Horn",
+   "desc": "A horn from a beast that grazed too close to the edge storm. It still hums when the weather turns."
+  },
+  "drake_scale": {
+   "name": "Drake Scale",
+   "desc": "A scale from a shore drake, blue at the edges. It catches the light like wet slate."
+  },
+  "pearl": {
+   "name": "Pearl",
+   "desc": "A pearl from the reef beds, cloudy and warm-toned. The Thalor wear them to show they've been diving."
+  },
+  "shell": {
+   "name": "Spiral Shell",
+   "desc": "A spiral shell from the shallows. Children in the Ring trade them like coins."
+  },
+  "feather": {
+   "name": "Feather",
+   "desc": "A plain feather from a field bird. Tuck it in a hat band and see who notices."
+  },
+  "feather_fine": {
+   "name": "Fine Feather",
+   "desc": "A long feather barred in brown and cream. The Solari pay for these to trim their hats."
+  },
+  "feather_storm": {
+   "name": "Storm Feather",
+   "desc": "A feather from a bird that flies the storm's edge. It stands up on its own when lightning is near."
+  },
+  "beast_trophy": {
+   "name": "Beast Tribe Trophy",
+   "desc": "A carved token taken from a Beast Tribe war camp. Set it on a shelf at home. Don't wear it in the Reach."
+  },
+  "cult_token": {
+   "name": "Cult Token",
+   "desc": "A disc of black iron stamped with the Cult's mark. Wearing it in the city starts arguments."
+  },
+  "trophy_azure_drake": {
+   "name": "Azure Drake Crest",
+   "desc": "The crest of the great drake of the Azure coast. Too heavy to wear. It belongs on the wall of a home."
+  },
+  "trophy_thunderhoof": {
+   "name": "Thunderhoof Horn",
+   "desc": "A horn from the Thunderhoof, the storm bull of the Reach. Set on a shelf, it crackles in a thunderstorm."
+  },
+  "regressors_locket": {
+   "name": "Regressor's Locket",
+   "desc": "A locket you don't remember buying. Open it on the map to see where you fell last time, and what did it."
+  },
+  "second_life_lantern": {
+   "name": "Second-life Lantern",
+   "desc": "A hand lantern that burns in the colours of the powers you carry. Lit, the dark around it counts as day."
+  },
+  "brides_ring": {
+   "name": "The Bride's Ring",
+   "desc": "A ring of clear ice that never melts. Hoarfrost cast on someone you spared holds them still without hurting them."
+  },
+  "tide_reader_charm": {
+   "name": "Tide-reader Charm",
+   "desc": "A charm of knotted seaweed and glass. You can feel wet ground and dark water through the walls nearby."
+  },
+  "warden_hide_coat": {
+   "name": "Warden-hide Coat",
+   "desc": "A coat cut from the Cinder King's hide. Fire barely touches you. Water clings to you twice as long."
+  },
+  "shard_glass_blade": {
+   "name": "Shard-glass Blade",
+   "desc": "A blade of the Celestial's glass, very light. Every third strike cracks one layer of a ward."
+  },
+  "first_kings_spare_pin": {
+   "name": "The First King's Spare Pin",
+   "desc": "A plain pin the First King kept in case he lost the first one. Crystal shrines mend you fully while you wear it."
+  },
+  "childs_wooden_sword": {
+   "name": "A Child's Wooden Sword",
+   "desc": "Your old toy sword from the bedroom. It hits far harder than it should. Nobody here will laugh."
+  }
+ },
+ "grades": {
+  "names": [
+   "Plain",
+   "Honed",
+   "Tempered",
+   "Balanced",
+   "Masterwork",
+   "Storied"
+  ],
+  "tag": "{name} +{n}",
+  "weapon": [
+   "As it came from the maker.",
+   "The edge has been taken back and set true.",
+   "Heat-treated twice. It holds an edge through a long fight.",
+   "Rebalanced in the hand. It comes back from a swing quicker.",
+   "A master's work. It cuts deeper than it has any right to.",
+   "It has a story now, and the smith put it into the steel."
+  ],
+  "armour": [
+   "As it came from the maker.",
+   "Restitched where it pulled and waxed where it cracked.",
+   "Reinforced at the shoulders and the ribs.",
+   "Refitted to your frame. It moves when you move.",
+   "A master's fitting. Blows slide off it.",
+   "Worn so long and mended so well it feels like your own skin."
+  ],
+  "quality": {
+   "common": "Common",
+   "fine": "Fine",
+   "masterwork": "Master-made",
+   "relic": "Relic"
+  },
+  "quality_cap": "Quality {quality}: the smith can take it to +{cap}.",
+  "edge": {
+   "sharp": "Sharp",
+   "dulled": "Dulled",
+   "blunt": "Blunt",
+   "line": "Edge {pct}%"
+  },
+  "resonant": {
+   "empty": "Empty Resonant slot",
+   "holds": "Resonant slot: {crystal}"
+  }
+ },
+ "forage": {
+  "use": "Eat",
+  "eaten": "Ate {item}",
+  "heal_line": {
+   "hp": "+{n} health",
+   "stamina": "+{n} stamina",
+   "energy": "+{n} power charge"
+  },
+  "auto_eat": "No bandage. You eat the best thing in your pack.",
+  "nothing": "Nothing in your pack to eat.",
+  "full": "You're not hurt enough to bother."
+ },
+ "trophies": {
+  "wear_charm": "Wear as a charm",
+  "wear_shelf": "Set on a shelf at home",
+  "shelf_only": "Too big to wear. It belongs on a shelf.",
+  "no_home": "You need a home with a shelf for this one.",
+  "on_shelf": "On your shelf: {item}"
+ }
+}

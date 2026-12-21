@@ -1,0 +1,317 @@
+From 9fe0c2ca85f9df0278e51e6def4f32855bcdf442 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 17:56:21 +0000
+Subject: [PATCH] Story 0023: Acts 2 to 5, side quest and companion voice pass
+
+Narration that was filed under a speaker now reads as narration: the five
+priests' Stand outcomes (a priest no longer says 'Kessel's buyers are
+already at the gate'), the infected district choice, and the epilogue
+evening (Kaelin no longer describes herself). The five regional homes each
+say 'not today' in their own voice; only the Clan tent keeps the tent joke.
+---
+ data/dialogue/a3_stand_kessel.json          | 8 ++++----
+ data/dialogue/a3_stand_ondrak.json          | 6 +++---
+ data/dialogue/a3_stand_ruhl.json            | 8 ++++----
+ data/dialogue/a3_stand_saur.json            | 6 +++---
+ data/dialogue/a3_stand_varn.json            | 6 +++---
+ data/dialogue/a4_infected_district.json     | 8 ++++----
+ data/dialogue/ep_evening.json               | 8 ++++----
+ data/dialogue/hm_crowns_quarry_cottage.json | 2 +-
+ data/dialogue/hm_groves_warden_lodge.json   | 2 +-
+ data/dialogue/hm_ice_cutters_hut.json       | 2 +-
+ data/dialogue/hm_shallows_stilt_house.json  | 2 +-
+ data/dialogue/hm_veil_canopy_room.json      | 2 +-
+ 12 files changed, 30 insertions(+), 30 deletions(-)
+
+diff --git a/data/dialogue/a3_stand_kessel.json b/data/dialogue/a3_stand_kessel.json
+index 91550f39..de917fe2 100644
+--- a/data/dialogue/a3_stand_kessel.json
++++ b/data/dialogue/a3_stand_kessel.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "after",
+-      "who": "Radomir Kessel",
++      "who": "Narration",
+       "line": "The fight is over. What is left is the choice.",
+       "options": [
+         {
+@@ -48,17 +48,17 @@
+     },
+     {
+       "id": "freed",
+-      "who": "Radomir Kessel",
++      "who": "Narration",
+       "line": "The strung things fall where they stand. The pens go quiet."
+     },
+     {
+       "id": "asset",
+-      "who": "Radomir Kessel",
++      "who": "Narration",
+       "line": "The pens go under guard. Somebody has to feed them."
+     },
+     {
+       "id": "sold",
+-      "who": "Radomir Kessel",
++      "who": "Narration",
+       "line": "Kessel's buyers are already at the gate."
+     }
+   ]
+diff --git a/data/dialogue/a3_stand_ondrak.json b/data/dialogue/a3_stand_ondrak.json
+index ed1cf7d1..1279d1bd 100644
+--- a/data/dialogue/a3_stand_ondrak.json
++++ b/data/dialogue/a3_stand_ondrak.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "after",
+-      "who": "Baltasar Ondrák",
++      "who": "Narration",
+       "line": "The fight is over. What is left is the choice.",
+       "options": [
+         {
+@@ -48,12 +48,12 @@
+     },
+     {
+       "id": "cleansed",
+-      "who": "Baltasar Ondrák",
++      "who": "Narration",
+       "line": "The tanks run clear, one by one."
+     },
+     {
+       "id": "locked",
+-      "who": "Baltasar Ondrák",
++      "who": "Narration",
+       "line": "The pages go into a box no one will open."
+     },
+     {
+diff --git a/data/dialogue/a3_stand_ruhl.json b/data/dialogue/a3_stand_ruhl.json
+index b9f1a196..0d15b74d 100644
+--- a/data/dialogue/a3_stand_ruhl.json
++++ b/data/dialogue/a3_stand_ruhl.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "after",
+-      "who": "Konstantin Ruhl",
++      "who": "Narration",
+       "line": "The fight is over. What is left is the choice.",
+       "options": [
+         {
+@@ -48,17 +48,17 @@
+     },
+     {
+       "id": "returned",
+-      "who": "Konstantin Ruhl",
++      "who": "Narration",
+       "line": "The stolen pages go home, one shelf at a time."
+     },
+     {
+       "id": "sealed",
+-      "who": "Konstantin Ruhl",
++      "who": "Narration",
+       "line": "The vault shuts on them."
+     },
+     {
+       "id": "kept",
+-      "who": "Konstantin Ruhl",
++      "who": "Narration",
+       "line": "The clauses are yours. They read differently in your hand."
+     }
+   ]
+diff --git a/data/dialogue/a3_stand_saur.json b/data/dialogue/a3_stand_saur.json
+index 2f75225b..bbc4abdf 100644
+--- a/data/dialogue/a3_stand_saur.json
++++ b/data/dialogue/a3_stand_saur.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "after",
+-      "who": "Mathilde Saur",
++      "who": "Narration",
+       "line": "The fight is over. What is left is the choice.",
+       "options": [
+         {
+@@ -53,12 +53,12 @@
+     },
+     {
+       "id": "seized",
+-      "who": "Mathilde Saur",
++      "who": "Narration",
+       "line": "Every crystal line in the city answers to you now."
+     },
+     {
+       "id": "kept",
+-      "who": "Mathilde Saur",
++      "who": "Narration",
+       "line": "The city stays dim, and now the savings are yours."
+     }
+   ]
+diff --git a/data/dialogue/a3_stand_varn.json b/data/dialogue/a3_stand_varn.json
+index a98cfbee..d0280e7a 100644
+--- a/data/dialogue/a3_stand_varn.json
++++ b/data/dialogue/a3_stand_varn.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "after",
+-      "who": "Ysolde Varn",
++      "who": "Narration",
+       "line": "The fight is over. What is left is the choice.",
+       "options": [
+         {
+@@ -53,12 +53,12 @@
+     },
+     {
+       "id": "kept",
+-      "who": "Ysolde Varn",
++      "who": "Narration",
+       "line": "The ledger is yours. Her people look at you and wait."
+     },
+     {
+       "id": "owned",
+-      "who": "Ysolde Varn",
++      "who": "Narration",
+       "line": "Every debt in the lower lattice is yours to call."
+     }
+   ]
+diff --git a/data/dialogue/a4_infected_district.json b/data/dialogue/a4_infected_district.json
+index a5e14509..a17345d6 100644
+--- a/data/dialogue/a4_infected_district.json
++++ b/data/dialogue/a4_infected_district.json
+@@ -12,7 +12,7 @@
+     },
+     {
+       "id": "choose",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "The infection has a whole street. People are still in the houses.",
+       "options": [
+         {
+@@ -48,17 +48,17 @@
+     },
+     {
+       "id": "cleanse",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "It takes all night. By dawn the street is grey and quiet and alive."
+     },
+     {
+       "id": "burn_after",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "The last family is out when the first roof catches."
+     },
+     {
+       "id": "burn_now",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "It's quick. The infection stops at the firebreak. So does everything else."
+     }
+   ]
+diff --git a/data/dialogue/ep_evening.json b/data/dialogue/ep_evening.json
+index b79a7106..356b73c3 100644
+--- a/data/dialogue/ep_evening.json
++++ b/data/dialogue/ep_evening.json
+@@ -6,7 +6,7 @@
+   "nodes": [
+     {
+       "id": "who",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "The city is lit. There's one evening left before the work starts again.",
+       "options": [
+         {
+@@ -98,13 +98,13 @@
+     },
+     {
+       "id": "kg",
+-      "who": "Kaelin Windreed",
++      "who": "Narration",
+       "line": "She plays you a song she remembers without a Shard to hold it.",
+       "next": "kg_s2"
+     },
+     {
+       "id": "kg_s2",
+-      "who": "Kaelin Windreed",
++      "who": "Narration",
+       "line": "She misses a note and doesn't mind."
+     },
+     {
+@@ -114,7 +114,7 @@
+     },
+     {
+       "id": "h",
+-      "who": "{household}",
++      "who": "Narration",
+       "line": "Supper is late, and nobody minds."
+     }
+   ]
+diff --git a/data/dialogue/hm_crowns_quarry_cottage.json b/data/dialogue/hm_crowns_quarry_cottage.json
+index 45752999..41ad842e 100644
+--- a/data/dialogue/hm_crowns_quarry_cottage.json
++++ b/data/dialogue/hm_crowns_quarry_cottage.json
+@@ -64,7 +64,7 @@
+     {
+       "id": "no",
+       "who": "Quarry widow",
+-      "line": "It's not going anywhere. Well. Unless it's a tent."
++      "line": "The roses won't wait forever. The house will."
+     }
+   ]
+ }
+diff --git a/data/dialogue/hm_groves_warden_lodge.json b/data/dialogue/hm_groves_warden_lodge.json
+index 5d9790e2..7904b4d3 100644
+--- a/data/dialogue/hm_groves_warden_lodge.json
++++ b/data/dialogue/hm_groves_warden_lodge.json
+@@ -58,7 +58,7 @@
+     {
+       "id": "no",
+       "who": "Grove quartermaster",
+-      "line": "It's not going anywhere. Well. Unless it's a tent."
++      "line": "It's not going anywhere. Trees don't."
+     }
+   ]
+ }
+diff --git a/data/dialogue/hm_ice_cutters_hut.json b/data/dialogue/hm_ice_cutters_hut.json
+index 812efeaf..f3248892 100644
+--- a/data/dialogue/hm_ice_cutters_hut.json
++++ b/data/dialogue/hm_ice_cutters_hut.json
+@@ -58,7 +58,7 @@
+     {
+       "id": "no",
+       "who": "Cutters' headman",
+-      "line": "It's not going anywhere. Well. Unless it's a tent."
++      "line": "It'll keep. Everything keeps up here."
+     }
+   ]
+ }
+diff --git a/data/dialogue/hm_shallows_stilt_house.json b/data/dialogue/hm_shallows_stilt_house.json
+index 7ae4c279..af7e3057 100644
+--- a/data/dialogue/hm_shallows_stilt_house.json
++++ b/data/dialogue/hm_shallows_stilt_house.json
+@@ -64,7 +64,7 @@
+     {
+       "id": "no",
+       "who": "Reefborn net-mender",
+-      "line": "It's not going anywhere. Well. Unless it's a tent."
++      "line": "It's not going anywhere. The tide only pretends it is."
+     }
+   ]
+ }
+diff --git a/data/dialogue/hm_veil_canopy_room.json b/data/dialogue/hm_veil_canopy_room.json
+index 6fe4c951..bd8a70ce 100644
+--- a/data/dialogue/hm_veil_canopy_room.json
++++ b/data/dialogue/hm_veil_canopy_room.json
+@@ -64,7 +64,7 @@
+     {
+       "id": "no",
+       "who": "Canopy weaver",
+-      "line": "It's not going anywhere. Well. Unless it's a tent."
++      "line": "It's not going anywhere. Not without a strong wind."
+     }
+   ]
+ }
+-- 
+2.43.0
+

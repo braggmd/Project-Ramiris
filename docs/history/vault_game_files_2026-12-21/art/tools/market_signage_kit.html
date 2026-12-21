@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market and Signage Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a;--accInk:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:30px 0 4px}h3{font:700 16px "Bricolage Grotesque";margin:6px 0 0}
+.lede{color:var(--mute);max-width:780px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+.labels{display:grid;gap:6px;margin-top:8px;font-size:13px}
+.labels code,td code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid .card{margin:0}.grid p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:4px;margin-top:6px}.chips i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Market and signage kit v1 · DRAFT</div><h1>Market and Signage Kit</h1>
+<p class="lede">Seven stall types, fourteen trade signs in five sign kinds, and the material swaps that make the same stall belong to each district. Everything is built from a few shared parts (posts, counters, awnings, goods trays) so a market street costs little to draw. Workshop toon look: flat bands, no outlines, dusk light.</p></header>
+<nav><a href="#stalls">Stalls</a><a href="#districts">District variants</a><a href="#signs">Signs</a><a href="#spec">Spec</a></nav>
+<h2 id="stalls">Stall types</h2>
+<div class="card"><canvas id="cvStalls" width="2300" height="760"></canvas><div class="labels" id="lbStalls"></div></div>
+<h2 id="districts">District variants</h2>
+<p class="note">Same parts, different woods, cloths and goods. The Lumen Ring is the brightest street in the city; Warrenrow reuses old cloth; Veinworks stalls are iron and canvas; the Terraces sell from shopfronts, not stalls.</p>
+<div class="grid" id="dgrid"></div>
+<h2 id="signs">Trade signs</h2>
+<div class="card"><canvas id="cvIcons" width="2300" height="560"></canvas><div class="labels" id="lbIcons"></div></div>
+<h3>Five sign kinds</h3>
+<div class="card"><canvas id="cvKinds" width="2300" height="700"></canvas><div class="labels" id="lbKinds"></div></div>
+<h2 id="spec">Spec</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Size (m)</th><th>Parts</th><th>Where</th></tr>
+<tr><td>Awning stall <code>KT_market_awning</code></td><td>2.2 w × 2.5 h × 1.2 d</td><td>2 posts, counter, goods tray, striped awning with scallop</td><td>Dustveil, Lumen Ring, Parkside</td></tr>
+<tr><td>Hand cart <code>KT_market_cart</code></td><td>2.0 w × 2.4 h, shafts 1.0</td><td>Bed, 2 wheels, hoop canopy</td><td>Everywhere; moves on festival days</td></tr>
+<tr><td>Counter booth <code>KT_market_booth</code></td><td>2.0 w × 3.1 h × 1.0 d</td><td>Box frame, two shelves, fold-down counter, roof</td><td>Lumen arcades, Inkward, Civic heart</td></tr>
+<tr><td>Hanging rack <code>KT_market_rack</code></td><td>2.2 w × 2.1 h</td><td>Frame, hanging cloth or hides, jar shelf</td><td>Dustveil cloth row, Outskirts</td></tr>
+<tr><td>Tent <code>KT_market_tent</code></td><td>2.4 w × 3.4 h</td><td>Striped cloth, tie-back flaps, brass finial, small counter</td><td>Festival square, Outskirts fair, East farms</td></tr>
+<tr><td>Cold box stall <code>KT_market_coldbox</code></td><td>2.2 w × 2.3 h</td><td>Posts, cold box with frost-blue crystal glow, fish tray</td><td>Dustveil fish row only</td></tr>
+<tr><td>Festival booth <code>KT_market_festival</code></td><td>2.2 w × 2.75 h</td><td>Awning stall with a string of small festival lamps (no bunting)</td><td>Lumen Ring and festival days</td></tr>
+<tr><td>Signs <code>KT_sign_&lt;kind&gt;_&lt;trade&gt;</code></td><td>Bracket 1.0 × 0.8; board 2.2 × 0.85; lit box 0.6 × 0.75; enamel plate 0.8 × 0.9; orders board 1.5 × 2.0</td><td>Icon decal on a shared face; trade swaps the decal only</td><td>One sign per shop front, one orders board per district</td></tr>
+</table></div>
+<h3 style="margin-top:18px">Placement and budget</h3>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Value</th></tr>
+<tr><td>Draw cost</td><td>One atlas per district material set; a stall is 1 mesh with 2 materials (wood, cloth). Goods trays are instanced. A full market street of 24 stalls stays under 60 draw calls.</td></tr>
+<tr><td>Day and night</td><td>Dustveil stalls fold their awnings at dusk and the cart canopies close; lit box signs and tavern signs light from dusk. Syndicate night stalls use the rack and cart in charcoal cloth with no signs.</td></tr>
+<tr><td>Festival days</td><td>Festival booths and tents replace a third of Lumen Ring stalls; string lamps are added to every awning in the Ring. No cloth bunting or banners anywhere (Shape Language Lock).</td></tr>
+<tr><td>Readability</td><td>Icons are readable at 25 m in the toon look: one shape, one colour, no words. Words only appear on painted boards, and only as short names.</td></tr>
+<tr><td>Power colours</td><td>Kept off signs and cloth. The one exception is the frost-blue cold box, which is a crystal tool, not a power.</td></tr>
+</table></div>
+<footer>Figures and stalls are 2D stand-ins for the 3D kit; sizes and part lists carry over.</footer>
+</div>
+<script>
+// Ramiris figure renderer v2: front view, Workshop toon (3 flat bands, no outlines). Units: metres -> px via scale.
+const AMB='#2d2f4d';
+function _hx(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function cmix(a,b,t){const A=_hx(a),B=_hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function crgba(h,a){const[r,g,b]=_hx(h);return`rgba(${r},${g},${b},${a})`}
+const SKIN=['#f3d9c4','#ecc7a8','#e0b28e','#d4a07a','#c98f69','#b97d58','#a86d4b','#955e40','#7f4e35','#6a3f2b','#573323','#43271b'];
+const HAIRC=['#1c1612','#2e2018','#4a3020','#6a4426','#8a5a30','#a8733c','#c8955a','#d9b77c','#8a2e1e','#b34a2a','#c9c6c0','#eeeeea'];
+const HAIRS=['short','crop','long','braid','bun','mane','curls','shaved'];
+const EYEC=['#3a2a1e','#5a3a22','#4a6a3a','#3a5a8a','#6a6a72','#7a5a2a'];
+// three-band fill: lit, mid, shadow. light from the left (lx=-1) splits at x=cx+off
+function band(ctx,path,col,cx,o={}){const L=o.L??-1;ctx.beginPath();path();ctx.fillStyle=col;ctx.fill();if(o.flat)return;ctx.save();ctx.clip();
+ const w=o.w||200,s=o.split??0;ctx.fillStyle=cmix(col,AMB,.22);L<0?ctx.fillRect(cx+s,-2000,w,4000):ctx.fillRect(cx-s-w,-2000,w,4000);
+ ctx.fillStyle=cmix(col,AMB,.45);const s2=s+(o.mid??4);L<0?ctx.fillRect(cx+s2,-2000,w,4000):ctx.fillRect(cx-s2-w,-2000,w,4000);ctx.restore()}
+function rr(ctx,x,y,w,h,r){ctx.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)))}
+// a = outward swing of upper arm (rad), f = extra bend of forearm (same sense)
+const POSES={idle:{la:.1,ra:.1,lf:-.05,rf:-.05,leg:.04},ready:{la:.35,ra:.45,lf:-.5,rf:-.9,leg:.14,sword:1},cast:{la:.2,ra:1.4,lf:-.1,rf:.15,leg:.1,cast:1},
+ salute:{la:.1,ra:1.25,lf:-.05,rf:2.75,leg:.04},wave:{la:.1,ra:1.1,lf:-.05,rf:1.35,leg:.05},sit:{la:.18,ra:.18,lf:-.55,rf:-.55,leg:.1,sit:1}};
+// p: params. Returns nothing; draws feet-centre at (x,y), pxPerM scale.
+function drawPerson(ctx,x,y,k,p){
+ const age=p.age||'adult',blend=p.blend??.5,build=p.build??.4,bodyB=p.body==='B';
+ const AG={child:{h:1.22,head:1.22,brow:0},teen:{h:1.58,head:1.06,brow:.5},adult:{h:1.79,head:1,brow:1},middle:{h:1.77,head:1,brow:1},elder:{h:1.72,head:1,brow:.9}}[age];
+ const Hm=AG.h*(p.height??1)*(bodyB?1:.95);const s=k*Hm/100; // units of 1/100 height
+ const headS=AG.head*(1.12-.2*blend)*(age==='child'?1.05:1); const handS=1.25-.17*blend; const sh=(bodyB?13.4:11.4)*(1+build*.35); const hip=(bodyB?10.6:11.8)*(1+build*.45);
+ const P=POSES[p.pose||'idle'];const skin=p.skin||SKIN[3],hair=p.hairC||HAIRC[2],c1=p.c1||'#655a48',c2=p.c2||'#d8ccb4',c3=p.c3||'#2b2d3a';const L=-1;
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(P.sit){band(ctx,()=>{rr(ctx,-22,-27,44,27,2)},p.seat||'#5a4432',0,{split:6});ctx.translate(0,22)}if(age==='elder')ctx.rotate(.03);
+ const hy=-100+15.5*headS*.8; // head centre y
+ const neckY=-100+15.5*headS*1.45; const shY=neckY+3, waist=-52, crotch=-46;
+ // back hair
+ const hs=p.hair||'short';const hr=8.6*headS;
+ if(['long','braid','mane'].includes(hs))band(ctx,()=>{rr(ctx,-hr*1.05,hy-hr*.6,hr*2.1,hs==='mane'?hr*3.4:hr*4.2,hr)},hair,0,{split:1});
+ if(p.cape)band(ctx,()=>{ctx.moveTo(-sh,shY);ctx.lineTo(sh,shY);ctx.lineTo(sh*1.35,-8);ctx.lineTo(-sh*1.35,-6)},p.cape,0,{split:2});
+ // legs
+ const kneel=0,sit=P.sit;const spread=P.leg*100;
+ const legW=5.6*(1+build*.35),boot=p.boots||'#3a2e26';
+ if(p.skirt){band(ctx,()=>{ctx.moveTo(-hip,waist);ctx.lineTo(hip,waist);ctx.lineTo(hip*1.35+spread*.3,kneel?-16:-6);ctx.lineTo(-hip*1.35-spread*.3,kneel?-16:-6)},p.skirt,0,{split:2})}
+ const legY=kneel?-24:0;
+ if(sit){[-1,1].forEach(sd=>{const fx=sd*(hip*.55+spread*.2);band(ctx,()=>{rr(ctx,sd<0?-hip*1.0:hip*0.05,crotch-1,hip*.95,9,3)},p.legs||cmix(c3,'#000000',.1),0,{split:sd<0?-30:1});band(ctx,()=>{rr(ctx,fx-legW*.5,crotch+6,legW,-crotch-6-22,2)},p.legs||cmix(c3,'#000000',.1),0,{split:sd<0?-30:1});band(ctx,()=>{rr(ctx,fx-legW*.6,-31,legW*1.25,9,2)},boot,0,{})})}
+ else [[-1,L],[1,L]].forEach(([sd])=>{const fx=sd*(hip*.48+spread*.25);band(ctx,()=>{ctx.moveTo(sd*hip*.15,crotch);ctx.lineTo(sd*hip*.95,crotch);ctx.lineTo(fx+sd*legW*.5,legY);ctx.lineTo(fx-sd*legW*.5,legY)},p.legs||cmix(c3,'#000000',.1),0,{split:sd<0?-30:1});
+  band(ctx,()=>{rr(ctx,fx-legW*.55,legY-9,legW*1.1,9,2);rr(ctx,fx-legW*.6,legY-3,legW*1.3+(sd>0?2:0),3,1.5)},boot,0,{split:sd<0?-30:fx-fx})});
+ 
+ // torso / garment
+ const g=p.garment||'coat';
+ const tTop=shY, tBot=g==='coat'||g==='robe'?(g==='robe'?-4:-30):(g==='dress'?-6:crotch+2);
+ band(ctx,()=>{ctx.moveTo(-sh,tTop);ctx.lineTo(sh,tTop);ctx.quadraticCurveTo(sh*.95,(tTop+waist)/2,(bodyB?sh*.72:hip*.82),waist);ctx.lineTo((g==='coat'||g==='robe'||g==='dress')?hip*1.2:hip,tBot);ctx.lineTo((g==='coat'||g==='robe'||g==='dress')?-hip*1.2:-hip,tBot);ctx.lineTo((bodyB?-sh*.72:-hip*.82),waist);ctx.quadraticCurveTo(-sh*.95,(tTop+waist)/2,-sh,tTop)},c1,0,{split:2,mid:3});
+ if(g==='coat'){ctx.fillStyle=cmix(c1,AMB,.5);ctx.fillRect(-.6,tTop+4,1.2,tBot-tTop-4);band(ctx,()=>{ctx.moveTo(-4,tTop);ctx.lineTo(0,tTop+12);ctx.lineTo(4,tTop);ctx.closePath()},c2,0,{flat:1})}
+ if(p.lining&&g==='coat'){ctx.fillStyle=p.lining;ctx.fillRect(-1.8,waist+2,3.6,tBot-waist-2)}
+ if(g==='apron')band(ctx,()=>{rr(ctx,-hip*.8,waist-2,hip*1.6,30,2)},c2,0,{split:2});
+ if(g==='plate'){band(ctx,()=>{rr(ctx,-sh*.85,tTop+2,sh*1.7,24,6)},p.metal||'#7a7e88',0,{split:1});ctx.fillStyle=crgba('#ffffff',.25);ctx.fillRect(-sh*.55,tTop+6,3,4)}
+ if(g==='tabard')band(ctx,()=>{rr(ctx,-sh*.55,tTop,sh*1.1,tBot-tTop+10,2)},c2,0,{split:1});
+ if(p.belt!==false){ctx.fillStyle=p.belt||'#4a3628';ctx.fillRect(-hip*.98,waist-1.5,hip*1.96,3);ctx.fillStyle='#967848';ctx.fillRect(-1.5,waist-1.5,3,3)}
+ if(p.sash){ctx.save();ctx.beginPath();ctx.moveTo(-sh*.9,tTop+2);ctx.lineTo(-sh*.5,tTop);ctx.lineTo(hip*.9,waist+2);ctx.lineTo(hip*.6,waist+5);ctx.closePath();ctx.fillStyle=p.sash;ctx.fill();ctx.restore()}
+ if(p.satchel){ctx.strokeStyle='#5a4030';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-sh*.8,tTop+1);ctx.lineTo(hip*.9,waist-4);ctx.stroke();band(ctx,()=>{rr(ctx,hip*.6,waist-8,10,9,2)},'#6a4a32',0,{})}
+ // arms
+ const armL=33,aw=5*(1+build*.3);
+ const arm=(sd,a,f,col)=>{ctx.save();ctx.translate(sd*(sh-aw*.4),shY+2);ctx.rotate(-sd*a);band(ctx,()=>{rr(ctx,-aw/2,0,aw,armL*.52,aw/2)},col,0,{split:sd<0?-1:1,w:20});ctx.translate(0,armL*.48);ctx.rotate(-sd*f);band(ctx,()=>{rr(ctx,-aw*.45,0,aw*.9,armL*.5,aw/2)},col,0,{split:1,w:20});
+  ctx.translate(0,armL*.5);band(ctx,()=>{ctx.ellipse(0,2.2*handS,2.6*handS,3.1*handS,0,0,7)},skin,0,{split:.5,w:20});ctx.restore()};
+ const sleeve=p.sleeve||c1;
+ arm(-1,P.la,P.lf,sleeve);
+ // neck + head
+ band(ctx,()=>{rr(ctx,-3.2,neckY-5,6.4,9,2)},skin,0,{split:.6});
+ if(p.scarf)band(ctx,()=>{rr(ctx,-6.5,neckY-1,13,5,2.5)},p.scarf,0,{split:1});
+ const jaw=p.jaw??.5;
+ band(ctx,()=>{ctx.moveTo(-hr*.95,hy-hr*.2);ctx.quadraticCurveTo(-hr*.98,hy-hr*1.05,0,hy-hr*1.08);ctx.quadraticCurveTo(hr*.98,hy-hr*1.05,hr*.95,hy-hr*.2);
+  ctx.quadraticCurveTo(hr*(.75+jaw*.2),hy+hr*(.75+jaw*.1),hr*(.25+jaw*.2),hy+hr*1.08);ctx.lineTo(-hr*(.25+jaw*.2),hy+hr*1.08);ctx.quadraticCurveTo(-hr*(.75+jaw*.2),hy+hr*(.75+jaw*.1),-hr*.95,hy-hr*.2)},skin,0,{split:hr*.25,mid:hr*.2});
+ if(p.ears==='rabbit'){[-1,1].forEach(sd=>band(ctx,()=>{ctx.ellipse(sd*hr*.55,hy-hr*2,hr*.28,hr*1.1,sd*.15,0,7)},p.fur||'#a89078',0,{split:.5}))}
+ else{[-1,1].forEach(sd=>band(ctx,()=>{ctx.ellipse(sd*hr*.98,hy+hr*.05,hr*.14,hr*.24,0,0,7)},skin,0,{flat:sd<0}))}
+ // face
+ const brow=(p.brow??.6)*AG.brow, eyeY=hy+hr*.08, ex=hr*.38, ec=p.eyeC||EYEC[0], eyeS=(age==='child'?1.25:1)*(1.15-.2*blend);
+ ctx.fillStyle='#f4efe6';[-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(sd*ex,eyeY,hr*.17*eyeS,hr*.11*eyeS,0,0,7);ctx.fill()});
+ ctx.fillStyle=ec;[-1,1].forEach(sd=>{ctx.beginPath();ctx.arc(sd*ex+hr*.02,eyeY,hr*.085*eyeS,0,7);ctx.fill()});
+ if(p.eyeGlow){ctx.fillStyle=p.eyeGlow;[-1,1].forEach(sd=>{ctx.fillRect(sd*ex,eyeY-.6,1.2,1.2)})}
+ ctx.fillStyle=cmix(hair,'#000000',.25);[-1,1].forEach(sd=>{ctx.save();ctx.translate(sd*ex,eyeY-hr*(.2+.03*brow));ctx.rotate(sd*(-.12-.18*brow));ctx.fillRect(-hr*.2,-hr*(.03+.035*brow),hr*.4,hr*(.06+.07*brow));ctx.restore()});
+ const nose=p.nose??.5;ctx.fillStyle=cmix(skin,AMB,.32);ctx.beginPath();ctx.moveTo(hr*.02,eyeY+hr*.05);ctx.lineTo(hr*(.08+nose*.08),eyeY+hr*(.38+nose*.12));ctx.lineTo(-hr*.02,eyeY+hr*(.4+nose*.12));ctx.closePath();ctx.fill();
+ ctx.fillStyle=cmix(skin,'#6a2e2a',.35);rr(ctx,-hr*.2,hy+hr*.66,hr*.4,hr*.07,hr*.03);ctx.fill();
+ if(p.freck){ctx.fillStyle=cmix(skin,'#6a3a22',.35);[[-.5,.32],[-.36,.4],[-.6,.42],[.5,.32],[.36,.4],[.6,.42],[-.45,.5],[.45,.5]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(hr*a,hy+hr*b,hr*.035,0,7);ctx.fill()})}
+ if(p.scar){ctx.strokeStyle=cmix(skin,'#ffffff',.3);ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(hr*.5,hy-hr*.1);ctx.lineTo(hr*.7,hy+hr*.4);ctx.stroke()}
+ if(age==='elder'||age==='middle'){ctx.strokeStyle=cmix(skin,AMB,.3);ctx.lineWidth=.35;[-1,1].forEach(sd=>{ctx.beginPath();ctx.moveTo(sd*hr*.2,hy+hr*.45);ctx.quadraticCurveTo(sd*hr*.38,hy+hr*.55,sd*hr*.32,hy+hr*.75);ctx.stroke()})}
+ // front hair
+ const hairTop=()=>{ctx.moveTo(-hr*1.02,hy-hr*.05);ctx.quadraticCurveTo(-hr*1.12,hy-hr*1.3,0,hy-hr*1.28);ctx.quadraticCurveTo(hr*1.12,hy-hr*1.3,hr*1.02,hy-hr*.05)};
+ if(hs==='shaved'){band(ctx,()=>{hairTop();ctx.quadraticCurveTo(hr*.7,hy-hr*.85,0,hy-hr*.9);ctx.quadraticCurveTo(-hr*.7,hy-hr*.85,-hr*1.02,hy-hr*.05)},cmix(hair,skin,.55),0,{split:hr*.2})}
+ else if(hs==='crop'){band(ctx,()=>{hairTop();ctx.lineTo(hr*.9,hy-hr*.45);ctx.quadraticCurveTo(0,hy-hr*.75,-hr*.9,hy-hr*.45)},hair,0,{split:hr*.2})}
+ else if(hs==='curls'){for(let i=0;i<11;i++){const a=Math.PI*(1.05+i*.09);band(ctx,()=>{ctx.arc(Math.cos(a)*hr*.95,hy-hr*.15+Math.sin(a)*hr*1.05,hr*.34,0,7)},hair,0,{split:hr*.2})}}
+ else{band(ctx,()=>{hairTop();ctx.lineTo(hr*.95,hy-hr*.25);ctx.quadraticCurveTo(hr*.3,hy-hr*.62,-hr*.25,hy-hr*.48);ctx.quadraticCurveTo(-hr*.7,hy-hr*.42,-hr*.98,hy-hr*.05)},hair,0,{split:hr*.2})}
+ if(hs==='bun')band(ctx,()=>{ctx.arc(0,hy-hr*1.35,hr*.45,0,7)},hair,0,{split:hr*.1});
+ if(hs==='braid')band(ctx,()=>{for(let i=0;i<5;i++)ctx.ellipse(hr*.85,hy+hr*(.5+i*.55),hr*.26,hr*.32,0,0,7)},hair,0,{split:hr*.7});
+ if(hs==='mane')band(ctx,()=>{ctx.moveTo(-hr*1.15,hy-hr*.4);ctx.lineTo(-hr*1.35,hy+hr*1.5);ctx.lineTo(-hr*.8,hy+hr*.8);ctx.lineTo(-hr*1.02,hy-hr*.05)},hair,0,{flat:1});
+ if(p.hood)band(ctx,()=>{ctx.moveTo(-hr*1.3,hy+hr*1.2);ctx.quadraticCurveTo(-hr*1.45,hy-hr*1.6,0,hy-hr*1.55);ctx.quadraticCurveTo(hr*1.45,hy-hr*1.6,hr*1.3,hy+hr*1.2);ctx.lineTo(hr*.95,hy+hr*.9);ctx.quadraticCurveTo(hr*1.05,hy-hr*1.15,0,hy-hr*1.15);ctx.quadraticCurveTo(-hr*1.05,hy-hr*1.15,-hr*.95,hy+hr*.9)},p.hood,0,{split:hr*.3});
+ if(p.hat==='brim'){band(ctx,()=>{ctx.ellipse(0,hy-hr*.95,hr*1.6,hr*.28,0,0,7)},p.hatC||'#3a3040',0,{split:2});band(ctx,()=>{rr(ctx,-hr*.85,hy-hr*1.75,hr*1.7,hr*.85,hr*.25)},p.hatC||'#3a3040',0,{split:2})}
+ if(p.hat==='cap')band(ctx,()=>{ctx.ellipse(0,hy-hr*.85,hr*1.1,hr*.55,0,Math.PI,0)},p.hatC||'#4a4e63',0,{split:2});
+ if(p.helm)band(ctx,()=>{ctx.moveTo(-hr*1.1,hy+hr*.3);ctx.quadraticCurveTo(-hr*1.2,hy-hr*1.4,0,hy-hr*1.38);ctx.quadraticCurveTo(hr*1.2,hy-hr*1.4,hr*1.1,hy+hr*.3);ctx.lineTo(hr*.7,hy-hr*.2);ctx.lineTo(-hr*.7,hy-hr*.2)},p.helm,0,{split:hr*.2});
+ if(p.circlet){ctx.fillStyle='#9aa2b4';ctx.fillRect(-hr*.95,hy-hr*.64,hr*1.9,hr*.1);ctx.fillStyle='#EAF4FF';ctx.fillRect(-hr*.12,hy-hr*.7,hr*.24,hr*.2)}
+ if(p.mask){ctx.fillStyle=p.mask;ctx.fillRect(-hr*.8,eyeY-hr*.25,hr*1.6,hr*.4)}
+ // soul mark
+ if(p.soul){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(0,shY+9,0,0,shY+9,9);gr.addColorStop(0,'rgba(255,226,150,.95)');gr.addColorStop(1,'rgba(255,226,150,0)');ctx.fillStyle=gr;ctx.fillRect(-10,shY,20,20);ctx.restore()}
+ arm(1,P.ra,P.rf,sleeve);
+ if(P.sword&&p.weapon!==false){ctx.save();ctx.translate(sh-aw*.4,shY+2);ctx.rotate(-P.ra);ctx.translate(0,armL*.48);ctx.rotate(-P.rf);ctx.translate(0,armL*.5+2);ctx.rotate(2.75);ctx.fillStyle='#c8ccd6';ctx.fillRect(-.8,0,1.6,p.child?20:34);ctx.fillStyle='#967848';ctx.fillRect(-3,-1,6,1.6);ctx.restore()}
+ if(P.cast&&p.power){ctx.save();ctx.translate(sh-aw*.4,shY+2);ctx.rotate(-P.ra);ctx.translate(0,armL*.48);ctx.rotate(-P.rf);ctx.translate(0,armL*.5+3);ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(0,0,0,0,0,12);gr.addColorStop(0,crgba('#ffffff',.8));gr.addColorStop(.3,crgba(p.power,.8));gr.addColorStop(1,crgba(p.power,0));ctx.fillStyle=gr;ctx.fillRect(-12,-12,24,24);ctx.restore()}
+
+ if(p.prop&&!P.sword&&!P.cast){ctx.save();ctx.translate(sh-aw*.4,shY+2);ctx.rotate(-P.ra);ctx.translate(0,armL*.48);ctx.rotate(-P.rf);ctx.translate(0,armL*.5+2.5*handS);ctx.rotate(P.ra+P.rf);const pr=p.prop,pc=p.propC;
+  if(pr==='spear'||pr==='staff'||pr==='pole'){ctx.fillStyle=pr==='spear'?'#655a48':'#5b4231';ctx.fillRect(-.9,-70,1.8,92);if(pr==='spear'){ctx.fillStyle='#c8ccd6';ctx.beginPath();ctx.moveTo(-2,-70);ctx.lineTo(0,-80);ctx.lineTo(2,-70);ctx.fill()}
+   if(pr==='pole'){ctx.fillStyle='#3a3640';ctx.fillRect(-.6,-74,5,1.2);ctx.fillRect(3.8,-74,1.2,4)}
+   if(pc){ctx.globalCompositeOperation='lighter';const gy=pr==='spear'?-74:-71;const gr=ctx.createRadialGradient(0,gy,0,0,gy,7);gr.addColorStop(0,crgba('#ffffff',.7));gr.addColorStop(.4,crgba(pc,.7));gr.addColorStop(1,crgba(pc,0));ctx.fillStyle=gr;ctx.fillRect(-7,gy-7,14,14)}}
+  else if(pr==='book'){ctx.fillStyle=pc||'#5a2e3a';rr(ctx,-4,-5,8,10,1);ctx.fill();ctx.fillStyle='#e8dcc0';ctx.fillRect(3,-4,1,8)}
+  else if(pr==='basket'){ctx.fillStyle='#a8733c';rr(ctx,-6,-2,12,8,2);ctx.fill();ctx.strokeStyle='#7a5228';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-2,5,Math.PI,0);ctx.stroke();ctx.fillStyle=pc||'#c84a2a';[-3,0,3].forEach(x=>{ctx.beginPath();ctx.arc(x,-2,2,0,7);ctx.fill()})}
+  else if(pr==='hammer'){ctx.fillStyle='#5b4231';ctx.fillRect(-.8,-2,1.6,16);ctx.fillStyle='#6a6e78';ctx.fillRect(-4,12,8,4)}
+  else if(pr==='fish'){ctx.fillStyle='#8aa0a8';ctx.beginPath();ctx.ellipse(0,8,2.2,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(-3,18);ctx.lineTo(3,18);ctx.fill()}
+  else if(pr==='scroll'){ctx.fillStyle='#e8dcc0';rr(ctx,-1.5,-6,3,12,1.5);ctx.fill()}
+  else if(pr==='chimes'){ctx.fillStyle='#967848';ctx.fillRect(-5,-2,10,1);ctx.fillStyle='#d8c890';[-4,-1.5,1,3.5].forEach((x,i)=>ctx.fillRect(x,-1,1,5+i*1.5))}
+  else if(pr==='rope'){ctx.strokeStyle='#a89068';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,4,4,0,7);ctx.stroke()}
+  else if(pr==='pitchfork'){ctx.fillStyle='#5b4231';ctx.fillRect(-.8,-60,1.6,82);ctx.fillStyle='#6a6e78';ctx.fillRect(-3,-62,6,1);[-3,0,2.4].forEach(x=>ctx.fillRect(x,-68,.8,7))}
+  else if(pr==='sword'){ctx.fillStyle='#c8ccd6';ctx.fillRect(-.8,0,1.6,30);ctx.fillStyle='#967848';ctx.fillRect(-3,-.5,6,1.6)}
+  ctx.restore()}
+ if(p.wrist){ctx.save();ctx.translate(-(sh-aw*.4),shY+2);ctx.rotate(P.la);ctx.translate(0,armL*.48);ctx.rotate(P.lf);ctx.fillStyle=p.wrist;ctx.fillRect(-aw*.5,armL*.42,aw,2.2);ctx.restore()}
+ ctx.restore()}
+
+</script>
+<script>
+// Market stall + signage painter. Workshop toon: flat bands, no outlines. Units: metres * s px, origin = ground centre.
+function tb(c,col,path,x0,split,L){c.beginPath();path();c.fillStyle=col;c.fill();c.save();c.clip();c.fillStyle=cmix(col,AMB,.25);c.fillRect(x0+split,-5000,5000,10000);c.restore()}
+function box(c,x,y,w,h,col,sh=.3){c.fillStyle=col;c.fillRect(x,y,w,h);c.fillStyle=cmix(col,AMB,.28);c.fillRect(x+w*(1-sh),y,w*sh,h)}
+function stripes(c,x,y,w,h,a,b,n){for(let i=0;i<n;i++){c.fillStyle=i%2?b:a;c.fillRect(x+i*w/n,y,w/n+.5,h)}}
+function scallop(c,x,y,w,n,r,a,b){for(let i=0;i<n;i++){c.fillStyle=i%2?b:a;c.beginPath();c.arc(x+(i+.5)*w/n,y,w/n/2,0,Math.PI);c.fill()}}
+function goods(c,x,y,w,kind,g){const n=Math.max(3,Math.floor(w/.22));for(let i=0;i<n;i++){const gx=x+(i+.5)*w/n,col=g[i%g.length];c.fillStyle=col;
+ if(kind==='round'){c.beginPath();c.arc(gx,y-.06,.075,0,7);c.fill();c.beginPath();c.arc(gx+.05,y-.15,.07,0,7);c.fill()}
+ else if(kind==='loaf'){c.beginPath();c.ellipse(gx,y-.06,.1,.06,0,0,7);c.fill();c.fillStyle=cmix(col,'#ffffff',.3);c.fillRect(gx-.05,y-.1,.1,.012)}
+ else if(kind==='fish'){c.beginPath();c.ellipse(gx,y-.04,.1,.035,.2,0,7);c.fill()}
+ else if(kind==='cloth'){c.fillRect(gx-.08,y-.22,.16,.22);c.fillStyle=cmix(col,AMB,.25);c.fillRect(gx+.03,y-.22,.05,.22)}
+ else if(kind==='jar'){c.fillRect(gx-.05,y-.14,.1,.14);c.fillStyle='#c8b890';c.fillRect(gx-.04,y-.17,.08,.03)}
+ else if(kind==='tools'){c.fillRect(gx-.01,y-.3,.02,.3);c.fillRect(gx-.05,y-.32,.1,.05)}
+ else if(kind==='crystal'){c.beginPath();c.moveTo(gx,y-.22);c.lineTo(gx+.05,y-.08);c.lineTo(gx,y);c.lineTo(gx-.05,y-.08);c.fill()}
+ else if(kind==='book'){c.fillRect(gx-.06,y-.16,.1,.16)}}}
+// mat: {wood, wood2, cloth, cloth2, trim, goods:[cols], gk}
+function stall(c,X,Y,s,type,m){c.save();c.translate(X,Y);c.scale(s,s);
+ const W=m.w||2.2,wood=m.wood,cl=m.cloth,cl2=m.cloth2||cmix(m.cloth,'#ffffff',.55);
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,0,W*.62,.12,0,0,7);c.fill();
+ if(type==='awning'){[-1,1].forEach(sd=>box(c,sd*W/2-(sd>0?.08:0),-2.3,.08,2.3,wood));box(c,-W/2,-.95,W,.95,m.wood2||cmix(wood,'#ffffff',.12));c.fillStyle=cmix(wood,AMB,.4);c.fillRect(-W/2,-.95,W,.06);
+  goods(c,-W/2+.08,-.95,W-.16,m.gk,m.goods);
+  c.beginPath();c.moveTo(-W/2-.25,-1.95);c.lineTo(W/2+.25,-1.95);c.lineTo(W/2+.05,-2.5);c.lineTo(-W/2-.05,-2.5);c.closePath();c.save();c.clip();stripes(c,-W/2-.3,-2.6,W+.6,.7,cl,cl2,9);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(-W,-2.1,2*W,.2);c.restore();scallop(c,-W/2-.25,-1.95,W+.5,9,.1,cl,cl2)}
+ if(type==='cart'){const wy=-.38;c.fillStyle=cmix(wood,AMB,.35);c.fillRect(W/2-.1,-.9,1.0,.06);box(c,-W/2,-1.05,W,.6,wood);goods(c,-W/2+.08,-1.05,W-.16,m.gk,m.goods);
+  [-W/3,W/3].forEach(wx=>{c.fillStyle=cmix(wood,AMB,.45);c.beginPath();c.arc(wx,wy,.38,0,7);c.fill();c.fillStyle=cmix(wood,'#ffffff',.1);c.beginPath();c.arc(wx,wy,.3,0,7);c.fill();c.fillStyle=cmix(wood,AMB,.45);for(let k=0;k<6;k++){c.save();c.translate(wx,wy);c.rotate(k*Math.PI/3);c.fillRect(-.015,0,.03,.3);c.restore()}c.beginPath();c.arc(wx,wy,.06,0,7);c.fill()});
+  box(c,-W/2+.05,-2.2,.05,1.15,wood);box(c,W/2-.1,-2.2,.05,1.15,wood);c.beginPath();c.moveTo(-W/2-.15,-2.0);c.quadraticCurveTo(0,-2.55,W/2+.15,-2.0);c.lineTo(W/2+.15,-1.9);c.quadraticCurveTo(0,-2.4,-W/2-.15,-1.9);c.fillStyle=cl;c.fill();c.fillRect(-W/2-.15,-2.0,W+.3,.1)}
+ if(type==='booth'){box(c,-W/2,-2.6,W,2.6,wood,.18);c.fillStyle=cmix(wood,AMB,.55);c.fillRect(-W/2+.15,-2.1,W-.3,1.0);goods(c,-W/2+.25,-1.35,W-.5,m.gk,m.goods);goods(c,-W/2+.25,-1.75,W-.5,m.gk,m.goods.slice().reverse());
+  box(c,-W/2-.08,-1.12,W+.16,.12,m.trim||cmix(wood,'#ffffff',.2));c.fillStyle=cl;c.beginPath();c.moveTo(-W/2-.2,-2.6);c.lineTo(0,-3.15);c.lineTo(W/2+.2,-2.6);c.fill();c.fillStyle=cmix(cl,AMB,.25);c.beginPath();c.moveTo(0,-3.15);c.lineTo(W/2+.2,-2.6);c.lineTo(0,-2.6);c.fill();
+  c.fillStyle=cmix(wood,AMB,.25);c.fillRect(-W/2+.15,-1.1,.05,1.1)}
+ if(type==='rack'){[-1,1].forEach(sd=>box(c,sd*W/2-(sd>0?.07:0),-2.1,.07,2.1,wood));c.fillStyle=cmix(wood,AMB,.3);c.fillRect(-W/2,-2.05,W,.06);c.fillRect(-W/2,-1.1,W,.05);
+  const g=m.goods;for(let i=0;i<6;i++){c.fillStyle=g[i%g.length];const x=-W/2+.2+i*(W-.4)/6;c.beginPath();c.moveTo(x,-2.0);c.lineTo(x+.28,-2.0);c.lineTo(x+.32,-1.2);c.lineTo(x-.04,-1.2);c.fill();c.fillStyle=cmix(g[i%g.length],AMB,.25);c.fillRect(x+.18,-2.0,.12,.8)}
+  box(c,-W/2+.1,-.55,W-.2,.08,cmix(wood,'#ffffff',.1));goods(c,-W/2+.15,-.55,W-.3,'jar',g)}
+ if(type==='tent'){c.fillStyle=cl;c.beginPath();c.moveTo(-W/2-.3,0);c.lineTo(-W/2,-1.9);c.lineTo(0,-3.0);c.lineTo(W/2,-1.9);c.lineTo(W/2+.3,0);c.fill();c.save();c.clip();stripes(c,-W,-3.1,2*W,3.2,cl,cl2,11);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(0,-3.2,W,3.3);c.restore();
+  c.fillStyle=cmix(cl,AMB,.6);c.beginPath();c.moveTo(-.55,0);c.lineTo(-.5,-1.6);c.lineTo(.5,-1.6);c.lineTo(.55,0);c.fill();c.fillStyle=cl2;c.beginPath();c.moveTo(-.5,-1.6);c.lineTo(-.85,0);c.lineTo(-.55,0);c.fill();c.beginPath();c.moveTo(.5,-1.6);c.lineTo(.85,0);c.lineTo(.55,0);c.fill();
+  box(c,-.4,-.7,.8,.7,wood);goods(c,-.36,-.7,.72,m.gk,m.goods);c.fillStyle=m.trim||'#b8903a';c.fillRect(-.03,-3.3,.06,.32);c.beginPath();c.arc(0,-3.32,.07,0,7);c.fill()}
+ if(type==='coldbox'){[-1,1].forEach(sd=>box(c,sd*W/2-(sd>0?.08:0),-2.2,.08,2.2,wood));c.fillStyle=cl;c.fillRect(-W/2-.15,-2.3,W+.3,.25);scallop(c,-W/2-.15,-2.05,W+.3,8,.1,cl,cl2);
+  box(c,-W/2+.05,-.95,W-.1,.95,'#5a6e78');c.fillStyle='#d8eef4';c.fillRect(-W/2+.12,-.95,W-.24,.1);goods(c,-W/2+.15,-.92,W-.3,'fish',['#8aa0a8','#a8b8b0','#c8a080']);
+  c.save();c.globalCompositeOperation='lighter';const gr=c.createLinearGradient(0,-1,0,-.5);gr.addColorStop(0,'rgba(150,196,255,.35)');gr.addColorStop(1,'rgba(150,196,255,0)');c.fillStyle=gr;c.fillRect(-W/2+.05,-1,W-.1,.5);c.restore();
+  c.fillStyle='#96C4FF';c.beginPath();c.arc(W/2-.3,-.55,.07,0,7);c.fill()}
+ if(type==='festival'){[-1,1].forEach(sd=>box(c,sd*W/2-(sd>0?.08:0),-2.6,.08,2.6,wood));box(c,-W/2,-1.0,W,1.0,m.wood2||cmix(wood,'#ffffff',.15));goods(c,-W/2+.1,-1,W-.2,m.gk,m.goods);
+  c.fillStyle=cl;c.fillRect(-W/2-.1,-2.75,W+.2,.35);scallop(c,-W/2-.1,-2.4,W+.2,7,.1,cl,cl2);
+  c.strokeStyle='#3a3640';c.lineWidth=.02;c.beginPath();c.moveTo(-W/2,-2.75);c.quadraticCurveTo(0,-2.45,W/2,-2.75);c.stroke();c.save();c.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const t=(i+.5)/7,fx=-W/2+t*W,fy=-2.75+Math.sin(t*Math.PI)*.22+.06;const gr=c.createRadialGradient(fx,fy,0,fx,fy,.18);gr.addColorStop(0,'rgba(255,220,150,.95)');gr.addColorStop(.3,'rgba(255,196,107,.5)');gr.addColorStop(1,'rgba(255,196,107,0)');c.fillStyle=gr;c.fillRect(fx-.2,fy-.2,.4,.4)}c.restore();
+  c.fillStyle='#3a3640';for(let i=0;i<7;i++){const t=(i+.5)/7;c.fillRect(-W/2+t*W-.02,-2.75+Math.sin(t*Math.PI)*.22,.04,.04)}}
+ c.restore()}
+// trade icons in a unit box (-1..1)
+function icon(c,x,y,r,tr,col){c.save();c.translate(x,y);c.scale(r,r);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=.16;c.lineCap='round';c.beginPath();
+ const P={bread:()=>{c.ellipse(0,.1,.85,.45,0,0,7);c.fill();c.fillStyle=AMB;[-.4,0,.4].forEach(a=>{c.save();c.translate(a,0);c.rotate(.5);c.fillRect(-.05,-.25,.1,.4);c.restore()})},
+ fish:()=>{c.ellipse(-.1,0,.7,.35,0,0,7);c.fill();c.beginPath();c.moveTo(.5,0);c.lineTo(.95,-.4);c.lineTo(.95,.4);c.fill();c.fillStyle=AMB;c.beginPath();c.arc(-.5,-.06,.08,0,7);c.fill()},
+ anvil:()=>{c.moveTo(-.9,-.35);c.lineTo(.7,-.35);c.quadraticCurveTo(.95,-.3,.95,-.1);c.lineTo(.3,-.05);c.lineTo(.35,.35);c.lineTo(.6,.6);c.lineTo(-.6,.6);c.lineTo(-.35,.35);c.lineTo(-.3,-.05);c.lineTo(-.7,-.1);c.closePath();c.fill()},
+ map:()=>{c.moveTo(-.85,-.6);c.lineTo(-.3,-.75);c.lineTo(.3,-.6);c.lineTo(.85,-.75);c.lineTo(.85,.6);c.lineTo(.3,.75);c.lineTo(-.3,.6);c.lineTo(-.85,.75);c.closePath();c.fill();c.strokeStyle=AMB;c.lineWidth=.08;c.beginPath();c.moveTo(-.6,.3);c.quadraticCurveTo(0,-.4,.55,.1);c.stroke()},
+ chime:()=>{c.fillRect(-.8,-.8,1.6,.14);[-.6,-.2,.2,.6].forEach((a,i)=>c.fillRect(a-.07,-.66,.14,.7+i*.15))},
+ mug:()=>{c.fillRect(-.6,-.6,.95,1.25);c.lineWidth=.2;c.beginPath();c.arc(.45,0,.3,-1.4,1.4);c.stroke();c.fillStyle=cmix(col,'#ffffff',.6);c.beginPath();c.ellipse(-.12,-.62,.5,.15,0,0,7);c.fill()},
+ needle:()=>{c.lineWidth=.12;c.moveTo(-.7,.7);c.lineTo(.6,-.6);c.stroke();c.beginPath();c.arc(.62,-.62,.14,0,7);c.stroke();c.lineWidth=.06;c.beginPath();c.moveTo(.62,-.62);c.bezierCurveTo(.9,0,-.2,.2,0,.8);c.stroke()},
+ herb:()=>{c.fillRect(-.05,-.2,.1,1);[-1,1].forEach(sd=>{[-.1,.25].forEach(h=>{c.beginPath();c.ellipse(sd*.3,h,.32,.14,sd*-.6,0,7);c.fill()})});c.beginPath();c.ellipse(0,-.45,.16,.3,0,0,7);c.fill()},
+ book:()=>{c.moveTo(0,-.5);c.quadraticCurveTo(-.5,-.7,-.9,-.55);c.lineTo(-.9,.6);c.quadraticCurveTo(-.5,.45,0,.65);c.quadraticCurveTo(.5,.45,.9,.6);c.lineTo(.9,-.55);c.quadraticCurveTo(.5,-.7,0,-.5);c.fill();c.fillStyle=AMB;c.fillRect(-.03,-.5,.06,1.15)},
+ crystal:()=>{c.moveTo(0,-.9);c.lineTo(.45,-.2);c.lineTo(.25,.85);c.lineTo(-.25,.85);c.lineTo(-.45,-.2);c.closePath();c.fill();c.fillStyle=cmix(col,'#ffffff',.45);c.beginPath();c.moveTo(0,-.9);c.lineTo(.1,-.2);c.lineTo(0,.85);c.lineTo(-.25,.85);c.lineTo(-.45,-.2);c.fill()},
+ bed:()=>{c.fillRect(-.9,0,1.8,.35);c.fillRect(-.9,-.45,.18,1.05);c.fillRect(.72,-.2,.18,.8);c.beginPath();c.ellipse(-.45,-.1,.25,.15,0,0,7);c.fill()},
+ key:()=>{c.lineWidth=.18;c.arc(-.45,0,.32,0,7);c.stroke();c.beginPath();c.moveTo(-.13,0);c.lineTo(.85,0);c.moveTo(.6,0);c.lineTo(.6,.3);c.moveTo(.8,0);c.lineTo(.8,.25);c.stroke()},
+ shoe:()=>{c.moveTo(-.7,-.6);c.lineTo(-.25,-.6);c.lineTo(-.2,0);c.quadraticCurveTo(.6,.05,.85,.35);c.lineTo(.85,.55);c.lineTo(-.75,.55);c.closePath();c.fill()},
+ board:()=>{c.fillRect(-.85,-.7,1.7,1.3);c.fillStyle=AMB;[[-.65,-.5],[.05,-.5],[-.65,0],[.05,0]].forEach(([a,b])=>c.fillRect(a,b,.55,.4))}};
+ (P[tr]||P.board)();c.restore()}
+const TRADES=[['bread','Bakery'],['fish','Fishmonger'],['anvil','Smith'],['map','Map seller'],['chime','Chime-seller'],['mug','Tavern'],['bed','Inn'],['needle','Tailor'],['herb','Herbalist'],['book','Bookseller'],['crystal','Crystal goods'],['shoe','Cobbler'],['key','Locksmith'],['board','Orders board']];
+// sign kinds; origin = mounting point
+function sign(c,X,Y,s,kind,tr,m){c.save();c.translate(X,Y);c.scale(s,s);const wood=m.wood||'#6a4a32',face=m.face||cmix(wood,'#ffffff',.2),ink=m.ink||'#2a2018',metal=m.metal||'#3a3640';
+ if(kind==='bracket'){c.fillStyle=metal;c.fillRect(-.06,-.12,.12,.3);c.fillRect(0,-.04,1.0,.05);c.beginPath();c.moveTo(0,.16);c.quadraticCurveTo(.45,.12,.75,-.02);c.lineTo(.75,.02);c.quadraticCurveTo(.45,.18,0,.2);c.fill();
+  c.fillRect(.25,0,.02,.12);c.fillRect(.83,0,.02,.12);if(m.shape==='round'){box(c,.15,.12,.8,0,wood);c.fillStyle=wood;c.beginPath();c.arc(.55,.5,.38,0,7);c.fill();c.fillStyle=face;c.beginPath();c.arc(.55,.5,.31,0,7);c.fill();icon(c,.55,.5,.2,tr,ink)}
+  else if(m.shape==='cut'){icon(c,.55,.45,.36,tr,m.cutCol||wood);}
+  else{box(c,.15,.12,.8,.66,wood,.15);c.fillStyle=face;c.fillRect(.21,.18,.68,.54);icon(c,.55,.45,.22,tr,ink)}}
+ if(kind==='board'){box(c,-1.1,-.42,2.2,.84,wood,.12);c.fillStyle=face;c.fillRect(-1.02,-.34,2.04,.68);icon(c,-.7,0,.22,tr,ink);c.fillStyle=ink;c.fillRect(-.35,-.12,1.15,.08);c.fillRect(-.35,.04,.8,.06);c.fillStyle=m.metal||'#967848';[-1,1].forEach(a=>[-1,1].forEach(b=>{c.beginPath();c.arc(a*1.0,b*.32,.03,0,7);c.fill()}))}
+ if(kind==='lit'){c.fillStyle=metal;c.fillRect(-.06,-.1,.12,.25);c.fillRect(0,-.03,.8,.05);c.fillRect(.4,0,.02,.15);box(c,.12,.15,.58,.72,metal,.2);c.fillStyle='#ffd9a0';c.fillRect(.18,.21,.46,.6);
+  c.save();c.globalCompositeOperation='lighter';const gr=c.createRadialGradient(.41,.5,0,.41,.5,.9);gr.addColorStop(0,'rgba(255,190,110,.55)');gr.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=gr;c.fillRect(-.6,-.4,2,1.8);c.restore();icon(c,.41,.5,.2,tr,'#5a3a1e')}
+ if(kind==='banner'||kind==='plate'){c.fillStyle=metal;c.fillRect(-.05,-.05,.9,.05);c.fillRect(.15,0,.02,.12);c.fillRect(.63,0,.02,.12);c.fillStyle=cmix(metal,'#000000',.1);rr(c,0,.12,.8,.8,.08);c.fill();c.fillStyle=m.cloth||'#6e2a26';rr(c,.05,.17,.7,.7,.06);c.fill();c.fillStyle=cmix(m.cloth||'#6e2a26',AMB,.25);c.fillRect(.55,.17,.2,.7);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(.1,.2,.12,.03);icon(c,.4,.52,.24,tr,m.face||'#e8dcc0')}
+ if(kind==='orders'){box(c,-.06,-1.9,.1,1.9,wood);box(c,1.36,-1.9,.1,1.9,wood);box(c,-.1,-1.95,1.6,.12,wood);box(c,0,-1.75,1.4,.95,cmix(wood,'#ffffff',.08),.1);const pc=['#e8dcc0','#d8ccb4','#f0e6d0','#e0c890'];
+  for(let i=0;i<7;i++){const px=.08+(i%4)*.33,py=-1.68+Math.floor(i/4)*.45;c.save();c.translate(px+.12,py+.17);c.rotate((i*37%7-3)*.03);c.fillStyle=pc[i%4];c.fillRect(-.12,-.17,.24,.34);c.fillStyle=ink;c.fillRect(-.08,-.1,.16,.025);c.fillRect(-.08,-.04,.12,.02);c.fillRect(-.08,.01,.14,.02);c.fillStyle='#E0442A';c.beginPath();c.arc(0,-.15,.025,0,7);c.fill();c.restore()}
+  c.fillStyle=m.metal||'#967848';c.fillRect(.45,-2.05,.5,.12);icon(c,.7,-2.25,.14,'board',m.metal||'#967848')}
+ c.restore()}
+
+</script>
+<script>
+function bg(c,W,H,night){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,night?'#14182e':'#33304a');g.addColorStop(.6,night?'#2a3058':'#9a6050');g.addColorStop(.8,night?'#3a4070':'#d89a6a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle=night?'#1c1e2e':'#3e3a50';for(let i=0;i<12;i++){const w=W/12;c.fillRect(i*w+8,H*(.18+((i*37)%5)*.05),w-16,H)}c.fillStyle=night?'#262838':'#4a4048';c.fillRect(0,H*.86,W,H*.14);c.fillStyle='rgba(0,0,0,.15)';for(let i=0;i<5;i++)c.fillRect(0,H*.86+i*i*3,W,2)}
+const MAT={
+ dust:{n:'Dustveil',d:'Sun-faded canvas, pale wood, ochre and teal.',wood:'#a8875a',cloth:'#c8955a',cloth2:'#e8dcc0',goods:['#c84a2a','#d9a23a','#6a9a4a'],gk:'round',sign:'bread'},
+ lumen:{n:'Lumen Ring',d:'Painted wood, the brightest stripes, string lamps.',wood:'#7a4a2a',wood2:'#a8733c',cloth:'#8a2e1e',cloth2:'#e8c88a',goods:['#d9a23a','#c8955a','#e8dcc0'],gk:'loaf',sign:'chime',type:'festival'},
+ spine:{n:'Citadel Spine',d:'Few stalls. Grey canvas, stone-grey timber, Guard blue.',wood:'#6a6a6e',cloth:'#4a5a72',cloth2:'#a8b0bc',goods:['#8a8e98','#5a5e66','#c8b890'],gk:'tools',sign:'key',type:'booth'},
+ crown:{n:'Crown Terraces',d:'Shopfront booths in dark polished wood, gilt trim, House colours.',wood:'#3a2420',cloth:'#4a2e48',cloth2:'#d9a23a',trim:'#d9a23a',goods:['#d9a23a','#e8dcc0','#4a2e48'],gk:'jar',sign:'needle',type:'booth'},
+ inkward:{n:'Inkward',d:'Booksellers and instrument makers. Indigo cloth, dark oak.',wood:'#4a3a2a',cloth:'#2e3a6a',cloth2:'#d8ccb4',goods:['#2e3a6a','#6e2a26','#4a5a3a','#a8733c'],gk:'book',sign:'book',type:'booth'},
+ warren:{n:'Warrenrow',d:'Patched, mismatched cloth on salvage wood. Carts more than stalls.',wood:'#6a5a48',cloth:'#6a6458',cloth2:'#8a6a4a',goods:['#a89a78','#6a6458','#8a4a2a'],gk:'cloth',sign:'shoe',type:'cart'},
+ vein:{n:'Veinworks',d:'Iron frames, oiled canvas, crystal goods and tools.',wood:'#4a4e56',cloth:'#5a4432',cloth2:'#8a7a62',goods:['#5a9a8a','#8aa4c4','#c8b890'],gk:'crystal',sign:'crystal',type:'rack'},
+ civic:{n:'Civic heart',d:'Licensed booths only, oxblood awnings, brass plates.',wood:'#4a3428',cloth:'#6e2a26',cloth2:'#d8ccb4',trim:'#967848',goods:['#e8dcc0','#d8ccb4','#967848'],gk:'book',sign:'map',type:'booth'},
+ park:{n:'Parkside',d:'Neat green-striped awnings, fresh paint.',wood:'#8a6a48',cloth:'#4a5a3a',cloth2:'#e8dcc0',goods:['#c84a2a','#d9a23a','#e8dcc0'],gk:'round',sign:'herb'},
+ farms:{n:'East farms',d:'Farm carts and roadside tents, straw and undyed linen.',wood:'#8a6a3a',cloth:'#c8b07a',cloth2:'#e8dcc0',goods:['#6a9a4a','#c84a2a','#d9a23a'],gk:'round',sign:'herb',type:'tent'},
+ outskirts:{n:'The Outskirts',d:'Road traders: hides and rope on racks, travel goods.',wood:'#6a5038',cloth:'#5a6a5a',cloth2:'#a89a78',goods:['#8a5a3a','#a89078','#5a6a5a'],gk:'jar',sign:'bed',type:'rack'},
+ oldcastle:{n:'Old Castle Town',d:'Old stone booths, faded crimson, quiet trade.',wood:'#4a3a34',cloth:'#4a2e2a',cloth2:'#a89a88',goods:['#a89a88','#7a7e88','#4a2e2a'],gk:'jar',sign:'mug',type:'booth'}};
+const TYPES=[['awning','Awning stall'],['cart','Hand cart'],['booth','Counter booth'],['rack','Hanging rack'],['tent','Tent'],['coldbox','Cold box (fish row)'],['festival','Festival booth']];
+// stalls lineup
+{const cv=document.getElementById('cvStalls'),c=cv.getContext('2d');bg(c,cv.width,cv.height);const n=TYPES.length,s=150,fy=cv.height*.9;
+ const mats=[MAT.dust,MAT.warren,MAT.inkward,MAT.outskirts,MAT.farms,{wood:'#7a6a58',cloth:'#2e5a5a',cloth2:'#d8eef4',goods:[]},MAT.lumen];
+ TYPES.forEach(([t],i)=>stall(c,(i+.5)*cv.width/n,fy,s*.95,t,Object.assign({},mats[i],{w:t==='tent'?2.0:2.0})));
+ drawPerson(c,cv.width*(1.5/n)+215,fy,s*.95,{age:'adult',body:'A',garment:'apron',c1:'#8a4a2a',c2:'#e8dcc0',hair:'bun',hairC:HAIRC[3],skin:SKIN[4]});
+ drawPerson(c,cv.width*(5.5/n)-200,fy,s*.95,{age:'adult',body:'B',garment:'apron',c1:'#4a5a72',c2:'#2e5a5a',hat:'cap',hatC:'#2e5a5a',hair:'short',hairC:HAIRC[2],skin:SKIN[6],prop:'fish'});
+ document.getElementById('lbStalls').innerHTML='<div>'+TYPES.map(([t,l])=>`<span>${l} <code>KT_market_${t}</code></span>`).join(' · ')+'</div><div style="color:var(--mute)">People shown for scale (1.70 m and 1.79 m).</div>'}
+// district grid
+const dg=document.getElementById('dgrid');
+Object.entries(MAT).forEach(([k,m])=>{const card=document.createElement('div');card.className='card';const cv=document.createElement('canvas');cv.width=720;cv.height=480;const c=cv.getContext('2d');bg(c,720,480,k==='warren'||k==='oldcastle');
+ const t=m.type||'awning';stall(c,300,440,118,t,m);
+ c.fillStyle=cmix(m.wood,AMB,.3);c.fillRect(560,120,90,320);sign(c,560,150,110,'bracket',m.sign,{wood:m.wood,face:m.cloth2,ink:'#2a2018',shape:k==='lumen'||k==='park'?'round':k==='vein'?'cut':null,cutCol:'#6a6e78'});
+ card.appendChild(cv);card.insertAdjacentHTML('beforeend',`<h3>${m.n}</h3><p>${m.d}</p><div class="chips">${[m.wood,m.cloth,m.cloth2,...m.goods].map(x=>`<i style="background:${x}"></i>`).join('')}</div><p><code>KT_market_${t}_${k}</code></p>`);dg.appendChild(card)});
+// icons
+{const cv=document.getElementById('cvIcons'),c=cv.getContext('2d');bg(c,cv.width,cv.height);const n=7,cw=cv.width/n;
+ TRADES.forEach(([t,l],i)=>{const x=(i%n)*cw+cw*.3,y=(Math.floor(i/n))*250+40;c.fillStyle='#3a3640';c.fillRect(x-10,y-20,20,240);sign(c,x,y+10,190,'bracket',t,{wood:'#6a4a32',face:'#e8dcc0',ink:'#2a2018'});
+  c.font='600 26px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.85)';c.textAlign='left';c.fillText(l,x+30,y+190)});
+ document.getElementById('lbIcons').innerHTML='<div>'+TRADES.map(([t,l])=>`<span>${l} <code>KT_sign_bracket_${t}</code></span>`).join(' · ')+'</div>'}
+// kinds
+{const cv=document.getElementById('cvKinds'),c=cv.getContext('2d');bg(c,cv.width,cv.height,true);const W=cv.width;c.fillStyle='#2a2838';[[60,520],[520,520],[1000,520],[1420,520]].forEach(([x,w])=>{});
+ c.fillStyle='#34324a';c.fillRect(0,60,W*.72,560);c.fillStyle='#3e3c56';for(let i=0;i<5;i++)c.fillRect(i*W*.144+30,80,W*.144-60,90);
+ sign(c,120,230,200,'bracket','bread',{wood:'#6a4a32',face:'#e8dcc0',ink:'#2a2018',shape:'round'});
+ sign(c,700,300,170,'board','mug',{wood:'#5a3a24',face:'#2e5a5a',ink:'#e8dcc0',metal:'#967848'});
+ sign(c,1050,230,200,'lit','bed',{metal:'#3a3640'});
+ sign(c,1380,200,220,'plate','needle',{metal:'#3a3640',cloth:'#4a2e48',face:'#d9a23a'});
+ sign(c,1860,640,230,'orders','board',{wood:'#6a4a32',ink:'#2a2018',metal:'#967848'});
+ const L=[['bracket','Bracket sign','Swinging plank or round plate on an iron arm; shops'],['board','Painted board','Flat over the door; taverns and inns name themselves here'],['lit','Lit box sign','Glazed box lit from inside from dusk; inns, taverns, night trades'],['plate','Enamel plate','Stiff painted iron plate on a rail; tailors, Houses, guild halls. No cloth banners or bunting (Shape Language Lock)'],['orders','Work-order board','One per district; pinned notes are side work']];
+ c.font='600 24px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.85)';[[120,560],[520,560],[1050,560],[1380,560],[1660,680]].forEach(([x,y],i)=>c.fillText(L[i][1],x,y));
+ document.getElementById('lbKinds').innerHTML=L.map(([k,n,d])=>`<div><b>${n}</b> <code>KT_sign_${k}_*</code> · ${d}</div>`).join('')}
+</script></body></html>

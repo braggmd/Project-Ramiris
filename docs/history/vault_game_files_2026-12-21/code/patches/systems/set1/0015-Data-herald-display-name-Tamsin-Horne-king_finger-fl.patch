@@ -1,0 +1,42 @@
+From 2818cf4dc8974b08314dae56637e497258dd9086 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:19:30 +0000
+Subject: [PATCH 15/16] Data: herald display name Tamsin Horne; king_finger
+ flag note lists the story talk flags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/progression/king_fingers.json | 2 +-
+ data/story/flags.json              | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/data/progression/king_fingers.json b/data/progression/king_fingers.json
+index 21fea00..088e530 100644
+--- a/data/progression/king_fingers.json
++++ b/data/progression/king_fingers.json
+@@ -98,7 +98,7 @@
+     {
+       "id": "king_finger_rook",
+       "flag": "king_finger.rook",
+-      "name": "Tamsin Rook",
++      "name": "Tamsin Horne",
+       "hand": "right",
+       "finger": "ring",
+       "kind": "king_finger",
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 40ff0d2..399907d 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -232,7 +232,7 @@
+     {
+       "prefix": "king_finger.",
+       "type": "flag",
+-      "note": "king_finger.<id> (story kings_hands.json), .dead/.spared (evil-route fights, data/progression/king_fingers.json)"
++      "note": "king_finger.<id> (story kings_hands.json), .dead/.spared (evil-route fights, data/progression/king_fingers.json); story talk (Claude/scripts/kings_fingers, 3aadb44) also sets fane.knife_taken, names_heard, holt.sparred, sterling.met, mask.ring_seen, mask.told, mask.ring_used, mask.dead, hesk.jail_opened, and .dead for brand, sterling and wren"
+     }
+   ],
+   "renames": [
+-- 
+2.43.0
+

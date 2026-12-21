@@ -1,0 +1,3 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+bark_archetypes.elder:1,P4 barks,Crowd and guard barks,any,Crowd (elder),In my day you walked.,"slow, dry, unhurried",matter-of-fact,3,2.4,4,(plays on its trigger: archetypes.elder),bark_archetypes.elder:1,1/1,Crowd and guard barks,"crowd system picks one at random, no repeat",
+bark_archetypes.elder:2,P4 barks,Crowd and guard barks,any,Crowd (elder),Stop that this instant.,"slow, dry, unhurried; clipped, no breath padding",commanding,3,2.0,4,(plays on its trigger: archetypes.elder),bark_archetypes.elder:2,1/1,Crowd and guard barks,"crowd system picks one at random, no repeat",

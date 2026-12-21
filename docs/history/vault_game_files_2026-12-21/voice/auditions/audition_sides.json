@@ -1,0 +1,452 @@
+{
+ "draft": true,
+ "about": "Audition sides, 3 to 5 lines per character, spoiler-free. source_line is a real game line id (text verified); null means written for the audition only.",
+ "characters": [
+  {
+   "character": "Saiya",
+   "who_they_are": "A wandering merchant with a pack frame and a hooded cloak. Everything on her cart is overpriced, and she will not say where she is from.",
+   "listening_for": "Polite and guarded, strictly business. The warmth is real but kept behind the counter. We are listening for a smile you can hear and a door that stays closed.",
+   "sides": [
+    {
+     "setup": "A stranger asks what is in the crate.",
+     "text": "Everything's for sale. Some things cost more if you ask what they are.",
+     "direction": "Pleasant, closed. A smile in the voice, no warmth let out.",
+     "source_line": "a1_saiya_stall:sell"
+    },
+    {
+     "setup": "Asked where she is from.",
+     "text": "Somewhere with fewer questions.",
+     "direction": "Light, final. The door shuts without a slam.",
+     "source_line": "a1_saiya_stall:from"
+    },
+    {
+     "setup": "Haggling, and she is enjoying it.",
+     "text": "That's four marks. Five if you keep looking at it like that.",
+     "direction": "Dry. Amused at you, not at the price.",
+     "source_line": null
+    },
+    {
+     "setup": "Someone she cares for is about to walk into trouble.",
+     "text": "Go on. I'll be fine. Please, go.",
+     "direction": "Steady. Hold back the crack in the voice; let it show once, on 'please'.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the first line twice: once as a pure salesperson, once as someone hiding something kind."
+  },
+  {
+   "character": "Rhen Windmane",
+   "who_they_are": "A lean rider of the open Reach who lives outdoors and talks like it. Blunt, warm, and amused by danger.",
+   "listening_for": "An outdoor voice that never needed a hall. Laughs easily and means it, then goes serious at once when someone is actually in trouble.",
+   "sides": [
+    {
+     "setup": "Pulling a stranger back from a storm wall at the edge of the Reach.",
+     "text": "That's the White Wall. Don't. Nobody who walks into it walks out.",
+     "direction": "Sharp, then plain. No panic. Just fact.",
+     "source_line": "a2_rhen_meet:pull"
+    },
+    {
+     "setup": "Making his case.",
+     "text": "You need the way into Stormheart. I need the city to see the Clans. Ride with me.",
+     "direction": "Direct and friendly. A hand held out, not a speech.",
+     "source_line": "a2_rhen_meet:join"
+    },
+    {
+     "setup": "Someone has done the Clans a good turn.",
+     "text": "The Clans will sing about this, badly.",
+     "direction": "Grinning. 'Badly' is the joke.",
+     "source_line": "a2_rhen_test:share_p2"
+    },
+    {
+     "setup": "A gap in the weather.",
+     "text": "Two hours of good weather. Let's not waste them.",
+     "direction": "Easy, already moving.",
+     "source_line": "a2_volt_rhen_door:with_p2"
+    },
+    {
+     "setup": "Someone is thanking him too much.",
+     "text": "Don't thank me. Thank the horse.",
+     "direction": "Dry, quick, embarrassed.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the second line as if he is nervous and covering it."
+  },
+  {
+   "character": "Kaelin Windreed",
+   "who_they_are": "A young warden of the groves who can hear what broken shards remember. Soft, careful, a little distracted by things nobody else can hear.",
+   "listening_for": "Soft without being weak. The eyes never settle on the speaker, so the voice is a little off-mic and a little inward. She finishes other people's sentences by mistake.",
+   "sides": [
+    {
+     "setup": "A shard is playing, and she is the only one who can hear all of it.",
+     "text": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through.",
+     "direction": "Gentle, wondering. The 'No. Of course not.' is for herself.",
+     "source_line": "a3_kaelin_meet:shard"
+    },
+    {
+     "setup": "Asked what she wants from it.",
+     "text": "If it's a lie, I'd rather know the whole lie.",
+     "direction": "Quiet, certain. The most decided thing she says.",
+     "source_line": "a3_kaelin_test:ask"
+    },
+    {
+     "setup": "Listening to something far away.",
+     "text": "Like a bell rung in another room.",
+     "direction": "Hushed. Half to herself.",
+     "source_line": "ct_kaelin_1:a"
+    },
+    {
+     "setup": "She has done it again.",
+     "text": "Sorry. I finished your sentence, didn't I. I do that.",
+     "direction": "Light, rueful. A tiny laugh at herself.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the second line as if she is afraid of the answer."
+  },
+  {
+   "character": "Lirael Mossvein",
+   "who_they_are": "A keeper of the living forest, tall and dry-humoured, with dirt under her nails. She looks after green things and has little patience for waste.",
+   "listening_for": "Dry and patient. Impatient only with waste, and never loud about it. Gentle voice for plants, level voice for people.",
+   "sides": [
+    {
+     "setup": "Seeing the city for the first time.",
+     "text": "Not one tree in your city. How do you breathe?",
+     "direction": "Honest wonder, a little appalled. Not a joke.",
+     "source_line": "a3_lirael_meet:tree"
+    },
+    {
+     "setup": "Looking at a wall of stone.",
+     "text": "Stone. Like the trees at the edge.",
+     "direction": "Flat, careful. Something noticed and kept.",
+     "source_line": "bk_lirael_stone:b"
+    },
+    {
+     "setup": "A drooping plant on a windowsill.",
+     "text": "That one's thirsty. Don't look at me like that. So are you.",
+     "direction": "Dry, fond, not unkind.",
+     "source_line": null
+    },
+    {
+     "setup": "Offering comfort.",
+     "text": "Everything grows back. It just doesn't ask your permission.",
+     "direction": "Warm and plain. Not a platitude; she means it.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the first line as if she has just been told something sad about the city."
+  },
+  {
+   "character": "Katrina Novák",
+   "who_they_are": "A secretary at the Gate Ward Office, ink on her cuffs and a pen in her hair. Steady, practical, kind without any fuss.",
+   "listening_for": "The voice that settles a room. Calm under pressure, a bit clipped at the edges. When she is upset she gets more orderly, not louder.",
+   "sides": [
+    {
+     "setup": "Climbing a stair with a frightened child on her arm.",
+     "text": "Eyes on me. On me. You're all right. Keep your hand where he put it, and climb.",
+     "direction": "Steady and close. The voice is the handrail.",
+     "source_line": "pro_stair:steady"
+    },
+    {
+     "setup": "The desk at the Gate Ward Office.",
+     "text": "Gate Ward Office. Name, business, and which door you came in by.",
+     "direction": "Brisk, not rude. She has said it a thousand times.",
+     "source_line": null
+    },
+    {
+     "setup": "Upset, and hiding it.",
+     "text": "I'm fine. Pass me that pen.",
+     "direction": "Even. The only tell is the speed.",
+     "source_line": null
+    },
+    {
+     "setup": "She has asked for something small, and it isn't small.",
+     "text": "Don't be. Just tell me if you see him.",
+     "direction": "Quiet, controlled. Looks away on 'him'.",
+     "source_line": "a2_katrina_rumor:sorry"
+    }
+   ],
+   "range_check": "Read the second line as if you are about to lose a long argument with yourself."
+  },
+  {
+   "character": "Aldric Sterling",
+   "who_they_are": "Commander of the King's Guard, in a sun cuirass and a red cape. Formal and clipped, a man who has made too many speeches and keeps the kindness for his actions.",
+   "listening_for": "Command without volume. We are listening for authority that doesn't push, and one line that shows the man under the cape.",
+   "sides": [
+    {
+     "setup": "Handing a prisoner over, with conditions.",
+     "text": "Bring him in alive. What you do with his ledger is your business, until it isn't.",
+     "direction": "Level. The last four words are a warning.",
+     "source_line": "fl_guard_fence:open"
+    },
+    {
+     "setup": "Recognising a stranger's courage.",
+     "text": "You ran the right way on the Spine, that night.",
+     "direction": "Brief respect, not a compliment. Gone in a second.",
+     "source_line": "fl_guard_door:open"
+    },
+    {
+     "setup": "Briefing the line before they march.",
+     "text": "Eyes front. Chin up. They watch the Commander when they're afraid. Give them something to watch.",
+     "direction": "Parade ground, then quieter on the last sentence.",
+     "source_line": null
+    },
+    {
+     "setup": "Stepping aside from a door.",
+     "text": "Whatever you pick, I'll hold the door.",
+     "direction": "Plain, almost gentle. The heart of the character.",
+     "source_line": "ep_crown_council:crown"
+    }
+   ],
+   "range_check": "Read the fourth line as an order, then as a promise."
+  },
+  {
+   "character": "Cassius Thorne",
+   "who_they_are": "A tall aristocrat in a robe cut like a court coat, who addresses a festival crowd from a balcony. Patient and polite, never raises his voice.",
+   "listening_for": "Courtesy as menace. We are listening for a voice that never needs to get louder, and warmth that comes a half-second too late.",
+   "sides": [
+    {
+     "setup": "Looking down at a festival crowd.",
+     "text": "Look at them. Singing to a moon.",
+     "direction": "Soft, amused, almost fond.",
+     "source_line": "pro_speech:b"
+    },
+    {
+     "setup": "Addressing the crowd.",
+     "text": "Every year this city thanks a King for a peace it never paid for.",
+     "direction": "Even. Let the last four words land by themselves.",
+     "source_line": "pro_speech:c"
+    },
+    {
+     "setup": "A promise.",
+     "text": "Somebody always pays. Tonight it won't be us.",
+     "direction": "Quiet certainty. He is not threatening; he is informing.",
+     "source_line": "pro_speech:e"
+    },
+    {
+     "setup": "Greeting a stranger at his table.",
+     "text": "Do sit. Patience is the one virtue I can afford to be generous with.",
+     "direction": "Courteous, unhurried. A host.",
+     "source_line": null
+    },
+    {
+     "setup": "Taking a name.",
+     "text": "Your name, please. I should like to thank you properly.",
+     "direction": "Warm. A little too warm.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the second line as if you pity the crowd, then as if you despise it."
+  },
+  {
+   "character": "Elder Irena Havel",
+   "who_they_are": "An old woman of a hidden people, small and exact, with soft folds in her hood where long ears lie flat. She hears everything and never repeats herself.",
+   "listening_for": "Slow and exact. Every sentence is placed. The kindness is in the pace, not in the pitch.",
+   "sides": [
+    {
+     "setup": "The first words to a visitor at a well.",
+     "text": "You owe one of ours a breath.",
+     "direction": "Calm, immediate. A fact being stated, not a threat.",
+     "source_line": "a2_listening_well:opening"
+    },
+    {
+     "setup": "Opening a door.",
+     "text": "Then the Well is open to you. Come down when you need to.",
+     "direction": "Welcoming without warmth. Hospitality is a duty.",
+     "source_line": "a2_listening_well:open"
+    },
+    {
+     "setup": "Giving the one rule of a home.",
+     "text": "Shoes off inside. That's the only rule we'll make you keep.",
+     "direction": "A touch of dry humour, quickly gone.",
+     "source_line": "rf_home_good:take"
+    },
+    {
+     "setup": "Putting a stranger at ease.",
+     "text": "Sit. Eat. Tomorrow someone will show you the burrow mouth.",
+     "direction": "Tender but firm. It is an instruction.",
+     "source_line": "rf_road_4:l2"
+    },
+    {
+     "setup": "When asked to say it again.",
+     "text": "I do not repeat myself. Listen.",
+     "direction": "Level. Not harsh. Absolutely certain.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the first line as if you have been waiting for this visitor for years."
+  },
+  {
+   "character": "Dame Ysra Vale",
+   "who_they_are": "A knight with a dry sense of humour who runs her own small, quiet outfit and tests newcomers lightly. Amused and in command without showing it.",
+   "listening_for": "Amused authority. The voice never rushes, and the joke is always one step ahead of the listener. A person who has already decided what you are worth.",
+   "sides": [
+    {
+     "setup": "A newcomer has come in by the back way.",
+     "text": "You used the door. Good. Most people knock on the front and ask for the King.",
+     "direction": "Dry, pleased, gives you a second to catch up.",
+     "source_line": "vf_back_door:a"
+    },
+    {
+     "setup": "A job done well.",
+     "text": "I'd have done the same at your age. Don't tell Orren.",
+     "direction": "Wry, warm for exactly one beat.",
+     "source_line": "vf_test_passed:c"
+    },
+    {
+     "setup": "A refusal.",
+     "text": "Pity. Mind the step on the way out.",
+     "direction": "Light. The politeness is the closing of the door.",
+     "source_line": "vf_back_door:no"
+    },
+    {
+     "setup": "A warning.",
+     "text": "Names are cheap. Faces are not. Keep yours somewhere nobody looks.",
+     "direction": "Level, practical.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the first line as flattery, then as an interrogation."
+  },
+  {
+   "character": "Ysolde Varn",
+   "who_they_are": "A baker with flour on her sleeves who feeds half a district and writes every name in a small book. Tired, warm, and impossible to say no to.",
+   "listening_for": "Kindness with a ledger behind it. We are listening for warmth that feels completely real, so the book makes the listener uneasy without our asking.",
+   "sides": [
+    {
+     "setup": "Setting a bowl in front of a stranger.",
+     "text": "Sit. You look hungry. Everyone who comes to me is hungry.",
+     "direction": "Warm, unhurried, a little tired. A mother's voice.",
+     "source_line": "bs_hunt_almoner_pre:l"
+    },
+    {
+     "setup": "Pouring tea.",
+     "text": "Eat first. Talk after.",
+     "direction": "Gentle. The rule of the house.",
+     "source_line": null
+    },
+    {
+     "setup": "Writing in her book.",
+     "text": "Your name's in my book. Everyone's name is in my book.",
+     "direction": "Mild, not a threat. She is simply telling you.",
+     "source_line": "bs_hunt_almoner_ledger_call:l"
+    },
+    {
+     "setup": "Brushing a speck from a sleeve.",
+     "text": "There. Now you look like someone's looked after you.",
+     "direction": "Soft, fond.",
+     "source_line": null
+    },
+    {
+     "setup": "A quiet observation.",
+     "text": "You give too. I've watched you.",
+     "direction": "Warm, unreadable. Is it praise?",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the third line as comfort, then as a warning."
+  },
+  {
+   "character": "Radomir Kessel",
+   "who_they_are": "A big, weathered keeper of beasts in a shepherd's cloak, who talks to his animals more than to people. Warm, practical, and sure that what he tends belongs to him.",
+   "listening_for": "Warm and practical. The tenderness is real, which is the unsettling part. Ownership sounds like care.",
+   "sides": [
+    {
+     "setup": "At the pens.",
+     "text": "Mind the pens. Everything in them is mine, and I look after what's mine.",
+     "direction": "Friendly, unhurried. A farmer's pride.",
+     "source_line": "bs_hunt_shepherd_pre:l"
+    },
+    {
+     "setup": "Calling the flock.",
+     "text": "Come home, all of you. Come home to me.",
+     "direction": "Big, warm, carrying across a field.",
+     "source_line": "bs_hunt_shepherd_herd_call:l"
+    },
+    {
+     "setup": "To a nervous animal.",
+     "text": "Easy. Easy now. There's my good girl.",
+     "direction": "Low, soothing, close.",
+     "source_line": null
+    },
+    {
+     "setup": "To a stranger.",
+     "text": "I only ever wanted to serve. Is that so terrible, to want to serve everything?",
+     "direction": "Honest, bewildered. Not a villain's line; a man's.",
+     "source_line": null
+    }
+   ],
+   "range_check": "Read the last line as if you have never doubted it, then as if you are asking."
+  },
+  {
+   "character": "Hesper",
+   "who_they_are": "The keeper of a well-door for a hidden people. Calm, slightly teasing, and used to being underestimated.",
+   "listening_for": "A door-keeper's calm. We are listening for amusement held just below the surface and a courtesy that tests you.",
+   "sides": [
+    {
+     "setup": "Opening the conversation with a visitor.",
+     "text": "You've been wondering why nobody in Warrenrow ever cheats you.",
+     "direction": "Easy, knowing. A smile.",
+     "source_line": "rf_read_entry:ask"
+    },
+    {
+     "setup": "A beat later.",
+     "text": "Or why some of them always do.",
+     "direction": "Dry. The punchline.",
+     "source_line": "rf_read_entry:ask_s2"
+    },
+    {
+     "setup": "Explaining, a little apologetic.",
+     "text": "Smelt you. We all do it. Not your sweat.",
+     "direction": "Plain. A custom, not a trick.",
+     "source_line": "rf_read_entry:what"
+    },
+    {
+     "setup": "Finishing the thought.",
+     "text": "What you'd do with a lost purse when nobody's looking.",
+     "direction": "Quiet, even. The answer to the riddle.",
+     "source_line": "rf_read_entry:what_s2"
+    },
+    {
+     "setup": "Declining to be flattered.",
+     "text": "Down here we go by what's under the deeds. You can't talk us round.",
+     "direction": "Calm, friendly, immovable.",
+     "source_line": "rf_read_entry:fame_s2"
+    }
+   ],
+   "range_check": "Read the first two lines as one thought, then as two."
+  },
+  {
+   "character": "Narrator",
+   "who_they_are": "The voice that carries the story between scenes: close, level, unhurried. It never performs and never comments.",
+   "listening_for": "A storyteller sitting very still. We are listening for warmth without sentiment and pace without hurry. The camera in words.",
+   "sides": [
+    {
+     "setup": "Winter, over a quiet street.",
+     "text": "Winter. The lamps come back on one cell at a time.",
+     "direction": "Level, unhurried, lets the image land.",
+     "source_line": "shot:cs_1_time_skip:1"
+    },
+    {
+     "setup": "Years passing.",
+     "text": "The household learns your name and stops asking for your story.",
+     "direction": "Tender, but only just. Understate it.",
+     "source_line": "shot:cs_1_time_skip:2"
+    },
+    {
+     "setup": "A shift in tone.",
+     "text": "Friends you keep. Rivals you keep closer.",
+     "direction": "Crisp, a little wry. The turn in the middle is the whole line.",
+     "source_line": "shot:cs_1_time_skip:3"
+    },
+    {
+     "setup": "The close.",
+     "text": "The streets are the same. You are not.",
+     "direction": "Slow, plain, final. No extra weight.",
+     "source_line": "shot:cs_1_time_skip:4"
+    }
+   ],
+   "range_check": "Read the last line as if you are telling it to one person, then to a crowd."
+  }
+ ]
+}

@@ -1,0 +1,3319 @@
+From 7302b7266538af75355a9e4347dd72f2f6f14603 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 04:27:35 +0000
+Subject: [PATCH] v9: the Verge - devalued marks by distance, trade posts,
+ Verge bounties paid in kind, Rabbit Folk side quests; story lines for sea
+ quests and road events [DRAFT]
+
+- prices.json verge.regionWorth: a city mark buys less the farther from the wall;
+  Wealth.RegionNow/WorthIn/VergeNote, shown on the merchant page.
+- gen_loot POSTS: 8 Verge trade posts (Merchants Post/Region/At/Settlement); a post shuts
+  while its village is raided or burned, the Warren's hatch needs a way in. Specialist
+  offers follow the Verge rate too. ysgar_cloth (combat 0015's clean-record gift).
+- gen_bounties: 5 Verge bounties (by: verge) paying goods on collect.
+- gen_rabbit_quests: 5 Rabbit Folk side quests (desperation canon), 3 with a fight.
+- Story thread 12/04: qd_az_* talk wired with met/told steps; road_event_lines.json
+  (who/ask/thanks, companion lines) and fauna_lines.json shipped.
+- PackGear.HeldByWear no longer true for an item you don't hold.
+- VergeTests (levels).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/dialogue/qd_az_behemoth_open.json        |  42 ++
+ data/dialogue/qd_az_behemoth_turn.json        |  37 ++
+ data/dialogue/qd_az_reef_warden_calmed.json   |  23 +
+ data/dialogue/qd_az_reef_warden_killed.json   |  23 +
+ data/dialogue/qd_az_reef_warden_open.json     |  45 ++
+ data/dialogue/qd_az_reef_warden_sick.json     |  22 +
+ data/dialogue/qd_az_reef_warden_turn.json     |  36 ++
+ data/dialogue/qd_az_siren_open.json           |  39 ++
+ data/dialogue/qd_az_siren_turn.json           |  44 ++
+ data/dialogue/qd_az_sky_whale_open.json       |  39 ++
+ data/dialogue/qd_az_sky_whale_seen.json       |  37 ++
+ data/dialogue/qd_enc_az_behemoth_after.json   |  22 +
+ data/dialogue/qd_enc_az_behemoth_in.json      |  19 +
+ .../dialogue/qd_enc_az_reef_sludge_after.json |  22 +
+ data/dialogue/qd_enc_az_reef_sludge_in.json   |  19 +
+ data/dialogue/qd_enc_az_siren_after.json      |  22 +
+ data/dialogue/qd_enc_az_siren_in.json         |  19 +
+ data/economy/merchants.json                   | 297 +++++++++++++
+ data/economy/prices.json                      |  15 +-
+ data/encounters/enc_rf_sq_hungry.json         |  37 ++
+ data/encounters/enc_rf_sq_left.json           |  35 ++
+ data/encounters/enc_rf_sq_snares.json         |  33 ++
+ data/items/loot_items.json                    |  13 +
+ data/quests/q_az_behemoth.json                |  21 +-
+ data/quests/q_az_reef_warden.json             |  24 +-
+ data/quests/q_az_siren.json                   |  23 +-
+ data/quests/q_az_sky_whale.json               |  19 +-
+ data/quests/q_rf_sq_forgets.json              |  51 +++
+ data/quests/q_rf_sq_hungry.json               |  59 +++
+ data/quests/q_rf_sq_left.json                 |  58 +++
+ data/quests/q_rf_sq_snares.json               |  59 +++
+ data/quests/q_rf_sq_stores.json               |  52 +++
+ data/text/fauna_lines.json                    | 394 ++++++++++++++++++
+ data/text/road_event_lines.json               | 238 +++++++++++
+ data/world/bounties.json                      | 236 ++++++++++-
+ scripts/Remiris/Systems/Bounties.cs           |  26 +-
+ scripts/Remiris/Systems/Merchants.cs          |  38 +-
+ scripts/Remiris/Systems/PackGear.cs           |   2 +-
+ scripts/Remiris/Systems/RoadEvents.cs         |  68 ++-
+ scripts/Remiris/Systems/Wealth.cs             |  39 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |  41 ++
+ scripts/Remiris/UI/MerchantPage.cs            |   1 +
+ tools/gen_azure_quests.py                     |  24 +-
+ tools/gen_bounties.py                         |  37 ++
+ tools/gen_loot.py                             |  48 ++-
+ tools/gen_rabbit_quests.py                    | 114 +++++
+ 46 files changed, 2584 insertions(+), 28 deletions(-)
+ create mode 100644 data/dialogue/qd_az_behemoth_open.json
+ create mode 100644 data/dialogue/qd_az_behemoth_turn.json
+ create mode 100644 data/dialogue/qd_az_reef_warden_calmed.json
+ create mode 100644 data/dialogue/qd_az_reef_warden_killed.json
+ create mode 100644 data/dialogue/qd_az_reef_warden_open.json
+ create mode 100644 data/dialogue/qd_az_reef_warden_sick.json
+ create mode 100644 data/dialogue/qd_az_reef_warden_turn.json
+ create mode 100644 data/dialogue/qd_az_siren_open.json
+ create mode 100644 data/dialogue/qd_az_siren_turn.json
+ create mode 100644 data/dialogue/qd_az_sky_whale_open.json
+ create mode 100644 data/dialogue/qd_az_sky_whale_seen.json
+ create mode 100644 data/dialogue/qd_enc_az_behemoth_after.json
+ create mode 100644 data/dialogue/qd_enc_az_behemoth_in.json
+ create mode 100644 data/dialogue/qd_enc_az_reef_sludge_after.json
+ create mode 100644 data/dialogue/qd_enc_az_reef_sludge_in.json
+ create mode 100644 data/dialogue/qd_enc_az_siren_after.json
+ create mode 100644 data/dialogue/qd_enc_az_siren_in.json
+ create mode 100644 data/encounters/enc_rf_sq_hungry.json
+ create mode 100644 data/encounters/enc_rf_sq_left.json
+ create mode 100644 data/encounters/enc_rf_sq_snares.json
+ create mode 100644 data/quests/q_rf_sq_forgets.json
+ create mode 100644 data/quests/q_rf_sq_hungry.json
+ create mode 100644 data/quests/q_rf_sq_left.json
+ create mode 100644 data/quests/q_rf_sq_snares.json
+ create mode 100644 data/quests/q_rf_sq_stores.json
+ create mode 100644 data/text/fauna_lines.json
+ create mode 100644 data/text/road_event_lines.json
+ create mode 100644 tools/gen_rabbit_quests.py
+
+diff --git a/data/dialogue/qd_az_behemoth_open.json b/data/dialogue/qd_az_behemoth_open.json
+new file mode 100644
+index 0000000..e155828
+--- /dev/null
++++ b/data/dialogue/qd_az_behemoth_open.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] Hesper Coyle, after the siren: the lure is calling.
++  "id": "qd_az_behemoth_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Hesper Coyle",
++      "line": "The lure won't stop. Every night it pulses at the same hour, and every night the deep pulses back.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Hesper Coyle",
++      "line": "The Stormcallers say there's one thing in the Graveyard that all the little lights belong to. They won't say its name.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Hesper Coyle",
++      "line": "My buyer's withdrawn. My crew's quit. If you go down, count its bites. Everybody who came back says the same. Count.",
++      "options": [
++        {
++          "text": "I'll see to it.",
++          "goto": "z",
++          "set": [
++            "quest.az_behemoth.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Hesper Coyle",
++      "line": "Then we're square. Mind the pier, it's rotten."
++    }
++  ],
++  "need": [
++    "quest.az_siren.told"
++  ]
++}
+diff --git a/data/dialogue/qd_az_behemoth_turn.json b/data/dialogue/qd_az_behemoth_turn.json
+new file mode 100644
+index 0000000..c9c3f04
+--- /dev/null
++++ b/data/dialogue/qd_az_behemoth_turn.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Turn-in with Hesper Coyle.
++  "id": "qd_az_behemoth_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Hesper Coyle",
++      "line": "The lure's gone dark. Just stopped, an hour ago. I knew what that meant.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Hesper Coyle",
++      "line": "The Stormcallers want to bless the Graveyard now. I told them they can bless it from the boat.",
++      "options": [
++        {
++          "text": "Goodbye.",
++          "goto": "z",
++          "set": [
++            "quest.az_behemoth.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Hesper Coyle",
++      "line": "Then we're square. Mind the pier, it's rotten."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_behemoth.won",
++    "quest.az_behemoth.met"
++  ]
++}
+diff --git a/data/dialogue/qd_az_reef_warden_calmed.json b/data/dialogue/qd_az_reef_warden_calmed.json
+new file mode 100644
+index 0000000..161e0c1
+--- /dev/null
++++ b/data/dialogue/qd_az_reef_warden_calmed.json
+@@ -0,0 +1,23 @@
++{
++  // [DRAFT - Claude] After the warden is calmed with Aqua.
++  "id": "qd_az_reef_warden_calmed",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The clean water washes over the shell and the black lifts off it in threads. The warden sinks low and lets out one long slow breath.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Odo",
++      "line": "You settled it. I didn't think anyone could. Now look at the threads in the water. That's not reef muck."
++    }
++  ],
++  "need": [
++    "fauna.calmed.reef_warden",
++    "quest.az_reef_warden.met"
++  ]
++}
+diff --git a/data/dialogue/qd_az_reef_warden_killed.json b/data/dialogue/qd_az_reef_warden_killed.json
+new file mode 100644
+index 0000000..4c5a0e1
+--- /dev/null
++++ b/data/dialogue/qd_az_reef_warden_killed.json
+@@ -0,0 +1,23 @@
++{
++  // [DRAFT - Claude] After the warden is put down.
++  "id": "qd_az_reef_warden_killed",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The warden settles into the break and does not lift its head again. The black keeps leaking from its tide lines.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Odo",
++      "line": "It was older than my grandmother's grandmother. ...Somebody did this to it. Look at the water. That's not reef muck."
++    }
++  ],
++  "need": [
++    "fauna.killed.reef_warden",
++    "quest.az_reef_warden.met"
++  ]
++}
+diff --git a/data/dialogue/qd_az_reef_warden_open.json b/data/dialogue/qd_az_reef_warden_open.json
+new file mode 100644
+index 0000000..25ef0f9
+--- /dev/null
++++ b/data/dialogue/qd_az_reef_warden_open.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Odo at the stilt landing: the reef boats stay in.
++  "id": "qd_az_reef_warden_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Odo",
++      "line": "No boats out today. Nor yesterday. There's a warden on the reef break and it's gone wrong.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Odo",
++      "line": "Wardens don't charge boats. This one does. Its tide lines have gone black, like ink in the water.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Odo",
++      "line": "Go and look, if you've a strong stomach. If it's sick, the Stormcallers say water settles them. If it's past settling...",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Odo",
++      "line": "Well. Then it's past settling.",
++      "options": [
++        {
++          "text": "I'll see to it.",
++          "goto": "z",
++          "set": [
++            "quest.az_reef_warden.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Odo",
++      "line": "Good. Mind the slick rocks."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_az_reef_warden_sick.json b/data/dialogue/qd_az_reef_warden_sick.json
+new file mode 100644
+index 0000000..efef174
+--- /dev/null
++++ b/data/dialogue/qd_az_reef_warden_sick.json
+@@ -0,0 +1,22 @@
++{
++  // [DRAFT - Claude] Narration when the player first sees the sick warden (plays with fauna.seen.reef_warden).
++  "id": "qd_az_reef_warden_sick",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The warden lifts its head out of the break. Black runs down its shell in streaks, and the water round it smells of a cellar.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "It sees you and bellows. The whole reef shudders."
++    }
++  ],
++  "need": [
++    "quest.az_reef_warden.met"
++  ]
++}
+diff --git a/data/dialogue/qd_az_reef_warden_turn.json b/data/dialogue/qd_az_reef_warden_turn.json
+new file mode 100644
+index 0000000..f5a83a4
+--- /dev/null
++++ b/data/dialogue/qd_az_reef_warden_turn.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Turn-in with Odo once the sludge crew is beaten.
++  "id": "qd_az_reef_warden_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Odo",
++      "line": "The boats are going out at dawn. First time in a week. Mother Sela wants your name for the net hall wall.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Odo",
++      "line": "See more of those barrels anywhere on the coast? Tell us. We'll bring the rope.",
++      "options": [
++        {
++          "text": "Goodbye.",
++          "goto": "z",
++          "set": [
++            "quest.az_reef_warden.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Odo",
++      "line": "Good. Mind the slick rocks."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_reef_sludge.won|encounter.enc_az_reef_sludge.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_az_siren_open.json b/data/dialogue/qd_az_siren_open.json
+new file mode 100644
+index 0000000..5d44a5a
+--- /dev/null
++++ b/data/dialogue/qd_az_siren_open.json
+@@ -0,0 +1,39 @@
++{
++  // [DRAFT - Claude] Hesper Coyle on the salvage pier at Saltmouth.
++  "id": "qd_az_siren_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Hesper Coyle",
++      "line": "Three divers in a month. Good divers. They hear singing over the Graveyard wrecks and step off the boat smiling.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Hesper Coyle",
++      "line": "I've got a contract on those hulls and a crew that won't go near them. Find the singer. Shut it up.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Hesper Coyle",
++      "line": "And bring me its lure. The light. I've a buyer, and I've a grudge.",
++      "options": [
++        {
++          "text": "I'll see to it.",
++          "goto": "z",
++          "set": [
++            "quest.az_siren.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Hesper Coyle",
++      "line": "Then we're square. Mind the pier, it's rotten."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_az_siren_turn.json b/data/dialogue/qd_az_siren_turn.json
+new file mode 100644
+index 0000000..98783f5
+--- /dev/null
++++ b/data/dialogue/qd_az_siren_turn.json
+@@ -0,0 +1,44 @@
++{
++  // [DRAFT - Claude] Turn-in with Hesper Coyle (the lure goes back).
++  "id": "qd_az_siren_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Hesper Coyle",
++      "line": "That's it? That's what took my divers? It's no bigger than a lantern.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Hesper Coyle",
++      "line": "...Funny thing. It keeps pulsing. Like it's still calling something. Something a lot bigger.",
++      "options": [
++        {
++          "text": "It's yours. You paid for it.",
++          "goto": "z",
++          "set": [
++            "quest.az_siren.told"
++          ]
++        },
++        {
++          "text": "Keep it in a closed box. A deep one.",
++          "goto": "z",
++          "set": [
++            "quest.az_siren.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Hesper Coyle",
++      "line": "Then we're square. Mind the pier, it's rotten."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_siren.won|encounter.enc_az_siren.spared",
++    "quest.az_siren.met"
++  ]
++}
+diff --git a/data/dialogue/qd_az_sky_whale_open.json b/data/dialogue/qd_az_sky_whale_open.json
+new file mode 100644
+index 0000000..f6319af
+--- /dev/null
++++ b/data/dialogue/qd_az_sky_whale_open.json
+@@ -0,0 +1,39 @@
++{
++  // [DRAFT - Claude] Nell on the windwatch platform.
++  "id": "qd_az_sky_whale_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Nell",
++      "line": "I keep the windwatch. Well. I keep it when Gran's asleep.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Nell",
++      "line": "On calm days the whales come over. If you've never seen one you should. Stand on the high stilts at dusk and look up.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Nell",
++      "line": "Don't shout at it. And don't point anything sharp at it. That's the only rule.",
++      "options": [
++        {
++          "text": "I'll see to it.",
++          "goto": "z",
++          "set": [
++            "quest.az_sky_whale.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Nell",
++      "line": "Come back and tell me about it!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_az_sky_whale_seen.json b/data/dialogue/qd_az_sky_whale_seen.json
+new file mode 100644
+index 0000000..5eab180
+--- /dev/null
++++ b/data/dialogue/qd_az_sky_whale_seen.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] After the player sees a whale pass (fauna.seen.sky_whale).
++  "id": "qd_az_sky_whale_seen",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "It crosses the whole sky without a sound. Then the sound arrives, low enough to feel in the planks.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Nell",
++      "line": "You saw it! Did it sing? It sang, didn't it? Gran says if it sings over you, you'll never drown.",
++      "options": [
++        {
++          "text": "Goodbye.",
++          "goto": "z",
++          "set": [
++            "quest.az_sky_whale.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "z",
++      "who": "Nell",
++      "line": "Come back and tell me about it!"
++    }
++  ],
++  "need": [
++    "fauna.seen.sky_whale",
++    "quest.az_sky_whale.met"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_behemoth_after.json b/data/dialogue/qd_enc_az_behemoth_after.json
+new file mode 100644
+index 0000000..75ec604
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_behemoth_after.json
+@@ -0,0 +1,22 @@
++{
++  // [DRAFT - Claude] After enc_az_behemoth.
++  "id": "qd_enc_az_behemoth_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The jaws close one last time and stay closed. The three lights dim, one after another, like lamps in a house going to bed.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Above you, for the first time in a long time, the Graveyard is silent."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_behemoth.won|encounter.enc_az_behemoth.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_behemoth_in.json b/data/dialogue/qd_enc_az_behemoth_in.json
+new file mode 100644
+index 0000000..2f9e857
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_behemoth_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_az_behemoth (the floor of the Abyssal Graveyard).
++  "id": "qd_enc_az_behemoth_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The wrecks end. The floor drops away into dark that has never seen a sun.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Lights hang in the black ahead. They are patient. Then the dark between them opens and keeps on opening."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_reef_sludge_after.json b/data/dialogue/qd_enc_az_reef_sludge_after.json
+new file mode 100644
+index 0000000..3c11fa5
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_reef_sludge_after.json
+@@ -0,0 +1,22 @@
++{
++  // [DRAFT - Claude] After enc_az_reef_sludge.
++  "id": "qd_enc_az_reef_sludge_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Odo",
++      "line": "The barrels are full of the same black. They've been feeding it to the reef a barrel a night.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Odo",
++      "line": "Help me roll the rest ashore. We'll burn them on the sand, far from the water."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_reef_sludge.won|encounter.enc_az_reef_sludge.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_reef_sludge_in.json b/data/dialogue/qd_enc_az_reef_sludge_in.json
+new file mode 100644
+index 0000000..98a3078
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_reef_sludge_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_az_reef_sludge (the sludge barge off the reef).
++  "id": "qd_enc_az_reef_sludge_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Odo",
++      "line": "There. That barge. Hooded crew tipping barrels over the side, bold as you like.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "A cultist looks up from the barrels and shouts. Things that were people climb out of the hold."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_siren_after.json b/data/dialogue/qd_enc_az_siren_after.json
+new file mode 100644
+index 0000000..f58636d
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_siren_after.json
+@@ -0,0 +1,22 @@
++{
++  // [DRAFT - Claude] After enc_az_siren.
++  "id": "qd_enc_az_siren_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The song breaks off in the middle of a note. The light at the bottom goes out, then flickers, then lies still.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "The lure floats up through the wreck field, still faintly warm."
++    }
++  ],
++  "need": [
++    "encounter.enc_az_siren.won|encounter.enc_az_siren.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_az_siren_in.json b/data/dialogue/qd_enc_az_siren_in.json
+new file mode 100644
+index 0000000..c2d70f4
+--- /dev/null
++++ b/data/dialogue/qd_enc_az_siren_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_az_siren (the wreck field over the Abyssal Graveyard).
++  "id": "qd_enc_az_siren_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The wrecks lie in a ring under the green water. Pale shapes drift between the masts, trailing rags.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Far below, a small light swings back and forth. Then the singing starts."
++    }
++  ]
++}
+diff --git a/data/economy/merchants.json b/data/economy/merchants.json
+index 0e76dcc..857ca42 100644
+--- a/data/economy/merchants.json
++++ b/data/economy/merchants.json
+@@ -502,6 +502,303 @@
+     "guard_pike",
+     "twin_stilettos"
+    ]
++  },
++  {
++   "district": "post_two_wells",
++   "post": true,
++   "region": "endless_reach",
++   "at": "w_two_wells",
++   "settlement": "two_wells",
++   "name": "The Two Wells trading yard",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "clan_jerky"
++    },
++    {
++     "item": "plains_milk"
++    },
++    {
++     "item": "cloth_and_hide_rough"
++    },
++    {
++     "item": "horn"
++    },
++    {
++     "item": "tusk"
++    },
++    {
++     "item": "quarterstaff"
++    },
++    {
++     "item": "hunters_javelin"
++    }
++   ],
++   "rare": [
++    "storm_horn"
++   ],
++   "buys": [
++    "salt",
++    "herbal_salve",
++    "ore_iron"
++   ]
++  },
++  {
++   "district": "post_saltmouth",
++   "post": true,
++   "region": "azure_expanse",
++   "at": "w_saltmouth",
++   "name": "Saltmouth quay market",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "smoked_eel"
++    },
++    {
++     "item": "frost_oysters"
++    },
++    {
++     "item": "fish_glow"
++    },
++    {
++     "item": "shell"
++    },
++    {
++     "item": "sea_salt_essence",
++     "fromAct": 2
++    },
++    {
++     "item": "salt"
++    }
++   ],
++   "rare": [
++    "pearl"
++   ],
++   "buys": [
++    "timber_seasoned",
++    "ore_iron",
++    "linen_wrap"
++   ]
++  },
++  {
++   "district": "post_quarry",
++   "post": true,
++   "region": "verdant_crowns",
++   "at": "waystone_verdant_crowns",
++   "name": "The quarry village store",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "quarry_cheese"
++    },
++    {
++     "item": "stone_baked_roast"
++    },
++    {
++     "item": "ore_scrap"
++    },
++    {
++     "item": "ore_iron"
++    },
++    {
++     "item": "masons_mallet"
++    }
++   ],
++   "rare": [
++    "ore_fine"
++   ],
++   "buys": [
++    "herbal_salve",
++    "timber_seasoned",
++    "honey"
++   ]
++  },
++  {
++   "district": "post_cutters",
++   "post": true,
++   "region": "ice_range",
++   "at": "waystone_ice_range",
++   "name": "The cutters' hamlet store",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "warming_tea"
++    },
++    {
++     "item": "ice_wine"
++    },
++    {
++     "item": "glacier_trout"
++    },
++    {
++     "item": "snow_sorbet",
++     "fromAct": 2
++    },
++    {
++     "item": "cloth_and_hide_oiled",
++     "fromAct": 2
++    },
++    {
++     "item": "antler"
++    }
++   ],
++   "rare": [
++    "mist_liqueur"
++   ],
++   "buys": [
++    "timber_green",
++    "honey",
++    "ore_scrap"
++   ]
++  },
++  {
++   "district": "post_grove",
++   "post": true,
++   "region": "whispering_groves",
++   "at": "waystone_whispering_groves",
++   "name": "The warden village barter table",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "herb"
++    },
++    {
++     "item": "glow_moss"
++    },
++    {
++     "item": "mushroom"
++    },
++    {
++     "item": "honey"
++    },
++    {
++     "item": "grove_berries"
++    },
++    {
++     "item": "feather_fine"
++    },
++    {
++     "item": "antidote"
++    }
++   ],
++   "rare": [
++    "radiant_tea"
++   ],
++   "buys": [
++    "ore_iron",
++    "whetstone",
++    "salt"
++   ]
++  },
++  {
++   "district": "post_dam",
++   "post": true,
++   "region": "twin_mirrors",
++   "at": "waystone_twin_mirrors",
++   "name": "The dam-keepers' store",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "fish_glow"
++    },
++    {
++     "item": "feather"
++    },
++    {
++     "item": "timber_seasoned"
++    },
++    {
++     "item": "drying_powder"
++    },
++    {
++     "item": "smoked_eel"
++    }
++   ],
++   "rare": [
++    "feather_storm"
++   ],
++   "buys": [
++    "tallow",
++    "salt",
++    "linen_wrap"
++   ]
++  },
++  {
++   "district": "post_canopy",
++   "post": true,
++   "region": "verdant_veil",
++   "at": "waystone_verdant_veil",
++   "name": "The canopy village swap",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "root_truffles",
++     "fromAct": 2
++    },
++    {
++     "item": "menders_poultice"
++    },
++    {
++     "item": "sludge_purge"
++    },
++    {
++     "item": "glow_moss"
++    },
++    {
++     "item": "mushroom"
++    }
++   ],
++   "rare": [
++    "feather_storm"
++   ],
++   "buys": [
++    "ore_iron",
++    "linen_wrap",
++    "cloth_and_hide_woven"
++   ]
++  },
++  {
++   "district": "post_warren",
++   "post": true,
++   "region": "frostshatter_peaks",
++   "at": "w_warren_falls",
++   "needs": "labyrinth.rabbit_way",
++   "name": "The Warren's hatch",
++   "kind": "trade_post",
++   "lean": 1.0,
++   "stock": [
++    {
++     "item": "deep_mushroom_pie",
++     "fromAct": 3
++    },
++    {
++     "item": "root"
++    },
++    {
++     "item": "warming_tea"
++    },
++    {
++     "item": "cloth_and_hide_oiled",
++     "fromAct": 3
++    }
++   ],
++   "rare": [
++    "root_truffles"
++   ],
++   "buys": [
++    "herbal_salve",
++    "ring_bread",
++    "meat",
++    "salt",
++    "field_bandage"
++   ]
+   }
+  ],
+  "model": {
+diff --git a/data/economy/prices.json b/data/economy/prices.json
+index 5a61461..aa1223e 100644
+--- a/data/economy/prices.json
++++ b/data/economy/prices.json
+@@ -178,6 +178,19 @@
+         "good": "crystal",
+         "price": 300
+       }
+-    ]
++    ],
++    "regionWorth": {
++      "_why": "[DRAFT - Claude] quests thread 12/04: the farther from the wall, the less a city mark buys (minor call). Default markWorth where a region is not listed.",
++      "east_farms": 0.85,
++      "verdant_crowns": 0.8,
++      "twin_mirrors": 0.75,
++      "azure_expanse": 0.7,
++      "whispering_groves": 0.7,
++      "endless_reach": 0.65,
++      "verdant_veil": 0.6,
++      "ice_range": 0.6,
++      "kings_tomb": 0.6,
++      "frostshatter_peaks": 0.5
++    }
+   }
+ }
+diff --git a/data/encounters/enc_rf_sq_hungry.json b/data/encounters/enc_rf_sq_hungry.json
+new file mode 100644
+index 0000000..0be69f3
+--- /dev/null
++++ b/data/encounters/enc_rf_sq_hungry.json
+@@ -0,0 +1,37 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "enc_rf_sq_hungry",
++  "draft": true,
++  "title": "The grain thieves and the pack",
++  "act": "3",
++  "quest": "q_rf_sq_hungry",
++  "order": "before",
++  "goal": "Keep the young Warrenkin alive.",
++  "win": "protect",
++  "ends_on": "Keep the young Warrenkin alive.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "note": "the pack's Warden"
++        }
++      ]
++    }
++  ],
++  "protect": "the young Warrenkin"
++}
+diff --git a/data/encounters/enc_rf_sq_left.json b/data/encounters/enc_rf_sq_left.json
+new file mode 100644
+index 0000000..a38d915
+--- /dev/null
++++ b/data/encounters/enc_rf_sq_left.json
+@@ -0,0 +1,35 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "enc_rf_sq_left",
++  "draft": true,
++  "title": "The pens at the burned mill",
++  "act": "4",
++  "quest": "q_rf_sq_left",
++  "order": "before",
++  "goal": "Free the Warrenkin held by the Cult.",
++  "win": "all_down",
++  "ends_on": "Free the Warrenkin held by the Cult.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 3
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "protect": "the Warrenkin"
++}
+diff --git a/data/encounters/enc_rf_sq_snares.json b/data/encounters/enc_rf_sq_snares.json
+new file mode 100644
+index 0000000..2a6e140
+--- /dev/null
++++ b/data/encounters/enc_rf_sq_snares.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "enc_rf_sq_snares",
++  "draft": true,
++  "title": "The snare-men's camp",
++  "act": "3",
++  "quest": "q_rf_sq_snares",
++  "order": "before",
++  "goal": "Free the Warrenkin boy from the snare-men.",
++  "win": "all_down",
++  "ends_on": "Free the Warrenkin boy from the snare-men.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 1,
++          "boss": true,
++          "note": "the buyer's man; he has the ledger of who paid for what"
++        }
++      ]
++    }
++  ],
++  "protect": "the boy"
++}
+diff --git a/data/items/loot_items.json b/data/items/loot_items.json
+index a9565dc..eb8f6fa 100644
+--- a/data/items/loot_items.json
++++ b/data/items/loot_items.json
+@@ -778,6 +778,19 @@
+    "art": "a stitched cloak of Pack Hunter hide, grey and stinking",
+    "by": "[DRAFT - Claude] loot 12/04"
+   },
++  {
++   "id": "ysgar_cloth",
++   "name": "Ysgar's Cloth",
++   "kind": "gear",
++   "price": 0,
++   "weight": 0.1,
++   "stack": 1,
++   "slot": "trinket",
++   "unsellable": true,
++   "does": "A Warden who sees it salutes before it charges",
++   "art": "a strip of black war-cloth, one honour cord knotted through it",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
+   {
+    "id": "gilt_signet",
+    "name": "Gilt Signet",
+diff --git a/data/quests/q_az_behemoth.json b/data/quests/q_az_behemoth.json
+index 19c12ef..94767eb 100644
+--- a/data/quests/q_az_behemoth.json
++++ b/data/quests/q_az_behemoth.json
+@@ -13,8 +13,20 @@
+   "start": [
+     "quest:q_az_siren"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_az_behemoth_open",
++    "qd_enc_az_behemoth_in",
++    "qd_enc_az_behemoth_after",
++    "qd_az_behemoth_turn"
++  ],
+   "steps": [
++    {
++      "id": "met",
++      "goal": "Hesper Coyle has watched the siren's lure pulse toward the trench, slow as a heartbeat.",
++      "done": [
++        "quest.az_behemoth.met"
++      ]
++    },
+     {
+       "id": "s1",
+       "goal": "The siren's lure pulses on a slow beat, toward the trench under the Graveyard. Follow it down.",
+@@ -28,6 +40,13 @@
+       "done": [
+         "fight:enc_az_behemoth"
+       ]
++    },
++    {
++      "id": "told",
++      "goal": "Tell Hesper Coyle the trench is quiet.",
++      "done": [
++        "quest.az_behemoth.told"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_az_reef_warden.json b/data/quests/q_az_reef_warden.json
+index 70eefe9..624a016 100644
+--- a/data/quests/q_az_reef_warden.json
++++ b/data/quests/q_az_reef_warden.json
+@@ -13,8 +13,23 @@
+   "where": "azure_expanse",
+   "heard": [],
+   "start": [],
+-  "talk": [],
++  "talk": [
++    "qd_az_reef_warden_open",
++    "qd_az_reef_warden_sick",
++    "qd_az_reef_warden_calmed",
++    "qd_az_reef_warden_killed",
++    "qd_enc_az_reef_sludge_in",
++    "qd_enc_az_reef_sludge_after",
++    "qd_az_reef_warden_turn"
++  ],
+   "steps": [
++    {
++      "id": "met",
++      "goal": "Odo at the Reefborn stilt landing says the reef boats stay in.",
++      "done": [
++        "quest.az_reef_warden.met"
++      ]
++    },
+     {
+       "id": "s1",
+       "goal": "The reef boats stay in: something huge holds the reef break. Go out and see it.",
+@@ -35,6 +50,13 @@
+       "done": [
+         "fight:enc_az_reef_sludge"
+       ]
++    },
++    {
++      "id": "told",
++      "goal": "Tell Odo the reef break is open.",
++      "done": [
++        "quest.az_reef_warden.told"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_az_siren.json b/data/quests/q_az_siren.json
+index 6511e54..8fbf724 100644
+--- a/data/quests/q_az_siren.json
++++ b/data/quests/q_az_siren.json
+@@ -12,8 +12,20 @@
+   "where": "azure_expanse",
+   "heard": [],
+   "start": [],
+-  "talk": [],
++  "talk": [
++    "qd_az_siren_open",
++    "qd_enc_az_siren_in",
++    "qd_enc_az_siren_after",
++    "qd_az_siren_turn"
++  ],
+   "steps": [
++    {
++      "id": "met",
++      "goal": "Hesper Coyle, Saltmouth's salvage master, has lost men to a singing in the drowned fleet.",
++      "done": [
++        "quest.az_siren.met"
++      ]
++    },
+     {
+       "id": "s1",
+       "goal": "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.",
+@@ -30,10 +42,17 @@
+     },
+     {
+       "id": "s3",
+-      "goal": "Take the siren's lure back to the salvage master.",
++      "goal": "Bring back the siren's lure.",
+       "done": [
+         "has:siren_lure"
+       ]
++    },
++    {
++      "id": "told",
++      "goal": "Give Hesper Coyle the siren's lure.",
++      "done": [
++        "quest.az_siren.told"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_az_sky_whale.json b/data/quests/q_az_sky_whale.json
+index 2961e31..a0296d8 100644
+--- a/data/quests/q_az_sky_whale.json
++++ b/data/quests/q_az_sky_whale.json
+@@ -13,14 +13,31 @@
+   "where": "azure_expanse",
+   "heard": [],
+   "start": [],
+-  "talk": [],
++  "talk": [
++    "qd_az_sky_whale_open",
++    "qd_az_sky_whale_seen"
++  ],
+   "steps": [
++    {
++      "id": "met",
++      "goal": "Nell, a Reefborn child, keeps the windwatch and swears the sky whales still pass.",
++      "done": [
++        "quest.az_sky_whale.met"
++      ]
++    },
+     {
+       "id": "s1",
+       "goal": "The old windwatchers say sky whales pass over the Expanse on clear, calm days. Watch the sky there.",
+       "done": [
+         "fauna.seen.sky_whale"
+       ]
++    },
++    {
++      "id": "told",
++      "goal": "Tell Nell what you saw.",
++      "done": [
++        "quest.az_sky_whale.told"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_rf_sq_forgets.json b/data/quests/q_rf_sq_forgets.json
+new file mode 100644
+index 0000000..b0e5fbd
+--- /dev/null
++++ b/data/quests/q_rf_sq_forgets.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "q_rf_sq_forgets",
++  "draft": true,
++  "kind": "district",
++  "title": "The One Who Forgets",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "frostshatter_peaks",
++  "heard": [],
++  "start": [
++    "labyrinth.rabbit_way"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "met",
++      "goal": "Old Tamsin lost the word for 'mother' last winter and the word for 'snow' the one before. His granddaughter wants his story heard while he can still tell it.",
++      "done": [
++        "quest.rf_sq_forgets.met"
++      ]
++    },
++    {
++      "id": "s1",
++      "goal": "Sit with Tamsin and hear how the Warren was made.",
++      "done": [
++        "quest.rf_sq_forgets.heard"
++      ]
++    },
++    {
++      "id": "told",
++      "goal": "Tell his granddaughter you'll remember it.",
++      "done": [
++        "quest.rf_sq_forgets.told"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.rf_sq_forgets.done"
++  ],
++  "reward": {
++    "xp": "S"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_rf_sq_hungry.json b/data/quests/q_rf_sq_hungry.json
+new file mode 100644
+index 0000000..f42913f
+--- /dev/null
++++ b/data/quests/q_rf_sq_hungry.json
+@@ -0,0 +1,59 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "q_rf_sq_hungry",
++  "draft": true,
++  "kind": "district",
++  "title": "What the Hungry Do",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "frostshatter_peaks",
++  "heard": [],
++  "start": [
++    "labyrinth.rabbit_way"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "met",
++      "goal": "A drover on the highway: hooded thieves, fast as hares, took a wagon of grain. Then something started howling.",
++      "done": [
++        "quest.rf_sq_hungry.met"
++      ]
++    },
++    {
++      "id": "s1",
++      "goal": "Follow the grain trail off the highway.",
++      "done": [
++        "at:rc_foal"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "Young Warrenkin with the stolen grain, and Pack Hunters closing on them. Keep them alive.",
++      "done": [
++        "fight:enc_rf_sq_hungry"
++      ]
++    },
++    {
++      "id": "told",
++      "goal": "Decide what to tell the drover.",
++      "done": [
++        "quest.rf_sq_hungry.told"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.rf_sq_hungry.done"
++  ],
++  "reward": {
++    "xp": "M",
++    "marks": "S"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_rf_sq_left.json b/data/quests/q_rf_sq_left.json
+new file mode 100644
+index 0000000..740b2aa
+--- /dev/null
++++ b/data/quests/q_rf_sq_left.json
+@@ -0,0 +1,58 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "q_rf_sq_left",
++  "draft": true,
++  "kind": "district",
++  "title": "Those Who Left",
++  "acts": [
++    "4",
++    "5"
++  ],
++  "where": "frostshatter_peaks",
++  "heard": [],
++  "start": [
++    "labyrinth.rabbit_way"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "met",
++      "goal": "Some Warrenkin went down to the human villages for work, hoods up. Word came back that a Cult crew took them. The Warren says they chose to leave.",
++      "done": [
++        "quest.rf_sq_left.met"
++      ]
++    },
++    {
++      "id": "s1",
++      "goal": "Find where the Cult holds them: the burned mill on the Herds' Highway.",
++      "done": [
++        "at:w_camp_ash_hounds"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "Break the crew and open the pens.",
++      "done": [
++        "fight:enc_rf_sq_left"
++      ]
++    },
++    {
++      "id": "told",
++      "goal": "Bring them to the Warren's gate, and see if it opens.",
++      "done": [
++        "quest.rf_sq_left.told"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.rf_sq_left.done"
++  ],
++  "reward": {
++    "xp": "M",
++    "marks": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_rf_sq_snares.json b/data/quests/q_rf_sq_snares.json
+new file mode 100644
+index 0000000..5344b4d
+--- /dev/null
++++ b/data/quests/q_rf_sq_snares.json
+@@ -0,0 +1,59 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "q_rf_sq_snares",
++  "draft": true,
++  "kind": "district",
++  "title": "Long Ears for Sale",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "frostshatter_peaks",
++  "heard": [],
++  "start": [
++    "labyrinth.rabbit_way"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "met",
++      "goal": "A Warrenkin mother at the frozen falls: her son went to check the snares and the snares were someone else's.",
++      "done": [
++        "quest.rf_sq_snares.met"
++      ]
++    },
++    {
++      "id": "s1",
++      "goal": "Follow the snare line down the storm gap to the hunters' camp.",
++      "done": [
++        "at:rc_road"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "The snare-men have him in a cage, already priced. Get him out.",
++      "done": [
++        "fight:enc_rf_sq_snares"
++      ]
++    },
++    {
++      "id": "told",
++      "goal": "Bring the boy back to the falls.",
++      "done": [
++        "quest.rf_sq_snares.told"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.rf_sq_snares.done"
++  ],
++  "reward": {
++    "xp": "M",
++    "marks": "S"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_rf_sq_stores.json b/data/quests/q_rf_sq_stores.json
+new file mode 100644
+index 0000000..0431512
+--- /dev/null
++++ b/data/quests/q_rf_sq_stores.json
+@@ -0,0 +1,52 @@
++// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
++{
++  "id": "q_rf_sq_stores",
++  "draft": true,
++  "kind": "district",
++  "title": "Winter Stores",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "frostshatter_peaks",
++  "heard": [],
++  "start": [
++    "labyrinth.rabbit_way"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "met",
++      "goal": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
++      "done": [
++        "quest.rf_sq_stores.met"
++      ]
++    },
++    {
++      "id": "s1",
++      "goal": "Bring meat up to the Warren. Whatever you can carry.",
++      "done": [
++        "has:meat"
++      ]
++    },
++    {
++      "id": "told",
++      "goal": "Give Brannoch the meat, and see who it goes to.",
++      "done": [
++        "quest.rf_sq_stores.told"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.rf_sq_stores.done"
++  ],
++  "reward": {
++    "xp": "S",
++    "marks": "S"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/text/fauna_lines.json b/data/text/fauna_lines.json
+new file mode 100644
+index 0000000..ba4b550
+--- /dev/null
++++ b/data/text/fauna_lines.json
+@@ -0,0 +1,394 @@
++{
++ "draft": true,
++ "about": "Azure Expanse creatures [DRAFT - Claude 2026-12-04]. Keyed by creature id. lore and rumours are ambient NPC lines in the Expanse (hearsay, not narration). companions: sight once per companion per creature (flag companion.<id>.saw.<creature>); peril when the creature's perilous move winds up (combat 0035 kits); weak once a fight after about 20 s with the creature above half health. The koi and the sky whale have sight only. Wade's lines are gestures.",
++ "creatures": {
++  "wl_luminous_koi": {
++   "name": "Luminous Koi",
++   "where": "The Shallows at night, round the Focusing Blooms",
++   "lore": [
++    {
++     "who": "Reefborn diver",
++     "line": "Follow the koi at night and you'll find the blooms. They feed where the light is."
++    },
++    {
++     "who": "Fisher",
++     "line": "Never net a koi. Bad luck for a month, and they glow in the net till dawn."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Reefborn child",
++     "line": "I counted the koi under our stilts. There's fewer this year. Nobody listens."
++    },
++    {
++     "who": "Old fisher",
++     "line": "When the koi go dark all at once, a storm's a day off. Every time."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "Glowing fish. Of course the fish glow. Why wouldn't they."
++    },
++    "rhen": {
++     "sight": "Look at them. Like sparks under the water."
++    },
++    "kaelin": {
++     "sight": "Oh. Oh, they're beautiful. Don't splash. Please don't splash."
++    },
++    "lirael": {
++     "sight": "The water's alive with them. Something in this sea is very old and very kind."
++    },
++    "wade": {
++     "sight": "He crouches at the edge of the water and watches the glow drift past his boots."
++    }
++   }
++  },
++  "wl_reef_warden": {
++   "name": "Reef Warden",
++   "where": "The reef breaks of the Shallows",
++   "lore": [
++    {
++     "who": "Reefborn diver",
++     "line": "The old turtles keep the reef. Leave the coral be and they'll leave you be."
++    },
++    {
++     "who": "Mother Sela",
++     "line": "A warden's shell carries every storm it's lived through. Count the rings sometime. From a distance."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Reefborn diver",
++     "line": "Saw a warden rear up at a Legion skiff. Skiff's still in two pieces on the bar."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "Sing to a warden and it settles. Calm water, calm beast. We've known that forever."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "That's a turtle the size of a house. I'm going round.",
++     "peril": "It's rearing! The water's going to come with it!",
++     "weak": "Shock it! It's soaked through and it hates lightning!"
++    },
++    "rhen": {
++     "sight": "Easy. It's guarding something. Don't step on the coral.",
++     "peril": "Tide slam! Get clear of the water!",
++     "weak": "Wet shell, open sky. Give it your storm."
++    },
++    "kaelin": {
++     "sight": "It's watching us. It's really old, isn't it?",
++     "peril": "It's going to slam! Jump back!",
++     "weak": "Calm it with water? Or Volt. Volt hurts it most, I think."
++    },
++    "lirael": {
++     "sight": "Don't fight it if you don't have to. Water calms it. Let me show you.",
++     "peril": "It's rearing! Off the wet stone!",
++     "weak": "Aqua settles it. If it won't settle, lightning will stop it."
++    },
++    "wade": {
++     "sight": "He lowers his sword and steps back off the coral, slowly.",
++     "peril": "He shoves you out of the wash as it rears.",
++     "weak": "He looks at the soaked shell, then at your storm hand."
++    }
++   }
++  },
++  "wl_azure_drake": {
++   "name": "Azure Drake",
++   "where": "Low over the Veils at dusk",
++   "lore": [
++    {
++     "who": "Reefborn diver",
++     "line": "Drakes fly the Veils at dusk. If one circles your boat twice, row for the stilts."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "The drakes dive at anything that glints. Wear dull steel on the water."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Fisher",
++     "line": "A drake took a whole net of fish off my boat. Net and all. I kept the boat."
++    },
++    {
++     "who": "Harbour hand",
++     "line": "Frost on a drake's wings and it falls like a stone. Ask anyone in Saltmouth."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "Drake! Up there! Don't stand where it can see you shine.",
++     "peril": "It's diving! Move!",
++     "weak": "Freeze its wings and it can't dive. Then it's just a big lizard."
++    },
++    "rhen": {
++     "sight": "A drake. Watch it wheel. It'll come down out of the sun.",
++     "peril": "Here it comes! Sidestep and hit it as it climbs!",
++     "weak": "Hoarfrost! Stiffen those wings!"
++    },
++    "kaelin": {
++     "sight": "It's beautiful. It's also looking right at us.",
++     "peril": "Dive! It's diving!",
++     "weak": "Ice on its wings! It can't dive with ice on its wings!"
++    },
++    "lirael": {
++     "sight": "It hunts the shine on the water. Keep your blade low.",
++     "peril": "It's coming down! Out of its line!",
++     "weak": "Cold slows it. Frost the wings."
++    },
++    "wade": {
++     "sight": "He tilts his blade so it stops catching the light.",
++     "peril": "He jerks his chin at the sky and steps aside.",
++     "weak": "He breathes on his gauntlet as if it were cold, then points at the drake."
++    }
++   }
++  },
++  "wl_sky_whale": {
++   "name": "Sky Whale",
++   "where": "The sky over the Expanse on calm days",
++   "lore": [
++    {
++     "who": "Reefborn elder",
++     "line": "The whales swim the sky when the sea is too small for them. That's what my mother told me."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "Nobody hunts a sky whale. Nobody who came home, anyway."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Reefborn child",
++     "line": "A whale went over so low I could see barnacles on its belly. It sang. The windows hummed."
++    },
++    {
++     "who": "Fisher",
++     "line": "When the whales come down to the sandbars, the deep's in a bad mood. Stay in harbour."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "Is that... a whale? In the sky? I'm not even going to ask."
++    },
++    "rhen": {
++     "sight": "Look up. Don't speak. Just look."
++    },
++    "kaelin": {
++     "sight": "It's singing. Can you hear it? The whole sky's humming."
++    },
++    "lirael": {
++     "sight": "Let it pass. Some things should only ever be watched."
++    },
++    "wade": {
++     "sight": "He stops walking and watches it cross the whole sky before he moves again."
++    }
++   }
++  },
++  "wl_abyssal_siren": {
++   "name": "Abyssal Siren",
++   "where": "The drowned dark of the Abyssal Graveyard",
++   "lore": [
++    {
++     "who": "Stormcaller",
++     "line": "If you hear singing in the Graveyard, sing back louder. Or go home."
++    },
++    {
++     "who": "Drowned Legion deserter",
++     "line": "We lost a whole watch to the singing. They walked off the deck smiling."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Reefborn diver",
++     "line": "The sirens hate a ringing note. Strike a bell and the song breaks. My uncle swore by it."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "The lure's the bait and the arms are the hook. Never swim toward a light down there."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "Something's down there with a light on a string. No. Absolutely not.",
++     "peril": "It's singing! Don't let it pull you! Hit it!",
++     "weak": "Ring it! A good ringing blow and it chokes on its own song!"
++    },
++    "rhen": {
++     "sight": "That glow isn't a lamp. Stay back from it.",
++     "peril": "The song! Fight the pull, then strike while it sings!",
++     "weak": "Thrum! Break its song!"
++    },
++    "kaelin": {
++     "sight": "I can hear it. It's... it's pretty. Why is it pretty?",
++     "peril": "I'm being pulled! Stop it singing!",
++     "weak": "Thrum silences it! I read that! Ring it!"
++    },
++    "lirael": {
++     "sight": "Don't look at the lure. Look at the arms.",
++     "peril": "It's singing! Hold your ground and hit it!",
++     "weak": "A ringing blow will break the song. Thrum."
++    },
++    "wade": {
++     "sight": "He takes a step toward the glow. Then he stops and shakes his head hard.",
++     "peril": "He grabs your shoulder and holds you against the pull.",
++     "weak": "He raps his blade on a rock. It rings. He points at the siren."
++    }
++   }
++  },
++  "wl_trench_behemoth": {
++   "name": "Trench Behemoth",
++   "where": "The deepest water of the Abyssal Graveyard",
++   "lore": [
++    {
++     "who": "Stormcaller",
++     "line": "There's one of it. Only one. The Graveyard is its house and the wrecks are its plates."
++    },
++    {
++     "who": "Reefborn elder",
++     "line": "It doesn't hunt. It waits. Everything down there comes to it in the end."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Drowned Legion deserter",
++     "line": "It bites on a beat: gape and bite, then rest. Count it out or don't go down."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "Light hurts its eyes. They've never seen any. A bright flare and it reels."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "That's not a fish. That's a cliff with teeth.",
++     "peril": "It's opening! Get out of its mouth!",
++     "weak": "Light! Blind the thing and hit the lures!"
++    },
++    "rhen": {
++     "sight": "Count the bites. It gapes and bites, then rests. We strike on the rest.",
++     "peril": "Gape! Clear the line!",
++     "weak": "Dawnlight in its eyes. Then the lures."
++    },
++    "kaelin": {
++     "sight": "It's so big I can't see the end of it.",
++     "peril": "It's going to bite! Move, move!",
++     "weak": "Dawnlight! It's never seen light! Use it!"
++    },
++    "lirael": {
++     "sight": "It doesn't want us. It's just hungry. That's worse.",
++     "peril": "Its mouth! Away from its mouth!",
++     "weak": "Blind it with light, then strike the lures after each bite."
++    },
++    "wade": {
++     "sight": "He sets his feet wide and starts counting under his breath.",
++     "peril": "He hauls you back by the collar as the jaws come down.",
++     "weak": "He shields his eyes against an imaginary glare and points at the beast."
++    }
++   }
++  },
++  "wl_veil_phantom": {
++   "name": "Veil Phantom",
++   "where": "The Veils at night",
++   "lore": [
++    {
++     "who": "Stormcaller",
++     "line": "We bless the drowned so they don't come back as rags. Mostly it works."
++    },
++    {
++     "who": "Reefborn diver",
++     "line": "A phantom carries a light it can't put out. Fire scares it. Nothing else does."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Fisher",
++     "line": "It wrapped round a skiff and the skiff came up empty. Clean. Like nobody'd ever been in it."
++    },
++    {
++     "who": "Stormcaller",
++     "line": "Burn the rags and the light inside goes thin. Then you can hurt it."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "A ghost with a lamp in it. I want to go home.",
++     "peril": "It's spreading! It wants to wrap you! Get out!",
++     "weak": "Burn its rags! Fire! Now!"
++    },
++    "rhen": {
++     "sight": "Pale thing in the water. Keep it in front of you.",
++     "peril": "Wings out! Dodge the wrap!",
++     "weak": "Pyre. Burn it. Its light won't change."
++    },
++    "kaelin": {
++     "sight": "It's got ribs. Why does it have ribs?",
++     "peril": "It's going to wrap you! Roll!",
++     "weak": "Fire! Its rags burn! Or pull its light out with Draw!"
++    },
++    "lirael": {
++     "sight": "Poor thing. It was drowned once. I'm almost sure of it.",
++     "peril": "Don't let it close round you!",
++     "weak": "Its ward never changes. Fire, or Draw."
++    },
++    "wade": {
++     "sight": "He makes a small sign over his heart that you haven't seen him make before.",
++     "peril": "He kicks you clear as its wings fold in.",
++     "weak": "He holds his hand to the nearest flame, then points at the rags."
++    }
++   }
++  },
++  "wl_barnacle_hulk": {
++   "name": "Barnacle Hulk",
++   "where": "The rocks of the tide line",
++   "lore": [
++    {
++     "who": "Reefborn child",
++     "line": "Don't sit on the big rocks at low tide. Some of them aren't rocks."
++    },
++    {
++     "who": "Fisher",
++     "line": "Its shell turns a blade. Its belly doesn't. Wait for the claws to come up."
++    }
++   ],
++   "rumours": [
++    {
++     "who": "Reefborn diver",
++     "line": "A ringing blow cracks the shell. My cousin did it with a pot. Don't ask."
++    },
++    {
++     "who": "Harbour hand",
++     "line": "One woke under a picnic in Saltmouth. They still talk about the pie."
++    }
++   ],
++   "companions": {
++    "saiya": {
++     "sight": "That rock just looked at me.",
++     "peril": "It's got hold! Pinch! Get loose!",
++     "weak": "Hit it when the claws go up. The red bit's soft."
++    },
++    "rhen": {
++     "sight": "Watch the rocks. One of them's breathing.",
++     "peril": "Claws open! It's going to grab!",
++     "weak": "Ring the shell and it cracks. Thrum!"
++    },
++    "kaelin": {
++     "sight": "Is that rock moving? That rock's moving.",
++     "peril": "It's going to pinch you!",
++     "weak": "Its belly! When the claws come up, its belly!"
++    },
++    "lirael": {
++     "sight": "Leave it be if it's sleeping. Let sleeping rocks lie.",
++     "peril": "Its claws! Back off!",
++     "weak": "The shell turns blades. Crack it with a ringing blow."
++    },
++    "wade": {
++     "sight": "He taps the nearest boulder with his boot before he trusts it.",
++     "peril": "He catches the claw on his blade and shoves it wide.",
++     "weak": "He lifts both fists over his head, then points at the soft red underside."
++    }
++   }
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/data/text/road_event_lines.json b/data/text/road_event_lines.json
+new file mode 100644
+index 0000000..182cbee
+--- /dev/null
++++ b/data/text/road_event_lines.json
+@@ -0,0 +1,238 @@
++{
++ "draft": true,
++ "about": "Road event lines [DRAFT - Claude 2026-12-04] for data/world/road_events.json (quests thread 0022). events: per id, line/done/lost replace the DRAFT wording; who is the person the lines name; ask is their call as the player comes within 25 m; thanks plays after done. companions: by event kind, start and done. Wade's are gestures.",
++ "events": {
++  "caravan_hollowhorns": {
++   "line": "Bellowing up the road: hollowhorns have hit a caravan. The drovers are crouched behind the wagons.",
++   "done": "The hollowhorns are down. The drovers count their wagons twice and press marks into your hand.",
++   "lost": "The wagons burn. The drovers who lived walk back the way they came.",
++   "who": "Drover",
++   "ask": "Don't stand in front of them! Get to the side! The side!",
++   "thanks": "We'd have been flat in the road. Take this. Don't argue."
++  },
++  "caravan_tithe": {
++   "line": "A Cult crew has stopped a merchant's wagon. They call it a tithe. The merchant's boy is on his knees.",
++   "done": "The tithe-takers are down. The merchant swears the Cult will hear of you, then thanks you anyway.",
++   "lost": "The wagon is gone, and the boy with it.",
++   "who": "Merchant",
++   "ask": "Please. They've got my son. Take the wagon, just leave him.",
++   "thanks": "They'll remember your face. ...So will I. Here. For the boy."
++  },
++  "caravan_thrall_night": {
++   "line": "Lanterns ahead, going out one by one. Thralls are in a caravan's camp.",
++   "done": "The last thrall falls. Someone relights a lantern, then another.",
++   "lost": "By the time you leave, no lantern is lit.",
++   "who": "Caravan guard",
++   "ask": "Light! Bring a light! They're in the tents!",
++   "thanks": "Stay till morning? Nobody here is going to sleep."
++  },
++  "caravan_towpath": {
++   "line": "Brinejaws have come up the bank at a towed barge. The towmen are swinging boathooks.",
++   "done": "The brinejaws slide back into the river, the ones that can. The towmen cheer you hoarse.",
++   "lost": "The barge drifts off downriver with nobody on the rope.",
++   "who": "Towman",
++   "ask": "Pull them up the bank! They're slow when they're dry!",
++   "thanks": "Ride the barge with us any time. Free. Forever."
++  },
++  "caravan_axle": {
++   "line": "A trader's cart sits nose-down with a snapped axle. She is trying to lift it alone.",
++   "done": "The cart rolls again. She gives you what she can spare and promises a good word in the city.",
++   "who": "Trader",
++   "ask": "Don't just watch. Grab the other end.",
++   "thanks": "You've got a back on you. I'll tell the yard you're good for it."
++  },
++  "migration_rimebacks": {
++   "line": "The rimebacks are coming down off the high snow, the whole tribe. A herders' camp is in their path.",
++   "done": "The tribe turns back up the slope. The herders strike camp before it changes its mind.",
++   "lost": "The camp is trampled flat. The herders are on the ridge, watching it go.",
++   "who": "Herder",
++   "ask": "Turn the lead one and the rest follow! Don't fight them all!",
++   "thanks": "We'll camp lower next winter. Much lower."
++  },
++  "migration_stiltwings": {
++   "line": "Stiltwings by the hundred, stepping through the shallows toward the far lake. They don't look at you. Let them pass.",
++   "done": "The last stiltwing steps out of the water and the lake goes still."
++  },
++  "migration_hollowhorn_herd": {
++   "line": "A hollowhorn herd is crossing the highway. It goes on forever. Strike one and the whole herd turns.",
++   "done": "The herd has crossed. The road is a churned brown ribbon, and quiet."
++  },
++  "migration_bear_wake": {
++   "line": "Bears woken early from their dens have come down starving to the road. They've found a woodcutters' cart.",
++   "done": "The bears are down. The woodcutters won't walk this road again before spring.",
++   "lost": "The cart lies on its side. The woodcutters are gone into the trees.",
++   "who": "Woodcutter",
++   "ask": "Up the tree! No, they climb! Down! Run!",
++   "thanks": "Spring. We'll come back in spring. With more of us."
++  },
++  "cult_patrol": {
++   "line": "Hooded riders on the road ahead, a Cult patrol. They have seen you.",
++   "done": "The patrol is down. Someone will miss them at the next shrine."
++  },
++  "cult_prisoners": {
++   "line": "A Cult cart rattles past with people chained in the back. Its guards walk beside it.",
++   "done": "The chains come off. The prisoners scatter toward the city without a word, and one comes back to say thank you.",
++   "lost": "The cart is gone, and the people in it.",
++   "who": "Prisoner",
++   "ask": "Help us! Please! They're taking us to the shrine!",
++   "thanks": "I'll tell my mother your face. She lights a candle for every face."
++  },
++  "cult_heralds": {
++   "line": "A herald walks the road under a Cult banner and rings a bell. A column follows him.",
++   "done": "The bell is quiet. Nobody follows it now.",
++   "lost": "The bell rings on down the road, and the column grows.",
++   "who": "Herald",
++   "ask": "Walk with us. The end is kind. The end is coming anyway."
++  },
++  "cult_patrol_passing": {
++   "line": "Hooves in the fog, a lot of them. A Cult column. They haven't seen you. Get off the road and let it pass.",
++   "done": "The column has passed. You hear it for a long time after."
++  },
++  "storm_fire": {
++   "line": "Lightning has struck a hay wagon. The fire is spreading to the next, and the horses are screaming.",
++   "done": "The fire's out. The farmers lost a wagon and kept the rest.",
++   "lost": "The wagons are ash. The horses broke loose and ran.",
++   "who": "Farmer",
++   "ask": "The horses! Cut the horses loose!",
++   "thanks": "One wagon. We can lose one wagon. Thank you."
++  },
++  "dry_grassfire": {
++   "line": "A grassfire is racing across the dry plain toward a drovers' camp, pushed by the wind.",
++   "done": "The fire burns out against the road. The camp is black at the edges and whole in the middle.",
++   "lost": "The camp is gone. The drovers stand on the road with what they carried.",
++   "who": "Drover",
++   "ask": "Burn a line! Wet the tents! Anything!",
++   "thanks": "Whole in the middle. That's all a body asks."
++  },
++  "fog_ambush": {
++   "line": "The fog has swallowed the road. Something is breathing in it, more than one something.",
++   "done": "They're down. The fog doesn't feel any thinner."
++  },
++  "flooded_ford": {
++   "line": "The rain has the ford running high. A family is stuck on the far bank with a mule that won't go in.",
++   "done": "Everyone is across, mule included. They're soaked through and laughing.",
++   "who": "Grandmother",
++   "ask": "Don't stand there gawping. Take the mule. I'll take the children.",
++   "thanks": "Soaked to the bone and still alive. That's a good day on this road."
++  },
++  "fog_lost": {
++   "line": "A voice in the fog, calling a name over and over. A shepherd has lost the road and her boy.",
++   "done": "You find the boy sitting on a milestone, very cross. His mother can't stop holding him.",
++   "who": "Shepherd",
++   "ask": "Have you seen a boy? This high? Red hood? Please.",
++   "thanks": "He'll be grounded till he's forty. Thank you. Thank you."
++  },
++  "snow_stranded": {
++   "line": "A sledge has gone over in the snow and its people are huddled behind it. Rimebacks are circling.",
++   "done": "The rimebacks are down. You get the sledge upright and its people moving.",
++   "lost": "The sledge is half buried. Nobody is behind it any more.",
++   "who": "Sledge driver",
++   "ask": "They're circling! Get between us and them!",
++   "thanks": "Ride with us to the next fire. You've earned the warm side."
++  },
++  "storm_warden_hunt": {
++   "line": "Lightning shows a Warden on the road with its pack, hunting in the storm. It has seen you and it will not stop.",
++   "done": "The Warden is down. It never once gave ground.",
++   "who": "Warden",
++   "ask": "You. Human. Stand and be measured, or be run down."
++  },
++  "refugees_hunted": {
++   "line": "People from a burned settlement on the road with what they could carry. A Hulk is following them.",
++   "done": "The Hulk is down. The refugees walk on toward the city, faster now.",
++   "lost": "You find the refugees' bundles on the road later. Only the bundles.",
++   "who": "Refugee",
++   "ask": "It's been behind us since the river! It doesn't stop!",
++   "thanks": "Is the city taking people? Tell me the city's taking people."
++  }
++ },
++ "companions": {
++  "caravan": {
++   "saiya": {
++    "start": "Somebody's having a worse day than us. Let's go spoil theirs.",
++    "done": "Check they've still got their purse. People get robbed twice on bad days."
++   },
++   "rhen": {
++    "start": "Wagons under attack! Ride!",
++    "done": "They'll make it now. The road's clear."
++   },
++   "kaelin": {
++    "start": "They need help! Come on!",
++    "done": "Everyone's all right. I think everyone's all right."
++   },
++   "lirael": {
++    "start": "People hurt ahead. Hurry.",
++    "done": "Let me see to the hurt ones before we go."
++   },
++   "wade": {
++    "start": "He's already running toward the wagons.",
++    "done": "He helps a drover back to his feet without a word."
++   }
++  },
++  "migration": {
++   "saiya": {
++    "start": "Big animals, lots of them. I say we let them have the road.",
++    "done": "Well. That was a lot of animal."
++   },
++   "rhen": {
++    "start": "A herd on the move. Don't spook them. Let them pass or turn the lead.",
++    "done": "Gone over the rise. The road's ours again."
++   },
++   "kaelin": {
++    "start": "Look how many there are. Where are they all going?",
++    "done": "They didn't even notice us. I don't know if that's good."
++   },
++   "lirael": {
++    "start": "They're only moving with the season. Give them room.",
++    "done": "Safe travels to them. And to us."
++   },
++   "wade": {
++    "start": "He stops at the roadside and waits with his arms folded.",
++    "done": "He steps back onto the churned road."
++   }
++  },
++  "cult_patrol": {
++   "saiya": {
++    "start": "Hoods on the road. The best kind of trouble.",
++    "done": "One less patrol. The shrines will notice."
++   },
++   "rhen": {
++    "start": "Cult riders. Keep your head down or draw.",
++    "done": "They won't report back. Good."
++   },
++   "kaelin": {
++    "start": "Cultists. Should we hide? We should hide. Or not?",
++    "done": "They had people with them. They had people."
++   },
++   "lirael": {
++    "start": "Cult on the road. If they have prisoners, the prisoners first.",
++    "done": "The road's clean of them. For now."
++   },
++   "wade": {
++    "start": "His hand settles on his sword hilt and stays there.",
++    "done": "He kicks the fallen bell into the ditch."
++   }
++  },
++  "weather": {
++   "saiya": {
++    "start": "Of course. Weather. On top of everything.",
++    "done": "I'm soaked. I'm cold. We won. In that order."
++   },
++   "rhen": {
++    "start": "The sky's turned. Mind your footing.",
++    "done": "Storm's moving on. So should we."
++   },
++   "kaelin": {
++    "start": "I can't see anything. Stay close to me?",
++    "done": "It's clearing. It's actually clearing."
++   },
++   "lirael": {
++    "start": "The weather's turned on someone. Listen.",
++    "done": "Everyone's out of it. Let's go before it turns again."
++   },
++   "wade": {
++    "start": "He pulls his cloak tight and heads into it.",
++    "done": "He wrings out his cloak and keeps walking."
++   }
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/data/world/bounties.json b/data/world/bounties.json
+index 0bb7ab6..7920a45 100644
+--- a/data/world/bounties.json
++++ b/data/world/bounties.json
+@@ -600,13 +600,243 @@
+     700
+    ],
+    "cooldownDays": 4
++  },
++  {
++   "id": "well_poisoners",
++   "title": "Someone at the well at night",
++   "size": "small",
++   "by": "verge",
++   "text": "Three nights running, someone has been at the well in {site} and the water's gone bitter. The yard-keeper saw hoods. Make it stop.",
++   "regions": {
++    "endless_reach": 2
++   },
++   "site": "w_two_wells",
++   "waves": [
++    [
++     {
++      "kind": "cultist",
++      "count": [
++       0,
++       2,
++       3,
++       3,
++       4
++      ],
++      "boss": false
++     },
++     {
++      "kind": "cult_adept",
++      "count": [
++       0,
++       0,
++       1,
++       1,
++       1
++      ],
++      "boss": false
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    50,
++    55,
++    60,
++    70
++   ],
++   "goods": {
++    "clan_jerky": 3,
++    "horn": 1
++   },
++   "cooldownDays": 3
++  },
++  {
++   "id": "rustlers",
++   "title": "Rustlers in the tall grass",
++   "size": "medium",
++   "by": "verge",
++   "text": "Raiders out of the tall grass are taking the herds near {site}, a few head a night. The herders can't fight them and can't afford to lose more.",
++   "regions": {
++    "endless_reach": 2
++   },
++   "until": 4,
++   "site": "w_millbrook",
++   "waves": [
++    [
++     {
++      "kind": "raider",
++      "count": [
++       0,
++       3,
++       4,
++       4,
++       0
++      ],
++      "boss": false
++     }
++    ],
++    [
++     {
++      "kind": "raider",
++      "count": [
++       0,
++       1,
++       1,
++       1,
++       0
++      ],
++      "boss": true,
++      "note": "their rider-boss"
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    55,
++    60,
++    65,
++    0
++   ],
++   "goods": {
++    "plains_milk": 3,
++    "cloth_and_hide_rough": 2
++   },
++   "cooldownDays": 3
++  },
++  {
++   "id": "pelt_hunters",
++   "title": "Hunters after long ears",
++   "size": "medium",
++   "by": "verge",
++   "text": "Men from the city are on the Warren's paths with snares, after Rabbit Folk ears to sell as curios. The Warren has nothing to pay with but food and a debt it won't forget.",
++   "regions": {
++    "frostshatter_peaks": 3
++   },
++   "site": "w_warren_falls",
++   "waves": [
++    [
++     {
++      "kind": "raider",
++      "count": [
++       0,
++       0,
++       3,
++       4,
++       4
++      ],
++      "boss": false
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    0,
++    25,
++    25,
++    30
++   ],
++   "goods": {
++    "deep_mushroom_pie": 2,
++    "root": 4
++   },
++   "cooldownDays": 4
++  },
++  {
++   "id": "cutters_night",
++   "title": "Thralls at the cutters' hamlet",
++   "size": "medium",
++   "by": "verge",
++   "text": "A thrall pack has found the cutters' hamlet near {site}. They bar the doors at dusk and listen to the scratching. Clear the pack.",
++   "regions": {
++    "ice_range": 2
++   },
++   "site": "waystone_ice_range",
++   "waves": [
++    [
++     {
++      "kind": "thrall_pack",
++      "count": [
++       0,
++       3,
++       4,
++       5,
++       5
++      ],
++      "boss": false
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    55,
++    60,
++    70,
++    80
++   ],
++   "goods": {
++    "warming_tea": 2,
++    "cloth_and_hide_oiled": 1
++   },
++   "cooldownDays": 3
++  },
++  {
++   "id": "canopy_binders",
++   "title": "Binders under the canopy",
++   "size": "large",
++   "by": "verge",
++   "text": "Binders are nesting in the trunks under the canopy village by {site}. Two children are already missing. Burn the nest out.",
++   "regions": {
++    "verdant_veil": 3
++   },
++   "site": "waystone_verdant_veil",
++   "waves": [
++    [
++     {
++      "kind": "binder",
++      "count": [
++       0,
++       0,
++       2,
++       3,
++       3
++      ],
++      "boss": false
++     }
++    ],
++    [
++     {
++      "kind": "binder",
++      "count": [
++       0,
++       0,
++       1,
++       1,
++       1
++      ],
++      "boss": true,
++      "note": "the nest queen"
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    0,
++    145,
++    160,
++    190
++   ],
++   "goods": {
++    "menders_poultice": 2,
++    "root_truffles": 1
++   },
++   "cooldownDays": 4
+   }
+  ],
+  "model": {
+   "lifetimeMarks": {
+-   "casual": 4877,
+-   "keen": 13006,
+-   "devoted": 26011
++   "casual": 3763,
++   "keen": 10033,
++   "devoted": 20067
+   },
+   "daysPerAct": [
+    10,
+diff --git a/scripts/Remiris/Systems/Bounties.cs b/scripts/Remiris/Systems/Bounties.cs
+index a26cddf..50bb3f9 100644
+--- a/scripts/Remiris/Systems/Bounties.cs
++++ b/scripts/Remiris/Systems/Bounties.cs
+@@ -32,7 +32,13 @@ public static class Bounties
+ 
+     public sealed record FoeRow(string Kind, int[] Count, bool Boss, string Note);
+     public sealed record Template(string Id, string Title, string Text, string Size, Dictionary<string, int> Regions, int Until, string Site,
+-        Dictionary<string, string> KindByRegion, List<List<FoeRow>> Waves, int[] Pay, int CooldownDays, bool SeedOnly);
++        Dictionary<string, string> KindByRegion, List<List<FoeRow>> Waves, int[] Pay, int CooldownDays, bool SeedOnly)
++    {
++        /// <summary>12/04 Verge bounties: "verge" = posted by the people past the wall, paid partly in what they have.</summary>
++        public string By { get; init; } = "";
++        public Dictionary<string, int> Goods { get; init; } = new();
++        public bool Verge => By == "verge";
++    }
+     public sealed record Posting(string Id, Template T, string Region, string State, int Posted, bool Seeded, string Site, string Title, string Text, int Pay);
+ 
+     public static readonly Dictionary<string, Template> Templates = new();
+@@ -80,6 +86,11 @@ public static class Bounties
+                     t.TryGetProperty("kindByRegion", out var kb) ? kb.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()) : new(),
+                     waves, t.GetProperty("pay").EnumerateArray().Select(x => x.GetInt32()).ToArray(),
+                     t.TryGetProperty("cooldownDays", out var cd) ? cd.GetInt32() : 3, t.TryGetProperty("seedOnly", out var so) && so.GetBoolean());
++                tp = tp with
++                {
++                    By = S("by"),
++                    Goods = t.TryGetProperty("goods", out var gd) ? gd.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetInt32()) : new(),
++                };
+                 Templates[tp.Id] = tp;
+             }
+         }
+@@ -253,11 +264,19 @@ public static class Bounties
+         if (!Templates.TryGetValue(tid, out var t)) return null;
+         var fill = FillFor(id);
+         string why = WorldState.Get(K(id, "why"));
+-        string text = WorldContent.Fill(t.Text, fill) + (why.Length > 0 && WorldState.Get(K(id, "seeded")).Length > 0 ? $" ({why}.)" : "");
++        string text = WorldContent.Fill(t.Text, fill) + (why.Length > 0 && WorldState.Get(K(id, "seeded")).Length > 0 ? $" ({why}.)" : "") + GoodsLine(t);
+         return new Posting(id, t, region, StateOf(id), WorldState.GetInt(K(id, "posted")), WorldState.Get(K(id, "seeded")).Length > 0,
+             WorldState.Get(K(id, "site")), WorldContent.Fill(t.Title, fill), text, PayFor(id));
+     }
+ 
++    /// <summary>12/04 Verge: " Also pays: 3 Clan jerky, a Horn." ("" when the template pays only marks).</summary>
++    public static string GoodsLine(Template t)
++    {
++        if (t.Goods.Count == 0) return "";
++        var parts = t.Goods.Select(g => (Items.Get(g.Key)?.Name ?? g.Key) is var n && g.Value == 1 ? n : $"{g.Value} {n}");
++        return (t.Verge ? " They pay what they can, and the rest in kind: " : " Also pays: ") + string.Join(", ", parts) + ".";
++    }
++
+     /// <summary>What a board in this region lists: its own postings. The Guard post (region "city") lists every region's.</summary>
+     public static List<Posting> BoardFor(string region)
+     {
+@@ -335,6 +354,7 @@ public static class Bounties
+         var (tid, region) = Split(id);
+         int pay = PayFor(id);
+         Purse.Earn(pay, "bounty." + tid);
++        foreach (var (item, n) in Templates[tid].Goods) Items.Give(item, n);   // 12/04 Verge: the rest in what they have
+         WorldState.Add(K(id, "count"));
+         WorldState.Add("bounty.paid");
+         var board = BoardIds(region); board.Remove(tid); SetBoard(region, board);
+@@ -377,6 +397,8 @@ public static class Bounties
+             }
+             if (t.KindByRegion.Count > 0) foreach (var r in t.Regions.Keys) if (!t.KindByRegion.ContainsKey(r)) errs.Add($"bounties: {t.Id} has no beast for {r}");
+             foreach (var r in t.Regions.Keys) if (r != "city" && WorldMap.RegionById(r) == null) errs.Add($"bounties: {t.Id} region {r} is not on the map");
++            foreach (var g in t.Goods.Keys) if (!Items.Known(g)) errs.Add($"bounties: {t.Id} pays unknown goods {g}");
++            if (t.Verge && (t.Goods.Count == 0 || t.Regions.ContainsKey("city"))) errs.Add($"bounties: {t.Id} is a Verge bounty, so it pays goods and is never on the city board");
+         }
+         // a run: post, take, win, collect; the repeat pays less; a seed pays more
+         var snap = StoryFlags.All.ToList();
+diff --git a/scripts/Remiris/Systems/Merchants.cs b/scripts/Remiris/Systems/Merchants.cs
+index dabeeb7..ceeab2d 100644
+--- a/scripts/Remiris/Systems/Merchants.cs
++++ b/scripts/Remiris/Systems/Merchants.cs
+@@ -19,6 +19,10 @@ public static class Merchants
+     public sealed class Def
+     {
+         public string District = "", Name = "", Kind = "", Needs = "";
++        /// <summary>12/04 Verge trade posts: a counter out in a region ("district" is the post id), at a map place or waystone;
++        /// shut while its settlement is raided or burned (the raid cycle).</summary>
++        public bool Post;
++        public string Region = "", At = "", Settlement = "";
+         public float Lean = 1f;
+         public bool Fence;
+         public readonly List<Stock> Items = new();
+@@ -54,6 +58,10 @@ public static class Merchants
+                     Kind = m.GetProperty("kind").GetString() ?? "", Lean = (float)m.GetProperty("lean").GetDouble(),
+                     Fence = m.TryGetProperty("fence", out var fe) && fe.ValueKind == JsonValueKind.True,
+                     Needs = m.TryGetProperty("needs", out var nd) ? nd.GetString() ?? "" : "",
++                    Post = m.TryGetProperty("post", out var po) && po.ValueKind == JsonValueKind.True,
++                    Region = m.TryGetProperty("region", out var rg) ? rg.GetString() ?? "" : "",
++                    At = m.TryGetProperty("at", out var at) ? at.GetString() ?? "" : "",
++                    Settlement = m.TryGetProperty("settlement", out var st) ? st.GetString() ?? "" : "",
+                 };
+                 foreach (var s in m.GetProperty("stock").EnumerateArray())
+                     d.Items.Add(new Stock(s.GetProperty("item").GetString() ?? "", s.TryGetProperty("fromAct", out var fa) ? fa.GetInt32() : 1));
+@@ -73,16 +81,33 @@ public static class Merchants
+         if (WorldMap.PlayerAt?.Invoke() is not { } p) return "";
+         var near = WorldMap.Districts.Select(d => (d, dist: (d.X - p.x) * (d.X - p.x) + (d.Z - p.z) * (d.Z - p.z)))
+             .Where(x => x.dist <= Reach * Reach).OrderBy(x => x.dist).FirstOrDefault();
+-        return near.d?.Id ?? "";
++        if (near.d != null) return near.d.Id;
++        Ensure();
++        foreach (var m in All.Values.Where(m => m.Post))
++            if (SpotOf(m) is { } s && (s.x - p.x) * (s.x - p.x) + (s.z - p.z) * (s.z - p.z) <= Reach * Reach) return m.District;
++        return "";
++    }
++
++    /// <summary>Where a trade post stands on the map (its place or waystone), null if unknown.</summary>
++    public static (float x, float z)? SpotOf(Def m)
++    {
++        if (m == null || m.At.Length == 0) return null;
++        var pl = WorldMap.Places.FirstOrDefault(x => x.Id == m.At);
++        if (pl != null) return (pl.X, pl.Z);
++        var ws = WorldMap.Waystones.FirstOrDefault(x => x.Id == m.At);
++        return ws != null ? (ws.X, ws.Z) : null;
+     }
+ 
++    public static IEnumerable<Def> Posts() { Ensure(); return All.Values.Where(m => m.Post); }
++
+     /// <summary>"" when the merchant trades now, else why not.</summary>
+     public static string Shut(string district)
+     {
+         var d = Of(district);
+         if (d == null) return "No one trades here.";
+         if (WorldState.Get(DistrictPrice.StateKey(district)) == "lost") return "The shutters are nailed. The district has gone dark.";
+-        if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return "The doorman looks at your boots and says they're closed to you.";
++        if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return d.Post ? "The hatch stays shut. Nobody here knows you." : "The doorman looks at your boots and says they're closed to you.";
++        if (d.Settlement.Length > 0 && RaidCycle.StateOf(d.Settlement) is "raided" or "burned") return "The yard is empty. Everyone who could leave has left.";
+         return "";
+     }
+ 
+@@ -141,7 +166,7 @@ public static class Merchants
+         if (d == null || it == null || it.Unsellable || it.Price <= 0) return 0;
+         if (it.FenceOnly && !d.Fence) return 0;
+         if (PackGear.HeldByWear(item)) return 0;   // the armour on your back is not for sale
+-        if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate));
++        if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate * (Purse.PlaceMult?.Invoke() ?? 1f)));
+         return Purse.SellPrice(it.Price, fence: d.Fence);
+     }
+ 
+@@ -164,6 +189,13 @@ public static class Merchants
+             foreach (var s in d.Items) if (Items.Get(s.Item) is { Unsellable: true }) errs.Add($"merchants: {d.District} sells {s.Item}, which is a unique");
+         }
+         foreach (var dist in WorldMap.Districts) if (!All.ContainsKey(dist.Id)) errs.Add($"merchants: district {dist.Id} has no merchant");
++        _ = RaidCycle.Burned().Count();   // loads the settlements
++        foreach (var m in All.Values.Where(m => m.Post))
++        {
++            if (SpotOf(m) == null) errs.Add($"merchants: trade post {m.District} stands at unknown {m.At}");
++            if (WorldMap.RegionById(m.Region) == null || m.Region is "lucendra" or "old_castle") errs.Add($"merchants: trade post {m.District} is not in a Verge region ({m.Region})");
++            if (m.Settlement.Length > 0 && !RaidCycle.Settlements.Any(x => x.Id == m.Settlement)) errs.Add($"merchants: trade post {m.District} names unknown settlement {m.Settlement}");
++        }
+         if (!All.Values.Any(d => d.Fence)) errs.Add("merchants: no fence anywhere");
+         int top = All.Values.SelectMany(d => d.Items).Select(s => Items.Get(s.Item)?.Price ?? 0).DefaultIfEmpty(0).Max();
+         if (top < 10000) errs.Add($"merchants: the dearest thing for sale is {top}; the money scale wants sinks toward 100,000");
+diff --git a/scripts/Remiris/Systems/PackGear.cs b/scripts/Remiris/Systems/PackGear.cs
+index bba418d..373b80b 100644
+--- a/scripts/Remiris/Systems/PackGear.cs
++++ b/scripts/Remiris/Systems/PackGear.cs
+@@ -25,7 +25,7 @@ public static class PackGear
+     public static IEnumerable<int> WornBy(string id) => new[] { 0, 1 }.Where(s => !string.IsNullOrEmpty(id) && Growth.WornOf(s) == id);
+ 
+     /// <summary>True when selling one would leave a worn armour with no body under it.</summary>
+-    public static bool HeldByWear(string id) => WornBy(id).Count() >= Items.Count(id);
++    public static bool HeldByWear(string id) { int worn = WornBy(id).Count(); return worn > 0 && worn >= Items.Count(id); }
+ 
+     /// <summary>Move a loot weapon from the pack to the hands' grid. "" on success, else why not.</summary>
+     public static string TakeInHand(Remiris.Inventory.InventoryComponent inv, string id)
+diff --git a/scripts/Remiris/Systems/RoadEvents.cs b/scripts/Remiris/Systems/RoadEvents.cs
+index 6e1cb15..82320f3 100644
+--- a/scripts/Remiris/Systems/RoadEvents.cs
++++ b/scripts/Remiris/Systems/RoadEvents.cs
+@@ -19,6 +19,9 @@ namespace Remiris.Systems;
+ public static class RoadEvents
+ {
+     public const string DataPath = "res://data/world/road_events.json";
++    /// <summary>The story thread's lines (12/04): per event line/done/lost/who/ask/thanks, and companion start/done lines by kind.</summary>
++    public const string LinesPath = "res://data/text/road_event_lines.json";
++    public static float AskReach = 25f;
+     public const string EncPrefix = "enc_road_", Prefix = "road.";
+     public static readonly string[] Kinds = { "caravan", "migration", "cult_patrol", "weather" };
+     public static readonly string[] Parts = { "dawn", "day", "dusk", "night" };
+@@ -31,6 +34,7 @@ public static class RoadEvents
+     {
+         public string Id = "", Kind = "", Title = "", Line = "", Done = "", Lost = "", Needs = "", Virtue = "", Item = "";
+         public string Win = "", Protect = "", Help = "", Hint = "";
++        public string Who = "", Ask = "", Thanks = "";
+         public string[] Regions = Array.Empty<string>(), PartsAt = Array.Empty<string>(), Weather = Array.Empty<string>();
+         public int ActFrom = 1, ActTo = 5;
+         public int[] Marks = new int[5];
+@@ -39,6 +43,10 @@ public static class RoadEvents
+     }
+ 
+     public static readonly Dictionary<string, Def> All = new();
++    /// <summary>Companion lines by event kind: kind -> companion -> ("start" | "done") -> line.</summary>
++    public static readonly Dictionary<string, Dictionary<string, Dictionary<string, string>>> Companion = new();
++    /// <summary>The live event's "ask" has been called (the person called out as a player came near).</summary>
++    public static bool Asked;
+     public static float TickSeconds = 30f, ChancePerTick = 0.08f, GapMinutes = 7f, AheadMin = 55f, AheadMax = 80f, HelpSeconds = 6f, HelpReach = 12f, LapseM = 220f;
+     public static int CooldownDays = 2;
+     public static float ShareMin = 0.55f, ShareMax = 0.65f;
+@@ -99,9 +107,58 @@ public static class RoadEvents
+             }
+         }
+         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException) { errs.Add("road events: " + ex.Message); }
++        errs.AddRange(LoadLines());
+         return errs;
+     }
+ 
++    /// <summary>The story thread's wording over the generator's DRAFT lines (missing file = keep the DRAFT lines).</summary>
++    public static List<string> LoadLines(string path = LinesPath)
++    {
++        var errs = new List<string>();
++        Companion.Clear();
++        if (!Godot.FileAccess.FileExists(path)) return errs;
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
++            var r = doc.RootElement;
++            static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
++            if (r.TryGetProperty("events", out var evs))
++                foreach (var e in evs.EnumerateObject())
++                {
++                    if (!All.TryGetValue(e.Name, out var d)) { errs.Add($"road events: lines for unknown event {e.Name}"); continue; }
++                    string L(string k, string was) => S(e.Value, k) is { Length: > 0 } v ? v : was;
++                    d.Line = L("line", d.Line); d.Done = L("done", d.Done); d.Lost = L("lost", d.Lost);
++                    d.Who = L("who", d.Who); d.Ask = L("ask", d.Ask); d.Thanks = L("thanks", d.Thanks);
++                }
++            if (r.TryGetProperty("companions", out var cs))
++                foreach (var k in cs.EnumerateObject())
++                {
++                    var byCo = Companion[k.Name] = new();
++                    foreach (var co in k.Value.EnumerateObject())
++                        byCo[co.Name] = co.Value.EnumerateObject().Where(x => x.Value.ValueKind == JsonValueKind.String).ToDictionary(x => x.Name, x => x.Value.GetString() ?? "");
++                }
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { errs.Add("road events: lines: " + ex.Message); }
++        return errs;
++    }
++
++    /// <summary>A companion's line for an event kind ("start" or "done"; "" = none).</summary>
++    public static string CompanionLine(string kind, string companion, string when)
++    {
++        Ensure();
++        return Companion.TryGetValue(kind ?? "", out var byCo) && byCo.TryGetValue(companion ?? "", out var l) && l.TryGetValue(when, out var line) ? line : "";
++    }
++
++    /// <summary>The person's call as a player comes near (once per event). True when it played.</summary>
++    public static bool CallOut(Remiris.Player.PlayerController p)
++    {
++        var e = Get(Live);
++        if (e == null || Asked || e.Ask.Length == 0) return false;
++        Asked = true;
++        p?.Post(e.Who.Length > 0 ? $"{e.Who}: {e.Ask}" : e.Ask);
++        return true;
++    }
++
+     public static Def Get(string id) { Ensure(); return All.TryGetValue(id ?? "", out var d) ? d : null; }
+     static string K(string id, string what) => WorldState.ValuePrefix + Prefix + id + "." + what;
+     public static int LastDay(string id) => WorldState.GetInt(Prefix + id + ".day", -999);
+@@ -166,11 +223,11 @@ public static class RoadEvents
+         Install();
+         var e = Get(id);
+         if (e == null || Live.Length > 0) return null;
+-        Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f;
++        Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f; Asked = false;
+         WorldState.Set(Prefix + id + ".day", day);
+         WorldState.Add(Prefix + "started");
+-        player?.Post(e.Line);
+-        if (!e.Fight) { if (e.Hint.Length > 0) player?.Post(e.Hint); return null; }
++        player?.Post(e.Line + (!e.Fight && e.Hint.Length > 0 ? "\n" + e.Hint : ""));
++        if (!e.Fight) return null;
+         var enc = EncounterDef(id, act);
+         StoryFlags.ClearPrefix("encounter." + enc.Id + ".");
+         Encounters.Put(enc);
+@@ -214,7 +271,7 @@ public static class RoadEvents
+             if (e.Item.Length > 0) Items.Give(e.Item, 1);
+             WorldState.Add(Prefix + id + ".count");
+             RunStats.Bump("road_events");
+-            p?.Post(e.Done);
++            p?.Post(e.Done + (e.Thanks.Length > 0 ? "\n" + (e.Who.Length > 0 ? $"{e.Who}: {e.Thanks}" : e.Thanks) : ""));   // one post: a second would replace the first
+         }
+         else if (outcome == "lost" && e.Lost.Length > 0) p?.Post(e.Lost);
+         Ended?.Invoke(id, outcome);
+@@ -260,7 +317,7 @@ public static class RoadEvents
+             if (d.Marks.Length != 5) errs.Add($"road events: {d.Id} needs five pays");
+             if (d.Virtue.Length > 0 && Virtues.Index(d.Virtue) < 0) errs.Add($"road events: {d.Id} virtue power {d.Virtue}");
+             if (d.Item.Length > 0 && !Items.Known(d.Item)) errs.Add($"road events: {d.Id} gives unknown {d.Item}");
+-            foreach (var t in new[] { d.Title, d.Line, d.Done, d.Lost, d.Hint })
++            foreach (var t in new[] { d.Title, d.Line, d.Done, d.Lost, d.Hint, d.Ask, d.Thanks })
+                 foreach (var word in t.ToLowerInvariant().Split(' ', ',', '.', ':', ';', '!', '?'))
+                     if (Compass.Any(c => word == c || word == c + "ern" || word == c + "ward")) errs.Add($"road events: {d.Id} says \"{word}\" (no compass words)");
+             for (int a = d.ActFrom; d.Fight && a <= d.ActTo; a++)
+@@ -302,6 +359,7 @@ public partial class RoadWatch : Node
+             var e = RoadEvents.Get(RoadEvents.Live);
+             float dist = (p.GlobalPosition with { Y = 0 }).DistanceTo(RoadEvents.LiveAt with { Y = 0 });
+             if (dist > RoadEvents.LapseM) { RoadEvents.Finish("lapsed", p); return; }
++            if (dist <= RoadEvents.AskReach) RoadEvents.CallOut(p);
+             if (e != null && !e.Fight && dist <= RoadEvents.HelpReach && (_help += delta) >= 1.0)
+             {
+                 _help = 0;
+diff --git a/scripts/Remiris/Systems/Wealth.cs b/scripts/Remiris/Systems/Wealth.cs
+index 904c779..75aaf70 100644
+--- a/scripts/Remiris/Systems/Wealth.cs
++++ b/scripts/Remiris/Systems/Wealth.cs
+@@ -30,6 +30,12 @@ public static class Wealth
+         static readonly HashSet<string> CityRegions = new() { "lucendra", "old_castle" };
+     /// <summary>True when the player stands in the Verge. Default: outside the city regions on the world map.</summary>
+     public static Func<bool> InVerge = DefaultInVerge;
++    /// <summary>12/04 Verge (quests thread): what a city mark is worth by region (prices.json verge.regionWorth): the farther
++    /// from the wall, the less it buys. Regions not listed use <see cref="MarkWorth"/>.</summary>
++    public static readonly Dictionary<string, float> RegionWorth = new();
++    /// <summary>The map region the player stands in ("" = unknown). Tests set it.</summary>
++    public static Func<string> RegionNow = DefaultRegion;
++    public static float WorthIn(string region) { Ensure(); return RegionWorth.TryGetValue(region ?? "", out var w) ? w : MarkWorth; }
+     static bool _loaded, _installed;
+ 
+     public static List<string> Load()
+@@ -45,6 +51,9 @@ public static class Wealth
+             foreach (var t in w.GetProperty("tiers").EnumerateArray()) Tiers.Add(new(t.GetProperty("id").GetString(), t.GetProperty("from").GetInt32(), t.TryGetProperty("flag", out var fl) ? fl.GetString() : ""));
+             var v = r.GetProperty("verge");
+             MarkWorth = v.GetProperty("markWorth").GetSingle(); TraderBuyRate = v.GetProperty("traderBuyRate").GetSingle();
++            RegionWorth.Clear();
++            if (v.TryGetProperty("regionWorth", out var rw))
++                foreach (var kv in rw.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.Number) RegionWorth[kv.Name] = kv.Value.GetSingle();
+             foreach (var c in v.GetProperty("cargo").EnumerateArray()) Cargo.Add(new(c.GetProperty("id").GetString(), c.GetProperty("name").GetString(), c.GetProperty("good").GetString(), c.GetProperty("price").GetInt32()));
+             foreach (var c in v.GetProperty("carts").EnumerateArray()) Carts.Add(new(c.GetProperty("id").GetString(), c.GetProperty("price").GetInt32(), c.GetProperty("carries").GetInt32()));
+         }
+@@ -71,7 +80,17 @@ public static class Wealth
+         return reg != null && !CityRegions.Contains(reg.Id);
+     }
+ 
+-    public static float PlaceMult() { Ensure(); return InVerge?.Invoke() == true && MarkWorth > 0 ? 1f / MarkWorth : 1f; }
++    public static float PlaceMult() { Ensure(); if (InVerge?.Invoke() != true) return 1f; float w = WorthIn(RegionNow?.Invoke() ?? ""); return w > 0 ? 1f / w : 1f; }
++
++    /// <summary>The line a Verge counter shows ("" in the city): how far a city mark goes here.</summary>
++    public static string VergeNote()
++    {
++        float m = PlaceMult();
++        if (m <= 1.001f) return "";
++        return $"Out here, 100 city marks buy what {MathF.Round(100f / m):0} would at home. They pay out the same way.";
++    }
++
++    static string DefaultRegion() => WorldMap.PlayerAt?.Invoke() is { } p ? WorldMap.RegionAt(p.x, p.z)?.Id ?? "" : "";
+ 
+     public static int NetWorth()
+     {
+@@ -169,17 +188,31 @@ public static class Wealth
+         if (errs.Count > 0) return errs;
+         if (Tiers.Count == 0 || From("rich") != 20000 || From("kingly") != 100000) errs.Add("wealth: rich should be 20,000 and the king's purse 100,000 (Oriid 12/03)");
+         if (MarkWorth <= 0 || MarkWorth > 1) errs.Add("wealth: the Verge's markWorth should be in (0, 1]");
+-        var saved = StoryFlags.All.ToList(); var verge = InVerge; var pm = Purse.PlaceMult;
++        foreach (var (reg, w) in RegionWorth)
++        {
++            if (w <= 0 || w > 1) errs.Add($"wealth: regionWorth {reg} should be in (0, 1]");
++            if (WorldMap.RegionById(reg) == null || CityRegions.Contains(reg)) errs.Add($"wealth: regionWorth {reg} is not a Verge region on the map");
++        }
++        var saved = StoryFlags.All.ToList(); var verge = InVerge; var pm = Purse.PlaceMult; var regionNow = RegionNow;
+         try
+         {
+             Install();
+             StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "debt."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Purse.MoneyKey + "=");
+             StoryFlags.ClearPrefix("purse.");
++            RegionNow = () => "";
+             InVerge = () => false;
+             int city = Purse.BuyPrice(100) ?? 0;
+             InVerge = () => true;
+             int verge2 = Purse.BuyPrice(100) ?? 0;
+             if (city != 100 || verge2 != (int)MathF.Round(100 / MarkWorth)) errs.Add($"wealth: a 100-mark price should be 100 in the city and {100 / MarkWorth:0} in the Verge (got {city} / {verge2})");
++            if (RegionWorth.Count > 0)
++            {
++                var far = RegionWorth.OrderBy(x => x.Value).First().Key; var near = RegionWorth.OrderBy(x => x.Value).Last().Key;
++                RegionNow = () => far; int pFar = Purse.BuyPrice(100) ?? 0;
++                RegionNow = () => near; int pNear = Purse.BuyPrice(100) ?? 0;
++                if (pFar <= pNear) errs.Add($"wealth: a mark should buy less in {far} than in {near} ({pFar} vs {pNear})");
++                RegionNow = () => "";
++            }
+             InVerge = () => false;
+             Purse.Earn(19000, "test");
+             if (StoryFlags.Has(FlagOf("rich")) || Tier() != "wealthy" || !StoryFlags.Has(FlagOf("comfortable"))) errs.Add("wealth: 19,000 marks should be wealthy, not rich");
+@@ -204,7 +237,7 @@ public static class Wealth
+             if (Property.Get("estate")?.Price != From("rich")) errs.Add("wealth: an estate should cost what rich means (20,000)");
+         }
+         catch (Exception ex) { errs.Add("wealth: " + ex.Message); }
+-        finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; }
++        finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; RegionNow = regionNow; }
+         return errs;
+     }
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 2e8e1c3..4e8ec59 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -247,6 +247,7 @@ public partial class CoreLoopTest
+         await SmithWorkTests();
+         FaunaTests();
+         RoadEventTests();
++        VergeTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -818,6 +819,46 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] eligible={eligible} ({string.Join(",", clear)}) refugees={refugees} held={held} fight={fight} ({staged}) help={help}", "levels");
+     }
+ 
++    void VergeTests()
++    {
++        // ---- 12/04 the Verge: devalued marks by distance, trade posts, Verge bounties paid in kind, Rabbit Folk side quests
++        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; string act0 = QuestLog.Act;
++        var verge0 = Wealth.InVerge; var reg0 = Wealth.RegionNow; var pm0 = Purse.PlaceMult;
++        var errs = Merchants.Validate().Concat(Wealth.Validate()).Concat(Bounties.Validate()).ToList();
++        Wealth.Install();
++        Wealth.InVerge = () => false;
++        bool cityNote = Wealth.VergeNote() == "";
++        Wealth.InVerge = () => true;
++        Wealth.RegionNow = () => "east_farms"; int near = Merchants.PriceOf("post_two_wells", "clan_jerky"); int offerNear = Merchants.OfferFor("post_two_wells", "salt");
++        Wealth.RegionNow = () => "frostshatter_peaks"; int far = Merchants.PriceOf("post_two_wells", "clan_jerky"); int offerFar = Merchants.OfferFor("post_two_wells", "salt");
++        bool devalued = cityNote && far > near && offerFar > offerNear && Wealth.VergeNote().Contains("100 city marks");
++        bool posts = Merchants.Posts().Count() >= 8 && Merchants.Shut("post_two_wells") == "" && Merchants.Shut("post_warren") != "";
++        StoryFlags.Set("labyrinth.rabbit_way"); WorldState.Set("settle.two_wells.state", "burned");
++        posts &= Merchants.Shut("post_warren") == "" && Merchants.Shut("post_two_wells") != "";
++        // a Verge bounty: posted by the people, paid partly in goods
++        QuestLog.Act = "3"; Wealth.InVerge = () => false;
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "bounty.");
++        string id = Bounties.Id("well_poisoners", "endless_reach");
++        bool seeded = Bounties.Seed("endless_reach", "well_poisoners", "test", 100);
++        int jerky = Remiris.Systems.Items.Count("clan_jerky");
++        bool bounty = seeded && Bounties.Show(id).Text.Contains("in kind") && Bounties.Take(id) == "";
++        Encounters.Report(Bounties.EncounterOf(id), "won");
++        bounty &= Bounties.Collect(id) > 0 && Remiris.Systems.Items.Count("clan_jerky") == jerky + 3;
++        // Rabbit Folk side quests: loaded, gated on a way into the Warren, 3 in 5 with a fight
++        var rf = QuestLog.All.Values.Where(q => q.Id.StartsWith("q_rf_sq_")).ToList();
++        bool rabbit = rf.Count == 5 && rf.Count(q => q.Steps.Any(s => s.Done.Any(c => c.StartsWith("fight:")))) == 3
++                      && rf.SelectMany(q => q.Steps).SelectMany(s => s.Done).All(c => QuestCheck.Problem(c) == null);
++        // the story thread's lines over the road events
++        bool lines = RoadEvents.Get("caravan_hollowhorns") is { Ask.Length: > 0, Who.Length: > 0 } && RoadEvents.CompanionLine("caravan", "rhen", "start").Length > 0
++                     && QuestLog.All.TryGetValue("q_az_siren", out var siren) && siren.Steps[0].Done.Contains("quest.az_siren.met");
++        Wealth.InVerge = verge0; Wealth.RegionNow = reg0; Purse.PlaceMult = pm0; QuestLog.Act = act0;
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "bounty.");
++        StoryFlags.Load(flags0); WorldState.Set(Purse.MoneyKey, m0);
++        Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
++            "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
++            $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/UI/MerchantPage.cs b/scripts/Remiris/UI/MerchantPage.cs
+index 2264bd5..3412ad1 100644
+--- a/scripts/Remiris/UI/MerchantPage.cs
++++ b/scripts/Remiris/UI/MerchantPage.cs
+@@ -78,6 +78,7 @@ public partial class MerchantPage : CanvasLayer
+         var m = Merchants.Of(District);
+         _head.Text = m == null ? "No one trades here" : m.Name;
+         _purse.Text = $"Purse: {Purse.Marks:N0} marks";
++        if (Wealth.VergeNote() is { Length: > 0 } vn) _purse.Text += "\n" + vn;   // 12/04 Verge: devalued marks shown at the counter
+         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
+         Rows.Clear();
+         if (m != null && Merchants.Shut(District) == "")
+diff --git a/tools/gen_azure_quests.py b/tools/gen_azure_quests.py
+index 64b4d63..e04b69d 100644
+--- a/tools/gen_azure_quests.py
++++ b/tools/gen_azure_quests.py
+@@ -17,6 +17,22 @@ Run: python3 tools/gen_azure_quests.py
+ """
+ import json, os
+ 
++# 12/04 story thread talk (vault 49edbea, quest_talk/index_batch5_azure.json): a first step on quest.az_<q>.met and a
++# last on quest.az_<q>.told; the talk files ship in data/dialogue/qd_az_*.json and qd_enc_az_*.json.
++TALK = {
++    "q_az_reef_warden": ["qd_az_reef_warden_open", "qd_az_reef_warden_sick", "qd_az_reef_warden_calmed", "qd_az_reef_warden_killed",
++                         "qd_enc_az_reef_sludge_in", "qd_enc_az_reef_sludge_after", "qd_az_reef_warden_turn"],
++    "q_az_siren": ["qd_az_siren_open", "qd_enc_az_siren_in", "qd_enc_az_siren_after", "qd_az_siren_turn"],
++    "q_az_behemoth": ["qd_az_behemoth_open", "qd_enc_az_behemoth_in", "qd_enc_az_behemoth_after", "qd_az_behemoth_turn"],
++    "q_az_sky_whale": ["qd_az_sky_whale_open", "qd_az_sky_whale_seen"],
++}
++MET = {"q_az_reef_warden": "Odo at the Reefborn stilt landing says the reef boats stay in.",
++       "q_az_siren": "Hesper Coyle, Saltmouth's salvage master, has lost men to a singing in the drowned fleet.",
++       "q_az_behemoth": "Hesper Coyle has watched the siren's lure pulse toward the trench, slow as a heartbeat.",
++       "q_az_sky_whale": "Nell, a Reefborn child, keeps the windwatch and swears the sky whales still pass."}
++TOLD = {"q_az_reef_warden": "Tell Odo the reef break is open.", "q_az_siren": "Give Hesper Coyle the siren's lure.",
++        "q_az_behemoth": "Tell Hesper Coyle the trench is quiet.", "q_az_sky_whale": "Tell Nell what you saw."}
++
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ HEAD = "// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.\n"
+ 
+@@ -44,7 +60,7 @@ QUESTS = [
+         "steps": [
+             ("s1", "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.", ["fauna.seen.abyssal_siren"]),
+             ("s2", "Break the song: hit it while it sings.", ["fight:enc_az_siren"]),
+-            ("s3", "Take the siren's lure back to the salvage master.", ["has:siren_lure"]),
++            ("s3", "Bring back the siren's lure.", ["has:siren_lure"]),
+         ],
+         "reward": {"xp": "M", "marks": "L"}, "fight": {
+             "id": "enc_az_siren", "title": "The singer in the hulls", "act": "3", "win": "boss_down",
+@@ -80,8 +96,10 @@ def main():
+     fights = 0
+     for q in QUESTS:
+         d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "azure_expanse",
+-             "heard": [], "start": q.get("start", []), "talk": [],
+-             "steps": [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]],
++             "heard": [], "start": q.get("start", []), "talk": TALK.get(q["id"], []),
++             "steps": [{"id": "met", "goal": MET[q["id"]], "done": [f"quest.{q['id'][2:]}.met"]}]
++                      + [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]]
++                      + [{"id": "told", "goal": TOLD[q["id"]], "done": [f"quest.{q['id'][2:]}.told"]}],
+              "done_sets": [f"quest.{q['id'][2:]}.done"], "reward": q["reward"], "bot": {"main": "do", "evil": "do"}}
+         with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
+         if "fight" in q:
+diff --git a/tools/gen_bounties.py b/tools/gen_bounties.py
+index 99a4c53..36598d4 100644
+--- a/tools/gen_bounties.py
++++ b/tools/gen_bounties.py
+@@ -114,6 +114,43 @@ TEMPLATES = [
+         "waves": [[foes("wl_veil_phantom", [0, 0, 2, 2, 3])], [foes("wl_abyssal_siren", [0, 0, 1, 1, 1], boss=True, note="the singer")]],
+         "pay": [0, 0, 900, 1250, 1400], "cooldownDays": 4,
+     },
++    # ---- 12/04 Verge bounties (quests thread): posted by the people out past the wall, not the Guard. They pay less in marks
++    # (what coin they have is worth less out here) and the rest in what they have: "goods" go to the pack on collecting.
++    {
++        "id": "well_poisoners", "title": "Someone at the well at night", "size": "small", "by": "verge",
++        "text": "Three nights running, someone has been at the well in {site} and the water's gone bitter. The yard-keeper saw hoods. Make it stop.",
++        "regions": {"endless_reach": 2}, "site": "w_two_wells",
++        "waves": [[foes("cultist", [0, 2, 3, 3, 4]), foes("cult_adept", [0, 0, 1, 1, 1])]],
++        "pay": [0, 60, 90, 120, 140], "goods": {"clan_jerky": 3, "horn": 1}, "cooldownDays": 3,
++    },
++    {
++        "id": "rustlers", "title": "Rustlers in the tall grass", "size": "medium", "by": "verge",
++        "text": "Raiders out of the tall grass are taking the herds near {site}, a few head a night. The herders can't fight them and can't afford to lose more.",
++        "regions": {"endless_reach": 2}, "until": 4, "site": "w_millbrook",
++        "waves": [[foes("raider", [0, 3, 4, 4, 0])], [foes("raider", [0, 1, 1, 1, 0], boss=True, note="their rider-boss")]],
++        "pay": [0, 70, 100, 130, 0], "goods": {"plains_milk": 3, "cloth_and_hide_rough": 2}, "cooldownDays": 3,
++    },
++    {
++        "id": "pelt_hunters", "title": "Hunters after long ears", "size": "medium", "by": "verge",
++        "text": "Men from the city are on the Warren's paths with snares, after Rabbit Folk ears to sell as curios. The Warren has nothing to pay with but food and a debt it won't forget.",
++        "regions": {"frostshatter_peaks": 3}, "site": "w_warren_falls",
++        "waves": [[foes("raider", [0, 0, 3, 4, 4])]],
++        "pay": [0, 0, 40, 50, 60], "goods": {"deep_mushroom_pie": 2, "root": 4}, "cooldownDays": 4,
++    },
++    {
++        "id": "cutters_night", "title": "Thralls at the cutters' hamlet", "size": "medium", "by": "verge",
++        "text": "A thrall pack has found the cutters' hamlet near {site}. They bar the doors at dusk and listen to the scratching. Clear the pack.",
++        "regions": {"ice_range": 2}, "site": "waystone_ice_range",
++        "waves": [[foes("thrall_pack", [0, 3, 4, 5, 5])]],
++        "pay": [0, 70, 100, 140, 160], "goods": {"warming_tea": 2, "cloth_and_hide_oiled": 1}, "cooldownDays": 3,
++    },
++    {
++        "id": "canopy_binders", "title": "Binders under the canopy", "size": "large", "by": "verge",
++        "text": "Binders are nesting in the trunks under the canopy village by {site}. Two children are already missing. Burn the nest out.",
++        "regions": {"verdant_veil": 3}, "site": "waystone_verdant_veil",
++        "waves": [[foes("binder", [0, 0, 2, 3, 3])], [foes("binder", [0, 0, 1, 1, 1], boss=True, note="the nest queen")]],
++        "pay": [0, 0, 240, 320, 380], "goods": {"menders_poultice": 2, "root_truffles": 1}, "cooldownDays": 4,
++    },
+ ]
+ NEVER_ON_A_BOARD = {"wl_sky_whale", "wl_reef_warden", "wl_trench_behemoth"}
+ 
+diff --git a/tools/gen_loot.py b/tools/gen_loot.py
+index a8845f3..4f2e584 100644
+--- a/tools/gen_loot.py
++++ b/tools/gen_loot.py
+@@ -140,7 +140,10 @@ LUXURY = [
+     item("star_chart_folio", "Star Chart Folio", "vanity", 3200, 1.0, 1, wear="home"),
+ ]
+ 
+-NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + LUXURY
++# 12/04 combat patch 0015: Ysgar's last duel on a clean record gives his cloth (warden.ysgar.worthy); a keepsake, not a drop
++CAPTAIN_GIFTS = [item("ysgar_cloth", "Ysgar's Cloth", "gear", 0, 0.1, 1, slot="trinket", unsellable=True,
++                      does="A Warden who sees it salutes before it charges", art="a strip of black war-cloth, one honour cord knotted through it")]
++NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + CAPTAIN_GIFTS + LUXURY
+ 
+ # ---------------------------------------------------------------------------------------------------------- weapon re-price
+ WEAPON_PRICES = {
+@@ -249,6 +252,44 @@ MERCHANTS = [
+      "stock": [stock("rondel_dagger"), stock("quarterstaff"), stock("padded_jack"), stock("linen_wrap"), stock("whetstone"), stock("lockpick_set_bent")],
+      "rare": ["leather_brigandine", "guard_pike", "twin_stilettos"]},
+ ]
++# 12/04 Verge trade posts (quests thread): one counter per Verge region where people live, priced in Verge marks (prices.json
++# verge.regionWorth: the farther from the wall, the less a city mark buys). "at" is a map place or waystone; "settlement"
++# shuts the post while the raid cycle has it raided or burned; "needs" is a flag (the Warren's hatch: a way into the Warren).
++POSTS = [
++    {"district": "post_two_wells", "post": True, "region": "endless_reach", "at": "w_two_wells", "settlement": "two_wells",
++     "name": "The Two Wells trading yard", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("clan_jerky"), stock("plains_milk"), stock("cloth_and_hide_rough"), stock("horn"), stock("tusk"), stock("quarterstaff"), stock("hunters_javelin")],
++     "rare": ["storm_horn"], "buys": ["salt", "herbal_salve", "ore_iron"]},
++    {"district": "post_saltmouth", "post": True, "region": "azure_expanse", "at": "w_saltmouth",
++     "name": "Saltmouth quay market", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("smoked_eel"), stock("frost_oysters"), stock("fish_glow"), stock("shell"), stock("sea_salt_essence", 2), stock("salt")],
++     "rare": ["pearl"], "buys": ["timber_seasoned", "ore_iron", "linen_wrap"]},
++    {"district": "post_quarry", "post": True, "region": "verdant_crowns", "at": "waystone_verdant_crowns",
++     "name": "The quarry village store", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("quarry_cheese"), stock("stone_baked_roast"), stock("ore_scrap"), stock("ore_iron"), stock("masons_mallet")],
++     "rare": ["ore_fine"], "buys": ["herbal_salve", "timber_seasoned", "honey"]},
++    {"district": "post_cutters", "post": True, "region": "ice_range", "at": "waystone_ice_range",
++     "name": "The cutters' hamlet store", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("warming_tea"), stock("ice_wine"), stock("glacier_trout"), stock("snow_sorbet", 2), stock("cloth_and_hide_oiled", 2), stock("antler")],
++     "rare": ["mist_liqueur"], "buys": ["timber_green", "honey", "ore_scrap"]},
++    {"district": "post_grove", "post": True, "region": "whispering_groves", "at": "waystone_whispering_groves",
++     "name": "The warden village barter table", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("herb"), stock("glow_moss"), stock("mushroom"), stock("honey"), stock("grove_berries"), stock("feather_fine"), stock("antidote")],
++     "rare": ["radiant_tea"], "buys": ["ore_iron", "whetstone", "salt"]},
++    {"district": "post_dam", "post": True, "region": "twin_mirrors", "at": "waystone_twin_mirrors",
++     "name": "The dam-keepers' store", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("fish_glow"), stock("feather"), stock("timber_seasoned"), stock("drying_powder"), stock("smoked_eel")],
++     "rare": ["feather_storm"], "buys": ["tallow", "salt", "linen_wrap"]},
++    {"district": "post_canopy", "post": True, "region": "verdant_veil", "at": "waystone_verdant_veil",
++     "name": "The canopy village swap", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("root_truffles", 2), stock("menders_poultice"), stock("sludge_purge"), stock("glow_moss"), stock("mushroom")],
++     "rare": ["feather_storm"], "buys": ["ore_iron", "linen_wrap", "cloth_and_hide_woven"]},
++    {"district": "post_warren", "post": True, "region": "frostshatter_peaks", "at": "w_warren_falls", "needs": "labyrinth.rabbit_way",
++     "name": "The Warren's hatch", "kind": "trade_post", "lean": 1.0,
++     "stock": [stock("deep_mushroom_pie", 3), stock("root"), stock("warming_tea"), stock("cloth_and_hide_oiled", 3)],
++     "rare": ["root_truffles"], "buys": ["herbal_salve", "ring_bread", "meat", "salt", "field_bandage"]},
++]
++
+ MERCHANT_RULES = {"rareSlots": 1, "rotateDays": 3, "openFrom": "dawn", "closeAt": "night", "buysAt": "Purse.ShopBuyRate (0.3); a merchant's 'buys' list pays 0.5; a fence pays FenceBuyRate (0.2) for anything not unsellable",
+                   "specialistRate": 0.5, "darkDistrictsShut": True}
+ 
+@@ -305,13 +346,16 @@ def main():
+     with open(P("data/economy/drop_tables.json"), "w", encoding="utf-8") as f:
+         json.dump(drops, f, indent=1, ensure_ascii=False); f.write("\n")
+     districts = {os.path.splitext(n)[0] for n in os.listdir(P("data/world/districts"))}
++    for m in POSTS:
++        for st in m["stock"]: assert st["item"] in ids, (m["district"], st["item"])
++        for r in m.get("rare", []) + m.get("buys", []): assert r in ids, (m["district"], r)
+     for m in MERCHANTS:
+         assert m["district"] in districts, m["district"]
+         for s in m["stock"]: assert s["item"] in ids, (m["district"], s["item"])
+         for r in m.get("rare", []) + m.get("buys", []): assert r in ids, (m["district"], r)
+     assert {m["district"] for m in MERCHANTS} == districts
+     sink = sum(prices[s["item"]] for m in MERCHANTS for s in m["stock"] if m["kind"] in ("luxury", "relics", "armourer"))
+-    merch = {"_comment": out["_comment"], "schemaVersion": 1, "status": "DRAFT", "rules": MERCHANT_RULES, "merchants": MERCHANTS,
++    merch = {"_comment": out["_comment"], "schemaVersion": 1, "status": "DRAFT", "rules": MERCHANT_RULES, "merchants": MERCHANTS + POSTS,
+              "model": {"oneOfEachLuxuryRelicArmour": sink, "note": "buying one of everything the luxury, relic and armour counters sell is the long sink toward kingly (100,000)"}}
+     with open(P("data/economy/merchants.json"), "w", encoding="utf-8") as f:
+         json.dump(merch, f, indent=1, ensure_ascii=False); f.write("\n")
+diff --git a/tools/gen_rabbit_quests.py b/tools/gen_rabbit_quests.py
+new file mode 100644
+index 0000000..7c31239
+--- /dev/null
++++ b/tools/gen_rabbit_quests.py
+@@ -0,0 +1,114 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04. Writes the Rabbit Folk side quests out in the Verge (the Warrenkin of the
++Frostshatter Peaks): data/quests/q_rf_sq_*.json and data/encounters/enc_rf_sq_*.json.
++
++Canon they stand on ([Oriid Direct - 06:30 - 11/17/2026], via Luna; his earlier words win, 12/03): the Rabbit Folk were
++normal humans, made in desperation by the First King to fight the army of the Unknown. It worked, and many lost parts of
++their humanity. Inside the tribe they are smart and well put together; their hierarchy rests on the more human folk. They
++distrust humans, and the discrimination runs both ways. So these quests are about the cost of being made: hunger
++shared out by how human you look, the old losing words, hunters who see ears as curios, the ones who left and can't
++come back, and the young who steal because the stores are empty.
++
++  Winter Stores         (Act 3+)  The less-human eat last. Bring meat up to the Warren.            no fight
++  Long Ears for Sale    (Act 3+)  Snare-men from the city have taken a Warrenkin youth. Get him.    fight
++  The One Who Forgets   (Act 3+)  An old Warrenkin loses a word a season. Hear his story first.     no fight
++  Those Who Left        (Act 4+)  Warrenkin who went down for work, held at a Cult camp.            fight
++  What the Hungry Do    (Act 3+)  Young Warrenkin rob a caravan; Pack Hunters smell the blood.      fight
++
++Three in five carry a fight (Oriid 12/04). Gate: any way into the Warren (labyrinth.rabbit_way, Systems/RabbitFolk).
++Each quest opens on quest.rf_sq_<q>.met and closes on quest.rf_sq_<q>.told: the story thread owns the talk.
++Run: python3 tools/gen_rabbit_quests.py
++"""
++import json, os
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HEAD = "// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.\n"
++GATE = "labyrinth.rabbit_way"
++
++
++def F(kind, n=1, boss=False, note=None):
++    return {"kind": kind, "count": n, **({"boss": True} if boss else {}), **({"note": note} if note else {})}
++
++
++QUESTS = [
++    {
++        "id": "q_rf_sq_stores", "title": "Winter Stores", "acts": ["3", "4", "5"],
++        "met": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
++        "steps": [("s1", "Bring meat up to the Warren. Whatever you can carry.", ["has:meat"])],
++        "told": "Give Brannoch the meat, and see who it goes to.",
++        "reward": {"xp": "S", "marks": "S"},
++    },
++    {
++        "id": "q_rf_sq_snares", "title": "Long Ears for Sale", "acts": ["3", "4", "5"],
++        "met": "A Warrenkin mother at the frozen falls: her son went to check the snares and the snares were someone else's.",
++        "steps": [
++            ("s1", "Follow the snare line down the storm gap to the hunters' camp.", ["at:rc_road"]),
++            ("s2", "The snare-men have him in a cage, already priced. Get him out.", ["fight:enc_rf_sq_snares"]),
++        ],
++        "told": "Bring the boy back to the falls.",
++        "reward": {"xp": "M", "marks": "S"},
++        "fight": {"id": "enc_rf_sq_snares", "title": "The snare-men's camp", "act": "3", "win": "all_down", "protect": "the boy",
++                  "goal": "Free the Warrenkin boy from the snare-men.",
++                  "waves": [[F("raider", 3)], [F("raider", 1, boss=True, note="the buyer's man; he has the ledger of who paid for what")]]},
++    },
++    {
++        "id": "q_rf_sq_forgets", "title": "The One Who Forgets", "acts": ["3", "4", "5"],
++        "met": "Old Tamsin lost the word for 'mother' last winter and the word for 'snow' the one before. His granddaughter wants his story heard while he can still tell it.",
++        "steps": [("s1", "Sit with Tamsin and hear how the Warren was made.", ["quest.rf_sq_forgets.heard"])],
++        "told": "Tell his granddaughter you'll remember it.",
++        "reward": {"xp": "S"},
++    },
++    {
++        "id": "q_rf_sq_left", "title": "Those Who Left", "acts": ["4", "5"],
++        "met": "Some Warrenkin went down to the human villages for work, hoods up. Word came back that a Cult crew took them. The Warren says they chose to leave.",
++        "steps": [
++            ("s1", "Find where the Cult holds them: the burned mill on the Herds' Highway.", ["at:w_camp_ash_hounds"]),
++            ("s2", "Break the crew and open the pens.", ["fight:enc_rf_sq_left"]),
++        ],
++        "told": "Bring them to the Warren's gate, and see if it opens.",
++        "reward": {"xp": "M", "marks": "M"},
++        "fight": {"id": "enc_rf_sq_left", "title": "The pens at the burned mill", "act": "4", "win": "all_down", "protect": "the Warrenkin",
++                  "goal": "Free the Warrenkin held by the Cult.",
++                  "waves": [[F("cultist", 3), F("handler", 1)], [F("thrall_pack", 3)]]},
++    },
++    {
++        "id": "q_rf_sq_hungry", "title": "What the Hungry Do", "acts": ["3", "4", "5"],
++        "met": "A drover on the highway: hooded thieves, fast as hares, took a wagon of grain. Then something started howling.",
++        "steps": [
++            ("s1", "Follow the grain trail off the highway.", ["at:rc_foal"]),
++            ("s2", "Young Warrenkin with the stolen grain, and Pack Hunters closing on them. Keep them alive.", ["fight:enc_rf_sq_hungry"]),
++        ],
++        "told": "Decide what to tell the drover.",
++        "reward": {"xp": "M", "marks": "S"},
++        "fight": {"id": "enc_rf_sq_hungry", "title": "The grain thieves and the pack", "act": "3", "win": "protect", "protect": "the young Warrenkin",
++                  "goal": "Keep the young Warrenkin alive.",
++                  "waves": [[F("thrall_pack", 4)], [F("thrall_pack", 2), F("thrall_warden", 1, boss=True, note="the pack's Warden")]]},
++    },
++]
++
++
++def main():
++    qdir, edir = os.path.join(ROOT, "data/quests"), os.path.join(ROOT, "data/encounters")
++    fights = 0
++    for q in QUESTS:
++        key = q["id"][2:]
++        steps = [{"id": "met", "goal": q["met"], "done": [f"quest.{key}.met"]}]
++        steps += [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]]
++        steps += [{"id": "told", "goal": q["told"], "done": [f"quest.{key}.told"]}]
++        d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "frostshatter_peaks",
++             "heard": [], "start": [GATE], "talk": [], "steps": steps, "done_sets": [f"quest.{key}.done"], "reward": q["reward"],
++             "bot": {"main": "do", "evil": "do"}}
++        with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
++        if "fight" in q:
++            fights += 1
++            f = q["fight"]
++            e = {"id": f["id"], "draft": True, "title": f["title"], "act": f["act"], "quest": q["id"], "order": "before",
++                 "goal": f["goal"], "win": f["win"], "ends_on": f["goal"], "waves": [{"foes": w} for w in f["waves"]]}
++            if f.get("protect"): e["protect"] = f["protect"]
++            with open(os.path.join(edir, f["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(e, indent=2) + "\n")
++    assert fights * 5 == len(QUESTS) * 3, "three in five carry a fight"
++    print(f"{len(QUESTS)} Rabbit Folk side quests, {fights} with a fight")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

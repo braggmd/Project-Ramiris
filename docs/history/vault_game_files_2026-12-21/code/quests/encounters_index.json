@@ -1,0 +1,720 @@
+{
+ "draft": true,
+ "about": "Encounter index for quests.py: each fight: step to add, in file order. Built by gen_encounters.py (quest structure thread).",
+ "encounters": [
+  {
+   "id": "enc_1_06",
+   "quest": "q_main_sc_1_06",
+   "order": "after",
+   "goal": "Get home past what waits in the ditch.",
+   "act": "1"
+  },
+  {
+   "id": "enc_1_07",
+   "quest": "q_lab_pyre",
+   "order": "before",
+   "goal": "Win the fight: The Crowns and the Lamp Cellars.",
+   "act": "1"
+  },
+  {
+   "id": "enc_1_08",
+   "quest": "q_main_sc_1_08",
+   "order": "before",
+   "goal": "Win the fight: The lamp-yard.",
+   "act": "1"
+  },
+  {
+   "id": "enc_1_09",
+   "quest": "q_main_sc_1_09",
+   "order": "before",
+   "goal": "Spar until a guard breaks.",
+   "act": "1"
+  },
+  {
+   "id": "enc_1_10",
+   "quest": "q_lab_hoarfrost",
+   "order": "before",
+   "goal": "Win the fight: The Ice Dungeon approach.",
+   "act": "1"
+  },
+  {
+   "id": "enc_1_11",
+   "quest": "q_main_sc_1_11",
+   "order": "before",
+   "goal": "Keep the raiders off Saiya's cart.",
+   "act": "1"
+  },
+  {
+   "id": "enc_2_01",
+   "quest": "q_main_sc_2_01",
+   "order": "before",
+   "goal": "Hold the gate until the Warden falls.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_02",
+   "quest": "q_main_sc_2_02",
+   "order": "before",
+   "goal": "Win the fight: Roads after the wall.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_04a",
+   "quest": "q_lab_aqua",
+   "order": "before",
+   "goal": "Win the fight: The Shallows tide.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_06",
+   "quest": "q_main_sc_2_06",
+   "order": "before",
+   "goal": "Win the fight: The raided road.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_06b",
+   "quest": "q_main_sc_2_06",
+   "order": "before",
+   "goal": "Win the fight: The trophy market.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_07",
+   "quest": "q_main_sc_2_07",
+   "order": "before",
+   "goal": "Win the fight: Herd rights.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_08",
+   "quest": "q_main_sc_2_08",
+   "order": "after",
+   "goal": "Win the fight: The handler.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_09",
+   "quest": "q_main_sc_2_09",
+   "order": "before",
+   "goal": "Win the fight: Under the Well.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_10",
+   "quest": "q_main_sc_2_10",
+   "order": "before",
+   "goal": "Win the fight: The Mender's lab.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_11",
+   "quest": "q_main_sc_2_11",
+   "order": "before",
+   "goal": "Win the fight: Who You House.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_12",
+   "quest": "q_main_sc_2_12",
+   "order": "before",
+   "goal": "Win the fight: Preview Chamber.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_13",
+   "quest": "q_main_sc_2_13",
+   "order": "before",
+   "goal": "Win the fight: The crane line.",
+   "act": "2"
+  },
+  {
+   "id": "enc_2_14",
+   "quest": "q_main_sc_2_14",
+   "order": "after",
+   "goal": "Hold the Spine gate.",
+   "act": "2"
+  },
+  {
+   "id": "enc_3_01",
+   "quest": "q_main_sc_3_01",
+   "order": "before",
+   "goal": "Win the fight: Open Cells and the Warren Key.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_02a",
+   "quest": "q_main_sc_3_02",
+   "order": "before",
+   "goal": "Win the fight: Whispering Veil vault.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_02b",
+   "quest": "q_main_sc_3_02",
+   "order": "before",
+   "goal": "Win the fight: Sunscar Depths vault.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_02c",
+   "quest": "q_main_sc_3_02",
+   "order": "before",
+   "goal": "Win the fight: Abyssal Mire vault.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_03",
+   "quest": "q_main_sc_3_03",
+   "order": "after",
+   "goal": "Win the fight: Kaelin's grove.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_04",
+   "quest": "q_main_sc_3_04",
+   "order": "after",
+   "goal": "Win the fight: The Wound.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_05",
+   "quest": "q_main_sc_3_05",
+   "order": "after",
+   "goal": "Hold the monastery.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_06",
+   "quest": "q_main_sc_3_06",
+   "order": "before",
+   "goal": "Win the fight: Frostshatter.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_07a",
+   "quest": "q_lab_draw",
+   "order": "before",
+   "goal": "Win the fight: The deepest warren's entry.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_08_almoner",
+   "quest": "q_hunt_almoner",
+   "order": "after",
+   "goal": "Win the fight: The Almoner's Stand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_08_chandler",
+   "quest": "q_hunt_chandler",
+   "order": "after",
+   "goal": "Win the fight: The Chandler's Stand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_08_mender",
+   "quest": "q_hunt_mender",
+   "order": "after",
+   "goal": "Win the fight: The Mender's Stand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_08_reader",
+   "quest": "q_hunt_reader",
+   "order": "after",
+   "goal": "Win the fight: The Reader's Stand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_08_shepherd",
+   "quest": "q_hunt_shepherd",
+   "order": "after",
+   "goal": "Win the fight: The Shepherd's Stand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_09",
+   "quest": "q_main_sc_3_09",
+   "order": "before",
+   "goal": "Win the fight: The archive.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_10",
+   "quest": "q_faction_hessa_reprisal",
+   "order": "before",
+   "goal": "Get the captives back from Hessa's packs.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_11",
+   "quest": "q_main_sc_3_11",
+   "order": "before",
+   "goal": "Win the fight: Warrior or Soldier drills.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_11b",
+   "quest": "q_main_sc_3_11",
+   "order": "before",
+   "goal": "Win the fight: The Reach raider cycle.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_12",
+   "quest": "q_main_sc_3_12",
+   "order": "before",
+   "goal": "Win the fight: The causeway.",
+   "act": "3"
+  },
+  {
+   "id": "enc_3_13",
+   "quest": "q_main_sc_3_13",
+   "order": "before",
+   "goal": "Win the fight: The bell tower.",
+   "act": "3"
+  },
+  {
+   "id": "enc_4_01",
+   "quest": "q_main_sc_4_01",
+   "order": "before",
+   "goal": "Win the fight: The bell.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_02_lake",
+   "quest": "q_main_sc_4_02",
+   "order": "before",
+   "goal": "Win the fight: District Price: the lake gate.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_02_mountains",
+   "quest": "q_main_sc_4_02",
+   "order": "before",
+   "goal": "Win the fight: District Price: the mountains gate.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_02_plains",
+   "quest": "q_main_sc_4_02",
+   "order": "before",
+   "goal": "Win the fight: District Price: the plains gate.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_02_river",
+   "quest": "q_main_sc_4_02",
+   "order": "before",
+   "goal": "Win the fight: District Price: the river gate.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_03",
+   "quest": "q_main_sc_4_03",
+   "order": "after",
+   "goal": "Win the fight: The leader hunts.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_04",
+   "quest": "q_main_sc_4_04",
+   "order": "after",
+   "goal": "Win the fight: Unknown Pressure.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_06",
+   "quest": "q_main_sc_4_06",
+   "order": "after",
+   "goal": "Hold the plaza line.",
+   "act": "4"
+  },
+  {
+   "id": "enc_4_07",
+   "quest": "q_main_sc_4_07",
+   "order": "before",
+   "goal": "Win the fight: Overtime.",
+   "act": "4"
+  },
+  {
+   "id": "enc_5_01",
+   "quest": "q_lab_dawnlight",
+   "order": "before",
+   "goal": "Win the fight: The temple stair.",
+   "act": "5"
+  },
+  {
+   "id": "enc_5_04",
+   "quest": "q_main_sc_5_04",
+   "order": "before",
+   "goal": "Win the fight: The Cult's scaffold.",
+   "act": "5"
+  },
+  {
+   "id": "enc_pq_lirael",
+   "quest": "q_comp_lirael_four",
+   "order": "before",
+   "goal": "Take the Mender's cache from what guards it.",
+   "act": "3"
+  },
+  {
+   "id": "enc_pq_rhen",
+   "quest": "q_comp_rhen_riders_road",
+   "order": "before",
+   "goal": "Drive the pack off the riders' camp.",
+   "act": "3"
+  },
+  {
+   "id": "enc_pq_saiya",
+   "quest": "q_comp_saiya_hummer",
+   "order": "before",
+   "goal": "Keep the tank-keeper alive.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_faction_grove_wardens",
+   "quest": "q_faction_grove_wardens",
+   "order": "before",
+   "goal": "Get the Shard-carrier past the Reader's thieves.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_faction_guard",
+   "quest": "q_faction_guard",
+   "order": "before",
+   "goal": "Keep the caravan moving through the attack.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_faction_houses",
+   "quest": "q_faction_houses",
+   "order": "before",
+   "goal": "Stand for the House in the yard duel.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_faction_scholars",
+   "quest": "q_faction_scholars",
+   "order": "before",
+   "goal": "Bring the fragment out of the vault.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_faction_sea_groups",
+   "quest": "q_faction_sea_groups",
+   "order": "before",
+   "goal": "Clear the sludge-fed things from the sunken vault.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_faction_syndicates",
+   "quest": "q_faction_syndicates",
+   "order": "before",
+   "goal": "Get out with the take.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_faction_veiled_flame",
+   "quest": "q_faction_veiled_flame",
+   "order": "before",
+   "goal": "Find the cultist the Flame named.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_faction_verdant_kin",
+   "quest": "q_faction_verdant_kin",
+   "order": "before",
+   "goal": "Get the seed and medicine to the village.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_faction_windborne",
+   "quest": "q_faction_windborne",
+   "order": "before",
+   "goal": "Drive the Pack Hunters off the herd.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_gate_flame_reckoning",
+   "quest": "q_gate_flame_reckoning",
+   "order": "before",
+   "goal": "Get out past the knights.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_gate_reefborn_reckoning",
+   "quest": "q_gate_reefborn_reckoning",
+   "order": "before",
+   "goal": "Get off the stilts in one piece.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_gate_vaults_reckoning",
+   "quest": "q_gate_vaults_reckoning",
+   "order": "before",
+   "goal": "Get out of the Council Hall vaults.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_gate_windborne_reckoning",
+   "quest": "q_gate_windborne_reckoning",
+   "order": "before",
+   "goal": "Ride out past the riders.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_appr",
+   "quest": "q_rc_appr",
+   "order": "before",
+   "goal": "Clear the pools for the apprentice.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_dam",
+   "quest": "q_rc_dam",
+   "order": "before",
+   "goal": "Hold the dam while the keepers close it.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_foal",
+   "quest": "q_rc_foal",
+   "order": "before",
+   "goal": "Keep the Hollowhorns off the foal.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_ford",
+   "quest": "q_rc_ford",
+   "order": "before",
+   "goal": "Take the ford back.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_lake",
+   "quest": "q_rc_lake",
+   "order": "before",
+   "goal": "Get to the lake under the lake.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_mouth",
+   "quest": "q_rc_mouth",
+   "order": "before",
+   "goal": "Clear the river mouth.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_obs",
+   "quest": "q_rc_obs",
+   "order": "before",
+   "goal": "Deal with the men who came to collect.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_post",
+   "quest": "q_rc_post",
+   "order": "before",
+   "goal": "Get the courier through the pass.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_road",
+   "quest": "q_rc_road",
+   "order": "before",
+   "goal": "Walk the road to its end.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_rc_shrine",
+   "quest": "q_rc_shrine",
+   "order": "before",
+   "goal": "Take the shrine back.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rc_storm",
+   "quest": "q_rc_storm",
+   "order": "before",
+   "goal": "Get the Stormcaller back.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_region_crowns",
+   "quest": "q_region_crowns",
+   "order": "before",
+   "goal": "Walk the survey line to the first lamp.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_region_groves",
+   "quest": "q_region_groves",
+   "order": "before",
+   "goal": "Follow the chime past the wolves.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_region_ice",
+   "quest": "q_region_ice",
+   "order": "before",
+   "goal": "Find who emptied the toll house.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_region_reach",
+   "quest": "q_region_reach",
+   "order": "before",
+   "goal": "Find what scattered the caravan.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_region_sea",
+   "quest": "q_region_sea",
+   "order": "before",
+   "goal": "Get to the bell before the tide.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_region_veil",
+   "quest": "q_region_veil",
+   "order": "before",
+   "goal": "Clear the swarm from the Kin's camp.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_rf_earn",
+   "quest": "q_rf_earn",
+   "order": "before",
+   "goal": "Do the Warren's errand.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_rq_crowns_kids",
+   "quest": "q_rq_crowns_kids",
+   "order": "before",
+   "goal": "Get the children down past the wolves.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_rq_crowns_quarry",
+   "quest": "q_rq_crowns_quarry",
+   "order": "before",
+   "goal": "Reach the trapped man.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_rq_groves_blight",
+   "quest": "q_rq_groves_blight",
+   "order": "before",
+   "goal": "Dig up the censer.",
+   "act": "1"
+  },
+  {
+   "id": "enc_sq_rq_peaks_anchor",
+   "quest": "q_rq_peaks_anchor",
+   "order": "before",
+   "goal": "Hold the anchor stone while it is mended.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_rq_peaks_runner",
+   "quest": "q_rq_peaks_runner",
+   "order": "before",
+   "goal": "Keep the Warrenkin youth safe on the road.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_rq_reach_birds",
+   "quest": "q_rq_reach_birds",
+   "order": "before",
+   "goal": "Keep the Skirlers off the nest.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rq_reach_deserter",
+   "quest": "q_rq_reach_deserter",
+   "order": "before",
+   "goal": "Turn the bounty men away from the farm.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_rq_sea_whale",
+   "quest": "q_rq_sea_whale",
+   "order": "before",
+   "goal": "Keep the Brinejaws off the whale until the tide.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_crown_credit",
+   "quest": "q_sq_crown_credit",
+   "order": "before",
+   "goal": "Finish the House's job.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_dust_fence",
+   "quest": "q_sq_dust_fence",
+   "order": "before",
+   "goal": "Get the fence out of the Shepherd's pens.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_dust_lamps",
+   "quest": "q_sq_dust_lamps",
+   "order": "before",
+   "goal": "Stop the men cutting Dustveil's lamps.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_ink_reading",
+   "quest": "q_sq_ink_reading",
+   "order": "before",
+   "goal": "Keep the fire off the reading room.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_sq_lumen_arcade",
+   "quest": "q_sq_lumen_arcade",
+   "order": "before",
+   "goal": "Deal with the lender's men.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_lumen_halo",
+   "quest": "q_sq_lumen_halo",
+   "order": "before",
+   "goal": "Walk the Halo round past the flock.",
+   "act": "3"
+  },
+  {
+   "id": "enc_sq_sq_spine_bell",
+   "quest": "q_sq_spine_bell",
+   "order": "before",
+   "goal": "Catch who takes the bell-keeper's messages.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_vein_gate",
+   "quest": "q_sq_vein_gate",
+   "order": "before",
+   "goal": "Hold the raid-gate until the winch turns.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_vein_shift",
+   "quest": "q_sq_vein_shift",
+   "order": "before",
+   "goal": "Find out where the shift went.",
+   "act": "2"
+  },
+  {
+   "id": "enc_sq_sq_warren_bread",
+   "quest": "q_sq_warren_bread",
+   "order": "before",
+   "goal": "Get out of the relief hall.",
+   "act": "2"
+  }
+ ]
+}

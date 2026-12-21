@@ -1,0 +1,1810 @@
+From 96e0434a08360aae5bcdc395172e7f9c764f81d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 04:15:53 +0000
+Subject: [PATCH] v9: roadside world events - caravans under attack, beast
+ tribe migrations, Cult patrols, weather events [DRAFT]
+
+- tools/gen_road_events.py -> data/world/road_events.json: 21 events across the ten wild
+  regions, by act, day part and weather; 13 with a fight (about 3 in 5). Refugees only
+  after a settlement burns (raid cycle). No beast fights beside people; Wardens are put down.
+- Systems/RoadEvents: eligibility, cooldowns, weighted pick, director Hold hook and
+  DirectorPressure scaling, fights staged as enc_road_<id> (Stage hook, BountyStage
+  fallback), peaceful events helped or doused (rain, or Douse from the magic side).
+- RoadWatch node in SystemsBoot; RoadEvents.Validate in the data check.
+- RoadEventTests (levels).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/world/road_events.json                  | 1152 ++++++++++++++++++
+ scripts/Remiris/Systems/RoadEvents.cs        |  327 +++++
+ scripts/Remiris/Systems/SystemsBoot.cs       |    2 +
+ scripts/Remiris/Systems/SystemsData.cs       |    3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |   44 +
+ tools/gen_road_events.py                     |  193 +++
+ 6 files changed, 1720 insertions(+), 1 deletion(-)
+ create mode 100644 data/world/road_events.json
+ create mode 100644 scripts/Remiris/Systems/RoadEvents.cs
+ create mode 100644 tools/gen_road_events.py
+
+diff --git a/data/world/road_events.json b/data/world/road_events.json
+new file mode 100644
+index 0000000..1743a71
+--- /dev/null
++++ b/data/world/road_events.json
+@@ -0,0 +1,1152 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "tools/gen_road_events.py (quests thread 12/04); wording DRAFT, the story thread owns it",
++  "rules": {
++    "tickSeconds": 30,
++    "chancePerTick": 0.08,
++    "gapMinutes": 7,
++    "cooldownDays": 2,
++    "aheadM": [
++      55,
++      80
++    ],
++    "helpSeconds": 6,
++    "helpReach": 12,
++    "lapseM": 220,
++    "fightShare": [
++      0.55,
++      0.65
++    ],
++    "_why": "one road event every 7+ real minutes at most, an 8% roll each 30 s after that (x the director's pressure row)"
++  },
++  "events": [
++    {
++      "id": "caravan_hollowhorns",
++      "kind": "caravan",
++      "title": "Hollowhorns on the caravan",
++      "line": "Bellowing up the road: a hollowhorn tribe has hit a caravan. The drovers are behind the wagons.",
++      "regions": [
++        "endless_reach"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The hollowhorns are down. The drovers count their wagons and press marks on you.",
++      "marks": [
++        0,
++        120,
++        180,
++        240,
++        300
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "caravan",
++        "waves": [
++          [
++            {
++              "kind": "beast_hollowhorn",
++              "count": [
++                0,
++                3,
++                4,
++                4,
++                5
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "beast_hollowhorn",
++              "count": [
++                0,
++                1,
++                1,
++                1,
++                1
++              ],
++              "boss": true
++            }
++          ]
++        ]
++      },
++      "lost": "The wagons burn. The drovers who lived walk back the way they came."
++    },
++    {
++      "id": "caravan_tithe",
++      "kind": "caravan",
++      "title": "The road tithe",
++      "line": "A cult crew has stopped a merchant's wagon. They call it a tithe. The merchant's boy is on his knees.",
++      "regions": [
++        "verdant_crowns",
++        "east_farms",
++        "twin_mirrors"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The tithe-takers are down. The merchant swears the Cult will hear of you, then thanks you anyway.",
++      "marks": [
++        0,
++        90,
++        140,
++        200,
++        240
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "all_down",
++        "protect": "merchant",
++        "waves": [
++          [
++            {
++              "kind": "cultist",
++              "count": [
++                0,
++                3,
++                3,
++                4,
++                4
++              ]
++            },
++            {
++              "kind": "handler",
++              "count": [
++                0,
++                0,
++                1,
++                1,
++                1
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "caravan_thrall_night",
++      "kind": "caravan",
++      "title": "Lanterns going out",
++      "line": "Lanterns ahead, going out one by one. Thralls are in a caravan's camp.",
++      "regions": [
++        "whispering_groves",
++        "verdant_veil",
++        "kings_tomb"
++      ],
++      "acts": [
++        3,
++        5
++      ],
++      "parts": [
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The last thrall falls. Someone relights a lantern, then another.",
++      "marks": [
++        0,
++        0,
++        200,
++        260,
++        320
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "all_down",
++        "protect": "camp",
++        "waves": [
++          [
++            {
++              "kind": "thrall_pack",
++              "count": [
++                0,
++                0,
++                4,
++                5,
++                5
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "binder",
++              "count": [
++                0,
++                0,
++                1,
++                1,
++                2
++              ]
++            }
++          ]
++        ]
++      },
++      "lost": "By the time you leave, no lantern is lit."
++    },
++    {
++      "id": "caravan_towpath",
++      "kind": "caravan",
++      "title": "Brinejaws on the towpath",
++      "line": "Brinejaws have come up the bank at a towed barge. The towmen are swinging boathooks.",
++      "regions": [
++        "azure_expanse"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The brinejaws slide back into the river, the ones that can. The towmen cheer you hoarse.",
++      "marks": [
++        0,
++        100,
++        150,
++        210,
++        260
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "barge",
++        "waves": [
++          [
++            {
++              "kind": "beast_brinejaw",
++              "count": [
++                0,
++                3,
++                4,
++                4,
++                5
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "caravan_axle",
++      "kind": "caravan",
++      "title": "A broken axle",
++      "line": "A trader's cart sits nose-down with a snapped axle. She is trying to lift it alone.",
++      "regions": [
++        "verdant_crowns",
++        "east_farms",
++        "endless_reach",
++        "twin_mirrors"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The cart rolls again. She gives you what she can spare and a good word in the city.",
++      "marks": [
++        20,
++        30,
++        40,
++        50,
++        60
++      ],
++      "virtue": "thrum",
++      "item": "",
++      "help": {
++        "how": "help",
++        "hint": "Stay and lend a hand."
++      }
++    },
++    {
++      "id": "migration_rimebacks",
++      "kind": "migration",
++      "title": "The rimebacks come down",
++      "line": "The rimebacks are coming down off the high snow, the whole tribe. A herders' camp is in their path.",
++      "regions": [
++        "ice_range",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The tribe turns back up the slope. The herders strike camp before it changes its mind.",
++      "marks": [
++        0,
++        110,
++        170,
++        230,
++        280
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "camp",
++        "waves": [
++          [
++            {
++              "kind": "beast_rimeback",
++              "count": [
++                0,
++                3,
++                3,
++                4,
++                4
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "beast_rimeback",
++              "count": [
++                0,
++                1,
++                1,
++                1,
++                1
++              ],
++              "boss": true
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "migration_stiltwings",
++      "kind": "migration",
++      "title": "Stiltwings on the move",
++      "line": "Stiltwings, hundreds, stepping through the shallows on their way to the far mirror. They don't look at you. Let them pass.",
++      "regions": [
++        "twin_mirrors"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "dusk"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The last stiltwing steps out of the water and the lake goes still.",
++      "marks": [
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "virtue": "dawnlight",
++      "item": "",
++      "help": {
++        "how": "wait",
++        "hint": "Wait for them to pass. Don't draw steel."
++      }
++    },
++    {
++      "id": "migration_hollowhorn_herd",
++      "kind": "migration",
++      "title": "The herd crosses",
++      "line": "A hollowhorn herd is crossing the highway, slow and endless. Strike one and the whole herd turns.",
++      "regions": [
++        "endless_reach"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The herd has crossed. The road is a churned brown ribbon, and quiet.",
++      "marks": [
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "virtue": "dawnlight",
++      "item": "",
++      "help": {
++        "how": "wait",
++        "hint": "Wait. The herd doesn't care about you unless you make it."
++      }
++    },
++    {
++      "id": "migration_bear_wake",
++      "kind": "migration",
++      "title": "Bears out of the den",
++      "line": "Bears, woken early and starving, have come down to the road and found a woodcutters' cart.",
++      "regions": [
++        "whispering_groves",
++        "verdant_veil"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The bears are down. The woodcutters won't walk this road again before spring.",
++      "marks": [
++        0,
++        80,
++        120,
++        160,
++        200
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "woodcutters",
++        "waves": [
++          [
++            {
++              "kind": "wl_bear",
++              "count": [
++                0,
++                1,
++                2,
++                2,
++                2
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "cult_patrol",
++      "kind": "cult_patrol",
++      "title": "A Cult patrol",
++      "line": "Hooded riders on the road ahead, a cult patrol. They have seen you.",
++      "regions": [
++        "verdant_crowns",
++        "ice_range",
++        "kings_tomb",
++        "whispering_groves",
++        "twin_mirrors",
++        "endless_reach",
++        "east_farms",
++        "verdant_veil",
++        "azure_expanse",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The patrol is down. Someone will miss them at the next shrine.",
++      "marks": [
++        0,
++        80,
++        120,
++        170,
++        210
++      ],
++      "virtue": "",
++      "item": "",
++      "fight": {
++        "win": "all_down",
++        "waves": [
++          [
++            {
++              "kind": "cultist",
++              "count": [
++                0,
++                2,
++                3,
++                3,
++                4
++              ]
++            },
++            {
++              "kind": "cult_adept",
++              "count": [
++                0,
++                1,
++                1,
++                1,
++                2
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "cult_prisoners",
++      "kind": "cult_patrol",
++      "title": "The prisoner cart",
++      "line": "A cult cart rattles past with people chained in the back. Its guards walk beside it.",
++      "regions": [
++        "verdant_crowns",
++        "east_farms",
++        "kings_tomb",
++        "endless_reach"
++      ],
++      "acts": [
++        3,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The chains come off. The prisoners scatter toward the city without a word, and one comes back to say thank you.",
++      "marks": [
++        0,
++        0,
++        160,
++        220,
++        260
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "all_down",
++        "protect": "prisoners",
++        "waves": [
++          [
++            {
++              "kind": "cultist",
++              "count": [
++                0,
++                0,
++                2,
++                3,
++                3
++              ]
++            },
++            {
++              "kind": "handler",
++              "count": [
++                0,
++                0,
++                1,
++                1,
++                1
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "thrall_pack",
++              "count": [
++                0,
++                0,
++                2,
++                3,
++                3
++              ]
++            }
++          ]
++        ]
++      },
++      "lost": "The cart is gone, and the people in it."
++    },
++    {
++      "id": "cult_heralds",
++      "kind": "cult_patrol",
++      "title": "The heralds' procession",
++      "line": "A herald walks the road under the false moon's banner, ringing a bell, and a column follows.",
++      "regions": [
++        "verdant_crowns",
++        "ice_range",
++        "kings_tomb",
++        "whispering_groves",
++        "twin_mirrors",
++        "endless_reach",
++        "east_farms",
++        "verdant_veil",
++        "azure_expanse",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        4,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "",
++      "done": "The bell is quiet. Nobody follows it now.",
++      "marks": [
++        0,
++        0,
++        0,
++        300,
++        360
++      ],
++      "virtue": "",
++      "item": "",
++      "fight": {
++        "win": "boss_down",
++        "waves": [
++          [
++            {
++              "kind": "cultist",
++              "count": [
++                0,
++                0,
++                0,
++                3,
++                4
++              ]
++            },
++            {
++              "kind": "paviser",
++              "count": [
++                0,
++                0,
++                0,
++                1,
++                2
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "herald",
++              "count": [
++                0,
++                0,
++                0,
++                1,
++                1
++              ],
++              "boss": true
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "cult_patrol_passing",
++      "kind": "cult_patrol",
++      "title": "Riders in the fog",
++      "line": "Hooves in the fog, a lot of them. A cult column. They haven't seen you. Get off the road and let it pass.",
++      "regions": [
++        "verdant_crowns",
++        "ice_range",
++        "kings_tomb",
++        "whispering_groves",
++        "twin_mirrors",
++        "endless_reach",
++        "east_farms",
++        "verdant_veil",
++        "azure_expanse",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        3,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "fog"
++      ],
++      "needs": "",
++      "done": "The column has passed. You hear it for a long time after.",
++      "marks": [
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "virtue": "draw",
++      "item": "",
++      "help": {
++        "how": "wait",
++        "hint": "Keep low and let the column pass."
++      }
++    },
++    {
++      "id": "storm_fire",
++      "kind": "weather",
++      "title": "Lightning in the hay",
++      "line": "Lightning has struck a hay wagon. The fire is spreading to the next, and the horses are screaming.",
++      "regions": [
++        "east_farms",
++        "verdant_crowns",
++        "endless_reach"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "storm"
++      ],
++      "needs": "",
++      "done": "The fire's out. The farmers lost a wagon and kept the rest.",
++      "marks": [
++        20,
++        40,
++        60,
++        80,
++        90
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "help": {
++        "how": "douse",
++        "hint": "Put it out: Aqua, or beat it down."
++      }
++    },
++    {
++      "id": "dry_grassfire",
++      "kind": "weather",
++      "title": "Grassfire",
++      "line": "A grassfire is racing across the dry plain toward a drovers' camp, pushed by the wind.",
++      "regions": [
++        "endless_reach",
++        "east_farms"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "day",
++        "dusk"
++      ],
++      "weather": [
++        "clear"
++      ],
++      "needs": "",
++      "done": "The fire burns out against the road. The camp is black at the edges and whole in the middle.",
++      "marks": [
++        0,
++        40,
++        60,
++        80,
++        100
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "help": {
++        "how": "douse",
++        "hint": "Cut it off: Aqua or Hoarfrost on the line of flame."
++      }
++    },
++    {
++      "id": "fog_ambush",
++      "kind": "weather",
++      "title": "Something in the fog",
++      "line": "The fog has swallowed the road. Something is breathing in it, more than one something.",
++      "regions": [
++        "whispering_groves",
++        "twin_mirrors",
++        "kings_tomb",
++        "verdant_veil"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "fog"
++      ],
++      "needs": "",
++      "done": "They're down. The fog doesn't feel any thinner.",
++      "marks": [
++        0,
++        60,
++        100,
++        140,
++        180
++      ],
++      "virtue": "",
++      "item": "",
++      "fight": {
++        "win": "all_down",
++        "waves": [
++          [
++            {
++              "kind": "thrall_pack",
++              "count": [
++                0,
++                3,
++                4,
++                4,
++                5
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "skirler",
++              "count": [
++                0,
++                0,
++                1,
++                1,
++                2
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "flooded_ford",
++      "kind": "weather",
++      "title": "The flooded ford",
++      "line": "The rain has the ford running high. A family is stuck on the far bank with a mule that won't go in.",
++      "regions": [
++        "east_farms",
++        "twin_mirrors",
++        "verdant_veil",
++        "azure_expanse"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "rain",
++        "storm"
++      ],
++      "needs": "",
++      "done": "Mule, children, grandmother: all across. They're soaked and laughing.",
++      "marks": [
++        10,
++        20,
++        30,
++        40,
++        50
++      ],
++      "virtue": "thrum",
++      "item": "",
++      "help": {
++        "how": "help",
++        "hint": "Help them across."
++      }
++    },
++    {
++      "id": "fog_lost",
++      "kind": "weather",
++      "title": "Lost in the fog",
++      "line": "A voice in the fog, calling a name over and over. A shepherd has lost the road and her boy.",
++      "regions": [
++        "whispering_groves",
++        "kings_tomb",
++        "ice_range"
++      ],
++      "acts": [
++        1,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "fog"
++      ],
++      "needs": "",
++      "done": "You find the boy sitting on a milestone, very cross. His mother can't stop holding him.",
++      "marks": [
++        10,
++        15,
++        20,
++        25,
++        30
++      ],
++      "virtue": "thrum",
++      "item": "",
++      "help": {
++        "how": "help",
++        "hint": "Stay with her and search."
++      }
++    },
++    {
++      "id": "snow_stranded",
++      "kind": "weather",
++      "title": "Snowbound",
++      "line": "A sledge has gone over in the snow and its people are huddled behind it. Rimebacks are circling.",
++      "regions": [
++        "ice_range",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "storm",
++        "fog",
++        "clear",
++        "rain"
++      ],
++      "needs": "",
++      "done": "The rimebacks are down. You get the sledge upright and its people moving.",
++      "marks": [
++        0,
++        90,
++        130,
++        180,
++        220
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "sledge",
++        "waves": [
++          [
++            {
++              "kind": "beast_rimeback",
++              "count": [
++                0,
++                2,
++                3,
++                3,
++                4
++              ]
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "storm_warden_hunt",
++      "kind": "weather",
++      "title": "The Warden's hunt",
++      "line": "Lightning shows a Warden on the road with its pack, hunting in the storm. It has seen you and it will not stop.",
++      "regions": [
++        "kings_tomb",
++        "verdant_veil",
++        "whispering_groves",
++        "frostshatter_peaks"
++      ],
++      "acts": [
++        3,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [
++        "storm"
++      ],
++      "needs": "",
++      "done": "The Warden is down. It never once gave ground.",
++      "marks": [
++        0,
++        0,
++        240,
++        300,
++        360
++      ],
++      "virtue": "",
++      "item": "",
++      "fight": {
++        "win": "boss_down",
++        "waves": [
++          [
++            {
++              "kind": "thrall_pack",
++              "count": [
++                0,
++                0,
++                3,
++                3,
++                4
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "thrall_warden",
++              "count": [
++                0,
++                0,
++                1,
++                1,
++                1
++              ],
++              "boss": true
++            }
++          ]
++        ]
++      }
++    },
++    {
++      "id": "refugees_hunted",
++      "kind": "caravan",
++      "title": "Refugees on the road",
++      "line": "People from a burned settlement on the road with what they could carry. A Hulk is following them.",
++      "regions": [
++        "east_farms",
++        "endless_reach",
++        "verdant_crowns",
++        "twin_mirrors"
++      ],
++      "acts": [
++        2,
++        5
++      ],
++      "parts": [
++        "dawn",
++        "day",
++        "dusk",
++        "night"
++      ],
++      "weather": [],
++      "needs": "burned",
++      "done": "The Hulk is down. The refugees walk on toward the city, faster now.",
++      "marks": [
++        0,
++        100,
++        150,
++        200,
++        240
++      ],
++      "virtue": "aqua",
++      "item": "",
++      "fight": {
++        "win": "protect",
++        "protect": "refugees",
++        "waves": [
++          [
++            {
++              "kind": "thrall_pack",
++              "count": [
++                0,
++                2,
++                2,
++                3,
++                3
++              ]
++            }
++          ],
++          [
++            {
++              "kind": "thrall_hulk",
++              "count": [
++                0,
++                1,
++                1,
++                1,
++                1
++              ],
++              "boss": true
++            }
++          ]
++        ]
++      },
++      "lost": "You find the refugees' bundles on the road later. Only the bundles."
++    }
++  ]
++}
+diff --git a/scripts/Remiris/Systems/RoadEvents.cs b/scripts/Remiris/Systems/RoadEvents.cs
+new file mode 100644
+index 0000000..6e1cb15
+--- /dev/null
++++ b/scripts/Remiris/Systems/RoadEvents.cs
+@@ -0,0 +1,327 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.AI;
++using Remiris.Core;
++using Remiris.Story;
++using Remiris.World;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: roadside world events out on the regions' roads (data/world/road_events.json,
++/// tools/gen_road_events.py). Caravans under attack, beast tribe migrations, Cult patrols and weather events, each tied to
++/// regions, acts, day parts and weather; about 3 in 5 carry a fight. <see cref="RoadWatch"/> deals at most one at a time
++/// ahead of a travelling player: never in the city, never while the AI director holds the road (<see cref="Hold"/>), more
++/// often under a harder director pressure row. A fight is a runtime encounter (enc_road_&lt;id&gt;) staged like a bounty's; a
++/// peaceful event resolves when a player stays and helps, or the fire is doused (rain, or <see cref="Douse"/>).</summary>
++public static class RoadEvents
++{
++    public const string DataPath = "res://data/world/road_events.json";
++    public const string EncPrefix = "enc_road_", Prefix = "road.";
++    public static readonly string[] Kinds = { "caravan", "migration", "cult_patrol", "weather" };
++    public static readonly string[] Parts = { "dawn", "day", "dusk", "night" };
++    public static readonly string[] WeatherWords = { "clear", "rain", "fog", "storm" };
++    static readonly string[] People = { "cultist", "cult_adept", "handler", "herald", "paviser", "raider", "retainer" };
++    static readonly string[] Compass = { "north", "south", "east", "west" };
++
++    public sealed record Foe(string Kind, int[] Count, bool Boss);
++    public sealed class Def
++    {
++        public string Id = "", Kind = "", Title = "", Line = "", Done = "", Lost = "", Needs = "", Virtue = "", Item = "";
++        public string Win = "", Protect = "", Help = "", Hint = "";
++        public string[] Regions = Array.Empty<string>(), PartsAt = Array.Empty<string>(), Weather = Array.Empty<string>();
++        public int ActFrom = 1, ActTo = 5;
++        public int[] Marks = new int[5];
++        public readonly List<List<Foe>> Waves = new();
++        public bool Fight => Waves.Count > 0;
++    }
++
++    public static readonly Dictionary<string, Def> All = new();
++    public static float TickSeconds = 30f, ChancePerTick = 0.08f, GapMinutes = 7f, AheadMin = 55f, AheadMax = 80f, HelpSeconds = 6f, HelpReach = 12f, LapseM = 220f;
++    public static int CooldownDays = 2;
++    public static float ShareMin = 0.55f, ShareMax = 0.65f;
++
++    /// <summary>The AI director holds the road quiet (glue: EncounterDirector.HoldHostiles).</summary>
++    public static Func<bool> Hold = () => false;
++    /// <summary>The combat thread's stage; null = the plain <see cref="BountyStage"/>.</summary>
++    public static Func<Node, string, Vector3, Node3D, object> Stage;
++    public static event Action<string, string> Ended;   // (event id, "won" | "helped" | "lost" | "lapsed")
++
++    /// <summary>The live event ("" = none), where it is, how long a player has helped.</summary>
++    public static string Live { get; private set; } = "";
++    public static Vector3 LiveAt { get; private set; }
++    public static int LiveAct { get; private set; } = 1;
++    public static float Helped;
++    /// <summary>Real seconds since the last event ended (starts open).</summary>
++    public static float SinceLast;   // from boot the first gap runs too
++    static bool _loaded, _installed;
++
++    static void Ensure() { if (!_loaded) Load(); }
++
++    public static List<string> Load(string path = DataPath)
++    {
++        var errs = new List<string>();
++        _loaded = true; All.Clear();
++        if (!Godot.FileAccess.FileExists(path)) { errs.Add("road events: " + path + " not found"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
++            var r = doc.RootElement;
++            var ru = r.GetProperty("rules");
++            TickSeconds = ru.GetProperty("tickSeconds").GetSingle(); ChancePerTick = ru.GetProperty("chancePerTick").GetSingle();
++            GapMinutes = ru.GetProperty("gapMinutes").GetSingle(); CooldownDays = ru.GetProperty("cooldownDays").GetInt32();
++            var ah = ru.GetProperty("aheadM"); AheadMin = ah[0].GetSingle(); AheadMax = ah[1].GetSingle();
++            HelpSeconds = ru.GetProperty("helpSeconds").GetSingle(); HelpReach = ru.GetProperty("helpReach").GetSingle(); LapseM = ru.GetProperty("lapseM").GetSingle();
++            var fs = ru.GetProperty("fightShare"); ShareMin = fs[0].GetSingle(); ShareMax = fs[1].GetSingle();
++            static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
++            static string[] A(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>();
++            foreach (var e in r.GetProperty("events").EnumerateArray())
++            {
++                var d = new Def
++                {
++                    Id = S(e, "id"), Kind = S(e, "kind"), Title = S(e, "title"), Line = S(e, "line"), Done = S(e, "done"), Lost = S(e, "lost"),
++                    Needs = S(e, "needs"), Virtue = S(e, "virtue"), Item = S(e, "item"),
++                    Regions = A(e, "regions"), PartsAt = A(e, "parts"), Weather = A(e, "weather"),
++                };
++                var acts = e.GetProperty("acts"); d.ActFrom = acts[0].GetInt32(); d.ActTo = acts[1].GetInt32();
++                d.Marks = e.GetProperty("marks").EnumerateArray().Select(x => x.GetInt32()).ToArray();
++                if (e.TryGetProperty("fight", out var f))
++                {
++                    d.Win = S(f, "win"); d.Protect = S(f, "protect");
++                    foreach (var w in f.GetProperty("waves").EnumerateArray())
++                        d.Waves.Add(w.EnumerateArray().Select(x => new Foe(S(x, "kind"), x.GetProperty("count").EnumerateArray().Select(c => c.GetInt32()).ToArray(),
++                            x.TryGetProperty("boss", out var b) && b.ValueKind == JsonValueKind.True)).ToList());
++                }
++                if (e.TryGetProperty("help", out var h)) { d.Help = S(h, "how"); d.Hint = S(h, "hint"); }
++                All[d.Id] = d;
++            }
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException) { errs.Add("road events: " + ex.Message); }
++        return errs;
++    }
++
++    public static Def Get(string id) { Ensure(); return All.TryGetValue(id ?? "", out var d) ? d : null; }
++    static string K(string id, string what) => WorldState.ValuePrefix + Prefix + id + "." + what;
++    public static int LastDay(string id) => WorldState.GetInt(Prefix + id + ".day", -999);
++    public static int Count(string id) => WorldState.GetInt(Prefix + id + ".count");
++
++    /// <summary>Is a "needs" condition met: "burned" = a raided settlement in this region lies burned; else a quest check.</summary>
++    public static bool NeedsMet(string needs, string region)
++    {
++        if (string.IsNullOrEmpty(needs)) return true;
++        if (needs == "burned") return RaidCycle.Burned().Any(s => RaidCycle.Settlements.FirstOrDefault(x => x.Id == s)?.Region == region);
++        return QuestCheck.Holds(needs);
++    }
++
++    /// <summary>What can happen here and now (cooldowns kept).</summary>
++    public static List<Def> Eligible(string region, int act, string part, string weather, int day)
++    {
++        Ensure();
++        return All.Values.Where(d => d.Regions.Contains(region) && act >= d.ActFrom && act <= d.ActTo && d.PartsAt.Contains(part)
++                                     && (d.Weather.Length == 0 || d.Weather.Contains(weather)) && day - LastDay(d.Id) >= CooldownDays
++                                     && (!d.Fight || d.Waves.Any(w => w.Any(f => f.Count[act - 1] > 0))) && NeedsMet(d.Needs, region)).ToList();
++    }
++
++    /// <summary>One pick: an event that needs its weather or a burned settlement is likelier when that holds; a repeat less so.</summary>
++    public static Def Pick(string region, int act, string part, string weather, int day, Random rng)
++    {
++        var list = Eligible(region, act, part, weather, day);
++        if (list.Count == 0) return null;
++        float W(Def d) => (d.Weather.Length > 0 && d.Weather.Length < 4 ? 2f : 1f) * (d.Needs.Length > 0 ? 2f : 1f) / (1f + 0.5f * Math.Min(4, Count(d.Id)));
++        float total = list.Sum(W), roll = (float)rng.NextDouble() * total;
++        foreach (var d in list) { roll -= W(d); if (roll <= 0f) return d; }
++        return list[^1];
++    }
++
++    /// <summary>Should the road speak on this tick: no event live, the gap passed, the director not holding, the roll.</summary>
++    public static bool Roll(Random rng)
++    {
++        if (Live.Length > 0 || SinceLast < GapMinutes * 60f || (Hold?.Invoke() ?? false)) return false;
++        float pressure = DifficultyRows.Current?.DirectorPressure ?? 1f;
++        return rng.NextDouble() < ChancePerTick * pressure;
++    }
++
++    /// <summary>The event's fight as an encounter, with this act's counts.</summary>
++    public static Encounters.Def EncounterDef(string id, int act)
++    {
++        var e = Get(id);
++        if (e == null || !e.Fight) return null;
++        int a = Math.Clamp(act, 1, 5) - 1;
++        var d = new Encounters.Def { Id = EncPrefix + id, Title = e.Title, Act = (a + 1).ToString(), Win = e.Win, Protect = e.Protect, Repeat = true, Goal = e.Title };
++        foreach (var w in e.Waves)
++        {
++            var foes = w.Where(f => f.Count[a] > 0).Select(f => new Encounters.Foe(f.Kind, f.Count[a], f.Boss, "", "")).ToList();
++            if (foes.Count > 0) d.Waves.Add(new Encounters.Wave(foes, "", ""));
++        }
++        return d;
++    }
++
++    public static string EventOf(string encounter) => encounter != null && encounter.StartsWith(EncPrefix) ? encounter[EncPrefix.Length..] : null;
++
++    /// <summary>Start an event at a spot. Fights are staged at once; a peaceful event waits for a player's help.</summary>
++    public static object Start(string id, Node root, Vector3 at, Remiris.Player.PlayerController player, int act, int day)
++    {
++        Install();
++        var e = Get(id);
++        if (e == null || Live.Length > 0) return null;
++        Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f;
++        WorldState.Set(Prefix + id + ".day", day);
++        WorldState.Add(Prefix + "started");
++        player?.Post(e.Line);
++        if (!e.Fight) { if (e.Hint.Length > 0) player?.Post(e.Hint); return null; }
++        var enc = EncounterDef(id, act);
++        StoryFlags.ClearPrefix("encounter." + enc.Id + ".");
++        Encounters.Put(enc);
++        return Stage != null ? Stage(root, enc.Id, at, player) : BountyStage.Run(root, enc.Id, at, player);
++    }
++
++    /// <summary>A peaceful event's help, a second at a time (RoadWatch calls it while a player is near). True when done.</summary>
++    public static bool HelpTick(float seconds, bool raining)
++    {
++        var e = Get(Live);
++        if (e == null || e.Fight) return false;
++        Helped += e.Help == "douse" && raining ? seconds * 3f : seconds;   // rain does most of a fire's work
++        if (Helped < HelpSeconds) return false;
++        Finish("helped");
++        return true;
++    }
++
++    /// <summary>A fire was put out at a spot (the magic thread's Aqua/Hoarfrost on flame): resolves a live fire event there.</summary>
++    public static bool Douse(Vector3 at)
++    {
++        var e = Get(Live);
++        if (e == null || e.Help != "douse" || at.DistanceTo(LiveAt) > HelpReach * 2f) return false;
++        Finish("helped");
++        return true;
++    }
++
++    /// <summary>End the live event: pay on a win or a help, a line either way.</summary>
++    public static void Finish(string outcome, Remiris.Player.PlayerController p = null)
++    {
++        var e = Get(Live);
++        string id = Live;
++        Live = ""; SinceLast = 0f; Helped = 0f;
++        if (e == null) return;
++        p ??= Player();
++        if (outcome is "won" or "helped")
++        {
++            int act = LiveAct;
++            int marks = e.Marks.Length >= act ? e.Marks[act - 1] : 0;
++            if (marks > 0) Purse.Earn(marks, "road." + id);
++            if (e.Virtue.Length > 0) Virtues.Act(e.Virtue, 1f, "road " + id);
++            if (e.Item.Length > 0) Items.Give(e.Item, 1);
++            WorldState.Add(Prefix + id + ".count");
++            RunStats.Bump("road_events");
++            p?.Post(e.Done);
++        }
++        else if (outcome == "lost" && e.Lost.Length > 0) p?.Post(e.Lost);
++        Ended?.Invoke(id, outcome);
++    }
++
++    /// <summary>The first live player in the tree (lines go to them).</summary>
++    public static Remiris.Player.PlayerController Player() =>
++        (Engine.GetMainLoop() as SceneTree)?.GetNodesInGroup("player").OfType<Remiris.Player.PlayerController>().FirstOrDefault(GodotObject.IsInstanceValid);
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Encounters.Ended += (enc, outcome) =>
++        {
++            string id = EventOf(enc);
++            if (id == null || id != Live) return;
++            Finish(outcome is "won" or "spared" ? "won" : "lost");
++        };
++    }
++
++    /// <summary>Tests: forget the live event.</summary>
++    public static void Reset() { Live = ""; Helped = 0f; SinceLast = 0f; }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        int fights = All.Values.Count(d => d.Fight);
++        float share = All.Count == 0 ? 0f : fights / (float)All.Count;
++        if (share < ShareMin || share > ShareMax) errs.Add($"road events: {fights} of {All.Count} carry a fight ({share:P0}); the rule is about 3 in 5");
++        foreach (var k in Kinds) if (!All.Values.Any(d => d.Kind == k)) errs.Add("road events: no " + k + " event");
++        foreach (var reg in WorldMap.Regions.Select(r => r.Id).Where(r => r is not ("lucendra" or "old_castle")))
++            if (!All.Values.Any(d => d.Fight && d.Regions.Contains(reg))) errs.Add($"road events: {reg} has no road fight");
++        foreach (var d in All.Values)
++        {
++            if (!Kinds.Contains(d.Kind)) errs.Add($"road events: {d.Id} has unknown kind {d.Kind}");
++            if (d.Fight == (d.Help.Length > 0)) errs.Add($"road events: {d.Id} needs a fight or a help, not both");
++            if (d.Help.Length > 0 && d.Help is not ("help" or "wait" or "douse")) errs.Add($"road events: {d.Id} has unknown help {d.Help}");
++            foreach (var r in d.Regions) if (WorldMap.RegionById(r) == null) errs.Add($"road events: {d.Id} region {r} is not on the map");
++            foreach (var p in d.PartsAt) if (!Parts.Contains(p)) errs.Add($"road events: {d.Id} day part {p}");
++            foreach (var w in d.Weather) if (!WeatherWords.Contains(w)) errs.Add($"road events: {d.Id} weather {w}");
++            if (d.Marks.Length != 5) errs.Add($"road events: {d.Id} needs five pays");
++            if (d.Virtue.Length > 0 && Virtues.Index(d.Virtue) < 0) errs.Add($"road events: {d.Id} virtue power {d.Virtue}");
++            if (d.Item.Length > 0 && !Items.Known(d.Item)) errs.Add($"road events: {d.Id} gives unknown {d.Item}");
++            foreach (var t in new[] { d.Title, d.Line, d.Done, d.Lost, d.Hint })
++                foreach (var word in t.ToLowerInvariant().Split(' ', ',', '.', ':', ';', '!', '?'))
++                    if (Compass.Any(c => word == c || word == c + "ern" || word == c + "ward")) errs.Add($"road events: {d.Id} says \"{word}\" (no compass words)");
++            for (int a = d.ActFrom; d.Fight && a <= d.ActTo; a++)
++                if (!d.Waves.Any(w => w.Any(f => f.Count[a - 1] > 0))) errs.Add($"road events: {d.Id} has no foes in act {a}");
++            foreach (var w in d.Waves)
++            {
++                foreach (var f in w)
++                {
++                    if (!Encounters.KnownKind(f.Kind)) errs.Add($"road events: {d.Id} unknown foe {f.Kind}");
++                    if (f.Count.Length != 5) errs.Add($"road events: {d.Id} {f.Kind} needs five counts");
++                    if (Fauna.NeverPosted.Contains(f.Kind.StartsWith("wl_") ? f.Kind[3..] : f.Kind)) errs.Add($"road events: {d.Id} fights {f.Kind}, which is never a road fight");
++                }
++                if (w.Any(f => f.Kind.StartsWith("beast_") || f.Kind.StartsWith("wl_")) && w.Any(f => People.Contains(f.Kind)))
++                    errs.Add($"road events: {d.Id} has beasts fighting beside people (no beast ever works with humans)");
++            }
++            if (d.Waves.Any(w => w.Any(f => f.Kind == "thrall_warden")) && d.Win == "protect") errs.Add($"road events: {d.Id}: a Warden never flees, so its fight is won by putting it down");
++        }
++        return errs;
++    }
++}
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: deals road events to a travelling player. Every tick: out in a region (not
++/// the city), roll; on a hit, pick an event and start it ahead of the player. While a peaceful event is live, a player
++/// standing near it helps; walking far off lets it lapse. SystemsBoot adds one.</summary>
++public partial class RoadWatch : Node
++{
++    readonly Random _rng = new();
++    double _t, _help;
++    public static bool Enabled = true;
++
++    public override void _Process(double delta)
++    {
++        RoadEvents.SinceLast += (float)delta;
++        if (!Enabled) return;
++        var p = RoadEvents.Player();
++        if (p == null || !IsInstanceValid(p)) return;
++        if (RoadEvents.Live.Length > 0)
++        {
++            var e = RoadEvents.Get(RoadEvents.Live);
++            float dist = (p.GlobalPosition with { Y = 0 }).DistanceTo(RoadEvents.LiveAt with { Y = 0 });
++            if (dist > RoadEvents.LapseM) { RoadEvents.Finish("lapsed", p); return; }
++            if (e != null && !e.Fight && dist <= RoadEvents.HelpReach && (_help += delta) >= 1.0)
++            {
++                _help = 0;
++                RoadEvents.HelpTick(1f, Weather.Now is WeatherKind.Rain or WeatherKind.Storm);
++            }
++            return;
++        }
++        _t += delta;
++        if (_t < RoadEvents.TickSeconds) return;
++        _t = 0;
++        if (WorldMap.PlayerAt?.Invoke() is not { } at) return;
++        string region = WorldMap.RegionAt(at.x, at.z)?.Id ?? "";
++        if (region is "" or "lucendra" or "old_castle") return;
++        if (!RoadEvents.Roll(_rng)) return;
++        int act = Bounties.Act;
++        var ev = RoadEvents.Pick(region, act, WorldTime.PartWord(CityClock.Part), WorldTime.WeatherWord(Weather.Now), CityClock.Day, _rng);
++        if (ev == null) return;
++        var fwd = -p.GlobalTransform.Basis.Z with { Y = 0 };
++        if (fwd.LengthSquared() < 0.01f) fwd = Vector3.Forward;
++        var spot = p.GlobalPosition + fwd.Normalized() * Mathf.Lerp(RoadEvents.AheadMin, RoadEvents.AheadMax, _rng.NextSingle());
++        RoadEvents.Start(ev.Id, p.GetParent(), spot, p, act, CityClock.Day);
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 5a150d8..e5c1574 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -21,5 +21,7 @@ public partial class SystemsBoot : Node
+         Loot.Install();   // 12/04: foe drops to the pack, labyrinth rewards on their flags
+         Fauna.Install();   // 12/04 Azure Expanse: charged fauna seen, calmed and killed (quest steps, the sky whale wonder)
+         AddChild(new FaunaWatch { Name = "FaunaWatch" });
++        RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
++        AddChild(new RoadWatch { Name = "RoadWatch" });
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 796a9a7..83da1a9 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -37,7 +37,8 @@ public static class SystemsData
+         errs.AddRange(Loot.Validate());
+         errs.AddRange(Merchants.Validate());
+         errs.AddRange(SmithWork.Validate());
+-        errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board   // 12/04: the smith's work with foe parts
++        errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
++        errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 548916a..2e8e1c3 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -246,6 +246,7 @@ public partial class CoreLoopTest
+         await LootArtHookTests();
+         await SmithWorkTests();
+         FaunaTests();
++        RoadEventTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -774,6 +775,49 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] bounty={bounty} drops={drops} quests={quests} calmed={calmed} whale={whale} lure={lure}", "levels");
+     }
+ 
++    void RoadEventTests()
++    {
++        // ---- 12/04 roadside world events: by region, act, day part and weather; about 3 in 5 a fight; the director can hold the road
++        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; var hold0 = RoadEvents.Hold; var stage0 = RoadEvents.Stage;
++        var errs = RoadEvents.Validate();
++        RoadEvents.Reset();
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + RoadEvents.Prefix);
++        var clear = RoadEvents.Eligible("endless_reach", 3, "day", "clear", 100).Select(d => d.Id).ToList();
++        bool eligible = clear.Contains("caravan_hollowhorns") && clear.Contains("dry_grassfire") && !clear.Contains("storm_fire") && !clear.Contains("cult_patrol_passing")
++                        && RoadEvents.Eligible("endless_reach", 3, "day", "storm", 100).Any(d => d.Id == "storm_fire")
++                        && !RoadEvents.Eligible("ice_range", 1, "day", "clear", 100).Any(d => d.Waves.Count > 0);
++        var burned = RaidCycle.Settlements.FirstOrDefault(s => RoadEvents.Get("refugees_hunted").Regions.Contains(s.Region));
++        bool refugees = burned != null && !RoadEvents.Eligible(burned.Region, 3, "day", "clear", 100).Any(d => d.Id == "refugees_hunted");
++        if (burned != null) WorldState.Set("settle." + burned.Id + ".state", "burned");
++        refugees &= burned != null && RoadEvents.Eligible(burned.Region, 3, "day", "clear", 100).Any(d => d.Id == "refugees_hunted");
++        var rng = new System.Random(7);
++        RoadEvents.SinceLast = 9999f; RoadEvents.Hold = () => true;
++        bool held = Enumerable.Range(0, 50).All(_ => !RoadEvents.Roll(rng));
++        RoadEvents.Hold = () => false;
++        held &= Enumerable.Range(0, 200).Any(_ => RoadEvents.Roll(rng));
++        // a fight: staged as enc_road_<id>, paid when won
++        string staged = "";
++        RoadEvents.Stage = (root, enc, at, pl) => { staged = enc; return null; };
++        RoadEvents.Start("caravan_tithe", this, P.GlobalPosition + new Vector3(60, 0, 0), P, 3, 100);
++        int before = Purse.Marks;
++        bool fight = staged == "enc_road_caravan_tithe" && Encounters.Get(staged) is { } ed && ed.Waves.Count > 0 && ed.Protect == "merchant" && !RoadEvents.Roll(rng);
++        Encounters.Report(staged, "won");
++        fight &= RoadEvents.Live == "" && Purse.Marks == before + RoadEvents.Get("caravan_tithe").Marks[2] && RoadEvents.Count("caravan_tithe") == 1
++                 && !RoadEvents.Eligible("verdant_crowns", 3, "day", "clear", 100).Any(d => d.Id == "caravan_tithe")
++                 && !RoadEvents.Roll(rng);   // the gap after an event
++        // peaceful: stay and help; a fire is doused
++        RoadEvents.Start("caravan_axle", this, P.GlobalPosition, P, 3, 100);
++        before = Purse.Marks;
++        bool help = !RoadEvents.HelpTick(1f, false) && Enumerable.Range(0, 10).Any(_ => RoadEvents.HelpTick(1f, false)) && RoadEvents.Live == "" && Purse.Marks == before + RoadEvents.Get("caravan_axle").Marks[2];
++        RoadEvents.Start("storm_fire", this, P.GlobalPosition, P, 3, 100);
++        help &= !RoadEvents.Douse(P.GlobalPosition + new Vector3(200, 0, 0)) && RoadEvents.Douse(P.GlobalPosition) && RoadEvents.Live == "";
++        RoadEvents.Hold = hold0; RoadEvents.Stage = stage0; RoadEvents.Reset();
++        StoryFlags.Load(flags0); WorldState.Set(Purse.MoneyKey, m0);
++        Check(errs.Count == 0 && eligible && refugees && held && fight && help,
++            "road events: caravans, migrations, Cult patrols and weather events by region, act, day part and weather; about 3 in 5 a fight; refugees only after a burning; the director's hold keeps the road quiet; fights are staged and paid when won, a peaceful event is helped or doused",
++            $"errs=[{string.Join("; ", errs)}] eligible={eligible} ({string.Join(",", clear)}) refugees={refugees} held={held} fight={fight} ({staged}) help={help}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/tools/gen_road_events.py b/tools/gen_road_events.py
+new file mode 100644
+index 0000000..565c4d2
+--- /dev/null
++++ b/tools/gen_road_events.py
+@@ -0,0 +1,193 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04. Writes data/world/road_events.json: roadside world events out on the
++regions' roads, dealt by Systems/RoadEvents.cs while a player travels.
++
++Four kinds (coordinator task 12/04): caravans under attack, beast tribe migrations, Cult patrols, weather events.
++Rules kept here, checked again by RoadEvents.Validate:
++  * about 3 in 5 events carry a fight (Oriid 12/04: 3 in 5 side and companion quests; the same share on the road).
++  * no beast ever fights beside humans (Oriid): a wave never mixes beast_* with cult or human kinds.
++  * Wardens never flee (Oriid 12/04): a Warden's fight is won by putting it down, never by driving it off.
++  * the sky whale, the reef warden and the trench behemoth are never road fights (Systems/Fauna).
++  * no compass words in player text.
++Peaceful events resolve when a player stays and helps (or, for a fire, douses it: rain or Aqua). The AI director can
++hold the road quiet (RoadEvents.Hold); its pressure row scales how often the road speaks.
++Run: python3 tools/gen_road_events.py
++"""
++import json, os, re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++OUT = os.path.join(ROOT, "data/world/road_events.json")
++
++RULES = {
++    "tickSeconds": 30, "chancePerTick": 0.08, "gapMinutes": 7, "cooldownDays": 2,
++    "aheadM": [55, 80], "helpSeconds": 6, "helpReach": 12, "lapseM": 220,
++    "fightShare": [0.55, 0.65],
++    "_why": "one road event every 7+ real minutes at most, an 8% roll each 30 s after that (x the director's pressure row)",
++}
++
++ALL_PARTS = ["dawn", "day", "dusk", "night"]
++WILD = ["verdant_crowns", "ice_range", "kings_tomb", "whispering_groves", "twin_mirrors", "endless_reach",
++        "east_farms", "verdant_veil", "azure_expanse", "frostshatter_peaks"]
++
++
++def foe(kind, counts, boss=False):
++    return {"kind": kind, "count": counts, **({"boss": True} if boss else {})}
++
++
++def ev(id, kind, title, line, regions, acts, done, *, parts=ALL_PARTS, weather=(), needs="", fight=None, help=None,
++       marks=(0, 0, 0, 0, 0), virtue="", item="", lost=""):
++    e = {"id": id, "kind": kind, "title": title, "line": line, "regions": regions, "acts": list(acts), "parts": list(parts),
++         "weather": list(weather), "needs": needs, "done": done, "marks": list(marks), "virtue": virtue, "item": item}
++    if fight: e["fight"] = fight
++    if help: e["help"] = help
++    if lost: e["lost"] = lost
++    return e
++
++
++EVENTS = [
++    # ---------------------------------------------------------------- caravans under attack
++    ev("caravan_hollowhorns", "caravan", "Hollowhorns on the caravan",
++       "Bellowing up the road: a hollowhorn tribe has hit a caravan. The drovers are behind the wagons.",
++       ["endless_reach"], (2, 5), "The hollowhorns are down. The drovers count their wagons and press marks on you.",
++       fight={"win": "protect", "protect": "caravan", "waves": [[foe("beast_hollowhorn", [0, 3, 4, 4, 5])], [foe("beast_hollowhorn", [0, 1, 1, 1, 1], boss=True)]]},
++       marks=(0, 120, 180, 240, 300), virtue="aqua", lost="The wagons burn. The drovers who lived walk back the way they came."),
++    ev("caravan_tithe", "caravan", "The road tithe",
++       "A cult crew has stopped a merchant's wagon. They call it a tithe. The merchant's boy is on his knees.",
++       ["verdant_crowns", "east_farms", "twin_mirrors"], (2, 5), "The tithe-takers are down. The merchant swears the Cult will hear of you, then thanks you anyway.",
++       fight={"win": "all_down", "protect": "merchant", "waves": [[foe("cultist", [0, 3, 3, 4, 4]), foe("handler", [0, 0, 1, 1, 1])]]},
++       marks=(0, 90, 140, 200, 240), virtue="aqua"),
++    ev("caravan_thrall_night", "caravan", "Lanterns going out",
++       "Lanterns ahead, going out one by one. Thralls are in a caravan's camp.",
++       ["whispering_groves", "verdant_veil", "kings_tomb"], (3, 5), "The last thrall falls. Someone relights a lantern, then another.",
++       parts=["dusk", "night"],
++       fight={"win": "all_down", "protect": "camp", "waves": [[foe("thrall_pack", [0, 0, 4, 5, 5])], [foe("binder", [0, 0, 1, 1, 2])]]},
++       marks=(0, 0, 200, 260, 320), virtue="aqua", lost="By the time you leave, no lantern is lit."),
++    ev("caravan_towpath", "caravan", "Brinejaws on the towpath",
++       "Brinejaws have come up the bank at a towed barge. The towmen are swinging boathooks.",
++       ["azure_expanse"], (2, 5), "The brinejaws slide back into the river, the ones that can. The towmen cheer you hoarse.",
++       fight={"win": "protect", "protect": "barge", "waves": [[foe("beast_brinejaw", [0, 3, 4, 4, 5])]]},
++       marks=(0, 100, 150, 210, 260), virtue="aqua"),
++    ev("caravan_axle", "caravan", "A broken axle",
++       "A trader's cart sits nose-down with a snapped axle. She is trying to lift it alone.",
++       ["verdant_crowns", "east_farms", "endless_reach", "twin_mirrors"], (1, 5), "The cart rolls again. She gives you what she can spare and a good word in the city.",
++       help={"how": "help", "hint": "Stay and lend a hand."}, marks=(20, 30, 40, 50, 60), virtue="thrum"),
++    # ---------------------------------------------------------------- beast tribe migrations
++    ev("migration_rimebacks", "migration", "The rimebacks come down",
++       "The rimebacks are coming down off the high snow, the whole tribe. A herders' camp is in their path.",
++       ["ice_range", "frostshatter_peaks"], (2, 5), "The tribe turns back up the slope. The herders strike camp before it changes its mind.",
++       fight={"win": "protect", "protect": "camp", "waves": [[foe("beast_rimeback", [0, 3, 3, 4, 4])], [foe("beast_rimeback", [0, 1, 1, 1, 1], boss=True)]]},
++       marks=(0, 110, 170, 230, 280), virtue="aqua"),
++    ev("migration_stiltwings", "migration", "Stiltwings on the move",
++       "Stiltwings, hundreds, stepping through the shallows on their way to the far mirror. They don't look at you. Let them pass.",
++       ["twin_mirrors"], (1, 5), "The last stiltwing steps out of the water and the lake goes still.",
++       parts=["dawn", "dusk"], help={"how": "wait", "hint": "Wait for them to pass. Don't draw steel."}, marks=(0, 0, 0, 0, 0), virtue="dawnlight"),
++    ev("migration_hollowhorn_herd", "migration", "The herd crosses",
++       "A hollowhorn herd is crossing the highway, slow and endless. Strike one and the whole herd turns.",
++       ["endless_reach"], (1, 5), "The herd has crossed. The road is a churned brown ribbon, and quiet.",
++       parts=["dawn", "day"], help={"how": "wait", "hint": "Wait. The herd doesn't care about you unless you make it."}, virtue="dawnlight"),
++    ev("migration_bear_wake", "migration", "Bears out of the den",
++       "Bears, woken early and starving, have come down to the road and found a woodcutters' cart.",
++       ["whispering_groves", "verdant_veil"], (2, 5), "The bears are down. The woodcutters won't walk this road again before spring.",
++       fight={"win": "protect", "protect": "woodcutters", "waves": [[foe("wl_bear", [0, 1, 2, 2, 2])]]},
++       marks=(0, 80, 120, 160, 200), virtue="aqua"),
++    # ---------------------------------------------------------------- Cult patrols
++    ev("cult_patrol", "cult_patrol", "A Cult patrol",
++       "Hooded riders on the road ahead, a cult patrol. They have seen you.",
++       WILD, (2, 5), "The patrol is down. Someone will miss them at the next shrine.",
++       fight={"win": "all_down", "waves": [[foe("cultist", [0, 2, 3, 3, 4]), foe("cult_adept", [0, 1, 1, 1, 2])]]},
++       marks=(0, 80, 120, 170, 210)),
++    ev("cult_prisoners", "cult_patrol", "The prisoner cart",
++       "A cult cart rattles past with people chained in the back. Its guards walk beside it.",
++       ["verdant_crowns", "east_farms", "kings_tomb", "endless_reach"], (3, 5), "The chains come off. The prisoners scatter toward the city without a word, and one comes back to say thank you.",
++       fight={"win": "all_down", "protect": "prisoners", "waves": [[foe("cultist", [0, 0, 2, 3, 3]), foe("handler", [0, 0, 1, 1, 1])], [foe("thrall_pack", [0, 0, 2, 3, 3])]]},
++       marks=(0, 0, 160, 220, 260), virtue="aqua", lost="The cart is gone, and the people in it."),
++    ev("cult_heralds", "cult_patrol", "The heralds' procession",
++       "A herald walks the road under the false moon's banner, ringing a bell, and a column follows.",
++       WILD, (4, 5), "The bell is quiet. Nobody follows it now.",
++       fight={"win": "boss_down", "waves": [[foe("cultist", [0, 0, 0, 3, 4]), foe("paviser", [0, 0, 0, 1, 2])], [foe("herald", [0, 0, 0, 1, 1], boss=True)]]},
++       marks=(0, 0, 0, 300, 360)),
++    ev("cult_patrol_passing", "cult_patrol", "Riders in the fog",
++       "Hooves in the fog, a lot of them. A cult column. They haven't seen you. Get off the road and let it pass.",
++       WILD, (3, 5), "The column has passed. You hear it for a long time after.",
++       weather=["fog"], help={"how": "wait", "hint": "Keep low and let the column pass."}, virtue="draw"),
++    # ---------------------------------------------------------------- weather events
++    ev("storm_fire", "weather", "Lightning in the hay",
++       "Lightning has struck a hay wagon. The fire is spreading to the next, and the horses are screaming.",
++       ["east_farms", "verdant_crowns", "endless_reach"], (1, 5), "The fire's out. The farmers lost a wagon and kept the rest.",
++       weather=["storm"], help={"how": "douse", "hint": "Put it out: Aqua, or beat it down."}, marks=(20, 40, 60, 80, 90), virtue="aqua"),
++    ev("dry_grassfire", "weather", "Grassfire",
++       "A grassfire is racing across the dry plain toward a drovers' camp, pushed by the wind.",
++       ["endless_reach", "east_farms"], (2, 5), "The fire burns out against the road. The camp is black at the edges and whole in the middle.",
++       weather=["clear"], parts=["day", "dusk"], help={"how": "douse", "hint": "Cut it off: Aqua or Hoarfrost on the line of flame."},
++       marks=(0, 40, 60, 80, 100), virtue="aqua"),
++    ev("fog_ambush", "weather", "Something in the fog",
++       "The fog has swallowed the road. Something is breathing in it, more than one something.",
++       ["whispering_groves", "twin_mirrors", "kings_tomb", "verdant_veil"], (2, 5), "They're down. The fog doesn't feel any thinner.",
++       weather=["fog"], fight={"win": "all_down", "waves": [[foe("thrall_pack", [0, 3, 4, 4, 5])], [foe("skirler", [0, 0, 1, 1, 2])]]},
++       marks=(0, 60, 100, 140, 180)),
++    ev("flooded_ford", "weather", "The flooded ford",
++       "The rain has the ford running high. A family is stuck on the far bank with a mule that won't go in.",
++       ["east_farms", "twin_mirrors", "verdant_veil", "azure_expanse"], (1, 5), "Mule, children, grandmother: all across. They're soaked and laughing.",
++       weather=["rain", "storm"], help={"how": "help", "hint": "Help them across."}, marks=(10, 20, 30, 40, 50), virtue="thrum"),
++    ev("fog_lost", "weather", "Lost in the fog",
++       "A voice in the fog, calling a name over and over. A shepherd has lost the road and her boy.",
++       ["whispering_groves", "kings_tomb", "ice_range"], (1, 5), "You find the boy sitting on a milestone, very cross. His mother can't stop holding him.",
++       weather=["fog"], help={"how": "help", "hint": "Stay with her and search."}, marks=(10, 15, 20, 25, 30), virtue="thrum"),
++    ev("snow_stranded", "weather", "Snowbound",
++       "A sledge has gone over in the snow and its people are huddled behind it. Rimebacks are circling.",
++       ["ice_range", "frostshatter_peaks"], (2, 5), "The rimebacks are down. You get the sledge upright and its people moving.",
++       weather=["storm", "fog", "clear", "rain"],
++       fight={"win": "protect", "protect": "sledge", "waves": [[foe("beast_rimeback", [0, 2, 3, 3, 4])]]},
++       marks=(0, 90, 130, 180, 220), virtue="aqua"),
++    ev("storm_warden_hunt", "weather", "The Warden's hunt",
++       "Lightning shows a Warden on the road with its pack, hunting in the storm. It has seen you and it will not stop.",
++       ["kings_tomb", "verdant_veil", "whispering_groves", "frostshatter_peaks"], (3, 5), "The Warden is down. It never once gave ground.",
++       weather=["storm"],
++       fight={"win": "boss_down", "waves": [[foe("thrall_pack", [0, 0, 3, 3, 4])], [foe("thrall_warden", [0, 0, 1, 1, 1], boss=True)]]},
++       marks=(0, 0, 240, 300, 360)),
++    # ---------------------------------------------------------------- the raid cycle's road (AI director tie)
++    ev("refugees_hunted", "caravan", "Refugees on the road",
++       "People from a burned settlement on the road with what they could carry. A Hulk is following them.",
++       ["east_farms", "endless_reach", "verdant_crowns", "twin_mirrors"], (2, 5), "The Hulk is down. The refugees walk on toward the city, faster now.",
++       needs="burned",
++       fight={"win": "protect", "protect": "refugees", "waves": [[foe("thrall_pack", [0, 2, 2, 3, 3])], [foe("thrall_hulk", [0, 1, 1, 1, 1], boss=True)]]},
++       marks=(0, 100, 150, 200, 240), virtue="aqua", lost="You find the refugees' bundles on the road later. Only the bundles."),
++]
++
++BEASTS = ("beast_", "wl_")
++PEOPLE = ("cultist", "cult_adept", "handler", "herald", "paviser", "raider", "retainer")
++COMPASS = re.compile(r"\b(north|south|east|west)(ern|ward)?\b", re.I)
++
++
++def check():
++    errs = []
++    ids = [e["id"] for e in EVENTS]
++    if len(ids) != len(set(ids)): errs.append("duplicate ids")
++    fights = sum(1 for e in EVENTS if "fight" in e)
++    share = fights / len(EVENTS)
++    if not RULES["fightShare"][0] <= share <= RULES["fightShare"][1]: errs.append(f"fight share {share:.2f}")
++    for k in ("caravan", "migration", "cult_patrol", "weather"):
++        if not any(e["kind"] == k for e in EVENTS): errs.append("no " + k)
++    for r in WILD:
++        if not any(r in e["regions"] and "fight" in e for e in EVENTS): errs.append(f"{r}: no road fight")
++    for e in EVENTS:
++        if ("fight" in e) == ("help" in e): errs.append(f"{e['id']}: needs a fight or a help, not both")
++        for t in (e["title"], e["line"], e["done"], e.get("lost", ""), e.get("help", {}).get("hint", "")):
++            if COMPASS.search(t): errs.append(f"{e['id']}: compass word in '{t}'")
++        for w in e.get("fight", {}).get("waves", []):
++            kinds = [f["kind"] for f in w]
++            if any(k.startswith(BEASTS) for k in kinds) and any(k in PEOPLE for k in kinds): errs.append(f"{e['id']}: beasts fighting beside people")
++    return errs, fights
++
++
++def main():
++    errs, fights = check()
++    if errs: raise SystemExit("road events: " + "; ".join(errs))
++    data = {"schemaVersion": 1, "status": "DRAFT", "source": "tools/gen_road_events.py (quests thread 12/04); wording DRAFT, the story thread owns it",
++            "rules": RULES, "events": EVENTS}
++    with open(OUT, "w", encoding="utf-8") as fh: json.dump(data, fh, indent=2); fh.write("\n")
++    print(f"{len(EVENTS)} road events, {fights} with a fight ({fights / len(EVENTS):.0%})")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

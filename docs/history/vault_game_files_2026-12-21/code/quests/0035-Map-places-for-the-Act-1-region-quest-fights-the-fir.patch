@@ -1,0 +1,149 @@
+From a5c147f5ca3d4811d7a41899a1484ae85cf1e29f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:24:12 +0000
+Subject: [PATCH] Map places for the Act 1 region quest fights: the first lamp
+ on the survey line, the wolf track under the chimes, the empty toll house
+
+q_region_crowns, q_region_groves and q_region_ice name only a region, so their fights
+(enc_sq_region_*) had no spot to stage at (QuestFights needs a place). tools/gen_map.py adds three
+sites (cr_first_lamp, gr_wolf_track, ic_toll_house) with draft codex lines; the story thread adds
+the fight steps with these as "where". Tests: levels 68, map 5, devtools 15, wild 15; data OK.
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/text/world_codex.json                   | 39 ++++++++++++++++++++
+ data/world/map.json                          | 30 +++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  5 ++-
+ tools/gen_map.py                             |  6 ++-
+ 4 files changed, 78 insertions(+), 2 deletions(-)
+
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index 617629c0..7b43e153 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -822,6 +822,45 @@
+     "codex": "map.w_menders_lab>=visited"
+    },
+    "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "cr_first_lamp",
++   "name": "The first lamp on the survey line",
++   "kind": "site",
++   "region": "verdant_crowns",
++   "codex": "An iron post on the ridge with a lamp hung from it. The smoke that came off it was never lamp smoke.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.cr_first_lamp=heard",
++    "codex": "map.cr_first_lamp>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "gr_wolf_track",
++   "name": "The wolf track under the chimes",
++   "kind": "site",
++   "region": "whispering_groves",
++   "codex": "A trail worn through the ferns, too straight for deer. The chimes above it ring a beat behind the wind.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_wolf_track=heard",
++    "codex": "map.gr_wolf_track>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "ic_toll_house",
++   "name": "The empty toll house",
++   "kind": "site",
++   "region": "ice_range",
++   "codex": "A stone toll house on the road up into the range. The fire is cold, the tools are on their hooks, and nobody is home.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.ic_toll_house=heard",
++    "codex": "map.ic_toll_house>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
+   }
+  ],
+  "waystones": [
+diff --git a/data/world/map.json b/data/world/map.json
+index 6649c3e8..d440bf8c 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -601,6 +601,36 @@
+     2250
+    ],
+    "region": "frostshatter_peaks"
++  },
++  {
++   "id": "cr_first_lamp",
++   "name": "The first lamp on the survey line",
++   "kind": "site",
++   "at": [
++    -2250,
++    -200
++   ],
++   "region": "verdant_crowns"
++  },
++  {
++   "id": "gr_wolf_track",
++   "name": "The wolf track under the chimes",
++   "kind": "site",
++   "at": [
++    -850,
++    -1750
++   ],
++   "region": "whispering_groves"
++  },
++  {
++   "id": "ic_toll_house",
++   "name": "The empty toll house",
++   "kind": "site",
++   "at": [
++    -1250,
++    750
++   ],
++   "region": "ice_range"
+   }
+  ],
+  "districts": [
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 40807892..b4a9dabf 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -882,7 +882,10 @@ public partial class CoreLoopTest
+         StoryFlags.Set("quest.sq_lumen_hours.do"); StoryFlags.Clear("scene." + turn.Talk);
+         TalkSpots.Hour = () => 12f; bool noon = TalkSpots.Ready(turn);
+         TalkSpots.Hour = () => 19f; bool dusk = TalkSpots.Ready(turn);
+-        bool ready = !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
++        // the Act 1 region quests' fights have map places to stage at (the story thread puts the steps' "where" on them)
++        bool fightPlaces = new[] { ("cr_first_lamp", "verdant_crowns"), ("gr_wolf_track", "whispering_groves"), ("ic_toll_house", "ice_range") }
++            .All(x => Remiris.Systems.WorldMap.Resolve(x.Item1) is { place: true } r && r.region == x.Item2);
++        bool ready = fightPlaces && !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
+         // in the overworld: a speaker per group, shown while a talk is ready; walking up plays it; the works people stand in the city
+         var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
+         await Frames(3);
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index f588428a..05059049 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -50,7 +50,11 @@ SITE_REGION = {"w_lab_hoarfrost": "ice_range", "w_ws_ice": "ice_range", "w_lab_d
+                "rc_road": "frostshatter_peaks", "w_ring_tower": "old_castle", "rc_shrine": "verdant_crowns",
+                "w_dam": "twin_mirrors", "rc_dam": "twin_mirrors", "w_camp_tallow_men": "twin_mirrors"}
+ EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless_reach"),     # Rhen's personal quest, at the Hem
+-                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks")]   # Lirael's, rq_rf_5
++                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks"),   # Lirael's, rq_rf_5
++                # 12/04 quests thread (v10 clean-up): places for Act 1 region quest fights, which named only a region
++                ("cr_first_lamp", "The first lamp on the survey line", -2250, -200, "verdant_crowns"),   # q_region_crowns, enc_sq_region_crowns
++                ("gr_wolf_track", "The wolf track under the chimes", -850, -1750, "whispering_groves"),   # q_region_groves, enc_sq_region_groves
++                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range")]   # q_region_ice, enc_sq_region_ice
+ HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
+ 
+ DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),
+-- 
+2.43.0
+

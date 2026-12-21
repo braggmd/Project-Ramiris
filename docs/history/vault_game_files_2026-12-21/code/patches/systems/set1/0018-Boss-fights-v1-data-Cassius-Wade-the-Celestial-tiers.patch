@@ -1,0 +1,1508 @@
+From 42e519647c983f09fdb69c133895a451e6a8a838 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:32:38 +0000
+Subject: [PATCH] Boss fights v1 data: Cassius, Wade, the Celestial tiers 2-3,
+ five Keepers (DRAFT)
+
+schemaVersion 2 'fight' blocks: moves (windup/active/recover, damage vs a 100-point adult, range,
+sight and sound tells, how to defend, answers), phases with ward plans, arena hooks, AI, co-op and
+assist notes. Loader-read fields unchanged; phases kept in step. Celestial: time-stop rules, tier 2
+flight moves and tier 3 ground moves; tether line replaces the lamp line. Last Listener: the
+listening encounter. flags.json: doc. prefix and three keeper flags.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/archon_cassius.json       | 210 ++++++++++++++++++++-
+ data/bosses/army_wade.json            | 158 +++++++++++++++-
+ data/bosses/celestial.json            | 253 +++++++++++++++++++++++++-
+ data/bosses/keeper_bellwright.json    | 140 +++++++++++++-
+ data/bosses/keeper_drowned_mercy.json | 148 ++++++++++++++-
+ data/bosses/keeper_kings_shadow.json  | 170 ++++++++++++++++-
+ data/bosses/keeper_last_listener.json |  37 +++-
+ data/bosses/keeper_linesman.json      | 145 ++++++++++++++-
+ data/story/flags.json                 |  39 ++++
+ 9 files changed, 1268 insertions(+), 32 deletions(-)
+
+diff --git a/data/bosses/archon_cassius.json b/data/bosses/archon_cassius.json
+index ce9a0df..a60d0ca 100644
+--- a/data/bosses/archon_cassius.json
++++ b/data/bosses/archon_cassius.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT (systems thread confirmed shape 12/02; story thread arena and priest patterns)",
+   "source": "Boss_data_spec_v1_OPTION.md",
+   "id": "archon_cassius",
+@@ -110,5 +110,209 @@
+     "chandler",
+     "mender"
+   ],
+-  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger"
+-}
++  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger",
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "moon_door_landing",
++      "shape": "a round landing 28 m across at the top of the long ramp; the door light at one edge, three cover pillars, the kneel ring opposite the door",
++      "size": 28
++    },
++    "moves": [
++      {
++        "id": "first_war_blade",
++        "name": "First War blade",
++        "kind": "melee",
++        "windup": 0.55,
++        "active": 0.2,
++        "recover": 0.7,
++        "damage": 18,
++        "range": 2.6,
++        "tell": {
++          "sight": "the blade drinks the light around it",
++          "sound": "a low hum rising"
++        },
++        "defend": "parry",
++        "fromStage": 0,
++        "does": "Three-cut chain; the third cut is late by 0.3 s to catch early dodgers",
++        "cooldown": 2.5
++      },
++      {
++        "id": "thrust_step",
++        "name": "Step and thrust",
++        "kind": "gap_close",
++        "windup": 0.7,
++        "active": 0.25,
++        "recover": 0.9,
++        "damage": 22,
++        "range": 7,
++        "tell": {
++          "sight": "he sets his back foot",
++          "sound": "cloth snap"
++        },
++        "defend": "parry or side-dodge",
++        "fromStage": 0,
++        "does": "Closes 7 m in one step; punishes backing off",
++        "cooldown": 4
++      },
++      {
++        "id": "ward_turn",
++        "name": "Ward turn",
++        "kind": "reposition",
++        "windup": 0.0,
++        "active": 1.0,
++        "recover": 0.0,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "ward ring spins",
++          "sound": "stg_ward_turn"
++        },
++        "defend": "none",
++        "fromStage": 0,
++        "does": "During every re-form wait he walks to the far side of the landing and speaks; never attacks"
++      },
++      {
++        "id": "priest_pattern",
++        "name": "My fingers used to do this",
++        "kind": "pattern",
++        "windup": 0.8,
++        "active": 0.0,
++        "recover": 0.8,
++        "damage": 0,
++        "range": 12,
++        "tell": {
++          "sight": "the dead priest's colour in his palm",
++          "sound": "that priest's sound"
++        },
++        "defend": "see pattern",
++        "fromStage": 1,
++        "does": "Casts one living priest's pattern (priestPatterns), each at most once per stage, never two at once",
++        "cooldown": 9
++      },
++      {
++        "id": "seal_pull",
++        "name": "Seal pull",
++        "kind": "pull",
++        "windup": 1.2,
++        "active": 2.0,
++        "recover": 1.0,
++        "damage": 10,
++        "range": 28,
++        "tell": {
++          "sight": "the door light floods the floor in a line",
++          "sound": "a deep inhale"
++        },
++        "defend": "sprint across the line or anchor (Draw well, Hoarfrost freeze in place)",
++        "fromStage": 2,
++        "does": "Drags the player 6 m toward the door light; touching it costs 25 and resets the stage's ward wear",
++        "answer": [
++          "draw",
++          "hoarfrost"
++        ],
++        "cooldown": 12
++      },
++      {
++        "id": "celestial_mantle",
++        "name": "Celestial mantle",
++        "kind": "buff",
++        "windup": 1.5,
++        "active": 6.0,
++        "recover": 0.0,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "the moon's black seam opens behind him",
++          "sound": "chorus swell"
++        },
++        "defend": "keep pressure; a clean parry during the mantle staggers him 2 s",
++        "fromStage": 3,
++        "does": "Final ward 'celestial': only a clean parry or a Dawnlight finisher breaks it (bladeOnly rule plus Dawnlight). Hits during the mantle heal him 2% each",
++        "cooldown": 16
++      },
++      {
++        "id": "hand_of_five",
++        "name": "The hand closes",
++        "kind": "area",
++        "windup": 1.4,
++        "active": 0.4,
++        "recover": 1.2,
++        "damage": 30,
++        "range": 6,
++        "tell": {
++          "sight": "five lights rise from the floor in a ring",
++          "sound": "five notes, low to high"
++        },
++        "defend": "leave the ring; the gap is where a dead priest's light is missing",
++        "fromStage": 3,
++        "does": "One ring point per living priest; dead priests leave a gap, so more dead priests = a wider way out",
++        "cooldown": 14,
++        "unblockable": true
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "per_build",
++        "addMove": "first_war_blade",
++        "bark": "bs_archon_cassius_first_war_blade",
++        "also": [
++          "thrust_step"
++        ]
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "priest_pattern",
++        "arenaChange": "kneel ring lights if any priest was spared",
++        "bark": "bs_archon_cassius_priest_pattern"
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "seal_pull",
++        "arenaChange": "the door light opens a line across the landing"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "celestial",
++        "addMove": "celestial_mantle",
++        "arenaChange": "the black seam opens; pillars crack (no cover after 20 s)",
++        "also": [
++          "hand_of_five"
++        ]
++      }
++    ],
++    "storyThree": "The story's three phases map as: blade (stages 0-1), the hand (stage 2), the mantle (stage 3)",
++    "scaling": {
++      "perLivingPriest": {
++        "healthAdd": 150,
++        "pattern": true
++      },
++      "allPriestsDead": "the shortest fight: stages 1 and 2 have no patterns, only blade and seal pull"
++    },
++    "ai": {
++      "preferredRange": [
++        2,
++        5
++      ],
++      "aggression": 0.6,
++      "attackTokens": 2,
++      "neverTaunts": true,
++      "neverFlees": true,
++      "lowHealth": "at 10% he stops attacking for 3 s and says the player's name; finisher prompt opens"
++    },
++    "finisher": {
++      "needs": "the celestial ward broken",
++      "scene": "a5_cassius_end"
++    },
++    "coop": "the seal pull picks the player nearer the door; the hand ring centres between both players"
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/army_wade.json b/data/bosses/army_wade.json
+index 6141d0d..a78518a 100644
+--- a/data/bosses/army_wade.json
++++ b/data/bosses/army_wade.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Boss_data_spec_v1_OPTION.md",
+   "id": "army_wade",
+@@ -15,7 +15,7 @@
+   "phases": [
+     {
+       "stage": 0,
+-      "addMove": "formation_call"
++      "addMove": "cleave"
+     }
+   ],
+   "music": {
+@@ -32,5 +32,155 @@
+     "hintAfter": 2,
+     "assistAfter": 4
+   },
+-  "rewardMarks": 300
+-}
++  "rewardMarks": 300,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "by meeting",
++      "shape": "a real battlefield: low walls, a banner line, his soldiers at the edges"
++    },
++    "meetings": [
++      {
++        "id": "shepherd_pens",
++        "act": 2,
++        "flagSeen": "wade.rumor",
++        "kind": "skirmish",
++        "endsAt": 0.5,
++        "note": "He fights until 50% and walks away through his line; the soldiers close behind him. Leaves his broken gauntlet (item wade_gauntlet_shard)"
++      },
++      {
++        "id": "seal_break_duel",
++        "act": 4,
++        "branch": "wade.branch=bad",
++        "kind": "duel",
++        "endsAt": 0.0,
++        "note": "The full fight at the plaza door. Good Wade fights beside the player instead (companion rules, 3 moves: shield_wall, formation_call, cleave). Ugly Wade walks away: no fight"
++      }
++    ],
++    "moves": [
++      {
++        "id": "cleave",
++        "name": "Cleave",
++        "kind": "melee",
++        "windup": 0.8,
++        "active": 0.25,
++        "recover": 0.9,
++        "damage": 20,
++        "range": 3.0,
++        "tell": {
++          "sight": "great blade drawn back to the shoulder",
++          "sound": "leather creak"
++        },
++        "defend": "parry",
++        "fromStage": 0,
++        "does": "Wide 140-degree arc; two in a row when the player is close",
++        "cooldown": 2.8
++      },
++      {
++        "id": "shield_wall",
++        "name": "Shield wall",
++        "kind": "guard",
++        "windup": 0.3,
++        "active": 2.5,
++        "recover": 0.4,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "tower shield planted",
++          "sound": "iron on stone"
++        },
++        "defend": "go round or break it with a heavy hit or Thrum push",
++        "fromStage": 0,
++        "does": "Blocks everything from the front for 2.5 s; a Thrum push or a heavy hit staggers him through it",
++        "answer": [
++          "thrum"
++        ],
++        "cooldown": 7
++      },
++      {
++        "id": "formation_call",
++        "name": "Formation call",
++        "kind": "summon",
++        "windup": 1.0,
++        "active": 0.5,
++        "recover": 0.5,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "fist raised, no sound from him",
++          "sound": "the soldiers' drum answers"
++        },
++        "defend": "fight the line or break the drummer",
++        "fromStage": 0,
++        "does": "Calls 3 soldiers (cultist body) from the edge; at most 5 on the field; the drummer at the banner line repeats the call every 20 s until struck",
++        "cooldown": 20
++      },
++      {
++        "id": "ground_well",
++        "name": "Ground well",
++        "kind": "area",
++        "windup": 1.1,
++        "active": 1.5,
++        "recover": 0.8,
++        "damage": 14,
++        "range": 5,
++        "tell": {
++          "sight": "the ground dents in a ring around him",
++          "sound": "a low thrum under the floor"
++        },
++        "defend": "dodge out; it pulls toward him, then he swings",
++        "fromStage": 0,
++        "does": "His Draw: a 5 m well that pulls for 1.5 s, followed by a cleave",
++        "cooldown": 10
++      },
++      {
++        "id": "charge",
++        "name": "Bull charge",
++        "kind": "gap_close",
++        "windup": 0.9,
++        "active": 0.6,
++        "recover": 1.2,
++        "damage": 24,
++        "range": 10,
++        "tell": {
++          "sight": "head down, shield forward",
++          "sound": "boots on stone, fast"
++        },
++        "defend": "side-dodge; he hits a wall and is stunned 2 s if he misses into one",
++        "fromStage": 0,
++        "does": "Straight-line charge; walls in the arena are the answer",
++        "cooldown": 9
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Gravitational",
++        "addMove": "cleave",
++        "also": [
++          "shield_wall",
++          "formation_call",
++          "ground_well",
++          "charge"
++        ],
++        "note": "Tier 2: one fixed Draw ward (Thrum or Volt answer it); no re-forms. The fight is the moveset"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        4
++      ],
++      "aggression": 0.55,
++      "attackTokens": 1,
++      "silent": true,
++      "spare": "at 10% he kneels and drops the blade; the player chooses (major choice handled by the story's talk). He never begs"
++    },
++    "carries": "Chastity, with the Rime Bride [Oriid via card - 17:23 - 12/02/2026]: in the duel, a spared Wade gives Chastity +2 (Virtues.DeedKind good, weight 2)",
++    "coop": "formation_call adds 1 more soldier per call; the charge targets the player further away"
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/celestial.json b/data/bosses/celestial.json
+index e965e64..4db9ab1 100644
+--- a/data/bosses/celestial.json
++++ b/data/bosses/celestial.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT (systems thread: shape confirmed, numbers mine 12/02)",
+   "source": "Claude/story/Final_boss_Celestial_v1_OPTION.md",
+   "canon": "[Oriid Direct - 16:15 - 12/02/2026] and [Oriid Direct - 16:23 - 12/02/2026]",
+@@ -21,19 +21,19 @@
+       "startsOn": [
+         "socket_lit (stair_of_seven)",
+         "token_set (iron_ring)",
+-        "anchor_held (lamp_line)",
++        "anchor_held (tether_line)",
+         "hands_on_stone (seal_stone)",
+         "seam_step (black_seam)"
+       ],
+       "calmsAfterSeconds": 4,
+       "onCaught": {
+         "knockbackMetres": 6,
+-        "undo": "the current step: a socket goes dark, a token pops out, the lamp line relights one district, the stone hold cancels and gives powers back, the seam pushes the player out one step"
++        "undo": "the current step: a socket goes dark, a token pops out, the tether line re-anchors one district, the stone hold cancels and gives powers back, the seam pushes the player out one step"
+       },
+       "pressureByPlace": {
+         "seal_stone": 0.3,
+         "iron_ring": 0.6,
+-        "lamp_line": 0.7,
++        "tether_line": 0.7,
+         "black_seam": 0.8,
+         "stair_of_seven": 1.0
+       },
+@@ -51,7 +51,7 @@
+         {
+           "id": "gather",
+           "sin": "greed",
+-          "what": "Pulls lit sockets, tokens or lamps toward itself. Stand on them to hold them"
++          "what": "Pulls lit sockets, tokens or tether anchors toward itself. Stand on them to hold them"
+         },
+         {
+           "id": "lull",
+@@ -74,11 +74,11 @@
+           "what": "Folds the floor like paper; two places swap sides of the room. Stair only, last. Pride/Humility is the First King's pair (Oriid, card 16:25 ET): the trial he failed"
+         }
+       ],
+-      "phases": "One game added per step of the act (stair: per socket; ring: per token; lamp line: per district; stone: every 2 s held; seam: per step). Fold only on the stair",
++      "phases": "One game added per step of the act (stair: per socket; ring: per token; tether line: per district; stone: every 2 s held; seam: per step). Fold only on the stair",
+       "endsWhen": {
+         "seal routes": "the act commits: it is sealed again while still playing",
+         "stair_of_seven": "socket 7 lit and the player on the top step: it is satisfied, goes still and looks at the player",
+-        "lamp_line": "district 6 put out: the sacrifices carry the player through"
++        "tether_line": "district 6 put out: the sacrifices carry the player through"
+       },
+       "assist": "After 4 catches every gap widens by 1 m and the sweep slows by a fifth",
+       "body": "none"
+@@ -161,7 +161,7 @@
+     }
+   ],
+   "ending": {
+-    "best": "Remiris steps in at the stalemate (no body shown; every healing light and lamp turns toward it). What happens to the Celestial after: Oriid's card",
++    "best": "Ramiris steps in at the stalemate (no body shown; every healing light turns toward it). What happens to the Celestial after: Oriid's card",
+     "damnation": "No Remiris. The sacrifices tip the stalemate; the dead stay dead in every dimension"
+   },
+   "music": {
+@@ -188,5 +188,238 @@
+     "Bodies celestial_sky and celestial_ground are new enemy kinds the game thread adds with the flight and ultra embodiment prototype; until then tiers 2 and 3 cannot load as fights."
+   ],
+   "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health",
+-  "rewardMarks": 0
+-}
++  "rewardMarks": 0,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "timeStop": {
++      "rule": "Tiers 2 and 3 happen outside time [Oriid Direct - 16:23 - 12/02/2026]. Everyone else is frozen; only the player and the Celestial move. Frozen people are cover and are never harmed (hits pass through them)",
++      "stepThroughTime": "A perfect dodge (inside the parry window) stops the attack in the air for 1.5 s: the player can walk past it or strike the Celestial unopposed. 3 s cooldown",
++      "undoOneHit": "Once per phase, the hit that would take the player below 20% is undone (the world shows it rewinding); the HUD marks it spent",
++      "ultimateChain": "Power ultimates chain without the Embodiment meter, but each power can only be used once until all held powers have been used (round robin)",
++      "flight": "Tier 2 only: free flight (Dawnlight light flight), dash any direction, lock-on. Flight prototype: branch claude/v9-flight-proto"
++    },
++    "tier2Moves": [
++      {
++        "id": "sky_tear",
++        "name": "Sky tear",
++        "kind": "beam",
++        "windup": 1.2,
++        "active": 1.0,
++        "recover": 1.0,
++        "damage": 20,
++        "range": 60,
++        "tell": {
++          "sight": "a white crack draws across the sky first",
++          "sound": "paper tearing"
++        },
++        "defend": "fly across the crack before it opens; step through time on the edge",
++        "fromStage": 0,
++        "does": "Three parallel tears, 8 m apart, one after another",
++        "cooldown": 6
++      },
++      {
++        "id": "sin_orbs",
++        "name": "Seven sins",
++        "kind": "projectiles",
++        "windup": 0.8,
++        "active": 3.0,
++        "recover": 0.8,
++        "damage": 8,
++        "range": 40,
++        "tell": {
++          "sight": "seven coloured motes circle it",
++          "sound": "a chord with a missing note"
++        },
++        "defend": "dodge or break them with the matching power (each mote is one sin's colour)",
++        "fromStage": 0,
++        "does": "Seven homing orbs; one per sin; each answered by its virtue's power cancels without damage",
++        "cooldown": 9
++      },
++      {
++        "id": "horizon_fold",
++        "name": "Horizon fold",
++        "kind": "arena",
++        "windup": 1.5,
++        "active": 4.0,
++        "recover": 1.0,
++        "damage": 25,
++        "range": 999,
++        "tell": {
++          "sight": "the horizon bends up like a page",
++          "sound": "a long creak"
++        },
++        "defend": "land on a perch (stopped birds or cloud) before the fold closes",
++        "fromStage": 1,
++        "does": "The sky folds; anyone not on a perch is crushed between the halves",
++        "cooldown": 14,
++        "unblockable": true
++      },
++      {
++        "id": "mirror_flight",
++        "name": "Mirror flight",
++        "kind": "copy",
++        "windup": 0.6,
++        "active": 5.0,
++        "recover": 0.6,
++        "damage": 12,
++        "range": 30,
++        "tell": {
++          "sight": "a dark copy of the player peels off it",
++          "sound": "the player's own dash sound, reversed"
++        },
++        "defend": "change direction twice; the copy repeats your last three dashes one beat late",
++        "fromStage": 1,
++        "does": "Like the Rime Bride, but in the air",
++        "cooldown": 12
++      },
++      {
++        "id": "pull_down",
++        "name": "Pull down",
++        "kind": "finale",
++        "windup": 2.0,
++        "active": 6.0,
++        "recover": 0.0,
++        "damage": 0,
++        "range": 999,
++        "tell": {
++          "sight": "the land below rushes up",
++          "sound": "every music layer drops out"
++        },
++        "defend": "hold on: tap to keep grip, both fall",
++        "fromStage": 2,
++        "does": "Scripted: both crash into the Endless Reach. Ends tier 2 when its health reaches 0"
++      }
++    ],
++    "tier2Phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "none",
++        "addMove": "sky_tear",
++        "also": [
++          "sin_orbs"
++        ],
++        "healthTo": 0.66
++      },
++      {
++        "stage": 1,
++        "trigger": "health_0.66",
++        "ward": "none",
++        "addMove": "horizon_fold",
++        "also": [
++          "mirror_flight"
++        ],
++        "healthTo": 0.33
++      },
++      {
++        "stage": 2,
++        "trigger": "health_0.33",
++        "ward": "none",
++        "addMove": "pull_down",
++        "note": "pull_down fires when health reaches 0"
++      }
++    ],
++    "tier3Moves": [
++      {
++        "id": "paper_ground",
++        "name": "Paper ground",
++        "kind": "terrain",
++        "windup": 1.0,
++        "active": 3.0,
++        "recover": 0.8,
++        "damage": 15,
++        "range": 12,
++        "tell": {
++          "sight": "the ground lifts in sheets",
++          "sound": "pages turning"
++        },
++        "defend": "stay off the lifted sheet; frozen people are safe ground",
++        "fromStage": 0,
++        "does": "Folds a 12 m sheet of ground over itself",
++        "cooldown": 7
++      },
++      {
++        "id": "grasp",
++        "name": "Grasp",
++        "kind": "grab",
++        "windup": 0.9,
++        "active": 0.5,
++        "recover": 1.0,
++        "damage": 20,
++        "range": 6,
++        "tell": {
++          "sight": "a hand made of many hands opens",
++          "sound": "whispers"
++        },
++        "defend": "parry the grasp, or dash through it",
++        "fromStage": 0,
++        "does": "A grab; a clean parry staggers it 3 s",
++        "cooldown": 5
++      },
++      {
++        "id": "sin_storm",
++        "name": "Sin storm",
++        "kind": "area",
++        "windup": 1.8,
++        "active": 5.0,
++        "recover": 1.0,
++        "damage": 6,
++        "range": 20,
++        "tell": {
++          "sight": "the sky's sin colours pour down",
++          "sound": "seven chords at once"
++        },
++        "defend": "stand in the colour of the virtue you lean on most (the virtue meters): it hurts less there (x0.3)",
++        "fromStage": 1,
++        "does": "Each of the seven colours falls on a sector; reads the player's virtues",
++        "cooldown": 12
++      },
++      {
++        "id": "its_edge",
++        "name": "Its edge",
++        "kind": "duel",
++        "windup": 0.5,
++        "active": 0.2,
++        "recover": 0.6,
++        "damage": 16,
++        "range": 3,
++        "tell": {
++          "sight": "it takes a human shape for one blow",
++          "sound": "a single clean note"
++        },
++        "defend": "parry",
++        "fromStage": 1,
++        "does": "A plain blade duel: the higher being uses the player's own fighting style back",
++        "cooldown": 4
++      }
++    ],
++    "tier3Phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "none",
++        "addMove": "paper_ground",
++        "also": [
++          "grasp"
++        ],
++        "healthTo": 0.5
++      },
++      {
++        "stage": 1,
++        "trigger": "health_0.5",
++        "ward": "none",
++        "addMove": "sin_storm",
++        "also": [
++          "its_edge"
++        ],
++        "healthTo": 0.15,
++        "note": "at 15% (and the player at 15%) both bars lock: the stalemate, then Ramiris steps in (best) or the sacrifices tip it (damnation)"
++      }
++    ],
++    "tier1Fix": "anchor_held uses the tether line (lamp motifs dropped 12/02): startsOn 'anchor_held (tether_line)', pressureByPlace key tether_line",
++    "coop": "Tier 2: both players fly; horizon_fold needs both on perches. Tier 3: the stalemate locks both players' bars"
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/keeper_bellwright.json b/data/bosses/keeper_bellwright.json
+index bd4f2ef..5d143f6 100644
+--- a/data/bosses/keeper_bellwright.json
++++ b/data/bosses/keeper_bellwright.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+   "id": "keeper_bellwright",
+@@ -53,5 +53,139 @@
+       "effect": "rhythm_pattern"
+     }
+   ],
+-  "rewardMarks": 400
+-}
++  "rewardMarks": 400,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "thrum_keeper",
++      "shape": "the Ironroot clearing, 24 m: the tree in the middle, 4 great bells hung in its roots",
++      "size": 24
++    },
++    "rhythm": {
++      "bpm": 72,
++      "beatWindow": 0.18,
++      "rule": "A strike landed on the beat (the bell ring, also the visual beat ring when that option is on) counts as a power answer to whatever ward he wears; off-beat strikes only wear it. The music layer carries the tells (audio doc)",
++      "assist": "visual beat ring (AccessOptions.VisualBeatRing) and a wider 0.3 s window after 2 deaths"
++    },
++    "hooks": [
++      {
++        "id": "bell",
++        "count": 4,
++        "does": "striking a bell with Thrum on the beat rings it and stuns him 1 s; all four rung in one bar opens a 4 s stagger"
++      }
++    ],
++    "moves": [
++      {
++        "id": "toll",
++        "name": "Toll",
++        "kind": "area",
++        "windup": 0.83,
++        "active": 0.2,
++        "recover": 0.8,
++        "damage": 12,
++        "range": 6,
++        "tell": {
++          "sight": "a root lifts its bell",
++          "sound": "one bell on the beat"
++        },
++        "defend": "dodge on the off-beat",
++        "fromStage": 0,
++        "does": "A ring of sound on every second beat",
++        "cooldown": 1.66
++      },
++      {
++        "id": "double_toll",
++        "name": "Double toll",
++        "kind": "area",
++        "windup": 0.83,
++        "active": 0.6,
++        "recover": 0.8,
++        "damage": 16,
++        "range": 9,
++        "tell": {
++          "sight": "two roots lift",
++          "sound": "two bells, a half-beat apart"
++        },
++        "defend": "dodge twice, on each bell",
++        "fromStage": 1,
++        "does": "",
++        "cooldown": 3.3
++      },
++      {
++        "id": "rattle_wave",
++        "name": "Rattle wave",
++        "kind": "wave",
++        "windup": 1.66,
++        "active": 1.0,
++        "recover": 1.0,
++        "damage": 18,
++        "range": 24,
++        "tell": {
++          "sight": "every leaf turns silver",
++          "sound": "rising rattle for two beats"
++        },
++        "defend": "jump on the downbeat",
++        "fromStage": 2,
++        "does": "A ground wave across the clearing",
++        "cooldown": 6.6
++      },
++      {
++        "id": "silence",
++        "name": "Silence",
++        "kind": "debuff",
++        "windup": 1.66,
++        "active": 4.0,
++        "recover": 0.8,
++        "damage": 0,
++        "range": 24,
++        "tell": {
++          "sight": "the bells stop swinging",
++          "sound": "every sound cuts out"
++        },
++        "defend": "keep the beat yourself: the beat ring keeps pulsing if on; strikes still count on the beat",
++        "fromStage": 3,
++        "does": "4 s with no music or tells; Humility test",
++        "cooldown": 13.3
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Kinetic",
++        "addMove": "toll",
++        "note": "ward changes on the beat: every 8 bars the ward shifts one step along the reform rule even without a break"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "double_toll",
++        "wardIf": {
++          "afterThrum": "Thermal",
++          "afterPyre": "Electrostatic"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "rattle_wave"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "silence"
++      }
++    ],
++    "ai": {
++      "stationary": true,
++      "attackTokens": 1,
++      "duringReform": "rings a bell that heals 5%"
++    }
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/keeper_drowned_mercy.json b/data/bosses/keeper_drowned_mercy.json
+index 3e2e56b..3518a9a 100644
+--- a/data/bosses/keeper_drowned_mercy.json
++++ b/data/bosses/keeper_drowned_mercy.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+   "id": "keeper_drowned_mercy",
+@@ -50,5 +50,147 @@
+     "id": "cleanse_sores",
+     "count": 5
+   },
+-  "rewardMarks": 300
+-}
++  "rewardMarks": 300,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "aqua_keeper",
++      "shape": "a flooded basin hall 26 m across, 5 poisoned basins round the edge, ankle-deep water",
++      "size": 26
++    },
++    "twoWays": {
++      "fight": "defeat her: sets labyrinth.aqua.keeper",
++      "cleanse": "cleanse all 5 basins (Aqua, 4 s held each) while dodging: she rests; sets labyrinth.aqua.keeper and labyrinth.aqua.keeper_rested; Kindness +2",
++      "mixed": "every cleansed basin removes her sore_burst and lowers her health by 10%"
++    },
++    "hooks": [
++      {
++        "id": "basin",
++        "count": 5,
++        "does": "black sludge source; cleansing one (Aqua held 4 s) clears its ring of sludge and calms her for 6 s"
++      }
++    ],
++    "moves": [
++      {
++        "id": "undertow",
++        "name": "Undertow",
++        "kind": "pull",
++        "windup": 0.9,
++        "active": 1.5,
++        "recover": 0.8,
++        "damage": 8,
++        "range": 10,
++        "tell": {
++          "sight": "the water runs toward her",
++          "sound": "a gulp"
++        },
++        "defend": "move against it or stand on a basin rim",
++        "fromStage": 0,
++        "does": "Pulls the player 4 m; she follows with a slow arm sweep",
++        "cooldown": 5
++      },
++      {
++        "id": "sore_burst",
++        "name": "Sore burst",
++        "kind": "area",
++        "windup": 1.1,
++        "active": 0.4,
++        "recover": 0.9,
++        "damage": 16,
++        "range": 5,
++        "tell": {
++          "sight": "a black blister swells on her side",
++          "sound": "wet pop"
++        },
++        "defend": "back off; Aqua cleanses the blister before it bursts",
++        "fromStage": 1,
++        "does": "Leaves a sludge pool 6 s (slow)",
++        "answer": [
++          "aqua"
++        ],
++        "cooldown": 7
++      },
++      {
++        "id": "tide_wall",
++        "name": "Tide wall",
++        "kind": "wave",
++        "windup": 1.4,
++        "active": 1.5,
++        "recover": 1.0,
++        "damage": 20,
++        "range": 26,
++        "tell": {
++          "sight": "she rises and the water draws back",
++          "sound": "a roar building"
++        },
++        "defend": "jump the low part of the wave (marked by foam)",
++        "fromStage": 2,
++        "does": "A wave crosses the hall",
++        "cooldown": 11
++      },
++      {
++        "id": "drown_hold",
++        "name": "Drown hold",
++        "kind": "grab",
++        "windup": 1.0,
++        "active": 2.5,
++        "recover": 1.2,
++        "damage": 24,
++        "range": 3,
++        "tell": {
++          "sight": "her hands sink below the surface",
++          "sound": "silence"
++        },
++        "defend": "dodge sideways; if caught, mash out (hold-only option)",
++        "fromStage": 3,
++        "does": "A grab that holds under water; never kills, leaves the player at 1 health at worst",
++        "cooldown": 12
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Thermal",
++        "addMove": "undertow"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "sore_burst",
++        "wardIf": {
++          "afterAqua": "Kinetic",
++          "afterHoarfrost": "Aqua"
++        },
++        "note": "re-forms gently: 2 s slower than the built wait"
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "tide_wall"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "drown_hold"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        8
++      ],
++      "aggression": 0.35,
++      "attackTokens": 1,
++      "duringReform": "turns toward the nearest uncleansed basin and drinks"
++    },
++    "reformSecondsAdd": 2
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT",
++  "reformSeconds": 9
++}
+\ No newline at end of file
+diff --git a/data/bosses/keeper_kings_shadow.json b/data/bosses/keeper_kings_shadow.json
+index 1165a73..fea2849 100644
+--- a/data/bosses/keeper_kings_shadow.json
++++ b/data/bosses/keeper_kings_shadow.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+   "id": "keeper_kings_shadow",
+@@ -53,5 +53,169 @@
+       "effect": "breaks_count_in_light"
+     }
+   ],
+-  "rewardMarks": 600
+-}
++  "rewardMarks": 600,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "dawn_keeper",
++      "shape": "the tomb hall, 32 m, the First King's echo seated at the writing desk at one end (never harmed)",
++      "size": 32
++    },
++    "hooks": [
++      {
++        "id": "the_echo",
++        "count": 1,
++        "does": "the First King's echo keeps writing; standing beside it during a re-form wait heals 10% once per wait (Patience)"
++      },
++      {
++        "id": "light_well",
++        "count": 4,
++        "does": "pillars of daylight; Dawnlight answers are stronger inside one (x1.5 ward wear)"
++      }
++    ],
++    "moves": [
++      {
++        "id": "shadow_step",
++        "name": "Shadow step",
++        "kind": "teleport",
++        "windup": 0.4,
++        "active": 0.1,
++        "recover": 0.5,
++        "damage": 18,
++        "range": 15,
++        "tell": {
++          "sight": "the light in the room dims toward one spot",
++          "sound": "a breath out"
++        },
++        "defend": "turn to the dim spot",
++        "fromStage": 0,
++        "does": "Appears behind the player and strikes",
++        "cooldown": 4
++      },
++      {
++        "id": "your_kit",
++        "name": "Your kit",
++        "kind": "copy",
++        "windup": 0.7,
++        "active": 0.3,
++        "recover": 0.7,
++        "damage": 16,
++        "range": 12,
++        "tell": {
++          "sight": "his hand takes one of your powers' colours",
++          "sound": "your cast sound, deeper"
++        },
++        "defend": "answer with a different power",
++        "fromStage": 0,
++        "does": "Casts the player's most used power at them (like the Reader's stolen clause)",
++        "cooldown": 5
++      },
++      {
++        "id": "crown_fall",
++        "name": "Crown fall",
++        "kind": "area",
++        "windup": 1.3,
++        "active": 0.4,
++        "recover": 1.0,
++        "damage": 26,
++        "range": 7,
++        "tell": {
++          "sight": "a ring of the old crown's gold above the player",
++          "sound": "a single bell, far off"
++        },
++        "defend": "leave the ring",
++        "fromStage": 1,
++        "does": "",
++        "cooldown": 9,
++        "unblockable": true
++      },
++      {
++        "id": "eclipse",
++        "name": "Eclipse",
++        "kind": "arena",
++        "windup": 1.6,
++        "active": 6.0,
++        "recover": 1.0,
++        "damage": 0,
++        "range": 32,
++        "tell": {
++          "sight": "the light wells go out one by one",
++          "sound": "low choir"
++        },
++        "defend": "relight a well (Dawnlight or Pyre) to make a safe circle",
++        "fromStage": 2,
++        "does": "Darkness: his steps are silent and his hits +30%",
++        "answer": [
++          "dawnlight",
++          "pyre"
++        ],
++        "cooldown": 15
++      },
++      {
++        "id": "last_order",
++        "name": "Last order",
++        "kind": "duel",
++        "windup": 0.5,
++        "active": 0.2,
++        "recover": 0.5,
++        "damage": 20,
++        "range": 3,
++        "tell": {
++          "sight": "he drops all powers and raises the plain blade",
++          "sound": "silence"
++        },
++        "defend": "parry",
++        "fromStage": 3,
++        "does": "Final phase: blade and parry only, ward gone; he tells the player to stop waiting",
++        "cooldown": 2.5
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Resonant",
++        "addMove": "shadow_step",
++        "also": [
++          "your_kit"
++        ]
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "crown_fall",
++        "wardIf": {
++          "afterDawnlight": "Luminous",
++          "afterDraw": "Gravitational"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "eclipse"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "last_order",
++        "note": "the hardest adapting ward: three re-forms across all powers, then pure skill"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.7,
++      "attackTokens": 2,
++      "duringReform": "speaks to the echo, which does not answer"
++    },
++    "shadowPath": "If power.shadow is set, he meets the player as an equal: no ward at all (ngplus.json 'kings_shadow_roaming' rule) and last_order opens the fight"
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/keeper_last_listener.json b/data/bosses/keeper_last_listener.json
+index aa52be8..eb633bf 100644
+--- a/data/bosses/keeper_last_listener.json
++++ b/data/bosses/keeper_last_listener.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+   "id": "keeper_last_listener",
+@@ -26,5 +26,36 @@
+   },
+   "noBossBar": true,
+   "storyOnly": true,
+-  "rewardMarks": 0
+-}
++  "rewardMarks": 0,
++  "fight": {
++    "notAFight": true,
++    "encounter": {
++      "scene": "draw_keeper",
++      "shape": "a small round warren room, 10 m, one stool, the Listener in the middle",
++      "rule": "Sit and hear her story to the end; skipping is not allowed, but the text and the summary both count (accessibility)",
++      "pull": {
++        "does": "While she talks the room slowly pulls the player toward the walls (Draw): 0.2 m/s, rising 0.05 m/s each chapter. Holding the stool keeps the player seated",
++        "input": "hold interact; release and you slide; letting go fully ends the talk early",
++        "assist": "AccessOptions.FishingHoldOnly-style hold-only: a toggle keeps the hold"
++      },
++      "chapters": 5,
++      "chapterSeconds": [
++        40,
++        45,
++        45,
++        50,
++        60
++      ],
++      "leaveEarly": {
++        "allowed": true,
++        "noticed": "sets labyrinth.draw.keeper_left; she says one line at the door next visit",
++        "noReward": "Draw tier 1 is still given (the power is never withheld); the second half of the Warren Charter is not"
++      },
++      "finish": [
++        "labyrinth.draw.keeper",
++        "rf.warrenkin.trust"
++      ]
++    }
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/keeper_linesman.json b/data/bosses/keeper_linesman.json
+index 2ab117b..e92e86b 100644
+--- a/data/bosses/keeper_linesman.json
++++ b/data/bosses/keeper_linesman.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 1,
++  "schemaVersion": 2,
+   "status": "DRAFT",
+   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+   "id": "keeper_linesman",
+@@ -53,5 +53,144 @@
+       "effect": "heal_ward"
+     }
+   ],
+-  "rewardMarks": 250
+-}
++  "rewardMarks": 250,
++  "fight": {
++    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
++    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
++    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
++    "arena": {
++      "scene": "volt_keeper",
++      "shape": "a switch yard 30 m across: 8 circuit nodes on posts, rails between them, two shallow water channels",
++      "size": 30
++    },
++    "hooks": [
++      {
++        "id": "node",
++        "count": 8,
++        "does": "while 4 or more nodes are live his ward re-forms 3 s faster and his strikes chain along the rails"
++      },
++      {
++        "id": "water_channel",
++        "count": 2,
++        "does": "wet floor carries his line_whip 4 m further; freezing it (Hoarfrost) stops that"
++      }
++    ],
++    "moves": [
++      {
++        "id": "line_whip",
++        "name": "Line whip",
++        "kind": "ranged",
++        "windup": 0.6,
++        "active": 0.3,
++        "recover": 0.7,
++        "damage": 14,
++        "range": 9,
++        "tell": {
++          "sight": "a cable lifts off the floor",
++          "sound": "a rising whine"
++        },
++        "defend": "parry or jump the cable",
++        "fromStage": 0,
++        "does": "A lashing live cable",
++        "cooldown": 3
++      },
++      {
++        "id": "arc_jump",
++        "name": "Arc jump",
++        "kind": "teleport",
++        "windup": 0.4,
++        "active": 0.2,
++        "recover": 0.5,
++        "damage": 18,
++        "range": 20,
++        "tell": {
++          "sight": "two nodes spark together",
++          "sound": "crack"
++        },
++        "defend": "watch which node sparks: he lands there",
++        "fromStage": 1,
++        "does": "He jumps node to node and strikes on landing",
++        "cooldown": 6
++      },
++      {
++        "id": "switch_flip",
++        "name": "Switch flip",
++        "kind": "arena",
++        "windup": 1.0,
++        "active": 0.5,
++        "recover": 0.5,
++        "damage": 0,
++        "range": 30,
++        "tell": {
++          "sight": "he reaches for a post",
++          "sound": "a heavy clunk"
++        },
++        "defend": "break the node he's mending (any hit) before the flip finishes",
++        "fromStage": 2,
++        "does": "Re-lights up to 3 broken nodes",
++        "cooldown": 10
++      },
++      {
++        "id": "ring_surge",
++        "name": "Ring surge",
++        "kind": "area",
++        "windup": 1.6,
++        "active": 1.0,
++        "recover": 1.0,
++        "damage": 26,
++        "range": 30,
++        "tell": {
++          "sight": "every live node glows white",
++          "sound": "the whine stops"
++        },
++        "defend": "stand on dry ground away from rails, or break a node in your path",
++        "fromStage": 3,
++        "does": "Every live node arcs to its neighbours; damage only along the rails",
++        "cooldown": 14,
++        "unblockable": true
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Aqua",
++        "addMove": "line_whip",
++        "bark": "bs_keeper_linesman_line_whip"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "arc_jump",
++        "wardIf": {
++          "afterVolt": "Thermal",
++          "afterHoarfrost": "Kinetic"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "switch_flip"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "ring_surge",
++        "note": "ward gone after the third break: skill phase"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        5,
++        12
++      ],
++      "aggression": 0.5,
++      "attackTokens": 1,
++      "duringReform": "mends nodes"
++    }
++  },
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 0c67c00..eb8462d 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -257,6 +257,12 @@
+       "note": "side activities data (data/world/side_activities.json): side.fish.<id>, side.recipe.<id>, side.card.<id>, side.pits.rank=<n>, side.roof.<route>=<medal>",
+       "type": "value",
+       "setBy": "side activities (not built yet)"
++    },
++    {
++      "prefix": "doc.",
++      "type": "flag",
++      "setBy": "found documents (story Claude/scripts/documents/documents.json)",
++      "note": "doc.<group>.<n>, groups colony, war, eras, labyrinths, regions, city"
+     }
+   ],
+   "renames": [
+@@ -11070,6 +11076,39 @@
+       "from": [
+         "story thread d2f9913"
+       ]
++    },
++    {
++      "name": "labyrinth.aqua.keeper_rested",
++      "type": "flag",
++      "set_by": [
++        "data/bosses (fight block)"
++      ],
++      "read_by": [],
++      "from": [
++        "systems boss fights 12/02"
++      ]
++    },
++    {
++      "name": "labyrinth.draw.keeper_left",
++      "type": "flag",
++      "set_by": [
++        "data/bosses (fight block)"
++      ],
++      "read_by": [],
++      "from": [
++        "systems boss fights 12/02"
++      ]
++    },
++    {
++      "name": "rf.warrenkin.trust",
++      "type": "flag",
++      "set_by": [
++        "data/bosses (fight block)"
++      ],
++      "read_by": [],
++      "from": [
++        "systems boss fights 12/02"
++      ]
+     }
+   ]
+ }
+\ No newline at end of file
+-- 
+2.43.0
+

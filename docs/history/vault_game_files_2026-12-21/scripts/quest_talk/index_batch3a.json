@@ -1,0 +1,82 @@
+{
+ "draft": true,
+ "about": "Quest id -> fight lead-in and after files, named qd_<enc>_in and qd_<enc>_after.",
+ "quests": {
+  "q_rq_crowns_kids": [
+   "qd_enc_sq_rq_crowns_kids_in",
+   "qd_enc_sq_rq_crowns_kids_after"
+  ],
+  "q_rq_crowns_quarry": [
+   "qd_enc_sq_rq_crowns_quarry_in",
+   "qd_enc_sq_rq_crowns_quarry_after"
+  ],
+  "q_rq_groves_blight": [
+   "qd_enc_sq_rq_groves_blight_in",
+   "qd_enc_sq_rq_groves_blight_after"
+  ],
+  "q_rq_reach_birds": [
+   "qd_enc_sq_rq_reach_birds_in",
+   "qd_enc_sq_rq_reach_birds_after"
+  ],
+  "q_rq_reach_deserter": [
+   "qd_enc_sq_rq_reach_deserter_in",
+   "qd_enc_sq_rq_reach_deserter_after"
+  ],
+  "q_rq_sea_whale": [
+   "qd_enc_sq_rq_sea_whale_in",
+   "qd_enc_sq_rq_sea_whale_after"
+  ],
+  "q_region_crowns": [
+   "qd_enc_sq_region_crowns_in",
+   "qd_enc_sq_region_crowns_after"
+  ],
+  "q_region_groves": [
+   "qd_enc_sq_region_groves_in",
+   "qd_enc_sq_region_groves_after"
+  ],
+  "q_region_ice": [
+   "qd_enc_sq_region_ice_in",
+   "qd_enc_sq_region_ice_after"
+  ],
+  "q_region_reach": [
+   "qd_enc_sq_region_reach_in",
+   "qd_enc_sq_region_reach_after"
+  ],
+  "q_region_sea": [
+   "qd_enc_sq_region_sea_in",
+   "qd_enc_sq_region_sea_after"
+  ],
+  "q_comp_saiya_hummer": [
+   "qd_enc_pq_saiya_in",
+   "qd_enc_pq_saiya_after"
+  ],
+  "q_comp_rhen_riders_road": [
+   "qd_enc_pq_rhen_in",
+   "qd_enc_pq_rhen_after"
+  ],
+  "q_comp_lirael_four": [
+   "qd_enc_pq_lirael_in",
+   "qd_enc_pq_lirael_after"
+  ],
+  "q_region_veil": [
+   "qd_enc_sq_region_veil_in",
+   "qd_enc_sq_region_veil_after"
+  ],
+  "q_rf_earn": [
+   "qd_enc_sq_rf_earn_in",
+   "qd_enc_sq_rf_earn_after"
+  ],
+  "q_rq_peaks_anchor": [
+   "qd_enc_sq_rq_peaks_anchor_in",
+   "qd_enc_sq_rq_peaks_anchor_after"
+  ],
+  "q_rq_peaks_runner": [
+   "qd_enc_sq_rq_peaks_runner_in",
+   "qd_enc_sq_rq_peaks_runner_after"
+  ],
+  "q_faction_veiled_flame": [
+   "qd_enc_sq_faction_veiled_flame_in",
+   "qd_enc_sq_faction_veiled_flame_after"
+  ]
+ }
+}

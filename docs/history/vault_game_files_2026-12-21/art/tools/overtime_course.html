@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overtime Race Course</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// Overtime (sc_4_07): the hover-bike run through the outskirts, racing Cassius's reach. Course, bike, and the three stops (DRAFT).
+scene.background=new THREE.Color(0x3a3048);scene.fog=new THREE.Fog(0x4a3a50,200,900);sun.intensity=.7;hemi.intensity=.45;cam.far=3000;cam.near=1;cam.updateProjectionMatrix();
+Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:1200});
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+function label(g,txt,x,y,z,s=1){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(20,18,26,.8)';c.fillRect(0,0,512,96);c.fillStyle='#f3e6c8';c.font='bold 38px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(60*s,11*s,1);sp.position.set(x,y,z);sp.renderOrder=9;g.add(sp);return sp}
+const LITE=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+const GROUPS={},FOG={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=4000;scene.add(g);GROUPS[k]=g;fn(g)}
+const GRASS=mk('#7a7a4a',.95),PLAIN=mk('#b8a870',.95),GREY=mk('#a8a6a0',.9),BRASS=mk('#c6a36a',.3,.8),WOOD=mk('#6a5038',.8),HIDE=mk('#8a6a4a',.9),STONEW=mk('#e8e6e0',.7);
+function house(g,x,z,w,d,h,ry,wall=mk('#b8a890'),roof=mk('#6a4a3a')){const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=ry;g.add(t);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);b.position.y=h/2;b.castShadow=true;t.add(b);const r=new THREE.Mesh(new THREE.CylinderGeometry(0,Math.max(w,d)*.72,h*.5,4,1),roof);r.rotation.y=Math.PI/4;r.position.y=h*1.25;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));t.add(r);return t}
+function tent(g,x,z,r=3,c='#c8a878'){const t=new THREE.Mesh(new THREE.ConeGeometry(r,r*1.4,8),mk(c,.9));t.position.set(x,r*.7,z);t.castShadow=true;g.add(t)}
+// the hover bike: a long brass-and-wood skiff on a pale crystal keel, open saddle, two side fins
+function bike(g,x,y,z,ry=0,rider=true){const b=new THREE.Group();b.position.set(x,y,z);b.rotation.y=ry;g.add(b);
+ const hull=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3.2,10),WOOD);hull.rotation.x=Math.PI/2;hull.scale.x=1.3;b.add(hull);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.42,1,10),BRASS);nose.rotation.x=Math.PI/2;nose.position.z=2.05;b.add(nose);
+ const keel=new THREE.Mesh(new THREE.OctahedronGeometry(.5),glow(0x8ad0e8));keel.material.emissiveIntensity=.6;keel.scale.set(.8,.5,3);keel.position.y=-.45;b.add(keel);
+ for(const s of[-1,1]){const fin=new THREE.Mesh(new THREE.BoxGeometry(.9,.06,1.2),BRASS);fin.position.set(s*.75,-.05,-.9);fin.rotation.z=s*.25;b.add(fin)}
+ const bar=new THREE.Mesh(new THREE.TorusGeometry(.35,.04,6,12,Math.PI),BRASS);bar.position.set(0,.55,1.1);b.add(bar);
+ const glowT=new THREE.Mesh(new THREE.ConeGeometry(.3,1.4,8,1,true),LITE(0x8ad0e8,.5));glowT.rotation.x=-Math.PI/2;glowT.position.z=-2.2;b.add(glowT);
+ const pad=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),LITE(0x8ad0e8,.25));pad.rotation.x=-Math.PI/2;pad.position.y=-y+.05;b.add(pad);
+ if(rider){const h=finish(figure({cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',belt:'#5b4231',hair:'short',hairC:'#3b2a1e'}));h.position.set(0,-.45,.1);h.children[0].rotation.x=.45;h.children[0].scale.y*=.85;b.add(h)}
+ return b}
+// Cassius's reach: a low tide of violet-black haze with sludge veins under it, sweeping in from the edge
+function reach(g,x,z,w,d,ry=0){const r=new THREE.Group();r.position.set(x,0,z);r.rotation.y=ry;g.add(r);for(let i=0;i<60;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(2+rnd()*4,8,6),new THREE.MeshBasicMaterial({color:i%3?0x2a1638:0x5a2a7a,transparent:true,opacity:.35,depthWrite:false}));h.position.set((rnd()-.5)*w,1+rnd()*3,(rnd()-.5)*d);r.add(h)}const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mk('#1a1020',.4));f.rotation.x=-Math.PI/2;f.position.y=.1;r.add(f);return r}
+// 1 the course from above
+G('course',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(1200,64),GRASS);fl.rotation.x=-Math.PI/2;g.add(fl);const pl=new THREE.Mesh(new THREE.CircleGeometry(420,48),PLAIN);pl.rotation.x=-Math.PI/2;pl.position.set(-380,.6,380);g.add(pl);
+ const band=new THREE.Mesh(new THREE.RingGeometry(760,860,96),mk('#c8c6c0',.9));band.rotation.x=-Math.PI/2;band.position.y=1.2;g.add(band);
+ const city=new THREE.Mesh(new THREE.CylinderGeometry(120,120,12,32),mk('#c8a878'));city.position.y=6;g.add(city);
+ const P=[[-110,-90],[-260,-180],[-420,-120],[-520,60],[-420,260],[-300,420],[-520,560],[-700,520],[-790,300],[-620,140],[-380,140],[-180,90],[-60,60]];
+ const pts=P.map(p=>new THREE.Vector3(p[0],2,p[1]));const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),200,5,6,true),glow(0x8ad0e8));tube.material.emissiveIntensity=.5;g.add(tube);
+ [['Main gate (start)',-110,-90],['1  Outer farms',-420,-120],['2  Windborne camps',-300,420],['3  Calcification-band village',-790,300],['Finish: the Outskirts district',-60,60]].forEach(([n,x,z],i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(14,14,6,20),i===0||i===4?mk('#c8a056',.4,.6):glow(0xffd890));m.position.set(x,3,z);g.add(m);label(g,n,x,90,z,3.2)});
+ reach(g,-900,700,500,300,.4);reach(g,-1000,100,300,500,0);label(g,'Cassius\'s reach comes in from the edge',-950,110,450,3.2);
+ for(let i=0;i<18;i++)house(g,-420+(rnd()-.5)*90,-120+(rnd()-.5)*70,12,10,8,rnd()*3);for(let i=0;i<16;i++)tent(g,-300+(rnd()-.5)*90,420+(rnd()-.5)*80,6);for(let i=0;i<14;i++)house(g,-790+(rnd()-.5)*70,300+(rnd()-.5)*70,10,9,7,rnd()*3,GREY,mk('#7a7a78'));
+ FOG.course=[2400,4000]});
+// 2 the hover bike
+G('bike',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(30,32),mk('#4a4452',.9));fl.rotation.x=-Math.PI/2;g.add(fl);bike(g,0,1.1,0,.6,true);bike(g,-5,1.1,-3,.9,false);
+ const L=new THREE.SpotLight(0xffc890,1.6,30,.7,.5);L.position.set(-3,8,8);L.target.position.set(-2,1,0);g.add(L,L.target);FOG.bike=[60,200]});
+// 3 stop one: the outer farms, the reach rolling over the far field
+G('farms',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(400,400),GRASS);fl.rotation.x=-Math.PI/2;g.add(fl);for(let i=0;i<10;i++){const row=new THREE.Mesh(new THREE.PlaneGeometry(400,4),mk(i%2?'#8a8a4a':'#9a9a5a',.95));row.rotation.x=-Math.PI/2;row.position.set(0,.05,-60+i*8);g.add(row)}
+ for(let i=0;i<6;i++)house(g,-30+i*14,-20,9,8,6+rnd()*3,rnd()*.3);const road=new THREE.Mesh(new THREE.PlaneGeometry(8,400),mk('#b8a888',.9));road.rotation.x=-Math.PI/2;road.position.set(0,.1,0);g.add(road);
+ bike(g,0,1.1,30,Math.PI,true);reach(g,40,-90,200,40,0);for(let i=0;i<6;i++){const f=finish(figure({cloth:['#6a5a48','#5a6a4a','#7a5a3a'][i%3],hair:['short','bun'][i%2]}));f.position.set(-10+i*4,0,-6+rnd()*3);f.rotation.y=Math.PI*.1;g.add(f)}
+ FOG.farms=[150,500]});
+// 4 stop two: the Windborne camps, riders forming up
+G('camps',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(400,400),PLAIN);fl.rotation.x=-Math.PI/2;g.add(fl);for(let i=0;i<14;i++)tent(g,(rnd()-.5)*80,-30+(rnd()-.5)*50,3+rnd()*2,['#c8a878','#a87858','#d8c8a0'][i%3]);
+ for(let i=0;i<5;i++){const b=bike(g,-10+i*5,1.1,10+(i%2)*3,Math.PI,true);}const fl2=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),mk('#9a3a2a'));fl2.position.set(-14,5,8);g.add(fl2);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,5,6),WOOD);pole.position.set(-14.8,2.5,8);g.add(pole);
+ reach(g,-80,-60,120,60,.5);FOG.camps=[150,500]});
+// 5 stop three: the village in the calcification band, half-turned to white stone
+G('village',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(300,300),mk('#b8b6b0',.95));fl.rotation.x=-Math.PI/2;g.add(fl);for(let i=0;i<12;i++)house(g,(rnd()-.5)*60,-20+(rnd()-.5)*40,8,7,6+rnd()*2,rnd()*3,i%3?GREY:mk('#b8a890'),mk('#7a7a78'));
+ for(let i=0;i<5;i++){const f=finish(figure({cloth:'#e8e6e0',cloth2:'#d8d6d0',skin:'#ecebe6',hair:'short',hairC:'#e0dfda'}));f.traverse(m=>{if(m.isMesh)m.material=STONEW});f.position.set(-12+i*5,0,0+rnd()*4);f.rotation.y=rnd()*3;g.add(f)}
+ for(let i=0;i<4;i++){const f=finish(figure({cloth:['#6a5a48','#5a6a4a'][i%2],hair:'short'}));f.position.set(4+i*3,0,12);f.rotation.y=Math.PI;g.add(f)}
+ bike(g,-2,1.1,22,Math.PI*.9,true);reach(g,0,-70,160,50,0);FOG.village=[150,500]});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ course:['Overtime: the course','A loop from the main gate out through the outskirts and back. Three stops: the outer farms, the Windborne camps on the Endless Reach, and a village in the calcification band, then the finish in the Outskirts district. Cassius\'s reach rolls in from the edge as a violet-black tide. Per your 17:20 ruling, losing the race means the district the route ends in starts the District Price already dark.',[-300,1000,900],[-400,0,200],0x4a3a50,[.7,.45]],
+ bike:['The hover bike','A long brass-and-wood skiff on a pale crystal keel, open saddle, two side fins, and a soft crystal-blue wake. Workshop made, not sleek: it should look like the city built it from what it had. The rider leans in low.',[7,2.2,4],[-1.5,1,0],0x2a2630,[.4,.4]],
+ farms:['Stop 1: the outer farms','Long rows of crops, farmhouses by the road, and people running in from the fields while the reach rolls over the far field.',[18,10,60],[0,2,-20],0x6a5a70,[.7,.45]],
+ camps:['Stop 2: the Windborne camps','Hide tents on the plain, and the Clans forming up on their own bikes behind the player. This is where Rhen leads the Windborne out, and where the farms-or-camps choice lands.',[20,10,45],[-4,2,0],0x8a7a70,[.75,.45]],
+ village:['Stop 3: the calcification-band village','Out where death turns people to white stone. Some of the village has already gone white; the living gather by the road. The reach is closest here.',[18,8,48],[0,2,0],0x8a8a90,[.7,.45]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();scene.background=new THREE.Color(v[4]);scene.fog.color.set(v[4]);const f=FOG[k]||[200,900];scene.fog.near=f[0];scene.fog.far=f[1];sun.intensity=v[5][0];hemi.intensity=v[5][1];sun.position.set(o.x-200,200,150);sun.target.position.set(o.x,0,0);scene.add(sun.target);desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('Overtime: ','').split(':')[0];b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('course');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

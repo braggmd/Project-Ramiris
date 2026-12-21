@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slice Places Sheet</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// Vertical slice places and pieces (Festival to the Pyre Keeper). Locked look: Workshop toon, dusk. DRAFT layouts. 1 unit = 1 m.
+const GRAD=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:GRAD},o));
+const GL=(c,i=1)=>T(c,{emissive:c,emissiveIntensity:i});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x4a5072);scene.fog=new THREE.Fog(0x5a5a78,40,140);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0x8090c8,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xff9a58,.62);sun.position.set(-30,24,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:200});scene.add(sun);scene.add(sun.target);
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=12,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function sph(p,r,x,y,z,m){const o=SH(new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m));o.position.set(x,y,z);p.add(o);return o}
+function pl(p,c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);p.add(l);return l}
+const M={brick:T(0x8a4e3a),brick2:T(0x6e3e30),stone:T(0xc7b99a),slate:T(0x4a4e63),basalt:T(0x2b2d3a),iron:T(0x2b2d3a),brass:T(0x967848),timber:T(0x655a48),plaster:T(0xd8ccb4),floor:T(0x7a6a58),cob:T(0x6d6559),cloth:T(0x7a6a55),wool:T(0x5d6a78),bread:T(0xc8964e),inh:T(0xe8e2d2),verd:T(0x5f8c80),dark:T(0x1a1820),wax:T(0x9a9088)};
+const LAMP=GL(0xe8b060,1.2),WIN=GL(0xd89040,.7);
+function lampPost(p,x,z,lit=true){cyl(p,.08,3.4,x,0,z,M.iron,8);box(p,.36,.5,.36,x,3.4,z,lit?LAMP:T(0x3a3a44));if(lit)pl(p,0xffb867,1,9,x,3.6,z)}
+function person(p,x,z,c=0x7a6a55,h=1.75){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);cyl(g,.22,h*.55,0,h*.05,0,T(c),10,.18);sph(g,.13,0,h*.88,0,T(0xd9b391));cyl(g,.09,h*.45,-.08,0,0,T(0x3a3430),8);cyl(g,.09,h*.45,.08,0,0,T(0x3a3430),8);return g}
+let seed=9;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const SITES={};let sx=0;function site(key){const g=new THREE.Group();g.position.set(sx,0,0);sx+=120;scene.add(g);SITES[key]=g;
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(90,90),M.cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;g.add(gr);return g}
+// 1. Family flat (origin night): two rooms under the eaves, window onto the festival
+{const g=site('flat');box(g,10,.2,8,0,0,0,M.floor);box(g,10,4,.3,0,0,-4,M.plaster);box(g,.3,4,8,-5,0,0,M.plaster);box(g,.3,4,4,5,0,-2,M.plaster);box(g,.2,4,3,1,0,-2.5,M.plaster);
+ box(g,1.6,1.4,.1,-2,1.4,-3.84,WIN);box(g,1.8,.15,.3,-2,1.3,-3.7,M.timber);box(g,1.8,.1,.1,-2,2.1,-3.82,M.timber);
+ box(g,1.8,.8,1,-2.5,0,-1,M.timber);for(let i=0;i<3;i++)box(g,.45,.5,.45,-3.6+i*1,0,.1,M.timber);box(g,2,.5,1,3,0,-3,M.wool);box(g,1.4,.45,.8,3.4,0,1.5,T(0x9a5b43));
+ box(g,1,.9,.6,4.4,0,-1,M.iron);cyl(g,.2,.4,4.4,.9,-1,GL(0xff7a2e,.6));pl(g,0xff9a50,.9,7,4.4,1.2,-.6);box(g,1.1,2.2,.12,0,0,3.95,M.timber);
+ const lamp=box(g,.3,.3,.3,-2.5,.8,-1,LAMP);pl(g,0xffc070,.8,8,-2.5,1.4,-1);person(g,-1.5,.5,0x6a5a48);person(g,-3.2,.8,0x7a5a6a,1.65);person(g,-.5,1.5,0x8a6a4a,1.05);
+ for(let i=0;i<8;i++){sph(g,.18,-6+i*.8,4.5+Math.sin(i)*.3,-12,LAMP)}}
+// 2. Overflow shelter (Lockdown day 1): a hall of cots, three household doors and the night-only door
+{const g=site('shelter');box(g,22,.2,14,0,0,0,M.floor);box(g,22,6,.4,0,0,-7,M.brick);box(g,.4,6,14,-11,0,0,M.brick);box(g,.4,6,14,11,0,0,M.brick);
+ for(let i=0;i<5;i++){const a=new THREE.Mesh(new THREE.TorusGeometry(7,.3,6,20,Math.PI),M.iron);a.position.set(-8+i*4,0,0);a.rotation.y=Math.PI/2;a.scale.set(.95,.8,1);g.add(a)}
+ for(let r=0;r<2;r++)for(let i=0;i<7;i++){const x=-8.5+i*2.6,z=-3+r*4;box(g,.9,.45,2,x,0,z,M.timber);box(g,.85,.12,1.9,x,.45,z,M.wool);if(rnd()<.6)box(g,.4,.18,.3,x,.57,z-.7,M.plaster)}
+ const doors=[['Brin',-6],['Pell',0],['Rook',6]];doors.forEach(([n,x])=>{box(g,1.3,2.4,.2,x,0,-6.85,M.timber);box(g,.4,.4,.1,x,2.6,-6.75,LAMP);person(g,x,-5.6,0x6a7a96)});
+ box(g,1.1,2.2,.2,10.85,0,4,M.basalt,Math.PI/2);box(g,.25,.25,.1,10.7,2.4,4,GL(0x7cc8ff,.5));
+ for(let i=0;i<3;i++){box(g,.3,.4,.3,-8+i*8,4.6,0,LAMP);pl(g,0xffb867,.8,12,-8+i*8,4.4,0)}}
+// 3. Brin's Muster Stair: a broad civic stair up to a Guard post, notice boards of iron (no cloth)
+{const g=site('stair');for(let i=0;i<16;i++)box(g,12,.25*(i+1),1,0,0,-i*.9,M.stone);box(g,14,4,6,0,0,-17,M.stone);
+ box(g,8,7,5,0,4,-19,M.brick);box(g,2,2.8,.2,0,4,-16.4,M.timber);box(g,8.6,.4,5.6,0,11,-19,M.slate);box(g,1.2,1.6,.15,-2.6,6.4,-16.42,WIN);box(g,1.2,1.6,.15,2.6,6.4,-16.42,WIN);
+ for(const s of[-1,1]){box(g,.3,1,16,s*6.2,0,-7,M.stone);lampPost(g,s*6,-2);lampPost(g,s*6,-12)}
+ box(g,1.6,1.2,.12,-4.4,5.2,-16.4,M.iron);box(g,1.4,1,.05,-4.4,5.3,-16.33,M.plaster);person(g,0,-15.6,0x5a5e6a,1.8);person(g,1,-6,0x8a6a4a,1.6);person(g,-1.2,-3,0x8a6a4a,1.6)}
+// 4. Warrenrow relief hall (the Almoner): bread tables, ovens, benches, blankets
+{const g=site('hall');box(g,24,.2,12,0,0,0,M.floor);box(g,24,5,.4,0,0,-6,M.brick2);box(g,.4,5,12,-12,0,0,M.brick2);box(g,.4,5,12,12,0,0,M.brick2);
+ for(let i=0;i<3;i++){box(g,2.2,2.2,1.6,-8+i*8,0,-5,M.brick);const m=new THREE.Mesh(new THREE.CircleGeometry(.55,16,0,Math.PI),GL(0xff7a2e,.8));m.position.set(-8+i*8,.9,-4.19);g.add(m);pl(g,0xff9a50,.9,7,-8+i*8,1.2,-3.6)}
+ for(let r=0;r<2;r++){box(g,18,.9,1.1,0,0,-1+r*4,M.timber);for(let i=0;i<14;i++)sph(g,.18,-8.5+i*1.3,1.05,-1+r*4,M.bread);box(g,18,.45,.4,0,0,.1+r*4,M.timber)}
+ for(let i=0;i<6;i++)box(g,1,.25+i*.1,.8,10,0,-4+i*1.4,i%2?M.wool:T(0x8a6a5a));person(g,-3,-2.2,0x7a5a48,1.7);for(let i=0;i<6;i++)person(g,-7+i*2.5,.8,[0x5d4a3a,0x55534f,0x6b5a46][i%3],1.5+rnd()*.25);
+ for(let i=0;i<4;i++){box(g,.3,.4,.3,-9+i*6,4.2,0,LAMP);pl(g,0xffb867,.7,10,-9+i*6,4,0)}}
+// 5. The First King's temple: the stone of the Awakening, beside the floor seal
+{const g=site('temple');box(g,20,.6,20,0,0,0,M.inh);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(g,.7,9,Math.cos(a)*8,.6,Math.sin(a)*8,M.inh,12)}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(8,.6,6,48),M.inh);ring.rotation.x=Math.PI/2;ring.position.y=9.9;g.add(ring);
+ const seal=new THREE.Mesh(new THREE.CircleGeometry(4,40),T(0xd8cfb8));seal.rotation.x=-Math.PI/2;seal.position.set(0,.62,1.5);g.add(seal);const sr=new THREE.Mesh(new THREE.RingGeometry(3.8,4,48),GL(0xffe296,.5));sr.rotation.x=-Math.PI/2;sr.position.set(0,.63,1.5);g.add(sr);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;cyl(g,.3,.08,Math.cos(a)*5,.6,1.5+Math.sin(a)*5,M.basalt,12)}
+ box(g,1.8,1.1,1.2,0,.6,-4,M.inh);const hand=new THREE.Mesh(new THREE.CircleGeometry(.3,16),GL(0xffe296,.8));hand.rotation.x=-Math.PI/2;hand.position.set(0,1.71,-4);g.add(hand);pl(g,0xffe0a0,1,10,0,3,-3);
+ person(g,2.4,-3.2,0xd8cfb8,1.7);const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,14,16,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.18,depthWrite:false}));beam.position.set(0,7,-4);g.add(beam)}
+// 6. Rail platform and the west gate
+{const g=site('rail');box(g,30,1,6,0,0,0,M.stone);for(let i=0;i<6;i++){cyl(g,.15,4.5,-12+i*5,1,1.5,M.iron,8)}box(g,30,.3,4,0,5.5,1,M.verd);
+ for(const z of[4.6,5.8])box(g,60,.15,.15,0,0,z,M.iron);for(let i=0;i<40;i++)box(g,.3,.08,2.2,-30+i*1.5,0,5.2,M.timber);
+ box(g,8,3,3,-6,.2,5.2,T(0x6e3e30));box(g,8,.4,3.2,-6,3.2,5.2,M.slate);for(let i=0;i<3;i++)box(g,1,1,.05,-8.5+i*2.5,1.4,3.68,WIN);
+ box(g,40,10,3,10,0,-14,M.stone);box(g,8,8,3.2,10,0,-14,T(0x1a1820));const arch=new THREE.Mesh(new THREE.TorusGeometry(4,.8,6,20,Math.PI),M.stone);arch.position.set(10,8,-12.3);g.add(arch);
+ for(const s of[-1,1])cyl(g,2.4,14,10+s*7,0,-14,M.stone,10);lampPost(g,-10,-1);lampPost(g,6,-1);person(g,-2,-.5,0x7a6a55);person(g,1,0,0x5a5e6a,1.8)}
+// 7. Festival pieces: stall roofs to run along, the bell post, the lamp row going dark, the crawl space under a cart, the collapsed stall
+{const g=site('festival');const stall=(x,z,col,broken=false)=>{for(const a of[-1,1])for(const b of[-1,1])cyl(g,.08,2.4,x+a*1.3,0,z+b*.9,M.timber,6);if(!broken){const r=box(g,3,.12,2.2,x,2.4,z,T(col));r.rotation.x=.12}else{const r=box(g,3,.12,2.2,x+.4,.6,z+.4,T(col));r.rotation.set(.5,.3,.4)}box(g,2.6,.9,.8,x,0,z+.6,M.timber)};
+ [[0xa04a3a,-9],[0x5f8c80,-5],[0x9a7a3a,-1],[0x6a5a8a,3]].forEach(([c,x])=>stall(x,-3,c));stall(7.5,-3,0xa04a3a,true);
+ cyl(g,.12,4,-12,0,1,M.iron,8);const bell=new THREE.Mesh(new THREE.CylinderGeometry(.18,.4,.6,12,1,true),M.brass);bell.material=T(0x967848,{side:THREE.DoubleSide});bell.position.set(-11.4,3.4,1);g.add(bell);box(g,.9,.08,.08,-11.6,3.85,1,M.iron);
+ for(let i=0;i<8;i++){lampPost(g,-10+i*3,4,i<4)}
+ box(g,3.6,.8,1.8,8,.6,3,M.timber);for(const a of[-1,1])for(const b of[-1,1]){const w=new THREE.Mesh(new THREE.TorusGeometry(.5,.08,6,16),M.timber);w.position.set(8+a*1.4,.5,3+b*1);g.add(w)}box(g,3.4,1,.08,8,0,2.1,T(0x5a4a3a));
+ const kid=person(g,8,3.2,0x8a6a4a,.6);kid.rotation.x=1.3;kid.position.y=.25;person(g,-3,1,0x6a5a48);person(g,-1.5,1.5,0x7a5a6a,1.65);person(g,-12,1.8,0x5a5e6a,1.8)}
+// 8. Lamp Cellars pieces: the three cage shapes (a pair each), wax seals in three states, the blast crack, the sky vent
+{const g=site('cellar');scene.fog=scene.fog;const W=T(0x5a3a2e),W2=T(0x4a2e26);box(g,40,.2,24,0,0,0,T(0x3a2e28));box(g,40,12,.6,0,0,-12,W);
+ const cage=(x,shape,lit)=>{cyl(g,.06,1.2,x,0,0,M.iron,6);const y=1.6;const geo=shape==='round'?new THREE.SphereGeometry(.45,8,6):shape==='square'?new THREE.BoxGeometry(.75,.75,.75):new THREE.ConeGeometry(.55,.9,3);
+  const c=new THREE.Mesh(geo,T(0x2b2d3a,{wireframe:true}));c.position.set(x,y,0);g.add(c);const solid=new THREE.Mesh(geo,T(0x2b2d3a,{transparent:true,opacity:.35}));solid.position.copy(c.position);g.add(solid);
+  sph(g,.16,x,y,0,lit?GL(0xff9a40,1.4):T(0x6a6058));if(lit)pl(g,0xff9a40,.6,4,x,y,.4);
+  const tag=shape==='round'?new THREE.CircleGeometry(.18,16):shape==='square'?new THREE.PlaneGeometry(.32,.32):new THREE.CircleGeometry(.2,3);const tm=new THREE.Mesh(tag,T(0xe8e2d2));tm.position.set(x,.8,.08);g.add(tm)};
+ [['round',-9,true],['round',-7.5,false],['square',-5,false],['square',-3.5,true],['tri',-1,false],['tri',.5,false]].forEach(([s,x,l])=>cage(x,s,l));
+ const door=box(g,4,4,.3,-4,0,-11.6,M.timber);[[0x8a8580,0,'grey'],[0xd89a40,.6,'amber'],[0xff7a2e,1.2,'running']].forEach(([c,e,st],i)=>{const sealM=e?GL(c,e):T(c);const s=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.1,16),sealM);s.rotation.x=Math.PI/2;s.position.set(-5.2+i*1.2,2.4,-11.4);g.add(s);
+  if(st==='running')for(let k=0;k<3;k++){const d=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.4+k*.2,6),sealM);d.position.set(-5.2+i*1.2-.15+k*.15,2.0-k*.12,-11.38);g.add(d)}
+  const sh=st==='grey'?new THREE.CircleGeometry(.1,16):st==='amber'?new THREE.PlaneGeometry(.18,.18):new THREE.CircleGeometry(.12,3);const sm=new THREE.Mesh(sh,T(0x2a1a10));sm.position.set(-5.2+i*1.2,2.4,-11.34);g.add(sm)});
+ // the shaft wall with the blast crack
+ box(g,8,14,1,8,0,-11.7,W2);const cr=new THREE.Shape();cr.moveTo(0,0);[[.4,1.2],[-.2,2.4],[.5,3.6],[-.1,5],[.6,6.4],[.1,7.8],[.5,9]].forEach(([a,b])=>cr.lineTo(a,b));[[.9,9],[.6,7.8],[1,6.4],[.3,5],[.9,3.6],[.2,2.4],[.7,1.2],[.5,0]].forEach(([a,b])=>cr.lineTo(a,b));
+ const crack=new THREE.Mesh(new THREE.ShapeGeometry(cr),GL(0xff6a20,.7));crack.position.set(7.6,2,-11.18);g.add(crack);for(let i=0;i<6;i++)sph(g,.2+rnd()*.25,7+rnd()*2,.2,-10.6+rnd(),T(0x4a2e26));
+ // the furnace hall ceiling with the round vent: the buried sky
+ const ceil=new THREE.Mesh(new THREE.RingGeometry(2.2,12,48),W2);ceil.rotation.x=Math.PI/2;ceil.position.set(-16,9,4);g.add(ceil);
+ const sky=new THREE.Mesh(new THREE.CircleGeometry(2.2,40),new THREE.MeshBasicMaterial({color:0xe6a77a}));sky.rotation.x=Math.PI/2;sky.position.set(-16,9.4,4);g.add(sky);
+ const vr=new THREE.Mesh(new THREE.TorusGeometry(2.25,.25,8,40),M.brass);vr.rotation.x=Math.PI/2;vr.position.set(-16,9,4);g.add(vr);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.6,9,24,1,true),new THREE.MeshBasicMaterial({color:0xffc890,transparent:true,opacity:.14,depthWrite:false}));shaft.position.set(-16,4.5,4);g.add(shaft);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.6,32),T(0xd89a60));ring.rotation.x=-Math.PI/2;ring.position.set(-16,.12,4);g.add(ring);
+ hemi.intensity=.55}
+// ---- views and captions ----
+const V={
+ flat:['Family flat (origin night)','Two rooms under the eaves: the table, the parents\' bed, the stove and a window full of festival lamps. Lived-in, warm and small, so the night outside feels big.',[5,5,9],[-1,1.2,-1]],
+ shelter:['Overflow shelter (Lockdown day 1)','A brick hall under iron arches, with rows of cots. Three household doors (Brin, Pell, Rook) on the far wall each have a lamp and a waiting parent. Tovik\'s night-only door is alone on the side wall, marked with a cold blue lamp.',[9,7,12],[0,1,-2]],
+ stair:['Brin\'s Muster Stair','A broad civic stair up to a brick Guard post. Lamp posts climb the rails, and the notices are iron boards with paper, not cloth. Brin waits at the top door.',[10,6,8],[0,3,-10]],
+ hall:['Warrenrow relief hall (the Almoner)','Three bread ovens glow along the back wall. Two long tables are covered with loaves, and blankets are stacked by the door. It reads as warm and safe, which is exactly why the Cult recruits here.',[10,7,11],[0,1,-2]],
+ temple:['The First King\'s temple: the stone','A pale Inheritance colonnade open to the sky. The round floor seal is the Dawnlight gate, ringed by seven sockets. Behind it stands the waist-high stone with a worn hand mark that glows, where the Awakening happens. The keeper waits beside it.',[3,9,17],[0,1.5,-2]],
+ rail:['Rail platform and the west gate','A stone platform under a verdigris canopy on iron posts, with a short brick tram car. Beyond it is the city wall\'s west gate, between two round towers. This is the first rail ride; the west road runs past the Old Castle and over the mountains to the Crowns. (The north gate leads to the lake and the Groves.)',[16,7,16],[2,2,-4]],
+ festival:['Festival pieces','From left to right: the bell post (a pebble rings it and turns a Guard), stall roofs to run along (child tag), the lamp row that goes dark down one side, the collapsed stall, and the crawl space under a cart (the child is hiding there).',[0,7,15],[0,1,-1]],
+ cellar:['Lamp Cellars: cages and seals','Room 4\'s three cage shapes (round, square, three-sided), a pair of each, with a white floor tag that reads in grey. Behind them, the door\'s three wax seals: grey (untouched), amber (warming) and running orange (opened), each stamped with its cage shape.',[-3.5,3.2,6.5],[-3.5,1.8,-5]],
+ cellar2:['Lamp Cellars: crack and vent','Looking up in the furnace hall: the round ceiling vent shows the buried dusk sky and drops a ring of warm light on the floor. (The blast crack up the room 6 shaft wall if the store burns, with fallen brick at its foot, is on the cages view.)',[-9,1.6,12],[-15,7,3],'cellar']};
+const tabs=document.getElementById('tabs'),desc=document.getElementById('desc');
+window.__show=k=>{const v=V[k],o=SITES[v[4]||k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();sun.position.set(o.x-30,24,20);sun.target.position.set(o.x,0,0);
+ desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].split(' (')[0].split(':')[0];b.onclick=()=>__show(k);tabs.appendChild(b)});
+__show('flat');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "verdant_crowns",
+  "band": "healing",
+  "danger": 1,
+  "healthMult": 0.85,
+  "reachable": [
+    1,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "crowns_thralls",
+      "weight": 3,
+      "units": [
+        {
+          "def": "thrall",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "crowns_pack",
+      "weight": 2,
+      "units": [
+        {
+          "def": "thrall_pack",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "crowns_handler",
+      "weight": 1,
+      "units": [
+        {
+          "def": "handler",
+          "count": 1
+        },
+        {
+          "def": "thrall",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "crowns_adept",
+      "weight": 1,
+      "units": [
+        {
+          "def": "cult_adept",
+          "count": 1
+        },
+        {
+          "def": "cultist",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        2,
+        5
+      ],
+      "wardPool": [
+        "Kinetic"
+      ]
+    }
+  ]
+}

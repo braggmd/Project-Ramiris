@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The arena: the player waits for the light; he talks.
+  "id": "ft_shadow_wait",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "The King's Shadow",
+      "line": "Waiting again. You've waited all your life. For the bell, and then for somebody to tell you what you are.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The King's Shadow",
+      "line": "I stopped waiting. Look how young I still am."
+    }
+  ]
+}

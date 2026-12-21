@@ -1,0 +1,844 @@
+From 4991effd39da546fe02a655774e8000e853c8785 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 18:39:36 +0000
+Subject: [PATCH] No oil in the world (Oriid's card 12/04): tallow for wick
+ lamps, pitch for the spill that flashes, wax and grease for leather and
+ locks; ids kept [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/cutscenes/cs_1_pyre_gate.json               |  2 +-
+ data/cutscenes/direction/direction.json          | 16 ++++++++--------
+ data/dialogue/a1_chandler_lamps.json             |  2 +-
+ data/dialogue/a5c_rhen_eve.json                  |  2 +-
+ data/dialogue/amb_city_act4_2.json               |  2 +-
+ data/dialogue/ec_hunt_chandler_lantern.json      |  2 +-
+ data/dialogue/ev_dark_looters.json               |  2 +-
+ data/dialogue/lab_pyre_echo.json                 |  2 +-
+ data/dialogue/lf_pyre_hints.json                 |  4 ++--
+ data/dialogue/qd_enc_sq_region_crowns_after.json |  2 +-
+ data/dialogue/qd_sq_ink_reading_work.json        |  4 ++--
+ data/dialogue/qd_sq_lumen_halo_act4.json         |  4 ++--
+ data/dialogue/qd_sq_lumen_halo_turn.json         |  2 +-
+ data/dialogue/rq_crowns_5.json                   |  2 +-
+ data/dialogue/rx_saiya_band_down.json            |  2 +-
+ data/items/items.json                            |  2 +-
+ data/items/loot_items.json                       |  6 +++---
+ data/labyrinths/labyrinths.json                  |  8 ++++----
+ data/labyrinths/personal_steps.json              |  2 +-
+ data/labyrinths/plan.json                        |  6 +++---
+ data/levels/aqua_blockout.json                   |  6 +++---
+ data/levels/labyrinth_chem.json                  |  4 ++--
+ data/levels/pyre_blockout.json                   |  6 +++---
+ data/lore/personal_steps.json                    |  2 +-
+ data/platform/achievements.json                  |  6 +++---
+ data/quests/q_region_crowns.json                 |  2 +-
+ data/text/achievements.json                      |  6 +++---
+ data/text/codex_help.json                        |  2 +-
+ data/text/combat_onboarding.json                 |  2 +-
+ data/text/companion_combat.json                  |  6 +++---
+ data/text/companion_tactics.json                 |  2 +-
+ data/text/field_grammar_notebook.json            | 12 ++++++------
+ data/text/foe_codex.json                         |  6 +++---
+ data/text/items.json                             | 10 +++++-----
+ data/text/powers.json                            |  2 +-
+ data/text/shops_v9.json                          |  2 +-
+ data/text/signs.json                             |  2 +-
+ data/text/status.json                            | 10 +++++-----
+ data/world/world_content.json                    |  4 ++--
+ 39 files changed, 83 insertions(+), 83 deletions(-)
+
+diff --git a/data/cutscenes/cs_1_pyre_gate.json b/data/cutscenes/cs_1_pyre_gate.json
+index 1f44f069..3e973420 100644
+--- a/data/cutscenes/cs_1_pyre_gate.json
++++ b/data/cutscenes/cs_1_pyre_gate.json
+@@ -54,7 +54,7 @@
+         0,
+         30
+       ],
+-      "line": "Behind it, oil-dark caves and root tunnels under a buried sky."
++      "line": "Behind it, pitch-dark caves and root tunnels under a buried sky."
+     },
+     {
+       "seconds": 4,
+diff --git a/data/cutscenes/direction/direction.json b/data/cutscenes/direction/direction.json
+index 69fc79b5..4626ae3b 100644
+--- a/data/cutscenes/direction/direction.json
++++ b/data/cutscenes/direction/direction.json
+@@ -86,7 +86,7 @@
+    "scene": null,
+    "anchor": "player",
+    "job": "A door shaped like a kind thing opens warm. The place feels like it grew here.",
+-   "light": "Cold iron door #3a3634 with rust bands, warm amber from inside; behind it, oil-dark cave with Pyre-orange channel lines.",
++   "light": "Cold iron door #3a3634 with rust bands, warm amber from inside; behind it, pitch-dark cave with Pyre-orange channel lines.",
+    "music": {
+     "cue": "motif_pyre",
+     "step": "step 0 to 3",
+@@ -116,10 +116,10 @@
+     {
+      "n": 2,
+      "seconds": 5,
+-     "caption": "Behind it, oil-dark caves and root tunnels under a buried sky.",
++     "caption": "Behind it, pitch-dark caves and root tunnels under a buried sky.",
+      "who": null,
+      "camera": "wide 70 deg, eye level, slow drift 4.0 m over 5 s",
+-     "light": "Dolly-in tracking through the door, buried dusk sky visible far above; oil channels glowing orange along the floor",
++     "light": "Dolly-in tracking through the door, buried dusk sky visible far above; pitch channels glowing orange along the floor",
+      "block": "Root tunnels fan out; nothing moves",
+      "sfx": "Wind from inside, low and warm; a distant drip",
+      "music": "motif_pyre fades under"
+@@ -2588,7 +2588,7 @@
+    "job": "The first time the power is not a tool. The player must feel the cost and the thrill in the same four seconds, and then be handed control with the cost stated plainly.",
+    "length": "About 18 s of narration cards over about 12 s of slow-motion play; control returns on 'Hold it.'",
+    "camera_rule": "This is an in-fight beat and stays in play: no hard cut away from the cellar. The gameplay camera slides to a close over-the-shoulder, then eases back. Foes slow to 35 percent time; the player stays at 100 percent so the player is 'faster than everything in it'.",
+-   "light": "Cinder Warden cellar: soot stone and oil channels glowing Pyre orange (#ff7a2e, the only saturated hue), shadows blue-violet. Round ceiling vent drops a ring of buried-dusk light on the floor. Flames keep a cream-orange core: nothing clips to white.",
++   "light": "Cinder Warden cellar: soot stone and pitch channels glowing Pyre orange (#ff7a2e, the only saturated hue), shadows blue-violet. Round ceiling vent drops a ring of buried-dusk light on the floor. Flames keep a cream-orange core: nothing clips to white.",
+    "music": {
+     "cue": "keeper_cinder_warden",
+     "step": "5 into 6",
+@@ -2596,7 +2596,7 @@
+    },
+    "art": [
+     "art/tools/ramiris_model_sheets.html (tabs Embodiment L1 and L3: flame pours upward off the body)",
+-    "art/tools/ramiris_slice_environments.html (Pyre rooms, oil channels, braziers)",
++    "art/tools/ramiris_slice_environments.html (Pyre rooms, pitch channels, braziers)",
+     "art/Environments_Wade_embodiment_art_v1_OPTION.md (colours)",
+     "art/Labyrinth_doors_and_cast_concepts_v1_OPTION.md (Cinder Warden: iron construct, lantern head)"
+    ],
+@@ -2651,7 +2651,7 @@
+      "who": "Narration",
+      "line": "Hold it.",
+      "cam": "Gameplay camera returns, 8 deg wider than before, eased over 1.5 s",
+-     "light": "Player body now carries the flame overflow; the cellar's oil channels brighten a quarter-stop in answer",
++     "light": "Player body now carries the flame overflow; the cellar's pitch channels brighten a quarter-stop in answer",
+      "block": "Control returns mid-step; the Warden's swing resumes at normal speed",
+      "sfx": "The roar settles to a steady held loop. One clear low note: the Embodiment is sustained",
+      "music": "emb_first_surge stinger (PROPOSED, 2 bars at 144 BPM) on the bar line; step 6 enters on its last downbeat: choir and the Pyre motif"
+@@ -2704,9 +2704,9 @@
+      "who": "The First King (voice)",
+      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain.",
+      "cam": "Slow pull back to a medium of the player in the ring of light, 50 deg",
+-     "light": "Amber lamps relight one brazier at a time along the oil channels",
++     "light": "Amber lamps relight one brazier at a time along the pitch channels",
+      "block": "The player looks up at the vent",
+-     "sfx": "Oil channels tick as they cool. The voice softens on 'That's the bargain'",
++     "sfx": "Pitch channels tick as they cool. The voice softens on 'That's the bargain'",
+      "music": "none"
+     },
+     {
+diff --git a/data/dialogue/a1_chandler_lamps.json b/data/dialogue/a1_chandler_lamps.json
+index 69af72c8..1223254b 100644
+--- a/data/dialogue/a1_chandler_lamps.json
++++ b/data/dialogue/a1_chandler_lamps.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "lamp",
+       "who": "Mathilde Saur",
+-      "line": "New lamps for the lower Ring. Cheaper oil, longer wicks.",
++      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks.",
+       "next": "lamp_s2"
+     },
+     {
+diff --git a/data/dialogue/a5c_rhen_eve.json b/data/dialogue/a5c_rhen_eve.json
+index fb555019..e194c81d 100644
+--- a/data/dialogue/a5c_rhen_eve.json
++++ b/data/dialogue/a5c_rhen_eve.json
+@@ -50,7 +50,7 @@
+     {
+       "id": "home",
+       "who": "Rhen Windmane",
+-      "line": "Good. A saddle should go where someone will oil it."
++      "line": "Good. A saddle should go where someone will grease it."
+     },
+     {
+       "id": "back",
+diff --git a/data/dialogue/amb_city_act4_2.json b/data/dialogue/amb_city_act4_2.json
+index 78677942..27cfffb3 100644
+--- a/data/dialogue/amb_city_act4_2.json
++++ b/data/dialogue/amb_city_act4_2.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "a",
+       "who": "Lamp-tender",
+-      "line": "Half the Ring's dark. I've no oil.",
++      "line": "Half the Ring's dark. I've no tallow.",
+       "next": "b"
+     },
+     {
+diff --git a/data/dialogue/ec_hunt_chandler_lantern.json b/data/dialogue/ec_hunt_chandler_lantern.json
+index 4d9c6ee2..5415a8a9 100644
+--- a/data/dialogue/ec_hunt_chandler_lantern.json
++++ b/data/dialogue/ec_hunt_chandler_lantern.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Mathilde Saur, the Chandler",
+-      "line": "You keep lamps lit for strangers. How long can the oil last?"
++      "line": "You keep lamps lit for strangers. How long can the tallow last?"
+     }
+   ],
+   "need": [
+diff --git a/data/dialogue/ev_dark_looters.json b/data/dialogue/ev_dark_looters.json
+index 6d48f46d..ab02b935 100644
+--- a/data/dialogue/ev_dark_looters.json
++++ b/data/dialogue/ev_dark_looters.json
+@@ -37,7 +37,7 @@
+     {
+       "id": "r2",
+       "who": "Looter",
+-      "line": "Flour and lamp oil."
++      "line": "Flour and tallow."
+     },
+     {
+       "id": "r3",
+diff --git a/data/dialogue/lab_pyre_echo.json b/data/dialogue/lab_pyre_echo.json
+index 91a0fd50..8256fd38 100644
+--- a/data/dialogue/lab_pyre_echo.json
++++ b/data/dialogue/lab_pyre_echo.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "l2",
+       "who": "Narration",
+-      "line": "At the sealed oil store he laughs again and walks past it.",
++      "line": "At the sealed pitch store he laughs again and walks past it.",
+       "next": "l3"
+     },
+     {
+diff --git a/data/dialogue/lf_pyre_hints.json b/data/dialogue/lf_pyre_hints.json
+index f8c724e9..c4555c35 100644
+--- a/data/dialogue/lf_pyre_hints.json
++++ b/data/dialogue/lf_pyre_hints.json
+@@ -31,13 +31,13 @@
+     {
+       "id": "l2_s2",
+       "who": "Echo",
+-      "line": "and never lights the oil pooled under it.",
++      "line": "and never lights the pitch pooled under it.",
+       "next": "l3"
+     },
+     {
+       "id": "l3",
+       "who": "Echo",
+-      "line": "Room 6: at the sealed oil store he stops and laughs, then walks past it."
++      "line": "Room 6: at the sealed pitch store he stops and laughs, then walks past it."
+     }
+   ]
+ }
+diff --git a/data/dialogue/qd_enc_sq_region_crowns_after.json b/data/dialogue/qd_enc_sq_region_crowns_after.json
+index e628af16..e37b57b4 100644
+--- a/data/dialogue/qd_enc_sq_region_crowns_after.json
++++ b/data/dialogue/qd_enc_sq_region_crowns_after.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Mattis Glen",
+-      "line": "They burned their own notes. Not all of them. The quarry office will have the rest. Oil's bought somewhere."
++      "line": "They burned their own notes. Not all of them. The quarry office will have the rest. Pitch is bought somewhere."
+     }
+   ],
+   "need": [
+diff --git a/data/dialogue/qd_sq_ink_reading_work.json b/data/dialogue/qd_sq_ink_reading_work.json
+index dc8b575d..29ba570f 100644
+--- a/data/dialogue/qd_sq_ink_reading_work.json
++++ b/data/dialogue/qd_sq_ink_reading_work.json
+@@ -28,13 +28,13 @@
+     {
+       "id": "c",
+       "who": "Narration",
+-      "line": "He walks to a chandlery, buys four jars of lamp oil, and walks back.",
++      "line": "He walks to a chandlery, buys four bundles of tallow candles, and walks back.",
+       "next": "d"
+     },
+     {
+       "id": "d",
+       "who": "Reading teacher",
+-      "line": "Oil. In Inkward. Everything here is paper.",
++      "line": "Candles. In Inkward. Everything here is paper.",
+       "options": [
+         {
+           "text": "Then we stand at the door.",
+diff --git a/data/dialogue/qd_sq_lumen_halo_act4.json b/data/dialogue/qd_sq_lumen_halo_act4.json
+index 1ae4e83d..9c969ca7 100644
+--- a/data/dialogue/qd_sq_lumen_halo_act4.json
++++ b/data/dialogue/qd_sq_lumen_halo_act4.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "b",
+       "who": "Lamplighter",
+-      "line": "One night. Oil's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
++      "line": "One night. Tallow's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
+       "options": [
+         {
+           "text": "We'll keep it lit.",
+@@ -24,7 +24,7 @@
+           "road": "lantern"
+         },
+         {
+-          "text": "Take the oil for the gates instead.",
++          "text": "Take the tallow for the gates instead.",
+           "goto": "d",
+           "set": [
+             "sq.lumen_halo.act4.oil"
+diff --git a/data/dialogue/qd_sq_lumen_halo_turn.json b/data/dialogue/qd_sq_lumen_halo_turn.json
+index 25ee261b..22d12b76 100644
+--- a/data/dialogue/qd_sq_lumen_halo_turn.json
++++ b/data/dialogue/qd_sq_lumen_halo_turn.json
+@@ -41,7 +41,7 @@
+     {
+       "id": "c",
+       "who": "Lamplighter",
+-      "line": "Wick and oil. My father would laugh. ...Thank you."
++      "line": "Wick and tallow. My father would laugh. ...Thank you."
+     },
+     {
+       "id": "d",
+diff --git a/data/dialogue/rq_crowns_5.json b/data/dialogue/rq_crowns_5.json
+index 320a96ec..2c5e6509 100644
+--- a/data/dialogue/rq_crowns_5.json
++++ b/data/dialogue/rq_crowns_5.json
+@@ -1,5 +1,5 @@
+ {
+-  // [DRAFT - Claude] Crowns step 5 (lore find): the quarry ledgers. Oil bought under a false name; the name goes on the Chandler's hunt board.
++  // [DRAFT - Claude] Crowns step 5 (lore find): the quarry ledgers. Pitch bought under a false name; the name goes on the Chandler's hunt board.
+   "id": "rq_crowns_5",
+   "draft": true,
+   "start": "n0",
+diff --git a/data/dialogue/rx_saiya_band_down.json b/data/dialogue/rx_saiya_band_down.json
+index 272da07a..852be94d 100644
+--- a/data/dialogue/rx_saiya_band_down.json
++++ b/data/dialogue/rx_saiya_band_down.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Saiya",
+-      "line": "You're getting worse. I can smell it on you, like cheap oil."
++      "line": "You're getting worse. I can smell it on you, like cheap tallow."
+     }
+   ]
+ }
+diff --git a/data/items/items.json b/data/items/items.json
+index e514cf13..a6dfc9bc 100644
+--- a/data/items/items.json
++++ b/data/items/items.json
+@@ -967,7 +967,7 @@
+   },
+   {
+    "id": "cloth_and_hide_oiled",
+-   "name": "Cloth and Hide (oiled)",
++   "name": "Cloth and Hide (waxed)",
+    "kind": "material",
+    "price": 35,
+    "weight": 1,
+diff --git a/data/items/loot_items.json b/data/items/loot_items.json
+index eb8f6fae..a84bb81b 100644
+--- a/data/items/loot_items.json
++++ b/data/items/loot_items.json
+@@ -56,7 +56,7 @@
+    "weight": 0.4,
+    "stack": 20,
+    "good": "cloth",
+-   "art": "dark oil-green plates with a wet sheen, edges serrated",
++   "art": "dark bottle-green plates with a wet sheen, edges serrated",
+    "by": "[DRAFT - Claude] loot 12/04"
+   },
+   {
+@@ -166,7 +166,7 @@
+    "weight": 0.1,
+    "stack": 20,
+    "good": "cloth",
+-   "art": "a long, oily, dun-brown quill with a hooked tip",
++   "art": "a long, greasy, dun-brown quill with a hooked tip",
+    "by": "[DRAFT - Claude] loot 12/04"
+   },
+   {
+@@ -222,7 +222,7 @@
+    "weight": 0.3,
+    "stack": 10,
+    "good": "cloth",
+-   "art": "blue membrane, thin as oiled paper, a glowing vein still faintly lit",
++   "art": "blue membrane, thin as waxed paper, a glowing vein still faintly lit",
+    "by": "[DRAFT - Claude] loot 12/04"
+   },
+   {
+diff --git a/data/labyrinths/labyrinths.json b/data/labyrinths/labyrinths.json
+index 930eadd5..3966e98b 100644
+--- a/data/labyrinths/labyrinths.json
++++ b/data/labyrinths/labyrinths.json
+@@ -61,7 +61,7 @@
+       "unlock": "story_act1",
+       "creator": "The First King (Oriid, 15:21); the Fourth King's echo walks it",
+       "pocketWorld": "The Lamp Cellars",
+-      "pocketDesc": "a warren of oil-dark caves, root tunnels and lamp niches under a buried sky",
++      "pocketDesc": "a warren of pitch-dark caves, root tunnels and lamp niches under a buried sky",
+       "feel": "Tight, underground",
+       "gate": "An iron oven door under the Aetherium Observatory",
+       "firstPass": {
+@@ -94,8 +94,8 @@
+           {
+             "id": "pyre_r3",
+             "order": 3,
+-            "name": "Oil Channel",
+-            "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
++            "name": "Pitch Channel",
++            "puzzle": "An pitch trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
+             "teaches": "Fire travels along fuel. Light at the right end",
+             "kit": [
+               "fuel",
+@@ -133,7 +133,7 @@
+             "id": "pyre_r6",
+             "order": 6,
+             "name": "The Sealed Store",
+-            "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
++            "puzzle": "A sealed pitch store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
+             "teaches": "The Temperance choice, unmarked. Neither is punished",
+             "kit": [
+               "fuel"
+diff --git a/data/labyrinths/personal_steps.json b/data/labyrinths/personal_steps.json
+index 39d79ba2..d4d42cc9 100644
+--- a/data/labyrinths/personal_steps.json
++++ b/data/labyrinths/personal_steps.json
+@@ -51,7 +51,7 @@
+     }
+    ],
+    "fallback": {
+-    "stage": "A single lamp, and a room full of oil.",
++    "stage": "A single lamp, and a room full of pitch.",
+     "line": "Light only what you need."
+    },
+    "pass_line": "You left it whole.",
+diff --git a/data/labyrinths/plan.json b/data/labyrinths/plan.json
+index 2a4b4d07..68f1d569 100644
+--- a/data/labyrinths/plan.json
++++ b/data/labyrinths/plan.json
+@@ -106,10 +106,10 @@
+     {
+      "id": "pyre_r3",
+      "order": 3,
+-     "name": "Oil Channel",
++     "name": "Pitch Channel",
+      "role": "test",
+      "teaches": "Fire travels along fuel. Light at the right end",
+-     "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
++     "puzzle": "An pitch trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
+      "kit": [
+       "fuel",
+       "light"
+@@ -170,7 +170,7 @@
+      "name": "The Sealed Store",
+      "role": "hold",
+      "teaches": "The Temperance choice, unmarked. Neither is punished",
+-     "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
++     "puzzle": "A sealed pitch store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
+      "kit": [
+       "fuel"
+      ],
+diff --git a/data/levels/aqua_blockout.json b/data/levels/aqua_blockout.json
+index 146b058a..51dfff8e 100644
+--- a/data/levels/aqua_blockout.json
++++ b/data/levels/aqua_blockout.json
+@@ -113,7 +113,7 @@
+       4
+      ],
+      "surface": "sludge",
+-     "note": "A sludge slick where the thrall stands in hall B. Anyone wading in it is oiled; Pyre lights it and an oiled thrall flashes to burning. It seeps back 30 s after burning"
++     "note": "A sludge slick where the thrall stands in hall B. Anyone wading in it is pitch-soaked; Pyre lights it and a pitch-soaked thrall flashes to burning. It seeps back 30 s after burning"
+     }
+    ],
+    "foes": [
+@@ -313,7 +313,7 @@
+       56
+      ],
+      "surface": "sludge",
+-     "note": "Sludge bank where Binders hide. Pyre burns the bank and anything oiled in it"
++     "note": "Sludge bank where Binders hide. Pyre burns the bank and anything pitch-soaked in it"
+     },
+     {
+      "id": "a4_bank_r",
+@@ -651,7 +651,7 @@
+  "schemaVersion": 1,
+  "labyrinth": "aqua",
+  "minutesFirstRun": 39,
+- "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sludge is a world surface (Aqua washes it clear blue for good; fire burns it off for 30 s; it oils anyone wading). Basins in s1, s3 and the Keeper's lagoon, sludge in s2 and the s4 banks.",
++ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sludge is a world surface (Aqua washes it clear blue for good; fire burns it off for 30 s; it coats anyone wading). Basins in s1, s3 and the Keeper's lagoon, sludge in s2 and the s4 banks.",
+  "flags": [
+   "power.aqua",
+   "labyrinth.aqua.walk",
+diff --git a/data/levels/labyrinth_chem.json b/data/levels/labyrinth_chem.json
+index fecbe1c8..a206310f 100644
+--- a/data/levels/labyrinth_chem.json
++++ b/data/levels/labyrinth_chem.json
+@@ -68,7 +68,7 @@
+      0.8
+     ],
+     "outdoors": "false",
+-    "note": "test: the trough holds black oil. The lit end lamp lights it and it burns along hot and smoky; a thrall standing in it is oiled and burns"
++    "note": "test: the trough holds black pitch. The lit end lamp lights it and it burns along hot and smoky; a thrall standing in it is pitch-soaked and burns"
+    }
+   ],
+   "pyre_r5": [
+@@ -135,7 +135,7 @@
+      2.5
+     ],
+     "outdoors": "false",
+-    "note": "hold: an oil spill runs from the sealed store. Lighting it from the ledge foot blows the store from a distance (the safe, loud way)"
++    "note": "hold: an pitch spill runs from the sealed store. Lighting it from the ledge foot blows the store from a distance (the safe, loud way)"
+    },
+    {
+     "id": "p6_crate1",
+diff --git a/data/levels/pyre_blockout.json b/data/levels/pyre_blockout.json
+index c44afc05..93b5b978 100644
+--- a/data/levels/pyre_blockout.json
++++ b/data/levels/pyre_blockout.json
+@@ -252,7 +252,7 @@
+   },
+   {
+    "id": "pyre_r3",
+-   "name": "Oil Channel",
++   "name": "Pitch Channel",
+    "at": [
+     0,
+     -10,
+@@ -267,7 +267,7 @@
+     "   +--[D1 exit]---[D2 kennel]---[D3 store]--+  z=16  doors at x=-6, 0, +6",
+     "   |   w1            w2            w3        |  wicks above each door",
+     "   |                                         |",
+-    "   W=======================================E   z=8  oil trough (0.4 m wide, sunk 0.3)",
++    "   W=======================================E   z=8  pitch trough (0.4 m wide, sunk 0.3)",
+     "   |  west lamp niche              east lamp  |  niches at x=-8.5 and x=+8.5",
+     "   |                                         |",
+     "   +-------------------[  ]------------------+  z=0 entry at x=0"
+@@ -1082,5 +1082,5 @@
+   "labyrinth.pyre.cleared",
+   "pyre_store_burned"
+  ],
+- "art": "Matches the art thread's interior concepts (Claude/art/tools/labyrinth_interiors.html): low brick vaults, lamp shelves, hanging dry roots, the sealed oil store with brass bands, a round furnace hall ringed with iron braziers (R=16). Ember orange as the only warm light."
++ "art": "Matches the art thread's interior concepts (Claude/art/tools/labyrinth_interiors.html): low brick vaults, lamp shelves, hanging dry roots, the sealed pitch store with brass bands, a round furnace hall ringed with iron braziers (R=16). Ember orange as the only warm light."
+ }
+\ No newline at end of file
+diff --git a/data/lore/personal_steps.json b/data/lore/personal_steps.json
+index 39d79ba2..d4d42cc9 100644
+--- a/data/lore/personal_steps.json
++++ b/data/lore/personal_steps.json
+@@ -51,7 +51,7 @@
+     }
+    ],
+    "fallback": {
+-    "stage": "A single lamp, and a room full of oil.",
++    "stage": "A single lamp, and a room full of pitch.",
+     "line": "Light only what you need."
+    },
+    "pass_line": "You left it whole.",
+diff --git a/data/platform/achievements.json b/data/platform/achievements.json
+index 9a3d2aef..718f5f2b 100644
+--- a/data/platform/achievements.json
++++ b/data/platform/achievements.json
+@@ -1568,10 +1568,10 @@
+    "id": "el_flash",
+    "api": "ACH_EL_FLASH",
+    "group": "Elements",
+-   "name": "Oil and Spark",
+-   "desc": "Set an oiled foe alight.",
++   "name": "Pitch and Spark",
++   "desc": "Set a pitch-soaked foe alight.",
+    "hidden": false,
+-   "when": "first oil flash on a foe",
++   "when": "first pitch flash on a foe",
+    "rule": {
+     "any": [
+      "achievement.flash"
+diff --git a/data/quests/q_region_crowns.json b/data/quests/q_region_crowns.json
+index 7838deb8..81f71a0b 100644
+--- a/data/quests/q_region_crowns.json
++++ b/data/quests/q_region_crowns.json
+@@ -48,7 +48,7 @@
+     },
+     {
+       "id": "s5",
+-      "goal": "The quarry ledgers show oil bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
++      "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+       "done": [
+         "scene:rq_crowns_5"
+       ]
+diff --git a/data/text/achievements.json b/data/text/achievements.json
+index 09c0b087..3aba168f 100644
+--- a/data/text/achievements.json
++++ b/data/text/achievements.json
+@@ -727,9 +727,9 @@
+   {
+    "id": "el_flash",
+    "group": "Elements",
+-   "name": "Oil and Spark",
+-   "desc": "Set an oiled foe alight.",
+-   "when": "first oil flash on a foe",
++   "name": "Pitch and Spark",
++   "desc": "Set a pitch-soaked foe alight.",
++   "when": "first pitch flash on a foe",
+    "hidden": false
+   },
+   {
+diff --git a/data/text/codex_help.json b/data/text/codex_help.json
+index fc221062..8519af86 100644
+--- a/data/text/codex_help.json
++++ b/data/text/codex_help.json
+@@ -118,7 +118,7 @@
+    "title": "Marks",
+    "found": "Act 1, the first foe you mark",
+    "teaches": "Marks and reactions",
+-   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near oil is a bigger problem for everyone.",
++   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near pitch is a bigger problem for everyone.",
+    "need": [
+     "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+    ]
+diff --git a/data/text/combat_onboarding.json b/data/text/combat_onboarding.json
+index 5ea77c0f..aa825ef1 100644
+--- a/data/text/combat_onboarding.json
++++ b/data/text/combat_onboarding.json
+@@ -91,7 +91,7 @@
+   },
+   {
+    "id": "pp_weave",
+-   "where": "Pyre r3, Oil Channel, the first power fight",
++   "where": "Pyre r3, Pitch Channel, the first power fight",
+    "trigger": "the second swing of a string with energy to spare",
+    "text": "Cast with your free hand mid-string. The next swing carries the fire: Flame arc.",
+    "teaches": "weave arts",
+diff --git a/data/text/companion_combat.json b/data/text/companion_combat.json
+index df6e03be..f6ae05ac 100644
+--- a/data/text/companion_combat.json
++++ b/data/text/companion_combat.json
+@@ -33,12 +33,12 @@
+   "pack_panic": "A leaderless pack breaks (ai.sfx.pack.panic): two or fewer Pack Hunters run.",
+   "setup_wet_volt": "A foe stands in water or is soaked, and the player holds Volt.",
+   "setup_frozen_heavy": "A foe is frozen or brittle; a heavy blow or Thrum shatters it.",
+-  "setup_dry_fire": "Foes stand on dry grass, oil or straw, and the player holds Pyre.",
++  "setup_dry_fire": "Foes stand on dry grass, pitch or straw, and the player holds Pyre.",
+   "setup_metal_shock": "Foes stand on or touch connected metal, and the player holds Volt.",
+   "setup_steam_cover": "Steam fills the fight (water on fire): a chance to slip away or flank.",
+   "oath_weave_ready": "Trust 60 payoff (companion.<id>.payoff60): the companion's oath weave is ready with the player's next weave.",
+   "duel_stand_off": "AI companion head: a Warden duel starts and the companion stands back (CompanionStandOff).",
+-  "setup_burn": "AI companion head: dry brush or oil under a foe and the player holds Pyre.",
++  "setup_burn": "AI companion head: dry brush or pitch under a foe and the player holds Pyre.",
+   "setup_shock": "AI companion head: foes in water and someone holds Volt.",
+   "setup_drop": "AI companion head: a cracked span or beam over the foes.",
+   "setup_freeze": "AI companion head: a soaked foe and the player holds Hoarfrost.",
+@@ -169,7 +169,7 @@
+     ],
+     "setup_burn": [
+      "That brush is dry as bone. Light it.",
+-     "It's standing in oil. Do the honours."
++     "It's standing in pitch. Do the honours."
+     ],
+     "setup_shock": [
+      "They're all paddling. Give them your spark."
+diff --git a/data/text/companion_tactics.json b/data/text/companion_tactics.json
+index f3d52dd3..eb74d67a 100644
+--- a/data/text/companion_tactics.json
++++ b/data/text/companion_tactics.json
+@@ -4,7 +4,7 @@
+   "companions": {
+     "saiya": { "lines": {
+       "duel_stand_off": ["Your fight. I'll watch its friends.", "Go on. I won't cut in."],
+-      "setup_burn": ["That brush is dry as bone. Light it.", "It's standing in oil. Burn it."],
++      "setup_burn": ["That brush is dry as bone. Light it.", "It's standing in pitch. Burn it."],
+       "setup_shock": ["They're all in the water. Give it your storm."],
+       "setup_drop": ["Look up. That beam won't hold much longer."],
+       "setup_freeze": ["It's soaked. Freeze it where it stands."],
+diff --git a/data/text/field_grammar_notebook.json b/data/text/field_grammar_notebook.json
+index ea093488..c6e57f83 100644
+--- a/data/text/field_grammar_notebook.json
++++ b/data/text/field_grammar_notebook.json
+@@ -85,10 +85,10 @@
+    "kind": "world",
+    "chapter": "pyre",
+    "title": "Flash fire",
+-   "grammar": "Oiled + Pyre → Flash fire",
+-   "note": "Oil doesn't catch. It goes up, all of it, at once.",
+-   "hint": "Spilled oil, and a flame.",
+-   "find": "Ignite on an oiled target or oil-soaked cell"
++   "grammar": "Pitch-soaked + Pyre → Flash fire",
++   "note": "Pitch doesn't catch. It goes up, all of it, at once.",
++   "hint": "Spilled pitch, and a flame.",
++   "find": "Ignite on a pitch-soaked target or cell"
+   },
+   {
+    "id": "frozen_force",
+@@ -614,9 +614,9 @@
+   },
+   {
+    "id": "mat_oil",
+-   "name": "Oil",
++   "name": "Pitch",
+    "note": "Goes up all at once.",
+-   "unlock": "first oil seen",
++   "unlock": "first pitch seen",
+    "pages": [
+     "oil_pyre"
+    ]
+diff --git a/data/text/foe_codex.json b/data/text/foe_codex.json
+index c8181709..069f692f 100644
+--- a/data/text/foe_codex.json
++++ b/data/text/foe_codex.json
+@@ -278,7 +278,7 @@
+    "known": "It runs from people. Quiet feet get closer than fast ones.",
+    "source": "data/world/ecology.json",
+    "yields": [
+-    "Cloth and Hide (oiled)"
++    "Cloth and Hide (waxed)"
+    ],
+    "gate": {
+     "seen": "codex.seen.lynx",
+@@ -293,7 +293,7 @@
+    "known": "It will drive a lone traveller off a kill. Give it the kill, or give it a fight.",
+    "source": "data/world/ecology.json",
+    "yields": [
+-    "Cloth and Hide (oiled)"
++    "Cloth and Hide (waxed)"
+    ],
+    "gate": {
+     "seen": "codex.seen.wolverine",
+@@ -342,7 +342,7 @@
+    "known": "Break a dam and the stream goes back to its old bed. Mind what lies downstream.",
+    "source": "data/world/ecology.json",
+    "yields": [
+-    "Cloth and Hide (oiled)"
++    "Cloth and Hide (waxed)"
+    ],
+    "gate": {
+     "seen": "codex.seen.beaver",
+diff --git a/data/text/items.json b/data/text/items.json
+index 81932290..3f8cc377 100644
+--- a/data/text/items.json
++++ b/data/text/items.json
+@@ -151,7 +151,7 @@
+   },
+   "smoked_eel": {
+    "name": "Smoked Eel",
+-   "desc": "Eel smoked over Veinworks furnace heat. Salty, oily, very filling."
++   "desc": "Eel smoked over Veinworks furnace heat. Salty, rich, very filling."
+   },
+   "honey_cakes": {
+    "name": "Honey Cakes",
+@@ -330,8 +330,8 @@
+    "desc": "Tight-woven cloth and tanned hide."
+   },
+   "cloth_and_hide_oiled": {
+-   "name": "Cloth and Hide (oiled)",
+-   "desc": "Oiled cloth and hide that sheds water."
++   "name": "Cloth and Hide (waxed)",
++   "desc": "Waxed cloth and hide that sheds water."
+   },
+   "thermal_shard_chip": {
+    "name": "Thermal Shard (chip)",
+@@ -479,7 +479,7 @@
+   },
+   "first_kings_lamp": {
+    "name": "First King's Lamp",
+-   "desc": "An old lamp from the King's tomb. It burns with no oil, and the dark backs away from it."
++   "desc": "An old lamp from the King's tomb. It burns with no fuel, and the dark backs away from it."
+   },
+   "barter_bundle": {
+    "name": "Barter Bundle",
+@@ -716,7 +716,7 @@
+   ],
+   "armour": [
+    "As it came from the maker.",
+-   "Restitched where it pulled and oiled where it cracked.",
++   "Restitched where it pulled and waxed where it cracked.",
+    "Reinforced at the shoulders and the ribs.",
+    "Refitted to your frame. It moves when you move.",
+    "A master's fitting. Blows slide off it.",
+diff --git a/data/text/powers.json b/data/text/powers.json
+index 6e316dab..191c30cd 100644
+--- a/data/text/powers.json
++++ b/data/text/powers.json
+@@ -8,7 +8,7 @@
+   "pyre": {
+    "name": "Pyre",
+    "tagline": "Fire, given first and given by the First King.",
+-   "desc": "Pyre burns. Fire spreads along anything dry or oiled, so choose what to light. Burning foes lose their nerve.",
++   "desc": "Pyre burns. Fire spreads along anything dry or pitch-soaked, so choose what to light. Burning foes lose their nerve.",
+    "mark": "Burning: takes damage over time and is more likely to break and run.",
+    "syncStrike": {
+     "name": "Flare",
+diff --git a/data/text/shops_v9.json b/data/text/shops_v9.json
+index 1852f728..8c9edc4c 100644
+--- a/data/text/shops_v9.json
++++ b/data/text/shops_v9.json
+@@ -83,7 +83,7 @@
+  "hunter": {
+   "who": "Hunters' lodge buyer",
+   "greet": "Hides on the bench, trophies on the hook. Meat goes round the back.",
+-  "buys_hide": "Rough hide pays little. Oiled hide pays for itself. The Ring smith takes either.",
++  "buys_hide": "Rough hide pays little. Waxed hide pays for itself. The Ring smith takes either.",
+   "trophy_buy": "I'll buy that. You'd do better to keep it, though. That's a story you can hang on a wall.",
+   "trophy_big": "I won't buy that. Nobody can afford it. Take it home and put it somewhere people will see it.",
+   "storm_horn": "That one still hums. Keep it away from my good knives."
+diff --git a/data/text/signs.json b/data/text/signs.json
+index 22514d71..9d4f83ee 100644
+--- a/data/text/signs.json
++++ b/data/text/signs.json
+@@ -496,7 +496,7 @@
+    "id": "sg_pyre_r3",
+    "scene": "sc_1_07",
+    "kind": "inscription",
+-   "where": "The oil channel's end stone",
++   "where": "The pitch channel's end stone",
+    "read": "Read",
+    "text": [
+     "Fire goes where it is led."
+diff --git a/data/text/status.json b/data/text/status.json
+index 87d17ca2..089f9d9d 100644
+--- a/data/text/status.json
++++ b/data/text/status.json
+@@ -56,8 +56,8 @@
+    "icon": "UI_status_steam"
+   },
+   "oil": {
+-   "name": "Oiled",
+-   "short": "Coated in oil.",
++   "name": "Pitch-soaked",
++   "short": "Coated in pitch.",
+    "tip": "Slick underfoot. A spark sets it alight in a flash. Clean water washes it off.",
+    "icon": "UI_status_oiled"
+   },
+@@ -294,11 +294,11 @@
+    "grammar": "Burning + Aqua → Steam"
+   },
+   "oil_pyre": {
+-   "a": "Oiled",
++   "a": "Pitch-soaked",
+    "b": "Pyre",
+    "result": "Flash fire",
+-   "tip": "Oil goes up all at once.",
+-   "grammar": "Oiled + Pyre → Flash fire"
++   "tip": "Pitch goes up all at once.",
++   "grammar": "Pitch-soaked + Pyre → Flash fire"
+   },
+   "frozen_force": {
+    "a": "Frozen",
+diff --git a/data/world/world_content.json b/data/world/world_content.json
+index 96915c93..472d9d9a 100644
+--- a/data/world/world_content.json
++++ b/data/world/world_content.json
+@@ -2744,7 +2744,7 @@
+    "need": "ws.act>=3",
+    "lines": [
+     "There's a shelf in the Inkward archive the Scholars won't talk about. Locked since before my grandfather.",
+-    "They say the lock's been oiled, though. Recently."
++    "They say the lock's been greased, though. Recently."
+    ],
+    "pointsTo": {
+     "kind": "lead",
+@@ -3148,7 +3148,7 @@
+     {
+      "tier": 1,
+      "source": "rumour (rm_ink_locked_shelf)",
+-     "text": "There's a locked shelf in the Inkward archive, and someone oils the lock.",
++     "text": "There's a locked shelf in the Inkward archive, and someone greases the lock.",
+      "marksMap": false
+     },
+     {
+-- 
+2.43.0
+

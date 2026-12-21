@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set Dressing Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a;--accInk:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 17px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:800px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.card>p{margin:4px 0 8px;color:var(--mute);font-size:14px}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.pair figcaption{font:12px "JetBrains Mono",monospace;color:var(--mute);margin-top:4px}
+figure{margin:0}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-top:10px;font-size:13.5px}
+.spec div b{display:block;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Set dressing kit v1 · DRAFT · shelved at handoff</div><h1>Set Dressing Kit</h1>
+<p class="lede">The shared prop library, a dressing sheet for every district (clutter, light fixtures, standards, sign wear, ground decals and plants, each shown by day and by night), the plants for each region outside the city, and a full dressing pass for the Prologue Festival: the course, the Dais and the Cascade. Every piece has a <code>KT_</code> id, a budget and day and night rules.</p></header>
+<nav><a href="#lib">Prop library</a><a href="#districts">Districts</a><a href="#wear">Sign wear</a><a href="#decals">Ground decals</a><a href="#biomes">Plants by region</a><a href="#festival">Prologue Festival</a><a href="#rules">Budgets and rules</a></nav>
+
+<h2 id="lib">Shared prop library</h2>
+<p class="note">One mesh set for the whole city. Districts change the material (wood, iron, stone, cloth) and the mix, not the shapes. No cloth bunting or banners anywhere: colour hangs on stiff painted iron standards (Shape Language Lock).</p>
+<div class="card"><canvas id="cvLib" width="2300" height="900"></canvas><div id="lbLib" style="font-size:13px;margin-top:6px"></div></div>
+
+<h2 id="districts">District dressing sheets</h2>
+<p class="note">Each sheet is a 24 m street by day and at night. Below it: the prop mix per 30 m of street, the light fixture, the standard colours, sign wear level, ground decals and plants.</p>
+<div id="dist"></div>
+
+<h2 id="wear">Sign and surface wear</h2>
+<div class="card"><canvas id="cvWear" width="2300" height="520"></canvas><p>Level 0: Lumen Ring, Crown Terraces, Civic heart. Level 1: Citadel Spine, Inkward, Parkside, East farms. Level 2: Warrenrow, Dustveil, Outskirts, Old Castle Town. Level 3: Veinworks, and anywhere after an attack. Four wear levels share one decal stack (fade, soot, rust streak, peel). The level is set per district, and Act changes can raise it: after the Second Cascade, Lumen Ring signs go from 0 to 1 and Warrenrow from 2 to 3.</p></div>
+
+<h2 id="decals">Ground decals</h2>
+<div class="card"><canvas id="cvDecal" width="2300" height="620"></canvas><div id="lbDecal" style="font-size:13px;margin-top:6px"></div></div>
+
+<h2 id="biomes">Plants by region</h2>
+<div class="card"><canvas id="cvBiome" width="2300" height="640"></canvas><div id="lbBiome" style="font-size:13px;margin-top:6px"></div></div>
+
+<h2 id="festival">Prologue Festival dressing pass</h2>
+<p class="lede" style="margin-bottom:8px">Placed on the level-design coordinates (metres from the Lumen pillar, +x east toward the Citadel, +z north). Three states: <b>Festival</b> (dusk, everything lit), <b>Cascade</b> (the grates open, the south lamps go out) and <b>Escape</b> (the east spoke street to the Citadel stair). Move positions to match the built plaza, but keep the order and spacing.</p>
+<div class="card"><canvas id="cvMap" width="2300" height="1300"></canvas><p>Top-down. The halo viaduct ring is drawn at 92 m radius, the arcade plaza at 66 m. Dots are dressing groups; the numbers match the table below.</p></div>
+<div class="card"><div class="pair"><figure><canvas id="cvDaisA" width="1150" height="640"></canvas><figcaption>Dais, Festival state (from the plaza, 20 m out)</figcaption></figure><figure><canvas id="cvDaisB" width="1150" height="640"></canvas><figcaption>Same view, Cascade state</figcaption></figure></div></div>
+<div class="card"><div class="pair"><figure><canvas id="cvRowA" width="1150" height="560"></canvas><figcaption>Lamp row (east spoke street), before the escape</figcaption></figure><figure><canvas id="cvRowB" width="1150" height="560"></canvas><figcaption>Lamp row during the escape: south lamps out, shadow path</figcaption></figure></div></div>
+<div class="tw"><table id="festT"></table></div>
+
+<h2 id="rules">Budgets and day/night rules</h2>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Value</th></tr>
+<tr><td>Street view (any district)</td><td>Up to 600 draw calls on PC and 400 on Deck (Performance doc). Dressing takes about a third of that: at most 120 unique-material batches per view, everything else instanced.</td></tr>
+<tr><td>Festival crowd view</td><td>700 draw calls on PC and 450 on Deck. Dressing is capped at 150 batches; the crowd gets the rest.</td></tr>
+<tr><td>Lights</td><td>Lamps are glowing materials with baked or unshadowed light. At most 4 shadowed lights per view; the nearest lamps get them. A street of 12 lamps costs 12 glow cards and 4 shadow lights at most.</td></tr>
+<tr><td>Clutter density</td><td>Per 30 m of street: 8 to 16 clutter props, 1 to 3 benches or planters, 4 to 8 lamps, 0 to 2 standards, 4 to 10 decals. Dense districts (Dustveil, Veinworks) sit at the top; the Citadel Spine and Civic heart at the bottom.</td></tr>
+<tr><td>Dusk</td><td>Lamps light in a wave from the Lumen Ring outward over 90 s of game time (the lamplighters' rounds). Shutters close on Civic heart and Inkward. Dustveil stalls fold their awnings.</td></tr>
+<tr><td>Night</td><td>Warrenrow lights half its lamps. Veinworks keeps braziers and work lights on all night. Crown Terraces keeps all lamps and adds garden crystal lights. Night clutter swap: crates and carts go in, rain barrels and washing stay.</td></tr>
+<tr><td>Dawn</td><td>Lamps go out in the same wave in reverse. Fresh straw and petals decals clear; puddles stay after rain.</td></tr>
+<tr><td>Weather</td><td>Rain adds puddles and wet paving shine. Snow adds snow decals and caps on crates, rails and lamp tops. Festival days add petals and chalk games in the Lumen Ring and extra string lamps on awnings.</td></tr>
+<tr><td>Naming</td><td><code>KT_prop_&lt;name&gt;</code> for library props, <code>KT_prop_&lt;name&gt;_&lt;district&gt;</code> for material swaps, <code>KT_light_&lt;fixture&gt;</code>, <code>KT_std_&lt;district&gt;</code> for standards, <code>KT_decal_&lt;kind&gt;</code>, <code>KT_fol_&lt;plant&gt;</code>, <code>KT_fest_&lt;piece&gt;</code> for Prologue pieces.</td></tr>
+</table></div>
+<footer>2D stand-ins for the 3D kit; sizes, ids and rules carry over. Positions in the Festival pass come from the Festival level design note and are a first fit.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+const LIB=[['crate','Crate'],['crates','Crate stack'],['barrel','Barrel'],['barrel','Rain barrel',{water:1}],['sacks','Sacks'],['bench','Bench'],['planter','Planter'],['bollard','Bollard'],['pots','Flower pots'],['notice','Notice post'],
+ ['lamppost','Street lamp'],['lampwall','Wall lamp'],['lamphang','Hung lamp'],['crystal','Crystal wall light'],['brazier','Brazier'],['shrine','Crystal shrine'],['standard','Iron standard'],['bellpost','Bell post'],['grate','Floor grate'],['rail','Iron rail'],
+ ['washing','Washing line'],['pipes','Pipe run'],['chain','Crane chain'],['books','Book stack'],['fishcrate','Fish crate'],['hay','Hay bale'],['coalpile','Coal heap'],['crystalcrate','Crystal crate']];
+const ID=l=>'KT_prop_'+l.toLowerCase().replace(/ /g,'_');
+{const cv=document.getElementById('cvLib'),c=cv.getContext('2d');const g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,'#33304a');g.addColorStop(1,'#8a5a50');c.fillStyle=g;c.fillRect(0,0,2300,900);
+ const n=10,cw=2300/n;LIB.forEach(([k,l,o],i)=>{const col=i%n,row=Math.floor(i/n);const x=(col+.5)*cw,y=row*300+250;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(col*cw+6,row*300+20,cw-12,270);
+  const s=['lamppost','lamphang','chain','standard','washing','bellpost','pipes','crystal','lampwall'].includes(k)?52:k==='rail'?58:110;prop(c,x-(k==='lampwall'?20:0),y,s,k,o||{},true);c.font='600 22px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.9)';c.textAlign='center';c.fillText(l,x,y+32)});
+ document.getElementById('lbLib').innerHTML=LIB.map(([k,l])=>`<code>${ID(l)}</code>`).join(' · ')}
+const DIST=[
+{id:'lumen',n:'Lumen Ring',d:'Arcades and the festival square. The brightest, cleanest and most lit street in the city.',f:{walls:['#d8c8a8','#c8b090','#e0d0b0'],trim:'#b8a888',roof:'#8a4a2a',ground:'#d8c8a8'},
+ props:[[1,'lamppost'],[3,'planter'],[5,'bench'],[7.5,'pots'],[9.5,'lamppost'],[11,'crates'],[13,'standard',{col:'#2a4a7a',mark:'#d9a23a'}],[15,'notice'],[17,'lamppost'],[19,'barrel'],[21,'planter'],[23,'lamppost']],
+ mix:'12 to 14: planters, benches, flower pots, a few crates, notice posts',light:'Street lamp every 8 m, wall lamps on the arcades, hung lamps over the square',std:'King\'s blue with a gold disc (the Ring)',wear:0,decals:'ring paving, chalk games, petals (festival days)',fol:'planters, flower pots, clipped shrubs'},
+{id:'spine',n:'Citadel Spine',d:'The Guard\'s street of grey stone and bells. Sparse and orderly; iron rails and bollards.',f:{walls:['#8a8e98','#7a7e88','#9a9ea8'],trim:'#5a5e66',roof:'#4a5a72',ground:'#8a8a8e'},
+ props:[[1,'bollard'],[2.5,'bollard'],[5,'lamppost'],[7,'rail'],[11,'standard',{col:'#4a5a72',mark:'#c8ccd6'}],[13,'lamppost'],[15.5,'bellpost'],[18,'crate'],[21,'lamppost'],[23,'bollard']],
+ mix:'8 to 10: bollards, rails, a bell post, the odd crate',light:'Tall street lamps every 8 m, no wall lamps',std:'Guard blue-grey with a steel disc',wear:1,decals:'flagstone, cracks',fol:'none; stone only'},
+{id:'crown',n:'Crown Terraces',d:'Great Houses and their gardens. Clipped topiary, gilt-tipped rails, crystal garden lights.',f:{walls:['#e8dcc0','#d8c8a8','#c8b8a0'],trim:'#b8903a',roof:'#3a4a3a',ground:'#c8bca8'},
+ props:[[1.5,'rail',{iron:'#2a2a30'}],[4,'lamppost'],[6,'planter',{stone:'#c8bca8',leaf:'#2e4a32'}],[8.5,'standard',{col:'#d9a23a',mark:'#e8dcc0'}],[10.5,'standard',{col:'#4a2e48',mark:'#a8a8b0'}],[12.5,'standard',{col:'#2e4a32',mark:'#b08a4a'}],[15,'lamppost'],[17,'crystal'],[19.5,'bench',{wood:'#3a2420'}],[22,'planter',{stone:'#c8bca8',leaf:'#2e4a32'}]],
+ mix:'8 to 10: planters, benches, rails; no crates or barrels in view',light:'Street lamps plus crystal garden lights all night',std:'House standards: Solari gold, Veyra plum, Thalor green',wear:0,decals:'flagstone, leaves (autumn)',fol:'topiary, garden trees, clipped hedges'},
+{id:'inkward',n:'Inkward',d:'Scholars, the academy and the observatory. Book carts, notice posts thick with papers, wall lamps for late readers.',f:{walls:['#a8987a','#988870','#b8a888'],trim:'#2e3a6a',roof:'#2e3a6a',ground:'#9a8e80'},
+ props:[[1,'notice'],[3,'books'],[4.5,'lampwall'],[7,'bench'],[9.5,'lamppost'],[11.5,'crates'],[13.5,'notice'],[15,'books'],[17.5,'lamppost'],[19.5,'standard',{col:'#2e3a6a',mark:'#d8ccb4'}],[22,'planter']],
+ mix:'10 to 12: notice posts, book stacks, benches, crates of paper',light:'Wall lamps on every door, street lamps every 10 m',std:'Indigo with a cream disc (the academy)',wear:1,decals:'flagstone, wax drips, paper scraps',fol:'a few planters, ivy on walls'},
+{id:'warren',n:'Warrenrow',d:'The poor quarter and the Almoner\'s halls. Washing lines, rain barrels, sacks, weeds in the cracks; half the lamps out at night.',f:{walls:['#8a7a62','#7a6a58','#6a6458'],trim:'#4a4038',roof:'#5a4432',ground:'#6a6458'},
+ props:[[1,'barrel',{water:1}],[3,'sacks'],[5,'washing'],[8,'crates'],[10,'lampwall'],[12,'barrel'],[14,'shrine'],[16.5,'washing'],[19,'sacks'],[21,'lamppost'],[23,'crate']],
+ mix:'14 to 16: rain barrels, sacks, crates, washing lines, a crystal shrine',light:'Wall lamps only, every 12 m; half are unlit at night',std:'none',wear:2,decals:'packed dirt, puddles, moss, cracks',fol:'weeds in cracks, moss, a single tree'},
+{id:'dust',n:'Dustveil',d:'The market and the main gate. Crates and sacks everywhere by day; by night the stalls fold and the Syndicates move in.',f:{walls:['#c8a878','#b89868','#d8b888'],trim:'#8a5a30',roof:'#a8603a',ground:'#b8a07a'},
+ props:[[1,'crates'],[3,'sacks'],[4.5,'barrel'],[6.5,'lamppost'],[8.5,'fishcrate'],[10,'crate'],[12,'hay'],[14,'notice'],[16,'sacks'],[18,'lamppost'],[20,'crates'],[22.5,'barrel']],
+ mix:'14 to 16: crates, sacks, barrels, hay, fish crates (fish row)',light:'Street lamps every 10 m, hung lamps over the market lanes',std:'none (stall signs do the work)',wear:2,decals:'cobble, straw, dirt, puddles',fol:'none in the market; weeds at the gate'},
+{id:'vein',n:'Veinworks',d:'Smoke, cranes, docks and the crystal works. Pipes, chains, coal and crystal crates; braziers burn all night.',f:{walls:['#5a5e66','#4a4e56','#6a6058'],trim:'#3a3640',roof:'#3a3640',ground:'#5a5a5e'},
+ props:[[1,'coalpile'],[3,'pipes'],[6,'chain'],[7.5,'crystalcrate'],[9.5,'brazier'],[11.5,'crates'],[14,'lamppost'],[16,'barrel'],[18,'chain'],[19.5,'crystalcrate'],[22,'brazier']],
+ mix:'14 to 16: crates, crystal crates, coal, pipes, crane chains',light:'Braziers and work lamps, on all night',std:'none; painted crane numbers instead',wear:3,decals:'iron plate, soot, oil, cracks',fol:'none'},
+{id:'civic',n:'Civic heart',d:'The Council Hall and its square. Formal, swept, standards at every corner.',f:{walls:['#d8ccb4','#c8bca4','#b8ac94'],trim:'#6e2a26',roof:'#6e2a26',ground:'#c8bca4'},
+ props:[[1.5,'bollard'],[4,'lamppost'],[6.5,'standard',{col:'#6e2a26',mark:'#d8ccb4'}],[9,'bench'],[12,'lamppost'],[14.5,'standard',{col:'#6e2a26',mark:'#d8ccb4'}],[17,'planter'],[20,'lamppost'],[22.5,'bollard']],
+ mix:'8 to 10: bollards, standards, benches, planters',light:'Paired street lamps every 8 m',std:'Council oxblood with a cream seal',wear:0,decals:'flagstone',fol:'planters, clipped shrubs'},
+{id:'park',n:'Parkside',d:'The middle class. Neat planters, benches, painted doors, a tree on every corner.',f:{walls:['#c8b898','#b8a888','#d8c8a8'],trim:'#4a5a3a',roof:'#6a4a32',ground:'#a89a88'},
+ props:[[1.5,'tree'],[5,'bench'],[7.5,'lamppost'],[9.5,'pots'],[12,'planter'],[14.5,'lamppost'],[17,'barrel',{water:1}],[19.5,'tree'],[23,'pots']],
+ mix:'10 to 12: benches, planters, pots, a rain barrel',light:'Street lamps every 10 m, wall lamps on shops',std:'none',wear:1,decals:'brick paving, leaves',fol:'street trees, planters, pots'},
+{id:'farms',n:'East farms',d:'Fields and orchards outside the wall. Hay, fences, carts and crop rows.',f:{walls:['#a89070','#988060'],trim:'#6a5038',roof:'#8a5a3a',ground:'#8a7a52'},
+ props:[[1,'hay'],[3.5,'rail',{iron:'#6a5038'}],[7.5,'crop'],[11,'barrel'],[13,'sacks'],[15,'lampwall'],[17.5,'tree'],[21,'hay']],
+ mix:'8 to 10: hay, fences, sacks, barrels',light:'Few lamps: a wall lamp per farmhouse',std:'none',wear:1,decals:'dirt track, straw, mud puddles',fol:'crops, orchard trees, field grass'},
+{id:'outskirts',n:'The Outskirts',d:'Settlers and stables on the road out. Hitching rails, hay, travel crates.',f:{walls:['#8a7a62','#7a6a52'],trim:'#5a4432',roof:'#5a4432',ground:'#8a7a5a'},
+ props:[[1,'rail',{iron:'#5a4432'}],[5,'hay'],[7,'barrel',{water:1}],[9,'crates'],[11.5,'lamppost'],[13.5,'sacks'],[16,'grass'],[18,'notice'],[21,'tree']],
+ mix:'10 to 12: hitching rails, hay, travel crates, water troughs',light:'Street lamps every 15 m',std:'none',wear:2,decals:'dirt track, gravel, straw',fol:'field grass, scrub, a few trees'},
+{id:'oldcastle',n:'Old Castle Town',d:'Below the King\'s house. Old stone, faded crimson standards, a quiet that feels watched.',f:{walls:['#7a6e64','#6a5e56','#8a7e72'],trim:'#4a2e2a',roof:'#3a3040',ground:'#7a7068'},
+ props:[[1,'lampwall'],[4,'bench',{wood:'#4a3a34'}],[6.5,'standard',{col:'#4a2e2a',mark:'#c84a2a'}],[9,'lamppost'],[11.5,'planter',{stone:'#7a7068'}],[14,'crystal'],[16.5,'lamppost'],[19,'standard',{col:'#4a2e2a',mark:'#c84a2a'}],[22,'barrel']],
+ mix:'8 to 10: old benches, planters, standards',light:'Wall lamps and street lamps every 10 m, warm and low',std:'Faded crimson with an ember disc',wear:2,decals:'old flagstone, moss, cracks',fol:'ivy, moss, old trees'}];
+const dist=document.getElementById('dist');
+function strip(d,night){const cv=document.createElement('canvas');cv.width=1150;cv.height=420;const c=cv.getContext('2d');facade(c,1150,420,d.f,night);const s=1150/24,base=420*.82;
+ d.props.forEach(([x,k,o])=>{if(k==='tree'||k==='crop'||k==='grass')foliage(c,x*s,base,s*.9,k,'#4a6a3a');else prop(c,x*s,base+(k==='rail'||k==='washing'?0:6),s,k,Object.assign({},o||{}),night&&!(d.id==='warren'&&(x*7)%2<1))});
+ if(night){c.fillStyle='rgba(20,24,48,.18)';c.fillRect(0,0,1150,420)}return cv}
+DIST.forEach(d=>{const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${d.n}</h3><code>KT_dress_${d.id}</code></div><p>${d.d}</p>`;
+ const pr=document.createElement('div');pr.className='pair';[[0,'Day'],[1,'Night']].forEach(([n,l])=>{const f=document.createElement('figure');f.appendChild(strip(d,n));f.insertAdjacentHTML('beforeend',`<figcaption>${l}</figcaption>`);pr.appendChild(f)});card.appendChild(pr);
+ card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Clutter per 30 m</b>${d.mix}</div><div><b>Light fixtures</b>${d.light}</div><div><b>Standards</b>${d.std}</div><div><b>Sign wear</b>Level ${d.wear} of 3</div><div><b>Ground decals</b>${d.decals}</div><div><b>Plants</b>${d.fol}</div></div>`);dist.appendChild(card)});
+// wear
+{const cv=document.getElementById('cvWear'),c=cv.getContext('2d');const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'#33304a');g.addColorStop(1,'#8a5a50');c.fillStyle=g;c.fillRect(0,0,2300,520);
+ const L=['0 · Fresh paint','1 · Weathered','2 · Worn','3 · Ruined'];
+ for(let i=0;i<4;i++){const x=i*575+150,y=90;c.fillStyle='#3a3640';c.fillRect(x-14,y-40,24,380);sign(c,x,y,300,'bracket','bread',{wood:cmix('#6a4a32','#8a8a8a',i*.12),face:cmix('#e8dcc0','#9a9080',i*.22),ink:cmix('#2a2018','#6a6058',i*.2)});
+  c.save();c.beginPath();c.rect(x+45,y+36,240,200);c.clip();const r=rng(i*7+3);
+  if(i>=1){c.fillStyle='rgba(30,26,30,.18)';c.fillRect(x+45,y+36,240,40)}
+  if(i>=2){c.fillStyle='rgba(138,74,42,.55)';for(let k=0;k<3;k++)c.fillRect(x+70+k*70,y+36,8,60+r()*90);c.fillStyle='rgba(216,204,180,.0)'}
+  if(i>=2){c.fillStyle='#6a4a32';for(let k=0;k<5;k++){c.beginPath();c.ellipse(x+80+r()*180,y+80+r()*120,12+r()*14,6+r()*8,r()*3,0,7);c.fill()}}
+  if(i>=3){c.fillStyle='rgba(20,20,24,.45)';c.fillRect(x+45,y+36,240,200);c.strokeStyle='#2a2018';c.lineWidth=5;c.beginPath();c.moveTo(x+60,y+50);c.lineTo(x+160,y+150);c.lineTo(x+140,y+230);c.stroke()}
+  c.restore();if(i===3){c.save();c.translate(x+220,y+235);c.rotate(.5);c.fillStyle='#3a3640';c.fillRect(0,0,6,60);c.restore()}
+  c.font='600 22px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.9)';c.font='600 30px "Source Sans 3",sans-serif';c.textAlign='left';c.fillText(L[i],x-60,480)}}
+// decals
+const DEC=[['ring','Ring paving','#d8c8a8'],['flag','Flagstone','#9a8e80'],['cobble','Cobble','#8a7a6a'],['brick','Brick','#9a5a3a'],['plate','Iron plate','#5a5e66'],['dirt','Dirt track','#8a7a52'],['gravel','Gravel','#a89a80'],
+ ['puddle','Puddle','#8a8a8e'],['soot','Soot','#8a8a8e'],['oil','Oil','#5a5e66'],['straw','Straw','#b8a07a'],['petals','Petals','#d8c8a8'],['leaves','Leaves','#a89a88'],['chalk','Chalk games','#d8c8a8'],
+ ['snow','Snow','#9a8e80'],['crack','Cracks','#9a8e80'],['mossd','Moss','#7a7068'],['wax','Wax drips','#9a8e80'],['glass','Broken glass','#8a7a6a']];
+{const cv=document.getElementById('cvDecal'),c=cv.getContext('2d');c.fillStyle='#1e2030';c.fillRect(0,0,2300,620);const n=10,cw=230;
+ DEC.forEach(([k,l,col],i)=>{const x=(i%n)*cw+15,y=Math.floor(i/n)*300+15;decal(c,x,y,cw-30,230,k,col);c.font='600 22px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.9)';c.fillText(l,x,y+262)});
+ document.getElementById('lbDecal').innerHTML='Surfaces (first seven) are tiling materials, <code>KT_ground_&lt;kind&gt;</code>. The rest are decals, <code>KT_decal_&lt;kind&gt;</code>, projected over any surface. '+DEC.slice(7).map(d=>`<code>KT_decal_${d[0]}</code>`).join(' · ')}
+// biomes
+const BIO=[['City and Verdant Crowns','tree','#4a6a3a','Street trees, planters, woodland caps on the near range'],['Whispering Groves','tree','#5a7a4a','Buffer woodland, soft greens, chime-hung branches'],['Ice range','snowpine','#3a5a4a','Snow pines, bare rock, ice'],
+ ['Endless Reach','grassland','#c8a858','Golden grass sea, lone storm-split trees'],['Azure Expanse','coral','#2e5a5a','Shore reeds, coral in the Shallows'],['Verdant Veil','giant','#2e4a3a','Huge twilight trees, Thrum-lit spores'],['Frostshatter Peaks','snowpine','#2e4048','Wind-bent pines, snow, glass-dust near the edge'],['East farms','crop','#6a8a3a','Crops, orchards, hedgerows']];
+{const cv=document.getElementById('cvBiome'),c=cv.getContext('2d');const n=BIO.length,cw=2300/n;BIO.forEach(([l,k,col,d],i)=>{const x=i*cw;const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,i===5?'#2a2448':'#3a3a58');g.addColorStop(1,i===5?'#3a3058':'#9a7060');c.fillStyle=g;c.fillRect(x,0,cw-4,640);
+  c.fillStyle=k==='snowpine'?'#d8e4ee':k==='coral'?'#3a6a88':k==='grassland'?'#a88a48':'#4a5a3a';c.fillRect(x,520,cw-4,120);
+  const s=k==='giant'?52:k==='crop'?70:80;foliage(c,x+cw*.5,520,s,k,col);if(k==='coral')foliage(c,x+cw*.2,520,70,'reeds','#6a8a4a');if(k==='tree')foliage(c,x+cw*.2,520,60,'shrub',col);if(k==='grassland'||k==='tree')foliage(c,x+cw*.8,520,60,'grass',cmix(col,'#ffffff',.1));
+  c.font='600 21px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.92)';c.textAlign='center';c.fillText(l,x+cw/2,40)});
+ document.getElementById('lbBiome').innerHTML=BIO.map(b=>`<div><b>${b[0]}</b> · ${b[3]} · <code>KT_fol_${b[0].toLowerCase().replace(/ and .*/,'').replace(/ /g,'_')}_*</code></div>`).join('')}
+// ---------- Prologue Festival ----------
+const FEST=[
+ [1,'Lumen pillar and ring paving',0,0,'KT_fest_pillar, KT_ground_ring','Pillar base ringed with 6 planters and string lamps to the arcade; ring paving with petals and chalk games','Petals scatter; chalk stays','Unchanged'],
+ [2,'The Dais and crawl-gap',0,17,'KT_fest_dais, KT_fest_dais_cloth','Dais 12 x 6 m, 1.4 m high, front edge at z=12. King\'s blue cloth skirt to the ground with one torn flap: the crawl-gap, kept dark. 2 iron standards (King\'s blue) at the corners, 4 street lamps','Cloth sways; the 2 standards stay; grey robes on the top','Empty; one standard knocked flat'],
+ [3,'Halo stair and lamp-tender',20,25,'KT_fest_halo_stair, KT_light_lamppost x3','Foot of the stair: one unlit street lamp with the wick held out (the lamp-tender\'s), a bench, flower pots','Unchanged','Unchanged'],
+ [4,'Stall rows (tag game)',2,-22,'KT_market_festival x6, KT_market_awning_lumen x4','Two rows, 2.5 m apart, roofs at 1.2 m or less where the children climb; crates as steps; string lamps on every awning','3 stalls knocked over, goods dropped (KT_prop_stall_down, KT_prop_dropped)','Roofs stay climbable: they are the alley route'],
+ [5,'Bell game',12,-12,'KT_prop_bellpost, KT_prop_bowl','Bell post, a bowl of pebbles 6 m away on a crate, a sweets stall beside it','Bell swings, untouched','Same bell kind reused in the bell alley'],
+ [6,'Grates (Cascade)',20,0,'KT_prop_grate x8','8 floor grates across the east half (x=0..40), dressed as ordinary drains with petals on them','Open: cold blue light upward, petals blown off','Closed but cracked'],
+ [7,'Hooded child\'s cart',34,-20,'KT_market_cart_warren, KT_prop_sacks','A cart against the stall backs with a crawl space under it, sacks to one side','Unchanged','The Thrall\'s path passes at 0.5 m'],
+ [8,'Lamp row (east spoke)',65,0,'KT_light_lamppost x12','12 lamps, 6 per side, 8 m apart, all lit; benches and planters between','South side goes dark one lamp at a time','South: shadow path; north: lit path'],
+ [9,'Family flat door',60,8,'KT_fest_door_family','Painted door off the spoke street, a pot of flowers, a window lit warm','Door open, light spilling','Unchanged'],
+ [10,'Bell alley',95,-17,'KT_prop_bellpost (wall), KT_prop_barrel x2, KT_prop_washing','2 m wide alley, bell on the far wall, washing overhead, rain barrels','Unchanged','The throw target'],
+ [11,'Blind corner',95,-30,'KT_prop_crates','A crate stack that hides the corner from the camera','Unchanged','The grab'],
+ [12,'The spare (collapsed stall)',120,-30,'KT_fest_spare_stall','A stall frame fallen on its side across the cross street, cloth tangled, goods spilled','Falls during the Cascade','Pinned body; hands reach'],
+ [13,'Spine street',175,-50,'KT_dress_spine, KT_prop_barrel (rain), KT_prop_bellpost','Spine dressing: bollards, rails, one rain barrel (hide spot), one bell post, lamps on the north side only','Unchanged','Every tool works; none required'],
+ [14,'Citadel stair',225,-75,'KT_fest_citadel_stair, KT_light_lamppost x2','Foot of the Citadel stair: two lamps, a dropped Guard spear, steps of grey stone','Unchanged','The first fight; the parry']];
+function mapPos(x,z){return[(x+45)*7.4,(45-z)*7.4+120]}
+{const cv=document.getElementById('cvMap'),c=cv.getContext('2d');c.fillStyle='#1c1e2c';c.fillRect(0,0,2300,1300);
+ const[ox,oz]=mapPos(0,0);c.fillStyle='#2a2a3a';c.beginPath();c.arc(ox,oz,92*7.4,0,7);c.fill();c.strokeStyle='#5a5470';c.lineWidth=16;c.stroke();c.fillStyle='#4a4458';c.beginPath();c.arc(ox,oz,66*7.4,0,7);c.fill();
+ c.strokeStyle='rgba(216,200,168,.25)';c.lineWidth=2;for(let r=8;r<66;r+=8){c.beginPath();c.arc(ox,oz,r*7.4,0,7);c.stroke()}
+ for(let a=0;a<8;a++){c.save();c.translate(ox,oz);c.rotate(a*Math.PI/4);c.fillStyle='#3e3a50';c.fillRect(66*7.4,-6*7.4,40*7.4,12*7.4);c.restore()}
+ // east spoke street and route
+ c.fillStyle='#3e3a50';const st=(x1,z1,x2,z2,w)=>{const[a,b]=mapPos(x1,z1),[d,e]=mapPos(x2,z2);c.save();c.lineCap='round';c.strokeStyle='#3e3a50';c.lineWidth=w*7.4;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();c.restore()};
+ st(40,0,110,0,12);st(95,0,95,-32,3);st(95,-30,135,-30,8);st(130,-30,220,-72,10);st(220,-72,240,-80,12);
+ c.fillStyle='#5a5e70';let[cx,cz]=mapPos(232,-85);c.fillRect(cx-40,cz-60,120,100);
+ // route
+ c.setLineDash([14,10]);c.strokeStyle='rgba(255,226,150,.8)';c.lineWidth=4;c.beginPath();[[60,8],[40,4],[20,22],[5,-18],[12,-12],[0,10],[20,0],[34,-20],[50,-2],[90,-2],[95,-28],[120,-30],[175,-50],[225,-75]].forEach(([x,z],i)=>{const[a,b]=mapPos(x,z);i?c.lineTo(a,b):c.moveTo(a,b)});c.stroke();c.setLineDash([]);
+ // pillar, dais
+ c.fillStyle='#d8c8a8';c.beginPath();c.arc(ox,oz,3*7.4,0,7);c.fill();let[dx,dz]=mapPos(-6,20);c.fillStyle='#2a4a7a';c.fillRect(dx,dz,12*7.4,6*7.4);
+ // grates
+ for(let i=0;i<8;i++){const[a,b]=mapPos(4+i*5,(i%2?6:-6));c.fillStyle='#96C4FF';c.globalAlpha=.6;c.beginPath();c.arc(a,b,10,0,7);c.fill();c.globalAlpha=1}
+ // lamps row
+ for(let i=0;i<6;i++)[-5,5].forEach(z=>{const[a,b]=mapPos(44+i*8,z);c.fillStyle=z<0?'#8a7a5a':'#ffc46b';c.beginPath();c.arc(a,b,7,0,7);c.fill()});
+ // stall rows
+ for(let i=0;i<5;i++)[-17,-26].forEach(z=>{const[a,b]=mapPos(-8+i*5,z);c.fillStyle='#c8955a';c.fillRect(a-14,b-10,28,20)});
+ // markers
+ FEST.forEach(([n,l,x,z])=>{const[a,b]=mapPos(x,z);c.fillStyle='#e8a05a';c.beginPath();c.arc(a,b,22,0,7);c.fill();c.fillStyle='#1a1410';c.font='700 24px "Source Sans 3",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,a,b+1)});
+ c.textBaseline='alphabetic';c.font='600 24px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.85)';c.textAlign='left';
+ [['Lumen pillar (origin)',0,-4],['Dais',-6,27],['Halo viaduct',-80,60],['East spoke street',45,10],['Spine street',150,-30],['Citadel',212,-95]].forEach(([t,x,z])=>{const[a,b]=mapPos(x,z);c.fillText(t,a+28,b)});
+ c.font='22px "JetBrains Mono",monospace';c.fillStyle='rgba(255,250,240,.6)';c.fillText('+x east →   +z north ↑   1 grid ring = 8 m',30,1270);
+ [['#ffc46b','lit lamp'],['#8a7a5a','lamp that goes dark'],['#96C4FF','grate'],['#c8955a','stall'],['rgba(255,226,150,.8)','player route']].forEach(([col,t],i)=>{c.fillStyle=col;c.fillRect(1500+i*0,1100+i*34,26,22);c.fillStyle='rgba(255,250,240,.8)';c.fillText(t,1540,1118+i*34)})}
+function daisView(cv,cascade){const c=cv.getContext('2d'),W=cv.width,H=cv.height;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,cascade?'#141a34':'#2a2448');g.addColorStop(.55,cascade?'#2e3a68':'#a8605a');g.addColorStop(.75,cascade?'#3a4a78':'#e0a070');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#e8e4d8';c.beginPath();c.arc(W*.78,H*.16,H*.09,0,7);c.fill();if(cascade){c.strokeStyle='#1a1a2a';c.lineWidth=2;c.beginPath();c.moveTo(W*.76,H*.1);c.lineTo(W*.79,H*.17);c.lineTo(W*.77,H*.23);c.stroke()}
+ c.fillStyle=cascade?'#262a48':'#4a3e50';[[0,.3,.22],[.2,.25,.2],[.62,.28,.2],[.8,.22,.2]].forEach(([x,y,w])=>c.fillRect(x*W,y*H,w*W,H));
+ c.fillStyle=cascade?'#5a6080':'#c8b898';c.fillRect(0,H*.8,W,H*.2);const s=H/9,base=H*.86,cx=W/2;
+ // dais
+ box(c,cx-6*s,base-1.4*s,12*s,1.4*s,cascade?'#6a6a7a':'#b8a888',.15);c.fillStyle='#2a4a7a';c.fillRect(cx-6.1*s,base-1.45*s,12.2*s,.3*s);c.fillRect(cx-6*s,base-1.2*s,12*s,1.2*s);c.fillStyle=cmix('#2a4a7a',AMB,.3);for(let i=0;i<12;i++)c.fillRect(cx-6*s+i*s+.6*s,base-1.2*s,.12*s,1.2*s);
+ c.fillStyle='#14141e';c.beginPath();c.moveTo(cx-.9*s,base);c.lineTo(cx-.7*s,base-.85*s);c.lineTo(cx+.4*s,base-.95*s);c.lineTo(cx+.8*s,base);c.fill();c.fillStyle='#2a4a7a';c.beginPath();c.moveTo(cx+.4*s,base-.95*s);c.lineTo(cx+1.2*s,base-.2*s);c.lineTo(cx+.8*s,base);c.fill();
+ if(!cascade){prop(c,cx-6.6*s,base,s,'standard',{col:'#2a4a7a',mark:'#d9a23a'});prop(c,cx+6.2*s,base,s,'standard',{col:'#2a4a7a',mark:'#d9a23a'})}else{prop(c,cx-6.6*s,base,s,'standard',{col:'#2a4a7a',mark:'#d9a23a'});c.save();c.translate(cx+5.2*s,base-.1*s);c.rotate(-1.45);prop(c,0,0,s,'standard',{col:'#2a4a7a',mark:'#d9a23a'});c.restore()}
+ [-8.5,8.5].forEach(x=>prop(c,cx+x*s,base+.1*s,s,'lamppost',{},true));
+ if(cascade){[-4,-1,2,5].forEach(x=>{c.fillStyle='#4a4a58';c.fillRect(cx+x*s-.25*s,base-1.4*s-1.7*s,.5*s,1.7*s);c.fillStyle='#3a3a46';c.beginPath();c.arc(cx+x*s,base-1.4*s-1.85*s,.24*s,0,7);c.fill()});
+  c.fillStyle='#4a4a58';c.fillRect(cx-.2*s,base-1.4*s-1.85*s,.4*s,1.85*s);c.fillStyle='#C9C6C0';c.beginPath();c.arc(cx,base-1.4*s-2.0*s,.2*s,0,7);c.fill();
+  [[-3,0.4],[3.5,0.5],[-6,0.6],[7,0.35]].forEach(([x,d])=>prop(c,cx+x*s,base+d*s,s,'grate',{open:1}));prop(c,cx-3.5*s,base+.7*s,s*.8,'dropped');prop(c,cx+4.5*s,base+.6*s,s*.8,'dropped')}
+ else{for(let i=0;i<14;i++){const x=cx+(-7+i*1.05)*s,h=(1.3+((i*37)%5)*.08)*s;c.fillStyle=['#8a4a2a','#4a5a72','#a8733c','#4a5a3a','#6e2a26'][i%5];c.fillRect(x-.22*s,base+.55*s-h,.44*s,h*.62);c.fillStyle=SKIN[(i*5)%12];c.beginPath();c.arc(x,base+.55*s-h-.05*s,.17*s,0,7);c.fill()}
+  decal(c,cx-9*s,base+.6*s,18*s,.4*s,'petals','#c8b898')}
+ c.save();const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=v;c.fillRect(0,0,W,H);c.restore()}
+daisView(document.getElementById('cvDaisA'),0);daisView(document.getElementById('cvDaisB'),1);
+function rowView(cv,esc){const c=cv.getContext('2d'),W=cv.width,H=cv.height;facade(c,W,H,{walls:['#d8c8a8','#c8b090','#e0d0b0'],trim:'#b8a888',roof:'#8a4a2a',ground:'#c8b898'},esc);const s=W/26,base=H*.82;
+ [1,9,17,25].forEach((x,i)=>prop(c,x*s,base+4,s,'lamppost',{},!esc));[5,13,21].forEach(x=>prop(c,x*s,base+.25*s,s*.95,'lamppost',{},true));
+ prop(c,4*s,base+6,s,'bench');prop(c,12*s,base+6,s,'planter');prop(c,19*s,base+6,s,'crates');if(esc){prop(c,10*s,base+.4*s,s,'dropped');prop(c,22*s,base+.5*s,s*.8,'stall_down');c.fillStyle='rgba(10,12,30,.35)';c.fillRect(0,base-1,W,.25*s)}
+ c.font='600 20px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.8)';c.fillText(esc?'south side dark (foreground) · north side lit (back)':'all lamps lit',16,30)}
+rowView(document.getElementById('cvRowA'),0);rowView(document.getElementById('cvRowB'),1);
+document.getElementById('festT').innerHTML='<tr><th>#</th><th>Group</th><th>x, z (m)</th><th>Pieces</th><th>Festival</th><th>Cascade</th><th>Escape</th></tr>'+FEST.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}, ${r[3]}</td><td><code>${r[4]}</code></td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join('');
+</script></body></html>

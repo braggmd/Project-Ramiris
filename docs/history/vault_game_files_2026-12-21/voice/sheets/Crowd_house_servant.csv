@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+bark_archetypes.house_servant:1,P4 barks,Crowd and guard barks,any,Crowd (house_servant),I'll fetch the retainers.,"ordinary city speech, off-mic",matter-of-fact,3,2.0,4,(plays on its trigger: archetypes.house_servant),bark_archetypes.house_servant:1,1/1,Crowd and guard barks,"crowd system picks one at random, no repeat",

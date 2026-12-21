@@ -1,0 +1,333 @@
+From 04645768a53b1b0dfa7509491d380e34600fad10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:21:52 +0000
+Subject: [PATCH 16/16] Saves never half-written (.tmp, .bak, fallback);
+ accessibility options values (OPTION)
+
+SaveSystem.WriteSafely writes a .tmp, keeps the old file as .bak and moves the .tmp into place;
+Read falls back to the .bak when a slot is damaged (FellBackToBackup). The soul file uses the same
+write and fallback. AccessOptions holds the accessibility doc's options (Seeing, Hearing, Moving and
+timing, Thinking and reading), saved in settings.cfg section access, defaults unchanged from today.
+Self-tests in SystemsData: AccessOptions round trip and clamping, SaveSafety in a throwaway folder.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Core/AccessOptions.cs  | 119 +++++++++++++++++++++++++
+ scripts/Remiris/Core/GameOptions.cs    |   3 +
+ scripts/Remiris/Core/SaveSystem.cs     |  42 ++++++++-
+ scripts/Remiris/Systems/SaveSafety.cs  |  40 +++++++++
+ scripts/Remiris/Systems/SoulSave.cs    |  10 ++-
+ scripts/Remiris/Systems/SystemsData.cs |   2 +
+ 6 files changed, 210 insertions(+), 6 deletions(-)
+ create mode 100644 scripts/Remiris/Core/AccessOptions.cs
+ create mode 100644 scripts/Remiris/Systems/SaveSafety.cs
+
+diff --git a/scripts/Remiris/Core/AccessOptions.cs b/scripts/Remiris/Core/AccessOptions.cs
+new file mode 100644
+index 0000000..c4f0a9b
+--- /dev/null
++++ b/scripts/Remiris/Core/AccessOptions.cs
+@@ -0,0 +1,119 @@
++using System;
++using Godot;
++
++namespace Remiris.Core;
++
++/// <summary>
++/// Accessibility options (OPTION, systems thread 12/02; Settings and saves audit v1, from the Difficulty and accessibility
++/// doc and the Audio doc). Values only: they are read and written with the other options in user://settings.cfg, section
++/// "access", so the game thread can add the menu rows and hook each one where it is used. Nothing here changes a ward
++/// rule, a puzzle answer or an ending. Defaults keep today's game exactly as it plays.
++/// Groups follow the doc: Seeing, Hearing, Moving and timing, Thinking and reading.
++/// </summary>
++public static class AccessOptions
++{
++    public const string Section = "access";
++    public const int Version = 1;
++
++    // ---- Seeing
++    public static readonly string[] ColourModes = { "Off", "Protanopia", "Deuteranopia", "Tritanopia" };
++    public static int ColourMode;                 // index into ColourModes
++    public static bool HighContrastTells;          // outline attacks and wards
++    public static bool ElementShapes = true;       // shapes as well as colours (Volt jagged, Draw spiral); on by default
++    public static readonly string[] TextSizes = { "Normal", "Large", "Largest" };
++    public static int TextSize;
++    public static readonly float[] TextScale = { 1f, 1.25f, 1.5f };
++    // ---- Hearing (subtitles on/off stays GameOptions.Subtitles)
++    public static readonly string[] SubtitleSizes = { "Small", "Normal", "Large", "Largest" };
++    public static int SubtitleSize = 1;
++    public static float SubtitleBackground = 0.6f; // 0 = none, 1 = solid
++    public static bool SpeakerNames = true;
++    public static bool SoundCaptions;              // "[growl, left]", "[bells: warrant 2]"
++    public static bool SoundDirectionMarks;        // off-screen attacks and alarms
++    public static bool VisualBeatRing;             // the Bellwright's rhythm as a ring
++    public static float VolVoice = 0.9f, VolInterface = 0.7f;
++    // ---- Moving and timing
++    public static bool ToggleSprint, ToggleAim, ToggleCrouch;   // block and wheels stay GameOptions.HoldBlock / HoldWheels
++    public static bool SlowOnPerfectParry, AimHelp, AutoPickUp;
++    public static bool PuzzleTimingAssist;         // timing rooms run slower, same answer
++    public static bool OneHandLayout;              // a preset on top of rebinding
++    public static bool CardDiceTimersOff, FishingHoldOnly;      // side activities
++    // ---- Thinking and reading
++    public static bool PuzzleOutlines;
++    public static bool QuestPinAlways = true;
++
++    public static event Action Changed;
++
++    public static void ResetDefaults()
++    {
++        ColourMode = 0; HighContrastTells = false; ElementShapes = true; TextSize = 0;
++        SubtitleSize = 1; SubtitleBackground = 0.6f; SpeakerNames = true; SoundCaptions = SoundDirectionMarks = VisualBeatRing = false;
++        VolVoice = 0.9f; VolInterface = 0.7f;
++        ToggleSprint = ToggleAim = ToggleCrouch = false; SlowOnPerfectParry = AimHelp = AutoPickUp = false;
++        PuzzleTimingAssist = OneHandLayout = CardDiceTimersOff = FishingHoldOnly = false;
++        PuzzleOutlines = false; QuestPinAlways = true;
++        Changed?.Invoke();
++    }
++
++    public static void Write(ConfigFile cfg)
++    {
++        void S(string k, Variant v) => cfg.SetValue(Section, k, v);
++        S("version", Version);
++        S("colour_mode", ColourMode); S("high_contrast_tells", HighContrastTells); S("element_shapes", ElementShapes); S("text_size", TextSize);
++        S("subtitle_size", SubtitleSize); S("subtitle_background", SubtitleBackground); S("speaker_names", SpeakerNames);
++        S("sound_captions", SoundCaptions); S("sound_direction_marks", SoundDirectionMarks); S("visual_beat_ring", VisualBeatRing);
++        S("vol_voice", VolVoice); S("vol_interface", VolInterface);
++        S("toggle_sprint", ToggleSprint); S("toggle_aim", ToggleAim); S("toggle_crouch", ToggleCrouch);
++        S("slow_on_perfect_parry", SlowOnPerfectParry); S("aim_help", AimHelp); S("auto_pick_up", AutoPickUp);
++        S("puzzle_timing_assist", PuzzleTimingAssist); S("one_hand_layout", OneHandLayout);
++        S("card_dice_timers_off", CardDiceTimersOff); S("fishing_hold_only", FishingHoldOnly);
++        S("puzzle_outlines", PuzzleOutlines); S("quest_pin_always", QuestPinAlways);
++    }
++
++    /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
++    /// or hand-edited settings file never breaks the menu.</summary>
++    public static void Read(ConfigFile cfg)
++    {
++        bool B(string k, bool def) => cfg.HasSectionKey(Section, k) ? cfg.GetValue(Section, k).AsBool() : def;
++        int I(string k, int def, int max) => cfg.HasSectionKey(Section, k) ? Mathf.Clamp(cfg.GetValue(Section, k).AsInt32(), 0, max) : def;
++        float F(string k, float def) => cfg.HasSectionKey(Section, k) ? Mathf.Clamp((float)cfg.GetValue(Section, k).AsDouble(), 0f, 1f) : def;
++        ColourMode = I("colour_mode", 0, ColourModes.Length - 1); HighContrastTells = B("high_contrast_tells", false);
++        ElementShapes = B("element_shapes", true); TextSize = I("text_size", 0, TextSizes.Length - 1);
++        SubtitleSize = I("subtitle_size", 1, SubtitleSizes.Length - 1); SubtitleBackground = F("subtitle_background", 0.6f);
++        SpeakerNames = B("speaker_names", true); SoundCaptions = B("sound_captions", false);
++        SoundDirectionMarks = B("sound_direction_marks", false); VisualBeatRing = B("visual_beat_ring", false);
++        VolVoice = F("vol_voice", 0.9f); VolInterface = F("vol_interface", 0.7f);
++        ToggleSprint = B("toggle_sprint", false); ToggleAim = B("toggle_aim", false); ToggleCrouch = B("toggle_crouch", false);
++        SlowOnPerfectParry = B("slow_on_perfect_parry", false); AimHelp = B("aim_help", false); AutoPickUp = B("auto_pick_up", false);
++        PuzzleTimingAssist = B("puzzle_timing_assist", false); OneHandLayout = B("one_hand_layout", false);
++        CardDiceTimersOff = B("card_dice_timers_off", false); FishingHoldOnly = B("fishing_hold_only", false);
++        PuzzleOutlines = B("puzzle_outlines", false); QuestPinAlways = B("quest_pin_always", true);
++        Changed?.Invoke();
++    }
++
++    public static float SubtitleScale => new[] { 0.85f, 1f, 1.25f, 1.5f }[Math.Clamp(SubtitleSize, 0, 3)];
++
++    /// <summary>Round trip through an in-memory ConfigFile, clamping, and defaults. Restores the live values.</summary>
++    public static System.Collections.Generic.List<string> Validate()
++    {
++        var errs = new System.Collections.Generic.List<string>();
++        var live = new ConfigFile(); Write(live);
++        try
++        {
++            ResetDefaults();
++            ColourMode = 2; SubtitleSize = 3; SubtitleBackground = 0.25f; SoundCaptions = true; ToggleSprint = true; VolVoice = 0.4f;
++            var c = new ConfigFile(); Write(c);
++            ResetDefaults(); Read(c);
++            if (ColourMode != 2 || SubtitleSize != 3 || Math.Abs(SubtitleBackground - 0.25f) > 0.001f || !SoundCaptions || !ToggleSprint || Math.Abs(VolVoice - 0.4f) > 0.001f)
++                errs.Add("access self-test: a value did not survive write and read");
++            var bad = new ConfigFile();
++            bad.SetValue(Section, "colour_mode", 99); bad.SetValue(Section, "subtitle_background", 5.0);
++            Read(bad);
++            if (ColourMode != ColourModes.Length - 1 || SubtitleBackground > 1f) errs.Add("access self-test: out-of-range values were not clamped");
++            Read(new ConfigFile());
++            if (ColourMode != 0 || !SpeakerNames || !ElementShapes || !QuestPinAlways || SubtitleSize != 1) errs.Add("access self-test: an empty file did not give the defaults");
++        }
++        finally { Read(live); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Core/GameOptions.cs b/scripts/Remiris/Core/GameOptions.cs
+index 46916c2..ee08e68 100644
+--- a/scripts/Remiris/Core/GameOptions.cs
++++ b/scripts/Remiris/Core/GameOptions.cs
+@@ -68,6 +68,7 @@ public static class GameOptions
+         DirectHints = false;
+         VolMaster = 0.8f; VolMusic = 0.7f; VolEffects = 0.8f; VolAmbience = 0.75f;
+         WindowMode = 1; Resolution = 1; ResolutionAuto = true; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless; v6.2.10 Auto
++        AccessOptions.ResetDefaults();
+         CommitDisplay(save: false);
+         DisplayPreview.Disarm();
+     }
+@@ -84,6 +85,7 @@ public static class GameOptions
+         cfg.SetValue("options", "window_mode", CommittedWindowMode); cfg.SetValue("options", "resolution", CommittedResolution);
+         cfg.SetValue("options", "resolution_auto", CommittedResolutionAuto);
+         cfg.SetValue("options", "vsync", VSync); cfg.SetValue("options", "brightness", Brightness); cfg.SetValue("options", "autosave", AutoSave);
++        AccessOptions.Write(cfg);   // systems 12/02: accessibility, section "access"
+     }
+ 
+     public static void Read(ConfigFile cfg)
+@@ -105,6 +107,7 @@ public static class GameOptions
+         ResolutionAuto = cfg.HasSectionKey("options", "resolution_auto") ? cfg.GetValue("options", "resolution_auto").AsBool()
+             : !cfg.HasSectionKey("options", "resolution");
+         VSync = B("vsync", true); Brightness = F("brightness", 0.5f, 0, 1); AutoSave = B("autosave", true);
++        AccessOptions.Read(cfg);
+         CommitDisplay(save: false);
+         DisplayPreview.Disarm();
+     }
+diff --git a/scripts/Remiris/Core/SaveSystem.cs b/scripts/Remiris/Core/SaveSystem.cs
+index 76e1275..4ba882a 100644
+--- a/scripts/Remiris/Core/SaveSystem.cs
++++ b/scripts/Remiris/Core/SaveSystem.cs
+@@ -174,9 +174,27 @@ public static class SaveSystem
+     public static SaveData Read(string slot)
+     {
+         if (!Exists(slot)) return null;
+-        using var f = FileAccess.Open(JsonPath(slot), FileAccess.ModeFlags.Read);
++        var s = ReadFile(JsonPath(slot));
++        if (s != null) { FellBackToBackup = false; return s; }
++        // systems 12/02 (settings and saves audit): a damaged file falls back to the copy kept at the last good write.
++        s = ReadFile(BackupPath(slot));
++        FellBackToBackup = s != null;
++        if (s != null) GD.PushWarning($"[save] {slot} could not be read; loaded the backup from the save before it");
++        return s;
++    }
++
++    /// <summary>True when the last Read had to use the .bak copy (the menu can say "restored from the save before").</summary>
++    public static bool FellBackToBackup { get; private set; }
++    public static string BackupPath(string slot) => JsonPath(slot) + ".bak";
++
++    static SaveData ReadFile(string path)
++    {
++        if (!FileAccess.FileExists(path)) return null;
++        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+         if (f == null) return null;
+-        var v = Json.ParseString(f.GetAsText());
++        var json = new Json();   // instance parse: a damaged file is reported quietly, not as an engine error
++        if (json.Parse(f.GetAsText()) != Error.Ok) return null;
++        var v = json.Data;
+         return v.VariantType == Variant.Type.Dictionary ? SaveData.FromDict(v.AsGodotDictionary()) : null;
+     }
+     public static Texture2D Thumb(string slot)
+@@ -244,11 +262,29 @@ public static class SaveSystem
+         return true;
+     }
+ 
++    /// <summary>systems 12/02: write to a .tmp file, keep the old file as .bak, then move the .tmp into place, so a crash or
++    /// power cut mid-write never leaves a half-written save. Returns false (old save untouched) if the .tmp can't be written.</summary>
++    public static bool WriteSafely(string path, string text)
++    {
++        string tmp = path + ".tmp", bak = path + ".bak";
++        using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
++        {
++            if (f == null) { GD.PushWarning($"[save] could not open {tmp}: {FileAccess.GetOpenError()}"); return false; }
++            f.StoreString(text);
++            f.Flush();
++        }
++        string G(string p) => ProjectSettings.GlobalizePath(p);
++        if (FileAccess.FileExists(path)) DirAccess.CopyAbsolute(G(path), G(bak));
++        var err = DirAccess.RenameAbsolute(G(tmp), G(path));
++        if (err != Error.Ok) { GD.PushWarning($"[save] could not move {tmp} into place: {err}"); return false; }
++        return true;
++    }
++
+     static void Write(SaveData s, Image thumb)
+     {
+         Saving?.Invoke(s.Slot);
+         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
+-        using (var f = FileAccess.Open(JsonPath(s.Slot), FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(s.ToDict(), "  "));
++        WriteSafely(JsonPath(s.Slot), Json.Stringify(s.ToDict(), "  "));
+         var img = thumb ?? GrabThumb();
+         img.SavePng(ProjectSettings.GlobalizePath(ThumbPath(s.Slot)));
+         Saves++;
+diff --git a/scripts/Remiris/Systems/SaveSafety.cs b/scripts/Remiris/Systems/SaveSafety.cs
+new file mode 100644
+index 0000000..f6918cb
+--- /dev/null
++++ b/scripts/Remiris/Systems/SaveSafety.cs
+@@ -0,0 +1,40 @@
++using System.Collections.Generic;
++using Godot;
++using Remiris.Core;
++
++namespace Remiris.Systems;
++
++/// <summary>Self-test for the safe save write (systems thread 12/02, Settings and saves audit v1): a .tmp is moved into
++/// place, the old file is kept as .bak, and a damaged slot loads its .bak. Runs in a throwaway folder under user://.</summary>
++public static class SaveSafety
++{
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        string oldDir = SaveSystem.Dir;
++        string dir = "user://_selftest_saves";
++        try
++        {
++            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(dir));
++            SaveSystem.Dir = dir;
++            string slot = "slot1", path = SaveSystem.JsonPath(slot);
++            var a = new SaveData { Slot = slot, Location = "first" }.ToDict();
++            var b = new SaveData { Slot = slot, Location = "second" }.ToDict();
++            if (!SaveSystem.WriteSafely(path, Json.Stringify(a)) || !SaveSystem.WriteSafely(path, Json.Stringify(b)))
++                errs.Add("save safety self-test: WriteSafely failed");
++            if (FileAccess.FileExists(path + ".tmp")) errs.Add("save safety self-test: a .tmp file was left behind");
++            if (SaveSystem.Read(slot)?.Location != "second") errs.Add("save safety self-test: the new save did not read back");
++            using (var f = FileAccess.Open(path, FileAccess.ModeFlags.Write)) f?.StoreString("{ half a sa");
++            var r = SaveSystem.Read(slot);
++            if (r?.Location != "first" || !SaveSystem.FellBackToBackup) errs.Add("save safety self-test: a damaged save did not fall back to its .bak");
++        }
++        finally
++        {
++            SaveSystem.Dir = oldDir;
++            var d = DirAccess.Open(dir);
++            if (d != null) { foreach (var f in d.GetFiles()) d.Remove(f); }
++            DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(dir));
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SoulSave.cs b/scripts/Remiris/Systems/SoulSave.cs
+index 2fae81c..9f639fa 100644
+--- a/scripts/Remiris/Systems/SoulSave.cs
++++ b/scripts/Remiris/Systems/SoulSave.cs
+@@ -64,6 +64,11 @@ public static class SoulSave
+     {
+         if (!Exists) return null;
+         var v = FlagRegistry.ParseLenient(FileAccess.GetFileAsString(FilePath));
++        if (v.VariantType != Variant.Type.Dictionary && FileAccess.FileExists(FilePath + ".bak"))
++        {
++            GD.PushWarning("[soul] soul.json unreadable; using the copy from the write before");
++            v = FlagRegistry.ParseLenient(FileAccess.GetFileAsString(FilePath + ".bak"));
++        }
+         if (v.VariantType != Variant.Type.Dictionary) { GD.PushWarning("[soul] soul.json unreadable"); return null; }
+         var d = v.AsGodotDictionary();
+         var s = new Soul
+@@ -96,9 +101,8 @@ public static class SoulSave
+         };
+         int slash = FilePath.LastIndexOf('/');
+         if (slash > "user://".Length) DirAccess.MakeDirRecursiveAbsolute(FilePath[..slash]);
+-        using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
+-        if (f == null) { GD.PushWarning($"[soul] cannot write {FilePath}"); return; }
+-        f.StoreString(Json.Stringify(d, "  "));
++        // .tmp then move, keeping a .bak: the soul is every life's work, so it is never half-written (settings and saves audit)
++        if (!Remiris.Core.SaveSystem.WriteSafely(FilePath, Json.Stringify(d, "  "))) GD.PushWarning($"[soul] cannot write {FilePath}");
+     }
+ 
+     /// <summary>The player picks one item from the pack to carry into the next life (any kind).</summary>
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 7673c83..588fefd 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -17,6 +17,8 @@ public static class SystemsData
+         errs.AddRange(Purse.Validate());
+         errs.AddRange(DifficultyRows.Validate());
+         errs.AddRange(SoulSave.Validate());
++        errs.AddRange(Remiris.Core.AccessOptions.Validate());
++        errs.AddRange(SaveSafety.Validate());
+         return errs;
+     }
+ }
+-- 
+2.43.0
+

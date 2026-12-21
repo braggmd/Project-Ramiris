@@ -1,0 +1,176 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "added": [
+  {
+   "id": "lucendra_citadel_spine",
+   "group": "District",
+   "where": "Citadel Spine (the stair, the Muster yard, the Guard's quarter on the west hill)",
+   "loop": "48 bars loop",
+   "stems": "full set",
+   "emotion": "Drilled, upright",
+   "motifs": "Lucendra + Guard snare and whistle"
+  },
+  {
+   "id": "lucendra_warrenrow",
+   "group": "District",
+   "where": "Warrenrow (the Rabbit Folk's quarter in the city, the rows under the wall)",
+   "loop": "48 bars loop",
+   "stems": "full set",
+   "emotion": "Cramped, warm, wary",
+   "motifs": "Lucendra + reed flute"
+  },
+  {
+   "id": "lucendra_temple",
+   "group": "District",
+   "where": "The First King's temple and its road on Stone Day (Act 1 opening, a1_awaken)",
+   "loop": "32 bars loop",
+   "stems": "steps 0, 1, 2",
+   "emotion": "Hushed, expectant",
+   "motifs": "Lucendra, First King (reed, three notes)"
+  },
+  {
+   "id": "lucendra_unmade",
+   "group": "Ending",
+   "where": "The Unmaking",
+   "loop": "2:30 linear",
+   "stems": "none",
+   "emotion": "Undoing, a theme pulled apart thread by thread",
+   "motifs": "Lucendra, played backwards into silence"
+  },
+  {
+   "id": "lucendra_final",
+   "group": "Ending",
+   "where": "The Final King",
+   "loop": "2:30 linear",
+   "stems": "none",
+   "emotion": "Crowned and alone",
+   "motifs": "Lucendra over the First King's motif, in a minor key"
+  },
+  {
+   "id": "lucendra_night",
+   "group": "City",
+   "where": "Any district at night when its own cue has no night stem (fallback)",
+   "loop": "48 bars loop",
+   "stems": "steps 1, 3, 4",
+   "emotion": "Lamplit, thin",
+   "motifs": "Lucendra on one fiddle"
+  }
+ ],
+ "combatLayers": {
+  "about": "Adaptive combat layers sit on top of steps 5 and 6. The fight sets three things the music listens to: the target's posture, a perilous tell, and a boss phase. All changes land on the next beat unless marked 'now'.",
+  "events": [
+   {
+    "event": "posture_rising",
+    "when": "The player's current target is over 60% posture",
+    "music": "Add the 'pressure' stem (ostinato strings, one octave up). Drops when the bar falls under 40%."
+   },
+   {
+    "event": "posture_break",
+    "when": "A foe breaks (EnemyPosture.BreakPosture)",
+    "music": "NOW: cut every stem except the drone for one beat (the hit-stop silence), then a one-bar 'open' stem (low brass swell). If the finisher lands inside the bar, the full mix slams back on the next downbeat with a cymbal choke."
+   },
+   {
+    "event": "finisher",
+    "when": "finisher_crush lands",
+    "music": "Downbeat slam: full mix back, plus a one-bar percussion fill. In a boss fight the finisher that ends a phase hands to boss_phase instead."
+   },
+   {
+    "event": "perilous_tell",
+    "when": "Any foe starts a perilous move (EnemyMoves, Peril != None)",
+    "music": "NOW: duck the music 6 dB for 0.6 s so perilous_horn sits on top; no stinger. Three perilous tells inside 4 bars add the 'danger' stem (low tom pattern) for 8 bars."
+   },
+   {
+    "event": "deflect",
+    "when": "The player deflects a perilous move",
+    "music": "sting_parry on the next beat (bright accent), and the duck releases at once."
+   },
+   {
+    "event": "player_low",
+    "when": "Player under 25% health",
+    "music": "Filter the mix (low-pass to 2 kHz over 1 bar) and add the heartbeat stem; lifts when healed over 40%."
+   },
+   {
+    "event": "weave_landed",
+    "when": "A weave art lands",
+    "music": "The power's motif, first two notes only, on the next beat, in the stem 'motif'. At most one per 2 bars."
+   },
+   {
+    "event": "boss_phase",
+    "when": "A boss enters its next phase (boss_phase hook)",
+    "music": "Phase 1 = step 5 of the boss cue; phase 2 = step 6 (choir and motif); phase 3 = step 6 plus the boss's 'last' stem (its motif in augmentation). Each change plays boss_phase SFX and switches on the next downbeat after a one-bar riser."
+   },
+   {
+    "event": "boss_broken",
+    "when": "A boss's posture breaks",
+    "music": "As posture_break, but the silence lasts a full bar and the 'open' stem is the boss's motif on low brass."
+   },
+   {
+    "event": "fight_end",
+    "when": "The last foe goes down",
+    "music": "Two-bar tail of the combat stems, then step 2 for 8 s (the existing floor), then the normal fall."
+   }
+  ],
+  "stems_added": [
+   "pressure",
+   "open",
+   "danger",
+   "heartbeat",
+   "motif",
+   "last"
+  ],
+  "delivery": "Each combat-capable cue (step 5 or 6) adds the six stems above at the combat tempo, same length and bar grid as its step 5/6 set. 'open' and 'last' are one bar and four bars; the others loop with the set."
+ },
+ "bossPhases": [
+  {
+   "boss": "Cinder Warden",
+   "cue": "keeper_cinder_warden",
+   "phases": "1 any answer, 2 blade-only ward (brass drops out: 'Bring steel'), 3 the braziers (choir begs)"
+  },
+  {
+   "boss": "Rime Bride",
+   "cue": "keeper_rime_bride",
+   "phases": "1 celeste waltz, 2 the waltz one beat late (she copies you), 3 the waltz slows to a music box"
+  },
+  {
+   "boss": "Linesman",
+   "cue": "keeper_linesman",
+   "phases": "1 node stem ticks per live post, 2 splice: the node stem stutters, 3 one post left: only the drone and one tick"
+  },
+  {
+   "boss": "Drowned Mercy",
+   "cue": "keeper_drowned_mercy",
+   "phases": "1 basin stem per poisoned basin, each cleansed basin drops one; last basin = cello alone"
+  },
+  {
+   "boss": "Bellwright",
+   "cue": "keeper_bellwright",
+   "phases": "bell stem on the beat; each phase adds a bell (1, 2, 3); his rings set the downbeat"
+  },
+  {
+   "boss": "King's Shadow",
+   "cue": "keeper_kings_shadow",
+   "phases": "1 First King motif inverted, 2 the motif in both forms at once, 3 the inversion alone"
+  },
+  {
+   "boss": "Last Listener",
+   "cue": "keeper_last_listener",
+   "phases": "1 near silence (Draw), 2 the silence breaks in pulses, 3 full"
+  },
+  {
+   "boss": "Wade",
+   "cue": "army_wade",
+   "phases": "drone only until the first blow, then step 5; step 6 on the formation call; cut to drone on the kneel"
+  },
+  {
+   "boss": "Cassius",
+   "cue": "cult_choir",
+   "phases": "step 5 at the door; step 6 at half health; the 'last' stem when his notches start going dark"
+  },
+  {
+   "boss": "The Celestial",
+   "cue": "celestial_moon / celestial_sky / celestial_ground",
+   "phases": "one cue per tier, as in the v1 sheet; phase changes inside a tier use boss_phase"
+  }
+ ]
+}

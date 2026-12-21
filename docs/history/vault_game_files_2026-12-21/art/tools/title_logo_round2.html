@@ -1,0 +1,193 @@
+<title>Title Logo Round 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Uncial+Antiqua&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ece0;--fg:#2a2420;--mut:#6d6458;--card:#fffaf2;--line:#ddd2c0;--acc:#a8641e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161d;--fg:#ece6da;--mut:#a9a294;--card:#1f2029;--line:#34364a;--acc:#e8b060;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161d;--fg:#ece6da;--mut:#a9a294;--card:#1f2029;--line:#34364a;--acc:#e8b060;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Alegreya Sans",system-ui,sans-serif}
+header{max-width:1180px;margin:0 auto;padding-block:28px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 28px/1.2 Cinzel,serif;margin:0 0 6px}
+.lede{color:var(--mut);max-width:760px;margin:0}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+main{max-width:1180px;margin:0 auto;padding-block:8px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card svg{display:block;width:100%;height:auto}
+.card .t{padding:10px 14px 14px}
+.card h3{margin:0 0 2px;font:700 16px/1.3 Cinzel,serif}
+.card p{margin:0;color:var(--mut);font-size:14px}
+h2{font:700 20px/1.3 Cinzel,serif;margin:34px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
+.mini svg{display:block;max-width:100%;height:auto}
+.note{color:var(--mut);font-size:14px;max-width:820px}
+</style>
+<header>
+<div class="tag">Draft · round 2 · placeholder title</div>
+<h1>Title logo, round 2</h1>
+<p class="lede">Eight logo directions in the Workshop toon look: flat bands, no outlines, brass and dusk. The game's name is not decided, so every logo uses the stand-in word RAMIRIS. Round 1 named six ideas in words; this round draws them, adds two new ones, and tests each at title-screen size, at Steam capsule size and as a one-colour stamp.</p>
+</header>
+<main>
+<div class="grid" id="grid"></div>
+
+<h2>Small-size test</h2>
+<p class="note">The same marks at Steam capsule size (231 × 87) and as a 64 px app icon. A logo that survives here can go anywhere.</p>
+<div class="row" id="minis"></div>
+
+<h2>One-colour stamp</h2>
+<p class="note">For the map corner, the save screen, the box spine and merch. One ink, no gradients.</p>
+<div class="row" id="stamps"></div>
+
+<h2>My pick to push next</h2>
+<p class="note">D, the Seal of Seven, with the wordmark from A. It holds up at every size, it hides the seven powers in plain sight (locked powers stay dark, as on the power wheel), and it works as the in-game stamp. C, the Two Moons, is the strongest for the title screen itself, because both moons rise there anyway. If the name changes, every direction here changes with it, since only the letters are placeholder.</p>
+</main>
+
+<script>
+const W=640,H=360;
+const EL=[["Pyre","#FF7A2E"],["Hoarfrost","#96C4FF"],["Volt","#C77DFF"],["Aqua","#245CDC"],["Thrum","#3FE0B0"],["Dawnlight","#FFE296"],["Draw","#6B4FA8"]];
+const WORD="RAMIRIS";
+
+// dusk backdrop in three hard bands (no smooth gradient, toon rule)
+function dusk(id,{sky=["#2d2f4d","#5a4466","#c7735a"],ground="#1d1a22",moons=true,city=true}={}){
+ return `<defs>
+ <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="${sky[0]}"/><stop offset=".42" stop-color="${sky[0]}"/>
+  <stop offset=".42" stop-color="${sky[1]}"/><stop offset=".68" stop-color="${sky[1]}"/>
+  <stop offset=".68" stop-color="${sky[2]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
+ </defs>
+ <rect width="${W}" height="${H}" fill="url(#sky${id})"/>
+ ${moons?`<circle cx="500" cy="78" r="30" fill="#efe4cc"/><circle cx="510" cy="72" r="30" fill="${sky[0]}" opacity=".0"/>
+ <circle cx="566" cy="118" r="13" fill="#e3cc8e"/><circle cx="566" cy="118" r="18" fill="none" stroke="#e3cc8e" stroke-width="1.5" opacity=".55"/>`:""}
+ ${city?`<g transform="translate(0 48)">${skyline(ground)}</g>`:""}`;
+}
+function skyline(c){
+ // Lucendra silhouette: walls, Lumen Ring arch, citadel star, towers
+ let p=`<path fill="${c}" d="M0 300 L0 282 L40 282 L40 266 L58 266 L58 278 L96 278 L96 250 L108 240 L120 250 L120 276 L160 276 L160 258 L176 258 L176 272 L214 272 L214 236 L222 222 L230 236 L230 270 L262 270 L262 248 L290 248 L290 230 L300 214 L310 230 L310 248 L340 248 L340 262 L372 262 L372 226 L380 212 L388 226 L388 266 L430 266 L430 250 L452 250 L452 270 L490 270 L490 244 L502 232 L514 244 L514 276 L556 276 L556 262 L586 262 L586 280 L640 280 L640 300 Z"/>`;
+ // lit windows in warm dusk
+ const win=[[104,256],[110,262],[220,246],[226,258],[296,238],[302,252],[378,236],[384,248],[498,252],[506,262],[48,272],[168,264],[268,256],[440,258],[566,270]];
+ p+=win.map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="4" fill="#f4c47a"/>`).join("");
+ p+=`<rect y="300" width="${W}" height="${H-300}" fill="${c}"/>`;
+ return p;
+}
+// flat brass in 3 bands
+function brassGrad(id,cols=["#f3d48a","#c99a45","#7c5524"]){
+ return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="${cols[0]}"/><stop offset=".38" stop-color="${cols[0]}"/>
+ <stop offset=".38" stop-color="${cols[1]}"/><stop offset=".72" stop-color="${cols[1]}"/>
+ <stop offset=".72" stop-color="${cols[2]}"/><stop offset="1" stop-color="${cols[2]}"/></linearGradient>`;
+}
+function flameHand(x,y,s,fill="#e9b86a",flame="#f6e2a6",core="#fff4d6"){
+ // open hand, palm up, cupping a flame: the First King's mark
+ return `<g transform="translate(${x} ${y}) scale(${s})">
+ <path fill="${fill}" d="M-34 18 C-36 4 -30 -6 -24 -10 L-24 -30 C-24 -36 -16 -36 -16 -30 L-16 -12 L-12 -12 L-12 -38 C-12 -44 -4 -44 -4 -38 L-4 -12 L0 -12 L0 -36 C0 -42 8 -42 8 -36 L8 -12 L12 -12 L12 -30 C12 -36 20 -36 20 -30 L20 -6 L26 -16 C30 -22 38 -18 34 -10 L24 12 C20 22 12 30 0 30 L-20 30 C-28 30 -33 25 -34 18 Z" opacity=".001"/>
+ <path fill="${fill}" d="M-40 0 C-40 22 -22 36 0 36 C22 36 40 22 40 0 L32 0 C30 14 16 24 0 24 C-16 24 -30 14 -32 0 Z"/>
+ <path fill="${fill}" d="M-40 0 L-46 -14 C-48 -20 -40 -24 -36 -18 L-30 -6 Z"/>
+ <path fill="${fill}" d="M40 0 L46 -14 C48 -20 40 -24 36 -18 L30 -6 Z"/>
+ <path fill="${flame}" d="M0 -58 C10 -40 22 -30 20 -10 C18 6 8 14 0 14 C-8 14 -18 6 -20 -10 C-22 -30 -10 -40 0 -58 Z"/>
+ <path fill="${core}" d="M0 -28 C6 -18 10 -12 9 -3 C8 5 4 8 0 8 C-4 8 -8 5 -9 -3 C-10 -12 -6 -18 0 -28 Z"/>
+ </g>`;
+}
+function sealOfSeven(cx,cy,r,{lit=7,ring="#c99a45",dark="#3b3243",bg="#241f2c",mono=null}={}){
+ let s=mono?`<circle cx="${cx}" cy="${cy}" r="${r*.93}" fill="none" stroke="${mono}" stroke-width="${r*.1}"/><circle cx="${cx}" cy="${cy}" r="${r*.8}" fill="none" stroke="${mono}" stroke-width="${r*.025}"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ring}"/>
+ <circle cx="${cx}" cy="${cy}" r="${r*.86}" fill="${bg}"/>`;
+ for(let i=0;i<7;i++){const a=-Math.PI/2+i*2*Math.PI/7;const x=cx+Math.cos(a)*r*.62,y=cy+Math.sin(a)*r*.62;
+  const c=mono?mono:(i<lit?EL[i][1]:dark);
+  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.13).toFixed(1)}" fill="${c}" ${mono&&i>=lit?'fill-opacity=".25"':""}/>`;}
+ // seven-point star joining pips (heptagram {7/3}) drawn as thin bands
+ let pts=[];for(let i=0;i<7;i++){const a=-Math.PI/2+(i*3%7)*2*Math.PI/7;pts.push([cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62])}
+ s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${mono||ring}" stroke-width="${(r*.035).toFixed(1)}" stroke-linejoin="round" opacity="${mono?1:.7}"/>`;
+ s+=`<text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Cinzel Decorative" font-weight="900" font-size="${r*.62}" fill="${mono||"#f3d48a"}">R</text>`;
+ return s;
+}
+
+const DIRS=[
+{k:"A",name:"Engraved brass plate",desc:"Round 1's first idea, drawn. A riveted brass plate hung on two chains, letters cut deep so the shadow band sits inside each stroke. Reads like a sign over a guild door in the Ring.",
+ svg:id=>`${dusk(id)}<defs>${brassGrad("b"+id)}</defs>
+ <line x1="210" y1="0" x2="200" y2="120" stroke="#5a4a36" stroke-width="3"/><line x1="430" y1="0" x2="440" y2="120" stroke="#5a4a36" stroke-width="3"/>
+ <rect x="120" y="118" width="400" height="118" rx="10" fill="#5e3f1c"/>
+ <rect x="128" y="124" width="384" height="104" rx="8" fill="url(#b${id})"/>
+ ${[[146,140],[494,140],[146,212],[494,212]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#7c5524"/><circle cx="${x-1}" cy="${y-1}" r="2.5" fill="#f3d48a"/>`).join("")}
+ <text x="321" y="200" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="62" letter-spacing="6" fill="#5e3f1c">${WORD}</text>
+ <text x="320" y="197" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="62" letter-spacing="6" fill="#3a2610">${WORD}</text>
+ <text x="320" y="252" text-anchor="middle" font-family="Cinzel" font-weight="500" font-size="13" letter-spacing="6" fill="#efe4cc">LUCENDRA · THE LAST CITY</text>`,
+ mini:(s)=>`<rect width="231" height="87" fill="#2d2f4d"/><rect x="30" y="20" width="171" height="47" rx="5" fill="#c99a45"/><rect x="30" y="20" width="171" height="17" rx="5" fill="#f3d48a"/><text x="115" y="54" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="25" letter-spacing="2" fill="#3a2610">${WORD}</text>`},
+{k:"B",name:"The First King's mark",desc:"The open hand holding a flame sits over the word like a crest. It ties the logo to the Dawnlight tomb and the furnace hall door, where the same mark is carved. Letters in a lit-from-below dusk gold.",
+ svg:id=>`${dusk(id)}<defs>${brassGrad("b"+id,["#fbe6b0","#e9b86a","#a8641e"])}</defs>
+ ${flameHand(320,138,1.25,"#e9b86a")}
+ <text x="320" y="248" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="64" letter-spacing="10" fill="url(#b${id})">${WORD}</text>`,
+ mini:()=>`<rect width="231" height="87" fill="#2d2f4d"/>${flameHand(40,48,.6,"#e9b86a")}<text x="140" y="56" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="24" letter-spacing="3" fill="#e9b86a">${WORD}</text>`},
+{k:"C",name:"Two moons",desc:"The two moons become the dots of the two I's: the warm real moon and the cold, ringed false one. A player who finishes the game sees the joke: the prison was in the logo all along.",
+ svg:id=>`${dusk(id,{moons:false})}
+ <text x="320" y="228" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="80" letter-spacing="8" fill="#efe4cc" class="mtext">RAMıRıS</text>
+ <g class="moondots" data-y="156" data-r="11"></g>
+ <rect x="150" y="244" width="340" height="3" fill="#c7735a"/>`,
+ mini:()=>`<rect width="231" height="87" fill="#2d2f4d"/><text x="115" y="60" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="30" letter-spacing="2" fill="#efe4cc" class="mtext">RAMıRıS</text><g class="moondots" data-y="29" data-r="4.5"></g>`},
+{k:"D",name:"Seal of Seven",desc:"A brass ring with seven element pips joined by a seven-point star, the R in the middle. On the box all seven are lit. In game the seal on the save screen lights one pip per power learned, so it doubles as a progress mark. Draw's pip stays dark until found.",
+ svg:id=>`${dusk(id)}${sealOfSeven(320,128,74)}
+ <text x="320" y="262" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="48" letter-spacing="12" fill="#f3d48a">${WORD}</text>`,
+ mini:()=>`<rect width="231" height="87" fill="#2d2f4d"/>${sealOfSeven(42,43,32)}<text x="146" y="54" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="22" letter-spacing="3" fill="#f3d48a">${WORD}</text>`},
+{k:"E",name:"Storybook uncial",desc:"Round 1's storybook idea. A rounded uncial hand, like the first page of a chronicle, with a big illuminated R in a brass square. Warmest and most fairy-tale of the set; it suits the music box title theme.",
+ svg:id=>`${dusk(id,{sky:["#3b3550","#6e5070","#d08a62"]})}
+ <rect x="120" y="128" width="96" height="96" fill="#a8641e"/><rect x="120" y="128" width="96" height="34" fill="#c99a45"/>
+ <text x="168" y="208" text-anchor="middle" font-family="Uncial Antiqua" font-size="84" fill="#fbe6b0">R</text>
+ <text x="226" y="206" font-family="Uncial Antiqua" font-size="66" letter-spacing="2" fill="#f6ead2">amiris</text>
+ <text x="122" y="256" font-family="IM Fell English SC" font-size="17" letter-spacing="3" fill="#f0c7a0">a chronicle of the last city</text>`,
+ mini:()=>`<rect width="231" height="87" fill="#3b3550"/><rect x="18" y="20" width="44" height="44" fill="#a8641e"/><text x="40" y="57" text-anchor="middle" font-family="Uncial Antiqua" font-size="38" fill="#fbe6b0">R</text><text x="68" y="56" font-family="Uncial Antiqua" font-size="30" fill="#f6ead2">amiris</text>`},
+{k:"F",name:"Cracked with light",desc:"Dark stone letters split by thin bright seams, the way wounds show faint light in this game instead of blood. Strongest mood of the set and closest to the story's core, but it can read grim on a store shelf.",
+ svg:id=>`${dusk(id,{sky:["#1f2134","#3a2f4a","#6a4a52"],ground:"#121018"})}
+ <defs><clipPath id="cl${id}"><text x="320" y="226" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="88" letter-spacing="4">${WORD}</text></clipPath></defs>
+ <text x="320" y="226" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="88" letter-spacing="4" fill="#77708a">${WORD}</text>
+ <g clip-path="url(#cl${id})">
+  <rect x="0" y="150" width="640" height="28" fill="#958ca6"/><rect x="0" y="206" width="640" height="30" fill="#5a536a"/>
+  <path d="M90 150 L120 182 L108 200 L138 232 M210 150 L196 176 L222 196 L206 232 M300 150 L318 170 L304 192 L330 214 L322 232 M390 150 L372 180 L398 204 L384 232 M470 150 L488 172 L474 198 L500 232" stroke="#fff1c8" stroke-width="3.2" fill="none"/>
+  <path d="M90 150 L120 182 L108 200 L138 232 M210 150 L196 176 L222 196 L206 232 M300 150 L318 170 L304 192 L330 214 L322 232 M390 150 L372 180 L398 204 L384 232 M470 150 L488 172 L474 198 L500 232" stroke="#f6c46a" stroke-width="8" fill="none" opacity=".35"/>
+ </g>`,
+ mini:()=>`<rect width="231" height="87" fill="#1f2134"/><text x="115" y="58" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="32" letter-spacing="1" fill="#77708a">${WORD}</text><path d="M48 30 L58 44 L52 60 M110 30 L104 46 L114 60 M170 30 L178 44 L172 60" stroke="#fff1c8" stroke-width="1.6" fill="none"/>`},
+{k:"G",name:"The Lumen Ring arch (new)",desc:"The word sits under the Lumen Ring's halo viaduct, seen from below at dusk with its lamps lit. It sells the city as the main character, and the arch frames the title screen's slow camera.",
+ svg:id=>`${dusk(id)}
+ <path d="M110 230 A210 150 0 0 1 530 230" fill="none" stroke="#2a2433" stroke-width="22"/>
+ <path d="M110 230 A210 150 0 0 1 530 230" fill="none" stroke="#c99a45" stroke-width="6"/>
+ ${Array.from({length:13},(_,i)=>{const a=Math.PI-(i+1)*Math.PI/14;const x=320+Math.cos(a)*210,y=230-Math.sin(a)*150;return `<circle cx="${x.toFixed(1)}" cy="${(y+12).toFixed(1)}" r="4" fill="#ffd98a"/>`}).join("")}
+ ${[150,230,410,490].map(x=>`<rect x="${x-7}" y="${x<320?250-(x-110)*.05:250-(530-x)*.05}" width="14" height="70" fill="#2a2433"/>`).join("")}
+ <text x="320" y="218" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="56" letter-spacing="9" fill="#f6ead2">${WORD}</text>`,
+ mini:()=>`<rect width="231" height="87" fill="#2d2f4d"/><path d="M30 78 A86 62 0 0 1 201 78" fill="none" stroke="#c99a45" stroke-width="3"/><text x="115" y="66" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="24" letter-spacing="2" fill="#f6ead2">${WORD}</text>`},
+{k:"H",name:"White stone (new)",desc:"Letters carved from the white stone the dead become outside the city, with one letter still warm in the middle. Quiet and eerie; it hints at the calcification rule before the player knows it.",
+ svg:id=>`${dusk(id,{sky:["#2a3040","#4c4a5c","#8a7468"]})}
+ <text x="322" y="230" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="78" letter-spacing="6" fill="#8d8a86">${WORD}</text>
+ <text x="320" y="226" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="78" letter-spacing="6" fill="#e9e5dc">RAM<tspan fill="#f2b45e">I</tspan>RIS</text>
+`,
+ mini:()=>`<rect width="231" height="87" fill="#2a3040"/><text x="115" y="58" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="30" letter-spacing="2" fill="#e9e5dc">RAM<tspan fill="#f2b45e">I</tspan>RIS</text>`},
+];
+
+const grid=document.getElementById("grid");
+DIRS.forEach((d,i)=>{const c=document.createElement("div");c.className="card";
+ c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.name}">${d.svg(i)}</svg><div class="t"><h3>${d.k}. ${d.name}</h3><p>${d.desc}</p></div>`;grid.appendChild(c)});
+const minis=document.getElementById("minis");
+DIRS.forEach(d=>{const m=document.createElement("div");m.className="mini";
+ m.innerHTML=`<svg width="231" height="87" viewBox="0 0 231 87">${d.mini()}</svg>${d.k}`;minis.appendChild(m)});
+// icons 64px
+const icons=[
+ ["A",`<rect width="64" height="64" rx="12" fill="#c99a45"/><rect width="64" height="24" rx="12" fill="#f3d48a"/><text x="32" y="46" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="34" fill="#3a2610">R</text>`],
+ ["B",`<rect width="64" height="64" rx="12" fill="#2d2f4d"/>${flameHand(32,40,.62)}`],
+ ["C",`<rect width="64" height="64" rx="12" fill="#2d2f4d"/><circle cx="26" cy="30" r="13" fill="#e6e3da"/><circle cx="44" cy="40" r="7" fill="#e3cc8e"/><circle cx="44" cy="40" r="11" fill="none" stroke="#e3cc8e" stroke-width="1.5"/>`],
+ ["D",`<rect width="64" height="64" rx="12" fill="#2d2f4d"/>${sealOfSeven(32,32,27)}`],
+];
+icons.forEach(([k,s])=>{const m=document.createElement("div");m.className="mini";m.innerHTML=`<svg width="64" height="64" viewBox="0 0 64 64">${s}</svg>${k} icon`;minis.appendChild(m)});
+// place moon dots over the dotless i's
+function placeMoons(){document.querySelectorAll("svg").forEach(sv=>{const t=sv.querySelector(".mtext"),g=sv.querySelector(".moondots");if(!t||!g)return;
+ const xs=[3,5].map(i=>(t.getStartPositionOfChar(i).x+t.getEndPositionOfChar(i).x)/2);const y=+g.dataset.y,r=+g.dataset.r;
+ g.innerHTML=`<circle cx="${xs[0]}" cy="${y}" r="${r}" fill="#e6e3da"/><circle cx="${xs[1]}" cy="${y}" r="${r*.8}" fill="#e3cc8e"/><circle cx="${xs[1]}" cy="${y}" r="${r*1.3}" fill="none" stroke="${g.dataset.ink||"#e3cc8e"}" stroke-width="1.6"/>`;
+ if(g.dataset.ink)g.querySelectorAll("circle").forEach((c,i)=>{if(i<2)c.setAttribute("fill",g.dataset.ink)})})}
+// stamps
+const stamps=document.getElementById("stamps");
+const ink="#6a3a1a";
+[["D seal",`<svg width="150" height="150" viewBox="0 0 150 150">${sealOfSeven(75,75,64,{mono:ink,lit:6})}</svg>`],
+ ["B mark",`<svg width="150" height="150" viewBox="0 0 150 150">${flameHand(75,92,1.2,ink,ink,"#f3ece0")}</svg>`],
+ ["A plate",`<svg width="220" height="150" viewBox="0 0 220 150"><rect x="10" y="45" width="200" height="60" rx="6" fill="none" stroke="${ink}" stroke-width="4"/><text x="110" y="88" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="30" letter-spacing="3" fill="${ink}">${WORD}</text></svg>`],
+ ["C moons",`<svg width="220" height="150" viewBox="0 0 220 150"><text x="110" y="95" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="34" letter-spacing="2" fill="${ink}" class="mtext">RAMıRıS</text><g class="moondots" data-y="62" data-r="5" data-ink="${ink}"></g></svg>`],
+].forEach(([k,s])=>{const m=document.createElement("div");m.className="mini";m.style.background="#f3ece0";m.innerHTML=s+k;stamps.appendChild(m)});
+document.fonts.ready.then(placeMoons);
+</script>

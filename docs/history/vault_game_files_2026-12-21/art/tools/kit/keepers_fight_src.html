@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper Fight Looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Keeper fight looks v1 · DRAFT</div><h1>Keeper Fight Looks</h1>
+<p class="lede">The seven labyrinth Keepers as they look in their fights: each in its arena, with its adapting ward and the twist that makes the fight. The ward is three rotating rings of colour segments at the Keeper's feet; the number of colours grows with labyrinth order (one for the Cinder Warden, seven for the King's Shadow). Designs follow the Keepers and priests concepts; fights follow Bosses and Keepers v1.</p></header>
+<nav><a href="#k0">Cinder Warden</a><a href="#k1">Rime Bride</a><a href="#k2">Linesman</a><a href="#k3">Drowned Mercy</a><a href="#k4">Bellwright</a><a href="#k5">Last Listener</a><a href="#k6">King's Shadow</a></nav>
+<div id="klist"></div>
+<footer>2D stand-ins for the 3D bosses. Sources: Claude/systems/Bosses_and_Keepers_v1_OPTION.md (ward patterns, arenas, twists), Claude/art/Keepers_priests_rabbit_folk_art_v1_OPTION.md (looks), Enemy Tells Kit (perilous and broken marks). Ids: BS_&lt;keeper&gt;, KT_fx_keeper_ward_&lt;n&gt;.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.85)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+const W=2300,H=900,GY=780;
+const KS=[
+ {id:'cinder_warden',n:'Cinder Warden',lab:'Pyre (Temperance)',ward:'Hoarfrost ward, then a Pyre ward only the blade or a parry breaks',twist:'Six braziers heal its ward; put them out to starve it.',look:'Lamp-headed iron construct, 4.2 m. Chest grate glows with the number of lit braziers. Full phase art in the Enemy Tells Kit.',
+  draw(c){furnaceHall(c,W,H,2);[0,1,2,3,4,5].forEach(i=>brazier(c,160+i*(W-320)/5,GY-(i%2?40:10),i%2?70:90,i!==1&&i!==4));wardRings(c,W*.6,GY,300,1,.4);cinderWarden(c,W*.6,GY,118,2);player(c,W*.25,GY,118)}},
+ {id:'rime_bride',n:'Rime Bride',lab:'Hoarfrost (Chastity)',ward:'Aqua ward, then a Hoarfrost ward',twist:'Copies your last move one beat late. Repeat yourself and your own pattern hits you. The lantern shows her next move early.',look:'An ice bride, 3 m, veil and train of frost, a crown of ice points. Her double is a pale, half-clear copy one step behind her, always doing what she did a beat ago.',
+  draw(c){grad(c,W,H,['#1a2238','#3a4a6a','#8aa4c4']);c.fillStyle='#c8dcec';c.fillRect(0,GY,W,H-GY);for(let i=0;i<10;i++){c.fillStyle='rgba(234,244,255,.25)';c.beginPath();c.moveTo(i*240,0);c.lineTo(i*240+40,GY*.35);c.lineTo(i*240+80,0);c.fill()}
+   wardRings(c,W*.6,GY,260,2,.9);rimeBride(c,W*.6+200,GY,112,.35);rimeBride(c,W*.6,GY,118);player(c,W*.25,GY,118);
+   c.fillStyle='#3a3640';c.fillRect(W*.42,GY-260,10,260);c.save();c.globalCompositeOperation='lighter';G(c,W*.42+5,GY-280,70,'#96C4FF',.9);c.restore();lb(c,'lantern: her next move, early',W*.42-20,GY-300,'right');lb(c,'the double, one beat late',W*.6+230,GY-430,'left')}},
+ {id:'linesman',n:'Linesman',lab:'Volt (Diligence)',ward:'Starts on an Aqua ward and re-forms toward whatever you lean on',twist:'Rebuilds broken circuits across the arena. Cut them faster than he mends them. Wet floors carry his strikes too.',look:'Long copper limbs and a riveted iron body, about 4 m with arms spread. A brass-gold face plate with a violet slit. Six switch posts round the floor wired to him.',
+  draw(c){grad(c,W,H,['#14162a','#22243a','#2e2c40']);c.fillStyle='#2a2a34';c.fillRect(0,GY,W,H-GY);c.fillStyle='rgba(36,92,220,.25)';c.beginPath();c.ellipse(W*.38,GY+40,260,30,0,0,7);c.fill();
+   const sx=[160,480,820,1600,1900,2180];sx.forEach((x,i)=>{const on=i!==1&&i!==4;c.strokeStyle=on?'rgba(199,125,255,.75)':'rgba(120,110,130,.4)';c.lineWidth=4;c.setLineDash(on?[]:[10,10]);c.beginPath();c.moveTo(x,GY);c.lineTo(W*.62,GY-20);c.stroke();c.setLineDash([]);switchPost(c,x,GY,110,on)});
+   wardRings(c,W*.62,GY,280,3,.2);linesman(c,W*.62,GY,118);player(c,W*.3,GY,118);lb(c,'cut switches go dark and dashed; he walks to mend them',40,60)}},
+ {id:'drowned_mercy',n:'Drowned Mercy',lab:'Aqua (Kindness)',ward:'Pyre ward, then re-forms gently',twist:'Two ways to win: defeat her, or clean the poisoned basins while dodging, and she rests.',look:'A huge pale lagoon creature, 6 m wide, half in the water, with black sludge veins and tired blue eyes. Sick, not evil. As basins are cleaned the veins fade.',
+  draw(c){grad(c,W,H,['#10202a','#1e3a44','#2a5058']);c.fillStyle='#1e4a5a';c.fillRect(0,GY-30,W,H-GY+30);c.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<14;i++)c.fillRect(i*170,GY-20+(i%3)*12,90,3);
+   wardRings(c,W*.6,GY,420,4,1.2);drownedMercy(c,W*.6,GY,118);[[220,0],[560,1],[1650,0],[2050,0]].forEach(([x,cl])=>basin(c,x,GY+50,120,cl));player(c,W*.3,GY+40,118);lb(c,'one basin clean (blue), three still poisoned',40,60)}},
+ {id:'bellwright',n:'Bellwright',lab:'Thrum (Humility)',ward:'Wards change on the beat',twist:'A rhythm duel among great bells. Strike on the beat to break wards; the music layer carries the tells.',look:'An iron tree, 5 m, with three great bronze bells in its branches and roots across the floor. The bell that rings next swings first; green sound rings mark the beat.',
+  draw(c){grad(c,W,H,['#1a1a22','#2a2a30','#3a3434']);c.fillStyle='#2a2626';c.fillRect(0,GY,W,H-GY);[[200,1],[2100,0]].forEach(([x])=>{c.fillStyle='#b8903a';c.beginPath();c.moveTo(x-90,GY-120);c.quadraticCurveTo(x-80,GY-300,x,GY-310);c.quadraticCurveTo(x+80,GY-300,x+90,GY-120);c.fill()});
+   wardRings(c,W*.6,GY,300,5,2);bellwright(c,W*.6,GY,118,2);player(c,W*.3,GY,118);
+   for(let i=0;i<8;i++){c.fillStyle=i===5?'#3FE0B0':'rgba(63,224,176,.25)';c.fillRect(W*.2+i*60,GY+40,40,14)}lb(c,'beat: strike on the lit mark',W*.2,GY+90)}},
+ {id:'last_listener',n:'Last Listener',lab:'Draw (Charity, Rabbit Folk)',ward:'None',twist:'Not a fight. Sit and hear her story to the end while the room slowly pulls at you. Leaving early is allowed and noticed.',look:'An old Rabbit Folk Listener, small, wrapped in a shawl, ears drooping, among candles at the well. No ward ring. The pull shows as violet threads drawing loose things (and the player\'s coat) toward the well.',
+  draw(c){grad(c,W,H,['#1a1418','#3a2a26','#5a3e30']);c.fillStyle='#3a2e28';c.fillRect(0,GY,W,H-GY);c.fillStyle='#7a6a58';c.beginPath();c.ellipse(W*.55,GY,220,50,0,0,7);c.fill();c.fillStyle='#120c10';c.beginPath();c.ellipse(W*.55,GY-6,170,34,0,0,7);c.fill();c.save();c.globalCompositeOperation='lighter';G(c,W*.55,GY-10,200,'#6B4FA8',.45);c.restore();
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;candle(c,W*.55+Math.cos(a)*300,GY+Math.sin(a)*60,90)}lastListener(c,W*.55+250,GY,110);player(c,W*.3,GY,118,{pose:'sit',seat:'#5a4432'});
+   c.strokeStyle='rgba(107,79,168,.55)';c.lineWidth=3;c.setLineDash([8,10]);for(let i=0;i<5;i++){c.beginPath();c.moveTo(W*.3+30,GY-120+i*24);c.quadraticCurveTo(W*.42,GY-160+i*10,W*.55-120,GY-20);c.stroke()}c.setLineDash([]);lb(c,'the room pulls toward the well while she talks',40,60)}},
+ {id:'kings_shadow',n:'King\'s Shadow',lab:'Dawnlight (endgame tomb)',ward:'The hardest adapting ward: three re-forms across all your powers',twist:'Fights with your own kit. The last phase is pure blade and parry, ward gone.',look:'Cassius as he was in the First War: his height, unlit black, a violet haze shell, a long blade. It moves with the player\'s own strings and arts, read back in black and violet. Seven-colour ward.',
+  draw(c){grad(c,W,H,['#14121c','#24202e','#3a3040']);c.fillStyle='#2e2a34';c.fillRect(0,GY,W,H-GY);c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(W*.45,0,W*.6,GY);g.addColorStop(0,'rgba(255,226,150,.5)');g.addColorStop(1,'rgba(255,226,150,.05)');c.fillStyle=g;c.beginPath();c.moveTo(W*.47,0);c.lineTo(W*.53,0);c.lineTo(W*.62,GY);c.lineTo(W*.44,GY);c.fill();c.restore();
+   for(let i=0;i<6;i++){c.fillStyle='#3a3444';c.fillRect(120+i*400,80,60,GY-80)}wardRings(c,W*.62,GY,240,7,2.6);kingsShadow(c,W*.62,GY,118);player(c,W*.32,GY,118);lb(c,'roof shaft of sun sweeps the floor; the ward dies in the last phase',40,60)}}];
+const kl=document.getElementById('klist');
+KS.forEach((K,i)=>{const card=document.createElement('div');card.className='card';card.id='k'+i;card.innerHTML=`<div class="hd"><h3>${K.n}</h3><span><code>BS_${K.id}</code> · ${K.lab}</span></div>`;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;card.appendChild(cv);const c=cv.getContext('2d');K.draw(c);lb(c,'player 1.79 m for scale',40,H-24,'left','16px "JetBrains Mono",monospace','rgba(255,250,240,.6)');
+ card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Look</b>${K.look}</div><div><b>Ward</b>${K.ward}</div><div><b>The twist</b>${K.twist}</div></div>`);kl.appendChild(card)});
+window.__ready=true;
+</script></body></html>

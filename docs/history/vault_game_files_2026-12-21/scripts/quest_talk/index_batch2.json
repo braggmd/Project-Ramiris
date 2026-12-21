@@ -1,0 +1,78 @@
+{
+ "draft": true,
+ "about": "Quest id -> dialogue files that carry its missing steps. 'bridge': steps an existing faction_lines file already covers, as either-checks for quests.py.",
+ "quests": {
+  "q_faction_guard": [
+   "qd_fac_guard_errand",
+   "qd_fac_guard_oath",
+   "qd_fac_guard_turn"
+  ],
+  "q_faction_houses": [
+   "qd_fac_houses_errand",
+   "qd_fac_houses_oath",
+   "qd_fac_houses_seal"
+  ],
+  "q_faction_scholars": [
+   "qd_fac_scholars_errand",
+   "qd_fac_scholars_test",
+   "qd_fac_scholars_oath"
+  ],
+  "q_faction_syndicates": [
+   "qd_fac_synd_errand",
+   "qd_fac_synd_heist",
+   "qd_fac_synd_oath",
+   "qd_fac_synd_turn"
+  ],
+  "q_faction_windborne": [
+   "qd_fac_wind_door",
+   "qd_fac_wind_errand",
+   "qd_fac_wind_test",
+   "qd_fac_wind_oath"
+  ],
+  "q_faction_grove_wardens": [
+   "qd_fac_grove_door",
+   "qd_fac_grove_errand",
+   "qd_fac_grove_test",
+   "qd_fac_grove_oath"
+  ],
+  "q_faction_sea_groups": [
+   "qd_fac_sea_door",
+   "qd_fac_sea_errand",
+   "qd_fac_sea_oath",
+   "qd_fac_sea_turn"
+  ]
+ },
+ "bridge": {
+  "guard": {
+   "door": "fl_guard.door",
+   "test": "fl_guard.fence_honest|fl_guard.fence_framed"
+  },
+  "houses": {
+   "door": "fl_houses.door",
+   "test": "quest.sq_crown_credit.finish",
+   "turn": "fl_houses.kept_own|fl_houses.spent_on_poor"
+  },
+  "scholars": {
+   "door": "fl_scholars.door",
+   "turn": "fl_scholars.fragment_burned|fl_scholars.fragment_kept"
+  },
+  "syndicates": {
+   "door": "fl_syndicate.door"
+  },
+  "sea_groups": {
+   "test": "fl_sea.truce|fl_sea.sold_out"
+  },
+  "windborne": {
+   "turn": "ws.fl_windborne.run=camps|ws.fl_windborne.run=farms|ws.fl_windborne.run=danger|ws.fl_windborne.run=sold"
+  },
+  "grove_wardens": {
+   "turn": "fl_grove.shards_city|fl_grove.shards_hidden|fl_grove.shards_sold"
+  },
+  "veiled_flame": {
+   "door": "veiled_flame.test_on",
+   "errand": "veiled_flame.test_passed",
+   "test": "fl_flame.refused|fl_flame.killed",
+   "turn": "ws.leader=crown"
+  }
+ }
+}

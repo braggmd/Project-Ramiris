@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown. Pointer quest: the content is the priest hunts (q_hunt_*). On a kill-all route it has no scenes and completes at once; the game should not show it as an empty step.
+  "id": "q_main_sc_4_03",
+  "draft": true,
+  "kind": "main",
+  "title": "Leader hunts (Q38, Q39)",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "mb_clock_hunts",
+    "mb_clock_almoner",
+    "mb_clock_shepherd",
+    "mb_clock_mender",
+    "mb_clock_reader",
+    "mb_clock_chandler",
+    "mb_clock_kneel",
+    "lh_hunts_board"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Timed hunts. Each living priest at the end feeds the break",
+      "done": [
+        "scene:mb_clock_hunts",
+        "scene:mb_clock_almoner",
+        "scene:mb_clock_shepherd",
+        "scene:mb_clock_mender",
+        "scene:mb_clock_reader",
+        "scene:mb_clock_chandler",
+        "scene:mb_clock_kneel",
+        "scene:lh_hunts_board"
+      ]
+    },
+    {
+      "id": "fight_4_03",
+      "goal": "Win the fight: The leader hunts.",
+      "done": [
+        "fight:enc_4_03"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.<priest>.state",
+    "quest.main_sc_4_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

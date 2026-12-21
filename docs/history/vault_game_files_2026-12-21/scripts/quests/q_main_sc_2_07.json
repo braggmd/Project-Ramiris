@@ -1,0 +1,71 @@
+{
+  // [DRAFT - Claude] sc_2_07, Talk, Endless Reach. From the Act scene breakdown.
+  "id": "q_main_sc_2_07",
+  "draft": true,
+  "kind": "main",
+  "title": "Rhen Windmane",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_rhen_meet",
+    "a2_rhen_test",
+    "mh_rh_first_ride",
+    "mh_rh_board",
+    "mh_rh_watched",
+    "mh_rh_burned",
+    "mh_rh_herd",
+    "mh_rh_storm",
+    "mh_rh_city",
+    "mh_rh_tavern",
+    "mh_rh_saiya",
+    "mh_rh_white_wall",
+    "mh_board_raid_watched",
+    "mh_board_raid_burned",
+    "mh_board_raid_safe"
+  ],
+  "steps": [
+    {
+      "id": "fight_2_07",
+      "goal": "Win the fight: Herd rights.",
+      "done": [
+        "fight:enc_2_07"
+      ]
+    },
+    {
+      "id": "scene",
+      "goal": "Rhen joins. Herd rights loyalty test",
+      "done": [
+        "scene:a2_rhen_meet",
+        "scene:a2_rhen_test",
+        "scene:mh_rh_first_ride",
+        "scene:mh_rh_board",
+        "scene:mh_rh_watched",
+        "scene:mh_rh_burned",
+        "scene:mh_rh_herd",
+        "scene:mh_rh_storm",
+        "scene:mh_rh_city",
+        "scene:mh_rh_tavern",
+        "scene:mh_rh_saiya",
+        "scene:mh_rh_white_wall",
+        "scene:mh_board_raid_watched",
+        "scene:mh_board_raid_burned",
+        "scene:mh_board_raid_safe"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.rhen.recruited",
+    "quest.main_sc_2_07.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 10,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

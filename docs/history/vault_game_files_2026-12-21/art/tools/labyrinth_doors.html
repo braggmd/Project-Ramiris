@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labyrinth Doors</title>
+<style>
+:root{--bg:#1b1d22;--panel:rgba(30,32,38,.88);--ink:#ece6da;--mute:#a9a296;--acc:#e8a948;--line:rgba(255,255,255,.12)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#1b1d22}}
+:root[data-theme="light"]{--bg:#1b1d22}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+canvas{display:block}
+.panel{position:absolute;left:12px;top:12px;max-width:380px;max-height:calc(100% - 60px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+h1{font:600 20px Georgia,serif;color:var(--acc);margin:0 0 4px}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{background:#2a2d34;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+button.on{background:var(--acc);color:#1d1a14;border-color:var(--acc)}
+#desc h2{font:600 15px Georgia,serif;margin:2px 0 4px}
+#desc p{margin:0 0 6px;font-size:13px}
+#desc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--mute)}
+.row{display:flex;gap:6px;margin-top:10px}
+.foot{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;color:var(--mute);font-size:12px}
+@media (max-width:600px){.panel{left:8px;right:8px;max-width:none;top:8px;padding:10px 12px}#desc ul{display:none}}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>The Seven Doors</h1>
+  <p class="sub">Concept dioramas for the seven labyrinth entrances and the Rabbit Folk mountains. Every door is the same King's arch in pale Inheritance stone; only the place and the power colour change, so a player knows one on sight. 1 unit = 1 m.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="desc"></div>
+  <div class="row"><button id="bDay">Day</button><button id="bDusk" class="on">Dusk</button><button id="bNight">Night</button></div>
+</div>
+<div class="foot">Drag to orbit, right-drag to pan, scroll to zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const OPTS0=0;
+const LIGHT_KEY={day:{sky:0xa9c7e3,fog:0xb9cde0,amb:.55,sun:1.05,sunc:0xfff1d6,glow:.25,hemi:0x9fb6cf},dusk:{sky:0xe6a77a,fog:0xc99a80,amb:.38,sun:.75,sunc:0xffa868,glow:.9,hemi:0x6b5a78},night:{sky:0x14182a,fog:0x1a1f33,amb:.16,sun:.12,sunc:0x8aa0ff,glow:1.6,hemi:0x253055}};
+let mode='dusk',cur=0;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc99a80,500,1800);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,3000);cam.position.set(330,230,480);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-10,20,40);ctl.maxPolarAngle=1.45;ctl.enableDamping=true;
+const amb=new THREE.HemisphereLight(0xffffff,0x6b5a78,.4);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xffa868,.8);sun.position.set(-260,180,140);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-320,right:320,top:320,bottom:-320,near:10,far:1200});scene.add(sun);
+const mk=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={cob:mk('#8d8476'),pave:mk('#a99f8c'),grass:mk('#6f7f4e'),stone:mk('#b8ab92'),dark:mk('#4b4540'),brick:mk('#9a5b43'),plaster:mk('#d9ccb0'),timber:mk('#5b4231'),
+ slate:mk('#4d5563',.7),tile:mk('#a5533a'),verd:mk('#5f9284',.6,.3),gold:mk('#c79a45',.4,.6),water:new THREE.MeshStandardMaterial({color:0x2e5d6a,roughness:.15,metalness:.3}),
+ inh:mk('#e8e2d2',.35,.2)};
+const glowMats=[];
+function glow(c,base){const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:base,roughness:.5});m.userData.base=base;glowMats.push(m);return m}
+const G={lamp:glow(0xffc46b,1),inh:glow(0x9fe6ff,1),win:glow(0xffb35c,.8),beam:new THREE.MeshBasicMaterial({color:0xbff2ff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})};
+const lights=[];
+let root=null,KEEP=[];
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=24,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function cone(p,r,h,x,y,z,m,s=8){const o=SH(new THREE.Mesh(new THREE.ConeGeometry(r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function ring(p,r1,r2,h,y,m,s=96){const sh=new THREE.Shape();sh.absarc(0,0,r2,0,Math.PI*2,false);const ho=new THREE.Path();ho.absarc(0,0,r1,0,Math.PI*2,true);sh.holes.push(ho);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:s});g.rotateX(-Math.PI/2);const o=SH(new THREE.Mesh(g,m));o.position.y=y;p.add(o);return o}
+function disc(p,r,y,m){const o=new THREE.Mesh(new THREE.CircleGeometry(r,96),m);o.rotation.x=-Math.PI/2;o.position.y=y;o.receiveShadow=true;p.add(o);return o}
+function plight(p,x,y,z,c=0xffc46b,i=1,d=90){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);l.userData.base=i;p.add(l);lights.push(l);return l}
+function lamp(p,x,z,y=0){cyl(p,.18,4.2,x,y,z,M.dark,6);const b=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),G.lamp);b.position.set(x,y+4.5,z);p.add(b)}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function gable(p,w,d,h,x,y,z,ry,m){const sh=new THREE.Shape();sh.moveTo(-w/2-.4,0);sh.lineTo(0,h);sh.lineTo(w/2+.4,0);sh.lineTo(-w/2-.4,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:d+.8,bevelEnabled:false});g.translate(0,0,-(d+.8)/2);const o=SH(new THREE.Mesh(g,m));o.position.set(x,y,z);o.rotation.y=ry;p.add(o)}
+function house(p,x,z,ry,w,d,fl,y=0){const h=fl*3.4;const wall=rnd()<.45?M.brick:(rnd()<.5?M.plaster:M.stone);box(p,w,h,d,x,y,z,wall,ry);
+ if(wall===M.plaster)box(p,w+.15,.35,d+.15,x,y+3.3,z,M.timber,ry);
+ gable(p,w,d,Math.min(w,d)*.55,x,y+h,z,ry,rnd()<.6?M.slate:M.tile);
+ const c=Math.cos(ry),s=Math.sin(ry);for(let f=0;f<fl;f++)for(let i=-1;i<=1;i+=2){if(rnd()<.5)continue;const wx=x+c*i*w*.25+s*(d/2+.05),wz=z-s*i*w*.25+c*(d/2+.05);const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1.4),G.win);o.position.set(wx,y+f*3.4+1.9,wz);o.rotation.y=ry;p.add(o)}}
+// town around the centre, skipping spoke streets
+function town(p,rin,rout,spokes,streetW=11){for(let r=rin;r<rout;r+=17){const n=Math.floor(2*Math.PI*r/13);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r*.01;
+ if(spokes.some(s=>{let d=Math.abs(((a-s+Math.PI*3)%(Math.PI*2))-Math.PI);return d*r<streetW}))continue;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<38&&KEEP.some(k=>Math.abs(z-k)<48))continue;
+ const w=8+rnd()*3,d=9+rnd()*4;house(p,x,z,-a+Math.PI/2,w,d,2+Math.floor(rnd()*3+(r<rin+40?1:0)))}}}
+function church(p,z){const g=new THREE.Group();g.position.set(0,0,z);p.add(g);box(g,22,18,48,0,0,-10,M.stone);gable(g,22,48,10,0,18,-10,0,M.slate);
+ box(g,10,34,10,0,0,16,M.stone);cone(g,6.5,24,0,34,16,M.verd,4);box(g,30,12,14,0,0,-28,M.stone);
+ const w=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),G.win);w.position.set(0,24,21.1);g.add(w)}
+function station(p,z){const g=new THREE.Group();g.position.set(0,0,z);p.add(g);box(g,60,14,22,0,0,0,M.brick);
+ const v=SH(new THREE.Mesh(new THREE.CylinderGeometry(14,14,64,24,1,true,0,Math.PI),M.verd));v.rotation.z=Math.PI/2;v.position.set(0,14,22);v.material.side=THREE.DoubleSide;g.add(v);
+ box(g,64,1,30,0,13.5,22,M.dark);box(g,12,24,12,0,0,-6,M.brick);cone(g,7.5,8,0,24,-6,M.slate,4);
+ const ck=new THREE.Mesh(new THREE.CircleGeometry(2.8,24),G.lamp);ck.position.set(0,19,-12.1);ck.rotation.y=Math.PI;g.add(ck)}
+function spokes8(){return [0,1,2,3,4,5,6,7].map(i=>i*Math.PI/4+Math.PI/8)}
+function streets(p,r0,r1,angs,w,y=.05){angs.forEach(a=>{const L=r1-r0;const o=new THREE.Mesh(new THREE.PlaneGeometry(L,w),M.cob);o.rotation.x=-Math.PI/2;o.rotation.z=-a;o.position.set(Math.cos(a)*(r0+L/2),y,Math.sin(a)*(r0+L/2));o.receiveShadow=true;p.add(o)})}
+function axis(p,r0,r1,w){const L=r1-r0;[1,-1].forEach(sg=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,L),M.pave);o.rotation.x=-Math.PI/2;o.position.set(0,.06,sg*(r0+L/2));o.receiveShadow=true;p.add(o)})}
+function base(p,hole=0){const mkR=(a,b,y,m)=>{const g=hole?new THREE.Mesh(new THREE.RingGeometry(Math.max(a,hole),b,96),m):new THREE.Mesh(new THREE.CircleGeometry(b,96),m);g.rotation.x=-Math.PI/2;g.position.y=y;g.receiveShadow=true;p.add(g)};mkR(0,420,0,M.grass);mkR(0,300,.02,M.cob.clone());}
+function tree(p,x,z,y=0){cyl(p,.35,3,x,y,z,M.timber,5);const t=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,0),mk('#4f6b3a'));t.position.set(x,y+4.6,z);SH(t);p.add(t)}
+
+const SNOW=mk('#eef1f4',.9),ROCK=mk('#6f6a64',.95),ROCK2=mk('#837c72',.95),BAS=mk('#4a4c58',.85),ICE=mk('#cfe3ea',.3);
+let PH=32;
+function ground(p){const g=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),M.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;p.add(g);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(900,520),M.cob);c.rotation.x=-Math.PI/2;c.position.set(0,.03,260);c.receiveShadow=true;p.add(c);
+ const lake=new THREE.Mesh(new THREE.PlaneGeometry(1400,560),M.water);lake.rotation.x=-Math.PI/2;lake.position.set(0,.2,-440);p.add(lake);
+ // jail island and causeway
+ cyl(p,26,6,0,-2,-360,ROCK,14);cyl(p,16,26,0,4,-360,BAS,16);cone(p,19,14,0,30,-360,M.slate,16);cyl(p,6,34,14,4,-350,BAS,10);cone(p,7.4,9,14,38,-350,M.slate,10);
+ for(let z=-170;z>-336;z-=12){box(p,9,1.6,12.2,0,0,z,M.stone);if(Math.abs(z)%36<12)cyl(p,1.6,1.2,0,-1,z,M.stone,8)}
+ for(let z=-170;z>-336;z-=24){lamp(p,4,z,1.6);lamp(p,-4,z-12,1.6)}
+ // core houses to the south
+ for(let i=0;i<520;i++){const x=(rnd()-.5)*800,z=160+rnd()*380;if(Math.abs(x)<22)continue;if(Math.abs(x)<60&&z<260)continue;house(p,x,z,(rnd()<.5?0:Math.PI/2)+(rnd()-.5)*.3,8+rnd()*3,9+rnd()*3,2+Math.floor(rnd()*3))}
+ for(let i=0;i<140;i++){const x=(rnd()-.5)*1200,z=-180+rnd()*-20-(rnd()<.5?0:0);const xx=(rnd()<.5?-1:1)*(150+rnd()*450),zz=-140+rnd()*280;tree(p,xx,zz)}}
+function plateau(p,w,d,h,seg=9){ // rough rock block with snow top
+ const g=new THREE.CylinderGeometry(1,1.12,1,seg,3);const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(y>-.5&&y<.5){pos.setX(i,pos.getX(i)*(1+(rnd()-.5)*.08));pos.setZ(i,pos.getZ(i)*(1+(rnd()-.5)*.08))}}g.computeVertexNormals();
+ const o=SH(new THREE.Mesh(g,ROCK));o.scale.set(w/2,h,d/2);o.position.y=h/2;o.rotation.y=Math.PI/seg;p.add(o);
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,seg),SNOW);t.scale.set(w/2-.5,.6,d/2-.5);t.position.y=h+.3;t.rotation.y=Math.PI/seg;t.receiveShadow=true;p.add(t);
+ for(let i=0;i<26;i++){const a=rnd()*Math.PI*2;const r=1.05+rnd()*.08;const b=SH(new THREE.Mesh(new THREE.DodecahedronGeometry(4+rnd()*7,0),rnd()<.5?ROCK:ROCK2));b.position.set(Math.cos(a)*w/2*r,rnd()*h*.6,Math.sin(a)*d/2*r);p.add(b)}}
+function flight(p,x0,z0,x1,z1,y0,y1,w,rail=true){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.round((y1-y0)/.36));const a=Math.atan2(x1-x0,z1-z0);
+ for(let i=0;i<n;i++){const u=i/n;const s=SH(new THREE.Mesh(new THREE.BoxGeometry(w,(y1-y0)/n+.05,L/n+.05),M.stone));s.position.set(x0+(x1-x0)*u,y0+(y1-y0)*(i+.5)/n-(y1-y0)/n/2,z0+(z1-z0)*u);s.rotation.y=a;
+  s.scale.y=1;s.position.y=y0+(y1-y0)*(i+1)/n-((y1-y0)/n)/2;p.add(s);
+  const sup=SH(new THREE.Mesh(new THREE.BoxGeometry(w,1,L/n+.05),ROCK2));sup.scale.y=Math.max(.1,y0+(y1-y0)*i/n);sup.position.set(s.position.x,sup.scale.y/2,s.position.z);sup.rotation.y=a;p.add(sup)}
+ if(rail)[-1,1].forEach(sd=>{const g=new THREE.Group();p.add(g);const mx=(x0+x1)/2,mz=(z0+z1)/2;const r=SH(new THREE.Mesh(new THREE.BoxGeometry(.6,1.1,Math.hypot(L,y1-y0)),M.stone));r.position.set(mx+Math.cos(a)*sd*w/2,(y0+y1)/2+.9,mz-Math.sin(a)*sd*w/2);r.rotation.order='YXZ';r.rotation.y=a;r.rotation.x=-Math.atan2(y1-y0,L);p.add(r)})}
+function landing(p,x,z,y,w,d){box(p,w,1,d,x,y-1,z,M.stone);box(p,w,y-1,d,x,0,z,ROCK2);lamp(p,x-w/2+1,z,y);lamp(p,x+w/2-1,z,y)}
+function tw(p,r,h,x,y,z,mat=BAS,roof=M.slate,rh=null){cyl(p,r,h,x,y,z,mat,14);cone(p,r*1.25,rh??r*1.6,x,y+h,z,roof,14)}
+function wallLine(p,pts,y,h,t,mat=BAS){for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);box(p,t,h,L,(a[0]+b[0])/2,y,(a[1]+b[1])/2,mat,Math.atan2(b[0]-a[0],b[1]-a[1]));
+ const n=Math.floor(L/3);for(let k=0;k<n;k++){const u=(k+.5)/n;box(p,1.2,1.1,1.2,a[0]+(b[0]-a[0])*u,y+h,a[1]+(b[1]-a[1])*u,mat)}}}
+function bell(p,x,y,z,s=1){const b=SH(new THREE.Mesh(new THREE.CylinderGeometry(1.1*s,2.2*s,3*s,16,1,true),M.gold));b.material.side=THREE.DoubleSide;b.position.set(x,y,z);p.add(b);cyl(p,.3*s,.6*s,x,y+1.5*s,z,M.gold,8)}
+function hall(p,x,z,w,d,h,y,ry=0,mat=BAS){box(p,w,h,d,x,y,z,mat,ry);gable(p,w,d,w*.45,x,y+h,z,ry+Math.PI/2,M.slate);
+ const c=Math.cos(ry),s=Math.sin(ry);for(let i=-2;i<=2;i++){const o=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.4),G.win);o.position.set(x+c*(i*d/5.5)*0+ s*0 + (ry?0:w/2+.05), y+h*.55, z+(ry?w/2+.05:i*d/5.5));o.rotation.y=ry?0:Math.PI/2;if(ry){o.position.x=x+i*d/5.5}p.add(o)}}
+function spinePillar(p,x,z,y,h){cyl(p,3.4,h,x,y,z,M.inh,8,1.4);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const s=new THREE.Mesh(new THREE.BoxGeometry(.3,h*.8,.3),G.inh);s.position.set(x+Math.cos(a)*2.4,y+h*.45,z+Math.sin(a)*2.4);p.add(s)}
+ const o=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12),G.inh);o.position.set(x,y+h+2,z);p.add(o);plight(p,x,y+h,z,0x9fe6ff,1.6,160)}
+
+const OPTS=[
+ {k:'1 Pyre',cam:[110,60,170,15],n:'1. Pyre: the Ember Door under the Observatory',p:'Labyrinth 1, the first scripted door. It is cut into the side of the Verdant Crowns hill, right under the Aetherium Observatory, a short walk from the city wall. A worn stone stair drops from the observatory path to a pale Inheritance arch. Ember rings turn in the doorway, and thin orange seams glow in the rock around it, as if the hill is warm inside.',
+  l:['Power: Pyre (thermal, hot) · Virtue: Temperance','Found by story: the Awakening vision points here','Reads at a run: white dome above, orange door below','Braziers on the stair are cold until the player lights them']},
+ {k:'2 Hoarfrost',cam:[-150,80,200,30],n:'2. Hoarfrost: the Ice Dungeon',p:'Labyrinth 2, west of the city. The door is sealed inside a glacier tongue that pours between two cliffs. The arch shows through clear blue ice, and the path in runs beside a frozen waterfall. Ice spikes lean over the path like teeth. Pale rings turn behind the ice, slow as breath.',
+  l:['Power: Hoarfrost (thermal, cold) · Virtue: Chastity','Found by story: named after Lockdown','The frozen waterfall is a climb route once the player has Hoarfrost','Pyre from Labyrinth 1 melts the first seal: the two thermals meet here']},
+ {k:'3 Volt',cam:[200,110,220,50],n:'3. Volt: Stormheart under Thunder\'s Crown',p:'The Endless Reach is flat grass to the horizon, so you see Thunder\'s Crown for an hour before you arrive: a ring of black split spires under a cloud that never leaves. Lightning walks between the spire tips. The door is at the foot of the tallest spire, in the middle of the ring, where the grass is burnt in rings.',
+  l:['Power: Volt · Virtue: Diligence','Found on the map after Labyrinth 2 · Rhen Windmane can guide','Silhouette visible across the whole Reach','Iron rods the Clans planted mark the safe path in']},
+ {k:'4 Aqua',cam:[160,70,200,10],n:'4. Aqua: the Shallows',p:'On the south-east coast the sea runs out for half a mile at low tide. A ring of standing stones rises from the shallows, and in its middle is an arch half under water, glowing deep blue from below. At low tide a line of stepping stones leads out. At high tide you swim, or freeze a path with Hoarfrost.',
+  l:['Power: Aqua · Virtue: Kindness','Found on the map after Labyrinth 2','Tide clock: low tide walk, high tide swim or freeze','The only door you reach by water']},
+ {k:'5 Thrum',cam:[0,60,230,30],n:'5. Thrum: Ironroot Cathedral',p:'Deep in the Verdant Veil, two rows of giant iron-barked trees lean together into a natural nave. Hollow seed pods hang from the branches like bells and ring when the trees shift. At the far end, the roots of the biggest tree knot around a pale arch, and teal rings turn inside it to the beat of the bells.',
+  l:['Power: Thrum (resonant) · Virtue: Charity','Found on the map, farther away · Kaelin or Lirael can guide','The walk up the nave is the approach: the bells answer your footsteps','Sound puzzles start before the door']},
+ {k:'6 Draw',cam:[10,150,170,-50],n:'6. Draw: below the deepest warren',p:'Hidden in the Frostshatter Peaks, below the Warrenkin\'s deepest warren. A round shaft drops into the mountain, ringed by Rabbit Folk ledges and lamps. At the bottom the pull of the earth is wrong: rocks float, dust falls upward, and a dark arch with violet rings waits on an island of stone hanging over nothing.',
+  l:['Power: Draw (gravity) · Virtue: Humility','Hidden: only the Warrenkin can show the way','The farthest place from the city','Optional for the ending, needed to complete the game fully']},
+ {k:'7 Dawnlight',cam:[60,60,150,20],n:'7. Dawnlight: the First King\'s tomb',p:'Under the north-west temple, where the Awakening vision begins. The temple sits on a hill of pale stone. Below its steps is the tomb door, sealed by a single line of light from the sky to the threshold. Seven empty sockets ring the arch, one for each power. The door opens only at the end.',
+  l:['Power: Dawnlight · Virtue: Patience','Seen in Act 1, opened in Act 5','Seven sockets: the player sees early how many doors there are','The line of light is the First King\'s seal']},
+ {k:'Rabbit Folk',cam:[140,110,300,50],n:'The Frostshatter Peaks: Rabbit Folk mountains',p:'The Warrenkin live inside the mountains, not on them. What you see from outside are round doors on terraced ledges, timber stairs and rope bridges between the faces, chimneys breathing out of the snow, and big brass listening horns on the high ridges, turned to hear footsteps far below. Lamps glow in the round windows at night. Nothing is built higher than it needs to be.',
+  l:['Round doors, many exits: warrens built to bolt','Listening horns: they hear you coming long before you see them','Terraced ledges and rope bridges: the player\'s climb route','The deepest warren hides the way to Labyrinth 6']}
+];
+const ANIMS=[];
+const PCOL={pyre:0xff7a2e,frost:0x96c4ff,volt:0xc77dff,aqua:0x245cdc,thrum:0x3fe0b0,draw:0x6b4fa8,dawn:0xffe296};
+function gnd(p,col,size=1400){const g=new THREE.Mesh(new THREE.PlaneGeometry(size,size),mk(col,.95));g.rotation.x=-Math.PI/2;g.receiveShadow=true;p.add(g);return g}
+function vc(c){return new THREE.Color(c)}
+// noisy mountain with snow by height
+function peak(p,x,z,r,h,snow=.6,rock='#6f6a64',seg=10,y=0){const g=new THREE.ConeGeometry(r,h,seg,7);const pos=g.attributes.position;const col=[];
+ for(let i=0;i<pos.count;i++){const yy=pos.getY(i);if(yy<h/2-.01){const k=1+(rnd()-.5)*.35;pos.setX(i,pos.getX(i)*k);pos.setZ(i,pos.getZ(i)*k);pos.setY(i,yy+(rnd()-.5)*h*.05)}
+  const t=(pos.getY(i)+h/2)/h;const c=t>snow+(rnd()-.5)*.08?vc('#eef1f4'):vc(rock).lerp(vc('#857d70'),rnd()*.4);col.push(c.r,c.g,c.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const o=SH(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true})));o.position.set(x,y+h/2,z);o.rotation.y=rnd()*6;p.add(o);return o}
+function boulder(p,x,y,z,s,m=ROCK){const b=SH(new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),m));b.position.set(x,y,z);b.rotation.set(rnd()*3,rnd()*3,rnd()*3);p.add(b);return b}
+function pine(p,x,z,y=0,s=1,snow=false){cyl(p,.4*s,3*s,x,y,z,M.timber,5);for(let i=0;i<3;i++)cone(p,(3.2-i*.8)*s,4*s,x,y+(2+i*2.2)*s,z,snow&&i==2?SNOW:mk('#3f5a36'),7)}
+function oak(p,x,z,y=0,s=1){cyl(p,.6*s,5*s,x,y,z,M.timber,6);const t=SH(new THREE.Mesh(new THREE.IcosahedronGeometry(4.5*s,0),mk('#56723f')));t.position.set(x,y+7*s,z);p.add(t)}
+// the King's door: pale Inheritance arch, dark doorway, turning rings in the power colour
+function kingDoor(p,x,y,z,ry,colr,s=1,o={}){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);p.add(g);
+ const C=glow(colr,1.4);const W=o.mat||M.inh;
+ box(g,3,14,3,-7,0,0,W);box(g,3,14,3,7,0,0,W);
+ const a=SH(new THREE.Mesh(new THREE.TorusGeometry(7,1.6,8,24,Math.PI),W));a.position.set(0,14,0);g.add(a);
+ box(g,20,1.2,6,0,-.6,1,W);
+ const d=new THREE.Mesh(new THREE.PlaneGeometry(11,14),mk('#0d0b10',1));d.position.set(0,7,-.6);g.add(d);
+ const dt=new THREE.Mesh(new THREE.CircleGeometry(5.5,24,0,Math.PI),mk('#0d0b10',1));dt.position.set(0,14,-.6);g.add(dt);
+ for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(3.2+i*1.3,.22,8,40),C);r.position.set(0,9,.4+i*.3);g.add(r);ANIMS.push(t=>{r.rotation.x=Math.sin(t*.6+i)*.6;r.rotation.y=t*(.4+i*.25)})}
+ const k=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),C);k.position.set(0,9,.4);g.add(k);
+ // keystone glyph strip
+ const st=new THREE.Mesh(new THREE.PlaneGeometry(.5,8),C);st.position.set(-7,7,1.56);g.add(st);const st2=st.clone();st2.position.x=7;g.add(st2);
+ const L=new THREE.PointLight(colr,2,90,2);L.position.set(0,9,6);L.userData.base=2;g.add(L);lights.push(L);
+ return g}
+function bolt(p,x0,y0,z0,x1,y1,z1,colr,n=8){const C=new THREE.MeshBasicMaterial({color:colr});const pts=[];for(let i=0;i<=n;i++){const u=i/n;pts.push(new THREE.Vector3(x0+(x1-x0)*u+(i&&i<n?(rnd()-.5)*12:0),y0+(y1-y0)*u,z0+(z1-z0)*u+(i&&i<n?(rnd()-.5)*12:0)))}
+ const g=new THREE.Group();p.add(g);for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1];const L=a.distanceTo(b);const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,L,4),C);m.position.copy(a).lerp(b,.5);m.lookAt(b);m.rotateX(Math.PI/2);g.add(m)}return g}
+function brazier(p,x,z,y,lit){cyl(p,.4,3,x,y,z,M.dark,6);cyl(p,1.4,1,x,y+3,z,M.dark,10,1.8);if(lit){const f=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,8),glow(0xff8a3a,1.6));f.position.set(x,y+5.1,z);p.add(f)}}
+
+// 1 Pyre
+function bPyre(p){gnd(p,'#6f7f4e');
+ const hill=SH(new THREE.Mesh(new THREE.SphereGeometry(90,28,14,0,Math.PI*2,0,Math.PI/2),mk('#6a7a48',.95)));hill.scale.set(1,.55,1);hill.position.set(0,0,-95);p.add(hill);
+ // cut face in the hill for the door
+ box(p,60,34,30,0,0,-12,mk('#7a7060',.95));for(let i=0;i<14;i++)boulder(p,-34+rnd()*68,rnd()*20,0+rnd()*8,3+rnd()*4,ROCK2);
+ kingDoor(p,0,0,3.5,0,PCOL.pyre,1.1);
+ // glowing seams
+ const S=glow(0xff6a20,1.3);for(let i=0;i<9;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.5,6+rnd()*12,.3),S);s.position.set((rnd()<.5?-1:1)*(14+rnd()*14),6+rnd()*18,3.3);s.rotation.z=(rnd()-.5)*.9;p.add(s)}
+ // stair from the observatory path
+ flight(p,50,60,14,20,0,0.1,8,false);for(let i=0;i<4;i++)brazier(p,-10+i*20*(i%2?1:-1)*0+(-14+i*9.3),14,0,i<2);
+ // observatory on the hill top
+ const y0=49;cyl(p,20,12,0,y0-2,-95,M.stone,28);const dm=SH(new THREE.Mesh(new THREE.SphereGeometry(18,28,14,0,Math.PI*2,0,Math.PI/2),mk('#e9e4d8',.5)));dm.position.set(0,y0+10,-95);p.add(dm);
+ box(p,4,18,2,0,y0+12,-79,mk('#2a2a30'),0);const tel=SH(new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.4,22,12),M.gold));tel.position.set(0,y0+26,-85);tel.rotation.x=-.8;p.add(tel);
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4;tw(p,4,18,Math.cos(a)*26,y0-4,-95+Math.sin(a)*26,M.stone,M.verd)}
+ // path up and the city wall in the distance
+ for(let i=0;i<30;i++){const a=rnd()*Math.PI*2,r=100+rnd()*200;oak(p,Math.cos(a)*r,-60+Math.sin(a)*r,0,.9+rnd()*.6)}
+ wallLine(p,[[-400,240],[-100,200],[200,230],[420,180]],0,14,5,M.stone);for(let i=0;i<5;i++)tw(p,6,22,-300+i*160,0,220-(i%2)*20,M.stone,M.slate);
+ plight(p,0,10,30,0xff7a2e,1.4,120)}
+
+// 2 Hoarfrost
+function bFrost(p){gnd(p,'#e8edf1');const IC=new THREE.MeshStandardMaterial({color:0xbfe2f2,roughness:.15,metalness:.1,transparent:true,opacity:.55});
+ peak(p,-90,-60,90,130,.25,'#5a5f68');peak(p,90,-60,90,140,.25,'#5a5f68');peak(p,0,-170,120,190,.3,'#555a64');
+ // glacier tongue
+ const gl=SH(new THREE.Mesh(new THREE.BoxGeometry(70,40,90),IC));gl.position.set(0,20,-30);p.add(gl);
+ kingDoor(p,0,0,-6,0,PCOL.frost,1.2,{mat:mk('#e6eef3',.3)});
+ const front=new THREE.Mesh(new THREE.BoxGeometry(40,30,4),IC);front.position.set(0,15,6);p.add(front);
+ // frozen waterfall
+ const fw=SH(new THREE.Mesh(new THREE.CylinderGeometry(6,12,70,10,4,true,0,Math.PI),mk('#d9f0fa',.2)));fw.position.set(48,35,-8);fw.rotation.y=Math.PI;p.add(fw);
+ // spikes
+ for(let i=0;i<40;i++){const x=(rnd()-.5)*120,z=10+rnd()*80;if(Math.abs(x)<9)continue;const c=SH(new THREE.Mesh(new THREE.ConeGeometry(1.5+rnd()*2.5,8+rnd()*18,6),ICE));c.position.set(x,4,z);c.rotation.set((rnd()-.5)*.6,0,(rnd()-.5)*.6);p.add(c)}
+ for(let i=0;i<30;i++)pine(p,(rnd()<.5?-1:1)*(70+rnd()*200),40+rnd()*200,0,1+rnd()*.6,true);
+ for(let i=0;i<10;i++){lamp(p,-6,20+i*14);}
+ plight(p,0,12,14,0x96c4ff,1.6,120)}
+
+// 3 Volt
+function bVolt(p){gnd(p,'#8a8f55');const BL=mk('#26252d',.9);
+ for(let r=10;r<70;r+=12){const o=new THREE.Mesh(new THREE.RingGeometry(r,r+4,64),mk('#3b3528'));o.rotation.x=-Math.PI/2;o.position.y=.05;p.add(o)}
+ const tips=[];for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=60+rnd()*10;const h=50+rnd()*40;const s=SH(new THREE.Mesh(new THREE.CylinderGeometry(1,7,h,6),BL));s.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);s.rotation.z=(rnd()-.5)*.25;p.add(s);tips.push([s.position.x,h,s.position.z])}
+ const main=SH(new THREE.Mesh(new THREE.CylinderGeometry(3,16,130,7),BL));main.position.set(0,65,-10);p.add(main);
+ kingDoor(p,0,0,6,0,PCOL.volt,1);
+ const cl=new THREE.Mesh(new THREE.CylinderGeometry(160,120,26,24),mk('#3a3a4a',1));cl.position.set(0,170,-10);p.add(cl);
+ const BG=[];for(let i=0;i<9;i++){const a=tips[i],b=tips[(i+3)%9];BG.push(bolt(p,a[0],a[1],a[2],b[0],b[1]+10,b[2],0xd9a8ff,6))}
+ BG.push(bolt(p,0,160,-10,0,130,-10,0xe6c8ff,5));
+ ANIMS.push(t=>BG.forEach((g,i)=>g.visible=Math.sin(t*7+i*2.3)>.55));
+ for(let i=0;i<14;i++){const z=80+i*14;cyl(p,.4,8,(i%2?-6:6),0,z,M.dark,5);const tp=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),glow(PCOL.volt,1));tp.position.set(i%2?-6:6,8.4,z);p.add(tp)}
+ for(let i=0;i<60;i++){const x=(rnd()-.5)*900,z=(rnd()-.5)*900;if(Math.hypot(x,z)<120)continue;cone(p,1+rnd(),2+rnd()*2,x,0,z,mk('#9a9a5a'),5)}
+ plight(p,0,140,-10,0xc77dff,2,300)}
+
+// 4 Aqua
+function bAqua(p){gnd(p,'#d9c99a');const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,900),M.water);sea.rotation.x=-Math.PI/2;sea.position.set(0,1.2,-300);p.add(sea);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(1400,140),new THREE.MeshStandardMaterial({color:0x5c9aa6,roughness:.1,metalness:.2,transparent:true,opacity:.7}));sh.rotation.x=-Math.PI/2;sh.position.set(0,1.25,90);p.add(sh);
+ const glowW=new THREE.Mesh(new THREE.CircleGeometry(30,40),new THREE.MeshBasicMaterial({color:PCOL.aqua,transparent:true,opacity:.45}));glowW.rotation.x=-Math.PI/2;glowW.position.set(0,1.3,-40);p.add(glowW);ANIMS.push(t=>glowW.material.opacity=.35+.15*Math.sin(t*1.3));
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const s=box(p,5,14+rnd()*8,3,Math.cos(a)*40,-1,-40+Math.sin(a)*40,M.stone,-a);s.rotation.z=(rnd()-.5)*.15}
+ kingDoor(p,0,-4,-40,0,PCOL.aqua,1.1);
+ for(let i=0;i<11;i++)cyl(p,3,2.2,(i%2?3:-3)+(rnd()-.5)*3,0,140-i*16,M.stone,8);
+ for(let i=0;i<20;i++)boulder(p,(rnd()-.5)*300,0,80+rnd()*120,2+rnd()*5,ROCK2);
+ // cliffs and a fishing hut on shore
+ for(let i=0;i<8;i++)peak(p,-300+i*90,260+rnd()*40,60,40+rnd()*30,2,'#8a7f6a',8);
+ box(p,14,7,10,70,0,180,M.timber);gable(p,14,10,5,70,7,180,0,M.slate);for(let i=0;i<4;i++)cyl(p,.5,4,60-i*8,-1,160-i*4,M.timber,5);
+ plight(p,0,6,-40,0x3f7cff,2,140)}
+
+// 5 Thrum
+function bThrum(p){gnd(p,'#4e5f3a');const BARK=mk('#4a4440',.9),LEAF=mk('#3d5a34',.9);const pods=[];
+ for(let i=0;i<7;i++)[-1,1].forEach(sd=>{const z=120-i*34,x=sd*34;const tr=SH(new THREE.Mesh(new THREE.CylinderGeometry(4,7,90,8),BARK));tr.position.set(x,45,z);tr.rotation.z=-sd*.22;p.add(tr);
+  const top=SH(new THREE.Mesh(new THREE.IcosahedronGeometry(26,0),LEAF));top.position.set(x-sd*24,92,z);top.scale.set(1,.55,1);p.add(top);
+  for(let k=0;k<3;k++){const pd=SH(new THREE.Mesh(new THREE.SphereGeometry(2,10,8),mk('#8a7a4a',.5,.3)));pd.scale.y=1.6;pd.position.set(x-sd*(10+k*7),70-k*6,z+(rnd()-.5)*8);p.add(pd);pods.push(pd);
+   const st=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,8),M.dark);st.position.set(pd.position.x,pd.position.y+6,pd.position.z);p.add(st)}
+  for(let k=0;k<4;k++){const rt=SH(new THREE.Mesh(new THREE.CylinderGeometry(.8,2,18,6),BARK));rt.position.set(x+sd*6,2,z+(k-1.5)*6);rt.rotation.z=sd*1.1;rt.rotation.y=(k-1.5)*.4;p.add(rt)}});
+ ANIMS.push(t=>pods.forEach((d,i)=>d.rotation.z=Math.sin(t*1.5+i)*.15));
+ // apse tree with roots around the door
+ const big=SH(new THREE.Mesh(new THREE.CylinderGeometry(14,24,120,10),BARK));big.position.set(0,60,-140);p.add(big);
+ const crown=SH(new THREE.Mesh(new THREE.IcosahedronGeometry(50,1),LEAF));crown.position.set(0,135,-140);crown.scale.y=.6;p.add(crown);
+ kingDoor(p,0,0,-112,0,PCOL.thrum,1.1);
+ for(let k=0;k<10;k++){const a=(k/9-.5)*2.6;const rt=SH(new THREE.Mesh(new THREE.TorusGeometry(16+rnd()*6,1.8,6,10,Math.PI*.7),BARK));rt.position.set(Math.sin(a)*8,0,-118);rt.rotation.set(0,a,Math.PI*.15);p.add(rt)}
+ // nave floor path and teal motes
+ box(p,16,.3,240,0,0,0,mk('#6b6150'));
+ const motes=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.4,6,4),glow(PCOL.thrum,1.2));m.position.set((rnd()-.5)*40,5+rnd()*40,-120+rnd()*240);p.add(m);motes.push([m,m.position.y,rnd()*6])}
+ ANIMS.push(t=>motes.forEach(([m,y,o])=>m.position.y=y+Math.sin(t+o)*2));
+ for(let i=0;i<60;i++){const x=(rnd()<.5?-1:1)*(70+rnd()*300),z=(rnd()-.5)*600;oak(p,x,z,0,1.2+rnd())}
+ plight(p,0,12,-100,0x3fe0b0,1.6,140)}
+
+// 6 Draw
+function bDraw(p){
+ [[-160,-80,120,200],[150,-110,130,230],[0,-260,180,300],[-260,120,110,150],[260,100,100,170]].forEach(([x,z,r,h])=>peak(p,x,z,r,h,.35,'#5d606b',11));
+ // the shaft: a ring of rock walls with ledges, cut open toward the camera
+ const R0=48,DEP=110;const SH2=mk('#4e4b55',.95);
+ for(let i=0;i<26;i++){const a=i/26*Math.PI*2;if(a>Math.PI*.15&&a<Math.PI*.85)continue;box(p,14,DEP+6,10,Math.cos(a)*R0,-DEP,Math.sin(a)*R0,SH2,-a+Math.PI/2)}
+ const pit=new THREE.Mesh(new THREE.CircleGeometry(R0,40),mk('#120c1c',1));pit.rotation.x=-Math.PI/2;pit.position.y=-DEP;p.add(pit);
+ // ledges with round doors and lamps going down
+ for(let k=0;k<5;k++){const y=-12-k*20;for(let i=0;i<3;i++){const a=Math.PI*1.1+i*.45+k*.2;const x=Math.cos(a)*(R0-6),z=Math.sin(a)*(R0-6);box(p,10,1,7,x,y,z,M.timber,-a+Math.PI/2);lamp(p,x,z,y+1);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(2.4,20),mk('#1a1410'));d.position.set(Math.cos(a)*(R0-9.9),y+3.2,Math.sin(a)*(R0-9.9));d.lookAt(0,y+3.2,0);p.add(d)}}
+ // the ground surface around with a hole: big ring
+ const top=new THREE.Mesh(new THREE.RingGeometry(R0+5,400,48),mk('#e6ebef',.95));top.rotation.x=-Math.PI/2;top.position.y=.1;p.add(top);
+ // floating island with the door
+ const isl=new THREE.Group();p.add(isl);const rk=SH(new THREE.Mesh(new THREE.ConeGeometry(18,26,8),mk('#3c3646')));rk.rotation.x=Math.PI;rk.position.y=-13;isl.add(rk);box(isl,30,2,22,0,-1,0,mk('#4a4452'));
+ kingDoor(isl,0,0,0,0,PCOL.draw,.9,{mat:mk('#cfc6dc',.4)});
+ ANIMS.push(t=>{isl.position.y=-70+Math.sin(t*.5)*2;isl.rotation.y=Math.sin(t*.2)*.15});
+ const fl=[];for(let i=0;i<24;i++){const a=rnd()*Math.PI*2,r=10+rnd()*34;const b=boulder(p,Math.cos(a)*r,-100+rnd()*90,Math.sin(a)*r,1+rnd()*3,mk('#5a5266'));fl.push([b,b.position.y,rnd()*6])}
+ ANIMS.push(t=>fl.forEach(([b,y,o])=>{b.position.y=y+Math.sin(t*.6+o)*3;b.rotation.y=t*.2+o}));
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(20,30,110,24,1,true),new THREE.MeshBasicMaterial({color:PCOL.draw,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=-55;p.add(beam);
+ // warren mouth above
+ for(let i=0;i<3;i++){const a=Math.PI*1.35+i*.3;const x=Math.cos(a)*(R0+18),z=Math.sin(a)*(R0+18);box(p,12,6,8,x,0,z,M.stone,-a+Math.PI/2)}
+ plight(p,0,-60,0,0x6b4fa8,2.4,160)}
+
+// 7 Dawnlight
+function bDawn(p){gnd(p,'#7c8456');
+ const hill=SH(new THREE.Mesh(new THREE.CylinderGeometry(70,110,30,12),mk('#cfc5ae',.8)));hill.position.set(0,15,-140);p.add(hill);
+ // temple on top
+ const y=30;box(p,70,3,50,0,y,-150,M.inh);for(let i=-3;i<=3;i++)[-22,22].forEach(z=>cyl(p,1.8,20,i*10,y+3,-150+z,M.inh,12));box(p,74,3,52,0,y+23,-150,M.inh);gable(p,74,52,9,0,y+26,-150,0,M.inh);
+ box(p,30,14,20,0,y+3,-155,mk('#d8d0bd',.6));
+ // steps down the front
+ flight(p,-34,-74,-34,-22,y,0,12,false);flight(p,34,-74,34,-22,y,0,12,false);
+ // tomb door at the foot of the hill, set in the hillside under the steps
+ box(p,44,24,12,0,0,-48,mk('#bfb5a0',.8));kingDoor(p,0,0,-41.5,0,PCOL.dawn,1.2,{mat:mk('#f1ead8',.3)});
+ for(let i=0;i<7;i++){const a=Math.PI*(.1+.8*i/6);const s=new THREE.Mesh(new THREE.CircleGeometry(1.1,16),mk('#1d1a16'));s.position.set(Math.cos(a)*13,11+Math.sin(a)*13,-41.3);p.add(s);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.2,.25,6,16),M.gold);rim.position.copy(s.position);p.add(rim)}
+ // line of light seal
+ const ln=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,600,8),new THREE.MeshBasicMaterial({color:PCOL.dawn,transparent:true,opacity:.85}));ln.position.set(0,300,-39);p.add(ln);
+ const halo=new THREE.Mesh(new THREE.CylinderGeometry(3,3,600,12,1,true),new THREE.MeshBasicMaterial({color:PCOL.dawn,transparent:true,opacity:.18,depthWrite:false}));halo.position.copy(ln.position);p.add(halo);ANIMS.push(t=>halo.material.opacity=.14+.08*Math.sin(t*2));
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cyl(p,1.2,6+rnd()*4,Math.cos(a)*130,0,-140+Math.sin(a)*130,M.inh,8)}
+ for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,r=160+rnd()*250;pine(p,Math.cos(a)*r,-140+Math.sin(a)*r,0,1.3)}
+ plight(p,0,30,-10,0xffe296,.5,80)}
+
+// Rabbit Folk mountains
+function roundDoor(p,x,y,z,ry,s=1){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
+ const d=new THREE.Mesh(new THREE.CircleGeometry(2.4*s,20),mk('#3b2a1e'));d.position.set(0,2.4*s,.1);g.add(d);
+ const f=new THREE.Mesh(new THREE.TorusGeometry(2.5*s,.35*s,6,20),M.timber);f.position.set(0,2.4*s,.15);g.add(f);
+ const w=new THREE.Mesh(new THREE.CircleGeometry(.8*s,12),G.win);w.position.set(3.8*s,3*s,.12);g.add(w);
+ const k=new THREE.Mesh(new THREE.SphereGeometry(.25*s,6,4),M.gold);k.position.set(1.2*s,2.2*s,.3);g.add(k);return g}
+function horn(p,x,y,z,ry,s=1){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);cyl(g,.6*s,8*s,0,0,0,M.timber,6);
+ const h=SH(new THREE.Mesh(new THREE.CylinderGeometry(4*s,.6*s,10*s,16,1,true),mk('#967848',.4,.6)));h.material.side=THREE.DoubleSide;h.rotation.x=Math.PI/2.2;h.position.set(0,10*s,4*s);g.add(h);return g}
+function bRabbit(p){gnd(p,'#e9eef1');
+ const PK=[[0,-230,170,400],[-175,-140,110,200],[175,-150,110,210],[-230,-160,150,260],[230,-180,160,280],[-110,-420,200,400],[170,-420,180,340],[-360,40,120,170],[360,20,130,190]];
+ PK.forEach(([x,z,r,h])=>peak(p,x,z,r,h,.42,'#5d606b',11));
+ // the warren face: stepped rock tiers, round doors on every ledge, stairs switching sides
+ const RK=mk('#6d6a68',.95),TH=18,N=6;const sm=[];
+ for(let k=0;k<N;k++){const w=170-k*22,z=-60-k*15,y=k*TH;box(p,w,TH,60,0,y,z,RK);
+  const sn=new THREE.Mesh(new THREE.BoxGeometry(w,.6,60),SNOW);sn.position.set(0,y+TH+.3,z);sn.receiveShadow=true;p.add(sn);
+  const fz=z+30,n=Math.floor(w/16);[-1,1].forEach(sd=>{for(let j=0;j<4;j++)boulder(p,sd*(w/2+rnd()*8),y+rnd()*TH,z+(rnd()-.5)*50,6+rnd()*8,rnd()<.5?ROCK:ROCK2)});
+  if(k>0)for(let i=0;i<n;i++){const dx=-w/2+10+i*(w-20)/Math.max(1,n-1);roundDoor(p,dx,y,fz+.05,0,1.1);if(i%2==0)lamp(p,dx+5,fz+5,y);
+   cyl(p,1,7,dx-3,y+TH,fz-6,M.brick,8);sm.push([dx-3,y+TH+8,fz-6])}
+  box(p,w,1.2,.5,0,y+TH+.6,fz+.1,M.timber);
+  if(k<N-1){const sd=k%2?-1:1;const x0=sd*(w/2-14);flight(p,x0,fz+12,x0,fz-3,y+TH,y+2*TH,6,false);box(p,7,1,8,x0,y+TH,fz+12,M.timber)}}
+ // bottom ledge: path to the lowest doors
+ for(let i=0;i<6;i++){const dx=-70+i*28;roundDoor(p,dx,0,-30+.05,0,1.2);lamp(p,dx+6,-24,0)}
+ // rope bridges from the face to the side peaks
+ [[-1,3],[1,4]].forEach(([sd,k])=>{const y=k*TH+TH,x0=sd*(170-k*22)/2,z0=-60-k*15;for(let i=0;i<=22;i++){const u=i/22;box(p,1.4,.3,4,x0+sd*u*110,y-Math.sin(u*Math.PI)*7,z0-u*40,M.timber)}});
+ // listening horns on the top ledge and the ridges
+ const ty=N*TH;horn(p,-30,ty,-60-(N-1)*15,0,1.8);horn(p,30,ty,-60-(N-1)*15,.5,1.8);
+ [[-230,-160,210,.8],[230,-180,226,-.7],[0,-260,300,0]].forEach(([x,z,y,ry])=>horn(p,x,y,z+20,ry,2));
+ const smk=[];sm.forEach(([x,y,z],i)=>{for(let j=0;j<2;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshStandardMaterial({color:0xdddddd,transparent:true,opacity:.35,depthWrite:false}));s.position.set(x,y,z);p.add(s);smk.push([s,y,j*10+i*3])}});
+ ANIMS.push(t=>smk.forEach(([s,y,o])=>{const u=((t*3+o)%20);s.position.y=y+u;s.scale.setScalar(1+u/10);s.material.opacity=.35*(1-u/20)}));
+ for(let i=0;i<110;i++){const x=(rnd()-.5)*800,z=30+rnd()*360;if(Math.abs(x-10)<14)continue;pine(p,x,z,0,1+rnd()*.8,true)}
+ box(p,9,.3,330,10,0,170,mk('#b9b2a2'));for(let i=0;i<10;i++)lamp(p,17,20+i*30);
+ plight(p,0,50,-10,0xffc46b,1,140);plight(p,0,100,-60,0xffc46b,1,160)}
+const BUILD=[bPyre,bFrost,bVolt,bAqua,bThrum,bDraw,bDawn,bRabbit];
+
+function show(i){cur=i;if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}lights.length=0;ANIMS.length=0;seed=7;root=new THREE.Group();scene.add(root);BUILD[i](root);
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ const o=OPTS[i];document.getElementById('desc').innerHTML=`<h2>${o.n}</h2><p>${o.p}</p><ul>${o.l.map(x=>'<li>'+x+'</li>').join('')}</ul>`;setMode(mode);const c=o.cam;cam.position.set(c[0],c[1],c[2]);ctl.target.set(0,c[3],0);ctl.update()}
+function setMode(m){mode=m;const k=LIGHT_KEY[m];scene.background=new THREE.Color(k.sky);scene.fog.color.set(k.fog);amb.intensity=k.amb;amb.groundColor.set(k.hemi);sun.intensity=k.sun;sun.color.set(k.sunc);
+ sun.position.set(m==='day'?-120:-260,m==='day'?260:m==='dusk'?110:200,140);
+ glowMats.forEach(g=>g.emissiveIntensity=g.userData.base*k.glow);G.beam.opacity=m==='day'?.12:m==='dusk'?.3:.5;lights.forEach(l=>l.intensity=l.userData.base*(m==='day'?.15:m==='dusk'?.8:1.4));
+ ['Day','Dusk','Night'].forEach(n=>document.getElementById('b'+n).classList.toggle('on',n.toLowerCase()===m))}
+OPTS.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.k;b.onclick=()=>show(i);document.getElementById('tabs').appendChild(b)});
+bDay.onclick=()=>setMode('day');bDusk.onclick=()=>setMode('dusk');bNight.onclick=()=>setMode('night');
+window.__show=show;window.__mode=setMode;window.__cam=(x,y,z,ty=30)=>{cam.position.set(x,y,z);ctl.target.set(0,ty,0);ctl.update()};
+show(+(location.hash.slice(1)||0));
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const tt=performance.now()/1000;ANIMS.forEach(f=>f(tt));ctl.update();R.render(scene,cam)})();window.__ready=true;
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lucendra Landmarks</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// Lucendra (the city on Tera Nova): key landmarks and districts concept (DRAFT). Dusk light, Workshop toon.
+scene.background=new THREE.Color(0x4a4a6a);scene.fog=new THREE.Fog(0x6a5a6a,200,900);sun.intensity=.9;hemi.intensity=.5;cam.far=2000;cam.updateProjectionMatrix();
+Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:1200});
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+function label(g,txt,x,y,z,s=1){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(20,18,26,.8)';c.fillRect(0,0,512,96);c.fillStyle='#f3e6c8';c.font='bold 40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(40*s,7.5*s,1);sp.position.set(x,y,z);sp.renderOrder=9;g.add(sp);return sp}
+const GROUPS={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=3000;scene.add(g);GROUPS[k]=g;fn(g)}
+const STONE=mk('#c8b898',.85),STONE2=mk('#a89878',.85),DARK=mk('#5a5048',.85),ROOF=mk('#8a4a3a',.8),ROOF2=mk('#4a5a6a',.8),GREEN=mk('#6a8a4a',.95),WATER=mk('#3a6a8a',.3),GOLD=mk('#c8a050',.35,.8);
+function ground(g,R=600,c='#8a8a5a'){const f=new THREE.Mesh(new THREE.CircleGeometry(R,64),mk(c,.95));f.rotation.x=-Math.PI/2;f.receiveShadow=true;g.add(f)}
+// a house: box + pitched roof, with a lit window
+function house(g,x,z,w,d,h,ry,wall=STONE,roof=ROOF,lit=.4){const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=ry;g.add(t);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);b.position.y=h/2;b.castShadow=b.receiveShadow=true;t.add(b);const r=new THREE.Mesh(new THREE.CylinderGeometry(0,Math.max(w,d)*.72,h*.5,4,1),roof);r.rotation.y=Math.PI/4;r.position.y=h+h*.25;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));r.castShadow=true;t.add(r);if(Math.random()<lit){const wi=new THREE.Mesh(new THREE.PlaneGeometry(w*.25,h*.25),glow(0xffb060));wi.material.emissiveIntensity=.7;wi.position.set(0,h*.55,d/2+.05);t.add(wi)}return t}
+function cluster(g,cx,cz,r,n,o={}){for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*r;const w=(o.w||6)+rnd()*4,h=(o.h||7)+rnd()*(o.hv||6);house(g,cx+Math.cos(a)*d,cz+Math.sin(a)*d,w,w*(.8+rnd()*.5),h,rnd()*3,o.wall||STONE,o.roof||ROOF,o.lit||.4)}}
+function tower(g,x,z,r,h,m=STONE,cap=ROOF){const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,16),m);t.position.set(x,h/2,z);t.castShadow=true;g.add(t);const c=new THREE.Mesh(new THREE.ConeGeometry(r*1.25,r*2,16),cap);c.position.set(x,h+r,z);g.add(c);return t}
+function wallRing(g,cx,cz,R,h,th=3,m=STONE2,a0=0,a1=Math.PI*2){const n=Math.ceil(R*(a1-a0)/8);for(let i=0;i<n;i++){const a=a0+(i+.5)/n*(a1-a0);const s=new THREE.Mesh(new THREE.BoxGeometry(R*(a1-a0)/n+.5,h,th),m);s.position.set(cx+Math.cos(a)*R,h/2,cz+Math.sin(a)*R);s.rotation.y=-a+Math.PI/2;s.castShadow=true;g.add(s)}}
+// --- landmarks as functions, reused in the overview at small scale ---
+function lumenRing(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ // the halo viaduct: ~184 m across, 14 m up, walkway on top, glowing underside
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(92,3,10,96),STONE);halo.rotation.x=Math.PI/2;halo.position.y=14;t.add(halo);const glowR=new THREE.Mesh(new THREE.TorusGeometry(92,1.2,8,96),glow(0xffd890));glowR.material.emissiveIntensity=.7;glowR.rotation.x=Math.PI/2;glowR.position.y=11.6;t.add(glowR);
+ for(let i=0;i<48;i++){const a=i/48*Math.PI*2;const p=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,8),STONE2);p.position.set(Math.cos(a)*92,7,Math.sin(a)*92);p.castShadow=true;t.add(p)}
+ // arcade plaza and the ancient Lumen pillar
+ const pl=new THREE.Mesh(new THREE.CircleGeometry(40,48),mk('#d8c8a8',.8));pl.rotation.x=-Math.PI/2;pl.position.y=.1;t.add(pl);for(let i=0;i<32;i++){const a=i/32*Math.PI*2;const ar=new THREE.Mesh(new THREE.BoxGeometry(5,8,4),STONE);ar.position.set(Math.cos(a)*40,4,Math.sin(a)*40);ar.rotation.y=-a;t.add(ar)}
+ const pil=new THREE.Mesh(new THREE.CylinderGeometry(3,4,44,12),mk('#e8e0cc',.6));pil.position.y=22;t.add(pil);const tip=new THREE.Mesh(new THREE.OctahedronGeometry(5),glow(0xfff0c0));tip.position.y=48;t.add(tip);const L=new THREE.PointLight(0xffe0a0,2,160,2);L.position.y=46;t.add(L);
+ // eight spoke streets
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const st=new THREE.Mesh(new THREE.PlaneGeometry(10,150),mk('#b8a888',.8));st.rotation.set(-Math.PI/2,0,-a+Math.PI/2);st.position.set(Math.cos(a)*115,.12,Math.sin(a)*115);t.add(st)}
+ return t}
+function citadel(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ // star bastion tiers
+ for(let k=0;k<3;k++){const R=60-k*16,h=10+k*8;const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=i%2?R*.62:R;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false}),k%2?STONE:STONE2);m.rotation.x=-Math.PI/2;m.position.y=k*10;m.castShadow=true;t.add(m)}
+ // the Spine shaft and the bell
+ const sp=new THREE.Mesh(new THREE.CylinderGeometry(5,7,90,12),mk('#d8d0bc',.7));sp.position.y=45;t.add(sp);const bf=new THREE.Mesh(new THREE.BoxGeometry(12,10,12),STONE);bf.position.y=94;t.add(bf);const bell=new THREE.Mesh(new THREE.CylinderGeometry(2,4,5,12,1,true),GOLD);bell.material.side=THREE.DoubleSide;bell.position.y=94;t.add(bell);const cap=new THREE.Mesh(new THREE.ConeGeometry(9,14,4),ROOF2);cap.position.y=106;cap.rotation.y=Math.PI/4;t.add(cap);
+ return t}
+function councilHall(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const keep=new THREE.Mesh(new THREE.BoxGeometry(90,40,60),mk('#d8ccb0',.8));keep.position.y=20;keep.castShadow=true;t.add(keep);const rf=new THREE.Mesh(new THREE.CylinderGeometry(0,60,24,4),ROOF2);rf.rotation.y=Math.PI/4;rf.scale.set(1.05,1,.7);rf.position.y=52;t.add(rf);
+ [[-45,-30],[45,-30],[-45,30],[45,30]].forEach(([a,b])=>tower(t,a,b,8,56,mk('#d8ccb0',.8),ROOF2));tower(t,0,0,10,80,mk('#e0d4b8',.8),ROOF2);
+ for(let i=0;i<9;i++){const w=new THREE.Mesh(new THREE.PlaneGeometry(4,8),glow(0xffc070));w.material.emissiveIntensity=.6;w.position.set(-36+i*9,24,30.1);t.add(w)}
+ return t}
+function oldCastle(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const pl=new THREE.Mesh(new THREE.CylinderGeometry(70,80,50,24),mk('#8a7a68',.95));pl.position.y=25;t.add(pl);const top=new THREE.Mesh(new THREE.CircleGeometry(70,24),GREEN);top.rotation.x=-Math.PI/2;top.position.y=50.1;t.add(top);
+ const moat=new THREE.Mesh(new THREE.RingGeometry(80,96,32),WATER);moat.rotation.x=-Math.PI/2;moat.position.y=.3;t.add(moat);
+ const k=new THREE.Mesh(new THREE.BoxGeometry(40,26,32),mk('#9a8a74',.9));k.position.y=63;t.add(k);[[-22,-18],[22,-18],[-22,18],[22,18]].forEach(([a,b])=>{const tw=tower(t,a,b,6,40,mk('#9a8a74',.9),mk('#3a3a4a'));tw.position.y+=50;tw.parent.children[tw.parent.children.length-1].position.y+=50});
+ // one bridge from Old Castle Town, and the second to the far plateau
+ const br=new THREE.Mesh(new THREE.BoxGeometry(8,4,60),STONE2);br.position.set(0,48,98);t.add(br);for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(6,48,6),STONE2);p.position.set(0,24,80+i*18);t.add(p)}
+ const p2=new THREE.Mesh(new THREE.CylinderGeometry(30,36,46,16),mk('#8a7a68',.95));p2.position.set(-150,23,-40);t.add(p2);const br2=new THREE.Mesh(new THREE.BoxGeometry(70,3,6),STONE2);br2.position.set(-100,47,-25);br2.rotation.y=-.3;t.add(br2);
+ // the veiled flame: one small window always lit at the top of the north tower
+ const wf=new THREE.Mesh(new THREE.PlaneGeometry(2,3),glow(0xff9a50));wf.position.set(-22,86,-11.9);t.add(wf);
+ // the spiral overlook stair down from the city side
+ for(let i=0;i<40;i++){const a=i/40*Math.PI*4;const st=new THREE.Mesh(new THREE.BoxGeometry(6,1,3),STONE);st.position.set(120+Math.cos(a)*12,50-i*1.2,40+Math.sin(a)*12);st.rotation.y=-a;t.add(st)}
+ return t}
+function schoolHill(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const hill=new THREE.Mesh(new THREE.ConeGeometry(110,70,32),mk('#7a8a5a',.95));hill.position.y=35;t.add(hill);
+ for(let i=0;i<70;i++){const f=i/70;const a=f*Math.PI*6;const r=100-f*85,y=f*62;house(t,Math.cos(a)*r,Math.sin(a)*r,8,7,10+rnd()*6,-a,mk('#d8ccb0',.85),ROOF2,.6).position.y=y+4}
+ // yellow-and-black brick wall on the industrial side
+ for(let i=0;i<24;i++){const a=Math.PI*.8+i/24*Math.PI*.4;const s2=new THREE.Mesh(new THREE.BoxGeometry(14,8,3),mk(i%2?'#d8b840':'#2a2a2a'));s2.position.set(Math.cos(a)*118,4,Math.sin(a)*118);s2.rotation.y=-a+Math.PI/2;t.add(s2)}
+ // observatory on the far side
+ const ob=new THREE.Mesh(new THREE.CylinderGeometry(12,12,16,16),mk('#e8e0cc'));ob.position.set(60,70,-60);t.add(ob);const dome=new THREE.Mesh(new THREE.SphereGeometry(12,16,10,0,Math.PI*2,0,Math.PI/2),mk('#7a8a9a',.4,.6));dome.position.set(60,78,-60);t.add(dome);const scope=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2,14,8),GOLD);scope.position.set(64,86,-60);scope.rotation.z=-.7;t.add(scope);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(10,14,16,12),mk('#e0d4b8'));cap.position.y=74;t.add(cap);const capr=new THREE.Mesh(new THREE.ConeGeometry(14,14,12),ROOF2);capr.position.y=89;t.add(capr);
+ return t}
+// 1 overview: the districts laid out (schematic, not to plan scale)
+G('overview',g=>{ground(g,900,'#7a7a52');
+ const D=[['Lumen Ring',0,0,'#d8c8a8',130],['Civic heart',300,-40,'#c8b8c8',90],['Citadel Spine',230,-120,'#a8a8b8',70],['Crown Terraces',380,80,'#c8a8a0',110],['Inkward',-330,-90,'#d8d090',100],['Warrenrow',-120,190,'#a08a70',110],['Dustveil',40,-260,'#c8a878',110],['Veinworks',-260,120,'#8a8070',100],['Parkside',140,180,'#8aa870',80],['East farms',560,200,'#a8b870',130],['The Outskirts',-420,280,'#9a9078',130],['Old Castle Town',120,560,'#a89a88',100]];
+ D.forEach(([n,x,z,c,r])=>{const p=new THREE.Mesh(new THREE.CircleGeometry(r,32),mk(c,.95));p.rotation.x=-Math.PI/2;p.position.set(x,.3,z);g.add(p);label(g,n,x,90,z,2.2)});
+ // lakes
+ [[200,-320,90],[480,-200,70],[-60,-430,60]].forEach(([x,z,r])=>{const l=new THREE.Mesh(new THREE.CircleGeometry(r,32),WATER);l.rotation.x=-Math.PI/2;l.position.set(x,.5,z);g.add(l)});
+ lumenRing(g,0,0,.55);citadel(g,230,-120,.6);councilHall(g,320,-40,.5);schoolHill(g,-330,-90,.45);oldCastle(g,120,640,.45);
+ // the Processional: straight avenue Ring to civic heart
+ const pr=new THREE.Mesh(new THREE.PlaneGeometry(260,14),mk('#e0d0b0',.8));pr.rotation.x=-Math.PI/2;pr.position.set(160,.6,-20);pr.rotation.z=.15;g.add(pr);
+ cluster(g,-120,190,90,40,{wall:mk('#a08a70'),roof:mk('#6a4a3a')});cluster(g,40,-260,90,40,{roof:mk('#9a6a3a')});cluster(g,-260,120,80,26,{wall:DARK,roof:mk('#3a3a40'),h:10,lit:.6});cluster(g,380,80,90,24,{wall:mk('#e0d4c0'),roof:ROOF2,h:10});
+ // tomb and temple, NW, beyond the edge
+ label(g,'to the First King\'s temple (NW)',-600,40,-500,.9)});
+G('ring',g=>{ground(g,400,'#8a8058');lumenRing(g,0,0,1);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;cluster(g,Math.cos(a)*140,Math.sin(a)*140,40,14)}
+ for(let i=0;i<30;i++){const f=finish(figure({cloth:['#6b6255','#4a5a6a','#7a4a3a','#5a6a4a'][i%4],hair:['short','bun','long'][i%3]}));const a=rnd()*6.28,r=10+rnd()*28;f.position.set(Math.cos(a)*r,0,Math.sin(a)*r);f.rotation.y=rnd()*6;g.add(f)}});
+G('citadel',g=>{ground(g,400,'#7a7a58');citadel(g,-60,0,1);councilHall(g,110,-10,1);
+ // covered bridge Citadel to Council Hall
+ const cb=new THREE.Mesh(new THREE.BoxGeometry(70,10,8),STONE2);cb.position.set(30,30,-5);g.add(cb);const cbr=new THREE.Mesh(new THREE.CylinderGeometry(0,7,6,4),ROOF);cbr.rotation.y=Math.PI/4;cbr.scale.set(7,1,1);cbr.position.set(30,38,-5);g.add(cbr);
+ const sq=new THREE.Mesh(new THREE.PlaneGeometry(120,60),mk('#d8c8a8',.8));sq.rotation.x=-Math.PI/2;sq.position.set(110,.2,70);g.add(sq);const lake=new THREE.Mesh(new THREE.CircleGeometry(120,32),WATER);lake.rotation.x=-Math.PI/2;lake.position.set(-80,.3,-220);g.add(lake);const isl=new THREE.Mesh(new THREE.CylinderGeometry(24,28,8,16),STONE2);isl.position.set(-80,4,-230);g.add(isl);tower(g,-80,-230,8,24,DARK,mk('#3a3a40'));
+ cluster(g,110,140,60,20,{wall:mk('#e0d4c0'),roof:ROOF2})});
+G('oldcastle',g=>{ground(g,500,'#6a7a4a');oldCastle(g,0,0,1);cluster(g,0,210,60,26,{wall:mk('#a89a88'),roof:mk('#6a4a3a')});const valley=new THREE.Mesh(new THREE.PlaneGeometry(200,600),mk('#4a5a3a',.95));valley.rotation.x=-Math.PI/2;valley.position.set(-180,.1,0);g.add(valley)});
+G('inkward',g=>{ground(g,500,'#7a8a5a');schoolHill(g,0,0,1);cluster(g,-80,190,70,22,{wall:DARK,roof:mk('#3a3a40'),h:12,lit:.6});for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(3,3,40,8),DARK);c.position.set(-120+i*25,20,200);g.add(c)}});
+// street quarters side by side: Warrenrow, Veinworks, Crown Terraces
+G('quarters',g=>{ground(g,300,'#7a7058');
+ const Q=[['Warrenrow',-70,{wall:mk('#a08a70'),roof:mk('#6a4a3a'),w:4,h:6,hv:3,lit:.5}],['Veinworks',0,{wall:DARK,roof:mk('#3a3a40'),w:8,h:10,hv:8,lit:.6}],['Crown Terraces',70,{wall:mk('#e0d4c0'),roof:ROOF2,w:9,h:12,hv:4,lit:.4}]];
+ Q.forEach(([n,x,o])=>{const st=new THREE.Mesh(new THREE.PlaneGeometry(10,120),mk('#b8a888',.8));st.rotation.x=-Math.PI/2;st.position.set(x,.1,-20);g.add(st);for(let i=0;i<10;i++)for(const s of[-1,1]){const w=(o.w)+rnd()*2;house(g,x+s*(6+w/2),-70+i*11,w,9,o.h+rnd()*o.hv,0,o.wall,o.roof,o.lit)}label(g,n,x,34,-20,.7)});
+ // Warrenrow washing lines, Veinworks stacks and pipes, Crown Terraces trees
+ for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(14,.1,.1),mk('#6a5038'));l.position.set(-70,7,-60+i*16);g.add(l)}
+ for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,30,8),DARK);c.position.set(14,15,-60+i*25);g.add(c);const sm=new THREE.Mesh(new THREE.SphereGeometry(4,8,6),mk('#8a8a90'));sm.position.set(14,33,-60+i*25);g.add(sm)}
+ for(let i=0;i<8;i++){const tr=new THREE.Mesh(new THREE.SphereGeometry(3,8,6),GREEN);tr.position.set(70+(i%2?4:-4),6,-60+i*14);g.add(tr)}
+ for(let i=0;i<12;i++){const f=finish(figure({cloth:['#6b6255','#4a5a6a','#7a4a3a'][i%3],hair:['short','bun'][i%2]}));const q=i%3;f.position.set([-70,0,70][q]+(rnd()-.5)*4,0,-10-rnd()*40);f.rotation.y=rnd()*6;g.add(f)}});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ overview:['Lucendra: districts and landmarks','The city on Tera Nova, as a schematic map (not to plan scale). The seven canon cells (Lumen Ring, Citadel Spine, Crown Terraces, Inkward, Warrenrow, Dustveil, Veinworks) and the five other areas (Civic heart, Parkside, East farms, the Outskirts, Old Castle Town), with the Processional running straight from the Ring to the civic heart. Landmarks are shown small in place; each has its own tab.',[40,1050,760],[40,0,120]],
+ ring:['The Lumen Ring','The oldest part of the city. An arcade plaza around the ancient Lumen pillar, inside the halo viaduct: about 184 m across and 14 m up, with a walkway on top and a warm glow along its underside. Eight spoke streets run out through it.',[150,60,190],[0,18,0]],
+ citadel:['The Citadel and the Council Hall','The Citadel is the star bastion in three tiers, with the Spine shaft and the great bell. Beside it, joined by a covered bridge, is the Council Hall: the large new castle where all the city\'s business is done. The jail island sits in the lake beyond.',[200,110,240],[20,40,-20]],
+ oldcastle:['The Old Castle','Older and smaller, on a cut-off plateau with a moat and a valley to the west. One bridge from Old Castle Town to the main gate, a second bridge to a separate plateau reachable only through the castle, and the spiral overlook stair. One small window at the top of the north tower is always lit: the Veiled Flame\'s.',[230,140,280],[0,50,0]],
+ inkward:['Inkward: the school hill','A whole spiral hill of schools and halls, entered from the industrial side through a yellow-and-black brick wall. The great hall sits at the top and the observatory on the far edge.',[220,120,240],[0,40,0]],
+ quarters:['Three quarters, street level','Left to right: Warrenrow (small, crowded, washing lines), Veinworks (tall soot-dark works and stacks), and the Crown Terraces (pale stone, blue roofs, trees). Each district keeps one roof colour and one wall colour so a screenshot tells you where you are.',[0,70,120],[0,4,-30]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();scene.fog.far=k==='overview'?3000:900;scene.fog.near=k==='overview'?1500:200;sun.position.set(o.x-300,220,200);sun.target.position.set(o.x,0,0);scene.add(sun.target);desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('The ','').split(':')[0];b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('overview');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

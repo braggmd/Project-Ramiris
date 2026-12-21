@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+hm_payment_missed:say2,P3 side and world,Home-buying,Any owned home,House runner,The House is disappointed. The House is still polite. That's one.,natural and conversational; a real person at a real distance,matter-of-fact,3,4.8,7,Narrator: A runner is waiting on your step with a folded note.,hm_payment_missed:say2,1/1,,On the first and second missed payment (the line says 'That's two' on the second),

@@ -1,0 +1,68 @@
+From 5558be4c547a44198ab1b024aa7db25423fb12b4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 01:19:54 +0000
+Subject: [PATCH] Progression: the five companion keepsakes (story thread) as
+ trust 85 gifts
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/items/items.json        | 7 ++++++-
+ data/progression/growth.json | 8 +++++++-
+ tools/gen_progression.py     | 4 ++--
+ 3 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/data/items/items.json b/data/items/items.json
+index 7c79138..74f9306 100644
+--- a/data/items/items.json
++++ b/data/items/items.json
+@@ -1533,6 +1533,11 @@
+     {"id": "beast_trophy", "name": "Beast Tribe Trophy", "kind": "vanity", "price": 25, "weight": 1.0, "stack": 5, "wear": "shelf", "by": "[DRAFT - Claude] card 12/03"},
+     {"id": "cult_token", "name": "Cult Token", "kind": "vanity", "price": 15, "weight": 0.05, "stack": 10, "wear": "charm", "by": "[DRAFT - Claude] card 12/03"},
+     {"id": "trophy_azure_drake", "name": "Azure Drake Crest", "kind": "vanity", "price": 0, "weight": 2.0, "stack": 1, "wear": "shelf", "unsellable": true, "by": "[DRAFT - Claude] card 12/03"},
+-    {"id": "trophy_thunderhoof", "name": "Thunderhoof Horn", "kind": "vanity", "price": 0, "weight": 2.0, "stack": 1, "wear": "shelf", "unsellable": true, "by": "[DRAFT - Claude] card 12/03"}
++    {"id": "trophy_thunderhoof", "name": "Thunderhoof Horn", "kind": "vanity", "price": 0, "weight": 2.0, "stack": 1, "wear": "shelf", "unsellable": true, "by": "[DRAFT - Claude] card 12/03"},
++    {"id": "keepsake_saiya_coin", "name": "The Overcharged Coin", "kind": "vanity", "price": 0, "weight": 0.1, "stack": 1, "wear": "charm", "unsellable": true, "noTrade": true, "text": "The first coin she ever overcharged you, with a notch cut in it. She calls it a receipt.", "by": "[DRAFT - Claude] story thread keepsakes 12/04, the trust 85 gift"},
++    {"id": "keepsake_rhen_bead", "name": "Storm-glass Bead", "kind": "vanity", "price": 0, "weight": 0.1, "stack": 1, "wear": "charm", "unsellable": true, "noTrade": true, "text": "One bead from Rhen's braid. Riders give these only to riders.", "by": "[DRAFT - Claude] story thread keepsakes 12/04, the trust 85 gift"},
++    {"id": "keepsake_kaelin_shard", "name": "A Quiet Shard", "kind": "vanity", "price": 0, "weight": 0.1, "stack": 1, "wear": "charm", "unsellable": true, "noTrade": true, "text": "A Whisper Shard with nothing in it yet. She says it will keep whatever you give it.", "by": "[DRAFT - Claude] story thread keepsakes 12/04, the trust 85 gift"},
++    {"id": "keepsake_lirael_seed", "name": "Mossvein Seed", "kind": "vanity", "price": 0, "weight": 0.1, "stack": 1, "wear": "charm", "unsellable": true, "noTrade": true, "text": "A seed in a twist of moss. Keep one green thing alive for her. This is it.", "by": "[DRAFT - Claude] story thread keepsakes 12/04, the trust 85 gift"},
++    {"id": "keepsake_wade_whetstone", "name": "Wade's Whetstone", "kind": "vanity", "price": 0, "weight": 0.1, "stack": 1, "wear": "charm", "unsellable": true, "noTrade": true, "text": "Worn to a curve. He set it beside your kit and said nothing.", "by": "[DRAFT - Claude] story thread keepsakes 12/04, the trust 85 gift"}
+   ]
+ }
+diff --git a/data/progression/growth.json b/data/progression/growth.json
+index cf8c304..78f3d22 100644
+--- a/data/progression/growth.json
++++ b/data/progression/growth.json
+@@ -175,7 +175,13 @@
+         "text": "Gives you their keepsake (vanity), and the smith raises one grade for free."
+       }
+     },
+-    "gifts": {}
++    "gifts": {
++      "saiya": "keepsake_saiya_coin",
++      "rhen": "keepsake_rhen_bead",
++      "kaelin": "keepsake_kaelin_shard",
++      "lirael": "keepsake_lirael_seed",
++      "wade": "keepsake_wade_whetstone"
++    }
+   },
+   "model": {
+     "hoursByAct": [
+diff --git a/tools/gen_progression.py b/tools/gen_progression.py
+index 74a88c2..91f55ce 100644
+--- a/tools/gen_progression.py
++++ b/tools/gen_progression.py
+@@ -207,8 +207,8 @@ def main():
+                 "60": {"perk": "oath_weave", "text": "Sworn: a tandem weave with you (the 0.8 s window stays the same)."},
+                 "85": {"perk": "keepsake", "text": "Gives you their keepsake (vanity), and the smith raises one grade for free."},
+             },
+-            # keepsake item per companion: the story thread names them (canon); until then the payoff sets companion.<id>.keepsake
+-            "gifts": {},
++            # keepsakes named by the story thread (vault Claude/story/Companion_keepsakes_v1_OPTION.md, 12/04)
++            "gifts": {"saiya": "keepsake_saiya_coin", "rhen": "keepsake_rhen_bead", "kaelin": "keepsake_kaelin_shard", "lirael": "keepsake_lirael_seed", "wade": "keepsake_wade_whetstone"},
+         },
+         "model": {
+             "hoursByAct": HOURS, "hitsPerHour": HITS_PER_HOUR, "questXpByAct": [round(x) for x in q_xp],
+-- 
+2.43.0
+

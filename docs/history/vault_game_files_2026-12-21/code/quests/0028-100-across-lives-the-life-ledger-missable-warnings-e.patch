@@ -1,0 +1,2258 @@
+From c8c6aafed0b69df3172224ebbd75106fc9c21c23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 05:25:00 +0000
+Subject: [PATCH] 100% across lives: the life ledger, missable warnings,
+ earnable holes, every quest pinned
+
+- Completion: what each life finished (quests, labyrinth steps, city works,
+  bounties, map) is written to the soul at a rebirth (Rebirth.Carry.Ever)
+  and counts in every later life, so each part can reach 100% across New
+  Game+ lives. New parts: bounties, city works, endings; quests now count
+  in the overall figure. Older souls start the ledger at their next rebirth.
+- Missables: when the main story reaches the last quest of an act, the
+  side quests that close with it are named once (Completion.Warn).
+- Holes in 100%: boss "rewards" items were never given (the great-beast
+  trophy feats could not be earned); the remembered dead (Horne, Arden,
+  Fane) have no speakers, so People could never finish - they count as met
+  when their page opens.
+- Pins: the story thread's list (tools/quest_pins.txt) gives every main
+  quest and the rest a where; tools/gen_quest_pins.py writes it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/quests/q_faction_grove_wardens.json     |   9 +-
+ data/quests/q_faction_guard.json             |   5 +-
+ data/quests/q_faction_hessa_reprisal.json    |  30 +++-
+ data/quests/q_faction_houses.json            |   5 +-
+ data/quests/q_faction_sea_groups.json        |   6 +-
+ data/quests/q_faction_syndicates.json        |  20 ++-
+ data/quests/q_faction_verdant_kin.json       |  20 ++-
+ data/quests/q_faction_windborne.json         |   6 +-
+ data/quests/q_hunt_almoner.json              |   6 +-
+ data/quests/q_hunt_chandler.json             |  20 ++-
+ data/quests/q_hunt_mender.json               |   4 +-
+ data/quests/q_hunt_shepherd.json             |   8 +-
+ data/quests/q_main_sc_1_01.json              |   5 +-
+ data/quests/q_main_sc_1_02.json              |   5 +-
+ data/quests/q_main_sc_1_03.json              |   5 +-
+ data/quests/q_main_sc_1_04.json              |   5 +-
+ data/quests/q_main_sc_1_05.json              |   5 +-
+ data/quests/q_main_sc_1_06.json              |   5 +-
+ data/quests/q_main_sc_1_08.json              |   5 +-
+ data/quests/q_main_sc_1_09.json              |   5 +-
+ data/quests/q_main_sc_1_11.json              |   5 +-
+ data/quests/q_main_sc_1_12.json              |   5 +-
+ data/quests/q_main_sc_2_01.json              |   5 +-
+ data/quests/q_main_sc_2_02.json              |   5 +-
+ data/quests/q_main_sc_2_06.json              |   5 +-
+ data/quests/q_main_sc_2_07.json              |   5 +-
+ data/quests/q_main_sc_2_08.json              |   5 +-
+ data/quests/q_main_sc_2_09.json              |   5 +-
+ data/quests/q_main_sc_2_10.json              |   5 +-
+ data/quests/q_main_sc_2_11.json              |   5 +-
+ data/quests/q_main_sc_2_12.json              |   5 +-
+ data/quests/q_main_sc_2_13.json              |   5 +-
+ data/quests/q_main_sc_2_14.json              |   5 +-
+ data/quests/q_main_sc_3_01.json              |   5 +-
+ data/quests/q_main_sc_3_02.json              |   5 +-
+ data/quests/q_main_sc_3_03.json              |   5 +-
+ data/quests/q_main_sc_3_04.json              |   5 +-
+ data/quests/q_main_sc_3_05.json              |   5 +-
+ data/quests/q_main_sc_3_06.json              |   5 +-
+ data/quests/q_main_sc_3_09.json              |   5 +-
+ data/quests/q_main_sc_3_10.json              |   5 +-
+ data/quests/q_main_sc_3_11.json              |   5 +-
+ data/quests/q_main_sc_3_12.json              |   5 +-
+ data/quests/q_main_sc_3_13.json              |   5 +-
+ data/quests/q_main_sc_4_01.json              |   5 +-
+ data/quests/q_main_sc_4_02.json              |   5 +-
+ data/quests/q_main_sc_4_03.json              |   5 +-
+ data/quests/q_main_sc_4_04.json              |   5 +-
+ data/quests/q_main_sc_4_05.json              |   5 +-
+ data/quests/q_main_sc_4_06.json              |   5 +-
+ data/quests/q_main_sc_4_07.json              |   5 +-
+ data/quests/q_main_sc_4_08.json              |   5 +-
+ data/quests/q_main_sc_4_09a.json             |   5 +-
+ data/quests/q_main_sc_4_09b.json             |   5 +-
+ data/quests/q_main_sc_5_02.json              |   5 +-
+ data/quests/q_main_sc_5_03.json              |   5 +-
+ data/quests/q_main_sc_5_04.json              |   5 +-
+ data/quests/q_main_sc_5_05.json              |   5 +-
+ data/quests/q_main_sc_e_01.json              |   5 +-
+ data/quests/q_main_sc_e_02.json              |   5 +-
+ data/quests/q_main_sc_e_03.json              |   5 +-
+ data/quests/q_main_sc_e_04.json              |   5 +-
+ data/quests/q_main_sc_e_05.json              |   5 +-
+ data/quests/q_main_sc_e_06.json              |   5 +-
+ data/quests/q_main_sc_p_01.json              |   5 +-
+ data/quests/q_main_sc_p_02.json              |   5 +-
+ data/quests/q_main_sc_p_03.json              |   5 +-
+ data/quests/q_main_sc_p_04.json              |   5 +-
+ data/quests/q_main_sc_p_05.json              |   5 +-
+ data/quests/q_main_sc_p_06.json              |   5 +-
+ data/quests/q_main_sc_p_07.json              |   5 +-
+ scripts/Remiris/Levels/Rebirth.cs            |   5 +
+ scripts/Remiris/Story/BossData.cs            |  16 ++
+ scripts/Remiris/Systems/Codex.cs             |  13 +-
+ scripts/Remiris/Systems/Completion.cs        | 174 +++++++++++++++++++
+ scripts/Remiris/Systems/RunStats.cs          |  26 +--
+ scripts/Remiris/Systems/SystemsBoot.cs       |   3 +-
+ scripts/Remiris/Systems/SystemsData.cs       |   3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  44 ++++-
+ tools/gen_quest_pins.py                      |  29 +++-
+ tools/quest_pins.txt                         |  78 +++++++++
+ 81 files changed, 627 insertions(+), 198 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/Completion.cs
+ create mode 100644 tools/quest_pins.txt
+
+diff --git a/data/quests/q_faction_grove_wardens.json b/data/quests/q_faction_grove_wardens.json
+index 1287439a..fa5bd58e 100644
+--- a/data/quests/q_faction_grove_wardens.json
++++ b/data/quests/q_faction_grove_wardens.json
+@@ -20,15 +20,15 @@
+       "goal": "A grove road blocked by blight. Clear it, and a Warden thanks you with a seed",
+       "done": [
+         "quest.faction_grove_wardens.door"
+-      ],
+-      "where": "gr_blight"
++      ]
+     },
+     {
+       "id": "errand",
+       "goal": "Guard a Shard-carrier from Inkward thieves (the Reader's people)",
+       "done": [
+         "quest.faction_grove_wardens.errand"
+-      ]
++      ],
++      "where": "inkward"
+     },
+     {
+       "id": "test",
+@@ -49,7 +49,8 @@
+       "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
+       "done": [
+         "quest.faction_grove_wardens.turn"
+-      ]
++      ],
++      "where": "inkward"
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_faction_guard.json b/data/quests/q_faction_guard.json
+index 9559f809..8d819463 100644
+--- a/data/quests/q_faction_guard.json
++++ b/data/quests/q_faction_guard.json
+@@ -29,7 +29,8 @@
+       "goal": "Escort a caravan that the Shepherd's Beasts will hit (ties to the caravan scenes)",
+       "done": [
+         "quest.faction_guard.errand"
+-      ]
++      ],
++      "where": "endless_reach"
+     },
+     {
+       "id": "test",
+@@ -64,5 +65,5 @@
+     "main": "do",
+     "evil": "do"
+   },
+-  "where": "lumen_ring"
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_faction_hessa_reprisal.json b/data/quests/q_faction_hessa_reprisal.json
+index bdfd2ca2..4e4c01eb 100644
+--- a/data/quests/q_faction_hessa_reprisal.json
++++ b/data/quests/q_faction_hessa_reprisal.json
+@@ -1,17 +1,33 @@
++// [DRAFT - Claude] quest structure thread 12/04, asked for by the story thread. Hessa's reprisal (enc_3_10).
++// Opens once any priest Stand is won (the fight: checks on enc_3_08_*). Goal lines in the Pack Law voice; story thread lints them.
+ {
+-  // [DRAFT - Claude] quest structure thread 12/04, asked for by the story thread. Hessa's reprisal (enc_3_10).
+-  // Opens once any priest Stand is won (the fight: checks on enc_3_08_*). Goal lines in the Pack Law voice; story thread lints them.
+   "id": "q_faction_hessa_reprisal",
+   "draft": true,
+   "kind": "faction",
+   "title": "Hessa's reprisal",
+-  "acts": ["3"],
+-  "heard": ["fight:enc_3_08_almoner|fight:enc_3_08_chandler|fight:enc_3_08_mender|fight:enc_3_08_reader|fight:enc_3_08_shepherd"],
++  "acts": [
++    "3"
++  ],
++  "heard": [
++    "fight:enc_3_08_almoner|fight:enc_3_08_chandler|fight:enc_3_08_mender|fight:enc_3_08_reader|fight:enc_3_08_shepherd"
++  ],
+   "start": [],
+   "talk": [],
+   "steps": [
+-    { "id": "taken", "goal": "Hessa has taken them. She is waiting for you.", "done": ["fight:enc_3_10"] }
++    {
++      "id": "taken",
++      "goal": "Hessa has taken them. She is waiting for you.",
++      "done": [
++        "fight:enc_3_10"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.faction_hessa_reprisal.done"
+   ],
+-  "done_sets": ["quest.faction_hessa_reprisal.done"],
+-  "reward": { "xp": "M", "marks": "M" }
++  "reward": {
++    "xp": "M",
++    "marks": "M"
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_faction_houses.json b/data/quests/q_faction_houses.json
+index 53a735ce..a02dc9e4 100644
+--- a/data/quests/q_faction_houses.json
++++ b/data/quests/q_faction_houses.json
+@@ -22,7 +22,8 @@
+       "goal": "Pell's household, or a clerk job in the Council Hall",
+       "done": [
+         "quest.faction_houses.door"
+-      ]
++      ],
++      "where": "civic_heart"
+     },
+     {
+       "id": "errand",
+@@ -64,5 +65,5 @@
+     "main": "do",
+     "evil": "do"
+   },
+-  "where": "civic_heart"
++  "where": "crown_terraces"
+ }
+diff --git a/data/quests/q_faction_sea_groups.json b/data/quests/q_faction_sea_groups.json
+index b9ea419f..8f9c08af 100644
+--- a/data/quests/q_faction_sea_groups.json
++++ b/data/quests/q_faction_sea_groups.json
+@@ -21,8 +21,7 @@
+       "goal": "A wreck on the shore. Reefborn salvage it, Legion raid it, Stormcallers bless the dead.",
+       "done": [
+         "quest.faction_sea_groups.door"
+-      ],
+-      "where": "w_saltmouth"
++      ]
+     },
+     {
+       "id": "errand",
+@@ -43,7 +42,8 @@
+       "goal": "Sworn to one group. A boat and a sea route",
+       "done": [
+         "quest.faction_sea_groups.oath"
+-      ]
++      ],
++      "where": "w_saltmouth"
+     },
+     {
+       "id": "turn",
+diff --git a/data/quests/q_faction_syndicates.json b/data/quests/q_faction_syndicates.json
+index ab408fe5..65570003 100644
+--- a/data/quests/q_faction_syndicates.json
++++ b/data/quests/q_faction_syndicates.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_syndicates",
+   "draft": true,
+   "kind": "faction",
+@@ -25,35 +25,40 @@
+       "goal": "Rook's household, or a Notorious name. A pickpocket tries the player and then offers a job instead",
+       "done": [
+         "quest.faction_syndicates.door"
+-      ]
++      ],
++      "where": "lucendra"
+     },
+     {
+       "id": "errand",
+       "goal": "Fence a trophy, and learn it is a Thrall horn (ties to the Shepherd's trail)",
+       "done": [
+         "quest.faction_syndicates.errand"
+-      ]
++      ],
++      "where": "dustveil"
+     },
+     {
+       "id": "test",
+       "goal": "The first heist: a House vault. The Tappers line opens",
+       "done": [
+         "quest.faction_syndicates.test"
+-      ]
++      ],
++      "where": "crown_terraces"
+     },
+     {
+       "id": "oath",
+       "goal": "Sworn in a Dustveil cellar. A safe house and a name only the Syndicate uses",
+       "done": [
+         "quest.faction_syndicates.oath"
+-      ]
++      ],
++      "where": "dustveil"
+     },
+     {
+       "id": "turn",
+       "goal": "The Syndicate moves people out through the smugglers' routes while the districts go dark",
+       "done": [
+         "quest.faction_syndicates.turn"
+-      ]
++      ],
++      "where": "lucendra"
+     }
+   ],
+   "done_sets": [
+@@ -66,5 +71,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "dustveil"
+ }
+diff --git a/data/quests/q_faction_verdant_kin.json b/data/quests/q_faction_verdant_kin.json
+index ff8bed62..777a3b67 100644
+--- a/data/quests/q_faction_verdant_kin.json
++++ b/data/quests/q_faction_verdant_kin.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_verdant_kin",
+   "draft": true,
+   "kind": "faction",
+@@ -18,35 +18,40 @@
+       "goal": "Ironroot Cathedral, the moving trees. A Kin healer asks for water from a clean spring",
+       "done": [
+         "quest.faction_verdant_kin.door"
+-      ]
++      ],
++      "where": "w_lab_thrum"
+     },
+     {
+       "id": "errand",
+       "goal": "Carry seed and medicine to a calcification-band village. Paid in medicine",
+       "done": [
+         "quest.faction_verdant_kin.errand"
+-      ]
++      ],
++      "where": "verdant_veil"
+     },
+     {
+       "id": "test",
+       "goal": "Lirael's Veil's Wound test (Major choices row 12). Without Lirael, Thornwhisper asks it",
+       "done": [
+         "quest.faction_verdant_kin.test"
+-      ]
++      ],
++      "where": "rc_heal"
+     },
+     {
+       "id": "oath",
+       "goal": "The Verdant Heart. The Kin show what Focusing was meant to be",
+       "done": [
+         "quest.faction_verdant_kin.oath"
+-      ]
++      ],
++      "where": "w_lab_thrum"
+     },
+     {
+       "id": "turn",
+       "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick (no Heart tag: the choice is in row 12)",
+       "done": [
+         "quest.faction_verdant_kin.turn"
+-      ]
++      ],
++      "where": "verdant_veil"
+     }
+   ],
+   "done_sets": [
+@@ -58,5 +63,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "verdant_veil"
+ }
+diff --git a/data/quests/q_faction_windborne.json b/data/quests/q_faction_windborne.json
+index 946ff3cd..a3cb5701 100644
+--- a/data/quests/q_faction_windborne.json
++++ b/data/quests/q_faction_windborne.json
+@@ -27,8 +27,7 @@
+       "goal": "Recover a herd scattered by a Pack Hunter run. The Clans pay in a riding beast",
+       "done": [
+         "quest.faction_windborne.errand"
+-      ],
+-      "where": "w_riders_camp"
++      ]
+     },
+     {
+       "id": "test",
+@@ -42,7 +41,8 @@
+       "goal": "Ride with the Clans at the Spine gate, then the Sky Sentinel ridge",
+       "done": [
+         "quest.faction_windborne.oath"
+-      ]
++      ],
++      "where": "citadel_spine"
+     },
+     {
+       "id": "turn",
+diff --git a/data/quests/q_hunt_almoner.json b/data/quests/q_hunt_almoner.json
+index 1b60f569..d4dcdfa0 100644
+--- a/data/quests/q_hunt_almoner.json
++++ b/data/quests/q_hunt_almoner.json
+@@ -41,14 +41,16 @@
+       "goal": "The great relief hall in the lower lattice. A social boss first: find the ledger of debts while she talks to the crowd.",
+       "done": [
+         "ws.hunt.almoner.step=stand"
+-      ]
++      ],
++      "where": "lumen_ring"
+     },
+     {
+       "id": "ending",
+       "goal": "Chase: through the bread lines into the Dustveil cells, where her own people step aside or don't, depending on Compass. Let go: she writes to the player each act, asking them to understand",
+       "done": [
+         "campaign.priest.dead.almoner|campaign.priest.spared.almoner"
+-      ]
++      ],
++      "where": "dustveil"
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_hunt_chandler.json b/data/quests/q_hunt_chandler.json
+index 4c1b6612..1e97792a 100644
+--- a/data/quests/q_hunt_chandler.json
++++ b/data/quests/q_hunt_chandler.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+ {
+-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+   "id": "q_hunt_chandler",
+   "draft": true,
+   "kind": "priest_hunt",
+@@ -19,35 +19,40 @@
+       "goal": "She sells crystal power on House credit at a substation yard",
+       "done": [
+         "ws.hunt.chandler.step=seed"
+-      ]
++      ],
++      "where": "lumen_ring"
+     },
+     {
+       "id": "trail",
+       "goal": "System: ledgers and House credit. Faction: the Great Houses.",
+       "done": [
+         "ws.hunt.chandler.step=trail"
+-      ]
++      ],
++      "where": "crown_terraces"
+     },
+     {
+       "id": "first_face",
+       "goal": "A dimmed district at night. She cuts the mains and the district's sleepers freeze in the dark.",
+       "done": [
+         "ws.hunt.chandler.step=first_face"
+-      ]
++      ],
++      "where": "lucendra"
+     },
+     {
+       "id": "stand",
+       "goal": "At or under the Lumen Ring. A substation arena where the mains cut out and surge back.",
+       "done": [
+         "ws.hunt.chandler.step=stand"
+-      ]
++      ],
++      "where": "lumen_ring"
+     },
+     {
+       "id": "ending",
+       "goal": "Chase: across rooftops along the tether lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
+       "done": [
+         "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
+-      ]
++      ],
++      "where": "lumen_ring"
+     }
+   ],
+   "done_sets": [
+@@ -60,5 +65,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_hunt_mender.json b/data/quests/q_hunt_mender.json
+index 69271a9e..78054302 100644
+--- a/data/quests/q_hunt_mender.json
++++ b/data/quests/q_hunt_mender.json
+@@ -20,7 +20,7 @@
+       "done": [
+         "ws.hunt.mender.step=seed"
+       ],
+-      "where": "w_lab_aqua"
++      "where": "azure_expanse"
+     },
+     {
+       "id": "trail",
+@@ -62,5 +62,5 @@
+     "main": "do",
+     "evil": "do"
+   },
+-  "where": "w_menders_lab"
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_hunt_shepherd.json b/data/quests/q_hunt_shepherd.json
+index 92baec0e..0ab4e5cf 100644
+--- a/data/quests/q_hunt_shepherd.json
++++ b/data/quests/q_hunt_shepherd.json
+@@ -20,8 +20,7 @@
+       "goal": "Sightings of Thrall pens beyond the wall. A teen-job errand finds a feed cart with no animals to feed",
+       "done": [
+         "ws.hunt.shepherd.step=seed"
+-      ],
+-      "where": "endless_reach"
++      ]
+     },
+     {
+       "id": "trail",
+@@ -35,7 +34,8 @@
+       "goal": "Choke 3, the Spine gate. He walks behind the Beast assault.",
+       "done": [
+         "ws.hunt.shepherd.step=first_face"
+-      ]
++      ],
++      "where": "citadel_spine"
+     },
+     {
+       "id": "stand",
+@@ -63,5 +63,5 @@
+     "main": "do",
+     "evil": "do"
+   },
+-  "where": "citadel_spine"
++  "where": "endless_reach"
+ }
+diff --git a/data/quests/q_main_sc_1_01.json b/data/quests/q_main_sc_1_01.json
+index 3131ac0b..53473a35 100644
+--- a/data/quests/q_main_sc_1_01.json
++++ b/data/quests/q_main_sc_1_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_01, Hub, The overflow shelter, four doors. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_01, Hub, The overflow shelter, four doors. From the Act scene breakdown.
+   "id": "q_main_sc_1_01",
+   "draft": true,
+   "kind": "main",
+@@ -33,5 +33,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_1_02.json b/data/quests/q_main_sc_1_02.json
+index dee43a8b..c57e762c 100644
+--- a/data/quests/q_main_sc_1_02.json
++++ b/data/quests/q_main_sc_1_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_02, Talk, The chosen household. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_02, Talk, The chosen household. From the Act scene breakdown.
+   "id": "q_main_sc_1_02",
+   "draft": true,
+   "kind": "main",
+@@ -33,5 +33,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_1_03.json b/data/quests/q_main_sc_1_03.json
+index 09f1cdfc..da97b2ff 100644
+--- a/data/quests/q_main_sc_1_03.json
++++ b/data/quests/q_main_sc_1_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_03, Talk, A relief hall in the Lumen Ring. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_03, Talk, A relief hall in the Lumen Ring. From the Act scene breakdown.
+   "id": "q_main_sc_1_03",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_1_04.json b/data/quests/q_main_sc_1_04.json
+index 6aa0ea16..d1323a03 100644
+--- a/data/quests/q_main_sc_1_04.json
++++ b/data/quests/q_main_sc_1_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_04, Cut, The Ring, over years. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_04, Cut, The Ring, over years. From the Act scene breakdown.
+   "id": "q_main_sc_1_04",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_1_05.json b/data/quests/q_main_sc_1_05.json
+index 92108c70..bb4afede 100644
+--- a/data/quests/q_main_sc_1_05.json
++++ b/data/quests/q_main_sc_1_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_05, Hub, Guard roll, Pell clerk, Vein runner, or the wall. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_05, Hub, Guard roll, Pell clerk, Vein runner, or the wall. From the Act scene breakdown.
+   "id": "q_main_sc_1_05",
+   "draft": true,
+   "kind": "main",
+@@ -40,5 +40,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_1_06.json b/data/quests/q_main_sc_1_06.json
+index 1c24ee01..376f37cb 100644
+--- a/data/quests/q_main_sc_1_06.json
++++ b/data/quests/q_main_sc_1_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown. Opens Act 1 after the time skip from the Festival (Oriid, Nov 2; kept by his card 12/03/2026); the Lockdown days before it close the Prologue.
+ {
+-  // [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown. Opens Act 1 after the time skip from the Festival (Oriid, Nov 2; kept by his card 12/03/2026); the Lockdown days before it close the Prologue.
+   "id": "q_main_sc_1_06",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_1_08.json b/data/quests/q_main_sc_1_08.json
+index 1fdf183b..b26f2694 100644
+--- a/data/quests/q_main_sc_1_08.json
++++ b/data/quests/q_main_sc_1_08.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_08, Talk, A House lamp-yard. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_08, Talk, A House lamp-yard. From the Act scene breakdown.
+   "id": "q_main_sc_1_08",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_1_09.json b/data/quests/q_main_sc_1_09.json
+index 8c80af58..d271fb06 100644
+--- a/data/quests/q_main_sc_1_09.json
++++ b/data/quests/q_main_sc_1_09.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_09, Talk, The household or the Guard. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_09, Talk, The household or the Guard. From the Act scene breakdown.
+   "id": "q_main_sc_1_09",
+   "draft": true,
+   "kind": "main",
+@@ -39,5 +39,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_1_11.json b/data/quests/q_main_sc_1_11.json
+index 0ba92526..337a79c9 100644
+--- a/data/quests/q_main_sc_1_11.json
++++ b/data/quests/q_main_sc_1_11.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_11, Talk, A wandering merchant's cart. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_11, Talk, A wandering merchant's cart. From the Act scene breakdown.
+   "id": "q_main_sc_1_11",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_1_12.json b/data/quests/q_main_sc_1_12.json
+index 3b1838be..6417a030 100644
+--- a/data/quests/q_main_sc_1_12.json
++++ b/data/quests/q_main_sc_1_12.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_1_12, Boss, The plaza. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_1_12, Boss, The plaza. From the Act scene breakdown.
+   "id": "q_main_sc_1_12",
+   "draft": true,
+   "kind": "main",
+@@ -41,5 +41,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_2_01.json b/data/quests/q_main_sc_2_01.json
+index c208b8e4..ca74f0aa 100644
+--- a/data/quests/q_main_sc_2_01.json
++++ b/data/quests/q_main_sc_2_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_01, Hub, The household, the Lattice. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_01, Hub, The household, the Lattice. From the Act scene breakdown.
+   "id": "q_main_sc_2_01",
+   "draft": true,
+   "kind": "main",
+@@ -36,5 +36,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_2_02.json b/data/quests/q_main_sc_2_02.json
+index c739231d..67a026da 100644
+--- a/data/quests/q_main_sc_2_02.json
++++ b/data/quests/q_main_sc_2_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_02, Hub, Outside the wall. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_02, Hub, Outside the wall. From the Act scene breakdown.
+   "id": "q_main_sc_2_02",
+   "draft": true,
+   "kind": "main",
+@@ -30,5 +30,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_2_06.json b/data/quests/q_main_sc_2_06.json
+index 77e2f4a7..f334d5b7 100644
+--- a/data/quests/q_main_sc_2_06.json
++++ b/data/quests/q_main_sc_2_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_06, Hub, A House route, the trophy market. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_06, Hub, A House route, the trophy market. From the Act scene breakdown.
+   "id": "q_main_sc_2_06",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "endless_reach"
+ }
+diff --git a/data/quests/q_main_sc_2_07.json b/data/quests/q_main_sc_2_07.json
+index c590af10..011fe00c 100644
+--- a/data/quests/q_main_sc_2_07.json
++++ b/data/quests/q_main_sc_2_07.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_07, Talk, Endless Reach. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_07, Talk, Endless Reach. From the Act scene breakdown.
+   "id": "q_main_sc_2_07",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "endless_reach"
+ }
+diff --git a/data/quests/q_main_sc_2_08.json b/data/quests/q_main_sc_2_08.json
+index 58a30ab0..9e7e2897 100644
+--- a/data/quests/q_main_sc_2_08.json
++++ b/data/quests/q_main_sc_2_08.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_08, Talk, Dustveil cells. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_08, Talk, Dustveil cells. From the Act scene breakdown.
+   "id": "q_main_sc_2_08",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "dustveil"
+ }
+diff --git a/data/quests/q_main_sc_2_09.json b/data/quests/q_main_sc_2_09.json
+index b18ec0e0..dd22d30e 100644
+--- a/data/quests/q_main_sc_2_09.json
++++ b/data/quests/q_main_sc_2_09.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_09, Talk, Warrenrow. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_09, Talk, Warrenrow. From the Act scene breakdown.
+   "id": "q_main_sc_2_09",
+   "draft": true,
+   "kind": "main",
+@@ -32,5 +32,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_2_10.json b/data/quests/q_main_sc_2_10.json
+index 9c9214e3..78e9f56c 100644
+--- a/data/quests/q_main_sc_2_10.json
++++ b/data/quests/q_main_sc_2_10.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_10, Play, Under the Warrenrow digs. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_10, Play, Under the Warrenrow digs. From the Act scene breakdown.
+   "id": "q_main_sc_2_10",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_2_11.json b/data/quests/q_main_sc_2_11.json
+index d8172705..532bc7e0 100644
+--- a/data/quests/q_main_sc_2_11.json
++++ b/data/quests/q_main_sc_2_11.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_11, Talk, The household. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_11, Talk, The household. From the Act scene breakdown.
+   "id": "q_main_sc_2_11",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_2_12.json b/data/quests/q_main_sc_2_12.json
+index 83a3f450..4246a314 100644
+--- a/data/quests/q_main_sc_2_12.json
++++ b/data/quests/q_main_sc_2_12.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_12, Play, A Crucible chamber. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_12, Play, A Crucible chamber. From the Act scene breakdown.
+   "id": "q_main_sc_2_12",
+   "draft": true,
+   "kind": "main",
+@@ -30,5 +30,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_lab_volt"
+ }
+diff --git a/data/quests/q_main_sc_2_13.json b/data/quests/q_main_sc_2_13.json
+index 9841138c..51af69a8 100644
+--- a/data/quests/q_main_sc_2_13.json
++++ b/data/quests/q_main_sc_2_13.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_13, Play, The Veinworks arteries. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_13, Play, The Veinworks arteries. From the Act scene breakdown.
+   "id": "q_main_sc_2_13",
+   "draft": true,
+   "kind": "main",
+@@ -30,5 +30,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "veinworks"
+ }
+diff --git a/data/quests/q_main_sc_2_14.json b/data/quests/q_main_sc_2_14.json
+index 05930a86..2eb4f4a5 100644
+--- a/data/quests/q_main_sc_2_14.json
++++ b/data/quests/q_main_sc_2_14.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_2_14, Boss, The Spine gate. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_2_14, Boss, The Spine gate. From the Act scene breakdown.
+   "id": "q_main_sc_2_14",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_3_01.json b/data/quests/q_main_sc_3_01.json
+index 9b45cd35..55ee8cf7 100644
+--- a/data/quests/q_main_sc_3_01.json
++++ b/data/quests/q_main_sc_3_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_01, Hub, The seven cells, the Aurora Warren. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_01, Hub, The seven cells, the Aurora Warren. From the Act scene breakdown.
+   "id": "q_main_sc_3_01",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_3_02.json b/data/quests/q_main_sc_3_02.json
+index 50061388..73251ce7 100644
+--- a/data/quests/q_main_sc_3_02.json
++++ b/data/quests/q_main_sc_3_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown.
+   "id": "q_main_sc_3_02",
+   "draft": true,
+   "kind": "main",
+@@ -28,5 +28,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_3_03.json b/data/quests/q_main_sc_3_03.json
+index 988658ab..1df1f229 100644
+--- a/data/quests/q_main_sc_3_03.json
++++ b/data/quests/q_main_sc_3_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_03, Talk, Whispering Groves. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_03, Talk, Whispering Groves. From the Act scene breakdown.
+   "id": "q_main_sc_3_03",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "gr_kaelin"
+ }
+diff --git a/data/quests/q_main_sc_3_04.json b/data/quests/q_main_sc_3_04.json
+index 644e855d..61948e78 100644
+--- a/data/quests/q_main_sc_3_04.json
++++ b/data/quests/q_main_sc_3_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_04, Talk, Verdant Veil. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_04, Talk, Verdant Veil. From the Act scene breakdown.
+   "id": "q_main_sc_3_04",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_lab_thrum"
+ }
+diff --git a/data/quests/q_main_sc_3_05.json b/data/quests/q_main_sc_3_05.json
+index 4de11b3a..aebd48d8 100644
+--- a/data/quests/q_main_sc_3_05.json
++++ b/data/quests/q_main_sc_3_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_05, Hub, Her monastery. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_05, Hub, Her monastery. From the Act scene breakdown.
+   "id": "q_main_sc_3_05",
+   "draft": true,
+   "kind": "main",
+@@ -32,5 +32,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_3_06.json b/data/quests/q_main_sc_3_06.json
+index 9d1d018d..62bf8ae1 100644
+--- a/data/quests/q_main_sc_3_06.json
++++ b/data/quests/q_main_sc_3_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_06, Play, Talk, The Frostshatter Peaks. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_06, Play, Talk, The Frostshatter Peaks. From the Act scene breakdown.
+   "id": "q_main_sc_3_06",
+   "draft": true,
+   "kind": "main",
+@@ -48,5 +48,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "frostshatter_peaks"
+ }
+diff --git a/data/quests/q_main_sc_3_09.json b/data/quests/q_main_sc_3_09.json
+index 1ac444c1..aadbad50 100644
+--- a/data/quests/q_main_sc_3_09.json
++++ b/data/quests/q_main_sc_3_09.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_09, Talk, The Inkward archive. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_09, Talk, The Inkward archive. From the Act scene breakdown.
+   "id": "q_main_sc_3_09",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "inkward"
+ }
+diff --git a/data/quests/q_main_sc_3_10.json b/data/quests/q_main_sc_3_10.json
+index fda7bf31..ca8f8628 100644
+--- a/data/quests/q_main_sc_3_10.json
++++ b/data/quests/q_main_sc_3_10.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_10, Talk, Each companion's quest turn. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_10, Talk, Each companion's quest turn. From the Act scene breakdown.
+   "id": "q_main_sc_3_10",
+   "draft": true,
+   "kind": "main",
+@@ -38,5 +38,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_3_11.json b/data/quests/q_main_sc_3_11.json
+index bebdd9c5..77c2e872 100644
+--- a/data/quests/q_main_sc_3_11.json
++++ b/data/quests/q_main_sc_3_11.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_11, Hub, The cells. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_11, Hub, The cells. From the Act scene breakdown.
+   "id": "q_main_sc_3_11",
+   "draft": true,
+   "kind": "main",
+@@ -28,5 +28,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "crown_terraces"
+ }
+diff --git a/data/quests/q_main_sc_3_12.json b/data/quests/q_main_sc_3_12.json
+index 6fe44ab4..2d7435df 100644
+--- a/data/quests/q_main_sc_3_12.json
++++ b/data/quests/q_main_sc_3_12.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_12, Talk, Old Castle Town. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_12, Talk, Old Castle Town. From the Act scene breakdown.
+   "id": "q_main_sc_3_12",
+   "draft": true,
+   "kind": "main",
+@@ -32,5 +32,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_old_castle"
+ }
+diff --git a/data/quests/q_main_sc_3_13.json b/data/quests/q_main_sc_3_13.json
+index e3464ac7..f317a39f 100644
+--- a/data/quests/q_main_sc_3_13.json
++++ b/data/quests/q_main_sc_3_13.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_3_13, Talk, The Citadel bell. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_3_13, Talk, The Citadel bell. From the Act scene breakdown.
+   "id": "q_main_sc_3_13",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_4_01.json b/data/quests/q_main_sc_4_01.json
+index 1d25b8c1..abb8c8a6 100644
+--- a/data/quests/q_main_sc_4_01.json
++++ b/data/quests/q_main_sc_4_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_01, Cut, The bell, the core. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_01, Cut, The bell, the core. From the Act scene breakdown.
+   "id": "q_main_sc_4_01",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_4_02.json b/data/quests/q_main_sc_4_02.json
+index d4f22540..985df20d 100644
+--- a/data/quests/q_main_sc_4_02.json
++++ b/data/quests/q_main_sc_4_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_02, Hub, The districts. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_02, Hub, The districts. From the Act scene breakdown.
+   "id": "q_main_sc_4_02",
+   "draft": true,
+   "kind": "main",
+@@ -33,5 +33,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_03.json b/data/quests/q_main_sc_4_03.json
+index 0f5366e1..45f477d2 100644
+--- a/data/quests/q_main_sc_4_03.json
++++ b/data/quests/q_main_sc_4_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown.
+   "id": "q_main_sc_4_03",
+   "draft": true,
+   "kind": "main",
+@@ -29,5 +29,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_04.json b/data/quests/q_main_sc_4_04.json
+index ac72950f..1fe23c9d 100644
+--- a/data/quests/q_main_sc_4_04.json
++++ b/data/quests/q_main_sc_4_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_04, Hub, District to district. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_04, Hub, District to district. From the Act scene breakdown.
+   "id": "q_main_sc_4_04",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_05.json b/data/quests/q_main_sc_4_05.json
+index 27e3744b..c61b16f2 100644
+--- a/data/quests/q_main_sc_4_05.json
++++ b/data/quests/q_main_sc_4_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_05, Talk, Fits the run. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_05, Talk, Fits the run. From the Act scene breakdown.
+   "id": "q_main_sc_4_05",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_06.json b/data/quests/q_main_sc_4_06.json
+index 96ec05b3..95de7b34 100644
+--- a/data/quests/q_main_sc_4_06.json
++++ b/data/quests/q_main_sc_4_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_06, Boss, The plaza door. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_06, Boss, The plaza door. From the Act scene breakdown.
+   "id": "q_main_sc_4_06",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_4_07.json b/data/quests/q_main_sc_4_07.json
+index b1ccf833..fb4d7bd7 100644
+--- a/data/quests/q_main_sc_4_07.json
++++ b/data/quests/q_main_sc_4_07.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_07, Play, The outskirts on a hover bike. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_07, Play, The outskirts on a hover bike. From the Act scene breakdown.
+   "id": "q_main_sc_4_07",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_08.json b/data/quests/q_main_sc_4_08.json
+index 5af21e3c..e2e8977d 100644
+--- a/data/quests/q_main_sc_4_08.json
++++ b/data/quests/q_main_sc_4_08.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_4_08, Cut, The seal-break. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_4_08, Cut, The seal-break. From the Act scene breakdown.
+   "id": "q_main_sc_4_08",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_09a.json b/data/quests/q_main_sc_4_09a.json
+index b8310ca6..e29c717c 100644
+--- a/data/quests/q_main_sc_4_09a.json
++++ b/data/quests/q_main_sc_4_09a.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Spacer A (pacing fix P4). Plays after two of Pyre, Hoarfrost, Volt Trials; opens the Aqua, Thrum and Draw Trials.
+ {
+-  // [DRAFT - Claude] Spacer A (pacing fix P4). Plays after two of Pyre, Hoarfrost, Volt Trials; opens the Aqua, Thrum and Draw Trials.
+   "id": "q_main_sc_4_09a",
+   "draft": true,
+   "kind": "main",
+@@ -35,5 +35,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_4_09b.json b/data/quests/q_main_sc_4_09b.json
+index a3dd05b6..20247810 100644
+--- a/data/quests/q_main_sc_4_09b.json
++++ b/data/quests/q_main_sc_4_09b.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Spacer B (pacing fix P4). Plays after two of Aqua, Thrum, Draw Trials. No flags beyond done.
+ {
+-  // [DRAFT - Claude] Spacer B (pacing fix P4). Plays after two of Aqua, Thrum, Draw Trials. No flags beyond done.
+   "id": "q_main_sc_4_09b",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "skip"
+-  }
++  },
++  "where": "kings_tomb"
+ }
+diff --git a/data/quests/q_main_sc_5_02.json b/data/quests/q_main_sc_5_02.json
+index adc51c14..bfbc4bcd 100644
+--- a/data/quests/q_main_sc_5_02.json
++++ b/data/quests/q_main_sc_5_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_5_02, Boss, The door landing inside the false moon, at the top of the long ramp (Level design: the false moon). From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_5_02, Boss, The door landing inside the false moon, at the top of the long ramp (Level design: the false moon). From the Act scene breakdown.
+   "id": "q_main_sc_5_02",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_5_03.json b/data/quests/q_main_sc_5_03.json
+index 9e575e57..895c23e1 100644
+--- a/data/quests/q_main_sc_5_03.json
++++ b/data/quests/q_main_sc_5_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_5_03, Cut, Through the city. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_5_03, Cut, Through the city. From the Act scene breakdown.
+   "id": "q_main_sc_5_03",
+   "draft": true,
+   "kind": "main",
+@@ -40,5 +40,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_5_04.json b/data/quests/q_main_sc_5_04.json
+index f0a6f499..79f08e0f 100644
+--- a/data/quests/q_main_sc_5_04.json
++++ b/data/quests/q_main_sc_5_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_5_04, Play, Unknown, then the prison's halls. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_5_04, Play, Unknown, then the prison's halls. From the Act scene breakdown.
+   "id": "q_main_sc_5_04",
+   "draft": true,
+   "kind": "main",
+@@ -40,5 +40,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_5_05.json b/data/quests/q_main_sc_5_05.json
+index b4c5e4b8..600ec40f 100644
+--- a/data/quests/q_main_sc_5_05.json
++++ b/data/quests/q_main_sc_5_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_5_05, Boss, The prison's last room. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_5_05, Boss, The prison's last room. From the Act scene breakdown.
+   "id": "q_main_sc_5_05",
+   "draft": true,
+   "kind": "main",
+@@ -69,5 +69,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_main_sc_e_01.json b/data/quests/q_main_sc_e_01.json
+index 2424bfbc..aff3a36e 100644
+--- a/data/quests/q_main_sc_e_01.json
++++ b/data/quests/q_main_sc_e_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_01, Hub, The Ring. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_01, Hub, The Ring. From the Act scene breakdown.
+   "id": "q_main_sc_e_01",
+   "draft": true,
+   "kind": "main",
+@@ -34,5 +34,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_e_02.json b/data/quests/q_main_sc_e_02.json
+index a90c8bb6..b5ecc4c4 100644
+--- a/data/quests/q_main_sc_e_02.json
++++ b/data/quests/q_main_sc_e_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_02, Talk, The Citadel. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_02, Talk, The Citadel. From the Act scene breakdown.
+   "id": "q_main_sc_e_02",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "civic_heart"
+ }
+diff --git a/data/quests/q_main_sc_e_03.json b/data/quests/q_main_sc_e_03.json
+index 68f6dde6..1075780f 100644
+--- a/data/quests/q_main_sc_e_03.json
++++ b/data/quests/q_main_sc_e_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_03, Talk, Across the city. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_03, Talk, Across the city. From the Act scene breakdown.
+   "id": "q_main_sc_e_03",
+   "draft": true,
+   "kind": "main",
+@@ -44,5 +44,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_e_04.json b/data/quests/q_main_sc_e_04.json
+index ad775949..18a56d24 100644
+--- a/data/quests/q_main_sc_e_04.json
++++ b/data/quests/q_main_sc_e_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_04, Talk, Warrenrow or Frostshatter. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_04, Talk, Warrenrow or Frostshatter. From the Act scene breakdown.
+   "id": "q_main_sc_e_04",
+   "draft": true,
+   "kind": "main",
+@@ -32,5 +32,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_main_sc_e_05.json b/data/quests/q_main_sc_e_05.json
+index 249789fd..f982231f 100644
+--- a/data/quests/q_main_sc_e_05.json
++++ b/data/quests/q_main_sc_e_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_05, Talk, Outside the wall. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_05, Talk, Outside the wall. From the Act scene breakdown.
+   "id": "q_main_sc_e_05",
+   "draft": true,
+   "kind": "main",
+@@ -30,5 +30,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_e_06.json b/data/quests/q_main_sc_e_06.json
+index eb2d9ac4..f91590d1 100644
+--- a/data/quests/q_main_sc_e_06.json
++++ b/data/quests/q_main_sc_e_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_e_06, Hub, The Ring. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_e_06, Hub, The Ring. From the Act scene breakdown.
+   "id": "q_main_sc_e_06",
+   "draft": true,
+   "kind": "main",
+@@ -36,5 +36,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_01.json b/data/quests/q_main_sc_p_01.json
+index b3f3c861..b9f21c98 100644
+--- a/data/quests/q_main_sc_p_01.json
++++ b/data/quests/q_main_sc_p_01.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_01, Play, By origin: a family flat, a Dustveil stair, a Warrenrow debt-shelter. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_01, Play, By origin: a family flat, a Dustveil stair, a Warrenrow debt-shelter. From the Act scene breakdown.
+   "id": "q_main_sc_p_01",
+   "draft": true,
+   "kind": "main",
+@@ -33,5 +33,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lucendra"
+ }
+diff --git a/data/quests/q_main_sc_p_02.json b/data/quests/q_main_sc_p_02.json
+index b567fc80..9beb5889 100644
+--- a/data/quests/q_main_sc_p_02.json
++++ b/data/quests/q_main_sc_p_02.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_02, Hub, The Ring. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_02, Hub, The Ring. From the Act scene breakdown.
+   "id": "q_main_sc_p_02",
+   "draft": true,
+   "kind": "main",
+@@ -46,5 +46,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_03.json b/data/quests/q_main_sc_p_03.json
+index 9bae3567..44a9f277 100644
+--- a/data/quests/q_main_sc_p_03.json
++++ b/data/quests/q_main_sc_p_03.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_03, Cut, A crawl-gap by the dais. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_03, Cut, A crawl-gap by the dais. From the Act scene breakdown.
+   "id": "q_main_sc_p_03",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_04.json b/data/quests/q_main_sc_p_04.json
+index 51f172fb..89ac4d04 100644
+--- a/data/quests/q_main_sc_p_04.json
++++ b/data/quests/q_main_sc_p_04.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_04, Play, The Ring. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_04, Play, The Ring. From the Act scene breakdown.
+   "id": "q_main_sc_p_04",
+   "draft": true,
+   "kind": "main",
+@@ -30,5 +30,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_05.json b/data/quests/q_main_sc_p_05.json
+index be2f7c92..06cda826 100644
+--- a/data/quests/q_main_sc_p_05.json
++++ b/data/quests/q_main_sc_p_05.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_05, Play, A stall alley. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_05, Play, A stall alley. From the Act scene breakdown.
+   "id": "q_main_sc_p_05",
+   "draft": true,
+   "kind": "main",
+@@ -33,5 +33,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_06.json b/data/quests/q_main_sc_p_06.json
+index c16d3955..672b3bf3 100644
+--- a/data/quests/q_main_sc_p_06.json
++++ b/data/quests/q_main_sc_p_06.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_06, Talk, The stalls. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_06, Talk, The stalls. From the Act scene breakdown.
+   "id": "q_main_sc_p_06",
+   "draft": true,
+   "kind": "main",
+@@ -32,5 +32,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_main_sc_p_07.json b/data/quests/q_main_sc_p_07.json
+index 18c41f31..c9832830 100644
+--- a/data/quests/q_main_sc_p_07.json
++++ b/data/quests/q_main_sc_p_07.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] sc_p_07, Cut, The Citadel Spine. From the Act scene breakdown.
+ {
+-  // [DRAFT - Claude] sc_p_07, Cut, The Citadel Spine. From the Act scene breakdown.
+   "id": "q_main_sc_p_07",
+   "draft": true,
+   "kind": "main",
+@@ -31,5 +31,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/scripts/Remiris/Levels/Rebirth.cs b/scripts/Remiris/Levels/Rebirth.cs
+index 23a74505..7db8bbfc 100644
+--- a/scripts/Remiris/Levels/Rebirth.cs
++++ b/scripts/Remiris/Levels/Rebirth.cs
+@@ -57,6 +57,9 @@ public static class Rebirth
+         public List<string> Codex = new();
+         /// <summary>Gear and map memory from GearCarry (Systems/NgPlus: smith grades, weapon quality, worn armour, regions seen).</summary>
+         public string Gear = "";
++        /// <summary>12/04: everything every life finished (Systems/Completion keys); the record counts them in later lives.
++        /// Souls written before 12/04 have none: the next rebirth starts the ledger from that life.</summary>
++        public List<string> Ever = new();
+     }
+ 
+     public static readonly string[] Sexes = { "male", "female" };
+@@ -119,6 +122,7 @@ public static class Rebirth
+         if (last != null) foreach (var p in last.Powers.Where(p => !c.Powers.Contains(p))) c.Powers.Add(p);
+         if (last != null) foreach (var s in last.Seen.Where(s => !c.Seen.Contains(s))) c.Seen.Add(s);
+         c.Powers.Sort(); c.Seen.Sort();
++        c.Ever = Remiris.Systems.Completion.Gather(last?.Ever);
+         return c;
+     }
+ 
+@@ -169,6 +173,7 @@ public static class Rebirth
+         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
+         foreach (var p in c.Grammar ?? new()) StoryFlags.Set(Remiris.Systems.GrammarNotebook.Prefix + p);
+         foreach (var f in c.Codex ?? new()) StoryFlags.Set(f);
++        Remiris.Systems.Completion.Restore(c.Ever);
+         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
+         WorldState.Set("ngplus.run", c.Run);
+         GearRestore?.Invoke(c.Gear ?? "");
+diff --git a/scripts/Remiris/Story/BossData.cs b/scripts/Remiris/Story/BossData.cs
+index 5653ef46..704cb960 100644
+--- a/scripts/Remiris/Story/BossData.cs
++++ b/scripts/Remiris/Story/BossData.cs
+@@ -25,6 +25,8 @@ public sealed class BossData
+     /// <summary>body "none": a Keeper met as a puzzle or a talk; nothing to fight.</summary>
+     public bool NoFight => Body == "none";
+     public readonly List<string> OnWin = new();
++    /// <summary>12/04 completion: the items a win gives ("rewards"); nothing gave them before, so the trophy feats could not be earned.</summary>
++    public readonly List<string> Rewards = new();
+     /// <summary>Marks paid on the win (systems economy), and extra health for each priest already down (the Almoner hunt).</summary>
+     public int RewardMarks;
+     public float HealthPerPriestDown;
+@@ -72,6 +74,17 @@ public sealed class BossData
+ 
+     static bool Power(string s, out Polarity p) => System.Enum.TryParse(s, out p) && System.Enum.IsDefined(p);
+ 
++    /// <summary>Every boss file under data/bosses (completion checks).</summary>
++    public static List<BossData> LoadAll()
++    {
++        var list = new List<BossData>();
++        var dir = Godot.DirAccess.Open("res://data/bosses");
++        if (dir == null) return list;
++        foreach (var f in dir.GetFiles().Where(x => x.EndsWith(".json")).OrderBy(x => x))
++            if (Load(f[..^5], new List<string>()) is { } b) list.Add(b);
++        return list;
++    }
++
+     public static BossData Load(string id, List<string> errors)
+     {
+         var text = FileAccess.FileExists(Folder + id + ".json") ? FileAccess.GetFileAsString(Folder + id + ".json") : "";
+@@ -110,6 +123,8 @@ public sealed class BossData
+                     if (a.TryGetProperty("piece", out var pc) && pc.GetString() == "brazier" && a.TryGetProperty("count", out var n)) b.Braziers = n.GetInt32();
+             if (r.TryGetProperty("onWin", out var win) && win.ValueKind == JsonValueKind.Array)
+                 foreach (var w in win.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.OnWin.Add(w.GetString());
++            if (r.TryGetProperty("rewards", out var rw) && rw.ValueKind == JsonValueKind.Array)
++                foreach (var w in rw.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.Rewards.Add(w.GetString());
+             if (S("edgePower") is { Length: > 0 } ep && Power(ep, out var epp)) b.EdgePower = epp;
+             b.WithdrawAt = F("withdrawAt", 0f);
+             b.WithdrawFlag = S("withdrawFlag") ?? "";
+@@ -291,6 +306,7 @@ public partial class BossRunner : Node
+             foreach (var f in Data.OnWin) Remiris.Core.StoryFlags.Set(f);
+             if (Ward?.LastBreaker is Polarity lb) WorldState.Set(LastFinishKey, (int)lb + 1);
+             if (Data.RewardMarks > 0) Remiris.Systems.Purse.Earn(Data.RewardMarks, "boss " + Data.Id);
++            foreach (var it in Data.Rewards) if (Remiris.Systems.Items.Known(Remiris.Systems.Pickups.Resolve(it))) Remiris.Systems.Pickups.Give(it);   // items only; tier and standing rewards are paid elsewhere   // 12/04: trophies and keepsakes (found.trophy_* for the feats)
+         }
+     }
+ }
+diff --git a/scripts/Remiris/Systems/Codex.cs b/scripts/Remiris/Systems/Codex.cs
+index c0edede2..f7b63c74 100644
+--- a/scripts/Remiris/Systems/Codex.cs
++++ b/scripts/Remiris/Systems/Codex.cs
+@@ -22,6 +22,8 @@ public static class Codex
+     public static readonly HashSet<string> People = new();
+     /// <summary>A boss's onWin flag to its codex id (and a priest's let-go flag).</summary>
+     public static readonly Dictionary<string, string> KnownOn = new();
++    /// <summary>12/04 completion: people with no speakers (the remembered dead) count as met when their first page opens.</summary>
++    public static readonly Dictionary<string, string> MetOn = new();
+     static bool _loaded, _hooked;
+ 
+     /// <summary>The enemy table ids that are codex entries under another name.</summary>
+@@ -41,7 +43,7 @@ public static class Codex
+ 
+     public static void Load(List<string> errs = null)
+     {
+-        Foes.Clear(); Speakers.Clear(); People.Clear(); KnownOn.Clear(); _loaded = true;
++        Foes.Clear(); Speakers.Clear(); People.Clear(); KnownOn.Clear(); MetOn.Clear(); _loaded = true;
+         if (Read(FoePath, errs) is { } f)
+             foreach (var x in f["entries"].AsGodotArray())
+             {
+@@ -64,6 +66,8 @@ public static class Codex
+                 People.Add(id);
+                 if (d.ContainsKey("speakers") && d["speakers"].VariantType == Variant.Type.Array)
+                     foreach (var s in d["speakers"].AsGodotArray()) Speakers[s.AsString()] = id;
++                else if (d.ContainsKey("stages") && d["stages"].AsGodotArray() is { Count: > 0 } st && st[0].AsGodotDictionary() is { } s0 && s0.ContainsKey("gate"))
++                    MetOn[id] = s0["gate"].AsString();   // person -> the flag that opens their first page
+             }
+     }
+ 
+@@ -107,6 +111,11 @@ public static class Codex
+             Seen(id);
+             if (e.Health != null) e.Health.OnDeath += _ => Known(id);
+         };
+-        StoryFlags.FlagSet += f => { Ensure(); if (KnownOn.TryGetValue(f, out var id)) Known(id); };
++        StoryFlags.FlagSet += f =>
++        {
++            Ensure();
++            if (KnownOn.TryGetValue(f, out var id)) Known(id);
++            foreach (var kv in MetOn) if (kv.Value == f && !StoryFlags.Has(MetPrefix + kv.Key)) StoryFlags.Set(MetPrefix + kv.Key);
++        };
+     }
+ }
+diff --git a/scripts/Remiris/Systems/Completion.cs b/scripts/Remiris/Systems/Completion.cs
+new file mode 100644
+index 00000000..922edfc2
+--- /dev/null
++++ b/scripts/Remiris/Systems/Completion.cs
+@@ -0,0 +1,174 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// [DRAFT - Claude] quests thread 12/04: 100% completion across New Game+ lives, and warnings before anything is missed.
++///
++/// The life ledger. A rebirth resets the world (Levels/Rebirth), so before this the record only counted the life in hand:
++/// a quest closed by a choice, a city work, a labyrinth step or a lit waystone from an earlier life no longer counted,
++/// and 100% could only be reached in one life (which some exclusive quests make impossible). Now everything this life
++/// finished is written to the soul at the rebirth (Rebirth.Carry.Ever) and comes back as ever.&lt;key&gt; flags, and the
++/// record counts this life OR any earlier one. Keys: quest.&lt;id&gt;, lab.&lt;labyrinth&gt;.&lt;step&gt;, works.&lt;id&gt;.&lt;n&gt;, bounty.&lt;template&gt;,
++/// map.region.&lt;id&gt;, map.stone.&lt;id&gt;, map.place.&lt;id&gt;. Endings, Field Grammar and the codex already carried.
++///
++/// Missables. An act turning closes every side quest whose acts end there. When the main story reaches the last quest of
++/// an act, <see cref="Warn"/> names what will close (once per act per life), so nothing is lost without a word. A quest
++/// missed is never lost for good: it comes back in the next life, and the record counts it there.
++/// </summary>
++public static class Completion
++{
++    public const string EverPrefix = "ever.", WarnedPrefix = "missable.warned.";
++    public static readonly string[] LabSteps = { "walk", "keeper", "cleared", "proving", "trial", "own_step" };
++    /// <summary>The missable warning: (act closing, quest titles). The HUD shows it; the journal keeps the line.</summary>
++    public static Action<string, List<string>> Warn;
++    public static string LastWarning { get; private set; } = "";
++    /// <summary>The main route's quests in order (the running campaign's route; tests point it at a loaded route).</summary>
++    public static Func<string[]> RouteQuests = () => QuestCampaign.Route?.Quests;
++    static bool _installed;
++
++    public static bool Ever(string key) => StoryFlags.Has(EverPrefix + key);
++
++    // ---------------------------------------------------------------- what this life finished
++    /// <summary>Every completion key this life has earned (written to the soul at a rebirth).</summary>
++    public static List<string> KeysNow()
++    {
++        var keys = new List<string>();
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        keys.AddRange(QuestLog.All.Keys.Where(q => QuestLog.State(q) == "done").Select(q => "quest." + q));
++        foreach (var l in Labyrinths.All) foreach (var s in LabSteps) if (StoryFlags.Has(Labyrinths.Prefix + l.Id + "." + s)) keys.Add($"lab.{l.Id}.{s}");
++        foreach (var w in CityWorks.Works) for (int n = 1; n <= CityWorks.StageOf(w.Id); n++) keys.Add($"works.{w.Id}.{n}");
++        foreach (var t in Bounties.Templates.Keys) if (BountyPaid(t)) keys.Add("bounty." + t);
++        WorldMap.RegionById("lucendra");
++        foreach (var r in WorldMap.Regions.Where(r => !r.OffMap)) if (WorldMap.StateOf(r.Id) >= WorldMap.Known.Seen) keys.Add("map.region." + r.Id);
++        foreach (var w in WorldMap.Waystones) if (WorldMap.Lit(w)) keys.Add("map.stone." + w.Id);
++        foreach (var p in WorldMap.Places) if (WorldMap.PlaceKnown(p)) keys.Add("map.place." + p.Id);
++        return keys;
++    }
++
++    static bool BountyPaid(string template)
++    {
++        string head = WorldState.ValuePrefix + "bounty." + template + ".";
++        return StoryFlags.All.Any(f => f.StartsWith(head) && f.Contains(".count="));
++    }
++
++    /// <summary>This life's keys plus the earlier lives' (Rebirth.Gather).</summary>
++    public static List<string> Gather(IEnumerable<string> earlier)
++    {
++        var all = new SortedSet<string>(earlier ?? Enumerable.Empty<string>());
++        foreach (var k in KeysNow()) all.Add(k);
++        foreach (var f in StoryFlags.All.Where(f => f.StartsWith(EverPrefix))) all.Add(f[EverPrefix.Length..]);
++        return all.ToList();
++    }
++
++    /// <summary>Earlier lives' keys back as flags (Rebirth.Apply).</summary>
++    public static void Restore(IEnumerable<string> ever) { foreach (var k in ever ?? Enumerable.Empty<string>()) StoryFlags.Set(EverPrefix + k); }
++
++    // ---------------------------------------------------------------- the record
++    static int Count(IEnumerable<string> keys, HashSet<string> now) => keys.Count(k => now.Contains(k) || Ever(k));
++
++    /// <summary>Every part of the record, counting this life or any earlier one.</summary>
++    public static List<RunStats.Part> Parts()
++    {
++        var flags = StoryFlags.All.ToHashSet();
++        var now = KeysNow().ToHashSet();
++        var parts = new List<RunStats.Part>();
++        Codex.Load();
++        parts.Add(new RunStats.Part("Foe codex", Codex.Foes.Keys.Count(id => flags.Contains(Codex.SeenPrefix + id)), Codex.Foes.Count));
++        parts.Add(new RunStats.Part("People met", Codex.People.Count(id => flags.Contains(Codex.MetPrefix + id)), Codex.People.Count));
++        parts.Add(new RunStats.Part("Field Grammar", GrammarNotebook.Found, GrammarNotebook.Total));
++        WorldMap.RegionById("lucendra");
++        var map = WorldMap.Regions.Where(r => !r.OffMap).Select(r => "map.region." + r.Id)
++            .Concat(WorldMap.Waystones.Select(w => "map.stone." + w.Id)).Concat(WorldMap.Places.Select(p => "map.place." + p.Id)).ToList();
++        parts.Add(new RunStats.Part("Map", Count(map, now), map.Count));
++        var labs = Labyrinths.All.SelectMany(l => LabSteps.Select(s => $"lab.{l.Id}.{s}")).ToList();
++        parts.Add(new RunStats.Part("Labyrinths", Count(labs, now), labs.Count));
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        var quests = QuestLog.All.Keys.Select(q => "quest." + q).ToList();
++        parts.Add(new RunStats.Part("Quests finished", Count(quests, now), quests.Count));
++        var bounties = Bounties.Templates.Keys.Select(t => "bounty." + t).ToList();
++        parts.Add(new RunStats.Part("Bounties", Count(bounties, now), bounties.Count));
++        var works = CityWorks.Works.SelectMany(w => Enumerable.Range(1, w.Stages.Count).Select(n => $"works.{w.Id}.{n}")).ToList();
++        parts.Add(new RunStats.Part("City works", Count(works, now), works.Count));
++        parts.Add(new RunStats.Part("Endings", EndingTracker.SeenCount, EndingTracker.All.Length));
++        var achs = Remiris.Platform.StoreAchievements.All;
++        parts.Add(new RunStats.Part("Feats", achs.Count(a => Remiris.Platform.PlatformHub.Backend.IsUnlocked(a.Api)), achs.Count));
++        return parts;
++    }
++
++    // ---------------------------------------------------------------- missables
++    static int ActNum(string a) => a == "prologue" ? 0 : a == "epilogue" ? 6 : int.TryParse(a, out var n) ? n : -1;
++
++    /// <summary>Side quests heard or under way that close when the story moves from <paramref name="act"/> to the next act.</summary>
++    public static List<QuestData> ClosingAfter(string act)
++    {
++        int a = ActNum(act);
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        return QuestLog.All.Values
++            .Where(q => q.Kind != "main" && QuestLog.State(q.Id) is "heard" or "active")
++            .Where(q => q.Acts.Select(ActNum).DefaultIfEmpty(-1).Max() == a)
++            .OrderBy(q => q.Title).ToList();
++    }
++
++    /// <summary>True when the main story's current quest is the last of its act (the next one on the route is later).</summary>
++    public static bool LastOfAct(string current)
++    {
++        if (current.Length == 0 || !QuestLog.All.TryGetValue(current, out var q) || q.Acts.Length == 0) return false;
++        if (q.Kind != "main") return false;
++        // the main story's quests in route order (routes mix in side quests, whose acts do not mark the story's turn)
++        var route = RouteQuests?.Invoke()?.Where(id => QuestLog.All.TryGetValue(id, out var x) && x.Kind == "main" && x.Acts.Length > 0).ToArray();
++        if (route == null) return false;
++        int i = Array.IndexOf(route, current);
++        if (i < 0 || i + 1 >= route.Length) return false;
++        return ActNum(QuestLog.All[route[i + 1]].Acts[0]) > ActNum(q.Acts[0]);
++    }
++
++    /// <summary>Warn once per act per life if quests would close. Returns the warning line or "".</summary>
++    public static string CheckAct(string current)
++    {
++        if (!LastOfAct(current)) return "";
++        string act = QuestLog.All[current].Acts[0];
++        if (StoryFlags.Has(WarnedPrefix + act)) return "";
++        var closing = ClosingAfter(act);
++        if (closing.Count == 0) return "";
++        StoryFlags.Set(WarnedPrefix + act);
++        var titles = closing.Select(q => q.Title).ToList();
++        LastWarning = closing.Count == 1
++            ? $"When this is done the story moves on, and \"{titles[0]}\" will close for this life."
++            : $"When this is done the story moves on, and {closing.Count} unfinished quests will close for this life: {string.Join("; ", titles)}.";
++        Warn?.Invoke(act, titles);
++        return LastWarning;
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        QuestCampaign.QuestChanged += id => CheckAct(id);
++    }
++
++    // ---------------------------------------------------------------- reachability
++    /// <summary>Things the record counts that the game can never give: people no talk names, bosses whose reward is no
++    /// item, feats with nothing to earn them. Each is a hole in 100%.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        Codex.Load();
++        var speakers = new HashSet<string>();
++        foreach (var id in Dialogue.Ids())
++        {
++            var d = Dialogue.Load(id, new List<string>());
++            if (d == null) continue;
++            foreach (var n in d.Nodes.Values) if (!string.IsNullOrEmpty(n.Who)) speakers.Add(n.Who);
++        }
++        foreach (var p in Codex.People)
++            if (!Codex.MetOn.ContainsKey(p) && !Codex.Speakers.Where(kv => kv.Value == p).Any(kv => speakers.Contains(kv.Key))) errs.Add($"completion: person {p} never speaks in any talk, so People can never reach 100%");
++        foreach (var b in BossData.LoadAll())
++            foreach (var r in b.Rewards.Where(r => r.StartsWith("trophy_"))) if (!Items.Known(r)) errs.Add($"completion: boss {b.Id} rewards unknown trophy {r}");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/RunStats.cs b/scripts/Remiris/Systems/RunStats.cs
+index 260a65b6..6d528d6c 100644
+--- a/scripts/Remiris/Systems/RunStats.cs
++++ b/scripts/Remiris/Systems/RunStats.cs
+@@ -128,32 +128,14 @@ public static class RunStats
+ 
+     /// <summary>Codex, people, Field Grammar, map, labyrinths, quests and feats. The overall line averages all but quests
+     /// (some quests close others, so a full quest log is not reachable in one life).</summary>
+-    public static List<Part> Completion()
+-    {
+-        var flags = StoryFlags.All.ToHashSet();
+-        var parts = new List<Part>();
+-        Codex.Load();
+-        parts.Add(new Part("Foe codex", Codex.Foes.Keys.Count(id => flags.Contains(Codex.SeenPrefix + id)), Codex.Foes.Count));
+-        parts.Add(new Part("People met", Codex.People.Count(id => flags.Contains(Codex.MetPrefix + id)), Codex.People.Count));
+-        parts.Add(new Part("Field Grammar", GrammarNotebook.Found, GrammarNotebook.Total));
+-        WorldMap.RegionById("lucendra");   // loads the map
+-        var regions = WorldMap.Regions.Where(r => !r.OffMap).ToList();
+-        var places = WorldMap.Places.Where(p => regions.Any(r => r.Id == p.Region)).ToList();
+-        int mapGot = regions.Count(r => WorldMap.StateOf(r.Id) >= WorldMap.Known.Seen) + WorldMap.Waystones.Count(WorldMap.Lit) + places.Count(WorldMap.PlaceKnown);
+-        parts.Add(new Part("Map", mapGot, regions.Count + WorldMap.Waystones.Count + places.Count));
+-        var steps = new[] { "walk", "keeper", "cleared", "proving", "trial", "own_step" };
+-        parts.Add(new Part("Labyrinths", Labyrinths.All.Sum(l => steps.Count(s => flags.Contains(Labyrinths.Prefix + l.Id + "." + s))), Labyrinths.All.Length * steps.Length));
+-        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+-        parts.Add(new Part("Quests finished", QuestLog.All.Keys.Count(q => QuestLog.State(q) == "done"), QuestLog.All.Count));
+-        var achs = Remiris.Platform.StoreAchievements.All;
+-        parts.Add(new Part("Feats", achs.Count(a => Remiris.Platform.PlatformHub.Backend.IsUnlocked(a.Api)), achs.Count));
+-        return parts;
+-    }
++    /// <summary>The record by part. 12/04: counts this life or any earlier one (Systems/Completion), and adds bounties,
++    /// city works and endings.</summary>
++    public static List<Part> Completion() => Remiris.Systems.Completion.Parts();
+ 
+     public static int Overall(List<Part> parts = null)
+     {
+         parts ??= Completion();
+-        var counted = parts.Where(p => p.Label != "Quests finished" && p.Total > 0).ToList();
++        var counted = parts.Where(p => p.Total > 0).ToList();   // 12/04: quests count too (across lives every one can be done)
+         return counted.Count == 0 ? 0 : (int)MathF.Floor(counted.Average(p => p.Share) * 100f);
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 3aec988e..1c0c7669 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -33,7 +33,8 @@ public partial class SystemsBoot : Node
+         RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
+         AddChild(new RoadWatch { Name = "RoadWatch" });
+         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
+-        CityWorks.Install();   // 12/04: the city's works, the big gold sink (Oriid's card)
++        CityWorks.Install();
++        Completion.Install();   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+     }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index a79dd980..affe167b 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -40,7 +40,8 @@ public static class SystemsData
+         errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
+         errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
+         errs.AddRange(CompanionTalks.Validate());   // 12/04: every companion arc has its beats and a way to play them
+-        errs.AddRange(CityWorks.Validate());   // 12/04: the city works cost 100,000 in all
++        errs.AddRange(CityWorks.Validate());
++        errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach   // 12/04: the city works cost 100,000 in all
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 38f23db2..7850936a 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -251,6 +251,7 @@ public partial class CoreLoopTest
+         CompanionTalkTests();
+         await CityWorksTests();
+         QuestFlowTests();
++        CompletionTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -578,7 +579,7 @@ public partial class CoreLoopTest
+         // completion and the notebook
+         var parts = RunStats.Completion();
+         int overall = RunStats.Overall(parts);
+-        bool completion = parts.Count == 7 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
++        bool completion = parts.Count == 10 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
+         var (rc, rb) = Remiris.UI.FieldBookPage.Record();
+         var (fc, fb) = Remiris.UI.FieldBookPage.Feats();
+         var hiddenLocked = Remiris.Platform.StoreAchievements.All.Where(d => d.Hidden && !Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api)).ToList();
+@@ -862,6 +863,45 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+     }
+ 
++    void CompletionTests()
++    {
++        // ---- 12/04 100% across lives: the life ledger, the new parts, the missable warning, the earnable holes
++        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;
++        var errs = Completion.Validate();
++        // a quest done and a city work stood in an earlier life still count after a rebirth
++        WorldState.Set(QuestLog.Key("q_rf_sq_forgets"), "done");
++        WorldState.Set("works.archive.stage", 1);
++        var carry = Remiris.Levels.Rebirth.Gather("the_unmaking");
++        bool gathered = carry.Ever.Contains("quest.q_rf_sq_forgets") && carry.Ever.Contains("works.archive.1");
++        Remiris.Levels.Rebirth.Apply(carry);
++        var parts = Completion.Parts();
++        var q = parts.First(p => p.Label == "Quests finished"); var w = parts.First(p => p.Label == "City works");
++        bool ledger = gathered && QuestLog.State("q_rf_sq_forgets") != "done" && Completion.Ever("quest.q_rf_sq_forgets") && q.Got >= 1 && w.Got >= 1
++                      && parts.Any(p => p.Label == "Bounties" && p.Total > 0) && parts.Any(p => p.Label == "Endings" && p.Total == EndingTracker.All.Length)
++                      && Remiris.Levels.Rebirth.Gather("the_unmaking", null, carry).Ever.Contains("works.archive.1");   // and on into the life after
++        // the missable warning: the last main quest of Act 3 names the side quests that close with it, once
++        StoryFlags.Load(flags0);
++        string warned = ""; var warn0 = Completion.Warn; Completion.Warn = (a, t) => warned = a + ":" + string.Join(",", t);
++        var route = QuestData.LoadRoute("main", new List<string>(), new HashSet<string>(QuestLog.All.Keys))?.Quests ?? System.Array.Empty<string>();
++        var rq0 = Completion.RouteQuests; Completion.RouteQuests = () => route;
++        string last3 = route.Where(id => QuestLog.All.TryGetValue(id, out var x) && x.Kind == "main" && x.Acts.FirstOrDefault() == "3").LastOrDefault() ?? "";
++        StoryFlags.ClearPrefix(Completion.WarnedPrefix);
++        WorldState.Set(QuestLog.Key("q_rf_sq_forgets"), "active");   // acts 3-5: stays open
++        var closing = QuestLog.All.Values.FirstOrDefault(x => x.Kind != "main" && x.Acts.Length > 0 && x.Acts.Last() == "3");
++        if (closing != null) WorldState.Set(QuestLog.Key(closing.Id), "heard");
++        string line = Completion.CheckAct(last3), again = Completion.CheckAct(last3);
++        bool missable = route.Length > 0 && closing != null && (line.Length > 0 && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
++        // the remembered dead count as met when their page opens; boss trophies are given on the win
++        Codex.Hook(); StoryFlags.Set("king_finger.names_heard");
++        bool people = StoryFlags.Has(Codex.MetPrefix + "horne") && StoryFlags.Has(Codex.MetPrefix + "arden");
++        bool trophies = BossData.LoadAll().First(b => b.Id == "hunt_thunderhoof").Rewards.Contains("trophy_thunderhoof");
++        Completion.Warn = warn0; Completion.RouteQuests = rq0; QuestLog.Act = act0;
++        StoryFlags.Load(flags0);
++        Check(errs.Count == 0 && ledger && missable && people && trophies,
++            "completion: what an earlier life finished still counts (quests, city works, labyrinths, map, bounties) so every part can reach 100% across New Game+ lives; bounties, city works and endings are parts; the last quest of an act warns once which unfinished quests will close; the remembered dead count as met; great-beast trophies are given",
++            $"errs=[{string.Join("; ", errs)}] ledger={ledger} (gathered={gathered} quests={q.Got}/{q.Total} works={w.Got}/{w.Total}) missable={missable} ({last3}: {line}) people={people} trophies={trophies}", "levels");
++    }
++
+     void QuestFlowTests()
+     {
+         // ---- 12/04 quest-flow audit (Acts 1-5 on eb4c310): the dead ends it found, and the pins
+@@ -887,7 +927,7 @@ public partial class CoreLoopTest
+         QuestTracker.Track("q_hunt_mender");
+         string pin2 = QuestTracker.Pin();
+         var mk = WorldMap.QuestMarker();
+-        bool pins = pin1 == "rc_road" && pin2 == "w_lab_aqua" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
++        bool pins = pin1 == "rc_road" && pin2 == "azure_expanse" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
+         var bad = QuestLog.All.Values.SelectMany(q => q.Steps.Where(s => s.Where.Length > 0).Select(s => (q.Id, s.Where)).Append((q.Id, q.Where)))
+             .Where(x => x.Item2.Length > 0 && WorldMap.Resolve(x.Item2) == null).Select(x => $"{x.Item1}:{x.Item2}").ToList();
+         Remiris.Skills.Skills.Of("shock").Xp = shock0; QuestTracker.Track(""); QuestLog.Act = act0;
+diff --git a/tools/gen_quest_pins.py b/tools/gen_quest_pins.py
+index 3fbbda63..2d23f6d2 100644
+--- a/tools/gen_quest_pins.py
++++ b/tools/gen_quest_pins.py
+@@ -3,7 +3,8 @@
+ per-step "where" for steps that happen somewhere other than the quest's home. QuestTracker.Pin reads the current step's
+ where first, then the place an at: step waits on, then the quest's where. Only places, districts, waystones or regions
+ on data/world/map.json. Quests not listed here still have no pin: the main story's (story thread to place), Hessa's
+-reprisal, the Syndicates, the Verdant Kin and the Chandler (asked of the story thread).
++reprisal, the Syndicates, the Verdant Kin and the Chandler (asked of the story thread). 12/04: the story thread's list
++(tools/quest_pins.txt, "quest id: where (step id: where, ...)") covers every main quest and wins over PINS below.
+ Run: python3 tools/gen_quest_pins.py
+ """
+ import json, os, re
+@@ -25,18 +26,42 @@ PINS = {
+ }
+ 
+ 
++def story_pins():
++    out = {}
++    p = os.path.join(ROOT, "tools/quest_pins.txt")
++    if not os.path.exists(p): return out
++    for line in open(p, encoding="utf-8"):
++        line = line.strip()
++        if not line or line.startswith("#") or ":" not in line: continue
++        qid, rest = line.split(":", 1)
++        where = rest.split("(")[0].strip()
++        steps = {}
++        if "(" in rest:
++            for part in rest.split("(", 1)[1].rstrip(")").split(","):
++                if ":" in part:
++                    k, v = part.split(":", 1)
++                    v = v.strip().split(" ")[0]
++                    if re.fullmatch(r"[a-z0-9_]+", k.strip()) and re.fullmatch(r"[a-z0-9_]+", v): steps[k.strip()] = v
++        out[qid.strip()] = (where, steps)
++    return out
++
++
+ def main():
+     m = json.load(open(os.path.join(ROOT, "data/world/map.json"), encoding="utf-8"))
+     known = {p["id"] for p in m["places"]} | {d["id"] for d in m["districts"]} | {w["id"] for w in m["waystones"]} | {r["id"] for r in m["regions"]} | set(m["where"])
+     n = 0
+-    for qid, (where, steps) in PINS.items():
++    pins = dict(PINS); pins.update(story_pins())
++    for qid, (where, steps) in pins.items():
+         p = os.path.join(ROOT, "data/quests", qid + ".json")
+         raw = open(p, encoding="utf-8").read()
+         head = "".join(l.strip() + "\n" for l in raw.splitlines() if l.lstrip().startswith("//"))   # keep every comment, above the object
+         q = json.loads(re.sub(r"^\s*//.*$", "", raw, flags=re.M))
+         assert where in known, (qid, where)
+         q["where"] = where
++        # a step pin that names the quest's only step, or a step the quest lacks, is a note, not a pin
++        steps = {k: v for k, v in steps.items() if any(s["id"] == k for s in q["steps"]) and len(q["steps"]) > 1}
+         for s in q["steps"]:
++            s.pop("where", None)
+             if s["id"] in steps:
+                 assert steps[s["id"]] in known, (qid, s["id"])
+                 s["where"] = steps[s["id"]]
+diff --git a/tools/quest_pins.txt b/tools/quest_pins.txt
+new file mode 100644
+index 00000000..4e4507c9
+--- /dev/null
++++ b/tools/quest_pins.txt
+@@ -0,0 +1,78 @@
++# Quest pins for the quests thread's tools/gen_quest_pins.py. Story thread, 2026-12-04. Format: quest id: where (step id: where).
++# Ids are from data/world/map.json (regions, places, districts). "lucendra" means the city as a whole, used where the place
++# depends on the player's household or route. Guessed from the scene notes and the vault's place docs; correct freely.
++q_main_sc_p_01: lucendra
++q_main_sc_p_02: lumen_ring
++q_main_sc_p_03: lumen_ring
++q_main_sc_p_04: lumen_ring
++q_main_sc_p_05: lumen_ring
++q_main_sc_p_06: lumen_ring
++q_main_sc_p_07: citadel_spine
++q_main_sc_1_01: warrenrow
++q_main_sc_1_02: lucendra
++q_main_sc_1_03: warrenrow
++q_main_sc_1_04: lucendra
++q_main_sc_1_05: lucendra
++q_main_sc_1_06: lucendra (scene: w_lab_pyre once the vision is seen)
++q_main_sc_1_08: lumen_ring
++q_main_sc_1_09: lucendra (scene: w_lab_hoarfrost once named)
++q_main_sc_1_11: lumen_ring
++q_main_sc_1_12: lumen_ring
++q_main_sc_2_01: lucendra
++q_main_sc_2_02: lucendra
++q_main_sc_2_06: endless_reach
++q_main_sc_2_07: endless_reach
++q_main_sc_2_08: dustveil
++q_main_sc_2_09: warrenrow
++q_main_sc_2_10: warrenrow
++q_main_sc_2_11: lucendra
++q_main_sc_2_12: w_lab_volt
++q_main_sc_2_13: veinworks
++q_main_sc_2_14: citadel_spine
++q_main_sc_3_01: warrenrow
++q_main_sc_3_02: warrenrow
++q_main_sc_3_03: gr_kaelin
++q_main_sc_3_04: w_lab_thrum
++q_main_sc_3_05: lumen_ring
++q_main_sc_3_06: frostshatter_peaks
++q_main_sc_3_09: inkward
++q_main_sc_3_10: lucendra
++q_main_sc_3_11: crown_terraces
++q_main_sc_3_12: w_old_castle
++q_main_sc_3_13: citadel_spine
++q_main_sc_4_01: warrenrow
++q_main_sc_4_02: lucendra
++q_main_sc_4_03: lucendra
++q_main_sc_4_04: lucendra
++q_main_sc_4_05: lucendra
++q_main_sc_4_06: citadel_spine
++q_main_sc_4_07: lucendra
++q_main_sc_4_08: lucendra
++q_main_sc_4_09a: lucendra
++q_main_sc_4_09b: kings_tomb
++q_main_sc_5_02: citadel_spine
++q_main_sc_5_03: citadel_spine
++q_main_sc_5_04: citadel_spine
++q_main_sc_5_05: citadel_spine
++q_main_sc_e_01: lumen_ring
++q_main_sc_e_02: civic_heart
++q_main_sc_e_03: lucendra
++q_main_sc_e_04: warrenrow
++q_main_sc_e_05: lucendra
++q_main_sc_e_06: lumen_ring
++q_faction_hessa_reprisal: lucendra   (if the taken person is known by a flag, pin their district instead)
++q_faction_syndicates: dustveil (door: lucendra, errand: dustveil, test: crown_terraces, oath: dustveil, turn: lucendra)
++q_faction_verdant_kin: verdant_veil (door: w_lab_thrum, errand: verdant_veil, test: rc_heal, oath: w_lab_thrum, turn: verdant_veil)
++q_hunt_chandler: lumen_ring (seed: lumen_ring, trail: crown_terraces, first_face: lucendra, stand: lumen_ring, ending: lumen_ring)
++# Also missing a where, same gap:
++q_faction_grove_wardens: whispering_groves (errand: inkward, turn: inkward)
++q_faction_guard: citadel_spine (errand: endless_reach)
++q_faction_houses: crown_terraces (door: civic_heart)
++q_faction_scholars: inkward
++q_faction_sea_groups: azure_expanse (oath: w_saltmouth)
++q_faction_veiled_flame: w_old_castle (errand: warrenrow)
++q_faction_windborne: endless_reach (oath: citadel_spine)
++q_hunt_almoner: warrenrow (stand: lumen_ring, ending: dustveil)
++q_hunt_mender: warrenrow (seed: azure_expanse)
++q_hunt_reader: inkward
++q_hunt_shepherd: endless_reach (first_face: citadel_spine)
+-- 
+2.43.0
+

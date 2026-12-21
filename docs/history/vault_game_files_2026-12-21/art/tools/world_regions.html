@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World Regions and Edges</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// Vertical slice places and pieces (Festival to the Pyre Keeper). Locked look: Workshop toon, dusk. DRAFT layouts. 1 unit = 1 m.
+const GRAD=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:GRAD},o));
+const GL=(c,i=1)=>T(c,{emissive:c,emissiveIntensity:i});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x4a5072);scene.fog=new THREE.Fog(0x5a5a78,40,140);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0x8090c8,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xff9a58,.62);sun.position.set(-30,24,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:200});scene.add(sun);scene.add(sun.target);
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=12,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function sph(p,r,x,y,z,m){const o=SH(new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m));o.position.set(x,y,z);p.add(o);return o}
+function pl(p,c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);p.add(l);return l}
+const M={brick:T(0x8a4e3a),brick2:T(0x6e3e30),stone:T(0xc7b99a),slate:T(0x4a4e63),basalt:T(0x2b2d3a),iron:T(0x2b2d3a),brass:T(0x967848),timber:T(0x655a48),plaster:T(0xd8ccb4),floor:T(0x7a6a58),cob:T(0x6d6559),cloth:T(0x7a6a55),wool:T(0x5d6a78),bread:T(0xc8964e),inh:T(0xe8e2d2),verd:T(0x5f8c80),dark:T(0x1a1820),wax:T(0x9a9088)};
+const LAMP=GL(0xe8b060,1.2),WIN=GL(0xd89040,.7);
+function lampPost(p,x,z,lit=true){cyl(p,.08,3.4,x,0,z,M.iron,8);box(p,.36,.5,.36,x,3.4,z,lit?LAMP:T(0x3a3a44));if(lit)pl(p,0xffb867,1,9,x,3.6,z)}
+function person(p,x,z,c=0x7a6a55,h=1.75){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);cyl(g,.22,h*.55,0,h*.05,0,T(c),10,.18);sph(g,.13,0,h*.88,0,T(0xd9b391));cyl(g,.09,h*.45,-.08,0,0,T(0x3a3430),8);cyl(g,.09,h*.45,.08,0,0,T(0x3a3430),8);return g}
+// Open-world region signature views and the world's edges (DRAFT). Regions per Claude/systems/Regions_and_open_world_v1_OPTION.md.
+let seed=31;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+Object.assign(sun.shadow.camera,{left:-200,right:200,top:200,bottom:-200,far:900});sun.shadow.camera.updateProjectionMatrix();
+const W={};let wx=0;function world(k){const g=new THREE.Group();g.position.x=wx;wx+=8000;scene.add(g);W[k]=g;return g}
+const BASIC=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide});
+function terrain(g,size,seg,hf,col){const geo=new THREE.PlaneGeometry(size,size,seg,seg);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,cols=[];const c=new THREE.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const y=hf(x,z);p.setY(i,y);col(c,x,y,z);cols.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,T(0xffffff,{vertexColors:true}));m.receiveShadow=true;g.add(m);return m}
+const nz=(x,z,s=1)=>Math.sin(x*.013*s)*Math.cos(z*.011*s)+.5*Math.sin(x*.031*s+1.3)*Math.sin(z*.027*s+.7)+.25*Math.sin(x*.07*s+2)*Math.cos(z*.063*s);
+function tree(g,x,y,z,h,c,trunk=0x5a4a3a,shape='round'){cyl(g,h*.05,h*.45,x,y,z,T(trunk),6);if(shape==='cone'){const k=new THREE.Mesh(new THREE.ConeGeometry(h*.22,h*.75,7),T(c));k.position.set(x,y+h*.6,z);k.castShadow=true;g.add(k)}else{const k=new THREE.Mesh(new THREE.SphereGeometry(h*.28,8,6),T(c));k.position.set(x,y+h*.6,z);k.castShadow=true;g.add(k)}}
+const lerpC=(c,a,b,t)=>c.set(a).lerp(new THREE.Color(b),Math.max(0,Math.min(1,t)));
+// 1 Verdant Crowns
+{const g=world('crowns');const hf=(x,z)=>Math.max(0,60*Math.exp(-((x-60)**2+(z+260)**2)/16000))+40*Math.exp(-((x+120)**2+(z+330)**2)/9000)+6*nz(x,z);
+ terrain(g,1600,140,hf,(c,x,y)=>lerpC(c,0x6f8a48,0x4f6e3a,y/50));
+ for(let i=0;i<260;i++){const x=(rnd()-.5)*500,z=-120-rnd()*380;const y=hf(x,z);if(y>14)tree(g,x,y,z,9+rnd()*6,rnd()<.5?0x4e7038:0x5f8040)}
+ const ob=new THREE.Group();ob.position.set(60,hf(60,-260),-260);g.add(ob);cyl(ob,8,10,0,0,0,M.stone,16);const d=new THREE.Mesh(new THREE.SphereGeometry(8,20,12,0,Math.PI*2,0,Math.PI/2),M.verd);d.position.y=10;ob.add(d);box(ob,2,1.2,14,0,14,0,M.brass).rotation.x=-.5;pl(ob,0xffb867,1.5,40,0,6,10);
+ const wall=new THREE.Mesh(new THREE.TorusGeometry(220,3,6,80,Math.PI*.5),M.stone);wall.rotation.x=Math.PI/2;wall.position.set(-60,4,240);g.add(wall);for(let i=0;i<40;i++)box(g,6,6+rnd()*14,6,-200+rnd()*200,0,40+rnd()*120,rnd()<.5?M.brick:M.stone);
+ for(let i=0;i<12;i++)lampPost(g,-160+i*12,30)}
+// 2 Whispering Groves
+{const g=world('groves');const hf=(x,z)=>4*nz(x,z,2);terrain(g,1200,100,hf,(c,x,y)=>lerpC(c,0x6a7e58,0x8a9a6a,y/4));
+ const bark=0xd8d4c8;for(let i=0;i<320;i++){const x=(rnd()-.5)*300,z=10-rnd()*300;if(Math.abs(x)<8&&z>-80)continue;const h=12+rnd()*10;cyl(g,.35,h,x,hf(x,z),z,T(bark),6);const k=new THREE.Mesh(new THREE.SphereGeometry(3+rnd()*2,8,6),T(rnd()<.5?0xb8c8a8:0xa8bc98));k.position.set(x,hf(x,z)+h,z);k.scale.y=1.4;g.add(k);
+  if(rnd()<.25)for(let j=0;j<3;j++){const ch=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.9,6),GL(0xd8f0ff,1));ch.position.set(x+(rnd()-.5)*3,hf(x,z)+h-3-j*.6,z+(rnd()-.5)*3);g.add(ch)}}
+ for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(200,8),BASIC(0xe8eef0,.18));m.position.set(0,2+i*.8,-40-i*25);m.rotation.x=-Math.PI/2;g.add(m)}
+ for(let i=0;i<30;i++)sph(g,.15,(rnd()-.5)*30,1+rnd()*6,-rnd()*80,GL(0xc8ffe8,1.5))}
+// 3 Ice range
+{const g=world('ice');const hf=(x,z)=>Math.max(0,(-z-80)*.35)*(.6+.4*nz(x,z,1.5))+Math.max(0,90-Math.abs(x)*.1)*Math.max(0,(-z-200)/300)+3*nz(x,z,3);
+ terrain(g,1600,150,hf,(c,x,y)=>lerpC(c,0x8a96a8,0xeef4ff,(y-10)/40));
+ for(let i=0;i<5;i++){const x=-40+i*14,z=-40+rnd()*10;box(g,6,4,5,x,hf(x,z),z,M.timber);box(g,7,.5,6,x,hf(x,z)+4,z,T(0xe8eef4));pl(g,0xffb060,.8,10,x,hf(x,z)+2,z+3)}
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(10,3,8,20,Math.PI),T(0xa8d8f0,{transparent:true,opacity:.9}));mouth.position.set(30,hf(30,-150)-2,-150);g.add(mouth);const dark=new THREE.Mesh(new THREE.CircleGeometry(9,20,0,Math.PI),T(0x2a3a5a));dark.position.set(30,hf(30,-150)-2,-150.5);g.add(dark);
+ for(let i=0;i<20;i++){const x=(rnd()-.5)*200,z=-60-rnd()*200;const k=new THREE.Mesh(new THREE.ConeGeometry(1.2,6+rnd()*6,5),T(0xbfe6ff,{transparent:true,opacity:.85}));k.position.set(x,hf(x,z)+3,z);k.rotation.z=(rnd()-.5)*.5;g.add(k)}}
+// 4 Endless Reach
+{const g=world('reach');const hf=(x,z)=>5*nz(x,z,.8)+130*Math.exp(-((x-40)**2+(z+600)**2)/12000);terrain(g,3000,160,hf,(c,x,y)=>lerpC(c,0xa8904e,0x8a6e3e,(y-8)/60));
+ for(let i=0;i<900;i++){const x=(rnd()-.5)*300,z=10-rnd()*260;const b=new THREE.Mesh(new THREE.ConeGeometry(.25,1.4+rnd(),3),T(rnd()<.5?0xb89c56:0xa88a48));b.position.set(x,hf(x,z)+.6,z);g.add(b)}
+ for(let i=0;i<26;i++){const x=-80+rnd()*120,z=-120-rnd()*60;const bi=new THREE.Group();bi.position.set(x,hf(x,z),z);bi.rotation.y=.4;g.add(bi);box(bi,2.2,2,4,0,1,0,T(0x4a3a2e));box(bi,1.4,1.4,1.2,0,1.8,2.3,T(0x3a2e24));for(let k=0;k<4;k++)cyl(bi,.2,1,(k%2-.5)*1.4,0,(k<2?-1.3:1.3),T(0x3a2e24),5)}
+ const cl=new THREE.Group();cl.position.set(40,240,-600);g.add(cl);for(let i=0;i<20;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(40+rnd()*30,10,8),T(0x3e4258));s.position.set((rnd()-.5)*260,(rnd()-.5)*30,(rnd()-.5)*140);s.scale.y=.5;cl.add(s)}
+ let px=40,py=210;const bm=GL(0xeaf2ff,2.5);while(py>hf(40,-600)+10){const nx=px+(rnd()-.5)*24,ny=py-16;const s=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,Math.hypot(nx-px,16),5),bm);s.position.set((px+nx)/2,(py+ny)/2,-590);s.rotation.z=Math.atan2(px-nx,16);g.add(s);px=nx;py=ny}
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(6,600),T(0x8a6a44));road.rotation.x=-Math.PI/2;road.rotation.z=.15;road.position.set(10,4,-200);g.add(road)}
+// 5 Azure Expanse
+{const g=world('sea');const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x2f7f96));sea.rotation.x=-Math.PI/2;g.add(sea);const sh=new THREE.Mesh(new THREE.CircleGeometry(140,40),T(0x5ab0b0));sh.rotation.x=-Math.PI/2;sh.position.set(-60,.1,-120);g.add(sh);
+ for(let i=0;i<60;i++){const x=(rnd()-.5)*300,z=-20-rnd()*300;const f=new THREE.Mesh(new THREE.CircleGeometry(1.2+rnd()*1.5,6),GL([0xff8ad8,0x8af0ff,0xffe08a][i%3],1));f.rotation.x=-Math.PI/2;f.position.set(x,.3,z);g.add(f)}
+ for(let i=0;i<10;i++){const x=-90+i*9,z=-90+Math.sin(i)*8;for(const a of[-1,1])cyl(g,.3,6,x+a*2,-1,z,M.timber,6);box(g,6,.4,5,x,5,z,M.timber);const r=box(g,5,3,4,x,5.4,z,T(0x9ac8c0));box(g,6,.4,5,x,8.4,z,T(0xe08a6a));pl(g,0xffb060,.6,10,x,7,z+3)}
+ const wh=new THREE.Group();wh.position.set(80,120,-300);wh.rotation.y=-.6;g.add(wh);const b=new THREE.Mesh(new THREE.SphereGeometry(16,16,12),T(0x6a7ea8));b.scale.set(3,1,1);wh.add(b);const fl=new THREE.Mesh(new THREE.ConeGeometry(10,24,4),T(0x5a6e98));fl.rotation.z=Math.PI/2;fl.position.x=-56;fl.scale.z=.2;wh.add(fl);for(const s of[-1,1]){const fn=new THREE.Mesh(new THREE.BoxGeometry(14,1,26),T(0x5a6e98));fn.position.set(8,-8,s*20);fn.rotation.x=s*.4;wh.add(fn)}
+ for(let i=0;i<10;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(20+i*14,.4,4,40,Math.PI),BASIC(0xbfeaff,.12));r.position.set(-60,0,-120);g.add(r)}}
+// 6 Verdant Veil
+{const g=world('veil');const hf=(x,z)=>3*nz(x,z,2);terrain(g,1400,90,hf,(c,x,y)=>lerpC(c,0x2e4a36,0x3e5e3e,y/3));
+ for(let i=0;i<70;i++){const x=(rnd()-.5)*400,z=20-rnd()*400;if(Math.abs(x)<12&&z>-60)continue;const h=60+rnd()*50,r=2.5+rnd()*2.5;cyl(g,r,h,x,0,z,T(0x3a3430),8,r*.7);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.SphereGeometry(12+rnd()*8,8,6),T(rnd()<.5?0x2a4a3a:0x335a40));c.position.set(x+(rnd()-.5)*10,h-k*8,z+(rnd()-.5)*10);c.scale.y=.5;g.add(c)}
+  if(rnd()<.3){const y=h*.6;const ring=new THREE.Mesh(new THREE.CylinderGeometry(r+5,r+5,.6,12),M.timber);ring.position.set(x,y,z);g.add(ring);for(let k=0;k<3;k++){const a=k*2.1;box(g,3,2.4,3,x+Math.cos(a)*(r+3),y+.3,z+Math.sin(a)*(r+3),M.timber);sph(g,.35,x+Math.cos(a)*(r+4.6),y+1.8,z+Math.sin(a)*(r+4.6),LAMP)}pl(g,0xffb060,1,30,x,y+3,z)}}
+ const wound=new THREE.Mesh(new THREE.PlaneGeometry(14,80),T(0x120c18));wound.rotation.x=-Math.PI/2;wound.rotation.z=.3;wound.position.set(10,.4,-120);g.add(wound);const wg=new THREE.Mesh(new THREE.PlaneGeometry(4,76),GL(0x9a6ad8,.9));wg.rotation.x=-Math.PI/2;wg.rotation.z=.3;wg.position.set(10,.5,-120);g.add(wg);
+ for(let i=0;i<60;i++)sph(g,.2,(rnd()-.5)*80,2+rnd()*20,-rnd()*150,GL(0xc8ff9a,1.4))}
+// 7 Frostshatter Peaks
+{const g=world('peaks');const hf=(x,z)=>{const r=Math.abs(nz(x,z,.7));return 260*Math.pow(r,1.5)*Math.min(1,(-z+60)/300)+20};terrain(g,3000,180,hf,(c,x,y)=>lerpC(c,0x5a6070,0xf4f8ff,(y-80)/80));
+ const st=new THREE.Group();const ax=-40,az=-60;st.position.set(ax,hf(ax,az),az);g.add(st);box(st,6,24,4,0,0,0,T(0x2b2d3a));for(let i=0;i<5;i++){const r=box(st,6.4,.6,4.4,0,4+i*4,0,GL(0x9adfff,.8))}
+ for(let i=0;i<8;i++){const x=40+(rnd()-.5)*60,z=-140-rnd()*60;const h=hf(x,z);const d=new THREE.Mesh(new THREE.CircleGeometry(1.4,12),GL(0xffb060,1));d.position.set(x,h+1,z+4);g.add(d)}}
+// 8 the rotting edge: alive to grey to black sludge
+{const g=world('rot');const hf=(x,z)=>4*nz(x,z,1.5)-Math.max(0,(-z-150)*.04);terrain(g,2000,140,hf,(c,x,y,z)=>{const t=(-z-40)/260;if(t<.5)lerpC(c,0x6f8a48,0x8a8a80,t*2);else lerpC(c,0x8a8a80,0x16121a,(t-.5)*2)});
+ for(let i=0;i<220;i++){const x=(rnd()-.5)*400,z=-rnd()*420;const t=(-z-40)/260;if(t>1.05)continue;const h=8+rnd()*6;const col=t<.3?0x4e7038:t<.6?0x7a7a6e:0x3a3436;if(t<.6)tree(g,x,hf(x,z),z,h,col);else{cyl(g,.3,h,x,hf(x,z),z,T(0x2a2428),5);for(let k=0;k<3;k++){const br=box(g,.15,3,.15,x,hf(x,z)+h*.6+k,z,T(0x2a2428));br.rotation.z=(rnd()-.5)*1.6}}}
+ for(let i=0;i<30;i++){const x=(rnd()-.5)*300,z=-200-rnd()*200;const s=new THREE.Mesh(new THREE.SphereGeometry(6+rnd()*14,10,6),T(0x0e0a12));s.scale.y=.2;s.position.set(x,hf(x,z),z);g.add(s)}
+ for(let i=0;i<14;i++){const x=(rnd()-.5)*200,z=-130-rnd()*80;person(g,x,z,0xe8e4dc,1.75).position.y=hf(x,z)}}
+// 9 the edge storm: the White Wall
+{const g=world('storm');const hf=(x,z)=>3*nz(x,z,1);terrain(g,3000,100,hf,(c,x,y,z)=>lerpC(c,0x8a8470,0xb8b0a0,(-z-100)/400));
+ for(let i=0;i<10;i++){const w=new THREE.Mesh(new THREE.PlaneGeometry(3000,900),BASIC(i%2?0xf0eef6:0xd4d0de,.22));w.position.set(0,440,-520-i*25);g.add(w)}
+ for(let k=0;k<5;k++){let px=(rnd()-.5)*800,py=500;const m=GL(0xd8e8ff,2.5);while(py>20){const nx=px+(rnd()-.5)*40,ny=py-30-rnd()*20;const s=new THREE.Mesh(new THREE.CylinderGeometry(2,2,Math.hypot(nx-px,ny-py),5),m);s.position.set((px+nx)/2,(py+ny)/2,-480-rnd()*20);s.rotation.z=Math.atan2(px-nx,ny-py);g.add(s);px=nx;py=ny}}
+ const anc=new THREE.Group();anc.position.set(30,0,-120);g.add(anc);box(anc,8,30,6,0,0,0,T(0x2b2d3a));for(let i=0;i<6;i++)box(anc,8.4,.8,6.4,0,4+i*4,0,GL(0x9adfff,.9));
+ for(let i=0;i<40;i++){const b=box(g,2+rnd()*6,2+rnd()*10,2+rnd()*6,(rnd()-.5)*500,0,-250-rnd()*200,T(0x6a6458));b.rotation.y=rnd()}
+ for(let i=0;i<400;i++)sph(g,.3,(rnd()-.5)*300,rnd()*60,-100-rnd()*300,BASIC(0xf4f4ff,.6))}
+// 10 the haven from the heights: green ending against black
+{const g=world('haven');const hf=(x,z)=>{const d=Math.hypot(x,z+700);return 8*nz(x,z,.5)+(d>900?-6:0)};
+ terrain(g,6000,200,hf,(c,x,y,z)=>{const d=Math.hypot(x,z+700);if(d<650)lerpC(c,0x6f9a48,0x5a8a40,(nz(x,z,.4)+1)/2);else if(d<900)lerpC(c,0x7a8a58,0x2a2228,(d-650)/250);else c.set(0x0e0a12)});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(60,3,6,40),M.stone);ring.rotation.x=Math.PI/2;ring.position.set(0,3,-700);g.add(ring);for(let i=0;i<120;i++){const a=rnd()*Math.PI*2,r=rnd()*55;box(g,6,6+rnd()*12,6,Math.cos(a)*r,0,-700+Math.sin(a)*r,rnd()<.5?M.brick:M.stone)}
+ for(let i=0;i<14;i++){const w=new THREE.Mesh(new THREE.CylinderGeometry(1100,1100,500,80,1,true),BASIC(0xd8d4e0,.05));w.position.set(0,200,-700);g.add(w)}
+ const pk=new THREE.Mesh(new THREE.ConeGeometry(60,120,6),T(0xe8eef8));pk.position.set(30,0,40);g.add(pk);fig(g)}
+function fig(g){const p=person(g,30,60,0x8a6a4a,1.75);p.position.y=118;p.rotation.y=Math.PI}
+// ---- views ----
+const DUSK={bg:0x5a6088,fog:[0x6a6888,200,1600],sun:[0xff9a58,.7,[-300,120,100]],hemi:[0x8090c8,0x3a2c22,.55]};
+const V={
+ crowns:['Verdant Crowns','Small wooded hills just outside the wall. The Aetherium Observatory\'s green copper dome sits on the highest crown, with the Lamp Cellars under it. The city\'s lamps are coming on behind you.',[90,26,150],[40,30,-240],DUSK],
+ groves:['Whispering Groves','A pale-barked buffer wood with low mist. Chimes hang in some trees and ring in Chime Storms, and small green sparks drift at head height.',[0,4,30],[0,8,-100],{bg:0x8a98a8,fog:[0xb0bcc0,40,320],sun:[0xffd8a0,.55,[-100,80,60]],hemi:[0xc0d0d8,0x4a5a40,.65]}],
+ ice:['Ice range and the Ice Dungeon','The cold range near the city. Ice cutters\' huts with warm windows sit at its foot, ice spikes rise from the slope, and the Ice Dungeon\'s mouth is a clear blue arch in the rock.',[-20,20,60],[20,20,-160],{bg:0x8a9ab8,fog:[0xa8b4c8,100,900],sun:[0xffc8a0,.6,[-200,80,80]],hemi:[0xc8d8f0,0x5a6070,.6]}],
+ reach:['Endless Reach','A golden grass sea. A bison herd crosses Herd\'s Highway, and over Thunder\'s Crown (Stormheart below it) a supercharged storm strikes on the beat.',[-30,12,40],[30,40,-400],{bg:0x7a7aa0,fog:[0x9a90a0,200,2000],sun:[0xffb070,.8,[-300,120,100]],hemi:[0xb0b0d0,0x6a5030,.55]}],
+ sea:['Azure Expanse','The Shallows are light teal over sand, ringed by the deeper sea. Focusing Blooms glow on the surface, and the Reefborn stilt village has coral roofs. A sky-whale passes overhead.',[-140,30,60],[0,30,-200],{bg:0x7aa8c8,fog:[0x9ac0d0,200,1800],sun:[0xffd0a0,.8,[-300,160,100]],hemi:[0xc0e0f0,0x2a5a6a,.6]}],
+ veil:['Verdant Veil','A huge twilight forest. Canopy villages ring the trunks with lamps, firefly sparks drift below, and the Veil\'s Wound is a black gash in the floor with violet light deep inside.',[0,6,40],[0,30,-100],{bg:0x2a3a48,fog:[0x2e4048,40,420],sun:[0x9ab0d0,.3,[-100,200,60]],hemi:[0x6080a0,0x1a2a20,.6]}],
+ peaks:['Frostshatter Peaks','Vast, snowy, deadly peaks near the rotting edge. One of the edge storm\'s anchor stones stands on a ridge with blue rings, and the warm lights of a hidden Warrenkin warren glow in the slope across the valley.',[-60,420,420],[0,160,-400],{bg:0x7a88b0,fog:[0x98a4c4,300,2400],sun:[0xffc8a0,.7,[-300,300,100]],hemi:[0xd0dcf0,0x4a5060,.6]}],
+ rot:['Edge: the rotting band','Walking out toward the edge, the world drains: green to grey, then black sludge and dead trees. Travellers who died here stand calcified in white stone at the line where the colour goes.',[0,36,60],[0,0,-300],{bg:0x6a6878,fog:[0x6a6878,300,1400],sun:[0xd8b090,.5,[-200,100,100]],hemi:[0x9090a8,0x2a2428,.55]}],
+ storm:['Edge: the White Wall','The edge storm itself: a curtain of glass-dust as tall as the sky, hung with lightning. An anchor stone stands in front of it, and the ruins of the old war lie broken on the plain. Nobody goes further.',[0,10,60],[0,90,-400],{bg:0x8a8a9a,fog:[0xa8a8b8,200,1400],sun:[0xe0d8d0,.6,[-200,200,100]],hemi:[0xc8c8d8,0x5a5448,.6]}],
+ haven:['Edge: the haven from the heights','From the top of a high peak, the play area is a green island with the city at its centre. Beyond the storm ring the land turns grey and then black: the same view the moon window shows, seen from below.',[30,420,360],[0,0,-900],{bg:0x6a6888,fog:[0x7a7890,1200,6000],sun:[0xff9a58,.7,[-600,300,200]],hemi:[0x8090c8,0x3a2c22,.55]}]};
+const tabs=document.getElementById('tabs'),desc=document.getElementById('desc');
+window.__show=k=>{const v=V[k],o=W[k].position,e=v[4];cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);cam.far=9000;cam.updateProjectionMatrix();ctl.update();
+ scene.background.set(e.bg);scene.fog.color.set(e.fog[0]);scene.fog.near=e.fog[1];scene.fog.far=e.fog[2];sun.color.set(e.sun[0]);sun.intensity=e.sun[1];sun.position.set(o.x+e.sun[2][0],e.sun[2][1],e.sun[2][2]);sun.target.position.set(o.x,0,-100);
+ hemi.color.set(e.hemi[0]);hemi.groundColor.set(e.hemi[1]);hemi.intensity=e.hemi[2];
+ desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace(' and the Ice Dungeon','');b.onclick=()=>__show(k);tabs.appendChild(b)});
+__show('crowns');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

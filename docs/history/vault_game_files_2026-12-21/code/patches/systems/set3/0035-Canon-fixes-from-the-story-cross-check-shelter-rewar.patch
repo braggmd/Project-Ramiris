@@ -1,0 +1,227 @@
+From 3e331f256ff72f94c2ad264d54ebda8851efa2bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 23:17:52 +0000
+Subject: [PATCH] Canon fixes from the story cross-check: shelter reward
+ re-pointed off the cut Vestal, herald Tamsin Horne, crystal shrines, code-set
+ and new flags registered (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/home/shelter.json             |   4 +-
+ data/progression/king_fingers.json |   2 +-
+ data/progression/ngplus.json       |   2 +-
+ data/story/flags.json              | 120 +++++++++++++++++++++++++++++
+ data/text/items.json               |   2 +-
+ data/text/powers.json              |   2 +-
+ 6 files changed, 126 insertions(+), 6 deletions(-)
+
+diff --git a/data/home/shelter.json b/data/home/shelter.json
+index 1beb2499..5f3c38fc 100644
+--- a/data/home/shelter.json
++++ b/data/home/shelter.json
+@@ -270,9 +270,9 @@
+     },
+     {
+       "id": "freed_cast_out",
+-      "needs": "heart.major.20=good",
++      "needs": "campaign.priest.spared.almoner",
+       "brings": "infirmary",
+-      "note": "Vestal hunt, freed side"
++      "note": "the Almoner spared: the cast-outs she kept are freed and one stays to run the infirmary (re-pointed 12/02: major 20 was the cut Vestal)"
+     },
+     {
+       "id": "scholar_lost_pages",
+diff --git a/data/progression/king_fingers.json b/data/progression/king_fingers.json
+index 21fea007..088e530e 100644
+--- a/data/progression/king_fingers.json
++++ b/data/progression/king_fingers.json
+@@ -98,7 +98,7 @@
+     {
+       "id": "king_finger_rook",
+       "flag": "king_finger.rook",
+-      "name": "Tamsin Rook",
++      "name": "Tamsin Horne",
+       "hand": "right",
+       "finger": "ring",
+       "kind": "king_finger",
+diff --git a/data/progression/ngplus.json b/data/progression/ngplus.json
+index b23eb068..dd4dcab7 100644
+--- a/data/progression/ngplus.json
++++ b/data/progression/ngplus.json
+@@ -338,7 +338,7 @@
+             "name": "The First King's spare pin",
+             "slot": "trinket",
+             "where": "The Old Castle archive, beside Field Grammar page .7",
+-            "does": "Lamp shrines heal fully and clear a second recent-layer half each day"
++            "does": "Crystal shrines heal fully and clear a second recent-layer half each day"
+           }
+         ],
+         "flagOnSeen": "ngplus.fresh.6"
+diff --git a/data/story/flags.json b/data/story/flags.json
+index afa05cb2..a820c536 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -311,6 +311,18 @@
+    "type": "value",
+    "setBy": "Systems/EmbodimentSurge.cs",
+    "note": "Embodiment (systems + story): world values emb.<power>.use (use points), emb.<power>.depth (spill/run/flood/brim), emb.<power>.day (day cap); story flags emb.first, emb.first_public, emb.<element>.known, emb.overspent_once, emb.brim_seen, emb.seen_by.<companion>"
++  },
++  {
++   "prefix": "achievement.",
++   "type": "flag",
++   "setBy": "Systems/Achievements.cs",
++   "note": "Achievement event flags (achievement.<event>)"
++  },
++  {
++   "prefix": "ngplus.seen.",
++   "type": "flag",
++   "setBy": "story talk / code",
++   "note": "ngplus.seen.<ending>: the rb_unlock_<ending> card plays once at the first wake after that ending"
+   }
+  ],
+  "renames": [
+@@ -11182,6 +11194,114 @@
+    "set_by": "rf_road: guest|errand (story)",
+    "read_by": "story region chains",
+    "from": "story thread 12/02"
++  },
++  {
++   "name": "awakening.full",
++   "type": "flag",
++   "set_by": [
++    "code"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "Systems/Ascension (code): the second Awakening"
++  },
++  {
++   "name": "ngplus.body",
++   "type": "value",
++   "set_by": [
++    "code"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "value new or same; NG+ body editor (code) sets it so sense and companion lines pick their version"
++  },
++  {
++   "name": "ngplus.fresh.7",
++   "type": "flag",
++   "set_by": [
++    "talk/data"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "NG+ talk: took the child's wooden sword"
++  },
++  {
++   "name": "ngplus.seventh.walked",
++   "type": "flag",
++   "set_by": [
++    "talk/data"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "NG+ talk: a hint only; the ending gate reads major choices alone"
++  },
++  {
++   "name": "region.<id>.discovered",
++   "type": "flag",
++   "set_by": [
++    "code"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "Systems/Achievements.RegionEntered (code)"
++  },
++  {
++   "name": "edge.storm.survived",
++   "type": "flag",
++   "set_by": [
++    "code"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "Systems/Achievements.EdgeBand (code)"
++  },
++  {
++   "name": "raid.<party>.ended",
++   "type": "flag",
++   "set_by": [
++    "code"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "Systems/RaidCycle.Wipe (code)"
++  },
++  {
++   "name": "labyrinth.<power>.trial",
++   "type": "flag",
++   "set_by": [
++    "talk/data"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "boss onWin (trial_<power>.json)"
++  },
++  {
++   "name": "labyrinth.aqua.trial_failed",
++   "type": "flag",
++   "set_by": [
++    "talk/data"
++   ],
++   "read_by": [],
++   "from": [
++    "systems 12/02"
++   ],
++   "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
+   }
+  ]
+ }
+diff --git a/data/text/items.json b/data/text/items.json
+index 65b008ee..58e33d91 100644
+--- a/data/text/items.json
++++ b/data/text/items.json
+@@ -99,7 +99,7 @@
+   },
+   "shrine_water": {
+    "name": "Shrine Water",
+-   "desc": "Water drawn at a lamp shrine. It feels warm going down."
++   "desc": "Water drawn at a crystal shrine. It feels warm going down."
+   },
+   "healers_draught": {
+    "name": "Healer's Draught",
+diff --git a/data/text/powers.json b/data/text/powers.json
+index 3f14f037..0eae547b 100644
+--- a/data/text/powers.json
++++ b/data/text/powers.json
+@@ -275,7 +275,7 @@
+   }
+  },
+  "labels": {
+-  "fork_change": "Change your fork at a lamp shrine.",
++  "fork_change": "Change your fork at a crystal shrine.",
+   "tier_up": "{power} reaches {tier}.",
+   "ascension_fork": "A second door has opened in {labyrinth}."
+  }
+-- 
+2.43.0
+

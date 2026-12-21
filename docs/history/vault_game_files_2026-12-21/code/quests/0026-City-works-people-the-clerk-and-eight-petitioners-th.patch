@@ -1,0 +1,505 @@
+From 9f39b04adcd6d70831425564790ced954c54b869 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 05:00:15 +0000
+Subject: [PATCH] City works people: the clerk and eight petitioners, thanks,
+ plaques, companion first sight
+
+Wires the story thread's city works layer (its eb4c310 patch 0002 first):
+the clerk (Odile Pask) and one petitioner per work stand at spots by their
+district (CityWorks.Spots for the level); arriving there hands their talk
+(cw_clerk_*, cw_ask_<id>, cw_done_<id>_<n>) through CompanionTalks; the
+first gift queues the clerk's thanks; a party companion remarks the first
+time a work stands (CityWorks.Say); plaque text per stage for art. The
+story's says lines replace mine; crystal lamps (no oil in the world).
+Drops the compass check (the story thread reports the ban was withdrawn).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/city_works.json                 | 103 ++++++++++++---
+ scripts/Remiris/Systems/CityWorks.cs         | 124 ++++++++++++++++++-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  23 +++-
+ tools/gen_city_works.py                      |  25 +++-
+ 4 files changed, 251 insertions(+), 24 deletions(-)
+
+diff --git a/data/economy/city_works.json b/data/economy/city_works.json
+index eec9a71c..97712271 100644
+--- a/data/economy/city_works.json
++++ b/data/economy/city_works.json
+@@ -10,12 +10,19 @@
+   "givenCountsAsWorth": true,
+   "total": 100000
+  },
++ "clerk": {
++  "who": "Odile Pask",
++  "at": [
++   86,
++   -143
++  ]
++ },
+  "works": [
+   {
+    "id": "lamps",
+    "name": "The Lamp Rows",
+    "district": "lumen_ring",
+-   "about": "Oil lamps on iron posts along the dark streets, and lamplighters paid to keep them burning.",
++   "about": "Crystal lamps on iron posts along the dark streets, and lamp-trimmers paid to keep them lit.",
+    "stages": [
+     {
+      "cost": 1500,
+@@ -30,7 +37,7 @@
+      "cost": 3500,
+      "days": 3,
+      "act": 2,
+-     "says": "Lamps run out along Warrenrow and Dustveil. The alleys get fewer cutpurses.",
++     "says": "Lamps run out along Warrenrow and Dustveil. The alleys hold fewer cutpurses.",
+      "effect": {
+       "night_crime": 0.7
+      }
+@@ -44,7 +51,15 @@
+       "night_crime": 0.5
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Arno, lamp-trimmer",
++    "where": "on a ladder in the Lumen Ring at dusk",
++    "at": [
++     18,
++     12
++    ]
++   }
+   },
+   {
+    "id": "wells",
+@@ -56,7 +71,7 @@
+      "cost": 2000,
+      "days": 2,
+      "act": 2,
+-     "says": "New wells in the Veinworks. Water runs clean for the poor streets.",
++     "says": "New wells in the Veinworks. Water runs clean in the poor streets.",
+      "effect": {
+       "fire_douse": 1.25
+      }
+@@ -74,12 +89,20 @@
+      "cost": 7000,
+      "days": 4,
+      "act": 3,
+-     "says": "A fire brigade with pumps and hoses. Fires in the city die fast.",
++     "says": "A fire brigade with pumps on wheels. Fires in the city die fast.",
+      "effect": {
+       "fire_douse": 2.0
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Mother Senna, well-digger",
++    "where": "at a dry pump in the Veinworks",
++    "at": [
++     -10,
++     346
++    ]
++   }
+   },
+   {
+    "id": "market",
+@@ -114,7 +137,15 @@
+       "buy": 0.9
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Tilda Brack, stall-keeper",
++    "where": "under a leaking awning in the Civic Heart",
++    "at": [
++     94,
++     -129
++    ]
++   }
+   },
+   {
+    "id": "harbour",
+@@ -149,7 +180,15 @@
+       "income": 1.35
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Harbourmaster Quint",
++    "where": "on the silted quay in the Crown Terraces",
++    "at": [
++     310,
++     -171
++    ]
++   }
+   },
+   {
+    "id": "roads",
+@@ -161,7 +200,7 @@
+      "cost": 2000,
+      "days": 3,
+      "act": 2,
+-     "says": "The rail line gets new carriages. Fares come down.",
++     "says": "The rail gets new carriages. Fares come down.",
+      "effect": {
+       "rail": 0.9
+      }
+@@ -186,7 +225,15 @@
+       "rebuild_days": 2
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Haddon Ruck, carter",
++    "where": "beside a broken cart on the Ring's rail road",
++    "at": [
++     -22,
++     14
++    ]
++   }
+   },
+   {
+    "id": "mending",
+@@ -216,12 +263,20 @@
+      "cost": 6500,
+      "days": 4,
+      "act": 3,
+-     "says": "The House stands. In the worst of it, people will have somewhere to go.",
++     "says": "The House stands. In the worst of it, people have somewhere to go.",
+      "effect": {
+       "death_cost": 0.6
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Mender Corra Lisk",
++    "where": "outside a crowded sickroom in Parkside",
++    "at": [
++     -88,
++     -187
++    ]
++   }
+   },
+   {
+    "id": "walls",
+@@ -251,12 +306,20 @@
+      "cost": 6000,
+      "days": 5,
+      "act": 4,
+-     "says": "The walls are raised a man's height. They will hold longer.",
++     "says": "The walls stand a man's height higher. They will hold longer.",
+      "effect": {
+       "siege_wall": 3
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Sergeant Wenn Hardy, of the Guard",
++    "where": "at a breach in the old wall on the Citadel Spine",
++    "at": [
++     -240,
++     -70
++    ]
++   }
+   },
+   {
+    "id": "archive",
+@@ -268,7 +331,7 @@
+      "cost": 1000,
+      "days": 2,
+      "act": 2,
+-     "says": "The Archive's doors open to the public.",
++     "says": "The Archive's doors open to everyone.",
+      "effect": {
+       "lore": 1
+      }
+@@ -282,7 +345,15 @@
+       "lore": 2
+      }
+     }
+-   ]
++   ],
++   "petitioner": {
++    "who": "Scholar Imre Toft",
++    "where": "at the locked Archive door in Inkward",
++    "at": [
++     296,
++     181
++    ]
++   }
+   }
+  ]
+ }
+diff --git a/scripts/Remiris/Systems/CityWorks.cs b/scripts/Remiris/Systems/CityWorks.cs
+index dae6b90a..36d87deb 100644
+--- a/scripts/Remiris/Systems/CityWorks.cs
++++ b/scripts/Remiris/Systems/CityWorks.cs
+@@ -24,11 +24,25 @@ public static class CityWorks
+ {
+     public const string DataPath = "res://data/economy/city_works.json";
+     public sealed record Stage(int Cost, int Days, int Act, string Says, Dictionary<string, float> Effect);
+-    public sealed record Work(string Id, string Name, string District, string About, List<Stage> Stages);
++    public sealed record Work(string Id, string Name, string District, string About, List<Stage> Stages)
++    {
++        public string Who = "", Where = ""; public float X, Z;
++    }
++    /// <summary>Someone who stands in the city for the works: a petitioner (work id) or the clerk ("clerk").</summary>
++    public sealed record Spot(string Work, string Who, float X, float Z);
+ 
+     public static readonly List<Work> Works = new();
+     public static int OpensAct = 2, Total;
+-    public static string Hall = "civic_heart";
++    public static string Hall = "civic_heart", ClerkWho = "the clerk of works";
++    public static float ClerkX, ClerkZ;
++    public const string LinesPath = "res://data/text/city_works_lines.json";
++    /// <summary>The story thread's lines: plaques by work and stage, the plaque's foot, companions' first-sight lines.</summary>
++    public static readonly Dictionary<string, string[]> Plaques = new();
++    public static readonly Dictionary<string, Dictionary<string, string>> CompanionLines = new();
++    public static string PlaqueFoot = "";
++    /// <summary>A companion's line when a work first stands near them (who, line). The level shows it as a bark.</summary>
++    public static Action<string, string> Say;
++    public static string LastSaid { get; private set; } = "";
+     public static float HallReach = 60f;
+     public static bool GivenCountsAsWorth = true;
+     /// <summary>True when the player stands at the Council Hall (Pause > CITY WORKS shows then).</summary>
+@@ -71,8 +85,40 @@ public static class CityWorks
+                     w.GetProperty("about").GetString(), stages));
+             }
+             Total = Works.Sum(w => w.Stages.Sum(s => s.Cost));
++            if (root.TryGetProperty("clerk", out var ck))
++            {
++                ClerkWho = ck.GetProperty("who").GetString();
++                var at = ck.GetProperty("at"); ClerkX = at[0].GetSingle(); ClerkZ = at[1].GetSingle();
++            }
++            foreach (var w in root.GetProperty("works").EnumerateArray())
++                if (w.TryGetProperty("petitioner", out var pe))
++                {
++                    var x = Works.First(k => k.Id == w.GetProperty("id").GetString());
++                    var at = pe.GetProperty("at");
++                    x.Who = pe.GetProperty("who").GetString(); x.Where = pe.GetProperty("where").GetString(); x.X = at[0].GetSingle(); x.Z = at[1].GetSingle();
++                }
+         }
+         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { errs.Add("works: " + ex.Message); }
++        errs.AddRange(LoadLines());
++        return errs;
++    }
++
++    static List<string> LoadLines()
++    {
++        var errs = new List<string>();
++        Plaques.Clear(); CompanionLines.Clear(); PlaqueFoot = "";
++        if (!Godot.FileAccess.FileExists(LinesPath)) { errs.Add("works: " + LinesPath + " not found (story thread's lines)"); return errs; }
++        try
++        {
++            var text = System.Text.RegularExpressions.Regex.Replace(Godot.FileAccess.GetFileAsString(LinesPath), @"^\s*//.*$", "", System.Text.RegularExpressions.RegexOptions.Multiline);
++            using var doc = JsonDocument.Parse(text);
++            var r = doc.RootElement;
++            foreach (var p in r.GetProperty("plaque").EnumerateObject()) Plaques[p.Name] = p.Value.EnumerateArray().Select(x => x.GetString()).ToArray();
++            PlaqueFoot = r.TryGetProperty("foot", out var f) ? f.GetString() : "";
++            foreach (var w in r.GetProperty("comp").EnumerateObject())
++                CompanionLines[w.Name] = w.Value.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString());
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("works lines: " + ex.Message); }
+         return errs;
+     }
+ 
+@@ -84,6 +130,67 @@ public static class CityWorks
+         _installed = true;
+         Ensure();
+         WorldTime.DawnPassed += (_, _, _) => Dawn();
++        PlaceWatch.Arrived += place => OnArrive(place);
++        Finished += (id, _) => FirstSight(id);
++        StoryFlags.FlagSet += f => { if (f == "works.patron") FirstSight("patron"); };
++    }
++
++    // ---------------------------------------------------------------- the people (story thread's talks, 12/04)
++    /// <summary>Where the clerk and the eight petitioners stand, for the city level to place a body and a talk spot.</summary>
++    public static IEnumerable<Spot> Spots()
++    {
++        Ensure();
++        yield return new Spot("clerk", ClerkWho, ClerkX, ClerkZ);
++        foreach (var w in Works) if (w.Who.Length > 0) yield return new Spot(w.Id, w.Who, w.X, w.Z);
++    }
++
++    static bool Fresh(string talk) => !StoryFlags.Has("scene." + talk) && Dialogue.Playable(talk);
++
++    /// <summary>The talk a petitioner (work id) or the clerk ("clerk") has for the player now, or "".</summary>
++    public static string TalkOf(string who)
++    {
++        Ensure();
++        if (ActNow() < OpensAct) return "";
++        if (who == "clerk")
++            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift", "cw_clerk_intro" }) if (Fresh(t)) return t;
++        var w = Get(who);
++        if (w == null) return "";
++        for (int n = StageOf(w.Id); n >= 1; n--) { var t = $"cw_done_{w.Id}_{n}"; if (Fresh(t)) return t; }
++        return Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";
++    }
++
++    /// <summary>The player reaches a district: the clerk (at the hall) or a petitioner there hands over their talk, one a visit.</summary>
++    public static string OnArrive(string place)
++    {
++        Ensure();
++        var who = new List<string>();
++        if (place == Hall) who.Add("clerk");
++        who.AddRange(Works.Where(w => w.District == place).Select(w => w.Id));
++        foreach (var x in who) { var t = TalkOf(x); if (t.Length > 0) { CompanionTalks.Hand(t); return t; } }
++        return "";
++    }
++
++    /// <summary>The first time any stage of a work stands (or the city names you patron), one companion in the party remarks on it.</summary>
++    public static string FirstSight(string work)
++    {
++        string flag = "works." + work + ".seen";
++        if (StoryFlags.Has(flag) || !CompanionLines.TryGetValue(work, out var lines)) return "";
++        foreach (var c in CompanionRules.Party)
++            if (lines.TryGetValue(c, out var line) && line.Length > 0)
++            {
++                StoryFlags.Set(flag);
++                LastSaid = line;
++                Say?.Invoke(c, line);
++                return line;
++            }
++        return "";
++    }
++
++    /// <summary>The plaque art shows on a standing stage, with its foot line ("" before stage 1).</summary>
++    public static string Plaque(string id)
++    {
++        int st = StageOf(id);
++        return st > 0 && Plaques.TryGetValue(id, out var p) && p.Length >= st ? p[st - 1] + (PlaqueFoot.Length > 0 ? "\n" + PlaqueFoot : "") : "";
+     }
+ 
+     // ---------------------------------------------------------------- state
+@@ -128,7 +235,7 @@ public static class CityWorks
+         int give = Math.Min(marks, Math.Min(Owed(id), Purse.Marks));
+         if (give <= 0 || !Purse.Pay(give, "works." + id)) { why = "Your purse is empty."; return 0; }
+         WorldState.Add("works." + id + ".paid", give);
+-        StoryFlags.Set("works.given");
++        if (!StoryFlags.Has("works.given")) { StoryFlags.Set("works.given"); if (Fresh("cw_clerk_first_gift")) CompanionTalks.Hand("cw_clerk_first_gift"); }
+         TryStart(id);
+         Wealth.Note();
+         Remiris.Playtest.PlaytestLog.Ev("works.fund", ("work", id), ("marks", give));
+@@ -232,11 +339,20 @@ public static class CityWorks
+                 lastAct = s.Act;
+                 foreach (var k in s.Effect.Keys) if (!keys.Contains(k)) errs.Add($"works {w.Id}: unknown effect {k}");
+                 StoryLint.Line(errs, $"works {w.Id}", s.Says);
+-                if (RoadEvents.HasCompassWord(s.Says)) errs.Add($"works {w.Id}: compass word in \"{s.Says}\"");
+             }
+             StoryLint.Line(errs, $"works {w.Id}", w.About);
+         }
+         if (!WorldMap.Districts.Any(d => d.Id == Hall)) errs.Add($"works: the hall district {Hall} is not on the map");
++        var talks = new HashSet<string>(Dialogue.Ids());
++        foreach (var t in new[] { "cw_clerk_intro", "cw_clerk_first_gift", "cw_clerk_patron" }) if (!talks.Contains(t)) errs.Add($"works: the clerk's talk {t} is missing");
++        foreach (var w in Works)
++        {
++            if (w.Who.Length == 0) errs.Add($"works {w.Id}: no petitioner");
++            if (!talks.Contains("cw_ask_" + w.Id)) errs.Add($"works {w.Id}: no cw_ask_{w.Id}");
++            for (int n = 1; n <= w.Stages.Count; n++) if (!talks.Contains($"cw_done_{w.Id}_{n}")) errs.Add($"works {w.Id}: no cw_done_{w.Id}_{n}");
++            if (!Plaques.TryGetValue(w.Id, out var pl) || pl.Length != w.Stages.Count) errs.Add($"works {w.Id}: needs a plaque for each stage");
++            if (!CompanionLines.ContainsKey(w.Id)) errs.Add($"works {w.Id}: no companion lines");
++        }
+         return errs;
+     }
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 76b1a59e..e705f799 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -893,6 +893,23 @@ public partial class CoreLoopTest
+         bool acts = CityWorks.Paid("walls") == 2500 && w2 == 0 && why2.Contains("ready");
+         // patronage is standing: what was given counts toward the purse tiers
+         effects &= CityWorks.Given == 1500 + 2500 + 6500 + 2500 && Wealth.NetWorth() >= Purse.Marks + CityWorks.Given;
++        // the people: the clerk at the hall, a petitioner per work, their thanks as stages stand, a companion's first sight
++        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say;
++        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
++        string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
++        var spots = CityWorks.Spots().ToList();
++        string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
++        string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
++        string ring = CityWorks.OnArrive("lumen_ring");
++        string wells = CityWorks.OnArrive("veinworks");
++        bool people = spots.Count == 9 && spots[0].Work == "clerk" && hall == "cw_clerk_first_gift" && hall2 == "cw_done_market_1" && ring == "cw_done_lamps_1"
++                      && wells == "cw_ask_wells" && CityWorks.TalkOf("wells") == "" && CityWorks.Plaque("lamps").StartsWith("THE LAMP ROWS");
++        StoryFlags.ClearPrefix("works.mending");
++        CityWorks.Install(); StoryFlags.Set("companion.rhen.recruited"); CompanionRules.Join("rhen", 2);
++        WorldState.Set("works.mending.paid", 1500); WorldState.Set("works.mending.build", 1); CityWorks.Dawn();
++        people &= said.StartsWith("rhen: ") && StoryFlags.Has("works.mending.seen");
++        CompanionRules.Leave("rhen");
++        CompanionTalks.Play = play0; CityWorks.Say = say0; CompanionTalks.Pending.Clear();
+         // the ledger page at the hall
+         var page = new Remiris.UI.WorksPage(); AddChild(page); await Frames(1);
+         page.Open(null);
+@@ -903,9 +920,9 @@ public partial class CoreLoopTest
+         page.Close(); page.QueueFree(); parent.QueueFree();
+         CityWorks.Look = look0; CityWorks.LookParent = null; Wealth.InVerge = verge0;
+         StoryFlags.Load(flags0);
+-        Check(errs.Count == 0 && gate && fund && effects && acts && ui,
+-            "city works: the Council Hall takes money from Act 2 in any amount toward the next stage, a paid stage builds for its dawns and then stands (art swaps ruined, scaffold, restored), the Market Hall eases city prices, the road crews rebuild burned villages sooner, later stages wait for their act, and every mark given counts as standing (100,000 in all)",
+-            $"errs=[{string.Join("; ", errs)}] gate={gate} fund={fund} effects={effects} ({before}->{after}) acts={acts} ({why2}) ui={ui} ({page.LastSay}) looks=[{string.Join(",", looks)}]", "levels");
++        Check(errs.Count == 0 && gate && fund && effects && acts && ui && people,
++            "city works: the Council Hall takes money from Act 2 in any amount toward the next stage, a paid stage builds for its dawns and then stands (art swaps ruined, scaffold, restored), the Market Hall eases city prices, the road crews rebuild burned villages sooner, later stages wait for their act, every mark given counts as standing (100,000 in all), the clerk and the eight petitioners hand their talks on arrival and thank you as stages stand, and a companion remarks the first time a work stands",
++            $"errs=[{string.Join("; ", errs)}] gate={gate} fund={fund} effects={effects} ({before}->{after}) acts={acts} ({why2}) ui={ui} ({page.LastSay}) people={people} (spots={spots.Count} {hall}/{hall2}/{ring}/{wells} said={said}) looks=[{string.Join(",", looks)}]", "levels");
+     }
+ 
+     void CompanionTalkTests()
+diff --git a/tools/gen_city_works.py b/tools/gen_city_works.py
+index 972ef5ee..de695e41 100644
+--- a/tools/gen_city_works.py
++++ b/tools/gen_city_works.py
+@@ -31,7 +31,7 @@ def S(cost, days, act, says, **eff):
+ 
+ WORKS = [
+     {"id": "lamps", "name": "The Lamp Rows", "district": "lumen_ring",
+-     "about": "Oil lamps on iron posts along the dark streets, and lamplighters paid to keep them burning.",
++     "about": "Crystal lamps on iron posts along the dark streets, and lamp-trimmers paid to keep them lit.",
+      "stages": [S(1500, 2, 2, "The Ring's lanes are lit from dusk to dawn.", night_crime=0.85),
+                 S(3500, 3, 2, "Lamps run out along Warrenrow and Dustveil. The alleys get fewer cutpurses.", night_crime=0.7),
+                 S(6000, 4, 3, "Every street in the city is lit. Night is a little less frightening.", night_crime=0.5)]},
+@@ -72,13 +72,36 @@ WORKS = [
+ ]
+ 
+ 
++# where each work's petitioner stands (district centre + offset, metres); the clerk stands by the ledger in the hall
++SPOT = {"lamps": (18, 12), "wells": (-10, 16), "market": (14, 10), "harbour": (24, -6), "roads": (-22, 14),
++        "mending": (12, -14), "walls": (-18, -10), "archive": (10, 16)}
++CLERK = (6, -4)
++
++
++def story_lines():
++    """The story thread's lines (data/text/city_works_lines.json, story patch on eb4c310 0002): its says lines win."""
++    p = os.path.join(ROOT, "data/text/city_works_lines.json")
++    if not os.path.exists(p): return None
++    import re
++    return json.loads(re.sub(r"^\s*//.*$", "", open(p, encoding="utf-8").read(), flags=re.M))
++
++
+ def main():
++    lines = story_lines()
++    dist = {d["id"]: d["at"] for d in json.load(open(os.path.join(ROOT, "data/world/map.json"), encoding="utf-8"))["districts"]}
++    for w in WORKS:
++        if lines:
++            for st, say in zip(w["stages"], lines["says"][w["id"]]): st["says"] = say
++            p = lines["petitioners"][w["id"]]
++            at = dist[w["district"]]
++            w["petitioner"] = {"who": p["who"], "where": p["where"], "at": [at[0] + SPOT[w["id"]][0], at[1] + SPOT[w["id"]][1]]}
+     total = sum(s["cost"] for w in WORKS for s in w["stages"])
+     assert total == 100000, total
+     data = {"_comment": "[DRAFT - Claude] generated by tools/gen_city_works.py (quests thread 12/04). Edit the tool.",
+             "schemaVersion": 1, "status": "DRAFT",
+             "source": "Oriid card 12/04: the big gold sink toward the 100,000 goal is funding the city's works",
+             "rules": {"opensAct": 2, "hall": "civic_heart", "hallReach": 60, "givenCountsAsWorth": True, "total": total},
++            "clerk": {"who": (lines or {}).get("clerk", "the clerk of works"), "at": [dist["civic_heart"][0] + CLERK[0], dist["civic_heart"][1] + CLERK[1]]},
+             "works": WORKS}
+     with open(os.path.join(ROOT, "data/economy/city_works.json"), "w", encoding="utf-8") as fh:
+         json.dump(data, fh, indent=1, ensure_ascii=False); fh.write("\n")
+-- 
+2.43.0
+

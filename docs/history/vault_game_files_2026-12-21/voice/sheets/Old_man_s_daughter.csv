@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a1_job_tovik_pay:door,P1 slice,Prologue and Act 1,sc_1_05,Old man's daughter,It was the green door. Thank you.,"slow, dry, unhurried",warm,3,3.2,5,(opens the scene) At the green door with the old man home,a1_job_tovik_pay:door,1/1,,At the green door with the old man home,

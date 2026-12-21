@@ -1,0 +1,3011 @@
+From 98ea5286539996e98863cb613c5dd1a1de72e0aa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 19:28:19 +0000
+Subject: [PATCH] Silent content plays (v10): 73 quest talks get speakers in
+ the world, the city works people stand in the city, 27 story road meetings
+ play as talks
+
+- data/world/talk_spots.json (tools/gen_talk_spots.py): the 73 district and faction talks no quest
+  plays (story 0010) on 31 speakers in their districts and at their map places, with speakers and
+  times from the vault's PLAY_WHEN tables. Systems/TalkSpots: Ready (own need, time of day, not played).
+- Levels/RegionKitTalkSpots: the overworld places the speakers and the works clerk and eight
+  petitioners; SliceKit spots gain Open/TalkNow, show a speaker only while it has a ready talk
+  (within 150 m), and check distance before reading a talk file.
+- CityWorks: WalkUp (no hand-off on arrival while the people stand in a level); the clerk's intro
+  only before the first gift and a work's ask only before any gift. The clerk test now captures the
+  thank-you at the first gift (it plays at once, at the hall), which was the round 6 levels failure.
+- tools/gen_road_talks.py writes data/dialogue/rd_*.json from world_content.json's 27 meetings;
+  RoadWatch offers one before a road event on the same gap (the city curfew one in Lucendra too);
+  the choice (roadmeet.<id>.<n>) goes to WorldContent.Choose when the talk ends.
+- TalkSpots.Validate in --validate-data; test "v10 silent content" (levels).
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/dialogue/rd_any_refugees.json           |  51 ++
+ data/dialogue/rd_azure_last_tithe.json       |  63 ++
+ data/dialogue/rd_azure_lowtide_diver.json    |  51 ++
+ data/dialogue/rd_azure_wreck.json            |  63 ++
+ data/dialogue/rd_city_curfew.json            |  51 ++
+ data/dialogue/rd_crowns_fog_cart.json        |  51 ++
+ data/dialogue/rd_crowns_moon_scholars.json   |  51 ++
+ data/dialogue/rd_crowns_quarry_slide.json    |  51 ++
+ data/dialogue/rd_farms_moon_watch.json       |  51 ++
+ data/dialogue/rd_farms_mud_cart.json         |  45 ++
+ data/dialogue/rd_groves_chime_child.json     |  51 ++
+ data/dialogue/rd_groves_pilgrims.json        |  51 ++
+ data/dialogue/rd_ice_lost_sled.json          |  51 ++
+ data/dialogue/rd_ice_supply_sled.json        |  63 ++
+ data/dialogue/rd_lake_black_otter.json       |  45 ++
+ data/dialogue/rd_lake_fog_jetty.json         |  51 ++
+ data/dialogue/rd_outskirts_deserter.json     |  51 ++
+ data/dialogue/rd_peaks_small_tracks.json     |  51 ++
+ data/dialogue/rd_peaks_snowblind.json        |  51 ++
+ data/dialogue/rd_reach_burned_well.json      |  51 ++
+ data/dialogue/rd_reach_cult_captives.json    |  51 ++
+ data/dialogue/rd_reach_herd_crossing.json    |  45 ++
+ data/dialogue/rd_reach_lame_mare.json        |  51 ++
+ data/dialogue/rd_reach_storm_pylon.json      |  51 ++
+ data/dialogue/rd_veil_binder.json            |  45 ++
+ data/dialogue/rd_veil_moving_trees.json      |  51 ++
+ data/dialogue/rd_veil_stuck_lift.json        |  51 ++
+ data/story/flags.json                        |   6 +
+ data/world/talk_spots.json                   | 664 +++++++++++++++++++
+ scripts/Remiris/Levels/RegionKit.cs          |   1 +
+ scripts/Remiris/Levels/RegionKitTalkSpots.cs |  60 ++
+ scripts/Remiris/Levels/SliceKit.cs           |  31 +-
+ scripts/Remiris/Systems/CityWorks.cs         |  11 +-
+ scripts/Remiris/Systems/RoadEvents.cs        |  10 +-
+ scripts/Remiris/Systems/SystemsBoot.cs       |   1 +
+ scripts/Remiris/Systems/SystemsData.cs       |   7 +-
+ scripts/Remiris/Systems/TalkSpots.cs         | 157 +++++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  76 ++-
+ tools/gen_road_talks.py                      |  52 ++
+ tools/gen_talk_spots.py                      |  95 +++
+ 40 files changed, 2543 insertions(+), 17 deletions(-)
+ create mode 100644 data/dialogue/rd_any_refugees.json
+ create mode 100644 data/dialogue/rd_azure_last_tithe.json
+ create mode 100644 data/dialogue/rd_azure_lowtide_diver.json
+ create mode 100644 data/dialogue/rd_azure_wreck.json
+ create mode 100644 data/dialogue/rd_city_curfew.json
+ create mode 100644 data/dialogue/rd_crowns_fog_cart.json
+ create mode 100644 data/dialogue/rd_crowns_moon_scholars.json
+ create mode 100644 data/dialogue/rd_crowns_quarry_slide.json
+ create mode 100644 data/dialogue/rd_farms_moon_watch.json
+ create mode 100644 data/dialogue/rd_farms_mud_cart.json
+ create mode 100644 data/dialogue/rd_groves_chime_child.json
+ create mode 100644 data/dialogue/rd_groves_pilgrims.json
+ create mode 100644 data/dialogue/rd_ice_lost_sled.json
+ create mode 100644 data/dialogue/rd_ice_supply_sled.json
+ create mode 100644 data/dialogue/rd_lake_black_otter.json
+ create mode 100644 data/dialogue/rd_lake_fog_jetty.json
+ create mode 100644 data/dialogue/rd_outskirts_deserter.json
+ create mode 100644 data/dialogue/rd_peaks_small_tracks.json
+ create mode 100644 data/dialogue/rd_peaks_snowblind.json
+ create mode 100644 data/dialogue/rd_reach_burned_well.json
+ create mode 100644 data/dialogue/rd_reach_cult_captives.json
+ create mode 100644 data/dialogue/rd_reach_herd_crossing.json
+ create mode 100644 data/dialogue/rd_reach_lame_mare.json
+ create mode 100644 data/dialogue/rd_reach_storm_pylon.json
+ create mode 100644 data/dialogue/rd_veil_binder.json
+ create mode 100644 data/dialogue/rd_veil_moving_trees.json
+ create mode 100644 data/dialogue/rd_veil_stuck_lift.json
+ create mode 100644 data/world/talk_spots.json
+ create mode 100644 scripts/Remiris/Levels/RegionKitTalkSpots.cs
+ create mode 100644 scripts/Remiris/Systems/TalkSpots.cs
+ create mode 100644 tools/gen_road_talks.py
+ create mode 100644 tools/gen_talk_spots.py
+
+diff --git a/data/dialogue/rd_any_refugees.json b/data/dialogue/rd_any_refugees.json
+new file mode 100644
+index 00000000..004dbb9f
+--- /dev/null
++++ b/data/dialogue/rd_any_refugees.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_any_refugees",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A family walks the road with a handcart, coming from a settlement that isn't there any more.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Burned-out family",
++      "line": "Is the relief hall still giving bread?",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Give them your food and tell them where the hall is.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_any_refugees.0"
++          ]
++        },
++        {
++          "text": "Tell them where the hall is.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_any_refugees.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "They walk on a little faster."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They thank you and walk on."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_azure_last_tithe.json b/data/dialogue/rd_azure_last_tithe.json
+new file mode 100644
+index 00000000..086baf59
+--- /dev/null
++++ b/data/dialogue/rd_azure_last_tithe.json
+@@ -0,0 +1,63 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_azure_last_tithe",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A boat with a sheaf on its sail ties up at the reef gate buoy. Men in grey walk the jetty with sacks.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "The Last Tithe",
++      "line": "Bread tithe. For the hungry. You'll want to give.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Stand on the jetty with the divers.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_azure_last_tithe.0"
++          ]
++        },
++        {
++          "text": "Pay their tithe for them.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_azure_last_tithe.1"
++          ]
++        },
++        {
++          "text": "Watch from the dunes.",
++          "goto": "r2",
++          "set": [
++            "roadmeet.rd_azure_last_tithe.2"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "They count you, then cast off. They'll be back with more."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "The divers keep their bread. The sheaf boat takes your coin and smiles."
++    },
++    {
++      "id": "r2",
++      "who": "Narration",
++      "line": "Every house gives something. Nobody looks up."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_azure_lowtide_diver.json b/data/dialogue/rd_azure_lowtide_diver.json
+new file mode 100644
+index 00000000..b61cda0a
+--- /dev/null
++++ b/data/dialogue/rd_azure_lowtide_diver.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_azure_lowtide_diver",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "The tide is out further than it should be. A diver is stuck in a Shallows cave mouth, her net caught on the rock.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Reefborn diver",
++      "line": "Don't cut the net. It's my whole week.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Free the net without cutting it.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_azure_lowtide_diver.0"
++          ]
++        },
++        {
++          "text": "Cut it and get her out.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_azure_lowtide_diver.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Slow work. She shares the catch."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "She's out. She's also short a week."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_azure_wreck.json b/data/dialogue/rd_azure_wreck.json
+new file mode 100644
+index 00000000..3c53a527
+--- /dev/null
++++ b/data/dialogue/rd_azure_wreck.json
+@@ -0,0 +1,63 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_azure_wreck",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A Stormcaller skiff on the rocks, two sailors clinging to it. Pirates, by the flag.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "The cargo is floating free.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Pull them out.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_azure_wreck.0"
++          ]
++        },
++        {
++          "text": "Leave them and take the cargo.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_azure_wreck.1"
++          ]
++        },
++        {
++          "text": "Pull them out and hand them to the harbour master.",
++          "goto": "r2",
++          "set": [
++            "roadmeet.rd_azure_wreck.2"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "They're pirates. They're also grateful, for now."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Good salvage. You don't look back."
++    },
++    {
++      "id": "r2",
++      "who": "Narration",
++      "line": "The harbour master pays for them."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_city_curfew.json b/data/dialogue/rd_city_curfew.json
+new file mode 100644
+index 00000000..c5d85132
+--- /dev/null
++++ b/data/dialogue/rd_city_curfew.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_city_curfew",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Two Guards at the corner, lanterns up. The curfew bell rang an hour ago.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Guard patrol",
++      "line": "Name, or a reason.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Give them your name.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_city_curfew.0"
++          ]
++        },
++        {
++          "text": "Walk the other way.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_city_curfew.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "They know it. They let you by, and watch you all the way."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They don't follow. This time."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_crowns_fog_cart.json b/data/dialogue/rd_crowns_fog_cart.json
+new file mode 100644
+index 00000000..a5c18e13
+--- /dev/null
++++ b/data/dialogue/rd_crowns_fog_cart.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_crowns_fog_cart",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A cart creaks out of the fog with one lantern. Something pads along behind it, keeping pace.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Quarry carter",
++      "line": "Don't look at them. They go when the road bends.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Walk beside the cart to the bend.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_crowns_fog_cart.0"
++          ]
++        },
++        {
++          "text": "Turn and face the wolves.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_crowns_fog_cart.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "The wolves peel off at the bend, the way he said."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Three of them. The carter doesn't stop to watch."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_crowns_moon_scholars.json b/data/dialogue/rd_crowns_moon_scholars.json
+new file mode 100644
+index 00000000..840a56fb
+--- /dev/null
++++ b/data/dialogue/rd_crowns_moon_scholars.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_crowns_moon_scholars",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Three Scholars on the Observatory road with a brass glass pointed at the split moon.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Observatory Scholars",
++      "line": "The seam's wider than last week. Or it isn't, and we're tired.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Look through the glass.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_crowns_moon_scholars.0"
++          ]
++        },
++        {
++          "text": "Leave them to it.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_crowns_moon_scholars.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "It's wider. They write that down very carefully."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They're still arguing when you're out of earshot."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_crowns_quarry_slide.json b/data/dialogue/rd_crowns_quarry_slide.json
+new file mode 100644
+index 00000000..128967d0
+--- /dev/null
++++ b/data/dialogue/rd_crowns_quarry_slide.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_crowns_quarry_slide",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "The north quarry face has slid. Shouting from under the scree.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "A crewman's legs are pinned under a slab.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Dig him out.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_crowns_quarry_slide.0"
++          ]
++        },
++        {
++          "text": "Run for the crew.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_crowns_quarry_slide.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Your hands are raw by the end. He walks again by spring."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They get there in time. Just."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_farms_moon_watch.json b/data/dialogue/rd_farms_moon_watch.json
+new file mode 100644
+index 00000000..387e22bf
+--- /dev/null
++++ b/data/dialogue/rd_farms_moon_watch.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_farms_moon_watch",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A whole farm is out in the low field, sitting on blankets, looking up at the split moon.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "Nobody is talking.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Sit with them.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_farms_moon_watch.0"
++          ]
++        },
++        {
++          "text": "Ride on.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_farms_moon_watch.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "After a while a child falls asleep against you."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Behind you, someone starts to sing."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_farms_mud_cart.json b/data/dialogue/rd_farms_mud_cart.json
+new file mode 100644
+index 00000000..ac2f0b6a
+--- /dev/null
++++ b/data/dialogue/rd_farms_mud_cart.json
+@@ -0,0 +1,45 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_farms_mud_cart",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A cart is axle-deep in mud and the farmer is pushing it alone, swearing mildly.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Lift it out with Draw.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_farms_mud_cart.0"
++          ]
++        },
++        {
++          "text": "Put your shoulder to it.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_farms_mud_cart.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "It rises like it weighs nothing. He looks at you for a long moment."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Both of you are mud to the knee. He shares his flask."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_groves_chime_child.json b/data/dialogue/rd_groves_chime_child.json
+new file mode 100644
+index 00000000..478ba074
+--- /dev/null
++++ b/data/dialogue/rd_groves_chime_child.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_groves_chime_child",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "In the Chime Storm the Thralls go quiet, and so does everything else.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "A child is walking toward the loudest chimes with her hands over her ears, smiling.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Take her hand and walk her out.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_groves_chime_child.0"
++          ]
++        },
++        {
++          "text": "Follow her in.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_groves_chime_child.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Her name is Wren. She lives two hollows over and wants to tell you about every chime."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "She knows the way to the chime ring better than you. There's a Whisper Shard Lead in it."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_groves_pilgrims.json b/data/dialogue/rd_groves_pilgrims.json
+new file mode 100644
+index 00000000..1baa4de9
+--- /dev/null
++++ b/data/dialogue/rd_groves_pilgrims.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_groves_pilgrims",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Two old women with walking sticks, soaked through, arguing over a map.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Pilgrims",
++      "line": "They say the Matron heals. They say a lot. Which way is the chime ring?",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Walk them there.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_groves_pilgrims.0"
++          ]
++        },
++        {
++          "text": "Point the way.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_groves_pilgrims.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "They argue the whole way. They also share their cake."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They go the other way first, on principle."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_ice_lost_sled.json b/data/dialogue/rd_ice_lost_sled.json
+new file mode 100644
+index 00000000..ef0731cf
+--- /dev/null
++++ b/data/dialogue/rd_ice_lost_sled.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_ice_lost_sled",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Out of the white, a sled with no driver, the dogs whining.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "Twenty paces on, a man sitting in the snow, very calm, which is the bad kind of calm.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Get him on the sled and take him to the cutting pond.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_ice_lost_sled.0"
++          ]
++        },
++        {
++          "text": "Light a fire here and wait out the storm with him.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_ice_lost_sled.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "He wakes up in the hut and asks who you are, twice."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "A long night. He tells you where the old hermit hid his tools."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_ice_supply_sled.json b/data/dialogue/rd_ice_supply_sled.json
+new file mode 100644
+index 00000000..5c91d26d
+--- /dev/null
++++ b/data/dialogue/rd_ice_supply_sled.json
+@@ -0,0 +1,63 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_ice_supply_sled",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A Guard supply sled on its side in the drift, crates of crystal spilled in the snow.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Guard sled driver",
++      "line": "Help me right it. I'll not ask what's in your pockets after.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Right the sled and load every crate.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_ice_supply_sled.0"
++          ]
++        },
++        {
++          "text": "Right it and pocket a crate.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_ice_supply_sled.1"
++          ]
++        },
++        {
++          "text": "Point him to the cutting pond.",
++          "goto": "r2",
++          "set": [
++            "roadmeet.rd_ice_supply_sled.2"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "An hour in the cold. He counts them twice and grins."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "He doesn't count. Not tonight."
++    },
++    {
++      "id": "r2",
++      "who": "Narration",
++      "line": "He sets off on foot, swearing at the dogs."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_lake_black_otter.json b/data/dialogue/rd_lake_black_otter.json
+new file mode 100644
+index 00000000..2d6fa7c9
+--- /dev/null
++++ b/data/dialogue/rd_lake_black_otter.json
+@@ -0,0 +1,45 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_lake_black_otter",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "An otter on the jetty, black to the shoulders with sludge, trying to clean itself and making it worse.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Wash it in clean water.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_lake_black_otter.0"
++          ]
++        },
++        {
++          "text": "Leave it be.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_lake_black_otter.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "It bites you once, then lets you finish."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "It slides back into the reeds."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_lake_fog_jetty.json b/data/dialogue/rd_lake_fog_jetty.json
+new file mode 100644
+index 00000000..d78943d2
+--- /dev/null
++++ b/data/dialogue/rd_lake_fog_jetty.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_lake_fog_jetty",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Old fisher",
++      "line": "Wait. Hear that? Long legs in the reeds.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "A Stiltwing's head rises out of the fog, very slowly, and turns.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Wait with her until it walks on.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_lake_fog_jetty.0"
++          ]
++        },
++        {
++          "text": "Go round by the shore path.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_lake_fog_jetty.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Ten quiet minutes. She gives you the morning's best fish."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Longer, and colder."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_outskirts_deserter.json b/data/dialogue/rd_outskirts_deserter.json
+new file mode 100644
+index 00000000..d8874c40
+--- /dev/null
++++ b/data/dialogue/rd_outskirts_deserter.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_outskirts_deserter",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A man in a Guard coat with the badge torn off, standing in the rain at the outskirts gate.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Guard deserter",
++      "line": "I'm not going back in. I just need to know if my sister's on the relief list.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Find out for him.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_outskirts_deserter.0"
++          ]
++        },
++        {
++          "text": "Tell him to ask at the gate himself.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_outskirts_deserter.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "She is. He goes in after all."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "He stands there a while longer."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_peaks_small_tracks.json b/data/dialogue/rd_peaks_small_tracks.json
+new file mode 100644
+index 00000000..8ad3a3a2
+--- /dev/null
++++ b/data/dialogue/rd_peaks_small_tracks.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_peaks_small_tracks",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Tracks in the snow, too small for deer and too neat for anything else.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "They stop at a sheer face of rock.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Knock on the rock.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_peaks_small_tracks.0"
++          ]
++        },
++        {
++          "text": "Follow them back the way they came.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_peaks_small_tracks.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Nothing. Then, far inside, two knocks back."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "They lead to a fishing hole, cut clean and still warm."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_peaks_snowblind.json b/data/dialogue/rd_peaks_snowblind.json
+new file mode 100644
+index 00000000..b149f04f
+--- /dev/null
++++ b/data/dialogue/rd_peaks_snowblind.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_peaks_snowblind",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "A trapper sits in the lee of a rock with a rag tied over his eyes.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Snow-blind trapper",
++      "line": "Snow-blind. Two days. I can hear you're not a bear.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Lead him down to the ice cutters.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_peaks_snowblind.0"
++          ]
++        },
++        {
++          "text": "Leave him food and the way down.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_peaks_snowblind.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "A slow half day. He talks the whole way, mostly about tracks."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "He thanks the air a little to your left."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_reach_burned_well.json b/data/dialogue/rd_reach_burned_well.json
+new file mode 100644
+index 00000000..a050e370
+--- /dev/null
++++ b/data/dialogue/rd_reach_burned_well.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_reach_burned_well",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Where a settlement stood, one woman is drawing water from the only thing left: the well.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Settlement reeve",
++      "line": "We'll build again. Ask me how.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Help her haul.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_reach_burned_well.0"
++          ]
++        },
++        {
++          "text": "Ask her how.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_reach_burned_well.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "The trough is full by noon. She writes your name on a post."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "She tells you. It takes a long time. She seems glad of it."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_reach_cult_captives.json b/data/dialogue/rd_reach_cult_captives.json
+new file mode 100644
+index 00000000..32a7d0ac
+--- /dev/null
++++ b/data/dialogue/rd_reach_cult_captives.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_reach_cult_captives",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Torchlight on the Herds' Highway: four Cultists walking three farmers on a rope.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "They haven't seen you.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Free them.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_reach_cult_captives.0"
++          ]
++        },
++        {
++          "text": "Follow them to their camp.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_reach_cult_captives.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "A short, ugly fight. The farmers run home without a word."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "The camp shows on the map. The farmers go in with them."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_reach_herd_crossing.json b/data/dialogue/rd_reach_herd_crossing.json
+new file mode 100644
+index 00000000..052b5c9e
+--- /dev/null
++++ b/data/dialogue/rd_reach_herd_crossing.json
+@@ -0,0 +1,45 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_reach_herd_crossing",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "The herd crosses the road, and keeps crossing. The ground hums.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Wait for the last one.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_reach_herd_crossing.0"
++          ]
++        },
++        {
++          "text": "Ride round the long way.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_reach_herd_crossing.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "Six minutes. A calf stops to look at you."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "The long way is very long."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_reach_lame_mare.json b/data/dialogue/rd_reach_lame_mare.json
+new file mode 100644
+index 00000000..3a953074
+--- /dev/null
++++ b/data/dialogue/rd_reach_lame_mare.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_reach_lame_mare",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "She's walking beside her mare instead of riding it. The left fore is swollen.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Windborne rider",
++      "line": "Camp's past the second ridge. I'll make it by moonrise. Probably.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Walk her to camp.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_reach_lame_mare.0"
++          ]
++        },
++        {
++          "text": "Point her the short way and ride on.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_reach_lame_mare.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "An hour's walk. The Clans hear of it by morning."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "She nods. She'll make it."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_reach_storm_pylon.json b/data/dialogue/rd_reach_storm_pylon.json
+new file mode 100644
+index 00000000..49acc96e
+--- /dev/null
++++ b/data/dialogue/rd_reach_storm_pylon.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_reach_storm_pylon",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Lightning walks across the grass toward an old pylon. A herder is sheltering under it.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "He thinks the iron makes it safe.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Run and pull him out.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_reach_storm_pylon.0"
++          ]
++        },
++        {
++          "text": "Shout a warning from where you are.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_reach_storm_pylon.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "The bolt hits the pylon behind you both. It hums, charged."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "He hears you, just. He runs the wrong way, then the right one."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_veil_binder.json b/data/dialogue/rd_veil_binder.json
+new file mode 100644
+index 00000000..a46a11a7
+--- /dev/null
++++ b/data/dialogue/rd_veil_binder.json
+@@ -0,0 +1,45 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_veil_binder",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "Ahead on the moss bridge, a Binder drags something that used to be a deer and is still walking.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Fight it on the bridge.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_veil_binder.0"
++          ]
++        },
++        {
++          "text": "Wait in the dark until it passes.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_veil_binder.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "The bridge holds. The deer finally lies still."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "It passes close enough to touch."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_veil_moving_trees.json b/data/dialogue/rd_veil_moving_trees.json
+new file mode 100644
+index 00000000..905c18dc
+--- /dev/null
++++ b/data/dialogue/rd_veil_moving_trees.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_veil_moving_trees",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "The trees lean together and the path is gone.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Narration",
++      "line": "A guide steps out of the bark. \"I'll take you through. Tell me a story while we walk. A true one.\"",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Tell her the truth about the night of the Festival.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_veil_moving_trees.0"
++          ]
++        },
++        {
++          "text": "Find your own way through.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_veil_moving_trees.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "She listens all the way through. Standing with the Kin goes up."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "It takes a while. The trees seem amused."
++    }
++  ]
++}
+diff --git a/data/dialogue/rd_veil_stuck_lift.json b/data/dialogue/rd_veil_stuck_lift.json
+new file mode 100644
+index 00000000..69fc0dd8
+--- /dev/null
++++ b/data/dialogue/rd_veil_stuck_lift.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
++{
++  "id": "rd_veil_stuck_lift",
++  "draft": true,
++  "start": "l0",
++  "nodes": [
++    {
++      "id": "l0",
++      "who": "Narration",
++      "line": "The canopy lift has stopped halfway up. A Kin child sits in the basket, swinging her legs.",
++      "next": "l1"
++    },
++    {
++      "id": "l1",
++      "who": "Verdant Kin child",
++      "line": "It does this. You can fix it, or you can shout. Shouting takes longer.",
++      "next": "ask"
++    },
++    {
++      "id": "ask",
++      "who": "Narration",
++      "line": "What do you do?",
++      "options": [
++        {
++          "text": "Fix the lift.",
++          "goto": "r0",
++          "set": [
++            "roadmeet.rd_veil_stuck_lift.0"
++          ]
++        },
++        {
++          "text": "Shout for the Kin.",
++          "goto": "r1",
++          "set": [
++            "roadmeet.rd_veil_stuck_lift.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "r0",
++      "who": "Narration",
++      "line": "It jerks, then climbs. She waves without looking down."
++    },
++    {
++      "id": "r1",
++      "who": "Narration",
++      "line": "Three of them come down the bark like squirrels. It does take longer."
++    }
++  ]
++}
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 6d818be2..488ffd3d 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -6,6 +6,12 @@
+  "versionFlag": "save.v",
+  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
+  "prefixes": [
++  {
++   "prefix": "roadmeet.",
++   "type": "flag",
++   "setBy": "data/dialogue/rd_* (tools/gen_road_talks.py) and Systems/TalkSpots.cs",
++   "note": "12/04 v10: a story road meeting's choice (roadmeet.<id>.<n>, cleared once applied) and roadmeet.<id>.met"
++  },
+   {
+    "prefix": "campaign.chapter.",
+    "type": "flag",
+diff --git a/data/world/talk_spots.json b/data/world/talk_spots.json
+new file mode 100644
+index 00000000..5abdac4a
+--- /dev/null
++++ b/data/world/talk_spots.json
+@@ -0,0 +1,664 @@
++{
++ "_comment": "[DRAFT - Claude] generated by tools/gen_talk_spots.py (quests thread 12/04, v10 silent content). Edit the tool.",
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "spots": [
++  {
++   "talk": "qd_fac_grove_door",
++   "group": "fac_grove_door",
++   "at": "gr_sorrel",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Grove Warden",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_grove_errand",
++   "group": "fac_grove",
++   "at": "gr_hollow",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Matron Silverwhisper",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_grove_oath",
++   "group": "fac_grove",
++   "at": "gr_hollow",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Matron Silverwhisper",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_grove_test",
++   "group": "fac_grove",
++   "at": "gr_hollow",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Matron Silverwhisper",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_guard_errand",
++   "group": "fac_guard",
++   "at": "citadel_spine",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Aldric Sterling",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_guard_oath",
++   "group": "fac_guard",
++   "at": "citadel_spine",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Aldric Sterling",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_guard_turn",
++   "group": "fac_guard",
++   "at": "citadel_spine",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Aldric Sterling",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_houses_errand",
++   "group": "fac_houses",
++   "at": "crown_terraces",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "House steward",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_houses_oath",
++   "group": "fac_houses",
++   "at": "crown_terraces",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "House steward",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_houses_seal",
++   "group": "fac_houses",
++   "at": "crown_terraces",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "House steward",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_scholars_errand",
++   "group": "fac_scholars",
++   "at": "inkward",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Scholar",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_scholars_oath",
++   "group": "fac_scholars",
++   "at": "inkward",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Scholar",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_scholars_test",
++   "group": "fac_scholars",
++   "at": "inkward",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Scholar",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_sea_door",
++   "group": "fac_sea_door",
++   "at": "w_saltmouth",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_sea_errand",
++   "group": "fac_sea",
++   "at": "w_reef",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Reefborn diver",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_sea_oath",
++   "group": "fac_sea",
++   "at": "w_reef",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Reefborn diver",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_sea_turn",
++   "group": "fac_sea",
++   "at": "w_reef",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Reefborn diver",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_synd_errand",
++   "group": "fac_synd",
++   "at": "dustveil",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Pickpocket",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_synd_heist",
++   "group": "fac_synd",
++   "at": "dustveil",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Pickpocket",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_synd_oath",
++   "group": "fac_synd",
++   "at": "dustveil",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Pickpocket",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_synd_turn",
++   "group": "fac_synd",
++   "at": "dustveil",
++   "dx": 18.4,
++   "dz": 18.4,
++   "who": "Pickpocket",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_wind_door",
++   "group": "fac_wind_door",
++   "at": "w_kettle_ford",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Wounded rider",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_wind_errand",
++   "group": "fac_wind",
++   "at": "w_riders_camp",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Khaness Stormrider",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_wind_oath",
++   "group": "fac_wind",
++   "at": "w_riders_camp",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Khaness Stormrider",
++   "when": ""
++  },
++  {
++   "talk": "qd_fac_wind_test",
++   "group": "fac_wind",
++   "at": "w_riders_camp",
++   "dx": -26.0,
++   "dz": 0.0,
++   "who": "Khaness Stormrider",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_credit_turn",
++   "group": "sq_crown_credit",
++   "at": "crown_terraces",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "House steward",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_credit_work",
++   "group": "sq_crown_credit",
++   "at": "crown_terraces",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_garden_act4",
++   "group": "sq_crown_garden",
++   "at": "crown_terraces",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Gardener",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_garden_turn",
++   "group": "sq_crown_garden",
++   "at": "crown_terraces",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Gardener",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_garden_work",
++   "group": "sq_crown_garden",
++   "at": "crown_terraces",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_son_turn",
++   "group": "sq_crown_son",
++   "at": "crown_terraces",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "House son",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_crown_son_work",
++   "group": "sq_crown_son",
++   "at": "crown_terraces",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Veyra gate porter",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_fence_turn",
++   "group": "sq_dust_fence",
++   "at": "dustveil",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Syndicate crew boss",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_fence_work",
++   "group": "sq_dust_fence",
++   "at": "dustveil",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_lamps_act4",
++   "group": "sq_dust_lamps",
++   "at": "dustveil",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Tapper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_lamps_turn",
++   "group": "sq_dust_lamps",
++   "at": "dustveil",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Tapper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_lamps_work",
++   "group": "sq_dust_lamps",
++   "at": "dustveil",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Tapper",
++   "when": "dusk"
++  },
++  {
++   "talk": "qd_sq_dust_stair_turn",
++   "group": "sq_dust_stair",
++   "at": "dustveil",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_dust_stair_work",
++   "group": "sq_dust_stair",
++   "at": "dustveil",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_copyist_turn",
++   "group": "sq_ink_copyist",
++   "at": "inkward",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Old copyist",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_copyist_work",
++   "group": "sq_ink_copyist",
++   "at": "inkward",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Old copyist",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_pages_turn",
++   "group": "sq_ink_pages",
++   "at": "inkward",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Scholar",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_pages_work",
++   "group": "sq_ink_pages",
++   "at": "inkward",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Student",
++   "when": "night"
++  },
++  {
++   "talk": "qd_sq_ink_reading_act4",
++   "group": "sq_ink_reading",
++   "at": "inkward",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Reading teacher",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_reading_turn",
++   "group": "sq_ink_reading",
++   "at": "inkward",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Reading teacher",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_ink_reading_work",
++   "group": "sq_ink_reading",
++   "at": "inkward",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Narration",
++   "when": "noon"
++  },
++  {
++   "talk": "qd_sq_lumen_arcade_turn",
++   "group": "sq_lumen_arcade",
++   "at": "lumen_ring",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Arcade stall-keeper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_lumen_arcade_work",
++   "group": "sq_lumen_arcade",
++   "at": "lumen_ring",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "The lender",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_lumen_halo_act4",
++   "group": "sq_lumen_halo",
++   "at": "lumen_ring",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Lamplighter",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_lumen_halo_turn",
++   "group": "sq_lumen_halo",
++   "at": "lumen_ring",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Lamplighter",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_lumen_halo_work",
++   "group": "sq_lumen_halo",
++   "at": "lumen_ring",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Lamplighter",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_lumen_hours_turn",
++   "group": "sq_lumen_hours",
++   "at": "lumen_ring",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Pillar keeper",
++   "when": "dusk"
++  },
++  {
++   "talk": "qd_sq_lumen_hours_work",
++   "group": "sq_lumen_hours",
++   "at": "lumen_ring",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Pillar keeper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_spine_bell_turn",
++   "group": "sq_spine_bell",
++   "at": "citadel_spine",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Bell-keeper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_spine_bell_work",
++   "group": "sq_spine_bell",
++   "at": "citadel_spine",
++   "dx": -21.2,
++   "dz": 21.2,
++   "who": "Bell-keeper",
++   "when": "noon"
++  },
++  {
++   "talk": "qd_sq_spine_kit_turn",
++   "group": "sq_spine_kit",
++   "at": "citadel_spine",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Guard recruit",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_spine_kit_work",
++   "group": "sq_spine_kit",
++   "at": "citadel_spine",
++   "dx": -18.4,
++   "dz": -18.4,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_spine_names_turn",
++   "group": "sq_spine_names",
++   "at": "citadel_spine",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Guard widow",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_spine_names_work",
++   "group": "sq_spine_names",
++   "at": "citadel_spine",
++   "dx": 21.2,
++   "dz": -21.2,
++   "who": "Guard widow",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_gate_act4",
++   "group": "sq_vein_gate",
++   "at": "veinworks",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Gatekeeper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_gate_turn",
++   "group": "sq_vein_gate",
++   "at": "veinworks",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Gatekeeper",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_gate_work",
++   "group": "sq_vein_gate",
++   "at": "veinworks",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Gatekeeper",
++   "when": "night"
++  },
++  {
++   "talk": "qd_sq_vein_shift_turn",
++   "group": "sq_vein_shift",
++   "at": "veinworks",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Shift foreman",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_shift_work",
++   "group": "sq_vein_shift",
++   "at": "veinworks",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_whistle_turn",
++   "group": "sq_vein_whistle",
++   "at": "veinworks",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Narration",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_vein_whistle_work",
++   "group": "sq_vein_whistle",
++   "at": "veinworks",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Crane foreman",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_bread_act4",
++   "group": "sq_warren_bread",
++   "at": "warrenrow",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Relief hall cook",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_bread_turn",
++   "group": "sq_warren_bread",
++   "at": "warrenrow",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Relief hall cook",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_bread_work",
++   "group": "sq_warren_bread",
++   "at": "warrenrow",
++   "dx": 13.0,
++   "dz": 22.5,
++   "who": "Relief hall cook",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_shelter_turn",
++   "group": "sq_warren_shelter",
++   "at": "warrenrow",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Shelter child",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_shelter_work",
++   "group": "sq_warren_shelter",
++   "at": "warrenrow",
++   "dx": -30.0,
++   "dz": 0.0,
++   "who": "Shelter child",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_walls_turn",
++   "group": "sq_warren_walls",
++   "at": "warrenrow",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Warrenrow neighbour",
++   "when": ""
++  },
++  {
++   "talk": "qd_sq_warren_walls_work",
++   "group": "sq_warren_walls",
++   "at": "warrenrow",
++   "dx": 13.0,
++   "dz": -22.5,
++   "who": "Narration",
++   "when": ""
++  }
++ ]
++}
+diff --git a/scripts/Remiris/Levels/RegionKit.cs b/scripts/Remiris/Levels/RegionKit.cs
+index 920be45d..bc0e38a1 100644
+--- a/scripts/Remiris/Levels/RegionKit.cs
++++ b/scripts/Remiris/Levels/RegionKit.cs
+@@ -102,6 +102,7 @@ public partial class RegionKit : SliceKit
+             }
+         ReadRegion();
+         BuildKeepers();
++        PlaceTalkSpots();   // 12/04 v10: speakers for the quest talks and the city works people (RegionKitTalkSpots)
+         FarCull();
+         // v9 regional art (DRAFT): climate-zone dress and the ground look of the weather
+         if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });
+diff --git a/scripts/Remiris/Levels/RegionKitTalkSpots.cs b/scripts/Remiris/Levels/RegionKitTalkSpots.cs
+new file mode 100644
+index 00000000..ade54b84
+--- /dev/null
++++ b/scripts/Remiris/Levels/RegionKitTalkSpots.cs
+@@ -0,0 +1,60 @@
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Systems;
++
++namespace Remiris.Levels;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04 (v10 silent content): the speakers for the written-but-silent talks.
++///   Quest talks (Systems/TalkSpots): one speaker per quest or faction group, in its district of the city or at its map
++///   place; walking up plays the group's talk that is ready now. Shown only while one of its talks is ready.
++///   City works people (Systems/CityWorks.Spots): the clerk of works and the eight petitioners stand in their districts and
++///   say whatever CityWorks.TalkOf has for them now; while they stand here CityWorks hands no talks on arrival (WalkUp).</summary>
++public partial class RegionKit
++{
++    /// <summary>Speakers placed by talk group (quest talks) and by work id (city works people), for tests and art.</summary>
++    public readonly Dictionary<string, Spot> TalkGroups = new(), WorksPeople = new();
++    static readonly StandardMaterial3D QuestSpeakerMat = Mat("#B89868", 0.15f), WorksSpeakerMat = Mat("#7A8AA8", 0.15f);
++
++    /// <summary>A map point (overworld x,z) or a city district's centre as a world position. Districts use the city the
++    /// kit built (CityDistricts) so speakers stand among its houses.</summary>
++    Vector3? TalkPlace(string at, float dx, float dz)
++    {
++        if (CityDistricts.TryGetValue(at, out var c)) return c + Level.GlobalBasis * new Vector3(dx, 0f, dz);
++        if (CityRadius > 0f && TalkSpots.InCity(at)) return null;   // a district this city has no ring spot for
++        return TalkSpots.PlaceAt(at) is { } p ? W(p.x + dx, p.z + dz) : null;
++    }
++
++    void PlaceTalkSpots()
++    {
++        foreach (var e in TalkSpots.Entries())
++        {
++            if (TalkPlace(e.At, e.Dx, e.Dz) is not { } at) continue;
++            var entry = e;
++            var s = new Spot { Id = "talk_" + e.Talk, Talk = e.Talk, Speaker = e.Who == "Narration" ? "" : e.Who, At = at, Open = () => TalkSpots.Ready(entry) };
++            if (TalkGroups.TryGetValue(e.Group, out var first)) s.Body = first.Body;
++            else
++            {
++                s.Body = Block("Speaker_" + e.Group, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), QuestSpeakerMat, false);
++                s.Body.Visible = false;
++                TalkGroups[e.Group] = s;
++            }
++            Spots.Add(s);
++        }
++        if (CityDistricts.Count == 0) return;
++        foreach (var w in CityWorks.Spots())
++        {
++            string district = w.Work == "clerk" ? CityWorks.Hall : CityWorks.Get(w.Work)?.District ?? "";
++            if (!CityDistricts.TryGetValue(district, out var c)) continue;
++            var at = c + Level.GlobalBasis * new Vector3(w.X, 0f, w.Z);
++            string who = w.Work;
++            var s = new Spot { Id = "works_" + who, Speaker = w.Who, At = at, TalkNow = () => CityWorks.TalkOf(who) };
++            s.Body = Block("Works_" + who, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), WorksSpeakerMat, false);
++            s.Body.Visible = false;
++            WorksPeople[who] = s;
++            Spots.Add(s);
++        }
++        CityWorks.WalkUp = true;
++        TreeExiting += () => CityWorks.WalkUp = false;
++    }
++}
+diff --git a/scripts/Remiris/Levels/SliceKit.cs b/scripts/Remiris/Levels/SliceKit.cs
+index d4264f01..6fc7777d 100644
+--- a/scripts/Remiris/Levels/SliceKit.cs
++++ b/scripts/Remiris/Levels/SliceKit.cs
+@@ -19,7 +19,13 @@ namespace Remiris.Levels;
+ /// The campaign can drop the player at any room's entry (Blockout.Entry) and listen to these events.</summary>
+ public partial class SliceKit : ActKit
+ {
+-    public sealed class Spot { public string Id = "", Talk = "", Need = "", When = "", Speaker = ""; public Vector3 At; public Node3D Body; public bool Done; }
++    public sealed class Spot
++    {
++        public string Id = "", Talk = "", Need = "", When = "", Speaker = ""; public Vector3 At; public Node3D Body; public bool Done;
++        /// <summary>12/04 (v10 silent content): an extra check (Systems/TalkSpots.Ready) and a talk picked when walked up to
++        /// ("" = nothing to say now; the city works people). A spot with TalkNow is never done: it speaks while it has a talk.</summary>
++        public Func<bool> Open; public Func<string> TalkNow;
++    }
+     public readonly List<Spot> Spots = new();
+     public Vector3 CotsAt { get; private set; }
+     public Vector3 StoneAt { get; private set; }
+@@ -73,15 +79,30 @@ public partial class SliceKit : ActKit
+             }
+     }
+ 
+-    bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight());
++    bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight()) && (s.Open == null || s.Open());
++    string TalkOf(Spot s) => s.TalkNow != null ? s.TalkNow() : s.Talk;
++    float _showT;
++    /// <summary>Speakers further than this stay hidden (and their talk files unread).</summary>
++    public static float SpeakerShowReach = 150f;
++    /// <summary>12/04: spots with a check show their speaker only while they have something to say (checked twice a second).</summary>
++    void ShowSpeakers(float d)
++    {
++        if ((_showT -= d) > 0f) return;
++        _showT = 0.5f;
++        var shown = new HashSet<Node3D>();
++        foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null))
++            if (!shown.Contains(s.Body) && Near(s.At, SpeakerShowReach) && Ready(s) && TalkOf(s).Length > 0) shown.Add(s.Body);
++        foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null)) s.Body.Visible = shown.Contains(s.Body);
++    }
+ 
+     protected override void Tick(float d)
+     {
+         Talk.Tick();
+-        foreach (var s in Spots.Where(s => s.When == "night")) s.Body.Visible = IsNight() && !s.Done;
++        foreach (var s in Spots.Where(s => s.When == "night" && s.Open == null)) s.Body.Visible = IsNight() && !s.Done;
++        ShowSpeakers(d);
+         if (Talk.Running) return;
+         foreach (var s in Spots)
+-            if (Ready(s) && Near(s.At, LevelTuning.TalkReach)) { Talk.Start(s.Talk, s.Speaker); _spot = s; return; }
++            if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
+         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
+         if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
+         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
+@@ -106,7 +127,7 @@ public partial class SliceKit : ActKit
+ 
+     protected override void OnTalkEnded(string id)
+     {
+-        if (_spot != null && _spot.Talk == id) _spot.Done = true;
++        if (_spot != null && _spot.TalkNow == null && _spot.Talk == id) _spot.Done = true;
+         if (id == "a1_awaken") Level.SetState("awakened");   // the oven door opens on labyrinth.pyre.known
+         Talked?.Invoke(id);
+     }
+diff --git a/scripts/Remiris/Systems/CityWorks.cs b/scripts/Remiris/Systems/CityWorks.cs
+index 36d87deb..278930a7 100644
+--- a/scripts/Remiris/Systems/CityWorks.cs
++++ b/scripts/Remiris/Systems/CityWorks.cs
+@@ -47,6 +47,9 @@ public static class CityWorks
+     public static bool GivenCountsAsWorth = true;
+     /// <summary>True when the player stands at the Council Hall (Pause > CITY WORKS shows then).</summary>
+     public static Func<bool> AtHall = DefaultAtHall;
++    /// <summary>12/04 v10: true while a level has the clerk and petitioners standing in it (Levels/RegionKitTalkSpots);
++    /// their talks then play when the player walks up to them, and <see cref="OnArrive"/> hands nothing.</summary>
++    public static bool WalkUp;
+     /// <summary>Art hook: (parent, work id, stage standing, word ruined / scaffold / restored). Called by <see cref="LookAll"/>
+     /// and whenever a work changes. Art's ProxyProps.Work plugs in here.</summary>
+     public static Action<Node, string, int, string> Look;
+@@ -152,17 +155,21 @@ public static class CityWorks
+         Ensure();
+         if (ActNow() < OpensAct) return "";
+         if (who == "clerk")
+-            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift", "cw_clerk_intro" }) if (Fresh(t)) return t;
++        {   // the intro is for before the first gift; once given, the clerk's thanks have already played at the hall (Fund)
++            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift" }) if (Fresh(t)) return t;
++            return !StoryFlags.Has("works.given") && Fresh("cw_clerk_intro") ? "cw_clerk_intro" : "";
++        }
+         var w = Get(who);
+         if (w == null) return "";
+         for (int n = StageOf(w.Id); n >= 1; n--) { var t = $"cw_done_{w.Id}_{n}"; if (Fresh(t)) return t; }
+-        return Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";
++        return Paid(w.Id) == 0 && Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";   // the ask is for a work nobody has given to yet
+     }
+ 
+     /// <summary>The player reaches a district: the clerk (at the hall) or a petitioner there hands over their talk, one a visit.</summary>
+     public static string OnArrive(string place)
+     {
+         Ensure();
++        if (WalkUp) return "";
+         var who = new List<string>();
+         if (place == Hall) who.Add("clerk");
+         who.AddRange(Works.Where(w => w.District == place).Select(w => w.Id));
+diff --git a/scripts/Remiris/Systems/RoadEvents.cs b/scripts/Remiris/Systems/RoadEvents.cs
+index 393be90d..c5ee15e4 100644
+--- a/scripts/Remiris/Systems/RoadEvents.cs
++++ b/scripts/Remiris/Systems/RoadEvents.cs
+@@ -393,8 +393,16 @@ public partial class RoadWatch : Node
+         _t = 0;
+         if (WorldMap.PlayerAt?.Invoke() is not { } at) return;
+         string region = WorldMap.RegionAt(at.x, at.z)?.Id ?? "";
+-        if (region is "" or "lucendra" or "old_castle") return;
++        if (region is "" or "old_castle") return;
+         if (!RoadEvents.Roll(_rng)) return;
++        // 12/04 v10: a story road meeting (world_content.json, now a talk) comes first when one fits; it shares the gap
++        if (TalkSpots.RoadMeeting(region, RoadEvents.SinceLast, TalkSpots.SecondsFromSite(at.x, at.z)) is { Length: > 0 } meet)
++        {
++            RoadEvents.SinceLast = 0f;
++            CompanionTalks.Hand(meet);
++            return;
++        }
++        if (region == "lucendra") return;   // road events are for the wild; the city has its meeting (curfew) only
+         int act = Bounties.Act;
+         var ev = RoadEvents.Pick(region, act, WorldTime.PartWord(CityClock.Part), WorldTime.WeatherWord(Weather.Now), CityClock.Day, _rng);
+         if (ev == null) return;
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index a699ec97..57067784 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -64,6 +64,7 @@ public partial class SystemsBoot : Node
+         Completion.Install();
+         QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
++        TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 8083d5db..51a97582 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -40,9 +40,10 @@ public static class SystemsData
+         errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
+         errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
+         errs.AddRange(CompanionTalks.Validate());   // 12/04: every companion arc has its beats and a way to play them
+-        errs.AddRange(CityWorks.Validate());
+-        errs.AddRange(Completion.Validate());
+-        errs.AddRange(QuestRemix.Validate());   // 12/04: NG+ quest remixes   // 12/04: nothing the record counts is out of reach   // 12/04: the city works cost 100,000 in all
++        errs.AddRange(CityWorks.Validate());    // 12/04: the city works cost 100,000 in all
++        errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach
++        errs.AddRange(QuestRemix.Validate());   // 12/04: NG+ quest remixes
++        errs.AddRange(TalkSpots.Validate());    // 12/04 v10: every silent talk has a spot, every road meeting a talk
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Systems/TalkSpots.cs b/scripts/Remiris/Systems/TalkSpots.cs
+new file mode 100644
+index 00000000..924e46a6
+--- /dev/null
++++ b/scripts/Remiris/Systems/TalkSpots.cs
+@@ -0,0 +1,157 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++using Remiris.World;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// [DRAFT - Claude] quests thread 12/04 (v10 silent content): written talks that had no way to play.
++///
++/// Quest talks. A quest's "talk" field is only checked, never played, so the 73 district and faction talks (story patch
++/// 0010: qd_sq_*, qd_fac_*) were silent. data/world/talk_spots.json (tools/gen_talk_spots.py) gives each a speaker spot in
++/// the world: a district of the city or a map place, with an offset. The overworld (Levels/RegionKit.PlaceTalkSpots) puts a
++/// speaker there; walking up plays the talk when <see cref="Ready"/> holds (its own file-level need, the time of day, not
++/// played yet). Talks of one quest share one speaker.
++///
++/// City works people. The clerk of works and the eight petitioners (<see cref="CityWorks.Spots"/>) stand in the city; their
++/// talk is whatever <see cref="CityWorks.TalkOf"/> says now. While a level places them, CityWorks stops handing talks on
++/// arrival (CityWorks.WalkUp), so a talk plays from the person and not out of the air.
++///
++/// Story road meetings. The 27 meetings in world_content.json are talks now (tools/gen_road_talks.py). The ride tick
++/// (RoadWatch) offers one through <see cref="RoadMeeting"/> before it rolls a road event, on the same gap; when the
++/// talk ends, the choice made (roadmeet.&lt;id&gt;.&lt;n&gt;) goes to WorldContent.Choose.
++/// </summary>
++public static class TalkSpots
++{
++    public const string DataPath = "res://data/world/talk_spots.json", RoadPrefix = "roadmeet.";
++    public sealed record Entry(string Talk, string Group, string At, float Dx, float Dz, string Who, string When);
++    public static readonly List<Entry> All = new();
++    /// <summary>The time of day now (tests replace it).</summary>
++    public static Func<float> Hour = () => CityClock.Hour;
++    static bool _loaded, _installed;
++
++    public static List<string> Load(string path = DataPath)
++    {
++        var errs = new List<string>();
++        All.Clear(); _loaded = true;
++        try
++        {
++            using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
++            if (f == null) { errs.Add("talk spots: no file at " + path); return errs; }
++            using var doc = JsonDocument.Parse(f.GetAsText(), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++            foreach (var s in doc.RootElement.GetProperty("spots").EnumerateArray())
++                All.Add(new Entry(S(s, "talk"), S(s, "group"), S(s, "at"), s.GetProperty("dx").GetSingle(), s.GetProperty("dz").GetSingle(), S(s, "who"), S(s, "when")));
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("talk spots: " + ex.Message); }
++        return errs;
++    }
++
++    static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[talkspots] " + e); }
++    public static IReadOnlyList<Entry> Entries() { Ensure(); return All; }
++
++    /// <summary>Right time of day for a "when" word ("" any, "night", "dusk", "noon", "day").</summary>
++    public static bool WhenOk(string when)
++    {
++        if (when.Length == 0) return true;
++        float h = Hour();
++        return when switch
++        {
++            "noon" => h >= 11f && h < 14f,
++            _ => CityClock.PartAt(h).ToString().Equals(when, StringComparison.OrdinalIgnoreCase),
++        };
++    }
++
++    /// <summary>The talk would play if the player walked up now: not played, its need holds, right time.</summary>
++    public static bool Ready(Entry e) => !StoryFlags.Has("scene." + e.Talk) && WhenOk(e.When) && Dialogue.Playable(e.Talk);
++
++    /// <summary>A place's point on the world map (district or map place), or null.</summary>
++    public static (float x, float z)? PlaceAt(string at)
++    {
++        WorldMap.RegionById("lucendra");
++        if (WorldMap.Districts.FirstOrDefault(d => d.Id == at) is { } d) return (d.X, d.Z);
++        if (WorldMap.Places.FirstOrDefault(p => p.Id == at) is { } p) return (p.X, p.Z);
++        return null;
++    }
++
++    /// <summary>Riding seconds from the nearest map place (a site): road meetings keep away from them.</summary>
++    public static float RideSpeed = 10f;
++    public static float SecondsFromSite(float x, float z)
++    {
++        WorldMap.RegionById("lucendra");
++        float best = float.MaxValue;
++        foreach (var p in WorldMap.Places) best = Math.Min(best, (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z));
++        return best == float.MaxValue ? 9999f : Mathf.Sqrt(best) / RideSpeed;
++    }
++
++    public static bool InCity(string at) { WorldMap.RegionById("lucendra"); return WorldMap.Districts.Any(d => d.Id == at); }
++
++    // ---------------------------------------------------------------- road meetings
++    /// <summary>The story road meeting for this ride tick, or "" (WorldContent.RoadPick's rules: region, part of day,
++    /// weather, act, need, cooldown, the gap since the last road thing, away from sites). "city" meetings are for Lucendra.</summary>
++    public static string RoadMeeting(string region, float sinceLast, float fromSite, int? day = null)
++    {
++        var c = new WorldContent.RoadContext(region == "lucendra" ? "city" : region, WorldTime.PartWord(CityClock.Part), WorldTime.WeatherWord(Weather.Now),
++            Bounties.Act, day ?? CityClock.Day, sinceLast, fromSite);
++        var pick = WorldContent.RoadPick(c);
++        if (pick == null || !Dialogue.Playable(pick.Id)) return "";
++        StoryFlags.ClearPrefix(RoadPrefix + pick.Id + ".");
++        return pick.Id;
++    }
++
++    /// <summary>A road meeting's talk ended: its choice (the roadmeet flag the option set) goes to WorldContent.Choose. Returns the choice or -1.</summary>
++    public static int RoadEnded(string id)
++    {
++        if (!id.StartsWith("rd_")) return -1;
++        if (WorldContent.RoadEncounters.Count == 0) WorldContent.Load();
++        if (!WorldContent.RoadEncounters.Any(r => r.Id == id)) return -1;
++        string head = RoadPrefix + id + ".";
++        var f = StoryFlags.All.FirstOrDefault(x => x.StartsWith(head));
++        if (f == null || !int.TryParse(f[head.Length..], out int n)) return -1;
++        WorldContent.Choose(id, n);
++        StoryFlags.ClearPrefix(head);
++        StoryFlags.Set(RoadPrefix + id + ".met");
++        return n;
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Dialogue.Ended += id => RoadEnded(id);
++    }
++
++    // ---------------------------------------------------------------- checks
++    /// <summary>Every spot's talk is a clean dialogue file at a known place; every district and faction talk that no
++    /// quest lists has a spot; every road meeting has its talk.</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var ids = Dialogue.Ids().ToHashSet();
++        foreach (var e in All)
++        {
++            if (!ids.Contains(e.Talk)) errs.Add($"talk spots: {e.Talk} is not a dialogue file");
++            if (PlaceAt(e.At) == null) errs.Add($"talk spots: {e.Talk} stands at \"{e.At}\", which is not a district or map place");
++            if (e.When is not ("" or "night" or "dusk" or "dawn" or "day" or "noon")) errs.Add($"talk spots: {e.Talk} when \"{e.When}\"");
++        }
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        var listed = QuestLog.All.Values.SelectMany(q => q.Talk).ToHashSet();
++        var spotted = All.Select(e => e.Talk).ToHashSet();
++        foreach (var id in ids.Where(i => (i.StartsWith("qd_sq_") || i.StartsWith("qd_fac_")) && !listed.Contains(i) && !spotted.Contains(i)))
++            errs.Add($"talk spots: {id} is in no quest's talks and has no spot, so it never plays");
++        WorldContent.Load();
++        foreach (var r in WorldContent.RoadEncounters)
++        {
++            var d = Dialogue.Load(r.Id, new List<string>());
++            if (d == null) { errs.Add($"road meetings: {r.Id} has no talk (tools/gen_road_talks.py)"); continue; }
++            int opts = d.Nodes.Values.Sum(n => n.Options.Count);
++            if (opts != r.Choices.Count) errs.Add($"road meetings: {r.Id} talk has {opts} choices, the meeting {r.Choices.Count}");
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index f4eead4f..db3b4343 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -254,6 +254,7 @@ public partial class CoreLoopTest
+         CompletionTests();
+         QuestRemixTests();
+         QuestSaveTests();
++        await SilentContentTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -865,6 +866,66 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+     }
+ 
++    async Task SilentContentTests()
++    {
++        // ---- 12/04 v10: the written-but-silent content plays: 73 quest talks at speaker spots, the city works people, 27 road meetings
++        var flags0 = StoryFlags.All.ToList(); var hour0 = TalkSpots.Hour;
++        var errs = TalkSpots.Validate();
++        var all = TalkSpots.Entries();
++        bool data = all.Count == 73 && all.Select(e => e.Group).Distinct().Count() == 31 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
++        // a talk is ready once its own need holds, at its time of day, until played
++        var work = all.First(e => e.Talk == "qd_sq_lumen_hours_work"); var turn = all.First(e => e.Talk == "qd_sq_lumen_hours_turn");
++        StoryFlags.Clear("sq.lumen_hours.on"); StoryFlags.Clear("scene." + work.Talk);
++        bool r0 = TalkSpots.Ready(work);
++        StoryFlags.Set("sq.lumen_hours.on");
++        bool r1 = TalkSpots.Ready(work);
++        StoryFlags.Set("quest.sq_lumen_hours.do"); StoryFlags.Clear("scene." + turn.Talk);
++        TalkSpots.Hour = () => 12f; bool noon = TalkSpots.Ready(turn);
++        TalkSpots.Hour = () => 19f; bool dusk = TalkSpots.Ready(turn);
++        bool ready = !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
++        // in the overworld: a speaker per group, shown while a talk is ready; walking up plays it; the works people stand in the city
++        var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
++        await Frames(3);
++        var k = (RegionKit)lv.Kit;
++        k.FreezeFoes = true;
++        bool placed = false, shown = false, hidden = false, played = false, works = false;
++        string playedId = "", worksTalk = "", next0 = "";
++        try
++        {
++            placed = k.TalkGroups.Count == 31 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
++            var spot = k.TalkGroups[work.Group];
++            var far = k.TalkGroups.First(g => g.Key.StartsWith("fac_guard")).Value;
++            k.Feet = spot.At + new Vector3(30f, 0f, 0f); await Frames(40);
++            shown = spot.Body.Visible; hidden = !far.Body.Visible;
++            k.Feet = spot.At; await Frames(3);
++            playedId = k.Talk.Running ? k.Talk.Id : "";
++            if (k.Talk.Running) k.Talk.Through();
++            await Frames(2);
++            string next = next0 = k.Talk.Running ? k.Talk.Id : "";   // the same speaker's other ready talk follows
++            if (k.Talk.Running) k.Talk.Through();
++            k.Feet = new Vector3(1e6f, 0, 1e6f); await Frames(2);
++            played = playedId == turn.Talk && next == work.Talk && k.Spots.First(s => s.Talk == work.Talk).Done && !k.Talk.Running;
++            // the clerk at the hall says her intro before any gift
++            StoryFlags.Clear("works.given"); StoryFlags.Clear("scene.cw_clerk_intro"); WorldState.Set("act", 2);
++            var clerk = k.WorksPeople["clerk"];
++            k.Feet = clerk.At; await Frames(3);
++            worksTalk = k.Talk.Running ? k.Talk.Id : "";
++            if (k.Talk.Running) k.Talk.Through();
++            works = worksTalk == "cw_clerk_intro" && CityWorks.OnArrive("civic_heart") == "";
++        }
++        finally { lv.QueueFree(); await Frames(2); }
++        bool walkOff = !CityWorks.WalkUp;
++        // road meetings: each is a talk; its choice goes to WorldContent.Choose when it ends; the gap holds
++        bool road = Dialogue.Playable("rd_reach_lame_mare") && TalkSpots.RoadMeeting("endless_reach", 5f, 999f) == "";
++        StoryFlags.Set("roadmeet.rd_reach_lame_mare.0");
++        int ch = TalkSpots.RoadEnded("rd_reach_lame_mare");
++        road &= ch == 0 && !StoryFlags.Has("roadmeet.rd_reach_lame_mare.0") && StoryFlags.Has("roadmeet.rd_reach_lame_mare.met") && TalkSpots.RoadEnded("a1_awaken") == -1;
++        TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
++        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
++            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
++            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch}", "levels");
++    }
++
+     void QuestSaveTests()
+     {
+         // ---- 12/04 quest state through a save: mid-quest, owed talks, city works, NG+ remixes, co-op split, an old save
+@@ -1017,6 +1078,9 @@ public partial class CoreLoopTest
+         var looks = new List<string>();
+         CityWorks.Look = (_, id, st, word) => looks.Add($"{id}:{st}:{word}");
+         var parent = new Node(); AddChild(parent); CityWorks.LookAll(parent); looks.Clear();
++        // the talks the works hand to the game (the clerk's thanks play at once, at the hall, on the first gift)
++        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say; bool walk0 = CityWorks.WalkUp;
++        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; }; CityWorks.WalkUp = false;
+         int g1 = CityWorks.Fund("lamps", 1000, out _), g2 = CityWorks.Fund("lamps", 99999, out _);
+         bool fund = g1 == 1000 && g2 == 500 && CityWorks.Building("lamps") && StoryFlags.Has("works.lamps.building") && Purse.Marks == 28500
+                     && looks.Contains("lamps:0:scaffold");
+@@ -1037,22 +1101,22 @@ public partial class CoreLoopTest
+         // patronage is standing: what was given counts toward the purse tiers
+         effects &= CityWorks.Given == 1500 + 2500 + 6500 + 2500 && Wealth.NetWorth() >= Purse.Marks + CityWorks.Given;
+         // the people: the clerk at the hall, a petitioner per work, their thanks as stages stand, a companion's first sight
+-        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say;
+-        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
+         string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
+         var spots = CityWorks.Spots().ToList();
+-        string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
+-        string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
++        string hall = CityWorks.OnArrive("civic_heart");   // the clerk thanked you at the first gift: the market's stall-keeper thanks you for stage 1
++        string hall2 = CityWorks.OnArrive("civic_heart");  // then nobody at the hall has anything new
+         string ring = CityWorks.OnArrive("lumen_ring");
+         string wells = CityWorks.OnArrive("veinworks");
+-        bool people = spots.Count == 9 && spots[0].Work == "clerk" && hall == "cw_clerk_first_gift" && hall2 == "cw_done_market_1" && ring == "cw_done_lamps_1"
++        bool people = spots.Count == 9 && spots[0].Work == "clerk" && handed.FirstOrDefault() == "cw_clerk_first_gift" && hall == "cw_done_market_1" && hall2 == "" && ring == "cw_done_lamps_1"
+                       && wells == "cw_ask_wells" && CityWorks.TalkOf("wells") == "" && CityWorks.Plaque("lamps").StartsWith("THE LAMP ROWS");
+         StoryFlags.ClearPrefix("works.mending");
+         CityWorks.Install(); StoryFlags.Set("companion.rhen.recruited"); CompanionRules.Join("rhen", 2);
+         WorldState.Set("works.mending.paid", 1500); WorldState.Set("works.mending.build", 1); CityWorks.Dawn();
+         people &= said.StartsWith("rhen: ") && StoryFlags.Has("works.mending.seen");
+         CompanionRules.Leave("rhen");
+-        CompanionTalks.Play = play0; CityWorks.Say = say0; CompanionTalks.Pending.Clear();
++        // with the people standing in a level, talks wait for the player to walk up (no hand-off on arrival)
++        CityWorks.WalkUp = true; people &= CityWorks.OnArrive("veinworks") == "" && CityWorks.TalkOf("clerk") == "";
++        CompanionTalks.Play = play0; CityWorks.Say = say0; CityWorks.WalkUp = walk0; CompanionTalks.Pending.Clear();
+         // the ledger page at the hall
+         var page = new Remiris.UI.WorksPage(); AddChild(page); await Frames(1);
+         page.Open(null);
+diff --git a/tools/gen_road_talks.py b/tools/gen_road_talks.py
+new file mode 100644
+index 00000000..fc98db5f
+--- /dev/null
++++ b/tools/gen_road_talks.py
+@@ -0,0 +1,52 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04 (v10 silent content): the 27 story road meetings as talks.
++data/world/world_content.json's "road" list (story thread) had a speaker, lines and choices for each meeting, and
++WorldContent.RoadPick could pick one, but nothing ever played it. This writes one talk per meeting
++(data/dialogue/<road id>.json): the lines in order (unquoted lines are narration), then the choices; each choice sets
++roadmeet.<id>.<n>, and on the talk's end Systems/TalkSpots hands that choice to WorldContent.Choose (the deed, a lead or
++an item). The ride tick (RoadWatch) picks a meeting before it rolls a road event, sharing one gap between the two.
++Run: python3 tools/gen_road_talks.py
++"""
++import json, os, re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HEAD = "// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.\n"
++
++
++def load(p):
++    return json.loads(re.sub(r"^\s*//.*$", "", open(p, encoding="utf-8").read(), flags=re.M))
++
++
++def node_of(i, line, who):
++    s = line.strip()
++    if s.startswith('"') and s.endswith('"') and s.count('"') == 2:
++        return {"id": f"l{i}", "who": who, "line": s[1:-1]}
++    return {"id": f"l{i}", "who": "Narration", "line": s}
++
++
++def main():
++    w = load(os.path.join(ROOT, "data/world/world_content.json"))
++    n = 0
++    for e in w["road"]:
++        rid = e["id"]
++        nodes = [node_of(i, l, e["who"]) for i, l in enumerate(e["lines"])]
++        for a, b in zip(nodes, nodes[1:]): a["next"] = b["id"]
++        last = nodes[-1]
++        last.pop("next", None)
++        ask = {"id": "ask", "who": "Narration", "line": "What do you do?", "options": []}
++        if e["choices"]:
++            last["next"] = "ask"
++            for k, c in enumerate(e["choices"]):
++                ask["options"].append({"text": c["label"], "goto": f"r{k}", "set": [f"roadmeet.{rid}.{k}"]})
++                nodes_r = {"id": f"r{k}", "who": "Narration", "line": c["result"]}
++                nodes.append(nodes_r)
++            nodes.insert(len(e["lines"]), ask)
++        d = {"id": rid, "draft": True, "start": "l0", "nodes": nodes}
++        with open(os.path.join(ROOT, "data/dialogue", rid + ".json"), "w", encoding="utf-8") as fh:
++            fh.write(HEAD + json.dumps(d, indent=2, ensure_ascii=False) + "\n")
++        n += 1
++    print(f"{n} road meetings written as talks")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/gen_talk_spots.py b/tools/gen_talk_spots.py
+new file mode 100644
+index 00000000..0e7358b3
+--- /dev/null
++++ b/tools/gen_talk_spots.py
+@@ -0,0 +1,95 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04 (v10 silent content): where the written-but-silent talks play in the world.
++Writes data/world/talk_spots.json. The overworld (Levels/RegionKit) puts a speaker at each spot; walking up plays the
++talk once its own file-level "need" holds (Dialogue.Playable), at the right time of day. A quest's "talk" field is only
++checked, never played, so these 73 district and faction talks (story patch 0010) needed a spot to be heard.
++
++Speakers and times come from the vault's Claude/scripts/quest_talk/PLAY_WHEN.md and PLAY_WHEN_factions.md (story
++thread). Places: the district side quests stand in their own district (one spot per quest, so the work, turn and Act 4
++talks of a quest share one speaker); faction talks at the faction's seat, the out-of-city ones at the map place the
++PLAY_WHEN line names (the Riders' camp, the groves, the Shallows shore, the reef).
++"at" is a district id (offset from the district's centre in the overworld city) or a map place id (offset from it).
++Run: python3 tools/gen_talk_spots.py
++"""
++import json, math, os
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++DISTRICT = {"lumen": "lumen_ring", "spine": "citadel_spine", "crown": "crown_terraces", "ink": "inkward",
++            "warren": "warrenrow", "dust": "dustveil", "vein": "veinworks"}
++# faction talk -> place (district or map place)
++FACTION = {"guard": "citadel_spine", "houses": "crown_terraces", "scholars": "inkward", "synd": "dustveil",
++           "wind_door": "w_kettle_ford", "wind": "w_riders_camp", "grove_door": "gr_sorrel", "grove": "gr_hollow",
++           "sea_door": "w_saltmouth", "sea": "w_reef"}
++
++# (talk, speaker, when) from PLAY_WHEN; when: "" any time, "night", "dusk", "noon" (midday on the city clock)
++TALKS = [
++    ("qd_fac_grove_door", "Grove Warden", ""), ("qd_fac_grove_errand", "Matron Silverwhisper", ""),
++    ("qd_fac_grove_oath", "Matron Silverwhisper", ""), ("qd_fac_grove_test", "Matron Silverwhisper", ""),
++    ("qd_fac_guard_errand", "Aldric Sterling", ""), ("qd_fac_guard_oath", "Aldric Sterling", ""), ("qd_fac_guard_turn", "Aldric Sterling", ""),
++    ("qd_fac_houses_errand", "House steward", ""), ("qd_fac_houses_oath", "House steward", ""), ("qd_fac_houses_seal", "House steward", ""),
++    ("qd_fac_scholars_errand", "Scholar", ""), ("qd_fac_scholars_oath", "Scholar", ""), ("qd_fac_scholars_test", "Scholar", ""),
++    ("qd_fac_sea_door", "Narration", ""), ("qd_fac_sea_errand", "Reefborn diver", ""), ("qd_fac_sea_oath", "Reefborn diver", ""), ("qd_fac_sea_turn", "Reefborn diver", ""),
++    ("qd_fac_synd_errand", "Pickpocket", ""), ("qd_fac_synd_heist", "Pickpocket", ""), ("qd_fac_synd_oath", "Pickpocket", ""), ("qd_fac_synd_turn", "Pickpocket", ""),
++    ("qd_fac_wind_door", "Wounded rider", ""), ("qd_fac_wind_errand", "Khaness Stormrider", ""), ("qd_fac_wind_oath", "Khaness Stormrider", ""), ("qd_fac_wind_test", "Khaness Stormrider", ""),
++    ("qd_sq_crown_credit_turn", "House steward", ""), ("qd_sq_crown_credit_work", "Narration", ""),
++    ("qd_sq_crown_garden_act4", "Gardener", ""), ("qd_sq_crown_garden_turn", "Gardener", ""), ("qd_sq_crown_garden_work", "Narration", ""),
++    ("qd_sq_crown_son_turn", "House son", ""), ("qd_sq_crown_son_work", "Veyra gate porter", ""),
++    ("qd_sq_dust_fence_turn", "Syndicate crew boss", ""), ("qd_sq_dust_fence_work", "Narration", ""),
++    ("qd_sq_dust_lamps_act4", "Tapper", ""), ("qd_sq_dust_lamps_turn", "Tapper", ""), ("qd_sq_dust_lamps_work", "Tapper", "dusk"),
++    ("qd_sq_dust_stair_turn", "Narration", ""), ("qd_sq_dust_stair_work", "Narration", ""),
++    ("qd_sq_ink_copyist_turn", "Old copyist", ""), ("qd_sq_ink_copyist_work", "Old copyist", ""),
++    ("qd_sq_ink_pages_turn", "Scholar", ""), ("qd_sq_ink_pages_work", "Student", "night"),
++    ("qd_sq_ink_reading_act4", "Reading teacher", ""), ("qd_sq_ink_reading_turn", "Reading teacher", ""), ("qd_sq_ink_reading_work", "Narration", "noon"),
++    ("qd_sq_lumen_arcade_turn", "Arcade stall-keeper", ""), ("qd_sq_lumen_arcade_work", "The lender", ""),
++    ("qd_sq_lumen_halo_act4", "Lamplighter", ""), ("qd_sq_lumen_halo_turn", "Lamplighter", ""), ("qd_sq_lumen_halo_work", "Lamplighter", ""),
++    ("qd_sq_lumen_hours_turn", "Pillar keeper", "dusk"), ("qd_sq_lumen_hours_work", "Pillar keeper", ""),
++    ("qd_sq_spine_bell_turn", "Bell-keeper", ""), ("qd_sq_spine_bell_work", "Bell-keeper", "noon"),
++    ("qd_sq_spine_kit_turn", "Guard recruit", ""), ("qd_sq_spine_kit_work", "Narration", ""),
++    ("qd_sq_spine_names_turn", "Guard widow", ""), ("qd_sq_spine_names_work", "Guard widow", ""),
++    ("qd_sq_vein_gate_act4", "Gatekeeper", ""), ("qd_sq_vein_gate_turn", "Gatekeeper", ""), ("qd_sq_vein_gate_work", "Gatekeeper", "night"),
++    ("qd_sq_vein_shift_turn", "Shift foreman", ""), ("qd_sq_vein_shift_work", "Narration", ""),
++    ("qd_sq_vein_whistle_turn", "Narration", ""), ("qd_sq_vein_whistle_work", "Crane foreman", ""),
++    ("qd_sq_warren_bread_act4", "Relief hall cook", ""), ("qd_sq_warren_bread_turn", "Relief hall cook", ""), ("qd_sq_warren_bread_work", "Relief hall cook", ""),
++    ("qd_sq_warren_shelter_turn", "Shelter child", ""), ("qd_sq_warren_shelter_work", "Shelter child", ""),
++    ("qd_sq_warren_walls_turn", "Warrenrow neighbour", ""), ("qd_sq_warren_walls_work", "Narration", ""),
++]
++
++
++def group(talk):
++    """The quest or faction a talk belongs to: its talks share one speaker spot."""
++    if talk.startswith("qd_sq_"):
++        return "sq_" + "_".join(talk[6:].split("_")[:2])
++    f = talk[7:].split("_")[0]
++    return "fac_" + (f + "_door" if talk.endswith("_door") else f)
++
++
++def place(talk):
++    if talk.startswith("qd_sq_"):
++        return DISTRICT[talk[6:].split("_")[0]]
++    f = talk[7:].split("_")[0]
++    return FACTION.get(f + "_door") if talk.endswith("_door") and f + "_door" in FACTION else FACTION[f]
++
++
++def main():
++    groups = {}
++    for t, _, _ in TALKS: groups.setdefault(place(t), [])
++    for t, _, _ in TALKS:
++        g = group(t)
++        if g not in groups[place(t)]: groups[place(t)].append(g)
++    spots = []
++    for t, who, when in TALKS:
++        p = place(t); gs = groups[p]; i = gs.index(group(t))
++        # speakers of one place stand on a ring round it, clear of the district's centre (the Lumen pillar, the hall)
++        r = 26.0 + 4.0 * (i % 2)
++        a = math.tau * (i + 0.5) / max(len(gs), 1)
++        spots.append({"talk": t, "group": group(t), "at": p, "dx": round(math.cos(a) * r, 1), "dz": round(math.sin(a) * r, 1),
++                      "who": who, "when": when})
++    data = {"_comment": "[DRAFT - Claude] generated by tools/gen_talk_spots.py (quests thread 12/04, v10 silent content). Edit the tool.",
++            "schemaVersion": 1, "status": "DRAFT", "spots": spots}
++    with open(os.path.join(ROOT, "data/world/talk_spots.json"), "w", encoding="utf-8") as fh:
++        json.dump(data, fh, indent=1, ensure_ascii=False); fh.write("\n")
++    print(f"{len(spots)} talks on {len({s['group'] for s in spots})} speaker spots in {len(groups)} places")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

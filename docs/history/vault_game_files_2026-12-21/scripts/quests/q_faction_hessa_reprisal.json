@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] Opens once any priest Stand is won. One step, done when enc_3_10 is won.
+  "id": "q_faction_hessa_reprisal",
+  "draft": true,
+  "kind": "faction",
+  "title": "Hessa's reprisal",
+  "acts": [
+    "3"
+  ],
+  "heard": [
+    "fight:enc_3_08_almoner|fight:enc_3_08_chandler|fight:enc_3_08_mender|fight:enc_3_08_reader|fight:enc_3_08_shepherd"
+  ],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "taken",
+      "goal": "Hessa has taken them. She is waiting for you.",
+      "done": [
+        "fight:enc_3_10"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_hessa_reprisal.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

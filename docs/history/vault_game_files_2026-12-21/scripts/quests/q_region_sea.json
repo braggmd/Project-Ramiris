@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Region chain: Azure Expanse: the Drowned Bell (Act 2 on, Shallows mid, deeps high). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_sea",
+  "draft": true,
+  "kind": "district",
+  "title": "The Drowned Bell",
+  "acts": [
+    "2"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_sea_1",
+    "rq_sea_2",
+    "rq_sea_3",
+    "rq_sea_4",
+    "rq_sea_5",
+    "qd_enc_sq_region_sea_in",
+    "qd_enc_sq_region_sea_after"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Help Maren Shoal find the bell before the Legion does.",
+      "done": [
+        "scene:rq_sea_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "A low-tide cave. Aqua holds the water back; without it, wait for the lowest tide of the day",
+      "done": [
+        "scene:rq_sea_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "A drowned First War chapel with its bell. Its rope is tied to a body in old fleet uniform.",
+      "done": [
+        "scene:rq_sea_3"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "Decide who gets the bell.",
+      "done": [
+        "scene:rq_sea_4"
+      ]
+    },
+    {
+      "id": "fight_sq_region_sea",
+      "goal": "Get to the bell before the tide.",
+      "done": [
+        "fight:enc_sq_region_sea"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "A sick Azure Drake follows the bell. Cleanse it, or drive it off.",
+      "done": [
+        "scene:rq_sea_5"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_sea.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 40,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

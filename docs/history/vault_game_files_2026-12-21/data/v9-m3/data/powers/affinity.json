@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Powers_depth_pass_v1_OPTION.md (ladder) + built Affinity constants",
+  "notes": "Tiers 2 to 4 reuse the built AffinityRank1..3 thresholds (20, 60, 140). Tier 5 is new. Tier 1 = holding the power.",
+  "tierThresholds": {
+    "1": 0,
+    "2": 20,
+    "3": 60,
+    "4": 140,
+    "5": 300
+  },
+  "gain": {
+    "perCast": 1,
+    "perSync": 3,
+    "perCrown": 20,
+    "targetMult": {
+      "air": 0.25,
+      "dummy": 0.5,
+      "enemy": 1.0,
+      "teacher": 1.5
+    },
+    "hitWhileCastingMult": 1.5
+  },
+  "perTier": {
+    "syncBonus": 0.2,
+    "refund": 2,
+    "radius": 0.5
+  },
+  "forkChange": {
+    "where": "lamp_shrine",
+    "cost": 100
+  },
+  "ascensionNeeds": {
+    "tier": 5
+  }
+}

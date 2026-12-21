@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a4_edge_prisoner:beg,P2 main story,Act 4,sc_4_05,Cult prisoner,"Please. Before he spends me. Do it yourself, it's kinder.",controlled calm,warm,3,4.4,7,(opens the scene) The edge Moment on a good-leaning run (the game picks this or the envoy by the Heart's drift),a4_edge_prisoner:beg,1/1,,The edge Moment on a good-leaning run (the game picks this or the envoy by the Heart's drift),

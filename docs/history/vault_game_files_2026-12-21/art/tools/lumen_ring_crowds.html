@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen Ring Crowds</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// Lumen Ring at street level, and the crowd and civilian look kit in Blend proportions (DRAFT).
+scene.background=new THREE.Color(0x6a5a78);scene.fog=new THREE.Fog(0x7a6070,60,260);sun.intensity=.9;hemi.intensity=.5;cam.near=.3;cam.far=1200;cam.updateProjectionMatrix();
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:300});
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+function label(g,txt,x,y,z,s=1){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='rgba(20,18,26,.82)';c.fillRect(0,0,512,128);c.fillStyle='#f3e6c8';c.textAlign='center';c.font='bold 40px sans-serif';const [a,b]=txt.split('|');c.fillText(a,256,52);if(b){c.font='30px sans-serif';c.fillStyle='#c8b8a0';c.fillText(b,256,98)}const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(4*s,1*s,1);sp.position.set(x,y,z);sp.renderOrder=9;g.add(sp);return sp}
+const GROUPS={},FOG={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=1500;scene.add(g);GROUPS[k]=g;fn(g)}
+const STONE=mk('#d8c8a8',.85),STONE2=mk('#b8a888',.85),ROOF=mk('#8a4a3a',.8),WOOD=mk('#6a5038',.8);
+// people: a recipe per role; age stages scale height and build
+const AGE={child:{h:.62,w:.82},teen:{h:.88,w:.9},adult:{h:1,w:1},elder:{h:.95,w:1}};
+const ROLES={
+ guard:{cloth:'#5a6470',cloth2:'#3a3e46',tabard:'#2a4a7a',belt:'#5b4231',hair:'short',hairC:'#4a3a2e',prop:'sword'},
+ merchant:{cloth:'#7a4a3a',cloth2:'#4a3a30',apron:'#c8b8a0',belt:'#5b4231',hair:'bun',hairC:'#6a4a32',satchel:'#6b5236'},
+ porter:{cloth:'#8a7a5a',cloth2:'#5a4a3a',pack:true,hair:'short',hairC:'#3a2a1e',scarf:'#6a5a4a'},
+ worker:{cloth:'#4a4a50',cloth2:'#2a2a30',apron:'#5a4a3a',belt:'#3a2e24',hair:'short',hairC:'#2a2420',beard:'#2a2420'},
+ scholar:{cloth:'#2a3040',cloth2:'#1a1e28',cloak:['#2a2a34','#8a7a5a'],hair:'long',hairC:'#5a4632',satchel:'#5a4a3a'},
+ noble:{cloth:'#6a3a5a',cloth2:'#3a2a3a',cloak:['#4a2a4a','#c6a36a'],hair:'braid',hairC:'#2a1e18',sash:'#c6a36a'},
+ farmer:{cloth:'#6a7a4a',cloth2:'#4a4a34',hair:'short',hairC:'#8a6a42',belt:'#5b4231'},
+ sailor:{cloth:'#3a5a6a',cloth2:'#2a3a44',scarf:'#c8b8a0',hair:'short',hairC:'#2a2a2a',beard:'#2a2a2a'},
+ rider:{cloth:'#8a6a4a',cloth2:'#5a4030',shawl:'#9a3a2a',hair:'mane',hairC:'#3a2a1e',belt:'#5b4231'},
+ priest:{cloth:'#e8e2d2',cloth2:'#c8c0b0',sash:'#c6a36a',hair:'short',hairC:'#8a8a8a'},
+ poor:{cloth:'#6a5a48',cloth2:'#4a3e34',shawl:'#5a4a3a',hair:'short',hairC:'#4a3a2e'},
+ rabbit:{h:.86,w:.9,cloth:'#4a5a6a',cloth2:'#33404a',satchel:'#6b5236',hair:'short',hairC:'#4a3a2e',ears:'#a89078',muzzle:'#d8c8b0',skin:'#a89078'}};
+const SKIN=['#f0d0b4','#d9b391','#b8875e','#8a5a3a','#5a3a2a'];
+function person(g,role,age,x,z,ry=0,i=0){const o=Object.assign({},ROLES[role]);const a=AGE[age];o.h=(o.h||1)*a.h;o.w=(o.w||1)*a.w;if(role!=='rabbit')o.skin=SKIN[i%5];if(age==='elder'){o.hairC='#d8d4cc';if(o.beard)o.beard='#d8d4cc'}if(age==='child'){delete o.prop;delete o.beard;delete o.pack}
+ const f=finish(figure(o));f.position.set(x,0,z);f.rotation.y=ry;if(age==='elder')f.children[0].rotation.x=.12;g.add(f);return f}
+// 1 the Ring at street level: under the halo viaduct, the arcade, the stalls, the pillar
+G('street',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(140,64),mk('#c8b898',.85));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl);
+ for(let i=0;i<12;i++){const r=new THREE.Mesh(new THREE.RingGeometry(6+i*3,6.2+i*3,64),mk('#b0a080'));r.rotation.x=-Math.PI/2;r.position.y=.02;g.add(r)}
+ const pil=new THREE.Mesh(new THREE.CylinderGeometry(3,4,44,12),mk('#e8e0cc',.6));pil.position.y=22;g.add(pil);const tip=new THREE.Mesh(new THREE.OctahedronGeometry(5),glow(0xfff0c0));tip.material.emissiveIntensity=.8;tip.position.y=48;g.add(tip);
+ // arcade ring at radius 40: arches with lit shop fronts inside
+ for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const t=new THREE.Group();t.position.set(Math.cos(a)*40,0,Math.sin(a)*40);t.rotation.y=-a+Math.PI/2;g.add(t);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.9,7,.9),STONE);p.position.set(s*2.6,3.5,0);t.add(p)}const top=new THREE.Mesh(new THREE.BoxGeometry(6.4,2.4,1.2),STONE2);top.position.y=8.2;t.add(top);const back=new THREE.Mesh(new THREE.BoxGeometry(6.2,9,.5),mk(['#a87858','#8a6a5a','#9a7a4a'][i%3]));back.position.set(0,4.5,3.5);t.add(back);const win=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2),glow(0xffc070));win.material.emissiveIntensity=.55;win.position.set(0,3.2,3.2);win.rotation.y=Math.PI;t.add(win);const aw=new THREE.Mesh(new THREE.BoxGeometry(5,.15,1.6),mk(['#9a3a2a','#2a5a6a','#c8a050'][i%3]));aw.position.set(0,5,2.2);aw.rotation.x=.3;t.add(aw)}
+ // halo viaduct at radius 92 seen rising behind
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(92,3,10,96),STONE);halo.rotation.x=Math.PI/2;halo.position.y=14;g.add(halo);const hg=new THREE.Mesh(new THREE.TorusGeometry(92,1.2,8,96),glow(0xffd890));hg.material.emissiveIntensity=.6;hg.rotation.x=Math.PI/2;hg.position.y=11.6;g.add(hg);for(let i=0;i<48;i++){const a=i/48*Math.PI*2;const p=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,8),STONE2);p.position.set(Math.cos(a)*92,7,Math.sin(a)*92);g.add(p)}
+ // market stalls and a fountain-trough
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2;const x=Math.cos(a)*24,z=Math.sin(a)*24;const st=new THREE.Mesh(new THREE.BoxGeometry(3,1,1.6),WOOD);st.position.set(x,.5,z);st.rotation.y=-a;g.add(st);const cv=new THREE.Mesh(new THREE.BoxGeometry(3.4,.1,2),mk(['#d8c8a0','#9a3a2a','#2a5a6a'][i%3]));cv.position.set(x,2.6,z);cv.rotation.y=-a;g.add(cv);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,5),WOOD);p.position.set(x+Math.cos(a+Math.PI/2)*s*1.5,1.3,z+Math.sin(a+Math.PI/2)*s*1.5);g.add(p)}}
+ const roles=Object.keys(ROLES).filter(r=>r!=='rabbit'||true),ages=['adult','adult','adult','teen','child','elder'];
+ for(let i=0;i<70;i++){const a=rnd()*6.28,r=8+rnd()*30;person(g,roles[i%roles.length],ages[i%ages.length],Math.cos(a)*r,Math.sin(a)*r,rnd()*6.28,i)}
+ FOG.street=[120,400]});
+// 2 the kit: one row per age stage
+G('ages',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,20),mk('#4a4652',.9));fl.rotation.x=-Math.PI/2;g.add(fl);const bg=new THREE.Mesh(new THREE.PlaneGeometry(40,12),mk('#2a2630'));bg.position.set(0,6,-4);g.add(bg);
+ ['child','teen','adult','elder'].forEach((a,i)=>{person(g,'merchant',a,-6+i*2.2,0,0,i);label(g,a,-6+i*2.2,2.7,0,.5)});
+ ['child','teen','adult','elder'].forEach((a,i)=>{person(g,'poor',a,2.5+i*2.2,0,0,i+2);label(g,a,2.5+i*2.2,2.7,0,.5)});
+ const L=new THREE.SpotLight(0xffd0a0,1.4,40,.8,.5);L.position.set(0,10,10);L.target.position.set(0,1,0);g.add(L,L.target);FOG.ages=[80,300]});
+// 3 jobs line-up
+G('jobs',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,20),mk('#4a4652',.9));fl.rotation.x=-Math.PI/2;g.add(fl);const bg=new THREE.Mesh(new THREE.PlaneGeometry(40,12),mk('#2a2630'));bg.position.set(0,6,-4);g.add(bg);
+ const J=[['guard','Guard|Citadel Spine'],['merchant','Merchant|Dustveil'],['porter','Porter|Dustveil, docks'],['worker','Works hand|Veinworks'],['scholar','Scholar|Inkward'],['noble','House family|Crown Terraces'],['priest','Church|Lumen Ring'],['poor','Day hand|Warrenrow'],['farmer','Farmer|East farms'],['sailor','Sailor|Reefborn coast'],['rider','Windborne|Endless Reach'],['rabbit','Rabbit Folk|the Warren']];
+ J.forEach(([r,n],i)=>{const x=(i-5.5)*1.6;person(g,r,'adult',x,(i%2)*.5,0,i);label(g,n,x,2.9+(i%2)*.55,0,.42)});
+ const L=new THREE.SpotLight(0xffd0a0,1.4,40,.8,.5);L.position.set(0,10,10);L.target.position.set(0,1,0);g.add(L,L.target);FOG.jobs=[80,300]});
+// 4 district palettes: three swatch groups of four
+G('districts',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,24),mk('#4a4652',.9));fl.rotation.x=-Math.PI/2;g.add(fl);const bg=new THREE.Mesh(new THREE.PlaneGeometry(60,12),mk('#2a2630'));bg.position.set(0,6,-4);g.add(bg);
+ const D=[['Warrenrow','#6a5a48','#4a3e34','#5a4a3a'],['Veinworks','#4a4a50','#2a2a30','#5a4a3a'],['Crown Terraces','#6a3a5a','#3a2a3a','#c6a36a'],['Inkward','#2a3040','#1a1e28','#8a7a5a'],['Dustveil','#9a7a4a','#5a4a30','#c8a878']];
+ D.forEach(([n,c1,c2,c3],k)=>{const cx=(k-2)*9;label(g,n,cx,3.1,0,.7);for(let i=0;i<3;i++){const f=finish(figure({cloth:i?c2:c1,cloth2:i?c1:c2,scarf:i===1?c3:undefined,shawl:i===2?c3:undefined,hair:['short','bun','long'][i],hairC:['#3a2a1e','#6a4a32','#2a1e18'][i],skin:SKIN[(k+i)%5]}));f.position.set(cx-2+i*2,0,0);g.add(f)}});
+ const L=new THREE.SpotLight(0xffd0a0,1.4,50,.9,.5);L.position.set(0,12,12);L.target.position.set(0,1,0);g.add(L,L.target);FOG.districts=[80,300]});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ street:['The Lumen Ring at street level','Standing in the plaza at dusk: the Lumen pillar in the middle, rings worn into the paving, market stalls under coloured canvas, and the arcade ring of lit shop fronts with striped awnings. The halo viaduct glows above the roofs behind. The crowd is the kit below, mixed: every job and age.',[-6,3.2,34],[-22,5,4],0x6a5a78,[.9,.5]],
+ ages:['Crowd kit: age stages','The Blend proportions at four ages, shown on two outfits (a merchant and a Warrenrow day hand). Children about 0.62 of adult height, teens 0.88, elders a little shorter with a slight stoop and grey hair. Skin tones cycle through five so a crowd never repeats a face next to itself.',[1.5,1.9,18],[1.5,1.2,0],0x2a2630,[.5,.45]],
+ jobs:['Crowd kit: jobs','Twelve readable jobs, each tied to a home district or region: Guard, merchant, porter, works hand, scholar, House family, church, day hand, farmer, sailor, Windborne rider and Rabbit Folk. Each is one silhouette cue plus one colour (tabard, apron, pack, cloak, shawl, sash) so they read at street distance.',[0,2.2,19],[0,1.4,0],0x2a2630,[.5,.45]],
+ districts:['Crowd kit: district colours','Each district dresses its people in its own three colours, matching its roofs and walls: Warrenrow browns, Veinworks soot greys, Crown Terraces plum and gold, Inkward ink blue and parchment, Dustveil sand and ochre. Crowds mix near the Ring and sort out toward the edges.',[0,2.4,27],[0,1.4,0],0x2a2630,[.5,.45]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();scene.background=new THREE.Color(v[4]);scene.fog.color.set(v[4]);const f=FOG[k];scene.fog.near=f[0];scene.fog.far=f[1];sun.intensity=v[5][0];hemi.intensity=v[5][1];sun.position.set(o.x-40,40,30);sun.target.position.set(o.x,0,0);scene.add(sun.target);desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('Crowd kit: ','').replace('The ','');b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('street');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

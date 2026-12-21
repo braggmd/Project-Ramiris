@@ -1,0 +1,449 @@
+From b846d17955404c8cf2cd575b9fb3b1477741567f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:39:00 +0000
+Subject: [PATCH] Known issues pass, data: New Game+ items in items.json
+ (KI-11), game-side world values registered (KI-12), routes list all seven
+ Awakening quests (KI-25), a home in each Reach village of 25+ people, not
+ sold while raided or burned (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/home/property.json             |  44 +++++++++++-
+ data/items/items.json               | 104 ++++++++++++++++++++++++++++
+ data/story/flags.json               |  92 ++++++++++++++++++++++++
+ data/tests/routes/final_king.json   |   5 ++
+ data/tests/routes/main.json         |   5 ++
+ data/tests/routes/saiya.json        |   5 ++
+ scripts/Remiris/Systems/Items.cs    |  22 +++++-
+ scripts/Remiris/Systems/Property.cs |  11 +++
+ 8 files changed, 284 insertions(+), 4 deletions(-)
+
+diff --git a/data/home/property.json b/data/home/property.json
+index b5d1ed9d..20b8c242 100644
+--- a/data/home/property.json
++++ b/data/home/property.json
+@@ -105,6 +105,46 @@
+       "settlement": "outskirts_city",
+       "price": 2000,
+       "gate": {}
++    },
++    {
++      "id": "reach_two_wells_cottage",
++      "region": "endless_reach",
++      "settlement": "two_wells",
++      "price": 500,
++      "gate": {
++        "settlementUp": "two_wells"
++      },
++      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
++    },
++    {
++      "id": "reach_millbrook_house",
++      "region": "endless_reach",
++      "settlement": "millbrook",
++      "price": 700,
++      "gate": {
++        "settlementUp": "millbrook"
++      },
++      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
++    },
++    {
++      "id": "reach_kettle_ford_cottage",
++      "region": "endless_reach",
++      "settlement": "kettle_ford",
++      "price": 500,
++      "gate": {
++        "settlementUp": "kettle_ford"
++      },
++      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
++    },
++    {
++      "id": "reach_ashby_cross_house",
++      "region": "endless_reach",
++      "settlement": "ashby_cross",
++      "price": 650,
++      "gate": {
++        "settlementUp": "ashby_cross"
++      },
++      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
+     }
+   ],
+   "rabbitFolk": {
+@@ -217,7 +257,7 @@
+     "forcedFlag": "gate.<id>.forced",
+     "vaultReckoning": "warrant levels (data/law/levels.json) and the Council Hall hearing"
+   },
+-  "worldRule": "At least one buyable home in every decent-sized settlement. Gates read faction Standing and quests; only the Rabbit Folk read the private Heart. From Act 3 the world knows the player's public name (fame).",
++  "worldRule": "At least one buyable home in every decent-sized settlement. Gates read faction Standing and quests; only the Rabbit Folk read the private Heart. From Act 3 the world knows the player's public name (fame). The Reach's raid-cycle villages of 25 or more people have one each (two_wells, millbrook, kettle_ford, ashby_cross); Hollin's Farm and Redfield are too small.",
+   "opensFrom": {
+     "act": 2,
+     "festivalSales": "ledger_fair"
+@@ -372,4 +412,4 @@
+     "debt": "ws.debt.<house>",
+     "income": "ws.home.income_week"
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/data/items/items.json b/data/items/items.json
+index faa73249..55c45953 100644
+--- a/data/items/items.json
++++ b/data/items/items.json
+@@ -1398,6 +1398,110 @@
+       "stack": 5,
+       "worthMarks": 60,
+       "perRegion": true
++    },
++    {
++      "id": "regressors_locket",
++      "name": "Regressor's Locket",
++      "kind": "gear",
++      "slot": "trinket",
++      "price": 0,
++      "weight": 0.1,
++      "stack": 1,
++      "ngplusRun": 1,
++      "where": "In the player's pocket at the start of the run",
++      "does": "Shows last run's death places on the map, and the cause on hover",
++      "unsellable": true
++    },
++    {
++      "id": "second_life_lantern",
++      "name": "Second-life Lantern",
++      "kind": "gear",
++      "slot": "tool",
++      "price": 120,
++      "weight": 1.0,
++      "stack": 1,
++      "ngplusRun": 2,
++      "where": "Sold by the Festival lamp-seller from Act 1",
++      "does": "A hand lantern in the carried powers' colours. Lit, it counts as daylight for Dawnlight and breaks Shroud in 6 m",
++      "unsellable": false
++    },
++    {
++      "id": "brides_ring",
++      "name": "The Bride's Ring",
++      "kind": "gear",
++      "slot": "trinket",
++      "price": 0,
++      "weight": 0.1,
++      "stack": 1,
++      "ngplusRun": 3,
++      "where": "Hoarfrost labyrinth, behind the King's Trial door",
++      "does": "Hoarfrost casts on a Spared target freeze without harm (Chastity deeds +1 instead of 0)",
++      "unsellable": true
++    },
++    {
++      "id": "tide_reader_charm",
++      "name": "Tide-reader charm",
++      "kind": "gear",
++      "slot": "trinket",
++      "price": 0,
++      "weight": 0.1,
++      "stack": 1,
++      "ngplusRun": 3,
++      "where": "Aqua labyrinth, the Wounded Tide room",
++      "does": "Shows wet ground and dark water through walls in 20 m; Aqua heals +10%",
++      "unsellable": true
++    },
++    {
++      "id": "warden_hide_coat",
++      "name": "Warden-hide coat",
++      "kind": "gear",
++      "slot": "apparel",
++      "price": 0,
++      "weight": 4.0,
++      "stack": 1,
++      "ngplusRun": 4,
++      "where": "Drop from the Cinder King",
++      "does": "Chest armour: fire damage x0.6, Wet lasts twice as long on the wearer",
++      "unsellable": true
++    },
++    {
++      "id": "shard_glass_blade",
++      "name": "Shard-glass blade",
++      "kind": "gear",
++      "slot": "weapon",
++      "price": 0,
++      "weight": 2.5,
++      "stack": 1,
++      "ngplusRun": 5,
++      "where": "Drop from the Celestial shard",
++      "does": "One-hand blade; hits break one ward layer every third strike",
++      "unsellable": true
++    },
++    {
++      "id": "first_kings_spare_pin",
++      "name": "The First King's spare pin",
++      "kind": "gear",
++      "slot": "trinket",
++      "price": 0,
++      "weight": 0.1,
++      "stack": 1,
++      "ngplusRun": 6,
++      "where": "The Old Castle archive, beside Field Grammar page .7",
++      "does": "Crystal shrines heal fully and clear a second recent-layer half each day",
++      "unsellable": true
++    },
++    {
++      "id": "childs_wooden_sword",
++      "name": "A child's wooden sword",
++      "kind": "gear",
++      "slot": "weapon",
++      "price": 0,
++      "weight": 2.5,
++      "stack": 1,
++      "ngplusRun": 7,
++      "where": "In the child's bedroom in the Prologue",
++      "does": "Usable by the child body; hits like the Knight's Sword. Oriid: by the seventh ending you could finish as a child",
++      "unsellable": true
+     }
+   ]
+ }
+diff --git a/data/story/flags.json b/data/story/flags.json
+index b713c813..b6225d4d 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -396,6 +396,42 @@
+    "type": "value",
+    "setBy": "Systems/SoulSave.cs + Rebirth",
+    "note": "ws.ngplus.run, .memory"
++  },
++  {
++   "prefix": "ws.body.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Levels/Rebirth.cs",
++   "note": "the current body (build, face, ...) carried across a rebirth (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "ws.director.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Story/StreetDirector.cs",
++   "note": "street director memory (cooldowns, last moments) (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "ws.heart.major.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Levels/DawnKit.cs, FestivalCourse.cs",
++   "note": "major Heart moments taken, one per moment id (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "ws.power.tier.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Systems/SoulSave.cs",
++   "note": "tier per power (power.tier.<power>), carried by the soul (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "ws.thrum.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Levels/OpenKits.cs",
++   "note": "Thrum labyrinth room state (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "ws.ending.tether.",
++   "type": "value",
++   "setBy": "scripts/Remiris/Levels/EndingSpots.cs",
++   "note": "ending place tethers (registered 12/03, KI-12)"
+   }
+  ],
+  "renames": [
+@@ -11375,6 +11411,62 @@
+     "systems 12/02"
+    ],
+    "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
++  },
++  {
++   "name": "ws.act",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Story/Campaign.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "kind": "int",
++   "default": "1",
++   "note": "scripts/Remiris/Story/Campaign.cs and QuestLog (the act, 1-5) (registered 12/03, KI-12)"
++  },
++  {
++   "name": "ws.origin",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Systems/QuestCampaign.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "kind": "enum",
++   "default": "family",
++   "note": "scripts/Remiris/Systems/QuestCampaign.cs and character creation: family | orphan | escaped (registered 12/03, KI-12)"
++  },
++  {
++   "name": "ws.place",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Story/QuestLog.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "kind": "string",
++   "default": "",
++   "note": "scripts/Remiris/Story/QuestLog.cs (the named place the player is in) (registered 12/03, KI-12)"
++  },
++  {
++   "name": "ws.marks",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Levels/Rebirth.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ],
++   "kind": "int",
++   "default": "0",
++   "note": "scripts/Remiris/Levels/Rebirth.cs (KI-28: should be ws.money, the purse key) (registered 12/03, KI-12)"
+   }
+  ]
+ }
+diff --git a/data/tests/routes/final_king.json b/data/tests/routes/final_king.json
+index fcb7ee52..253db936 100644
+--- a/data/tests/routes/final_king.json
++++ b/data/tests/routes/final_king.json
+@@ -428,9 +428,14 @@
+   "q_trial_thrum",
+   "q_trial_draw",
+   "q_own_pyre",
++  "q_own_hoarfrost",
++  "q_own_volt",
+   "q_own_aqua",
++  "q_own_thrum",
++  "q_own_draw",
+   "q_lab_dawnlight",
+   "q_trial_dawnlight",
++  "q_own_dawnlight",
+   "q_sq_lumen_halo",
+   "q_sq_crown_garden",
+   "q_sq_ink_reading",
+diff --git a/data/tests/routes/main.json b/data/tests/routes/main.json
+index 1259a18e..e8cd5b01 100644
+--- a/data/tests/routes/main.json
++++ b/data/tests/routes/main.json
+@@ -417,9 +417,14 @@
+   "q_trial_thrum",
+   "q_trial_draw",
+   "q_own_pyre",
++  "q_own_hoarfrost",
++  "q_own_volt",
+   "q_own_aqua",
++  "q_own_thrum",
++  "q_own_draw",
+   "q_lab_dawnlight",
+   "q_trial_dawnlight",
++  "q_own_dawnlight",
+   "q_sq_lumen_halo",
+   "q_sq_crown_garden",
+   "q_sq_ink_reading",
+diff --git a/data/tests/routes/saiya.json b/data/tests/routes/saiya.json
+index 3191435f..596a95ea 100644
+--- a/data/tests/routes/saiya.json
++++ b/data/tests/routes/saiya.json
+@@ -418,9 +418,14 @@
+   "q_trial_thrum",
+   "q_trial_draw",
+   "q_own_pyre",
++  "q_own_hoarfrost",
++  "q_own_volt",
+   "q_own_aqua",
++  "q_own_thrum",
++  "q_own_draw",
+   "q_lab_dawnlight",
+   "q_trial_dawnlight",
++  "q_own_dawnlight",
+   "q_sq_lumen_halo",
+   "q_sq_crown_garden",
+   "q_sq_ink_reading",
+diff --git a/scripts/Remiris/Systems/Items.cs b/scripts/Remiris/Systems/Items.cs
+index 8c5b166e..e707a1df 100644
+--- a/scripts/Remiris/Systems/Items.cs
++++ b/scripts/Remiris/Systems/Items.cs
+@@ -25,8 +25,9 @@ public static class Items
+         public string Id, Name, Kind, Group = "";
+         public int Price, Stack = 1;
+         public float Weight;
+-        public bool QuestItem;
+-        public bool Unsellable => QuestItem || Kind == "key";
++        public bool QuestItem, NoSale;
++        public int NgPlusRun;
++        public bool Unsellable => QuestItem || NoSale || Kind == "key";
+     }
+ 
+     static Dictionary<string, Def> _defs;
+@@ -57,6 +58,8 @@ public static class Items
+                 Stack = o.ContainsKey("stack") && o["stack"].VariantType is Variant.Type.Int or Variant.Type.Float ? Math.Max(1, (int)o["stack"].AsDouble()) : 1,
+                 Weight = o.ContainsKey("weight") && o["weight"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["weight"].AsDouble() : 0f,
+                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
++                NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
++                NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
+             };
+             if (d.Id == "") { errs.Add($"{DataPath}: an item has no id"); continue; }
+             if (!_defs.TryAdd(d.Id, d)) errs.Add($"{DataPath}: item {d.Id} is listed twice");
+@@ -139,6 +142,21 @@ public static class Items
+     public static List<string> Validate()
+     {
+         var errs = Load();
++        // KI-11: every New Game+ fresh item has a row here (gen/gen_ngplus_items.py)
++        const string NgPath = "res://data/progression/ngplus.json";
++        if (FileAccess.FileExists(NgPath))
++        {
++            var ng = Json.ParseString(FileAccess.GetFileAsString(NgPath));
++            if (ng.VariantType == Variant.Type.Dictionary && ng.AsGodotDictionary().TryGetValue("freshPerRun", out var fr))
++                foreach (var run in fr.AsGodotDictionary()["runs"].AsGodotArray())
++                    foreach (var x in run.AsGodotDictionary()["items"].AsGodotArray())
++                    {
++                        string id = x.AsGodotDictionary()["id"].AsString();
++                        var d = _defs.GetValueOrDefault(id);
++                        if (d == null) errs.Add($"items: New Game+ item {id} has no row in items.json");
++                        else if (d.NgPlusRun != (int)run.AsGodotDictionary()["run"].AsDouble()) errs.Add($"items: {id} arrives in the wrong New Game+ run");
++                    }
++        }
+         var saved = StoryFlags.All.ToList();
+         try
+         {
+diff --git a/scripts/Remiris/Systems/Property.cs b/scripts/Remiris/Systems/Property.cs
+index 28afe155..58937446 100644
+--- a/scripts/Remiris/Systems/Property.cs
++++ b/scripts/Remiris/Systems/Property.cs
+@@ -119,6 +119,12 @@ public static class Property
+                     if (!ok) return $"the {kv.Name} do not trust you enough";
+                 }
+             if (d.Gate.TryGetProperty("quests", out var q) && !StoryFlags.Has("quest." + q.GetString()) && !StoryFlags.Has(q.GetString())) return "their quest is not done";
++            // the Reach's raid-cycle villages (overworld.json raiders): nothing is sold while the village is raided or burned
++            if (d.Gate.TryGetProperty("settlementUp", out var su))
++            {
++                string state = WorldState.Get("settle." + su.GetString() + ".state");
++                if (state is "raided" or "burned") return "the village is " + state + "; come back when it is rebuilt";
++            }
+         }
+         if (Seized(id, place)) return "seized: the House wants its dirty work done first";
+         return "";
+@@ -332,6 +338,11 @@ public static class Property
+             if (Block("groves_warden_lodge", "warden_village").Length == 0) errs.Add("property self-test: the warden lodge sold without the Grove's trust");
+             if (Block("crowns_quarry_cottage", "quarry_village").Length > 0) errs.Add("property self-test: an ungated world home was blocked: " + Block("crowns_quarry_cottage", "quarry_village"));
+             if (Buy("rabbit_folk_burrow", "deep_warren_village")) errs.Add("property self-test: the Rabbit Folk burrow was bought with marks");
++            // the Reach's raid-cycle villages
++            WorldState.Set("settle.millbrook.state", "burned");
++            if (Block("reach_millbrook_house", "millbrook").Length == 0) errs.Add("property self-test: a home was sold in a burned village");
++            WorldState.Set("settle.millbrook.state", "thriving");
++            if (Block("reach_millbrook_house", "millbrook").Length > 0) errs.Add("property self-test: a thriving Reach village would not sell its home");
+         }
+         finally { StoryFlags.Load(saved); }
+         return errs;
+-- 
+2.43.0
+

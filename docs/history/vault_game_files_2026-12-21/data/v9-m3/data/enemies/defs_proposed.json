@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md + Cult_enemy_bible",
+  "notes": "New enemy ids the rosters use. Until a def exists, spawn its body with the def's tier and ward rules.",
+  "defs": {
+    "cult_adept": {
+      "body": "cultist",
+      "tier": 2,
+      "note": "Cult caster with one fixed ward (Oriid: wards on adepts and priests)"
+    },
+    "thunderhoof_bison": {
+      "body": "beast",
+      "tier": 1,
+      "note": "Endless Reach herd beast; charges, drawn to storms"
+    },
+    "thunderbird": {
+      "body": "skirler",
+      "tier": 1,
+      "note": "Reach flyer; strikes tall wet things in storms"
+    },
+    "reef_warden": {
+      "body": "beast",
+      "tier": 2,
+      "note": "Azure Shallows guardian; fixed Aqua ward"
+    },
+    "stormcaller": {
+      "body": "cultist",
+      "tier": 1,
+      "note": "Sea pirate; weapons and tools, no power"
+    },
+    "drowned_legionnaire": {
+      "body": "thrall",
+      "tier": 2,
+      "note": "Azure deeps; fixed Kinetic ward"
+    },
+    "veil_stalker": {
+      "body": "thrall_pack",
+      "tier": 1,
+      "note": "Verdant Veil ambusher; moves with Veil Storms"
+    },
+    "rime_wolf": {
+      "body": "thrall_pack",
+      "tier": 1,
+      "note": "Ice range and Peaks pack beast"
+    },
+    "edge_wraith": {
+      "body": "thrall_hulk",
+      "tier": 2,
+      "note": "Rotting edge only; hardest fixed foe"
+    },
+    "wasp_swarm": {
+      "body": "skirler",
+      "tier": 1,
+      "note": "Beast variant, Acts 2 and 3"
+    },
+    "stoat_pack": {
+      "body": "thrall_pack",
+      "tier": 1,
+      "note": "Beast variant, Acts 2 and 3"
+    },
+    "infected": {
+      "body": "thrall",
+      "tier": 1,
+      "note": "Act 4 Unknown Pressure; spreads with a tell"
+    }
+  }
+}

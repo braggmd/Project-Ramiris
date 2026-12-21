@@ -1,0 +1,3 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+lb_officer_l4_1:b,P4 barks,Law barks,Law barks,Guard officer,They channel. Spread out. Nobody stands in a line.,"clipped, official, tired of being asked",matter-of-fact,3,4.0,6,"(opens the scene) Level 4, the power-using officer arrives",lb_officer_l4_1:b,1/1,,"Level 4, the power-using officer arrives",
+lb_officer_l4_2:b,P4 barks,Law barks,Law barks,Guard officer,I can do what you do. I just do it with a warrant.,"clipped, official, tired of being asked",matter-of-fact,3,5.6,8,"(opens the scene) Level 4, the officer faces the player",lb_officer_l4_2:b,1/1,,"Level 4, the officer faces the player",

@@ -1,0 +1,491 @@
+{
+ "_about": "Slice pose keyframes (DRAFT). Side view facing right. Angles in degrees: limbs from straight down, positive = forward; lean = torso forward tilt; w = weapon absolute angle. Holds in frames at 30 fps. Bones (px at 1:7 Blend, head radius 13): torso 60, neck 8, upper arm 33, forearm 31, thigh 46, shin 45, foot 15.",
+ "fps": 30,
+ "actions": {
+  "idle": [
+   {
+    "key": "Breath in",
+    "hold": 40,
+    "pose": {
+     "lean": 2,
+     "aFu": 4,
+     "aFf": 12,
+     "aBu": -4,
+     "aBf": 4,
+     "lBt": -5,
+     "lBs": -5,
+     "lFt": 6,
+     "lFs": 5
+    }
+   },
+   {
+    "key": "Breath out",
+    "hold": 40,
+    "pose": {
+     "lean": 3,
+     "y": 1.5,
+     "tH": 3,
+     "aFu": 5,
+     "aFf": 16,
+     "aBu": -3,
+     "aBf": 7,
+     "lBt": -5,
+     "lBs": -5,
+     "lFt": 6,
+     "lFs": 5
+    }
+   }
+  ],
+  "walk": [
+   {
+    "key": "Contact",
+    "hold": 4,
+    "pose": {
+     "lean": 4,
+     "lFt": 28,
+     "lFs": 18,
+     "lBt": -22,
+     "lBs": -40,
+     "lBf": -20,
+     "aFu": -22,
+     "aFf": -8,
+     "aBu": 24,
+     "aBf": 38
+    }
+   },
+   {
+    "key": "Down",
+    "hold": 4,
+    "pose": {
+     "lean": 5,
+     "y": 3,
+     "lFt": 16,
+     "lFs": 4,
+     "lBt": -16,
+     "lBs": -58,
+     "lBf": -10,
+     "aFu": -12,
+     "aFf": 0,
+     "aBu": 14,
+     "aBf": 26
+    }
+   },
+   {
+    "key": "Passing",
+    "hold": 4,
+    "pose": {
+     "lean": 4,
+     "lFt": -2,
+     "lFs": -6,
+     "lBt": 24,
+     "lBs": -28,
+     "aFu": 0,
+     "aFf": 10,
+     "aBu": 0,
+     "aBf": 10
+    }
+   },
+   {
+    "key": "Up",
+    "hold": 4,
+    "pose": {
+     "lean": 3,
+     "y": -3,
+     "lFt": -16,
+     "lFs": -14,
+     "lFf": -15,
+     "lBt": 30,
+     "lBs": 14,
+     "aFu": 14,
+     "aFf": 30,
+     "aBu": -16,
+     "aBf": -6
+    }
+   }
+  ],
+  "attack": [
+   {
+    "key": "Wind-up",
+    "hold": 8,
+    "pose": {
+     "lean": -8,
+     "tH": -4,
+     "aFu": 170,
+     "aFf": 215,
+     "aBu": 40,
+     "aBf": 70,
+     "lFt": 22,
+     "lFs": 12,
+     "lBt": -24,
+     "lBs": -20,
+     "w": 215,
+     "capeFly": 4
+    }
+   },
+   {
+    "key": "Strike",
+    "hold": 3,
+    "pose": {
+     "lean": 16,
+     "tH": 6,
+     "aFu": 80,
+     "aFf": 95,
+     "aBu": -20,
+     "aBf": 0,
+     "lFt": 34,
+     "lFs": 16,
+     "lBt": -28,
+     "lBs": -34,
+     "w": 100,
+     "trail": 1,
+     "capeFly": 10
+    }
+   },
+   {
+    "key": "Follow-through",
+    "hold": 5,
+    "pose": {
+     "lean": 20,
+     "aFu": 30,
+     "aFf": 40,
+     "aBu": -30,
+     "aBf": -10,
+     "lFt": 36,
+     "lFs": 18,
+     "lBt": -30,
+     "lBs": -36,
+     "w": 50
+    }
+   },
+   {
+    "key": "Recover",
+    "hold": 8,
+    "pose": {
+     "lean": 6,
+     "aFu": 40,
+     "aFf": 80,
+     "aBu": 10,
+     "aBf": 40,
+     "lFt": 18,
+     "lFs": 8,
+     "lBt": -16,
+     "lBs": -16,
+     "w": 110
+    }
+   }
+  ],
+  "hit": [
+   {
+    "key": "Impact",
+    "hold": 2,
+    "pose": {
+     "lean": -16,
+     "tH": -18,
+     "aFu": -30,
+     "aFf": -10,
+     "aBu": 30,
+     "aBf": 50,
+     "lFt": 16,
+     "lFs": 20,
+     "lBt": -10,
+     "lBs": -6,
+     "wound": 1,
+     "capeFly": 8
+    }
+   },
+   {
+    "key": "Recoil",
+    "hold": 6,
+    "pose": {
+     "lean": -22,
+     "tH": -10,
+     "y": 0,
+     "aFu": -20,
+     "aFf": 10,
+     "aBu": 20,
+     "aBf": 40,
+     "lFt": 26,
+     "lFs": 30,
+     "lBt": -24,
+     "lBs": -20,
+     "wound": 1
+    }
+   },
+   {
+    "key": "Recover",
+    "hold": 8,
+    "pose": {
+     "lean": 4,
+     "aFu": 30,
+     "aFf": 70,
+     "aBu": 0,
+     "aBf": 30,
+     "lFt": 16,
+     "lFs": 8,
+     "lBt": -14,
+     "lBs": -14,
+     "w": 100,
+     "wound": 1
+    }
+   }
+  ],
+  "death": [
+   {
+    "key": "Stagger",
+    "hold": 6,
+    "pose": {
+     "lean": -14,
+     "tH": -20,
+     "aFu": -10,
+     "aFf": 10,
+     "aBu": 30,
+     "aBf": 40,
+     "lFt": 10,
+     "lFs": 24,
+     "lBt": -14,
+     "lBs": -10,
+     "wound": 1,
+     "noWeapon": true
+    }
+   },
+   {
+    "key": "Knees go",
+    "hold": 10,
+    "pose": {
+     "lean": 18,
+     "tH": 20,
+     "aFu": 10,
+     "aFf": 30,
+     "aBu": -10,
+     "aBf": 20,
+     "lFt": 80,
+     "lFs": -10,
+     "lBt": 10,
+     "lBs": -80,
+     "lBf": -60,
+     "wound": 1,
+     "noWeapon": true
+    }
+   },
+   {
+    "key": "Flash",
+    "hold": 4,
+    "pose": {
+     "lean": 24,
+     "tH": 26,
+     "aFu": 20,
+     "aFf": 40,
+     "aBu": 0,
+     "aBf": 30,
+     "lFt": 84,
+     "lFs": -8,
+     "lBt": 6,
+     "lBs": -84,
+     "lBf": -60,
+     "flash": 1,
+     "noWeapon": true
+    }
+   },
+   {
+    "key": "White stone",
+    "hold": "hold",
+    "pose": {
+     "lean": 24,
+     "tH": 26,
+     "aFu": 20,
+     "aFf": 40,
+     "aBu": 0,
+     "aBf": 30,
+     "lFt": 84,
+     "lFs": -8,
+     "lBt": 6,
+     "lBs": -84,
+     "lBf": -60,
+     "stone": 1,
+     "dust": 1,
+     "noWeapon": true
+    }
+   }
+  ],
+  "flee": [
+   {
+    "key": "Push off",
+    "hold": 3,
+    "pose": {
+     "lean": 22,
+     "tH": -6,
+     "lFt": -20,
+     "lFs": -30,
+     "lBt": 40,
+     "lBs": 0,
+     "aFu": -50,
+     "aFf": -30,
+     "aBu": 60,
+     "aBf": 100,
+     "capeFly": 10
+    }
+   },
+   {
+    "key": "Air",
+    "hold": 4,
+    "pose": {
+     "lean": 24,
+     "air": 6,
+     "lFt": 40,
+     "lFs": 10,
+     "lBt": -40,
+     "lBs": -90,
+     "aFu": 50,
+     "aFf": 100,
+     "aBu": -50,
+     "aBf": -30,
+     "capeFly": 14
+    }
+   },
+   {
+    "key": "Land",
+    "hold": 3,
+    "pose": {
+     "lean": 20,
+     "lFt": 30,
+     "lFs": 20,
+     "lBt": -30,
+     "lBs": -60,
+     "aFu": 20,
+     "aFf": 60,
+     "aBu": -20,
+     "aBf": 0,
+     "capeFly": 10
+    }
+   },
+   {
+    "key": "Cower",
+    "hold": "hold",
+    "pose": {
+     "lean": 30,
+     "tH": 30,
+     "y": 0,
+     "lFt": 90,
+     "lFs": -20,
+     "lBt": 40,
+     "lBs": -80,
+     "lBf": -50,
+     "aFu": 150,
+     "aFf": 200,
+     "aBu": 140,
+     "aBf": 190
+    }
+   }
+  ]
+ },
+ "characters": [
+  {
+   "id": "player",
+   "name": "The player (adult)",
+   "actions": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 0,
+    "headBias": 0,
+    "armBias": 0,
+    "twoHand": false,
+    "weapon": "sword"
+   }
+  },
+  {
+   "id": "town",
+   "name": "Townsperson",
+   "actions": [
+    "idle",
+    "walk",
+    "flee",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 0,
+    "headBias": 0,
+    "armBias": 0,
+    "twoHand": false,
+    "weapon": null
+   }
+  },
+  {
+   "id": "guard",
+   "name": "King's Guard",
+   "actions": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 0,
+    "headBias": 0,
+    "armBias": 0,
+    "twoHand": false,
+    "weapon": "sword"
+   }
+  },
+  {
+   "id": "cult",
+   "name": "Cult rank and file",
+   "actions": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 0,
+    "headBias": 0,
+    "armBias": 0,
+    "twoHand": false,
+    "weapon": "knife"
+   }
+  },
+  {
+   "id": "thrall",
+   "name": "Thrall",
+   "actions": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 22,
+    "headBias": 8,
+    "armBias": 10,
+    "twoHand": false,
+    "weapon": null
+   }
+  },
+  {
+   "id": "wade",
+   "name": "Wade Merrick",
+   "actions": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "offsets": {
+    "leanBias": 0,
+    "headBias": 0,
+    "armBias": 0,
+    "twoHand": true,
+    "weapon": "longsword"
+   }
+  }
+ ]
+}

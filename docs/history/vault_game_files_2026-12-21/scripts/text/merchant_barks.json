@@ -1,0 +1,162 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "about": "Merchant barks by merchant kind and moment, plus purse-tier remarks (Oriid 12/04: rich about 20,000, the King about 100,000) and haggle outcomes. Pick one line at random.",
+ "barks": {
+  "general.greet": [
+   "Fresh in today. Some of it.",
+   "Look all you like. Touching costs nothing either.",
+   "Mind the crates. The crates are for sale too."
+  ],
+  "general.buy": [
+   "Good choice. I'd have bought it myself.",
+   "Done. Spend the change on something hot.",
+   "Pleasure. Come back before the price goes up."
+  ],
+  "general.sell": [
+   "I'll give you a third. A third's honest.",
+   "Used, is it? Used is cheaper.",
+   "I can move that. Not quickly."
+  ],
+  "general.short": [
+   "You're short. Count again, slower.",
+   "That's not enough gold, friend.",
+   "Come back when your purse is heavier."
+  ],
+  "general.supply_short": [
+   "Nothing's coming in by road. Prices went up with the dust.",
+   "The Cult hit the carts again. Everything costs more today."
+  ],
+  "general.supply_glut": [
+   "Too much of it in the city this week. Take it off my hands.",
+   "Cheap today. Cheap won't last."
+  ],
+  "smith.greet": [
+   "Garrow's forge. Put it on the bench.",
+   "Show me the edge. ...Who's been chopping wood with this?",
+   "Ore, marks and a little time. That's all a better blade costs."
+  ],
+  "smith.upgrade": [
+   "There. One grade better than it was.",
+   "Mind it now. It'll cut you if you're careless.",
+   "Come back tomorrow. Good steel doesn't hurry."
+  ],
+  "smith.cap": [
+   "That's as far as this one goes. Bring me better metal, or a better blade.",
+   "It's all the grade it can take. Any more and it cracks."
+  ],
+  "smith.reforge": [
+   "Down to the core and back up. It'll be a better make than it was born.",
+   "Fine ore and a veilshard. Expensive. Worth it."
+  ],
+  "smith.short_materials": [
+   "No ore, no grade. I don't make metal out of good intentions.",
+   "Bring me the materials. I'll find the marks in your purse."
+  ],
+  "fence.greet": [
+   "Quiet voice. What've you got?",
+   "Don't tell me where it's from. I already know."
+  ],
+  "fence.sell": [
+   "A fifth. Hot goods, cold price.",
+   "I'll take it. You were never here."
+  ],
+  "fence.warrant": [
+   "There's a warrant on your face. Prices just doubled.",
+   "The Guard's looking for you. That costs extra."
+  ],
+  "house.greet": [
+   "The Terrace counter. Do you have an appointment? ...Of course you do.",
+   "Everything here is priced in hundreds. Some things in thousands."
+  ],
+  "house.poor": [
+   "Perhaps the stalls in the Ring would suit.",
+   "We do have a smaller window. It faces the street."
+  ],
+  "house.rich": [
+   "Ah. A purse like that opens doors. And the back room.",
+   "For you, the private case. Mind the glass."
+  ],
+  "verge.greet": [
+   "City gold? Out here it buys less. Goods buy more.",
+   "Coin's coin, but it's a long walk to anywhere that wants it.",
+   "I'll take your gold. At the wall rate."
+  ],
+  "verge.devalued": [
+   "Out here your gold's worth two-thirds of what it buys inside the wall. Take it or trade.",
+   "A charged crystal's worth more to me than a handful of marks."
+  ],
+  "verge.barter": [
+   "Now that's trade. A bundle like that, I can use.",
+   "Food for food, hide for hide. That's how it's done this side of the wall."
+  ],
+  "purse.comfortable": [
+   "Look at you, buying for two.",
+   "You've a full purse for a street kid."
+  ],
+  "purse.wealthy": [
+   "People say you've more gold than a guild master.",
+   "You're buying like a merchant prince."
+  ],
+  "purse.rich": [
+   "Twenty thousand, they say. That's House money.",
+   "They whisper about your purse in the Terraces now."
+  ],
+  "purse.kingly": [
+   "They say you're worth what the King is worth.",
+   "A hundred thousand in gold. There isn't a vault in the city that big."
+  ],
+  "property.estate.offer": [
+   "A Terrace estate. Gardens, a gate and a name on the door. Twenty thousand.",
+   "Owning a house up here makes you a neighbour. That's worth more than the house."
+  ],
+  "property.estate.bought": [
+   "Your keys. The gardener comes with it. He doesn't see anything.",
+   "Welcome to the Terraces. Wipe your boots on someone else's step."
+  ],
+  "property.trading_house.offer": [
+   "A trading house in the Ring. Twelve thousand, and it pays you back if you're clever.",
+   "Stalls rent. A trading house collects."
+  ],
+  "property.trading_house.bought": [
+   "It's yours. The clerks will pretend they always worked for you.",
+   "Sign here. Now the rents come to you."
+  ],
+  "property.shipping_charter.offer": [
+   "A charter from Saltmouth. Thirty thousand. Ships go out, gold comes back. Usually.",
+   "The sea pays well. It also sinks things."
+  ],
+  "property.shipping_charter.bought": [
+   "Your flag flies in Saltmouth now. Don't look too pleased. Sailors notice.",
+   "Chartered. May your ships be dull and come home."
+  ],
+  "property.counting_house.offer": [
+   "A counting house. Fifty thousand. You lend to the city, and the city owes you.",
+   "The Houses started with one of these. Look at them now."
+  ],
+  "property.counting_house.bought": [
+   "You're a lender now. Half the city will love you, and the other half will owe you.",
+   "Your ledgers. Keep them better than the Almoner kept hers."
+  ],
+  "haggle.win": [
+   "Fine! Fine. You've a tongue like a file.",
+   "Take it at that and stop looking at me.",
+   "Agreed. Don't tell anyone what you paid."
+  ],
+  "haggle.lose": [
+   "No. That's the price.",
+   "I've children. They eat. No.",
+   "Try that at the House counter and see where it gets you."
+  ],
+  "haggle.insult": [
+   "Now it's dearer. Keep going.",
+   "That's an insult. The price just went up for the day."
+  ],
+  "haggle.standing_high": [
+   "For you? I'll knock some off. You've done right by this street."
+  ],
+  "haggle.standing_low": [
+   "I know who you are. Full price, and I'm counting the coins twice."
+  ]
+ }
+}

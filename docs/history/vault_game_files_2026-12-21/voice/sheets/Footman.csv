@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_crown_terraces_night_1:a,P4 barks,Ambient chatter,Ambient chatter,Footman,They're dancing again. Fourth night running.,natural and conversational; a real person at a real distance,matter-of-fact,3,2.8,5,(opens the scene) Passing two idle NPCs in crown_terraces at night,amb_crown_terraces_night_1:a,1/1,,Passing two idle NPCs in crown_terraces at night,

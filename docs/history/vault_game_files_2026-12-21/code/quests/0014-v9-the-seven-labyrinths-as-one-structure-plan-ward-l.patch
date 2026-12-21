@@ -1,0 +1,2674 @@
+From 10eb263ad62d2b042850bd2613078755a4b36fe8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 03:01:16 +0000
+Subject: [PATCH] v9: the seven labyrinths as one structure - plan, ward
+ lessons, the Proving, map states [DRAFT]
+
+- tools/gen_labyrinth_plan.py builds data/labyrinths/plan.json from the labyrinth,
+  block-out, boss, quest and map files: six rooms per labyrinth in the
+  gain/rule/test/mix/pressure/hold pattern, the room whose fight teaches a ward the
+  power breaks, the Keeper, the Proving, the King's Trial, the own step, the reward
+  ladder and the map states.
+- The Proving (enc_lab_<id>_proving): a repeatable three-wave combat trial at a
+  stone in the Keeper's hall once the labyrinth is cleared. Wards the power breaks,
+  two at once, then a leader warded in the power itself. First win pays (80 to 400
+  marks by act) and xp M; later runs are practice.
+- Encounter foes can wear a fixed ward ("ward"); BountyStage attaches it.
+- Elements.TryParse reads internal or shown power names; the Aqua block-out's
+  "Pyre" ward was silently dropped before and now spawns.
+- Dawnlight's room 4 Warden wore a Thermal ward Dawnlight cannot break; now Resonant
+  so the labyrinth teaches its own power's ward.
+- Map: a labyrinth's square shows walked / cleared / proven / trialled / mastered,
+  and the region line says where the player stands in it.
+- LabyrinthPlan.Validate in validate-data; test LabyrinthPlanTests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/enc_lab_aqua_proving.json     |   70 +
+ .../encounters/enc_lab_dawnlight_proving.json |   70 +
+ data/encounters/enc_lab_draw_proving.json     |   70 +
+ .../encounters/enc_lab_hoarfrost_proving.json |   70 +
+ data/encounters/enc_lab_pyre_proving.json     |   70 +
+ data/encounters/enc_lab_thrum_proving.json    |   70 +
+ data/encounters/enc_lab_volt_proving.json     |   70 +
+ data/labyrinths/plan.json                     | 1368 +++++++++++++++++
+ data/levels/dawnlight_blockout.json           |    2 +-
+ scripts/Remiris/Levels/Blockout.cs            |    5 +-
+ scripts/Remiris/Levels/ProvingKit.cs          |   50 +
+ scripts/Remiris/Shared/Elements.cs            |    9 +
+ scripts/Remiris/Story/Encounters.cs           |   10 +-
+ scripts/Remiris/Systems/BountyStage.cs        |    4 +-
+ scripts/Remiris/Systems/LabyrinthPlan.cs      |  197 +++
+ scripts/Remiris/Systems/SystemsBoot.cs        |    1 +
+ scripts/Remiris/Systems/SystemsData.cs        |    1 +
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |   45 +
+ scripts/Remiris/UI/MapPage.cs                 |   28 +-
+ tools/gen_labyrinth_plan.py                   |  195 +++
+ 20 files changed, 2399 insertions(+), 6 deletions(-)
+ create mode 100644 data/encounters/enc_lab_aqua_proving.json
+ create mode 100644 data/encounters/enc_lab_dawnlight_proving.json
+ create mode 100644 data/encounters/enc_lab_draw_proving.json
+ create mode 100644 data/encounters/enc_lab_hoarfrost_proving.json
+ create mode 100644 data/encounters/enc_lab_pyre_proving.json
+ create mode 100644 data/encounters/enc_lab_thrum_proving.json
+ create mode 100644 data/encounters/enc_lab_volt_proving.json
+ create mode 100644 data/labyrinths/plan.json
+ create mode 100644 scripts/Remiris/Levels/ProvingKit.cs
+ create mode 100644 scripts/Remiris/Systems/LabyrinthPlan.cs
+ create mode 100644 tools/gen_labyrinth_plan.py
+
+diff --git a/data/encounters/enc_lab_aqua_proving.json b/data/encounters/enc_lab_aqua_proving.json
+new file mode 100644
+index 0000000..280a968
+--- /dev/null
++++ b/data/encounters/enc_lab_aqua_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_aqua_proving",
++  "draft": true,
++  "title": "The Proving: the Azure Shallows",
++  "act": "2",
++  "scene": "lab_aqua_shallows",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Aqua.",
++  "win": "all_down",
++  "teaches": "Aqua in a fight: the wards it breaks (Pyre, Volt), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Pyre ward, which Aqua breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 4
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Thermal"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Pyre and Volt): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Thermal"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Electrostatic"
++        },
++        {
++          "kind": "skirler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "note": "A Aqua ward: your new power does not answer itself. Swap to Hoarfrost or Volt, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true,
++          "ward": "Aqua"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_dawnlight_proving.json b/data/encounters/enc_lab_dawnlight_proving.json
+new file mode 100644
+index 0000000..ecc26a7
+--- /dev/null
++++ b/data/encounters/enc_lab_dawnlight_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_dawnlight_proving",
++  "draft": true,
++  "title": "The Proving: the First King's tomb",
++  "act": "5",
++  "scene": "lab_dawnlight_tomb",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Dawnlight.",
++  "win": "all_down",
++  "teaches": "Dawnlight in a fight: the wards it breaks (Thrum), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Thrum ward, which Dawnlight breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 5
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Resonant"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Thrum and Thrum): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Resonant"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Resonant"
++        },
++        {
++          "kind": "skirler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "note": "A Dawnlight ward: your new power does not answer itself. Swap to Draw or Pyre, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "ward": "Luminous"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_draw_proving.json b/data/encounters/enc_lab_draw_proving.json
+new file mode 100644
+index 0000000..2d57681
+--- /dev/null
++++ b/data/encounters/enc_lab_draw_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_draw_proving",
++  "draft": true,
++  "title": "The Proving: the Deep Warren",
++  "act": "3",
++  "scene": "lab_draw_warren",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Draw.",
++  "win": "all_down",
++  "teaches": "Draw in a fight: the wards it breaks (Volt, Thrum, Dawnlight), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Volt ward, which Draw breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 5
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Electrostatic"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Volt and Thrum): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Electrostatic"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Resonant"
++        },
++        {
++          "kind": "skirler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "note": "A Draw ward: your new power does not answer itself. Swap to Thrum or Volt, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "ward": "Gravitational"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_hoarfrost_proving.json b/data/encounters/enc_lab_hoarfrost_proving.json
+new file mode 100644
+index 0000000..3835833
+--- /dev/null
++++ b/data/encounters/enc_lab_hoarfrost_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_hoarfrost_proving",
++  "draft": true,
++  "title": "The Proving: the Ice Dungeon",
++  "act": "1",
++  "scene": "lab_hoarfrost_ice",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Hoarfrost.",
++  "win": "all_down",
++  "teaches": "Hoarfrost in a fight: the wards it breaks (Pyre, Aqua), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Pyre ward, which Hoarfrost breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 3
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Thermal"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Pyre and Aqua): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Thermal"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Aqua"
++        },
++        {
++          "kind": "thrall",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "note": "A Hoarfrost ward: your new power does not answer itself. Swap to Pyre or Thrum, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true,
++          "ward": "Kinetic"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_pyre_proving.json b/data/encounters/enc_lab_pyre_proving.json
+new file mode 100644
+index 0000000..48daebf
+--- /dev/null
++++ b/data/encounters/enc_lab_pyre_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_pyre_proving",
++  "draft": true,
++  "title": "The Proving: the Lamp Cellars",
++  "act": "1",
++  "scene": "lab_pyre_cellars",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Pyre.",
++  "win": "all_down",
++  "teaches": "Pyre in a fight: the wards it breaks (Hoarfrost, Dawnlight), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Hoarfrost ward, which Pyre breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 3
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Kinetic"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Hoarfrost and Dawnlight): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Kinetic"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Luminous"
++        },
++        {
++          "kind": "thrall",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "note": "A Pyre ward: your new power does not answer itself. Swap to Aqua or Hoarfrost, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true,
++          "ward": "Thermal"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_thrum_proving.json b/data/encounters/enc_lab_thrum_proving.json
+new file mode 100644
+index 0000000..ef1180a
+--- /dev/null
++++ b/data/encounters/enc_lab_thrum_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_thrum_proving",
++  "draft": true,
++  "title": "The Proving: Ironroot Cathedral",
++  "act": "3",
++  "scene": "lab_thrum_ironroot",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Thrum.",
++  "win": "all_down",
++  "teaches": "Thrum in a fight: the wards it breaks (Hoarfrost, Draw), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Hoarfrost ward, which Thrum breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 5
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Kinetic"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Hoarfrost and Draw): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Kinetic"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Gravitational"
++        },
++        {
++          "kind": "skirler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "note": "A Thrum ward: your new power does not answer itself. Swap to Draw or Dawnlight, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "ward": "Resonant"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_lab_volt_proving.json b/data/encounters/enc_lab_volt_proving.json
+new file mode 100644
+index 0000000..8a9ea72
+--- /dev/null
++++ b/data/encounters/enc_lab_volt_proving.json
+@@ -0,0 +1,70 @@
++// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
++{
++  "id": "enc_lab_volt_proving",
++  "draft": true,
++  "title": "The Proving: Stormheart",
++  "act": "2",
++  "scene": "lab_volt_stormheart",
++  "quest": "",
++  "order": "after",
++  "goal": "Win the Proving with Volt.",
++  "win": "all_down",
++  "teaches": "Volt in a fight: the wards it breaks (Aqua, Draw), two at once, and the one it cannot.",
++  "ends_on": "The last of the third wave down.",
++  "repeat": true,
++  "powers": true,
++  "waves": [
++    {
++      "note": "The lesson: a Aqua ward, which Volt breaks.",
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 4
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Aqua"
++        }
++      ]
++    },
++    {
++      "note": "Two wards at once (Aqua and Draw): mark both, then the blade.",
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Aqua"
++        },
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "ward": "Gravitational"
++        },
++        {
++          "kind": "skirler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "note": "A Volt ward: your new power does not answer itself. Swap to Aqua or Draw, parry close, or wear it down with the blade.",
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true,
++          "ward": "Electrostatic"
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/labyrinths/plan.json b/data/labyrinths/plan.json
+new file mode 100644
+index 0000000..120a8e7
+--- /dev/null
++++ b/data/labyrinths/plan.json
+@@ -0,0 +1,1368 @@
++{
++ "_comment": "[DRAFT - Claude] generated by tools/gen_labyrinth_plan.py (quests thread 12/04). Edit the tool, not this file.",
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "roles": {
++  "gain": "the power arrives and is used once, safely",
++  "rule": "one rule of the power, shown with nothing else in the way",
++  "test": "the rule again, with a cost for getting it wrong",
++  "mix": "the power with an element or a power already held",
++  "pressure": "the same under a clock, foes or both",
++  "hold": "everything at once, and the labyrinth's virtue choice"
++ },
++ "mapStates": [
++  {
++   "id": "unknown",
++   "map": "not drawn"
++  },
++  {
++   "id": "rumoured",
++   "map": "a dashed square where the stories put it",
++   "flag": "labyrinth.<id>.known or the region rumoured"
++  },
++  {
++   "id": "found",
++   "map": "an open square at the gate",
++   "flag": "the place revealed on the map"
++  },
++  {
++   "id": "walked",
++   "map": "half-inked: the rooms are done, the Keeper waits",
++   "flag": "labyrinth.<id>.walk"
++  },
++  {
++   "id": "cleared",
++   "map": "inked: the power is yours, the Proving is open",
++   "flag": "labyrinth.<id>.cleared"
++  },
++  {
++   "id": "proven",
++   "map": "inked with a ring: the Proving won",
++   "flag": "labyrinth.<id>.proving"
++  },
++  {
++   "id": "trialled",
++   "map": "gold edge: the King's Trial passed",
++   "flag": "labyrinth.<id>.trial"
++  },
++  {
++   "id": "mastered",
++   "map": "gold: your own step passed, the Ascension fork open",
++   "flag": "labyrinth.<id>.own_step"
++  }
++ ],
++ "provingPay": {
++  "1": 80,
++  "2": 150,
++  "3": 220,
++  "4": 300,
++  "5": 400
++ },
++ "labyrinths": [
++  {
++   "id": "pyre",
++   "power": "Thermal",
++   "shows": "Pyre",
++   "name": "the Lamp Cellars",
++   "virtue": "temperance",
++   "act": 1,
++   "unlock": "story_act1",
++   "gate": "An iron oven door under the Aetherium Observatory",
++   "region": "verdant_crowns",
++   "place": "w_lab_pyre",
++   "quests": {
++    "walk": "q_lab_pyre",
++    "trial": "q_trial_pyre",
++    "own": "q_own_pyre"
++   },
++   "rooms": [
++    {
++     "id": "pyre_r1",
++     "order": 1,
++     "name": "The Unlit Stair",
++     "role": "gain",
++     "teaches": "Pyre's basic cast",
++     "puzzle": "A dark stair. One lamp at the bottom holds Pyre. Lighting it is the first cast",
++     "kit": [
++      "lamp",
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "pyre_r2",
++     "order": 2,
++     "name": "Root Door",
++     "role": "rule",
++     "teaches": "Fire spreads. Choose what to burn",
++     "puzzle": "Dry roots block a door. Burn them. A second root mass holds up the ceiling; burn that too and the roof drops and closes the way back (not a death, a reset to the room's start)",
++     "kit": [
++      "fuel"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "pyre_r3",
++     "order": 3,
++     "name": "Oil Channel",
++     "role": "test",
++     "teaches": "Fire travels along fuel. Light at the right end",
++     "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
++     "kit": [
++      "fuel",
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall_pack": 2,
++       "thrall": 3
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "pyre_r4",
++     "order": 4,
++     "name": "The Cold Lamps",
++     "role": "mix",
++     "teaches": "Restraint as a puzzle: count before you burn",
++     "puzzle": "Six lamps, a door that opens only when exactly three are lit. Lit lamps heat the room; too many and the wax seals melt and the door locks for a while",
++     "kit": [
++      "lamp"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "pyre_r5",
++     "order": 5,
++     "name": "Smoke Gallery",
++     "role": "pressure",
++     "teaches": "Fire as cover, with a cost",
++     "puzzle": "Burning fills the gallery with smoke that hides the player from thrall sentries. Too much smoke and the player chokes and is pushed back to the gallery door, never killed",
++     "kit": [
++      "fuel",
++      "smoke"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 3,
++       "cult_adept": 1
++      },
++      "wards": [
++       {
++        "body": "cult_adept",
++        "ward": "Kinetic",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "pyre_r6",
++     "order": 6,
++     "name": "The Sealed Store",
++     "role": "hold",
++     "teaches": "The Temperance choice, unmarked. Neither is punished",
++     "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
++     "kit": [
++      "fuel"
++     ],
++     "virtueRoom": true,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "pyre_r5",
++    "ward": "Kinetic",
++    "foe": "cult_adept"
++   },
++   "keeper": {
++    "boss": "keeper_cinder_warden",
++    "name": "the Cinder Warden",
++    "marks": 100,
++    "gives": [
++     "pyre_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_pyre_proving",
++    "opensOn": "labyrinth.pyre.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.pyre.proving",
++    "marks": 80,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_pyre",
++    "opensOn": "key.late",
++    "goal": "Relight every lamp in the Cellars at once without the roof falling (Labyrinth stories v2).",
++    "marks": 150,
++    "flag": "labyrinth.pyre.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.pyre.own_step",
++    "gives": "ascension.fork.pyre"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.pyre.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.pyre.keeper",
++     "gives": "pyre_tier_1; 100 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.pyre.cleared",
++     "gives": "power.pyre (Pyre); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.pyre.proving",
++     "gives": "80 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.pyre.trial",
++     "gives": "150 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.pyre.own_step",
++     "gives": "ascension.fork.pyre; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "hoarfrost",
++   "power": "Kinetic",
++   "shows": "Hoarfrost",
++   "name": "the Ice Dungeon",
++   "virtue": "chastity",
++   "act": 1,
++   "unlock": "story_act1_end",
++   "gate": "A frost-sealed arch in the hills beyond the city",
++   "region": "ice_range",
++   "place": "w_lab_hoarfrost",
++   "quests": {
++    "walk": "q_lab_hoarfrost",
++    "trial": "q_trial_hoarfrost",
++    "own": "q_own_hoarfrost"
++   },
++   "rooms": [
++    {
++     "id": "hoar_r1",
++     "order": 1,
++     "name": "First Bridge",
++     "role": "gain",
++     "teaches": "Hoarfrost's bridge",
++     "puzzle": "A gap. Hoarfrost makes a short ice bridge that melts after a few seconds",
++     "kit": [
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "hoar_r2",
++     "order": 2,
++     "name": "The Melt",
++     "role": "rule",
++     "teaches": "Timing",
++     "puzzle": "A long gap with a warm draft. Bridges melt twice as fast. The player must chain short bridges, stepping as they form",
++     "kit": [
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "hoar_r3",
++     "order": 3,
++     "name": "Fire and Ice",
++     "role": "test",
++     "teaches": "The two powers together",
++     "puzzle": "A frozen door that only Pyre melts, and a lava-warm trench that only Hoarfrost crosses. The way through uses both",
++     "kit": [
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 2,
++       "cult_adept": 1
++      },
++      "wards": [
++       {
++        "body": "cult_adept",
++        "ward": "Aqua",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "hoar_r4",
++     "order": 4,
++     "name": "The Fork",
++     "role": "mix",
++     "teaches": "The Chastity choice, unmarked",
++     "puzzle": "The path splits. The left is short and easy. The right is long, and is the only side where the lantern fits through. The Echo plays here",
++     "kit": [],
++     "virtueRoom": true,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 2
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "hoar_r5",
++     "order": 5,
++     "name": "Hall of Statues",
++     "role": "pressure",
++     "teaches": "Hoarfrost as a hold",
++     "puzzle": "Frozen figures that move only when the player is not looking (tracked by camera facing). Freeze them in place with Hoarfrost to pass",
++     "kit": [
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "skirler": 2
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "hoar_r6",
++     "order": 6,
++     "name": "The Long Fall",
++     "role": "hold",
++     "teaches": "The end of the Walk, both powers and the promise at once",
++     "puzzle": "A vertical shaft. The player freezes ledges in the ice wall on the way down. With the lantern, each ledge must be one-handed. A missed ledge drops the player to the last ledge they made, never to their death",
++     "kit": [
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "hoar_r3",
++    "ward": "Aqua",
++    "foe": "cult_adept"
++   },
++   "keeper": {
++    "boss": "keeper_rime_bride",
++    "name": "the Rime Bride",
++    "marks": 150,
++    "gives": [
++     "hoarfrost_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_hoarfrost_proving",
++    "opensOn": "labyrinth.hoarfrost.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.hoarfrost.proving",
++    "marks": 80,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_hoarfrost",
++    "opensOn": "key.late",
++    "goal": "Cross the whole dungeon on one bridge that never melts, a held promise made of ice (Labyrinth stories v2).",
++    "marks": 225,
++    "flag": "labyrinth.hoarfrost.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.hoarfrost.own_step",
++    "gives": "ascension.fork.hoarfrost"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.hoarfrost.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.hoarfrost.keeper",
++     "gives": "hoarfrost_tier_1; 150 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.hoarfrost.cleared",
++     "gives": "power.hoarfrost (Hoarfrost); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.hoarfrost.proving",
++     "gives": "80 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.hoarfrost.trial",
++     "gives": "225 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.hoarfrost.own_step",
++     "gives": "ascension.fork.hoarfrost; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "volt",
++   "power": "Electrostatic",
++   "shows": "Volt",
++   "name": "Stormheart",
++   "virtue": "diligence",
++   "act": 2,
++   "unlock": "map_after_second",
++   "gate": "A ring of dead pylons under Thunder's Crown",
++   "region": "endless_reach",
++   "place": "w_lab_volt",
++   "quests": {
++    "walk": "q_lab_volt",
++    "trial": "q_trial_volt",
++    "own": "q_own_volt"
++   },
++   "rooms": [
++    {
++     "id": "volt_r1",
++     "order": 1,
++     "name": "The Dead Pylon",
++     "role": "gain",
++     "teaches": "Volt's cast",
++     "puzzle": "A pylon holds Volt. Charging it opens the door",
++     "kit": [
++      "circuit"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "volt_r2",
++     "order": 2,
++     "name": "Copper Roots",
++     "role": "rule",
++     "teaches": "Volt travels along metal",
++     "puzzle": "Root-wires run across the floor. Power travels along them to a far switch",
++     "kit": [
++      "circuit",
++      "fuel"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 2
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "volt_r3",
++     "order": 3,
++     "name": "The Order Board",
++     "role": "test",
++     "teaches": "Diligence: read first",
++     "puzzle": "Five switches must be charged in order. The wrong one resets all five. A plaque shows the order in the Fifth King's hand, if the player reads it",
++     "kit": [
++      "circuit"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "volt_r4",
++     "order": 4,
++     "name": "Wet Floor",
++     "role": "mix",
++     "teaches": "Volt and the elements",
++     "puzzle": "Pools on the floor carry Volt to thralls standing in them, and to the player. Hoarfrost freezes a pool so it stops carrying",
++     "kit": [
++      "ice",
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 3,
++       "cult_adept": 1
++      },
++      "wards": [
++       {
++        "body": "cult_adept",
++        "ward": "Aqua",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "volt_r5",
++     "order": 5,
++     "name": "Storm Gallery",
++     "role": "pressure",
++     "teaches": "Timing, and using the room's own power",
++     "puzzle": "Lightning strikes from the ceiling on a beat. Move between strikes and use each strike to charge a switch",
++     "kit": [
++      "circuit",
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "skirler": 3
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "volt_r6",
++     "order": 6,
++     "name": "The Long Circuit",
++     "role": "hold",
++     "teaches": "The full chain, held",
++     "puzzle": "One circuit across the whole room, with breaks the player bridges by standing in them and casting. Leaving early drops the chain",
++     "kit": [
++      "circuit",
++      "ice"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "volt_r4",
++    "ward": "Aqua",
++    "foe": "cult_adept"
++   },
++   "keeper": {
++    "boss": "keeper_linesman",
++    "name": "the Linesman",
++    "marks": 250,
++    "gives": [
++     "volt_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_volt_proving",
++    "opensOn": "labyrinth.volt.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.volt.proving",
++    "marks": 150,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_volt",
++    "opensOn": "key.late",
++    "goal": "Power the Linesman's full circuit with no reset (Labyrinth stories v2). The six Walk rooms join into one circuit; any wrong switch anywhere resets the whole run. **Lantern fork:** finish with no thrall killed (stun only). **Iron fork:** finish under a time. The Linesman returns at the end with the full adapting ward.",
++    "marks": 375,
++    "flag": "labyrinth.volt.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.volt.own_step",
++    "gives": "ascension.fork.volt"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.volt.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.volt.keeper",
++     "gives": "volt_tier_1; 250 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.volt.cleared",
++     "gives": "power.volt (Volt); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.volt.proving",
++     "gives": "150 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.volt.trial",
++     "gives": "375 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.volt.own_step",
++     "gives": "ascension.fork.volt; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "aqua",
++   "power": "Aqua",
++   "shows": "Aqua",
++   "name": "the Azure Shallows",
++   "virtue": "kindness",
++   "act": 2,
++   "unlock": "map_after_second",
++   "gate": "A tide pool on the Azure coast that never drains",
++   "region": "azure_expanse",
++   "place": "w_lab_aqua",
++   "quests": {
++    "walk": "q_lab_aqua",
++    "trial": "q_trial_aqua",
++    "own": "q_own_aqua"
++   },
++   "rooms": [
++    {
++     "id": "aqua_r1",
++     "order": 1,
++     "name": "The Tide Pool",
++     "role": "gain",
++     "teaches": "Aqua's heal",
++     "puzzle": "A wounded crab-thing at the bottom of a pool holds Aqua. Healing it opens the way",
++     "kit": [
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "aqua_r2",
++     "order": 2,
++     "name": "Rising Water",
++     "role": "rule",
++     "teaches": "Aqua moves water",
++     "puzzle": "Halls flood on a tide. Aqua moves water: lower one hall to raise another",
++     "kit": [
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "cult_adept": 1,
++       "thrall": 1
++      },
++      "wards": [
++       {
++        "body": "cult_adept",
++        "ward": "Thermal",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "aqua_r3",
++     "order": 3,
++     "name": "The Wounded Door",
++     "role": "test",
++     "teaches": "Healing things, not only people",
++     "puzzle": "A door with a wounded stone face. Heal it",
++     "kit": [
++      "gravity"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "aqua_r4",
++     "order": 4,
++     "name": "Sludge Channel",
++     "role": "mix",
++     "teaches": "Aqua cleanses Cult harm",
++     "puzzle": "Black sludge from the Mender's waste blocks a channel. Aqua cleanses a little at a time, and the cleansed water carries the player",
++     "kit": [
++      "sludge",
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "binder": 2,
++       "thrall": 1
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "aqua_r5",
++     "order": 5,
++     "name": "The Wounded Hall",
++     "role": "pressure",
++     "teaches": "The Kindness rule: nothing left wounded",
++     "puzzle": "The thralls the player hurt on the way in are here, still wounded. The last door shows how many. Heal them (they are corpse puppets and still fight after), or finish them",
++     "kit": [],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall": 1
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "aqua_r6",
++     "order": 6,
++     "name": "Tide Gate",
++     "role": "hold",
++     "teaches": "Holding, and the two powers together",
++     "puzzle": "Hold the tide back with Aqua while crossing. With Hoarfrost, freeze the wave instead",
++     "kit": [
++      "ice",
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "aqua_r2",
++    "ward": "Thermal",
++    "foe": "cult_adept"
++   },
++   "keeper": {
++    "boss": "keeper_drowned_mercy",
++    "name": "the Drowned Mercy",
++    "marks": 300,
++    "gives": [
++     "aqua_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_aqua_proving",
++    "opensOn": "labyrinth.aqua.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.aqua.proving",
++    "marks": 150,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_aqua",
++    "opensOn": "key.late",
++    "goal": "Clear the Shallows without striking anything, healing only (Labyrinth stories v2). Every foe has to be got past, calmed or held with water. **Lantern fork:** finish healing every foe you meet. **Iron fork:** finish with Aqua as a weapon of water and tide only (push, drown the path, hold the gate), never the blade. The Drowned Mercy returns cured, as a guide, not a foe; the trial's tier-3 beast is a sludge-made copy of it the Mender left behind.",
++    "marks": 450,
++    "flag": "labyrinth.aqua.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.aqua.own_step",
++    "gives": "ascension.fork.aqua"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.aqua.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.aqua.keeper",
++     "gives": "aqua_tier_1; 300 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.aqua.cleared",
++     "gives": "power.aqua (Aqua); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.aqua.proving",
++     "gives": "150 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.aqua.trial",
++     "gives": "450 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.aqua.own_step",
++     "gives": "ascension.fork.aqua; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "thrum",
++   "power": "Resonant",
++   "shows": "Thrum",
++   "name": "Ironroot Cathedral",
++   "virtue": "charity",
++   "act": 3,
++   "unlock": "map_after_second",
++   "gate": "A ringing tree split down the middle, in the Verdant Veil",
++   "region": "verdant_veil",
++   "place": "w_lab_thrum",
++   "quests": {
++    "walk": "q_lab_thrum",
++    "trial": "q_trial_thrum",
++    "own": "q_own_thrum"
++   },
++   "rooms": [
++    {
++     "id": "thrum_r1",
++     "order": 1,
++     "name": "The Ringing Tree",
++     "role": "gain",
++     "teaches": "Thrum's cast",
++     "puzzle": "A tree rings when touched. Answering its note with a hum opens a path. Thrum is in the ring",
++     "kit": [
++      "sound"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "thrum_r2",
++     "order": 2,
++     "name": "Sound Paths",
++     "role": "rule",
++     "teaches": "Thrum as sight",
++     "puzzle": "Moving trees open only to sound. A Thrum pulse shows hidden paths for a few seconds",
++     "kit": [
++      "sound"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall_pack": 2
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "thrum_r3",
++     "order": 3,
++     "name": "The First Door",
++     "role": "test",
++     "teaches": "The Charity rule",
++     "puzzle": "A door asks for an item. Give it and the way opens; refuse and take the long way round",
++     "kit": [
++      "offering"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "thrum_r4",
++     "order": 4,
++     "name": "The Hollow Wall",
++     "role": "mix",
++     "teaches": "Thrum and the elements",
++     "puzzle": "Thrum finds the hollow behind a root wall. Pyre burns it open; Volt blasts it open",
++     "kit": [
++      "fuel"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "cult_adept": 1,
++       "thrall": 2
++      },
++      "wards": [
++       {
++        "body": "cult_adept",
++        "ward": "Kinetic",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "thrum_r5",
++     "order": 5,
++     "name": "The Second Door",
++     "role": "pressure",
++     "teaches": "Giving something that costs",
++     "puzzle": "A door asks for a power charge (one power is weaker until the end)",
++     "kit": [
++      "circuit",
++      "offering"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "thrum_r6",
++     "order": 6,
++     "name": "The Third Door",
++     "role": "hold",
++     "teaches": "Giving the most",
++     "puzzle": "A door asks for health. Give it and walk on hurt. The Keeper's door gives back half of it, so the cost is real but the fight is fair",
++     "kit": [
++      "offering"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "thrum_r4",
++    "ward": "Kinetic",
++    "foe": "cult_adept"
++   },
++   "keeper": {
++    "boss": "keeper_bellwright",
++    "name": "the Bellwright",
++    "marks": 400,
++    "gives": [
++     "thrum_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_thrum_proving",
++    "opensOn": "labyrinth.thrum.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.thrum.proving",
++    "marks": 220,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_thrum",
++    "opensOn": "key.late",
++    "goal": "Pass every door by giving, and get nothing back until the end (Labyrinth stories v2). Twelve doors this time. **Lantern fork:** give everything asked. **Iron fork:** give only power charges, and finish faster with the strength you kept. The Bellwright returns with a ring pattern twice as long.",
++    "marks": 600,
++    "flag": "labyrinth.thrum.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.thrum.own_step",
++    "gives": "ascension.fork.thrum"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.thrum.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.thrum.keeper",
++     "gives": "thrum_tier_1; 400 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.thrum.cleared",
++     "gives": "power.thrum (Thrum); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.thrum.proving",
++     "gives": "220 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.thrum.trial",
++     "gives": "600 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.thrum.own_step",
++     "gives": "ascension.fork.thrum; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "draw",
++   "power": "Gravitational",
++   "shows": "Draw",
++   "name": "the Deep Warren",
++   "virtue": "humility",
++   "act": 3,
++   "unlock": "rabbit_folk_hidden",
++   "gate": "A burrow mouth the Warrenkin guard, in the Frostshatter Peaks",
++   "region": "frostshatter_peaks",
++   "place": "w_lab_draw",
++   "quests": {
++    "walk": "q_lab_draw",
++    "trial": "q_trial_draw",
++    "own": "q_own_draw"
++   },
++   "rooms": [
++    {
++     "id": "draw_r1",
++     "order": 1,
++     "name": "The Fall",
++     "role": "gain",
++     "teaches": "Draw's pull",
++     "puzzle": "The floor gives way. Gravity bends mid-fall; Draw is learned by pulling toward the right wall",
++     "kit": [
++      "gravity",
++      "offering"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "draw_r2",
++     "order": 2,
++     "name": "The Crawl",
++     "role": "rule",
++     "teaches": "Humility, in the body",
++     "puzzle": "A low tunnel. The player must crouch and crawl, no casting",
++     "kit": [],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "draw_r3",
++     "order": 3,
++     "name": "Asking",
++     "role": "test",
++     "teaches": "Asking costs nothing",
++     "puzzle": "A Warrenkin guide sits at a fork. Ask the way and she points. Ignore her and the left fork loops back",
++     "kit": [],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "draw_r4",
++     "order": 4,
++     "name": "The Bent Hall",
++     "role": "mix",
++     "teaches": "Draw for movement",
++     "puzzle": "Gravity turns with each room. Draw pulls the player to the new floor",
++     "kit": [
++      "gravity"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall_pack": 2,
++       "thrall_warden": 1
++      },
++      "wards": [
++       {
++        "body": "thrall_warden",
++        "ward": "Resonant",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "draw_r5",
++     "order": 5,
++     "name": "The Dark",
++     "role": "pressure",
++     "teaches": "Letting someone lead",
++     "puzzle": "No light. A Listener leads by sound. The player follows her footfalls, which is always enough; Thrum, if held, shows the path too",
++     "kit": [
++      "gravity",
++      "light",
++      "sound"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "draw_r6",
++     "order": 6,
++     "name": "The Weight",
++     "role": "hold",
++     "teaches": "Doing it with someone",
++     "puzzle": "Draw lifts stones to build a stair, but only the small ones. The big stone must be pulled by the player and the Listener together",
++     "kit": [
++      "gravity"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "draw_r4",
++    "ward": "Resonant",
++    "foe": "thrall_warden"
++   },
++   "keeper": {
++    "boss": "keeper_last_listener",
++    "name": "the Last Listener",
++    "marks": 0,
++    "gives": [
++     "draw_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_draw_proving",
++    "opensOn": "labyrinth.draw.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.draw.proving",
++    "marks": 220,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_draw",
++    "opensOn": "key.late",
++    "goal": "Walk the Deep Warren again with no light at all, guided only by sound (Labyrinth stories v2). **Lantern fork:** follow the Listener the whole way. **Iron fork:** walk it alone, with Thrum to see, under a time. A tier-3 beast is added for the trial only: a strung Warden-king the Shepherd sent down after the player, with the full adapting ward.",
++    "marks": 450,
++    "flag": "labyrinth.draw.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.draw.own_step",
++    "gives": "ascension.fork.draw"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.draw.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.draw.keeper",
++     "gives": "draw_tier_1; 0 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.draw.cleared",
++     "gives": "power.draw (Draw); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.draw.proving",
++     "gives": "220 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.draw.trial",
++     "gives": "450 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.draw.own_step",
++     "gives": "ascension.fork.draw; quest xp L"
++    }
++   ]
++  },
++  {
++   "id": "dawnlight",
++   "power": "Luminous",
++   "shows": "Dawnlight",
++   "name": "the First King's tomb",
++   "virtue": "patience",
++   "act": 5,
++   "unlock": "act5_tomb",
++   "gate": "The floor of the NW temple, which opens only in Act 5",
++   "region": "kings_tomb",
++   "place": "w_lab_dawnlight",
++   "quests": {
++    "walk": "q_lab_dawnlight",
++    "trial": "q_trial_dawnlight",
++    "own": "q_own_dawnlight"
++   },
++   "rooms": [
++    {
++     "id": "dawn_r1",
++     "order": 1,
++     "name": "The Long Light",
++     "role": "gain",
++     "teaches": "Patience",
++     "puzzle": "Light crosses the floor on a slow cycle. Outside it, the player is pushed back to the door",
++     "kit": [
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "cultist": 2
++      },
++      "wards": []
++     }
++    },
++    {
++     "id": "dawn_r2",
++     "order": 2,
++     "name": "The Waiting Room",
++     "role": "rule",
++     "teaches": "Doing nothing, on purpose",
++     "puzzle": "A sealed door that opens only after the player has stood still in the light for one full cycle",
++     "kit": [
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "dawn_r3",
++     "order": 3,
++     "name": "The Seventh Lamp",
++     "role": "test",
++     "teaches": "Dawnlight's cast",
++     "puzzle": "Dawnlight is gained here, held up by the First King's echo. With Saiya's rite done, it comes in full form",
++     "kit": [
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    },
++    {
++     "id": "dawn_r4",
++     "order": 4,
++     "name": "Making Light",
++     "role": "mix",
++     "teaches": "Dawnlight against the cycle",
++     "puzzle": "Dawnlight makes a small pool of light the player can stand in, for a short time",
++     "kit": [
++      "light",
++      "water"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "thrall_warden": 1
++      },
++      "wards": [
++       {
++        "body": "thrall_warden",
++        "ward": "Resonant",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "dawn_r5",
++     "order": 5,
++     "name": "Every Power",
++     "role": "pressure",
++     "teaches": "The whole kit",
++     "puzzle": "One room per power the player holds, each a short puzzle from its labyrinth, done in the light",
++     "kit": [
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room",
++     "fight": {
++      "foes": {
++       "cultist": 1
++      },
++      "wards": [
++       {
++        "body": "cultist",
++        "ward": "per room",
++        "tier": 2
++       }
++      ]
++     }
++    },
++    {
++     "id": "dawn_r6",
++     "order": 6,
++     "name": "The Last Step",
++     "role": "hold",
++     "teaches": "Patience, at the end",
++     "puzzle": "The light stops at the edge of the Keeper's room and waits. The player has to wait with it",
++     "kit": [
++      "light"
++     ],
++     "virtueRoom": false,
++     "failure": "reset_room"
++    }
++   ],
++   "wardLesson": {
++    "room": "dawn_r4",
++    "ward": "Resonant",
++    "foe": "thrall_warden"
++   },
++   "keeper": {
++    "boss": "keeper_kings_shadow",
++    "name": "the King's shadow",
++    "marks": 600,
++    "gives": [
++     "dawnlight_tier_1"
++    ]
++   },
++   "proving": {
++    "encounter": "enc_lab_dawnlight_proving",
++    "opensOn": "labyrinth.dawnlight.cleared",
++    "where": "the Keeper's hall, at the reset stone",
++    "flag": "labyrinth.dawnlight.proving",
++    "marks": 400,
++    "xp": "M",
++    "repeat": "practice, no pay"
++   },
++   "kingsTrial": {
++    "boss": "trial_dawnlight",
++    "opensOn": "labyrinth.dawnlight.cleared (Act 5, before the gate)",
++    "goal": "Act 5, after the King's shadow falls and before the moon gate is crossed. The Waste at night: the slow sun has set and will not rise, so no light comes for free.",
++    "marks": 900,
++    "flag": "labyrinth.dawnlight.trial"
++   },
++   "ownStep": {
++    "needsTier": 5,
++    "flag": "labyrinth.dawnlight.own_step",
++    "gives": "ascension.fork.dawnlight"
++   },
++   "ladder": [
++    {
++     "step": "walk",
++     "flag": "labyrinth.dawnlight.walk",
++     "gives": "the six rooms; the reset stone by the Keeper's door"
++    },
++    {
++     "step": "keeper",
++     "flag": "labyrinth.dawnlight.keeper",
++     "gives": "dawnlight_tier_1; 600 marks"
++    },
++    {
++     "step": "cleared",
++     "flag": "labyrinth.dawnlight.cleared",
++     "gives": "power.dawnlight (Dawnlight); quest xp L"
++    },
++    {
++     "step": "proving",
++     "flag": "labyrinth.dawnlight.proving",
++     "gives": "400 marks, xp M (first win)"
++    },
++    {
++     "step": "trial",
++     "flag": "labyrinth.dawnlight.trial",
++     "gives": "900 marks; quest xp"
++    },
++    {
++     "step": "own",
++     "flag": "labyrinth.dawnlight.own_step",
++     "gives": "ascension.fork.dawnlight; quest xp L"
++    }
++   ]
++  }
++ ]
++}
+diff --git a/data/levels/dawnlight_blockout.json b/data/levels/dawnlight_blockout.json
+index a66c4ba..4c6872d 100644
+--- a/data/levels/dawnlight_blockout.json
++++ b/data/levels/dawnlight_blockout.json
+@@ -211,7 +211,7 @@
+       15
+      ],
+      "behaviour": "idle",
+-     "ward": "Thermal",
++     "ward": "Resonant",
+      "wake": "on_sight"
+     }
+    ],
+diff --git a/scripts/Remiris/Levels/Blockout.cs b/scripts/Remiris/Levels/Blockout.cs
+index 6096c1c..280b266 100644
+--- a/scripts/Remiris/Levels/Blockout.cs
++++ b/scripts/Remiris/Levels/Blockout.cs
+@@ -213,6 +213,8 @@ public partial class Blockout : Node3D
+     public LevelChemistry Chemistry { get; private set; }
+     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
+     public KeeperArena Arena { get; private set; }
++    /// <summary>The Proving stone (null outside a labyrinth with a Keeper).</summary>
++    public ProvingKit Proving { get; private set; }
+     /// <summary>The King's Trial and the Awakening step, where the file has them built (Draw, Dawnlight).</summary>
+     public SidesKit Sides { get; private set; }
+     /// <summary>One Echo walker per room that has an Echo.</summary>
+@@ -225,6 +227,7 @@ public partial class Blockout : Node3D
+         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
+         Chemistry = LevelChemistry.Attach(this);   // v9 world chemistry (OPTION): burnable fields, freezable water, breakable camps
+         Arena = KeeperArena.Attach(this);
++        Proving = ProvingKit.AttachTo(this);   // 12/04: the Proving stone in the Keeper's hall (quests thread)
+         if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) { Sides = sides(this); Sides.Beasts = TrialBeasts.Attach(Sides); }
+         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
+         if (Course == null) Echoes = EchoWalker.AttachAll(this);
+@@ -693,7 +696,7 @@ public partial class Blockout : Node3D
+                 var at = World(r, f.Pos);
+                 IEnumerable<Vector3> loop = f.Behaviour == "patrol" ? new[] { at, World(r, f.Pos + new Vector3(0, 0, Mathf.Min(6f, r.L - f.Pos.Z - 1f))) } : null;
+                 var e = EnemyAI.Spawn(this, BodyDef(f.Body), at, Mathf.Pi + GlobalRotation.Y, loop, "blockout:" + f.Id);
+-                if (f.Ward != "" && Enum.TryParse<Polarity>(f.Ward, true, out var pol)) EnemyWard.Attach(e, pol, Mathf.Max(2, f.Tier));
++                if (f.Ward != "" && Elements.TryParse(f.Ward, out var pol)) EnemyWard.Attach(e, pol, Mathf.Max(2, f.Tier));
+                 list.Add(e);
+             }
+         }
+diff --git a/scripts/Remiris/Levels/ProvingKit.cs b/scripts/Remiris/Levels/ProvingKit.cs
+new file mode 100644
+index 0000000..e9842a4
+--- /dev/null
++++ b/scripts/Remiris/Levels/ProvingKit.cs
+@@ -0,0 +1,50 @@
++using Godot;
++using Remiris.Core;
++using Remiris.Systems;
++
++namespace Remiris.Levels;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: the Proving stone in a cleared labyrinth's Keeper hall. Use it to fight
++/// the Proving (<see cref="LabyrinthPlan"/>): three waves that teach the power in a fight. Dark and silent until the
++/// labyrinth is cleared; the first win pays, later runs are practice. One run at a time.</summary>
++public partial class ProvingKit : SiteKit
++{
++    public string Lab => Level.Data.Labyrinth;
++    public Vector3 StoneAt { get; private set; }
++    public Node Running { get; private set; }
++    public int Starts { get; private set; }
++    CsgBox3D _stone;
++    bool _told;
++
++    public static ProvingKit AttachTo(Blockout b) =>
++        b.Data.Keeper != null && b.Data.Labyrinth != "" && LabyrinthPlan.Of(b.Data.Labyrinth) != null ? Attach<ProvingKit>(b) : null;
++
++    protected override void Build()
++    {
++        var k = Level.Data.Keeper;
++        var centre = Level.Arena != null ? Level.Arena.Centre : Level.World(k, Vector3.Zero);
++        StoneAt = centre + Level.GlobalBasis.X * Mathf.Max(3f, k.Radius - 2.5f);
++        _stone = Block("ProvingStone", StoneAt, new Vector3(0.8f, 1.1f, 0.8f), LabyrinthPlan.ProvingOpen(Lab) ? Lit : Dead);
++    }
++
++    public bool Busy => Running != null && IsInstanceValid(Running) && !(Running is BountyStage s && s.Ended);
++
++    protected override void Tick(float d)
++    {
++        bool open = LabyrinthPlan.ProvingOpen(Lab);
++        if (_stone != null) _stone.Material = open ? Lit : Dead;
++        if (!open || Busy || !Near(StoneAt, 2.2f)) { if (!Near(StoneAt, 2.2f)) _told = false; return; }
++        if (!_told) { _told = true; Say(StoryFlags.Has($"labyrinth.{Lab}.proving") ? "The Proving stone. Use it to fight it again, for practice." : "The Proving stone. Use it to prove the power in a fight."); }
++        if (UsePressed) Begin();
++    }
++
++    /// <summary>Start the Proving now (tests call it).</summary>
++    public bool Begin()
++    {
++        if (Busy || !LabyrinthPlan.ProvingOpen(Lab)) return false;
++        Running = LabyrinthPlan.StartProving(Level, Lab, Level.Arena != null ? Level.Arena.Centre : StoneAt, P);
++        if (Running == null) return false;
++        Starts++;
++        return true;
++    }
++}
+diff --git a/scripts/Remiris/Shared/Elements.cs b/scripts/Remiris/Shared/Elements.cs
+index a39a666..38cdb0b 100644
+--- a/scripts/Remiris/Shared/Elements.cs
++++ b/scripts/Remiris/Shared/Elements.cs
+@@ -53,6 +53,15 @@ public static class Elements
+     public static int WheelSlots => WheelOrder.Length;
+ 
+     public static ElementInfo Get(Polarity p) => Table[p];
++    /// <summary>12/04: a power from data, by its internal id or the name the player reads ("Thermal" or "Pyre").</summary>
++    public static bool TryParse(string s, out Polarity p)
++    {
++        p = default;
++        if (string.IsNullOrWhiteSpace(s)) return false;
++        if (System.Enum.TryParse(s.Trim(), true, out p) && System.Enum.IsDefined(p)) return true;
++        foreach (var (id, e) in Table) if (string.Equals(e.DisplayName, s.Trim(), System.StringComparison.OrdinalIgnoreCase)) { p = id; return true; }
++        return false;
++    }
+     public static string Name(Polarity p) => Table[p].DisplayName;
+     public static string Role(Polarity p) => Table[p].Role;
+     public static string Verb(Polarity p) => Table[p].Verb;
+diff --git a/scripts/Remiris/Story/Encounters.cs b/scripts/Remiris/Story/Encounters.cs
+index 8ab6355..043da33 100644
+--- a/scripts/Remiris/Story/Encounters.cs
++++ b/scripts/Remiris/Story/Encounters.cs
+@@ -23,7 +23,12 @@ public static class Encounters
+     public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner", "retainer" };
+ 
+     /// <summary>Ward: re-forms of an adapting ward NG+ puts on this foe (0 = none; Systems/NgPlus).</summary>
+-    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note, int Ward = 0);
++    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note, int Ward = 0)
++    {
++        /// <summary>12/04: the fixed ward this foe wears ("ward": a power, internal or shown name; "" = none). The stage
++        /// attaches it (<see cref="Remiris.Systems.BountyStage"/>; labyrinth Provings use it to teach a power in a fight).</summary>
++        public string WardPower { get; init; } = "";
++    }
+     public sealed record Wave(List<Foe> Foes, string When, string Note);
+     public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
+     public sealed class Def
+@@ -73,7 +78,8 @@ public static class Encounters
+                 foreach (var f in fs.EnumerateArray())
+                 {
+                     int n = f.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 1;
+-                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note"));
++                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note")) { WardPower = Str(f, "ward") };
++                    if (foe.WardPower.Length > 0 && !Remiris.Shared.Elements.TryParse(foe.WardPower, out _)) errors.Add($"{where} wave {i}: ward \"{foe.WardPower}\" is not a power");
+                     if (!KnownKind(foe.Kind)) errors.Add($"{where} wave {i}: foe kind \"{foe.Kind}\" is not in EnemyDefs or the planned list");
+                     if (n < 1 || n > 40) errors.Add($"{where} wave {i}: count {n} is out of 1 to 40");
+                     foes.Add(foe);
+diff --git a/scripts/Remiris/Systems/BountyStage.cs b/scripts/Remiris/Systems/BountyStage.cs
+index b81283c..58e8d58 100644
+--- a/scripts/Remiris/Systems/BountyStage.cs
++++ b/scripts/Remiris/Systems/BountyStage.cs
+@@ -52,7 +52,9 @@ public partial class BountyStage : Node
+                 float a = i * 2.39996f, r = 4f + 1.2f * i;   // a loose spiral round the site
+                 var feet = At + new Vector3(Mathf.Cos(a) * r, 0.5f, Mathf.Sin(a) * r);
+                 var e = EnemyAI.Spawn(GetParent(), DefFor(f.Kind), feet, a + Mathf.Pi, tag: "bounty");
+-                if (e != null) Live.Add(e);
++                if (e == null) continue;
++                if (f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol)) EnemyWard.Attach(e, pol, 2);
++                Live.Add(e);
+             }
+     }
+ 
+diff --git a/scripts/Remiris/Systems/LabyrinthPlan.cs b/scripts/Remiris/Systems/LabyrinthPlan.cs
+new file mode 100644
+index 0000000..3500125
+--- /dev/null
++++ b/scripts/Remiris/Systems/LabyrinthPlan.cs
+@@ -0,0 +1,197 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.AI;
++using Remiris.Core;
++using Remiris.Shared;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: the seven labyrinths as one structure (data/labyrinths/plan.json, built
++/// by tools/gen_labyrinth_plan.py from the labyrinth, block-out, boss, quest and map files).
++/// Per labyrinth: six rooms in the gain / rule / test / mix / pressure / hold pattern, the room whose fight teaches the
++/// power's first ward, the Keeper, the Proving (a repeatable combat trial in the Keeper's hall once cleared), the King's
++/// Trial and the player's own step, each with its reward, and the state the map shows.
++/// The Proving pays once (labyrinth.&lt;id&gt;.proving); later runs are practice.</summary>
++public static class LabyrinthPlan
++{
++    public const string DataPath = "res://data/labyrinths/plan.json";
++    public enum State { Unknown, Rumoured, Found, Walked, Cleared, Proven, Trialled, Mastered }
++
++    public sealed record Room(string Id, int Order, string Name, string Role, string Teaches, string[] Kit, bool HasFight, string[] Wards);
++    public sealed class Entry
++    {
++        public string Id = "", Name = "", Power = "", Shows = "", Region = "", Place = "", Virtue = "";
++        public int Act = 1;
++        public string QuestWalk = "", QuestTrial = "", QuestOwn = "";
++        public string LessonRoom = "", LessonWard = "";
++        public string Keeper = "", TrialBoss = "", Proving = "";
++        public int ProvingMarks, KeeperMarks, TrialMarks;
++        public readonly List<Room> Rooms = new();
++        public Polarity PowerId => Elements.TryParse(Power, out var p) ? p : Polarity.Thermal;
++        public string Flag(string what) => Labyrinths.Prefix + Id + "." + what;
++    }
++
++    public static readonly List<Entry> All = new();
++    public static readonly List<string> Roles = new() { "gain", "rule", "test", "mix", "pressure", "hold" };
++    public static Entry Of(string id) { Ensure(); return All.FirstOrDefault(e => e.Id == id); }
++    public static Entry ByEncounter(string enc) { Ensure(); return All.FirstOrDefault(e => e.Proving == enc); }
++    public static Entry ByPlace(string place) { Ensure(); return All.FirstOrDefault(e => e.Place == place); }
++    static bool _loaded, _installed;
++    public static event Action<string, int> Proven;   // (labyrinth, marks paid; 0 = practice)
++
++    static void Ensure() { if (!_loaded) Load(); }
++
++    public static List<string> Load(string path = DataPath)
++    {
++        var errs = new List<string>();
++        All.Clear(); _loaded = true;
++        if (!FileAccess.FileExists(path)) { errs.Add($"labyrinth plan: {path} is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(path));
++            foreach (var l in doc.RootElement.GetProperty("labyrinths").EnumerateArray())
++            {
++                var e = new Entry
++                {
++                    Id = S(l, "id"), Name = S(l, "name"), Power = S(l, "power"), Shows = S(l, "shows"), Region = S(l, "region"),
++                    Place = S(l, "place"), Virtue = S(l, "virtue"), Act = l.GetProperty("act").GetInt32(),
++                };
++                var q = l.GetProperty("quests"); e.QuestWalk = S(q, "walk"); e.QuestTrial = S(q, "trial"); e.QuestOwn = S(q, "own");
++                if (l.TryGetProperty("wardLesson", out var wl) && wl.ValueKind == JsonValueKind.Object) { e.LessonRoom = S(wl, "room"); e.LessonWard = S(wl, "ward"); }
++                var k = l.GetProperty("keeper"); e.Keeper = S(k, "boss"); e.KeeperMarks = I(k, "marks");
++                var pv = l.GetProperty("proving"); e.Proving = S(pv, "encounter"); e.ProvingMarks = I(pv, "marks");
++                var kt = l.GetProperty("kingsTrial"); e.TrialBoss = S(kt, "boss"); e.TrialMarks = I(kt, "marks");
++                foreach (var r in l.GetProperty("rooms").EnumerateArray())
++                {
++                    bool fight = r.TryGetProperty("fight", out var f) && f.ValueKind == JsonValueKind.Object;
++                    var wards = fight && f.TryGetProperty("wards", out var ws) ? ws.EnumerateArray().Select(w => S(w, "ward")).ToArray() : Array.Empty<string>();
++                    e.Rooms.Add(new Room(S(r, "id"), I(r, "order"), S(r, "name"), S(r, "role"), S(r, "teaches"),
++                        r.GetProperty("kit").EnumerateArray().Select(x => x.GetString() ?? "").ToArray(), fight, wards));
++                }
++                All.Add(e);
++            }
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add($"labyrinth plan: {ex.Message}"); }
++        return errs;
++    }
++
++    static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
++    static int I(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
++
++    // ---------------------------------------------------------------- state and the map
++    public static State StateOf(string id)
++    {
++        var e = Of(id);
++        if (e == null) return State.Unknown;
++        if (StoryFlags.Has(e.Flag("own_step"))) return State.Mastered;
++        if (StoryFlags.Has(e.Flag("trial"))) return State.Trialled;
++        if (StoryFlags.Has(e.Flag("proving"))) return State.Proven;
++        if (StoryFlags.Has(e.Flag("cleared"))) return State.Cleared;
++        if (StoryFlags.Has(e.Flag("walk"))) return State.Walked;
++        var place = WorldMap.Places.FirstOrDefault(p => p.Id == e.Place);
++        if (place != null && WorldMap.PlaceKnown(place)) return State.Found;
++        var def = Labyrinths.All.FirstOrDefault(d => d.Id == id);
++        if (StoryFlags.Has(e.Flag("known")) || def != null && Labyrinths.Known(def)) return State.Rumoured;
++        return State.Unknown;
++    }
++
++    /// <summary>The map's line for a labyrinth (no compass words).</summary>
++    public static string MapLine(string id)
++    {
++        var e = Of(id);
++        if (e == null) return "";
++        return StateOf(id) switch
++        {
++            State.Unknown => "",
++            State.Rumoured => $"{Cap(e.Name)}: the stories put it somewhere here.",
++            State.Found => $"{Cap(e.Name)}: the gate is found. {e.Shows} waits inside.",
++            State.Walked => $"{Cap(e.Name)}: the rooms are walked. The Keeper waits.",
++            State.Cleared => $"{Cap(e.Name)}: {e.Shows} is yours. The Proving is open in the Keeper's hall.",
++            State.Proven => $"{Cap(e.Name)}: {e.Shows} is yours, and proven.",
++            State.Trialled => $"{Cap(e.Name)}: the King's Trial is passed.",
++            _ => $"{Cap(e.Name)}: your own step is passed. The fork is open.",
++        };
++    }
++    static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
++
++    // ---------------------------------------------------------------- the Proving
++    public static bool ProvingOpen(string id) => Of(id) is { } e && StoryFlags.Has(e.Flag("cleared"));
++
++    /// <summary>Run the Proving (the Keeper's hall's stone calls it). Null when it is not open or a stage refuses.</summary>
++    public static Node StartProving(Node root, string id, Vector3 at, Node3D player)
++    {
++        var e = Of(id);
++        if (e == null || !ProvingOpen(id) || root == null) return null;
++        Install();
++        if (Bounties.Stage?.Invoke(root, e.Proving, at, player) is Node n) return n;   // the combat thread's stage, when wired
++        return BountyStage.Run(root, e.Proving, at, player);
++    }
++
++    /// <summary>The Proving ended: the first win pays and sets the flag; later wins are practice.</summary>
++    public static int OnEnded(string enc, string outcome)
++    {
++        var e = ByEncounter(enc);
++        if (e == null || outcome != "won") return -1;
++        int paid = 0;
++        if (!StoryFlags.Has(e.Flag("proving")))
++        {
++            StoryFlags.Set(e.Flag("proving"));
++            paid = e.ProvingMarks;
++            if (paid > 0) Purse.Earn(paid, "proving " + e.Id);
++            Remiris.Skills.SoulProgress.GrantQuest("proving." + e.Id, QuestRewards.XpSize.GetValueOrDefault("M", 12f));
++        }
++        Proven?.Invoke(e.Id, paid);
++        return paid;
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Encounters.Ended += (id, outcome) => OnEnded(id, outcome);
++    }
++
++    // ---------------------------------------------------------------- the checks
++    /// <summary>Every labyrinth has its six rooms in the pattern, a ward lesson its own power answers, a Proving whose
++    /// first wave its power answers and whose last wears its own power, and real quests, bosses and a map place.</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (All.Count != Labyrinths.All.Length) errs.Add($"labyrinth plan: {All.Count} labyrinths, the game has {Labyrinths.All.Length}");
++        var bosses = BossData.Ids().ToHashSet();
++        foreach (var d in Labyrinths.All)
++        {
++            var e = Of(d.Id);
++            if (e == null) { errs.Add($"labyrinth plan: {d.Id} has no row"); continue; }
++            string w = $"labyrinth plan {e.Id}";
++            if (e.PowerId != d.Power) errs.Add($"{w}: power {e.Power} but the game says {d.Power}");
++            if (e.Rooms.Count != 6) errs.Add($"{w}: {e.Rooms.Count} rooms, the rule is six");
++            for (int i = 0; i < e.Rooms.Count; i++)
++                if (e.Rooms[i].Order != i + 1 || e.Rooms[i].Role != Roles[Math.Min(i, Roles.Count - 1)]) errs.Add($"{w}: room {e.Rooms[i].Id} is out of the pattern");
++            if (e.LessonRoom == "" || !Elements.TryParse(e.LessonWard, out var lw) || !EnemyWard.Answers[lw].Contains(d.Power))
++                errs.Add($"{w}: no room teaches a ward {Elements.Name(d.Power)} breaks");
++            foreach (var r in e.Rooms) foreach (var ward in r.Wards)
++                    if (ward.Length > 0 && ward != "per room" && !Elements.TryParse(ward, out _)) errs.Add($"{w}: room {r.Id} ward \"{ward}\" is not a power");
++            foreach (var q in new[] { e.QuestWalk, e.QuestTrial, e.QuestOwn })
++                if (!FileAccess.FileExists($"res://data/quests/{q}.json")) errs.Add($"{w}: quest {q} is missing");
++            if (!bosses.Contains(e.Keeper)) errs.Add($"{w}: keeper {e.Keeper} is missing");
++            if (!bosses.Contains(e.TrialBoss)) errs.Add($"{w}: trial boss {e.TrialBoss} is missing");
++            if (WorldMap.Places.Count > 0 && WorldMap.Places.All(p => p.Id != e.Place)) errs.Add($"{w}: map place {e.Place} is missing");
++            var enc = Encounters.Get(e.Proving);
++            if (enc == null) { errs.Add($"{w}: proving {e.Proving} is missing"); continue; }
++            if (!enc.Repeat) errs.Add($"{w}: the Proving must be repeatable");
++            var first = enc.Waves.FirstOrDefault()?.Foes.Where(f => f.WardPower != "").Select(f => Elements.TryParse(f.WardPower, out var p) ? p : (Polarity?)null).ToList();
++            if (first == null || first.Count == 0 || first.Any(p => p == null || !EnemyWard.Answers[p.Value].Contains(d.Power)))
++                errs.Add($"{w}: the Proving's first wave must wear wards {Elements.Name(d.Power)} breaks");
++            var last = enc.Waves.LastOrDefault()?.Foes.FirstOrDefault(f => f.Boss);
++            if (last == null || !Elements.TryParse(last.WardPower, out var lp) || lp != d.Power)
++                errs.Add($"{w}: the Proving's last leader must wear a {Elements.Name(d.Power)} ward");
++            if (e.ProvingMarks <= 0) errs.Add($"{w}: the Proving pays nothing");
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index db6f52d..c4169b0 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -16,5 +16,6 @@ public partial class SystemsBoot : Node
+         Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
+         Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size
+         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
++        LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index b4c79dc..f52d4d6 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -33,6 +33,7 @@ public static class SystemsData
+         errs.AddRange(EndingTracker.Validate());
+         errs.AddRange(Wealth.Validate());
+         errs.AddRange(Bounties.Validate());
++        errs.AddRange(LabyrinthPlan.Validate());
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 9aa5d3e..ab8a6ba 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -240,6 +240,7 @@ public partial class CoreLoopTest
+         await LooseEndsTests(origin);
+         await FrontEndTests(origin);
+         await BountyTests(origin);
++        await LabyrinthPlanTests(origin);
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -488,6 +489,50 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] posted={posted} listed={listed} took={took} staged={stagedOnce} ({sname}) spawned={spawned} won={won} collected={collected} ({pay}) rats={rats}", "levels");
+     }
+ 
++    async Task LabyrinthPlanTests(Vector3 origin)
++    {
++        // ---- 12/04 the seven labyrinths as one structure: plan + ward lessons + the Proving + map states
++        var errs = LabyrinthPlan.Validate();
++        LabyrinthPlan.Install();
++        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; var stage0 = Bounties.Stage;
++        Bounties.Stage = null;
++        bool seven = LabyrinthPlan.All.Count == 7 && LabyrinthPlan.All.All(e => e.Rooms.Count == 6 && e.LessonRoom != "")
++                     && LabyrinthPlan.Of("dawnlight").LessonWard == "Resonant";
++        StoryFlags.ClearPrefix("labyrinth.aqua.");
++        bool unknown = LabyrinthPlan.StateOf("aqua") is LabyrinthPlan.State.Unknown or LabyrinthPlan.State.Rumoured or LabyrinthPlan.State.Found;
++        // the block-out's "Pyre" ward now reads (it was dropped before: only internal names parsed)
++        var lv = Blockout.Build(this, "aqua", origin + new Vector3(0, 0, 400), null, spawnFoes: true);
++        await Frames(4);
++        bool lesson = lv.FoesByRoom.TryGetValue("aqua_r2", out var r2) && r2.Any(e => Remiris.AI.EnemyWard.Of(e) is { Power: Polarity.Thermal });
++        var kit = lv.Proving;
++        bool shut = kit != null && !kit.Begin();
++        StoryFlags.Set("labyrinth.aqua.walk"); StoryFlags.Set("labyrinth.aqua.cleared");
++        bool cleared = LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Cleared && LabyrinthPlan.MapLine("aqua").Contains("Proving");
++        bool began = kit != null && kit.Begin() && kit.Running is BountyStage;
++        var bs = kit?.Running as BountyStage;
++        await Frames(2);
++        bool warded = bs != null && bs.Live.Any(e => Remiris.AI.EnemyWard.Of(e) is { Power: Polarity.Thermal });
++        bool once = kit != null && !kit.Begin();
++        int before = Purse.Marks;
++        for (int i = 0; i < 5 && bs != null && IsInstanceValid(bs) && !bs.Ended; i++) { bs.KillAll(); await Frames(3); }
++        bool paid = StoryFlags.Has("labyrinth.aqua.proving") && Purse.Marks == before + LabyrinthPlan.Of("aqua").ProvingMarks
++                    && LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Proven;
++        before = Purse.Marks;
++        bool again = kit != null && kit.Begin();
++        var bs2 = kit?.Running as BountyStage;
++        for (int i = 0; i < 5 && bs2 != null && IsInstanceValid(bs2) && !bs2.Ended; i++) { bs2.KillAll(); await Frames(3); }
++        bool practice = again && Purse.Marks == before;
++        StoryFlags.Set("labyrinth.aqua.trial"); StoryFlags.Set("labyrinth.aqua.own_step");
++        bool mastered = LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Mastered;
++        lv.QueueFree();
++        foreach (var n in GetChildren().OfType<Remiris.AI.EnemyAI>().ToList()) n.QueueFree();
++        await Frames(2);
++        Bounties.Stage = stage0; StoryFlags.Load(flags0);
++        Check(errs.Count == 0 && seven && unknown && lesson && shut && cleared && began && warded && once && paid && practice && mastered,
++            "labyrinths: the plan joins all seven (six rooms in the pattern, a room whose fight teaches a ward the power breaks), the Proving stone in the Keeper hall is dark until cleared, runs three waves with wards, pays once then runs as practice, and the map state follows the flags",
++            $"errs=[{string.Join("; ", errs)}] seven={seven} unknown={unknown} lesson={lesson} shut={shut} cleared={cleared} began={began} warded={warded} once={once} paid={paid} practice={practice} mastered={mastered} marks0={m0}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/UI/MapPage.cs b/scripts/Remiris/UI/MapPage.cs
+index b80273b..5209fa3 100644
+--- a/scripts/Remiris/UI/MapPage.cs
++++ b/scripts/Remiris/UI/MapPage.cs
+@@ -69,6 +69,8 @@ public partial class MapPage : Control
+         var me = WorldMap.PlayerAt?.Invoke();
+         var reg = me is { } m ? WorldMap.RegionAt(m.x, m.z) : null;
+         _about.Text = reg != null && reg.Id != "lucendra" ? WorldCodex.About(reg.Id) : "";
++        if (reg != null) foreach (var lab in LabyrinthPlan.All.Where(l => l.Region == reg.Id))
++            { string line = LabyrinthPlan.MapLine(lab.Id); if (line.Length > 0) _about.Text = (_about.Text.Length > 0 ? _about.Text + "\n" : "") + line; }
+         _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
+         var mk = WorldMap.QuestMarker();
+         var near = WorldMap.NearestToQuest();
+@@ -166,7 +168,7 @@ public partial class MapPage : Control
+             foreach (var p in WorldMap.Places.Where(WorldMap.PlaceKnown))
+             {
+                 var c = ToPx(p.X, p.Z);
+-                if (p.Kind == "labyrinth") DrawRect(new Rect2(c - new Vector2(5, 5), new Vector2(10, 10)), InkC);
++                if (p.Kind == "labyrinth") DrawLabyrinth(p, c);
+                 else if (p.Kind == "camp") DrawLine(c - new Vector2(5, 5), c + new Vector2(5, 5), Pin, 2f);
+                 else DrawCircle(c, 3.5f, InkC);
+             }
+@@ -192,6 +194,30 @@ public partial class MapPage : Control
+             }
+         }
+ 
++        /// <summary>12/04: a labyrinth's square shows how far the player is in it (<see cref="LabyrinthPlan.State"/>).</summary>
++        void DrawLabyrinth(WorldMap.Place p, Vector2 c)
++        {
++            var lab = LabyrinthPlan.ByPlace(p.Id);
++            var st = lab == null ? LabyrinthPlan.State.Cleared : LabyrinthPlan.StateOf(lab.Id);
++            var box = new Rect2(c - new Vector2(5, 5), new Vector2(10, 10));
++            var gold = new Color("#B8862E");
++            switch (st)
++            {
++                case LabyrinthPlan.State.Unknown or LabyrinthPlan.State.Rumoured or LabyrinthPlan.State.Found:
++                    DrawRect(box, InkC, false, 1.5f); break;
++                case LabyrinthPlan.State.Walked:
++                    DrawRect(box, InkC, false, 1.5f); DrawRect(new Rect2(box.Position + new Vector2(0, 5), new Vector2(10, 5)), InkC); break;
++                case LabyrinthPlan.State.Cleared:
++                    DrawRect(box, InkC); break;
++                case LabyrinthPlan.State.Proven:
++                    DrawRect(box, InkC); DrawArc(c, 9f, 0f, Mathf.Tau, 24, InkC, 1.5f); break;
++                case LabyrinthPlan.State.Trialled:
++                    DrawRect(box, InkC); DrawRect(box.Grow(2f), gold, false, 2f); break;
++                default:
++                    DrawRect(box, gold); DrawRect(box.Grow(2f), InkC, false, 1.5f); break;
++            }
++        }
++
+         void DashedCircle(Vector2 c, float r, Color col)
+         {
+             const int seg = 40;
+diff --git a/tools/gen_labyrinth_plan.py b/tools/gen_labyrinth_plan.py
+new file mode 100644
+index 0000000..a638d2c
+--- /dev/null
++++ b/tools/gen_labyrinth_plan.py
+@@ -0,0 +1,195 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests and progression thread 12/04. The seven labyrinths as one structure.
++
++Reads what already exists (data/labyrinths/labyrinths.json for the rooms and the King's Trial, data/levels/<id>_blockout.json
++for the foes, data/bosses for the Keepers and trial bosses, data/quests/q_lab_*, q_trial_*, q_own_* for the quests,
++data/world/map.json for the place) and writes:
++
++  data/labyrinths/plan.json             one row per labyrinth: room flow (role in the gain/rule/test/mix/pressure/hold
++                                        pattern, what it teaches, the puzzle kit, the fight in it and its ward lesson),
++                                        the reward ladder, the quests, the map place and the states the map shows.
++  data/encounters/enc_lab_<id>_proving.json
++                                        the Proving: a repeatable combat trial in the Keeper's hall once the labyrinth is
++                                        cleared. It teaches the new power in a fight: wards it answers, then two at once,
++                                        then a foe warded in the power itself (no power answers its own ward: swap, parry
++                                        close or wear it down with the blade). First win pays; later runs are practice.
++
++Systems/LabyrinthPlan.cs reads plan.json. Run: python3 tools/gen_labyrinth_plan.py
++"""
++import json, os, re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++P = lambda *a: os.path.join(ROOT, *a)
++
++
++def load(path):
++    txt = open(path, encoding="utf-8").read()
++    txt = re.sub(r'^\s*//.*$', '', txt, flags=re.M)
++    return json.loads(txt)
++
++
++# internal power id -> what the player reads (Shared/Elements.cs)
++SHOW = {"Thermal": "Pyre", "Kinetic": "Hoarfrost", "Electrostatic": "Volt", "Aqua": "Aqua",
++        "Resonant": "Thrum", "Luminous": "Dawnlight", "Gravitational": "Draw"}
++BY_SHOW = {v: k for k, v in SHOW.items()}
++# AI/EnemyWard.Answers: which powers break which ward
++ANSWERS = {"Thermal": ["Aqua", "Kinetic"], "Kinetic": ["Thermal", "Resonant"], "Electrostatic": ["Aqua", "Gravitational"],
++           "Aqua": ["Kinetic", "Electrostatic"], "Resonant": ["Gravitational", "Luminous"],
++           "Gravitational": ["Resonant", "Electrostatic"], "Luminous": ["Gravitational", "Thermal"]}
++
++
++def answered_by(power):
++    """The wards this power breaks, in wheel order."""
++    return [w for w, by in ANSWERS.items() if power in by]
++
++
++def norm_ward(w):
++    if not w: return ""
++    return w if w in ANSWERS else BY_SHOW.get(w, w)
++
++
++# the Proving's pay on the first win, by the act the labyrinth opens in (money scale 12/04: keepers pay 100 to 600)
++PROVING_PAY = {1: 80, 2: 150, 3: 220, 4: 300, 5: 400}
++ROLES = ["gain", "rule", "test", "mix", "pressure", "hold"]
++ROLE_TEXT = {
++    "gain": "the power arrives and is used once, safely",
++    "rule": "one rule of the power, shown with nothing else in the way",
++    "test": "the rule again, with a cost for getting it wrong",
++    "mix": "the power with an element or a power already held",
++    "pressure": "the same under a clock, foes or both",
++    "hold": "everything at once, and the labyrinth's virtue choice",
++}
++MAP_STATES = [
++    {"id": "unknown", "map": "not drawn"},
++    {"id": "rumoured", "map": "a dashed square where the stories put it", "flag": "labyrinth.<id>.known or the region rumoured"},
++    {"id": "found", "map": "an open square at the gate", "flag": "the place revealed on the map"},
++    {"id": "walked", "map": "half-inked: the rooms are done, the Keeper waits", "flag": "labyrinth.<id>.walk"},
++    {"id": "cleared", "map": "inked: the power is yours, the Proving is open", "flag": "labyrinth.<id>.cleared"},
++    {"id": "proven", "map": "inked with a ring: the Proving won", "flag": "labyrinth.<id>.proving"},
++    {"id": "trialled", "map": "gold edge: the King's Trial passed", "flag": "labyrinth.<id>.trial"},
++    {"id": "mastered", "map": "gold: your own step passed, the Ascension fork open", "flag": "labyrinth.<id>.own_step"},
++]
++
++
++def rooms_of(b):
++    rs = b.get("rooms") or b.get("sites") or []
++    return [r for r in rs if re.search(r"_r\d$", r.get("id", ""))]
++
++
++def fight_of(room):
++    foes = room.get("foes") or []
++    if not foes: return None
++    count = {}
++    for f in foes:
++        count[f.get("body", "?")] = count.get(f.get("body", "?"), 0) + 1
++    wards = [{"body": f.get("body"), "ward": norm_ward(f.get("ward", "")), "tier": f.get("tier", 1)} for f in foes if f.get("ward")]
++    return {"foes": count, "wards": wards}
++
++
++def proving(lab, power, act):
++    wards = answered_by(power)
++    a1, a2 = wards[0], wards[1] if len(wards) > 1 else wards[0]
++    pack = "thrall_pack" if act >= 1 else "thrall"
++    leader = "thrall_warden" if act >= 3 else "cult_adept"
++    extra = "skirler" if act >= 2 else "thrall"
++    waves = [
++        {"note": f"The lesson: a {SHOW[a1]} ward, which {SHOW[power]} breaks.",
++         "foes": [{"kind": "thrall", "count": 2 + min(act, 3)}, {"kind": "cult_adept", "count": 1, "ward": a1}]},
++        {"note": f"Two wards at once ({SHOW[a1]} and {SHOW[a2]}): mark both, then the blade.",
++         "foes": [{"kind": pack, "count": 2}, {"kind": "cult_adept", "count": 1, "ward": a1}, {"kind": "cult_adept", "count": 1, "ward": a2},
++                  {"kind": extra, "count": 1 if act >= 2 else 2}]},
++        {"note": f"A {SHOW[power]} ward: your new power does not answer itself. Swap to {SHOW[ANSWERS[power][0]]} or {SHOW[ANSWERS[power][1]]}, parry close, or wear it down with the blade.",
++         "foes": [{"kind": leader, "count": 1, "boss": True, "ward": power}, {"kind": pack, "count": 1 + min(act, 3)}]},
++    ]
++    return {
++        "id": f"enc_lab_{lab['id']}_proving",
++        "draft": True,
++        "title": f"The Proving: {lab['name']}",
++        "act": str(act),
++        "scene": lab["scene"],
++        "quest": "",
++        "order": "after",
++        "goal": f"Win the Proving with {SHOW[power]}.",
++        "win": "all_down",
++        "teaches": f"{SHOW[power]} in a fight: the wards it breaks ({', '.join(SHOW[w] for w in wards)}), two at once, and the one it cannot.",
++        "ends_on": "The last of the third wave down.",
++        "repeat": True,
++        "powers": True,
++        "waves": waves,
++    }
++
++
++def main():
++    labs = load(P("data/labyrinths/labyrinths.json"))
++    pattern = labs["rules"]["pattern"]
++    assert pattern == ROLES, pattern
++    places = {p["id"]: p for p in load(P("data/world/map.json"))["places"]}
++    out = []
++    for lab in labs["labyrinths"]:
++        lid, power = lab["id"], lab["power"]
++        b = load(P(f"data/levels/{lid}_blockout.json"))
++        brooms = {r["id"]: r for r in rooms_of(b)}
++        qlab = load(P(f"data/quests/q_lab_{lid}.json"))
++        act = int(qlab["acts"][0])
++        keeper = lab["firstPass"]["keeper"]
++        kdata = load(P(keeper["data"]))
++        tdata = load(P(f"data/bosses/trial_{lid}.json"))
++        rooms = []
++        lesson = None
++        for r in sorted(lab["firstPass"]["rooms"], key=lambda r: r["order"]):
++            assert r["id"] in brooms, f"{lid}: room {r['id']} not in the block-out"
++            fight = fight_of(brooms[r["id"]])
++            row = {"id": r["id"], "order": r["order"], "name": r["name"], "role": ROLES[r["order"] - 1],
++                   "teaches": r.get("teaches", ""), "puzzle": r.get("puzzle", ""), "kit": r.get("kit", []),
++                   "virtueRoom": bool(r.get("virtueRoom")), "failure": r.get("failure", "reset_room")}
++            if fight:
++                row["fight"] = fight
++                for w in fight["wards"]:
++                    if w["ward"] in ANSWERS and power in ANSWERS[w["ward"]] and lesson is None:
++                        lesson = {"room": r["id"], "ward": w["ward"], "foe": w["body"]}
++            rooms.append(row)
++        assert len(rooms) == 6, lid
++        place = f"w_lab_{lid}"
++        assert place in places, place
++        enc = proving(lab, power, act)
++        pay = PROVING_PAY[act]
++        with open(P(f"data/encounters/{enc['id']}.json"), "w", encoding="utf-8") as f:
++            f.write("// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.\n")
++            json.dump(enc, f, indent=2, ensure_ascii=False); f.write("\n")
++        fl = lab["flags"]
++        out.append({
++            "id": lid, "power": power, "shows": SHOW[power], "name": lab["name"], "virtue": lab["virtue"], "act": act,
++            "unlock": lab["unlock"], "gate": lab["gate"], "region": places[place]["region"], "place": place,
++            "quests": {"walk": f"q_lab_{lid}", "trial": f"q_trial_{lid}", "own": f"q_own_{lid}"},
++            "rooms": rooms,
++            "wardLesson": lesson,
++            "keeper": {"boss": keeper["boss"], "name": keeper["name"], "marks": kdata.get("rewardMarks", 0), "gives": kdata.get("rewards", [])},
++            "proving": {"encounter": enc["id"], "opensOn": fl["cleared"], "where": "the Keeper's hall, at the reset stone",
++                        "flag": f"labyrinth.{lid}.proving", "marks": pay, "xp": "M", "repeat": "practice, no pay"},
++            "kingsTrial": {"boss": f"trial_{lid}", "opensOn": lab["secondPass"]["opensOn"], "goal": lab["secondPass"]["kingsTrial"]["goal"],
++                           "marks": tdata.get("rewardMarks", 0), "flag": fl["trial"]},
++            "ownStep": {"needsTier": lab["secondPass"]["ownStep"]["needsTier"], "flag": fl["ownStep"], "gives": f"ascension.fork.{lid}"},
++            "ladder": [
++                {"step": "walk", "flag": fl["walk"], "gives": "the six rooms; the reset stone by the Keeper's door"},
++                {"step": "keeper", "flag": fl["keeper"], "gives": f"{', '.join(kdata.get('rewards', [])) or 'story'}; {kdata.get('rewardMarks', 0)} marks"},
++                {"step": "cleared", "flag": fl["cleared"], "gives": f"power.{lid} ({SHOW[power]}); quest xp L"},
++                {"step": "proving", "flag": f"labyrinth.{lid}.proving", "gives": f"{pay} marks, xp M (first win)"},
++                {"step": "trial", "flag": fl["trial"], "gives": f"{tdata.get('rewardMarks', 0)} marks; quest xp"},
++                {"step": "own", "flag": fl["ownStep"], "gives": f"ascension.fork.{lid}; quest xp L"},
++            ],
++        })
++    data = {
++        "_comment": "[DRAFT - Claude] generated by tools/gen_labyrinth_plan.py (quests thread 12/04). Edit the tool, not this file.",
++        "schemaVersion": 1, "status": "DRAFT",
++        "roles": ROLE_TEXT, "mapStates": MAP_STATES, "provingPay": PROVING_PAY,
++        "labyrinths": out,
++    }
++    with open(P("data/labyrinths/plan.json"), "w", encoding="utf-8") as f:
++        json.dump(data, f, indent=1, ensure_ascii=False); f.write("\n")
++    for l in out:
++        les = l["wardLesson"]
++        print(f"{l['id']:10} act {l['act']}  lesson {les['room'] + ' ' + les['ward'] if les else 'NONE'}  proving {l['proving']['marks']}")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

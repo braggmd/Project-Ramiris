@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+dw_r4_ward:n1,P2 main story,The Deep Warren (Draw),Draw,Shepherd's hunter,It's gone quiet. Why has it gone quiet?,"natural and conversational; a real person at a real distance; lift on the last word, do not over-sell the question",grieving,3,3.6,6,"Narrator: note by note, until the Warden is standing in silence.",dw_r4_ward:n1,1/1,,The first Draw hit on the Warden's Thrum ward,

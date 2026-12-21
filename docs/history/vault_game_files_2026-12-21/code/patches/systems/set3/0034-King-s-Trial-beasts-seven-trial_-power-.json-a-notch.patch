@@ -1,0 +1,1543 @@
+From fddc740612b7cb82f1e393d3805ff1785e737658 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 23:16:35 +0000
+Subject: [PATCH] King's Trial beasts: seven trial_<power>.json (a notch harder
+ than each Keeper, one Trial rule each); FightDriver healable Trial of
+ Kindness (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/trial_aqua.json            | 192 +++++++++++++++++++++++
+ data/bosses/trial_dawnlight.json       | 208 +++++++++++++++++++++++++
+ data/bosses/trial_draw.json            | 203 ++++++++++++++++++++++++
+ data/bosses/trial_hoarfrost.json       | 199 +++++++++++++++++++++++
+ data/bosses/trial_pyre.json            | 201 ++++++++++++++++++++++++
+ data/bosses/trial_thrum.json           | 175 +++++++++++++++++++++
+ data/bosses/trial_volt.json            | 205 ++++++++++++++++++++++++
+ scripts/Remiris/Systems/FightDriver.cs |  35 ++++-
+ 8 files changed, 1417 insertions(+), 1 deletion(-)
+ create mode 100644 data/bosses/trial_aqua.json
+ create mode 100644 data/bosses/trial_dawnlight.json
+ create mode 100644 data/bosses/trial_draw.json
+ create mode 100644 data/bosses/trial_hoarfrost.json
+ create mode 100644 data/bosses/trial_pyre.json
+ create mode 100644 data/bosses/trial_thrum.json
+ create mode 100644 data/bosses/trial_volt.json
+
+diff --git a/data/bosses/trial_aqua.json b/data/bosses/trial_aqua.json
+new file mode 100644
+index 00000000..69d566e7
+--- /dev/null
++++ b/data/bosses/trial_aqua.json
+@@ -0,0 +1,192 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_aqua",
++  "name": "The Sludge Mercy",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 2550,
++  "tier": 3,
++  "startWard": "Thermal",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "undertow"
++    },
++    {
++      "stage": 1,
++      "addMove": "sore_burst"
++    },
++    {
++      "stage": 2,
++      "addMove": "tide_wall"
++    },
++    {
++      "stage": 3,
++      "addMove": "drown_hold"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_aqua_in",
++    "firstBreak": "mus_trial_aqua_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.aqua.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "aqua_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 450,
++  "virtue": "Kindness",
++  "story": "His Echo walked past the child. Heal everything here, the copy too.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_aqua_warren_pool",
++      "shape": "the Warren Pool: a wounded Rabbit Folk child at the last door; black sludge pools fed by the copy"
++    },
++    "moves": [
++      {
++        "id": "undertow",
++        "name": "Undertow",
++        "kind": "pull",
++        "windup": 0.81,
++        "active": 1.5,
++        "recover": 0.8,
++        "damage": 9,
++        "range": 10,
++        "tell": {
++          "sight": "the water runs toward her",
++          "sound": "a gulp"
++        },
++        "defend": "move against it or stand on a basin rim",
++        "fromStage": 0,
++        "does": "Pulls the player 4 m; she follows with a slow arm sweep",
++        "cooldown": 4.5
++      },
++      {
++        "id": "sore_burst",
++        "name": "Sore burst",
++        "kind": "area",
++        "windup": 0.99,
++        "active": 0.4,
++        "recover": 0.9,
++        "damage": 18,
++        "range": 5,
++        "tell": {
++          "sight": "a black blister swells on her side",
++          "sound": "wet pop"
++        },
++        "defend": "back off; Aqua cleanses the blister before it bursts",
++        "fromStage": 1,
++        "does": "Leaves a sludge pool 6 s (slow)",
++        "answer": [
++          "aqua"
++        ],
++        "cooldown": 6.3
++      },
++      {
++        "id": "tide_wall",
++        "name": "Tide wall",
++        "kind": "wave",
++        "windup": 1.26,
++        "active": 1.5,
++        "recover": 1.0,
++        "damage": 23,
++        "range": 26,
++        "tell": {
++          "sight": "she rises and the water draws back",
++          "sound": "a roar building"
++        },
++        "defend": "jump the low part of the wave (marked by foam)",
++        "fromStage": 2,
++        "does": "A wave crosses the hall",
++        "cooldown": 9.9
++      },
++      {
++        "id": "drown_hold",
++        "name": "Drown hold",
++        "kind": "grab",
++        "windup": 0.9,
++        "active": 2.5,
++        "recover": 1.2,
++        "damage": 28,
++        "range": 3,
++        "tell": {
++          "sight": "her hands sink below the surface",
++          "sound": "silence"
++        },
++        "defend": "dodge sideways; if caught, mash out (hold-only option)",
++        "fromStage": 3,
++        "does": "A grab that holds under water; never kills, leaves the player at 1 health at worst",
++        "cooldown": 10.8
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Thermal",
++        "addMove": "undertow"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "sore_burst",
++        "wardIf": {
++          "afterAqua": "Kinetic",
++          "afterHoarfrost": "Aqua"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "tide_wall"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "drown_hold"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.5,
++      "attackTokens": 1,
++      "duringReform": "drinks from the nearest uncleansed basin"
++    },
++    "hooks": [
++      {
++        "id": "basin",
++        "count": 5,
++        "does": "black sludge source; cleansing one (Aqua held 4 s) clears its ring of sludge and calms her for 6 s"
++      }
++    ],
++    "healable": {
++      "power": "Aqua",
++      "casts": 6,
++      "calms": true,
++      "killFails": true,
++      "rule": "Six Aqua casts that land calm it and pass the Trial; each landed cast slows it 10% for the rest of the fight. Bringing it to 0 health fails the Trial (it was a copy of someone's mercy)"
++    },
++    "healThings": "The Trial is to heal everything in the hidden area, the thing attacking the player too"
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "onKill": [
++    "labyrinth.aqua.trial_failed"
++  ]
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_dawnlight.json b/data/bosses/trial_dawnlight.json
+new file mode 100644
+index 00000000..f3f29c8c
+--- /dev/null
++++ b/data/bosses/trial_dawnlight.json
+@@ -0,0 +1,208 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_dawnlight",
++  "name": "The King's Shadow, returned",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 3450,
++  "tier": 3,
++  "startWard": "per_build",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "shadow_step"
++    },
++    {
++      "stage": 1,
++      "addMove": "your_kit"
++    },
++    {
++      "stage": 2,
++      "addMove": "crown_fall"
++    },
++    {
++      "stage": 3,
++      "addMove": "eclipse"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_dawnlight_in",
++    "firstBreak": "mus_trial_dawnlight_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.dawnlight.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "dawnlight_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 900,
++  "virtue": "Patience",
++  "story": "The First King never lit the seventh socket. Fight only in the light you make.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_dawnlight_tomb_night",
++      "shape": "the tomb hall at night: the slow sun gone down, seven empty sockets in the door; light only where the player makes it"
++    },
++    "moves": [
++      {
++        "id": "shadow_step",
++        "name": "Shadow step",
++        "kind": "teleport",
++        "windup": 0.36,
++        "active": 0.1,
++        "recover": 0.5,
++        "damage": 21,
++        "range": 15,
++        "tell": {
++          "sight": "the light in the room dims toward one spot",
++          "sound": "a breath out"
++        },
++        "defend": "turn to the dim spot",
++        "fromStage": 0,
++        "does": "Appears behind the player and strikes",
++        "cooldown": 3.6
++      },
++      {
++        "id": "your_kit",
++        "name": "Your kit",
++        "kind": "copy",
++        "windup": 0.63,
++        "active": 0.3,
++        "recover": 0.7,
++        "damage": 18,
++        "range": 12,
++        "tell": {
++          "sight": "his hand takes one of your powers' colours",
++          "sound": "your cast sound, deeper"
++        },
++        "defend": "answer with a different power",
++        "fromStage": 0,
++        "does": "Casts the player's most used power at them (like the Reader's stolen clause)",
++        "cooldown": 4.5
++      },
++      {
++        "id": "crown_fall",
++        "name": "Crown fall",
++        "kind": "area",
++        "windup": 1.17,
++        "active": 0.4,
++        "recover": 1.0,
++        "damage": 30,
++        "range": 7,
++        "tell": {
++          "sight": "a ring of the old crown's gold above the player",
++          "sound": "a single bell, far off"
++        },
++        "defend": "leave the ring",
++        "fromStage": 1,
++        "does": "",
++        "cooldown": 8.1,
++        "unblockable": true
++      },
++      {
++        "id": "eclipse",
++        "name": "Eclipse",
++        "kind": "arena",
++        "windup": 1.6,
++        "active": 6.0,
++        "recover": 1.0,
++        "damage": 0,
++        "range": 32,
++        "tell": {
++          "sight": "the light wells go out one by one",
++          "sound": "low choir"
++        },
++        "defend": "relight a well (Dawnlight or Pyre) to make a safe circle",
++        "fromStage": 2,
++        "does": "Darkness: his steps are silent and his hits +30%",
++        "answer": [
++          "dawnlight",
++          "pyre"
++        ],
++        "cooldown": 13.5
++      },
++      {
++        "id": "last_order",
++        "name": "Last order",
++        "kind": "duel",
++        "windup": 0.45,
++        "active": 0.2,
++        "recover": 0.5,
++        "damage": 23,
++        "range": 3,
++        "tell": {
++          "sight": "he drops all powers and raises the plain blade",
++          "sound": "silence"
++        },
++        "defend": "parry",
++        "fromStage": 3,
++        "does": "Final phase: blade and parry only, ward gone; he tells the player to stop waiting",
++        "cooldown": 2.25
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "per_build",
++        "addMove": "shadow_step"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "your_kit"
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "crown_fall"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "eclipse",
++        "also": [
++          "last_order"
++        ]
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        8
++      ],
++      "aggression": 0.75,
++      "attackTokens": 2,
++      "duringReform": "speaks to the echo, which does not answer"
++    },
++    "hooks": [
++      {
++        "id": "the_echo",
++        "count": 1,
++        "does": "the First King's echo keeps writing; standing beside it during a re-form wait heals 10% once per wait (Patience)"
++      },
++      {
++        "id": "light_well",
++        "count": 4,
++        "does": "light the player makes with Dawnlight; Dawnlight answers wear his ward 1.5x inside one"
++      }
++    ],
++    "dark": {
++      "rule": "strongest in the dark: outside light the player made he takes half damage and re-forms 2 s faster; inside it he is a Keeper again"
++    }
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_draw.json b/data/bosses/trial_draw.json
+new file mode 100644
+index 00000000..0ad9f49f
+--- /dev/null
++++ b/data/bosses/trial_draw.json
+@@ -0,0 +1,203 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_draw",
++  "name": "The Strung Warden-king",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 3000,
++  "tier": 3,
++  "startWard": "Gravitational",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "strung_lunge"
++    },
++    {
++      "stage": 1,
++      "addMove": "pull_down"
++    },
++    {
++      "stage": 2,
++      "addMove": "hear_you"
++    },
++    {
++      "stage": 3,
++      "addMove": "cut_strings"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_draw_in",
++    "firstBreak": "mus_trial_draw_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.draw.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "draw_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 450,
++  "virtue": "Humility",
++  "story": "The First King would not let the Corps carry him and never reached the bottom.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_draw_well_bottom",
++      "shape": "the Bottom of the Well: total dark, 20 m, a Listener waiting at the edge"
++    },
++    "moves": [
++      {
++        "id": "strung_lunge",
++        "name": "Strung lunge",
++        "kind": "gap_close",
++        "windup": 0.8,
++        "active": 0.4,
++        "recover": 0.9,
++        "damage": 22,
++        "range": 10,
++        "tell": {
++          "sight": "the strings over him go taut",
++          "sound": "rope creak above"
++        },
++        "defend": "dodge sideways; the strings pull him straight",
++        "fromStage": 0,
++        "does": "The Shepherd's strings throw him at the last sound the player made",
++        "cooldown": 4
++      },
++      {
++        "id": "warden_maul",
++        "name": "Warden maul",
++        "kind": "melee",
++        "windup": 0.9,
++        "active": 0.3,
++        "recover": 1.0,
++        "damage": 26,
++        "range": 3.2,
++        "tell": {
++          "sight": "his arms rise, strings slack",
++          "sound": "a groan from the dark"
++        },
++        "defend": "parry",
++        "fromStage": 0,
++        "does": "A two-armed crush",
++        "cooldown": 3
++      },
++      {
++        "id": "pull_down",
++        "name": "Down the well",
++        "kind": "pull",
++        "windup": 1.2,
++        "active": 1.5,
++        "recover": 0.8,
++        "damage": 10,
++        "range": 12,
++        "tell": {
++          "sight": "pebbles roll toward him",
++          "sound": "a deep thrum"
++        },
++        "defend": "hold still: moving makes noise he hears",
++        "fromStage": 1,
++        "does": "His Draw: a 12 m well that pulls toward him for 1.5 s",
++        "cooldown": 9
++      },
++      {
++        "id": "hear_you",
++        "name": "He hears you",
++        "kind": "area",
++        "windup": 1.0,
++        "active": 0.4,
++        "recover": 0.8,
++        "damage": 18,
++        "range": 6,
++        "tell": {
++          "sight": "nothing: it is dark",
++          "sound": "his breath stops"
++        },
++        "defend": "stop moving; let the Listener carry you",
++        "fromStage": 2,
++        "does": "In total dark he strikes where he last heard the player",
++        "cooldown": 7
++      },
++      {
++        "id": "cut_strings",
++        "name": "Strings cut",
++        "kind": "buff",
++        "windup": 1.5,
++        "active": 0.5,
++        "recover": 0.5,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "the strings above go slack and fall",
++          "sound": "a long snap"
++        },
++        "defend": "-",
++        "fromStage": 3,
++        "does": "Free of the Shepherd he slows but hits 20% harder",
++        "cooldown": 30
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Gravitational",
++        "addMove": "strung_lunge",
++        "also": [
++          "warden_maul"
++        ]
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "pull_down",
++        "wardIf": {
++          "afterThrum": "Luminous",
++          "afterVolt": "Resonant"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "hear_you"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "cut_strings"
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.65,
++      "attackTokens": 2,
++      "duringReform": "the strings pull him back to the middle"
++    },
++    "hooks": [
++      {
++        "id": "listener",
++        "count": 1,
++        "does": "a Listener of the Corps; hold interact beside them to be carried (silent) for 6 s"
++      }
++    ],
++    "dark": {
++      "rule": "fought in total dark: the player sees only what a Listener's touch or their own light shows; letting a Listener carry them the last stretch is the Trial (Humility). He hunts by sound",
++      "carry": "while carried the player cannot attack and he cannot hear them"
++    }
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_hoarfrost.json b/data/bosses/trial_hoarfrost.json
+new file mode 100644
+index 00000000..99a4f73c
+--- /dev/null
++++ b/data/bosses/trial_hoarfrost.json
+@@ -0,0 +1,199 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_hoarfrost",
++  "name": "The Rime Bride, returned",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 1950,
++  "tier": 3,
++  "startWard": "Aqua",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "mirror_step"
++    },
++    {
++      "stage": 1,
++      "addMove": "ice_lance"
++    },
++    {
++      "stage": 2,
++      "addMove": "copy_cast"
++    },
++    {
++      "stage": 3,
++      "addMove": "frost_veil"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_hoarfrost_in",
++    "firstBreak": "mus_trial_hoarfrost_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.hoarfrost.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "hoarfrost_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 225,
++  "virtue": "Chastity",
++  "story": "He stood at the edge for years, alone. Cross with someone.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_hoarfrost_bridal_hall",
++      "shape": "the Bridal Hall: one long bridge over a chasm that holds only while two cross it in step"
++    },
++    "moves": [
++      {
++        "id": "mirror_step",
++        "name": "Mirror step",
++        "kind": "teleport",
++        "windup": 0.5,
++        "active": 0.1,
++        "recover": 0.5,
++        "damage": 14,
++        "range": 6,
++        "tell": {
++          "sight": "her outline doubles",
++          "sound": "a pane of ice cracking"
++        },
++        "defend": "watch which outline moves first",
++        "fromStage": 0,
++        "does": "She steps to the player's mirror point across the bridge",
++        "cooldown": 4
++      },
++      {
++        "id": "ice_lance",
++        "name": "Ice lance",
++        "kind": "ranged",
++        "windup": 0.9,
++        "active": 0.3,
++        "recover": 0.8,
++        "damage": 20,
++        "range": 18,
++        "tell": {
++          "sight": "a lance grows from her palm",
++          "sound": "a high whine"
++        },
++        "defend": "dodge or break it with Pyre",
++        "fromStage": 1,
++        "does": "A straight lance along the bridge",
++        "cooldown": 5
++      },
++      {
++        "id": "copy_cast",
++        "name": "Your last two",
++        "kind": "copy",
++        "windup": 1.0,
++        "active": 0.6,
++        "recover": 0.8,
++        "damage": 18,
++        "range": 12,
++        "tell": {
++          "sight": "she raises the hand the player last cast with",
++          "sound": "the player's own cast, slowed"
++        },
++        "defend": "do not repeat yourself",
++        "fromStage": 2,
++        "does": "Copies the player's last TWO casts, one beat late (the Trial: one more than the Keeper)",
++        "cooldown": 7
++      },
++      {
++        "id": "frost_veil",
++        "name": "Frost veil",
++        "kind": "area",
++        "windup": 1.3,
++        "active": 3.0,
++        "recover": 0.8,
++        "damage": 10,
++        "range": 7,
++        "tell": {
++          "sight": "mist pours off her veil",
++          "sound": "breath freezing"
++        },
++        "defend": "step out of the mist or burn it away",
++        "fromStage": 3,
++        "does": "A freezing mist that slows the player 40%",
++        "cooldown": 12
++      },
++      {
++        "id": "bridge_break",
++        "name": "Out of step",
++        "kind": "arena",
++        "windup": 1.8,
++        "active": 0.5,
++        "recover": 1.0,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "the bridge planks frost white under one walker",
++          "sound": "boards groaning"
++        },
++        "defend": "cross in step with your partner",
++        "fromStage": 3,
++        "does": "While the player and their companion are out of step the bridge stops holding under the one ahead",
++        "cooldown": 16
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Aqua",
++        "addMove": "mirror_step"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "ice_lance",
++        "wardIf": {
++          "afterPyre": "Kinetic",
++          "afterVolt": "Thermal"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "copy_cast"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "frost_veil",
++        "also": [
++          "bridge_break"
++        ]
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.65,
++      "attackTokens": 2,
++      "duringReform": "walks back to the far end of the bridge and waits"
++    },
++    "hooks": [
++      {
++        "id": "partner",
++        "count": 1,
++        "does": "a companion or the freed guide spirit crosses beside the player; in step, the bridge holds"
++      }
++    ]
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_pyre.json b/data/bosses/trial_pyre.json
+new file mode 100644
+index 00000000..d96824de
+--- /dev/null
++++ b/data/bosses/trial_pyre.json
+@@ -0,0 +1,201 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_pyre",
++  "name": "The Cinder King",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 2050,
++  "tier": 3,
++  "startWard": "per_build",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "lamp_slam"
++    },
++    {
++      "stage": 1,
++      "addMove": "drink_fire"
++    },
++    {
++      "stage": 2,
++      "addMove": "lamp_relight"
++    },
++    {
++      "stage": 3,
++      "addMove": "cinder_rush"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_pyre_in",
++    "firstBreak": "mus_trial_pyre_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.pyre.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "pyre_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 150,
++  "virtue": "Temperance",
++  "story": "The Fourth King lit every lamp he could and the roof came down on him. Light only the last one.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_pyre_store_below",
++      "shape": "the Store Below: a long cellar of lamps, every one unlit but the last"
++    },
++    "moves": [
++      {
++        "id": "lamp_slam",
++        "name": "Lamp slam",
++        "kind": "melee",
++        "windup": 0.7,
++        "active": 0.25,
++        "recover": 0.8,
++        "damage": 21,
++        "range": 3,
++        "tell": {
++          "sight": "a lamp-iron raised two-handed",
++          "sound": "glass rattling"
++        },
++        "defend": "dodge sideways",
++        "fromStage": 0,
++        "does": "An overhead slam; the floor lamps nearby flare",
++        "cooldown": 2.6
++      },
++      {
++        "id": "drink_fire",
++        "name": "Drink the fire",
++        "kind": "buff",
++        "windup": 1.2,
++        "active": 1.5,
++        "recover": 0.6,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "he leans into the nearest lit lamp",
++          "sound": "a long inhale"
++        },
++        "defend": "put the lamp out (blade swing beside it)",
++        "fromStage": 1,
++        "does": "Heals 4% and strengthens his ward for each lit lamp within 6 m",
++        "cooldown": 10
++      },
++      {
++        "id": "lamp_relight",
++        "name": "Every lamp",
++        "kind": "summon",
++        "windup": 1.0,
++        "active": 0.5,
++        "recover": 0.5,
++        "damage": 0,
++        "range": 0,
++        "tell": {
++          "sight": "his free hand opens toward the dark lamps",
++          "sound": "a match strike, many times"
++        },
++        "defend": "only one lamp must burn: snuff the rest",
++        "fromStage": 2,
++        "does": "Relights two dark lamps; the Trial is lost if the player lights any lamp but the last one",
++        "cooldown": 12
++      },
++      {
++        "id": "cinder_rush",
++        "name": "Cinder rush",
++        "kind": "gap_close",
++        "windup": 0.8,
++        "active": 0.6,
++        "recover": 1.0,
++        "damage": 25,
++        "range": 12,
++        "tell": {
++          "sight": "embers stream off his back",
++          "sound": "a furnace door opening"
++        },
++        "defend": "side-dodge; he cannot turn mid-rush",
++        "fromStage": 3,
++        "does": "A burning straight-line rush that leaves a fire trail for 4 s",
++        "cooldown": 8
++      },
++      {
++        "id": "roof_fall",
++        "name": "The roof comes down",
++        "kind": "area",
++        "windup": 1.6,
++        "active": 0.6,
++        "recover": 1.2,
++        "damage": 28,
++        "range": 8,
++        "tell": {
++          "sight": "dust falls in a ring above him",
++          "sound": "timbers groaning"
++        },
++        "defend": "leave the ring",
++        "fromStage": 3,
++        "does": "The cellar roof drops in an 8 m ring: the Fourth King's own failure, thrown at the player",
++        "cooldown": 14,
++        "unblockable": true
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "per_build",
++        "addMove": "lamp_slam"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "drink_fire"
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "lamp_relight"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "cinder_rush",
++        "also": [
++          "roof_fall"
++        ]
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.65,
++      "attackTokens": 2,
++      "duringReform": "relights the nearest dark lamp"
++    },
++    "hooks": [
++      {
++        "id": "lamp",
++        "count": 12,
++        "does": "lit lamps feed his ward and his drink_fire; snuffing one with a blade swing beside it starves him"
++      },
++      {
++        "id": "last_lamp",
++        "count": 1,
++        "does": "the only lamp the Trial lets the player light; lighting any other fails Temperance"
++      }
++    ]
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_thrum.json b/data/bosses/trial_thrum.json
+new file mode 100644
+index 00000000..37dd891a
+--- /dev/null
++++ b/data/bosses/trial_thrum.json
+@@ -0,0 +1,175 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_thrum",
++  "name": "The Bellwright, twice-rung",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 2900,
++  "tier": 3,
++  "startWard": "Kinetic",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "toll"
++    },
++    {
++      "stage": 1,
++      "addMove": "double_toll"
++    },
++    {
++      "stage": 2,
++      "addMove": "rattle_wave"
++    },
++    {
++      "stage": 3,
++      "addMove": "silence"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_thrum_in",
++    "firstBreak": "mus_trial_thrum_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.thrum.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "thrum_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 600,
++  "virtue": "Charity",
++  "story": "His Echo still stands at the door, because he is still alive. Give something real.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_thrum_twelfth_door",
++      "shape": "the Twelfth Door: the Ironroot bells hung before a door that asks for the crown"
++    },
++    "moves": [
++      {
++        "id": "toll",
++        "name": "Toll",
++        "kind": "area",
++        "windup": 0.75,
++        "active": 0.4,
++        "recover": 0.8,
++        "damage": 14,
++        "range": 6,
++        "tell": {
++          "sight": "a root lifts its bell",
++          "sound": "one bell on the beat"
++        },
++        "defend": "dodge on the off-beat",
++        "fromStage": 0,
++        "does": "A ring of sound on every second beat Rings twice as long (the Trial).",
++        "cooldown": 1.49
++      },
++      {
++        "id": "double_toll",
++        "name": "Double toll",
++        "kind": "area",
++        "windup": 0.75,
++        "active": 1.2,
++        "recover": 0.8,
++        "damage": 18,
++        "range": 9,
++        "tell": {
++          "sight": "two roots lift",
++          "sound": "two bells, a half-beat apart"
++        },
++        "defend": "dodge twice, on each bell",
++        "fromStage": 1,
++        "does": " Rings twice as long (the Trial).",
++        "cooldown": 2.97
++      },
++      {
++        "id": "rattle_wave",
++        "name": "Rattle wave",
++        "kind": "wave",
++        "windup": 1.49,
++        "active": 2.0,
++        "recover": 1.0,
++        "damage": 21,
++        "range": 24,
++        "tell": {
++          "sight": "every leaf turns silver",
++          "sound": "rising rattle for two beats"
++        },
++        "defend": "jump on the downbeat",
++        "fromStage": 2,
++        "does": "A ground wave across the clearing Rings twice as long (the Trial).",
++        "cooldown": 5.94
++      },
++      {
++        "id": "silence",
++        "name": "Silence",
++        "kind": "debuff",
++        "windup": 1.66,
++        "active": 4.0,
++        "recover": 0.8,
++        "damage": 0,
++        "range": 24,
++        "tell": {
++          "sight": "the bells stop swinging",
++          "sound": "every sound cuts out"
++        },
++        "defend": "keep the beat yourself: the beat ring keeps pulsing if on; strikes still count on the beat",
++        "fromStage": 3,
++        "does": "4 s with no music or tells; Humility test",
++        "cooldown": 11.97
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Kinetic",
++        "addMove": "toll"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "double_toll",
++        "wardIf": {
++          "afterThrum": "Thermal",
++          "afterPyre": "Electrostatic"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "rattle_wave"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "silence"
++      }
++    ],
++    "ai": {
++      "stationary": true,
++      "attackTokens": 2,
++      "duringReform": "rings a bell that heals 5%"
++    },
++    "hooks": [
++      {
++        "id": "bell",
++        "count": 4,
++        "does": "striking a bell with Thrum on the beat rings it and stuns him 1 s; all four rung in one bar opens a 4 s stagger"
++      }
++    ],
++    "given": "the player has given one power's tier away at the door until the hidden area ends (story DRAFT); the fight assumes one tier lower"
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/data/bosses/trial_volt.json b/data/bosses/trial_volt.json
+new file mode 100644
+index 00000000..afeda289
+--- /dev/null
++++ b/data/bosses/trial_volt.json
+@@ -0,0 +1,205 @@
++{
++  "schemaVersion": 2,
++  "status": "DRAFT",
++  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "id": "trial_volt",
++  "name": "The Linesman, full ring",
++  "kind": "trial",
++  "body": "thrall_warden",
++  "health": 2300,
++  "tier": 3,
++  "startWard": "Aqua",
++  "reformMax": 4,
++  "staggerSeconds": 3.5,
++  "phases": [
++    {
++      "stage": 0,
++      "addMove": "line_whip"
++    },
++    {
++      "stage": 1,
++      "addMove": "arc_jump"
++    },
++    {
++      "stage": 2,
++      "addMove": "switch_flip"
++    },
++    {
++      "stage": 3,
++      "addMove": "ring_surge"
++    }
++  ],
++  "music": {
++    "intro": "mus_trial_volt_in",
++    "firstBreak": "mus_trial_volt_full",
++    "reform": "stg_ward_turn",
++    "finisher": "stg_finisher"
++  },
++  "onWin": [
++    "labyrinth.volt.trial"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "volt_trial_door",
++    "hintAfter": 2,
++    "assistAfter": 4
++  },
++  "rewardMarks": 375,
++  "virtue": "Diligence",
++  "story": "He tested the last switch a third time and left it. Finish the whole line.",
++  "fight": {
++    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
++    "arena": {
++      "scene": "lab_volt_unfinished_line",
++      "shape": "the Unfinished Line: the circuit that feeds the seal's weakest point, 12 nodes on a full ring of rails"
++    },
++    "moves": [
++      {
++        "id": "line_whip",
++        "name": "Line whip",
++        "kind": "ranged",
++        "windup": 0.54,
++        "active": 0.3,
++        "recover": 0.7,
++        "damage": 16,
++        "range": 9,
++        "tell": {
++          "sight": "a cable lifts off the floor",
++          "sound": "a rising whine"
++        },
++        "defend": "parry or jump the cable",
++        "fromStage": 0,
++        "does": "A lashing live cable",
++        "cooldown": 2.7
++      },
++      {
++        "id": "arc_jump",
++        "name": "Arc jump",
++        "kind": "teleport",
++        "windup": 0.36,
++        "active": 0.2,
++        "recover": 0.5,
++        "damage": 21,
++        "range": 20,
++        "tell": {
++          "sight": "two nodes spark together",
++          "sound": "crack"
++        },
++        "defend": "watch which node sparks: he lands there",
++        "fromStage": 1,
++        "does": "He jumps node to node and strikes on landing",
++        "cooldown": 5.4
++      },
++      {
++        "id": "switch_flip",
++        "name": "Switch flip",
++        "kind": "arena",
++        "windup": 1.0,
++        "active": 0.5,
++        "recover": 0.5,
++        "damage": 0,
++        "range": 30,
++        "tell": {
++          "sight": "he reaches for a post",
++          "sound": "a heavy clunk"
++        },
++        "defend": "break the node he's mending (any hit) before the flip finishes",
++        "fromStage": 2,
++        "does": "Re-lights up to 3 broken nodes",
++        "cooldown": 9.0
++      },
++      {
++        "id": "ring_surge",
++        "name": "Ring surge",
++        "kind": "area",
++        "windup": 1.44,
++        "active": 1.0,
++        "recover": 1.0,
++        "damage": 30,
++        "range": 30,
++        "tell": {
++          "sight": "every live node glows white",
++          "sound": "the whine stops"
++        },
++        "defend": "stand on dry ground away from rails, or break a node in your path",
++        "fromStage": 3,
++        "does": "Every live node arcs to its neighbours; damage only along the rails",
++        "cooldown": 12.6,
++        "unblockable": true
++      },
++      {
++        "id": "full_ring",
++        "name": "The full ring",
++        "kind": "area",
++        "windup": 1.5,
++        "active": 1.0,
++        "recover": 1.0,
++        "damage": 22,
++        "range": 30,
++        "tell": {
++          "sight": "every node on the line lights at once",
++          "sound": "a rising hum"
++        },
++        "defend": "finish the line before it closes",
++        "fromStage": 3,
++        "does": "All live nodes fire together; the Unfinished Line must be finished in one go, no rest (the Trial)",
++        "cooldown": 12
++      }
++    ],
++    "phases": [
++      {
++        "stage": 0,
++        "trigger": "start",
++        "ward": "Aqua",
++        "addMove": "line_whip"
++      },
++      {
++        "stage": 1,
++        "trigger": "ward_break_1",
++        "ward": "reform_rule",
++        "addMove": "arc_jump",
++        "wardIf": {
++          "afterVolt": "Thermal",
++          "afterHoarfrost": "Kinetic"
++        }
++      },
++      {
++        "stage": 2,
++        "trigger": "ward_break_2",
++        "ward": "reform_rule",
++        "addMove": "switch_flip"
++      },
++      {
++        "stage": 3,
++        "trigger": "ward_break_3",
++        "ward": "none",
++        "addMove": "ring_surge",
++        "also": [
++          "full_ring"
++        ]
++      }
++    ],
++    "ai": {
++      "preferredRange": [
++        2,
++        6
++      ],
++      "aggression": 0.65,
++      "attackTokens": 2,
++      "duringReform": "mends two nodes"
++    },
++    "hooks": [
++      {
++        "id": "node",
++        "count": 12,
++        "does": "while 4 or more nodes are live his ward re-forms 3 s faster and his strikes chain along the rails"
++      },
++      {
++        "id": "water_channel",
++        "count": 2,
++        "does": "wet floor carries his line_whip 4 m further; freezing it (Hoarfrost) stops that"
++      }
++    ]
++  },
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
++}
+\ No newline at end of file
+diff --git a/scripts/Remiris/Systems/FightDriver.cs b/scripts/Remiris/Systems/FightDriver.cs
+index 6bb0959e..23d67794 100644
+--- a/scripts/Remiris/Systems/FightDriver.cs
++++ b/scripts/Remiris/Systems/FightDriver.cs
+@@ -30,6 +30,10 @@ public sealed class FightPlan
+     public float ReformHeal;
+     public sealed record Hook(string Id, int Count, string Does);
+     public readonly List<Hook> Hooks = new();
++    /// <summary>Trial of Kindness: this many landed casts of <see cref="HealPower"/> calm it (pass); killing it fails.</summary>
++    public int HealCasts;
++    public string HealPower = "";
++    public bool KillFails;
+     /// <summary>Health fraction where the fight stops for a story beat, and what it is: "spare" (Wade kneels), "finisher"
+     /// (Cassius stops and says the player's name), "stalemate" (Celestial tier 3), "walk_away" (Wade's first meeting).</summary>
+     public float StopAt = -1f;
+@@ -97,6 +101,12 @@ public sealed class FightPlan
+             if (f.TryGetProperty("hooks", out var hk) && hk.ValueKind == JsonValueKind.Array)
+                 foreach (var h in hk.EnumerateArray())
+                     plan.Hooks.Add(new Hook(h.GetProperty("id").GetString(), h.TryGetProperty("count", out var hc) ? hc.GetInt32() : 1, h.TryGetProperty("does", out var hd) ? hd.GetString() : ""));
++            if (f.TryGetProperty("healable", out var hl) && hl.ValueKind == JsonValueKind.Object)
++            {
++                plan.HealCasts = hl.TryGetProperty("casts", out var hc2) ? hc2.GetInt32() : 0;
++                plan.HealPower = hl.TryGetProperty("power", out var hp2) ? hp2.GetString() : "";
++                plan.KillFails = hl.TryGetProperty("killFails", out var kf) && kf.ValueKind == JsonValueKind.True;
++            }
+             if (meeting.Length > 0 && f.TryGetProperty("meetings", out var mt))
+                 foreach (var m in mt.EnumerateArray())
+                     if (m.GetProperty("id").GetString() == meeting && m.TryGetProperty("endsAt", out var ea) && ea.GetSingle() > 0f)
+@@ -223,7 +233,7 @@ public sealed class FightDriver
+         if (health <= 0f)
+         {
+             if (Plan.AtZeroMove.Length > 0 && !_zeroFired) { _zeroFired = true; Begin(Plan.MoveById(Plan.AtZeroMove)); }
+-            else if (State == Step.Idle) { Stop("done", 0f); return null; }
++            else if (State == Step.Idle) { Stop(Plan.KillFails ? "failed" : "done", 0f); return null; }
+         }
+ 
+         if (State != Step.Idle)
+@@ -285,6 +295,18 @@ public sealed class FightDriver
+         return from[_rng.Next(from.Count)];
+     }
+ 
++    /// <summary>Landed casts of the heal power so far (Trial of Kindness).</summary>
++    public int HealsLanded { get; private set; }
++    /// <summary>A cast landed on the boss. On a healable Trial beast, the heal power counts toward calming it.</summary>
++    public void CastLanded(string power)
++    {
++        if (Stopped || Plan.HealCasts <= 0 || power != Plan.HealPower) return;
++        HealsLanded++;
++        if (HealsLanded >= Plan.HealCasts) Stop("calmed", 0f);
++    }
++    /// <summary>How much slower the healable beast moves and winds up after the casts landed so far (10% each).</summary>
++    public float HealSlow => Plan.HealCasts > 0 ? Mathf.Min(0.6f, 0.1f * HealsLanded) : 0f;
++
+     // ------------------------------------------------------------------ re-form wait, ward picks, arena hooks
+ 
+     /// <summary>A re-form wait began: what the boss does (the data's duringReform text) and the share of health it heals.</summary>
+@@ -369,6 +391,8 @@ public sealed class FightDriver
+         {
+             ("archon_cassius", "", "", "finisher"), ("army_wade", "", "seal_break_duel", "spare"), ("army_wade", "", "shepherd_pens", "walk_away"),
+             ("celestial", "tier2", "", "done"), ("celestial", "tier3", "", "stalemate"),
++            ("trial_pyre", "", "", "done"), ("trial_hoarfrost", "", "", "done"), ("trial_volt", "", "", "done"), ("trial_aqua", "", "", "failed"),
++            ("trial_thrum", "", "", "done"), ("trial_draw", "", "", "done"), ("trial_dawnlight", "", "", "done"),
+             ("keeper_linesman", "", "", "done"), ("keeper_drowned_mercy", "", "", "done"), ("keeper_bellwright", "", "", "done"), ("keeper_kings_shadow", "", "", "done"),
+         };
+         foreach (var (id, part, meeting, expect) in runs)
+@@ -440,6 +464,15 @@ public sealed class FightDriver
+             if (bell.Tick(0.1f, 3f, 1f) != null) errs.Add("hooks self-test: the Bellwright attacked while staggered");
+             if (Mathf.Abs(bell.Plan.ReformHeal - 0.05f) > 0.001f) errs.Add("hooks self-test: the Bellwright's re-form heal is not 5%");
+         }
++        var ta = FightDriver.For("trial_aqua", e);
++        if (ta != null)
++        {
++            for (int i = 0; i < 5; i++) ta.CastLanded("Aqua");
++            ta.CastLanded("Pyre");
++            if (ta.Stopped) errs.Add("hooks self-test: the Sludge Mercy calmed before six Aqua casts");
++            ta.CastLanded("Aqua");
++            if (ta.StopKind != "calmed") errs.Add("hooks self-test: six Aqua casts did not calm the Sludge Mercy");
++        }
+         var dm = FightDriver.For("keeper_drowned_mercy", e);
+         if (dm != null)
+         {
+-- 
+2.43.0
+

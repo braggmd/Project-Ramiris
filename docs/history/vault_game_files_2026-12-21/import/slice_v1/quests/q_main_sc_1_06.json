@@ -1,0 +1,71 @@
+{
+  // [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown.
+  "id": "q_main_sc_1_06",
+  "draft": true,
+  "kind": "main",
+  "title": "The Awakening",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_awaken",
+    "ob_yard2_intro",
+    "ob_yard2_string",
+    "ob_yard2_parry",
+    "ob_yard2_break",
+    "ob_yard2_finish",
+    "ob_yard2_wall",
+    "ob_yard2_after",
+    "at1_opening",
+    "at1_morning_brin",
+    "at1_morning_pell",
+    "at1_morning_rook",
+    "at1_morning_tovik",
+    "at1_road_pilgrim",
+    "at1_road_view",
+    "at1_road_vendor",
+    "at1_queue",
+    "at1_after",
+    "at1_home_brin",
+    "at1_home_pell",
+    "at1_home_rook",
+    "at1_home_tovik",
+    "ob_yard_intro",
+    "ob_yard_string",
+    "ob_yard_parry",
+    "ob_yard_break",
+    "ob_yard_finish",
+    "ob_yard_wall",
+    "ob_yard_after"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The player can channel. A vision of the First King's hand holding a flame points to his first labyrinth, Pyre (Oriid, 12/02 15:21)",
+      "done": [
+        "scene:a1_awaken"
+      ]
+    },
+    {
+      "id": "fight_1_06",
+      "goal": "Get home past what waits in the ditch.",
+      "done": [
+        "fight:enc_1_06"
+      ]
+    }
+  ],
+  "done_sets": [
+    "aging.adult",
+    "labyrinth.pyre.known",
+    "quest.main_sc_1_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Rumour when the player reaches 100,000, the King's wealth (Oriid's aspiration ceiling).
+  "id": "mt_kings_purse",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Ring gossip",
+      "line": "Did you hear? Somebody in the Ring has as much gold as the King. A hundred thousand. In one purse.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Ring gossip",
+      "line": "They say the Council wants a word, and the Houses want a marriage, and the Syndicate wants the address."
+    }
+  ],
+  "need": [
+    "purse.kingly"
+  ]
+}

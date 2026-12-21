@@ -1,0 +1,96 @@
+{
+  // [DRAFT - Claude] First pass. Tests Kindness. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_aqua",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Azure Shallows",
+  "acts": [
+    "2"
+  ],
+  "where": "azure_shallows",
+  "heard": [
+    "labyrinth.aqua.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_aqua_echo",
+    "lab_aqua_keeper",
+    "bf_drowned_mercy_intro",
+    "as_door",
+    "as_door_saiya",
+    "as_exit",
+    "as_keeper_marro",
+    "as_marro",
+    "as_mercy_basin",
+    "as_mercy_clean",
+    "as_mercy_fought",
+    "as_mercy_half",
+    "as_mercy_look",
+    "as_mercy_saiya",
+    "as_mercy_thrash",
+    "as_r1",
+    "as_r1_open",
+    "as_r2",
+    "as_r2_adept",
+    "as_r2_raise",
+    "as_r2_ward",
+    "as_r3",
+    "as_r3_healed",
+    "as_r3_strike",
+    "as_r4",
+    "as_r4_binder",
+    "as_r4_clean",
+    "as_r4_saiya",
+    "as_r5",
+    "as_r5_door",
+    "as_r5_empty",
+    "as_r5_finished",
+    "as_r5_healed",
+    "as_r5_shock",
+    "as_r6",
+    "as_r6_frozen",
+    "as_r6_swept",
+    "as_saiya_after"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Azure Shallows.",
+      "done": [
+        "labyrinth.aqua.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.aqua.echo"
+      ]
+    },
+    {
+      "id": "fight_2_04a",
+      "goal": "Win the fight: The Shallows tide.",
+      "done": [
+        "fight:enc_2_04a"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.aqua.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.aqua.cleared",
+    "power.aqua"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

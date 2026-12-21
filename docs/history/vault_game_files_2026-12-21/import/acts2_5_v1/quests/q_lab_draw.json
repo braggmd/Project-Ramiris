@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] First pass. Tests Humility. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_draw",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Deep Warren",
+  "acts": [
+    "3"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "labyrinth.draw.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_draw_echo",
+    "lab_draw_listener",
+    "bf_last_listener_intro",
+    "dw_door",
+    "dw_elder",
+    "dw_exit",
+    "dw_ll_candles",
+    "dw_ll_coat",
+    "dw_ll_left",
+    "dw_ll_look",
+    "dw_ll_stay",
+    "dw_mouth",
+    "dw_r1",
+    "dw_r1_land",
+    "dw_r1_wrong",
+    "dw_r2",
+    "dw_r2_rhen",
+    "dw_r2_saiya",
+    "dw_r3",
+    "dw_r3_loop",
+    "dw_r4",
+    "dw_r4_floor",
+    "dw_r4_hook",
+    "dw_r4_pull",
+    "dw_r4_ward",
+    "dw_r5",
+    "dw_r5_lost",
+    "dw_r5_thrum",
+    "dw_r6",
+    "dw_r6_together"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Deep Warren.",
+      "done": [
+        "labyrinth.draw.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.draw.echo"
+      ]
+    },
+    {
+      "id": "fight_3_07a",
+      "goal": "Win the fight: The deepest warren's entry.",
+      "done": [
+        "fight:enc_3_07a"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Sit with the Last Listener at the well.",
+      "done": [
+        "labyrinth.draw.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.draw.cleared",
+    "power.draw"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

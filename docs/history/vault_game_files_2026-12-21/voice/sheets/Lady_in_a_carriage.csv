@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+ev_crown_carriage:open,P3 side and world,Street events,Street events,Lady in a carriage,The wheel's gone. Escort me home and I'll make it worth your while.,natural and conversational; a real person at a real distance,grieving,3,5.6,8,"(opens the scene) Act 2+, Crown Terraces. Director tag: give",ev_crown_carriage:open,1/1,,"Act 2+, Crown Terraces. Director tag: give",

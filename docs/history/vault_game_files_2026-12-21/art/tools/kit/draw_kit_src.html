@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Warren Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Deep Warren kit v1 · DRAFT</div><h1>Deep Warren Kit</h1>
+<p class="lede">The modular set for the Draw labyrinth, the Deep Warren under the Warrenkin's burrows. It is warm and dark, full of roots, with pale Listener cairns and no sky. The one cold white space is the Throne Well, cut from the First King's stone. It has the same parts as the other labyrinth kits. Room ids follow the built blockout (<code>draw_gate</code> to <code>draw_r6</code>, then the listening chamber). The Keeper here, the Last Listener, is not a fight: the player sits and hears her story.</p></header>
+<nav><a href="#s0">Materials</a><a href="#s1">Modular pieces</a><a href="#s2">States</a><a href="#s3">Conductive</a><a href="#s4">Breakables</a><a href="#s5">Rooms</a><a href="#s6">Listening chamber</a><a href="#s7">Listening and the sides</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Piece list</h3><span class="tier">ids for the build: DW_&lt;piece&gt;</span></div><div class="tw"><table id="ptbl"><tr><th>Id</th><th>Size (m)</th><th>Rooms</th><th>States</th><th>Volt</th></tr></table></div></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/scripts/levels/draw_blockout.json (rooms, sizes, rules), Claude/story/Level_design_Draw_and_Dawnlight_v1_OPTION.md, Keeper Fight Looks (the Last Listener), conduction rules from the built game.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*DRAW*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(18,12,8,.8)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+const W=2300;const DK=['#120c08','#1c130c'];const DRAWP='#6B4FA8';
+const PIECES=[
+ ['DW_door_burrow','3.2 round','draw_gate','closed, open','no (wood); iron boss carries'],
+ ['DW_floor_earth','10 x 10 tile','everywhere','dry; wet under drips','wet: within 8 m of a spark'],
+ ['DW_floor_give','8 x 8','draw_r1','solid, cracking (2 s), gone','no'],
+ ['DW_seam_draw','0.4 x 2','draw_r1 east wall','glowing; pulled to (power.draw)','no'],
+ ['DW_tunnel_crawl','1.2 x 0.9 section, 30 long','draw_r2','with hand marks; no casting','no'],
+ ['DW_cairn_listener','0.5 to 1.2','r3, r5, r6, chamber','dark, lit (candle)','no'],
+ ['DW_room_bent','12 cube','draw_r4','floor face 1 to 4; exit closed or open','no'],
+ ['DW_stone_lift','1 x 0.6','r4 loose stones, r6 stair','rest, lifted, placed','no'],
+ ['DW_stone_great','4 x 2','draw_r6 top step','rest, one pulling, two pulling, up','no'],
+ ['DW_drop_side','3 deep','draw_r5','spoil heap and a ladder back up','no'],
+ ['DW_fx_footfall','sound mark','draw_r5, the trial','heard, fading','no (sound)'],
+ ['DW_fx_drip','sound mark','draw_r5 without a guide','dripping','wet ground: within 8 m'],
+ ['DW_board_roll','2 x 2.2','listening chamber','with grammar page .8','no (wood)'],
+ ['DW_lamp_bracket','1.6','tunnels','lit, live','yes: iron'],
+ ['DW_throne','1.8 x 3.6','Throne Well top','whole, resisting (6 s pull), falling, stair','no (dry white stone)'],
+ ['DW_well_shaft','12 across, 60 deep','Throne Well','one cold white space','no'],
+ ['DW_brk_jar','1','store niches','whole, cracked, broken','no'],
+ ['DW_brk_roots','2 x 2.4','side ways','whole, cut, cleared','no']];
+const ptb=document.getElementById('ptbl');PIECES.forEach(p=>ptb.insertAdjacentHTML('beforeend',`<tr><td><code>${p[0]}</code></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`));
+const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+
+sec('s0','Materials and palette','toon bands, no outlines',560,c=>{dwWarren(c,0,0,W,560,1);
+ const M=[['Warren dark',(c,x,y)=>dwWarren(c,x,y,240,240,2),[DW.sh3,DW.sh2,DW.sh1]],['Packed earth',(c,x,y)=>dwFloor(c,x,y,240,240,3),[DW.earthL,DW.earth,DW.earthD]],['Roots',(c,x,y)=>{c.fillStyle=DW.sh2;c.fillRect(x,y,240,240);dwRoots(c,x,y,240,240,4)},[DW.root,DW.rootL]],['Listener cairn',(c,x,y)=>{c.fillStyle=DW.sh2;c.fillRect(x,y,240,240);dwCairn(c,x+120,y+225,200)},[DW.cairn,DW.cairnD]],
+  ['Lamp light',(c,x,y)=>{c.fillStyle=DW.sh1;c.fillRect(x,y,240,240);dwLamp(c,x+120,y+120,140,.9)},[DW.lamp,DW.lampL]],['Draw',(c,x,y)=>{c.fillStyle=DW.sh1;c.fillRect(x,y,240,240);dwPull(c,x+20,y+200,x+200,y+50,1)},[DW.drawD,DW.draw,DW.drawL]],['First King\'s stone',(c,x,y)=>dwWellShaft(c,x,y,240,240,5),[DW.white,DW.whiteS,DW.coldSh]],['Corps wood and iron',(c,x,y)=>{bands(c,x,y,240,240,[DW.woodL,DW.wood]);c.fillStyle=DW.iron;c.fillRect(x+90,y,60,240)},[DW.wood,DW.woodL,DW.iron]]];
+ M.forEach((m,i)=>{const x=40+i*280,y=70;m[1](c,x,y);tag(c,m[0],x+8,y+282);m[2].forEach((h,j)=>{c.fillStyle=h;c.fillRect(x+j*58,y+300,50,30);tag(c,h,x+j*58+8,y+356)})});
+ tag(c,'Warm brown dark lit by small lamps. Draw violet is kept for pull: streaks and chevrons that point at what is pulled to. The only white is the First King\'s stone.',40,40)},
+ 'There is no sky anywhere in the Warren: the top of every frame is roots and earth. Lamps are small and warm, so most of a room sits in shade. Draw (#6B4FA8 to #2A1A4A) shows as streaks converging on the pulled-to point with chevrons along them, so the direction of a pull reads at a glance. The Throne Well is cold white and lit from above, the opposite of everything around it.');
+
+sec('s1','Modular pieces','elevations; 1 m = 40 px',1320,c=>{bands(c,0,0,W,1320,DK);const k=40;
+ const cells=[
+  ['DW_door_burrow',(x,y)=>dwDoor(c,x,y,k*.9,'closed')],
+  ['DW_floor_earth',(x,y)=>dwFloor(c,x-k*3,y-k*.4,k*6,k*.4,20)],
+  ['DW_floor_give (r1)',(x,y)=>dwGiveFloor(c,x-k*3,y-k*.4,k*6,k,'cracking')],
+  ['DW_seam_draw (r1 east wall)',(x,y)=>{c.fillStyle=DW.earthD;c.fillRect(x-k*1.5,y-k*4,k*3,k*4);dwSeam(c,x,y-k*.6,k*1.6)}],
+  ['DW_tunnel_crawl (r2)',(x,y)=>{dwCrawl(c,x-k*3,y-k*.4,k*6,k*1.2);dwCrawler(c,x+k*.5,y-k*.4,k*1.1)}],
+  ['DW_cairn_listener',(x,y)=>{dwCairn(c,x-k,y,k*1.4,0);dwCairn(c,x+k,y,k*2,1)}],
+  ['DW_room_bent (r4)',(x,y)=>dwCube(c,x,y-k*2.4,k*4.6,0,{exit:2})],
+  ['DW_stone_lift',(x,y)=>{dwStone(c,x-k,y,k*1.2,'rest');dwStone(c,x+k,y,k*1.2,'lifted')}],
+  ['DW_stone_great (r6)',(x,y)=>dwGreat(c,x,y,k*1.1)],
+  ['DW_drop_side (r5)',(x,y)=>{c.fillStyle=DW.sh1;c.fillRect(x-k*1.6,y-k*3,k*3.2,k*3);dwFloor(c,x-k*3,y-k*3,k*1.4,k*.3,22);dwFloor(c,x+k*1.6,y-k*3,k*1.4,k*.3,23);dwSpoil(c,x,y,k*1.3);dwLadder(c,x+k*1.2,y,k*3,k)}],
+  ['DW_board_roll',(x,y)=>dwBoard(c,x,y,k*1.2)],
+  ['DW_lamp_bracket',(x,y)=>dwBracket(c,x,y,k*1.6)],
+  ['DW_throne (Throne Well)',(x,y)=>{c.fillStyle=DW.coldSh;c.fillRect(x-k*2,y-k*.2,k*4,k*.2);dwThrone(c,x,y-k*.2,k*1.05)}],
+  ['DW_fx_footfall',(x,y)=>{for(let i=0;i<4;i++)dwFoot(c,x-k*2+i*k*1.3,y-k*.3-(i%2)*k*.3,k*1.6,1-i*.2)}],
+  ['DW_fx_drip',(x,y)=>{dwFloor(c,x-k*2.5,y-k*.3,k*5,k*.3,24);dwDrip(c,x-k,y-k*.3,k*1.4);dwDrip(c,x+k*1.2,y-k*.3,k*1.4,.6)}],
+  ['DW_well_shaft (section)',(x,y)=>dwWellShaft(c,x-k*1.5,y-k*5,k*3,k*5,25)]];
+ const cw=W/6.3;cells.forEach((p,i)=>{const col=i%6,row=Math.floor(i/6),x=cw*.65+col*cw,y=300+row*420;c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x-cw*.45,y,cw*.9,2);p[1](x,y);tag(c,p[0],x,y+44,'center')});
+ },'The cairns are the Listeners\' marks: stacked pale stones, lit with a candle where a Listener has passed. The give floor in r1 never kills; it drops the player into the shaft where Draw is learned. The Bent Hall is drawn in section, with the face that is floor right now in light earth.');
+
+sec('s2','States','left to right in time',1560,c=>{bands(c,0,0,W,1560,DK);const k=40,cols=[420,860,1300,1740];
+ const rows=[
+  ['The Fall (draw_r1)','the floor gives way 2 s after the player stands on it; hold cast toward the seam to land soft',['solid: player stands','cracking, 2 s','gone: falling','pulled to the seam: power.draw'],(i,x,y)=>{if(i<3){dwGiveFloor(c,x-k*2.5,y+k*2,k*5,k,['solid','cracking','gone'][i]);player(c,x,y+(i===2?k*3.4:k*2),k*.8,{pose:i===2?'wave':'idle'})}else{c.fillStyle=DW.earthD;c.fillRect(x+k*1.4,y-k*.6,k*1.4,k*3.6);dwSeam(c,x+k*1.6,y+k*2.4,k*1.4);player(c,x+k*.6,y+k*2.6,k*.8,{pose:'cast',power:DRAWP});dwPull(c,x-k*2.4,y+k*1.4,x+k*1.1,y+k*1.8,.9,4)}}],
+  ['The Bent Hall (draw_r4)','aim at a face and pull: it becomes the floor; the exit is on the far face once that face is down',['floor: bottom','aim and pull','floor: right wall','far face down: exit open'],(i,x,y)=>{const s=k*3.4,cy=y+k*1.6;dwCube(c,x,cy,s,[0,0,1,2][i],{exit:2,open:i===3});const fx=[[x,cy+s/2-10],[x,cy+s/2-10],[x+s/2-10,cy],[x,cy-s/2+10]][i];c.save();c.translate(fx[0],fx[1]);c.rotate([0,0,-Math.PI/2,Math.PI][i]);player(c,0,0,k*.55,{pose:i===1?'cast':'idle',power:DRAWP});c.restore();if(i===1)dwPull(c,x,cy+k*.8,x+s/2-12,cy-k*.2,.9,4)}],
+  ['The Weight (draw_r6)','Draw lifts the small stones into a stair halfway up; the great stone takes two pulling together',['stones at rest','lift one, set it','stair halfway','both pull: the top step rises'],(i,x,y)=>{const g=y+k*2.4;dwFloor(c,x-k*2.6,g,k*5.2,k*.3,40+i);if(i===0){dwStone(c,x-k,g,k*.9);dwStone(c,x+k,g,k*.9)}if(i===1){dwStone(c,x-k*1.6,g,k*.9,'placed');dwStone(c,x+k*.3,g,k*.9,'lifted');player(c,x+k*1.6,g,k*.7,{pose:'cast',power:DRAWP})}if(i===2){for(let j=0;j<4;j++)dwStone(c,x-k*2+j*k*.95,g-j*k*.5,k*.9,'placed');player(c,x+k*1.8,g,k*.7)}if(i===3){dwGreat(c,x,g-k*.4,k*.7,'up',2);player(c,x-k*2,g,k*.7,{pose:'cast',power:DRAWP});lastListener(c,x+k*2,g,k*.75)}}],
+  ['The Dark (draw_r5)','no light at all: follow the Listener\'s footfalls; without a guide the drips mark the way; Thrum shows the path',['footfalls ahead','no guide: drips','with Thrum: path shown','side drop: spoil and ladder'],(i,x,y)=>{const g=y+k*2.4;c.fillStyle='#07050a';c.fillRect(x-k*2.8,y-k*.4,k*5.6,k*3.2);if(i===0)for(let j=0;j<4;j++)dwFoot(c,x-k*1.8+j*k*1.2,g-(j%2)*k*.3,k*1.4,.4+j*.2);if(i===1){dwDrip(c,x-k,g,k*1.2,.6);dwDrip(c,x+k,g,k*1.2,1)}if(i===2){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=hfa(DW.thrum,.7);c.lineWidth=3;for(let j=0;j<5;j++){c.beginPath();c.ellipse(x-k*2+j*k,g,k*.4,k*.12,0,0,7);c.stroke()}c.restore()}if(i===3){dwSpoil(c,x,g,k);dwLadder(c,x+k*1.1,g,k*2.4,k*.8)}}],
+  ['The Throne (Throne Well)','Draw pulls the player up to it; sitting plays his failure and drops them back. Pull the throne down for 6 s instead',['whole, at the top','sit: his Echo, then fall','pull its base, 6 s','fallen: a stair out'],(i,x,y)=>{dwWellShaft(c,x-k*2.4,y,k*4.8,k*3,50+i);const g=y+k*2.6;if(i===0)dwThrone(c,x,g,k*.7);if(i===1){dwThrone(c,x,g,k*.7);dwGhost(c,x,g-k*.4,k*.9,{crown:1,a:.6})}if(i===2){dwThrone(c,x+k*.6,g-k*.6,k*.6,'resisting');player(c,x-k*1.4,g+k*.2,k*.6,{pose:'cast',power:DRAWP})}if(i===3){dwThrone(c,x,g+k*.2,k*1.1,'stair');player(c,x+k*.6,g-k*1.4,k*.6)}}]];
+ rows.forEach((r,ri)=>{const y=140+ri*290;tag(c,r[0],48,y-50);mono(c,r[1],40,y-20);r[2].forEach((s,i)=>{const x=cols[i]+300;c.save();c.beginPath();c.rect(x-k*2.9,y-6,k*5.8,k*3.6);c.clip();r[3](i,x,y);c.restore();mono(c,s,x,y+185,'center','rgba(255,250,240,.85)',14)});c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,y+205,W,2)});
+ },'Every pull in the Warren shows the same violet streaks and chevrons, whether the player is pulling themselves to a seam, a face of the Bent Hall, a stone, or the throne. In the Dark, sound is drawn in two colours: cream rings for the Listener\'s footfalls and pale blue rings for drips. Thrum green appears only if the player holds Thrum.');
+
+sec('s3','Conductive surfaces','what carries Volt (built-game rules)',760,c=>{dwWarren(c,0,0,W,560,30);const gy=560;
+ const segs=[['Dry earth',0,(x,w)=>dwFloor(c,x,gy,w,200,31)],['Earth under drips',3,(x,w)=>{dwFloor(c,x,gy,w,200,32);c.fillStyle='rgba(60,100,150,.35)';c.fillRect(x,gy,w,200);dwDrip(c,x+w*.5,gy,60)}],['Iron lamp bracket',1,(x,w)=>{dwFloor(c,x,gy,w,200,33);dwBracket(c,x+w*.45,gy,120,1)}],['Roots',0,(x,w)=>{dwFloor(c,x,gy,w,200,34);dwRoots(c,x,gy-420,w,400,35)}],['Burrow door (wood)',0,(x,w)=>{dwFloor(c,x,gy,w,200,36);dwDoor(c,x+w/2,gy,58)}],['Listener cairn',0,(x,w)=>{dwFloor(c,x,gy,w,200,37);dwCairn(c,x+w/2,gy,120)}],['Throne Well stone',0,(x,w)=>{dwWellShaft(c,x,gy-460,w,460,38);c.fillStyle=DW.whiteS;c.fillRect(x,gy,w,200)}]];
+ const sw=W/7;segs.forEach((s,i)=>s[2](i*sw,sw));segs.forEach((s,i)=>{tag(c,s[0],i*sw+sw/2,gy+70,'center');tag(c,['no','carries (metal)','','yes, within 8 m of the spark'][s[1]],i*sw+sw/2,gy+104,'center',s[1]?DW.volt:'#fff')});
+ voltArc(c,[[sw*2.45,gy-200],[sw*2.45,gy-4]],80);voltArc(c,[[sw*2.45,gy-4],[sw*1.5,gy-4]],81,.8);c.save();c.globalCompositeOperation='lighter';G(c,sw*2.45,gy-120,sw*.5,DW.volt,.35);c.restore();
+ enemy(c,sw*1.3,gy,80,'thrall','broken');player(c,sw*.4,gy,80,{pose:'cast',power:'#C77DFF'});
+ tag(c,'the bracket is live: it shocks the ground at its foot, and the wet earth carries it on',sw*1.1,gy-260,'left',DW.volt);
+ tag(c,'Rule from the built game: dry ground, stone and mud do not carry; all metal does; wet ground carries within 8 m of the spark.',40,50);
+ },'Underground there is no rain, so dry earth never carries. Water only reaches the floor under drips (r5 and the store niches), and that patch carries within 8 m of the spark. The Corps\' iron lamp brackets are the only metal, so they are the circuit here. The burrow door\'s iron boss is metal too, but it is set in wood and does not reach the floor.');
+
+sec('s4','Breakables','whole, cracked, broken',600,c=>{bands(c,0,0,W,600,DK);const k=70;
+ const B=[['DW_brk_jar','Store jar','any hit; drops a small find. The Warrenkin keep stores in niches along the tunnels',(st,x,y)=>dwJar(c,x,y,k,st)],['DW_brk_roots','Root curtain','blade or Pyre; opens a side way to a cairn or a store niche',(st,x,y)=>dwCurtain(c,x,y,k*.8,st)]];
+ const st=['whole','cracked','shattered'];B.forEach((b,ri)=>{const y=200+ri*230;tag(c,b[1],48,y-50);mono(c,b[0],40,y-20);lb(c,b[2],40,y+8,'left','400 16px "Source Sans 3",sans-serif','rgba(255,250,240,.8)');st.forEach((s,i)=>{const x=1300+i*360;b[3](s,x,y+50);mono(c,s,x,y+90,'center')})});
+ },'The cairns never break: knocking one over is not something the game offers. The throne is the one big breakable and has its own states above.');
+
+sec('s5','Rooms in section','side view along the walk; 1 m = 11 px across, 8 px down',1060,c=>{bands(c,0,0,W,1060,DK);const ox=120,oy=330,sx=11,sy=8;const P=(z,y)=>[ox+z*sx,oy-y*sy];
+ c.fillStyle=DW.earthD;c.fillRect(0,P(0,10)[1],W,1060);c.fillStyle=DW.sh3;c.fillRect(0,0,W,P(0,10)[1]);lb(c,'the Warrenkin burrows above',40,40,'left','600 18px "Source Sans 3",sans-serif','rgba(255,250,240,.6)');
+ const cut=(z,y,w,h,col=DW.sh1)=>{const [x0,y0]=P(z,y+h);c.fillStyle=col;c.fillRect(x0,y0,w*sx,h*sy)};
+ cut(-3,0,10,3,DW.sh2);dwDoor(c,P(-3,0)[0]+8,P(0,0)[1],14,'open');
+ cut(7,-40,8,43);cut(15,-22,30,2,DW.sh2);// fall and crawl
+ cut(45,-22,14,4);cut(59,-22,12,12);cut(71,-22,4,4);
+ c.strokeStyle=DW.sh1;c.lineWidth=3*sy;c.lineCap='round';c.beginPath();const p1=P(75,-20.5),p2=P(140,-6.5);c.moveTo(...p1);c.bezierCurveTo(p1[0]+120,p1[1]-60,p2[0]-200,p2[1]+80,...p2);c.stroke();
+ [[90,-15],[105,-12],[122,-9]].forEach(([z,y])=>{cut(z,y-3,3,3)});
+ cut(140,-8,16,14);cut(156,4,20,6,DW.sh2);cut(160,-56,12,60,DW.whiteS);dwWellShaft(c,P(160,4)[0],P(160,4)[1],12*sx,60*sy,7);
+ const S=[['draw_gate','The burrow mouth',2,4],['draw_r1','The Fall (40 m shaft)',11,-40],['draw_r2','The Crawl',30,-22],['draw_r3','Asking',52,-17],['draw_r4','The Bent Hall',65,-9],['draw_r5','The Dark',105,-5],['draw_r6','The Weight',148,7],['draw_keeper','Listening chamber',166,11],['draw_pride','The Throne Well (60 m)',166,-56]];
+ S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);tag(c,q[1],x,i%2?y+44:y-14,'center',i===8?'#fff':(i===7?DW.lampL:'#fff'));});
+ const [cx,cy]=P(166,4);dwLamp(c,cx,cy,90,.6);const [tx,ty]=P(166,-2);dwThrone(c,tx,ty,10);
+ c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();[[0,1],[11,1],[11,-38],[20,-21],[44,-21],[52,-21],[65,-21],[75,-20],[140,-7],[148,-7],[160,5],[166,5]].forEach((q,i)=>{const [x,y]=P(...q);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+ const [fx,fy]=P(45,-22);tag(c,'r3 fork: right is the way; left is the loop back',fx,fy+76);
+ const tx2=180;const N=[['draw_gate','DW_door_burrow; the guide walks in on warren, escort and sentenced routes'],['draw_r1','DW_floor_give, the shaft, DW_seam_draw on the east wall: power.draw'],['draw_r2','DW_tunnel_crawl with the Corps\' hand marks; no casting'],['draw_r3','a fork; ask the guide or a Listener statue, or take the left loop'],['draw_r4','DW_room_bent, DW_stone_lift loose stones; exit on the far face'],['draw_r5','60 m of no light, three DW_drop_side, footfalls or drips'],['draw_r6','DW_stone_lift stair, DW_stone_great pulled by two, the exit door'],['chamber','the Last Listener\'s seat, the Echo, DW_board_roll; the Throne Well below']];
+ N.forEach((n,i)=>{const col=i%2,row=Math.floor(i/2);mono(c,n[0],tx2+col*1060,850+row*54,'left',DW.drawL,16);lb(c,n[1],tx2+col*1060+130,850+row*54,'left','400 17px "Source Sans 3",sans-serif','rgba(255,250,240,.85)')});
+ },'The Warren is one walk downward and back up: the Fall drops the player 40 m, the Dark climbs gently, and the Weight lifts them to the listening chamber, which sits just under the burrows. The Throne Well opens below the chamber and is the only white in the section. About 30 minutes on a first run.');
+
+sec('s6','The listening chamber and the Throne Well','draw_keeper: radius 10 m, 6 m high; not a fight',1060,c=>{dwWarren(c,0,0,W,1060,100,false);
+ const cx=360,cy=500,s=26,r=10*s;c.fillStyle=DW.earthD;c.beginPath();c.arc(cx,cy,r+20,0,7);c.fill();c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();dwFloor(c,cx-r,cy-r,r*2,r*2,101);c.restore();
+ const pl=(x,z)=>[cx+x*s,cy+r-z*s];
+ for(let i=0;i<9;i++){const a=i/9*6.28;dwCairn(c,cx+Math.cos(a)*(r-24),cy+Math.sin(a)*(r-24)+10,40)}
+ let [x,y]=pl(0,6);c.fillStyle=DW.cairnD;c.beginPath();c.arc(x,y,22,0,7);c.fill();tag(c,'k_seat: the Last Listener',x-250,y+6);
+ [x,y]=pl(0,4);c.fillStyle='#fff';c.beginPath();c.arc(x,y,10,0,7);c.fill();tag(c,'player sits here',x+20,y+6);
+ [x,y]=pl(0,9);c.save();c.globalCompositeOperation='lighter';G(c,x,y,60,'#c8c0ff',.5);c.restore();tag(c,'k_echo: the First King kneels',x+24,y-14);
+ [x,y]=pl(-6,4);c.fillStyle=DW.wood;c.fillRect(x-24,y-8,48,16);tag(c,'DW_board_roll, page .8',x-110,y+38);
+ [x,y]=pl(5.5,2.5);c.fillStyle=DW.white;c.beginPath();c.arc(x,y,40,0,7);c.fill();c.fillStyle=DW.coldSh;c.beginPath();c.arc(x,y,30,0,7);c.fill();tag(c,'the Throne Well, below',x-60,y+66);
+ [x,y]=pl(0,0);c.fillStyle=DW.sh1;c.fillRect(x-30,y-6,60,24);tag(c,'in from the Weight',x-70,y+44);
+ lb(c,'Plan',40,60,'left','700 22px "Source Sans 3",sans-serif');
+ const vx=740,vw=1060,gy=840;c.save();c.beginPath();c.rect(vx,40,vw,980);c.clip();dwWarren(c,vx,40,vw,gy-40,102,false);dwFloor(c,vx,gy,vw,200,104);
+ for(let i=0;i<7;i++)dwCairn(c,vx+60+i*vw/6.6,gy-(i%2)*10,70+(i%3)*20,1);dwLamp(c,vx+vw*.5,gy-150,420,.45);
+ for(let i=0;i<6;i++)dwGhost(c,vx+vw*.66+(i%3)*70,gy-60-(i>2?30:0),110,{ears:1,a:.4});dwGhost(c,vx+vw*.56,gy-40,120,{kneel:1,crown:1,a:.65});
+ c.fillStyle=DW.cairnD;c.beginPath();c.ellipse(vx+vw*.38,gy,70,22,0,Math.PI,0);c.fill();lastListener(c,vx+vw*.38,gy-14,150);candle(c,vx+vw*.3,gy,90);candle(c,vx+vw*.46,gy,80);
+ player(c,vx+vw*.17,gy,150,{pose:'sit',seat:DW.cairnD});dwBoard(c,vx+vw*.9,gy,60);
+ c.restore();tag(c,'View: she tells it; behind her the Echo of the First King kneels to the first hundred he changed',vx+8,30);
+ const wx=1860,ww=380;dwWellShaft(c,wx,80,ww,880,105);c.fillStyle=DW.coldSh;c.fillRect(wx,940,ww,40);dwThrone(c,wx+ww/2,300,52);c.fillStyle=DW.whiteS;c.fillRect(wx+ww*.25,300,ww*.5,12);
+ player(c,wx+ww*.5,940,90,{pose:'cast',power:DRAWP});dwPull(c,wx+ww*.5,800,wx+ww*.5,330,.8,4);
+ tag(c,'Throne Well, section',wx+8,60);tag(c,'throne at the top, 60 m up',wx+12,350);tag(c,'well floor',wx+12,1010);
+ },'Nothing attacks here. The chamber is a ring of lit cairns with the Listener\'s seat at the centre and the player seated facing her; her story can be read at the player\'s pace or as a summary, and it cannot be skipped. Behind her the Echo plays: the First King kneeling to the Warren Corps. The Throne Well opens beside the seat and is the cold white shaft at the right.');
+
+sec('s7','Listening and the sides','the Keeper, then the Trial and the Awakening',660,c=>{bands(c,0,0,W,660,DK);const pw=W/4;
+ const P=[['The Keeper: listening','sit through her story; summary counts',DW.lamp],['The Echo','the First King asks the Corps\' forgiveness',DW.lampL],['Trial: Humility','the Walk with no light; the Warden-king hunts',DW.cairn],['Awakening: Pride','pull the throne down, not up',DW.white]];
+ P.forEach((p,i)=>{const x0=i*pw,gy=540;c.save();c.beginPath();c.rect(x0+8,8,pw-16,644);c.clip();
+  if(i===3)dwWellShaft(c,x0,0,pw,gy,120);else if(i===2){c.fillStyle='#07050a';c.fillRect(x0,0,pw,gy)}else dwWarren(c,x0,0,pw,gy,120+i,true);
+  if(i===3){c.fillStyle=DW.coldSh;c.fillRect(x0,gy,pw,120)}else dwFloor(c,x0,gy,pw,120,125+i);
+  if(i===0){lastListener(c,x0+pw*.62,gy-8,140);candle(c,x0+pw*.78,gy,70);player(c,x0+pw*.25,gy,130,{pose:'sit',seat:DW.cairnD})}
+  if(i===1){for(let j=0;j<5;j++)dwGhost(c,x0+pw*.55+j*50,gy-(j%2)*20,120,{ears:1,a:.45});dwGhost(c,x0+pw*.3,gy,130,{kneel:1,crown:1,a:.7})}
+  if(i===2){c.save();c.globalAlpha=.55;enemy(c,x0+pw*.68,gy,120,'warden','windup');c.restore();c.fillStyle=DW.white;c.fillRect(x0+pw*.62,gy-250,50,10);for(let j=0;j<4;j++)dwFoot(c,x0+40+j*70,gy+30-(j%2)*14,90,.5+j*.15);player(c,x0+pw*.2,gy,120);tag(c,'she calls its moves',x0+pw*.2,gy-270)}
+  if(i===3){dwThrone(c,x0+pw*.55,gy-180,48,'falling');player(c,x0+pw*.25,gy,120,{pose:'cast',power:DRAWP});dwPull(c,x0+pw*.55,gy-150,x0+pw*.55,gy-20,.9,4);dwThrone(c,x0+pw*.7,gy+20,60,'stair')}
+  c.restore();tag(c,p[0],x0+34,50);mono(c,p[1],x0+26,82,'left','rgba(255,250,240,.85)');c.fillStyle=p[2];c.fillRect(x0+26,96,60,10)});
+ },'There are no phases because there is no fight: the reward (power.draw tier 1, the second half of the Warren charter) comes from listening to the end. The Trial is the Walk again with no light, following her by sound while the strung Warden-king (a tier 3 Warden with an adapting ward) hunts; she calls its moves. The Awakening is the throne: pull it down, and she says, "He tried for seven hundred years to do that. Thank you."');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

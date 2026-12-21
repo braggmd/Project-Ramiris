@@ -1,0 +1,3 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_reefborn_village_night_1:b,P4 barks,Ambient chatter,Ambient chatter,Mother,It rings for the old fleet. Hush.,"gentle, measured, a little rehearsed",matter-of-fact,3,3.2,5,Child: The bell rang under the water.,amb_reefborn_village_night_1:b,1/1,,Passing two idle NPCs in reefborn_village at night,
+amb_warrenrow_night_1:b,P4 barks,Ambient chatter,Ambient chatter,Mother,That's the pipes. Go to sleep.,"gentle, measured, a little rehearsed",warm,3,2.8,5,Child: There's somebody under the street. I heard them.,amb_warrenrow_night_1:b,1/1,,Passing two idle NPCs in warrenrow at night,

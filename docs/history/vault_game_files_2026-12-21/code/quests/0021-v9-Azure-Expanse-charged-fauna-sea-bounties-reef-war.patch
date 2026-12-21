@@ -1,0 +1,1585 @@
+From 9ced17e55428e27f8f0ad005abb12fac6eafa35a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 04:07:17 +0000
+Subject: [PATCH] v9: Azure Expanse charged fauna - sea bounties, reef warden
+ calming, siren and behemoth hunts, the whale road, sea drops and smith works
+ [DRAFT]
+
+- gen_loot: drop tables for koi, barnacle hulk, reef warden, azure drake, veil phantom,
+  abyssal siren and trench behemoth; 10 sea parts; the sky whale is never hunted.
+- gen_smith_work: 10 sea works (shock resist, stealth, interrupt, ward wear, reveal).
+- gen_bounties: barnacle piers, drake dusk, veil phantoms, siren fleet.
+- Systems/Fauna: seen/calmed/killed flags, FaunaWatch, sky whale wonder, siren lure for its quest.
+- gen_azure_quests: reef warden, siren, behemoth, whale road (3 of 4 with a fight).
+- FaunaTests (levels).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/drop_tables.json                | 193 +++++++++++++++++--
+ data/economy/merchants.json                  |   4 +-
+ data/economy/smith_work.json                 | 161 +++++++++++++++-
+ data/encounters/enc_az_behemoth.json         |  32 +++
+ data/encounters/enc_az_reef_sludge.json      |  34 ++++
+ data/encounters/enc_az_siren.json            |  32 +++
+ data/items/loot_items.json                   | 110 +++++++++++
+ data/quests/q_az_behemoth.json               |  44 +++++
+ data/quests/q_az_reef_warden.json            |  51 +++++
+ data/quests/q_az_siren.json                  |  50 +++++
+ data/quests/q_az_sky_whale.json              |  36 ++++
+ data/world/bounties.json                     | 166 +++++++++++++++-
+ scripts/Remiris/Systems/Fauna.cs             | 128 ++++++++++++
+ scripts/Remiris/Systems/SystemsBoot.cs       |   2 +
+ scripts/Remiris/Systems/SystemsData.cs       |   3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  32 +++
+ tools/gen_azure_quests.py                    |  97 ++++++++++
+ tools/gen_bounties.py                        |  33 +++-
+ tools/gen_loot.py                            |  29 ++-
+ tools/gen_smith_work.py                      |  26 +++
+ 20 files changed, 1244 insertions(+), 19 deletions(-)
+ create mode 100644 data/encounters/enc_az_behemoth.json
+ create mode 100644 data/encounters/enc_az_reef_sludge.json
+ create mode 100644 data/encounters/enc_az_siren.json
+ create mode 100644 data/quests/q_az_behemoth.json
+ create mode 100644 data/quests/q_az_reef_warden.json
+ create mode 100644 data/quests/q_az_siren.json
+ create mode 100644 data/quests/q_az_sky_whale.json
+ create mode 100644 scripts/Remiris/Systems/Fauna.cs
+ create mode 100644 tools/gen_azure_quests.py
+
+diff --git a/data/economy/drop_tables.json b/data/economy/drop_tables.json
+index 4b65a74..a2b0ea7 100644
+--- a/data/economy/drop_tables.json
++++ b/data/economy/drop_tables.json
+@@ -474,6 +474,177 @@
+      ]
+     }
+    ]
++  },
++  "wl_luminous_koi": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "fish_glow",
++     "chance": 1.0,
++     "count": [
++      1,
++      1
++     ]
++    }
++   ]
++  },
++  "wl_barnacle_hulk": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "barnacle_plate",
++     "chance": 0.9,
++     "count": [
++      2,
++      3
++     ]
++    },
++    {
++     "item": "shell",
++     "chance": 0.5,
++     "count": [
++      1,
++      1
++     ]
++    },
++    {
++     "item": "pearl",
++     "chance": 0.3,
++     "count": [
++      1,
++      1
++     ]
++    }
++   ]
++  },
++  "wl_reef_warden": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "reef_coral_plate",
++     "chance": 1.0,
++     "count": [
++      1,
++      2
++     ]
++    },
++    {
++     "item": "shell",
++     "chance": 1.0,
++     "count": [
++      2,
++      3
++     ]
++    }
++   ]
++  },
++  "wl_azure_drake": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "drake_scale",
++     "chance": 0.9,
++     "count": [
++      1,
++      2
++     ]
++    },
++    {
++     "item": "drake_membrane",
++     "chance": 0.6,
++     "count": [
++      1,
++      1
++     ]
++    },
++    {
++     "item": "drake_horn",
++     "chance": 0.25,
++     "count": [
++      1,
++      1
++     ]
++    }
++   ]
++  },
++  "wl_veil_phantom": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "phantom_rag",
++     "chance": 0.8,
++     "count": [
++      1,
++      2
++     ]
++    },
++    {
++     "item": "phantom_core",
++     "chance": 0.3,
++     "count": [
++      1,
++      1
++     ]
++    },
++    {
++     "item": "veilshard",
++     "chance": 0.15,
++     "count": [
++      1,
++      1
++     ]
++    }
++   ]
++  },
++  "wl_abyssal_siren": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "siren_claw",
++     "chance": 0.8,
++     "count": [
++      1,
++      2
++     ]
++    },
++    {
++     "item": "siren_lure",
++     "chance": 0.5,
++     "count": [
++      1,
++      1
++     ]
++    }
++   ]
++  },
++  "wl_trench_behemoth": {
++   "marks": null,
++   "rows": [
++    {
++     "item": "behemoth_scale",
++     "chance": 1.0,
++     "count": [
++      3,
++      5
++     ]
++    },
++    {
++     "item": "behemoth_lure",
++     "chance": 1.0,
++     "count": [
++      1,
++      3
++     ]
++    },
++    {
++     "item": "pearl",
++     "chance": 1.0,
++     "count": [
++      2,
++      4
++     ]
++    }
++   ]
+   }
+  },
+  "captains": {
+@@ -603,20 +774,20 @@
+   }
+  },
+  "model": {
+-  "lifetimeMarksFromDrops": 14881,
++  "lifetimeMarksFromDrops": 17859,
+   "byAct": [
+-   326,
+-   2351,
+-   4417,
+-   5150,
+-   2636
++   388,
++   2642,
++   4938,
++   6995,
++   2897
+   ],
+   "note": "a fighter who sells every drop at the shop rate; bounties ~14k-28k, trade far more"
+  },
+  "pacing": [
+   {
+    "act": 1,
+-   "fightIncomeBanked": 726,
++   "fightIncomeBanked": 788,
+    "bestShopGuard": 0.07,
+    "labyrinthArmour": {
+     "pyre": 0.09,
+@@ -626,7 +797,7 @@
+   },
+   {
+    "act": 2,
+-   "fightIncomeBanked": 5077,
++   "fightIncomeBanked": 5430,
+    "bestShopGuard": 0.1,
+    "labyrinthArmour": {
+     "volt": 0.12,
+@@ -636,7 +807,7 @@
+   },
+   {
+    "act": 3,
+-   "fightIncomeBanked": 12994,
++   "fightIncomeBanked": 13868,
+    "bestShopGuard": 0.13,
+    "labyrinthArmour": {
+     "thrum": 0.14,
+@@ -646,14 +817,14 @@
+   },
+   {
+    "act": 4,
+-   "fightIncomeBanked": 23144,
++   "fightIncomeBanked": 25863,
+    "bestShopGuard": 0.15,
+    "labyrinthArmour": {},
+    "dearestNewShopArmour": 9000
+   },
+   {
+    "act": 5,
+-   "fightIncomeBanked": 28780,
++   "fightIncomeBanked": 31760,
+    "bestShopGuard": 0.15,
+    "labyrinthArmour": {
+     "dawnlight": 0.18
+diff --git a/data/economy/merchants.json b/data/economy/merchants.json
+index f13fc54..0e76dcc 100644
+--- a/data/economy/merchants.json
++++ b/data/economy/merchants.json
+@@ -317,7 +317,9 @@
+    ],
+    "buys": [
+     "adept_ward_glass",
+-    "hulk_core"
++    "hulk_core",
++    "siren_lure",
++    "phantom_core"
+    ]
+   },
+   {
+diff --git a/data/economy/smith_work.json b/data/economy/smith_work.json
+index 8fc485f..3033a5d 100644
+--- a/data/economy/smith_work.json
++++ b/data/economy/smith_work.json
+@@ -16,7 +16,12 @@
+     "scream_resist": "Skirler scream stagger x(1-v) [combat hook]",
+     "chill_resist": "Chill build-up x(1-v) [combat hook]",
+     "guard_break_resist": "guard (block) meter x(1+v) [combat hook]",
+-    "cast_guard": "cast damage taken x(1-v) [combat hook]"
++    "cast_guard": "cast damage taken x(1-v) [combat hook]",
++    "shock_resist": "Charged (Volt) build-up on you x(1-v) [combat hook]",
++    "stealth": "the noise you make x(1-v) [AI hook: hearing]",
++    "interrupt": "chance your hits break a foe's cast or song x(1+v) [combat hook]",
++    "ward_wear": "ward wear from your blows x(1+v) [combat hook]",
++    "reveal": "hidden foes within v metres show [combat hook]"
+   },
+   "works": [
+     {
+@@ -277,6 +282,160 @@
+       },
+       "text": "A Hulk's shield slab across the back: 7% more guard.",
+       "partsWorth": 380
++    },
++    {
++      "id": "barnacle_crust",
++      "line": "armour",
++      "name": "Barnacle-crusted",
++      "parts": {
++        "barnacle_plate": 4
++      },
++      "marks": 140,
++      "fromAct": 1,
++      "effects": {
++        "guard": 0.03,
++        "guard_break_resist": 0.1
++      },
++      "text": "Barnacle-hulk plates over the shoulders: 3% more guard, and your guard holds a little longer.",
++      "partsWorth": 160
++    },
++    {
++      "id": "coral_plated",
++      "line": "armour",
++      "name": "Coral-plated",
++      "parts": {
++        "reef_coral_plate": 2
++      },
++      "marks": 160,
++      "fromAct": 1,
++      "effects": {
++        "guard": 0.03,
++        "cast_guard": 0.05
++      },
++      "text": "A reef warden's coral. 3% more guard, casts a little softer. The fishers will know where it came from.",
++      "partsWorth": 240
++    },
++    {
++      "id": "membrane_lined",
++      "line": "armour",
++      "name": "Membrane-lined",
++      "parts": {
++        "drake_membrane": 3
++      },
++      "marks": 260,
++      "fromAct": 2,
++      "effects": {
++        "shock_resist": 0.4
++      },
++      "text": "Azure drake wing-membrane under the coat: Charge builds 40% slower.",
++      "partsWorth": 240
++    },
++    {
++      "id": "rag_wrapped",
++      "line": "armour",
++      "name": "Rag-wrapped",
++      "parts": {
++        "phantom_rag": 4
++      },
++      "marks": 200,
++      "fromAct": 2,
++      "effects": {
++        "stealth": 0.15
++      },
++      "text": "Veil phantom rags over the buckles: you move 15% quieter.",
++      "partsWorth": 180
++    },
++    {
++      "id": "horn_tipped",
++      "line": "weapon",
++      "name": "Horn-tipped",
++      "parts": {
++        "drake_horn": 1,
++        "drake_scale": 2
++      },
++      "marks": 320,
++      "fromAct": 2,
++      "effects": {
++        "damage": 0.04,
++        "posture": 0.1
++      },
++      "text": "An azure drake's horn set at the tip: 4% more damage, guards break a tenth sooner.",
++      "partsWorth": 210
++    },
++    {
++      "id": "siren_clawed",
++      "line": "weapon",
++      "name": "Siren-clawed",
++      "parts": {
++        "siren_claw": 3
++      },
++      "marks": 380,
++      "fromAct": 3,
++      "effects": {
++        "wet_bonus": 0.15
++      },
++      "text": "Siren claws along the back edge: hits on a Wet foe deal 15% more.",
++      "partsWorth": 270
++    },
++    {
++      "id": "lure_set",
++      "line": "weapon",
++      "name": "Lure-set",
++      "parts": {
++        "siren_lure": 1
++      },
++      "marks": 600,
++      "fromAct": 3,
++      "effects": {
++        "interrupt": 0.25
++      },
++      "text": "A siren's lure in the pommel hums against a cast: your hits break foes' casts and songs a quarter more often.",
++      "partsWorth": 240
++    },
++    {
++      "id": "phantom_cored",
++      "line": "weapon",
++      "name": "Phantom-cored",
++      "parts": {
++        "phantom_core": 1
++      },
++      "marks": 500,
++      "fromAct": 3,
++      "effects": {
++        "ward_wear": 0.25
++      },
++      "text": "A veil phantom's fixed Dawnlight in the grip: your blows wear wards down a quarter faster.",
++      "partsWorth": 280
++    },
++    {
++      "id": "behemoth_scaled",
++      "line": "armour",
++      "name": "Behemoth-scaled",
++      "parts": {
++        "behemoth_scale": 3
++      },
++      "marks": 1400,
++      "fromAct": 4,
++      "effects": {
++        "guard": 0.09
++      },
++      "text": "Three of the trench behemoth's scales across the chest: 9% more guard.",
++      "partsWorth": 1260
++    },
++    {
++      "id": "trench_lantern",
++      "line": "weapon",
++      "name": "Trench-lantern",
++      "parts": {
++        "behemoth_lure": 1
++      },
++      "marks": 1500,
++      "fromAct": 4,
++      "effects": {
++        "reveal": 8
++      },
++      "text": "A behemoth lure bound to the blade: hidden foes within 8 m show in its light.",
++      "partsWorth": 1200
+     }
+   ]
+ }
+diff --git a/data/encounters/enc_az_behemoth.json b/data/encounters/enc_az_behemoth.json
+new file mode 100644
+index 0000000..97a5d3e
+--- /dev/null
++++ b/data/encounters/enc_az_behemoth.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "enc_az_behemoth",
++  "draft": true,
++  "title": "The trench behemoth",
++  "act": "4",
++  "quest": "q_az_behemoth",
++  "order": "before",
++  "goal": "Bring down the trench behemoth.",
++  "win": "boss_down",
++  "ends_on": "Bring down the trench behemoth.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_veil_phantom",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "wl_trench_behemoth",
++          "count": 1,
++          "boss": true,
++          "note": "one, a set piece; never a spawn"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_az_reef_sludge.json b/data/encounters/enc_az_reef_sludge.json
+new file mode 100644
+index 0000000..f71ea1a
+--- /dev/null
++++ b/data/encounters/enc_az_reef_sludge.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "enc_az_reef_sludge",
++  "draft": true,
++  "title": "The sludge-dumpers",
++  "act": "2",
++  "quest": "q_az_reef_warden",
++  "order": "before",
++  "goal": "Stop the cult crew dumping sludge on the reef.",
++  "win": "all_down",
++  "ends_on": "Stop the cult crew dumping sludge on the reef.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 3
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_az_siren.json b/data/encounters/enc_az_siren.json
+new file mode 100644
+index 0000000..6b7e310
+--- /dev/null
++++ b/data/encounters/enc_az_siren.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "enc_az_siren",
++  "draft": true,
++  "title": "The singer in the hulls",
++  "act": "3",
++  "quest": "q_az_siren",
++  "order": "before",
++  "goal": "Break the siren's song.",
++  "win": "boss_down",
++  "ends_on": "Break the siren's song.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_veil_phantom",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "wl_abyssal_siren",
++          "count": 1,
++          "boss": true,
++          "note": "the singer; its lure always drops for the quest"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/items/loot_items.json b/data/items/loot_items.json
+index 5789968..a9565dc 100644
+--- a/data/items/loot_items.json
++++ b/data/items/loot_items.json
+@@ -214,6 +214,116 @@
+    "art": "a cloudy lens an adept wore; it holds a faint smear of its ward",
+    "by": "[DRAFT - Claude] loot 12/04"
+   },
++  {
++   "id": "drake_membrane",
++   "name": "Drake Wing-membrane",
++   "kind": "material",
++   "price": 80,
++   "weight": 0.3,
++   "stack": 10,
++   "good": "cloth",
++   "art": "blue membrane, thin as oiled paper, a glowing vein still faintly lit",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "drake_horn",
++   "name": "Azure Drake Horn",
++   "kind": "material",
++   "price": 150,
++   "weight": 0.8,
++   "stack": 10,
++   "good": "medicine",
++   "art": "a swept-back blue-black horn, ridged, cold to the touch",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "siren_claw",
++   "name": "Siren Claw",
++   "kind": "material",
++   "price": 90,
++   "weight": 0.3,
++   "stack": 20,
++   "good": "metal",
++   "art": "a long hooked claw, eel-grey, sharp enough to shave with",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "siren_lure",
++   "name": "Siren's Lure",
++   "kind": "material",
++   "price": 240,
++   "weight": 0.4,
++   "stack": 5,
++   "good": "crystal",
++   "art": "the glowing bulb from a siren's brow; it pulses slower out of the water and hums when held to the ear",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "phantom_rag",
++   "name": "Veil Phantom Rag",
++   "kind": "material",
++   "price": 45,
++   "weight": 0.1,
++   "stack": 20,
++   "good": "cloth",
++   "art": "pale, rotten-looking cloth that is really skin; it makes no sound however you crumple it",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "phantom_core",
++   "name": "Veil Phantom Core",
++   "kind": "material",
++   "price": 280,
++   "weight": 0.5,
++   "stack": 5,
++   "good": "crystal",
++   "art": "a pale bead of fixed Dawnlight that never dims; it warms what it touches",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "barnacle_plate",
++   "name": "Barnacle-hulk Plate",
++   "kind": "material",
++   "price": 40,
++   "weight": 2.0,
++   "stack": 10,
++   "good": "metal",
++   "art": "a slab of barnacled shell, rock-grey outside, raw red inside",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "reef_coral_plate",
++   "name": "Reef Warden's Coral",
++   "kind": "material",
++   "price": 120,
++   "weight": 2.5,
++   "stack": 10,
++   "good": "crystal",
++   "art": "a plate of living coral off a reef warden's shell; its tide lines fade by the day",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "behemoth_scale",
++   "name": "Trench Behemoth Scale",
++   "kind": "material",
++   "price": 420,
++   "weight": 4.0,
++   "stack": 10,
++   "good": "metal",
++   "art": "an armoured scale the size of a shield, black with a dull blue sheen",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
++  {
++   "id": "behemoth_lure",
++   "name": "Behemoth Lure",
++   "kind": "material",
++   "price": 1200,
++   "weight": 2.0,
++   "stack": 3,
++   "good": "crystal",
++   "art": "one of the three great lures; it still pulses on the beat of the bite",
++   "by": "[DRAFT - Claude] loot 12/04"
++  },
+   {
+    "id": "padded_jack",
+    "name": "Padded Jack",
+diff --git a/data/quests/q_az_behemoth.json b/data/quests/q_az_behemoth.json
+new file mode 100644
+index 0000000..19c12ef
+--- /dev/null
++++ b/data/quests/q_az_behemoth.json
+@@ -0,0 +1,44 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "q_az_behemoth",
++  "draft": true,
++  "kind": "district",
++  "title": "What the Lures Call",
++  "acts": [
++    "4",
++    "5"
++  ],
++  "where": "azure_expanse",
++  "heard": [],
++  "start": [
++    "quest:q_az_siren"
++  ],
++  "talk": [],
++  "steps": [
++    {
++      "id": "s1",
++      "goal": "The siren's lure pulses on a slow beat, toward the trench under the Graveyard. Follow it down.",
++      "done": [
++        "fauna.seen.trench_behemoth"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "The trench behemoth. Learn the beat of its bite, strike the lures after each one.",
++      "done": [
++        "fight:enc_az_behemoth"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.az_behemoth.done"
++  ],
++  "reward": {
++    "xp": "L",
++    "marks": "L"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_az_reef_warden.json b/data/quests/q_az_reef_warden.json
+new file mode 100644
+index 0000000..70eefe9
+--- /dev/null
++++ b/data/quests/q_az_reef_warden.json
+@@ -0,0 +1,51 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "q_az_reef_warden",
++  "draft": true,
++  "kind": "district",
++  "title": "The Warden of the Reef Break",
++  "acts": [
++    "2",
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "azure_expanse",
++  "heard": [],
++  "start": [],
++  "talk": [],
++  "steps": [
++    {
++      "id": "s1",
++      "goal": "The reef boats stay in: something huge holds the reef break. Go out and see it.",
++      "done": [
++        "fauna.seen.reef_warden"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "A reef warden, wild with sludge in its tide lines. Calm it with Aqua, or put it down.",
++      "done": [
++        "fauna.calmed.reef_warden|fauna.killed.reef_warden"
++      ]
++    },
++    {
++      "id": "s3",
++      "goal": "Someone has been dumping thrall sludge on the reef. Find them.",
++      "done": [
++        "fight:enc_az_reef_sludge"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.az_reef_warden.done"
++  ],
++  "reward": {
++    "xp": "M",
++    "marks": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_az_siren.json b/data/quests/q_az_siren.json
+new file mode 100644
+index 0000000..6511e54
+--- /dev/null
++++ b/data/quests/q_az_siren.json
+@@ -0,0 +1,50 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "q_az_siren",
++  "draft": true,
++  "kind": "district",
++  "title": "The Song under the Hulls",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "azure_expanse",
++  "heard": [],
++  "start": [],
++  "talk": [],
++  "steps": [
++    {
++      "id": "s1",
++      "goal": "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.",
++      "done": [
++        "fauna.seen.abyssal_siren"
++      ]
++    },
++    {
++      "id": "s2",
++      "goal": "Break the song: hit it while it sings.",
++      "done": [
++        "fight:enc_az_siren"
++      ]
++    },
++    {
++      "id": "s3",
++      "goal": "Take the siren's lure back to the salvage master.",
++      "done": [
++        "has:siren_lure"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.az_siren.done"
++  ],
++  "reward": {
++    "xp": "M",
++    "marks": "L"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_az_sky_whale.json b/data/quests/q_az_sky_whale.json
+new file mode 100644
+index 0000000..2961e31
+--- /dev/null
++++ b/data/quests/q_az_sky_whale.json
+@@ -0,0 +1,36 @@
++// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
++{
++  "id": "q_az_sky_whale",
++  "draft": true,
++  "kind": "district",
++  "title": "The Whale Road",
++  "acts": [
++    "2",
++    "3",
++    "4",
++    "5"
++  ],
++  "where": "azure_expanse",
++  "heard": [],
++  "start": [],
++  "talk": [],
++  "steps": [
++    {
++      "id": "s1",
++      "goal": "The old windwatchers say sky whales pass over the Expanse on clear, calm days. Watch the sky there.",
++      "done": [
++        "fauna.seen.sky_whale"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.az_sky_whale.done"
++  ],
++  "reward": {
++    "xp": "S"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/world/bounties.json b/data/world/bounties.json
+index c9a7a82..0bb7ab6 100644
+--- a/data/world/bounties.json
++++ b/data/world/bounties.json
+@@ -440,13 +440,173 @@
+     190
+    ],
+    "cooldownDays": 1
++  },
++  {
++   "id": "barnacle_piers",
++   "title": "Rocks that walk on the piers",
++   "size": "small",
++   "text": "Two of the rocks on {site} got up in the night and took a pier apart. Strike them before they wake. Mind the claws.",
++   "regions": {
++    "azure_expanse": 1
++   },
++   "site": "w_saltmouth",
++   "waves": [
++    [
++     {
++      "kind": "wl_barnacle_hulk",
++      "count": [
++       2,
++       2,
++       3,
++       3,
++       3
++      ],
++      "boss": false
++     }
++    ]
++   ],
++   "pay": [
++    60,
++    80,
++    90,
++    100,
++    110
++   ],
++   "cooldownDays": 2
++  },
++  {
++   "id": "drake_dusk",
++   "title": "A drake taking the boats",
++   "size": "medium",
++   "text": "An azure drake has learned the fishing boats come in at dusk off {site}. Dodge the dive, strike on the climb.",
++   "regions": {
++    "azure_expanse": 2
++   },
++   "site": "w_reef",
++   "waves": [
++    [
++     {
++      "kind": "wl_azure_drake",
++      "count": [
++       0,
++       1,
++       1,
++       2,
++       2
++      ],
++      "boss": false
++     }
++    ],
++    [
++     {
++      "kind": "wl_azure_drake",
++      "count": [
++       0,
++       1,
++       1,
++       1,
++       1
++      ],
++      "boss": true,
++      "note": "the old drake"
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    210,
++    250,
++    300,
++    340
++   ],
++   "cooldownDays": 3
++  },
++  {
++   "id": "veil_phantoms",
++   "title": "Phantoms on the night nets",
++   "size": "medium",
++   "text": "Night fishers off {site} come back with empty nets and one fewer man. Something pale wraps them. Bring Draw or Pyre.",
++   "regions": {
++    "azure_expanse": 2
++   },
++   "site": "w_reef",
++   "waves": [
++    [
++     {
++      "kind": "wl_veil_phantom",
++      "count": [
++       0,
++       2,
++       2,
++       3,
++       3
++      ],
++      "boss": false
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    175,
++    230,
++    270,
++    300
++   ],
++   "cooldownDays": 3
++  },
++  {
++   "id": "siren_fleet",
++   "title": "The singer in the drowned fleet",
++   "size": "large",
++   "text": "Salvagers working the drowned fleet out from {site} hear singing under the hulls and walk into the water. Break the song: hit it while it sings.",
++   "regions": {
++    "azure_expanse": 3
++   },
++   "site": "w_saltmouth",
++   "waves": [
++    [
++     {
++      "kind": "wl_veil_phantom",
++      "count": [
++       0,
++       0,
++       2,
++       2,
++       3
++      ],
++      "boss": false
++     }
++    ],
++    [
++     {
++      "kind": "wl_abyssal_siren",
++      "count": [
++       0,
++       0,
++       1,
++       1,
++       1
++      ],
++      "boss": true,
++      "note": "the singer"
++     }
++    ]
++   ],
++   "pay": [
++    0,
++    0,
++    540,
++    625,
++    700
++   ],
++   "cooldownDays": 4
+   }
+  ],
+  "model": {
+   "lifetimeMarks": {
+-   "casual": 5322,
+-   "keen": 14192,
+-   "devoted": 28384
++   "casual": 4877,
++   "keen": 13006,
++   "devoted": 26011
+   },
+   "daysPerAct": [
+    10,
+diff --git a/scripts/Remiris/Systems/Fauna.cs b/scripts/Remiris/Systems/Fauna.cs
+new file mode 100644
+index 0000000..50f0ef3
+--- /dev/null
++++ b/scripts/Remiris/Systems/Fauna.cs
+@@ -0,0 +1,128 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.AI;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: what the Azure Expanse's charged fauna leave in the story. Three flags a
++/// creature can raise, read by quest steps and the codex:
++///   fauna.seen.&lt;creature&gt;    the player came near one (FaunaWatch; the sky whale from far off: it is a sight, not a target)
++///   fauna.calmed.&lt;creature&gt;  Aqua calmed it (the combat thread's fauna kit calls <see cref="Calmed"/>; the reef warden)
++///   fauna.killed.&lt;creature&gt;  one died (the death hook)
++/// Creatures are named without the "wl_" body prefix (reef_warden, sky_whale). The sky whale is never hunted (ecology.json,
++/// canon): no drop table, no bounty, and seeing it is the "whale road" wonder.</summary>
++public static class Fauna
++{
++    public const string SeenPrefix = "fauna.seen.", CalmedPrefix = "fauna.calmed.", KilledPrefix = "fauna.killed.";
++    public const string WonderFlag = "wonder.sky_whale.seen";
++    /// <summary>Never hunted, never on a board, never a drop.</summary>
++    public static readonly string[] NeverHunted = { "sky_whale" };
++    /// <summary>Never on a board: Aqua calms the reef warden (its quest), the trench behemoth is one set piece.</summary>
++    public static readonly string[] NeverPosted = { "sky_whale", "reef_warden", "trench_behemoth" };
++    public static readonly string[] Charged = { "luminous_koi", "reef_warden", "azure_drake", "barnacle_hulk", "sky_whale", "veil_phantom", "abyssal_siren", "trench_behemoth" };
++    public static float SeeReach = 35f;
++    public static readonly Dictionary<string, float> Reach = new() { ["sky_whale"] = 160f, ["trench_behemoth"] = 70f, ["azure_drake"] = 50f };
++    public const string WonderLine = "A sky whale passes over, slow as weather. Nobody hunts them. You can see why.";
++
++    public static event Action<string> FirstSeen, FirstCalmed, Died;
++    static bool _installed;
++
++    /// <summary>The creature a body is ("" = not charged fauna): its "creature" meta, its "kind" meta or its def id, without "wl_".</summary>
++    public static string CreatureOf(Node n)
++    {
++        if (n == null) return "";
++        string id = n.HasMeta("creature") ? n.GetMeta("creature").AsString() : n.HasMeta("kind") ? n.GetMeta("kind").AsString() : n is EnemyAI e && e.Def != null ? e.Def.Id : "";
++        if (id.StartsWith("wl_")) id = id[3..];
++        return Charged.Contains(id) ? id : "";
++    }
++
++    public static bool HasSeen(string c) => StoryFlags.Has(SeenPrefix + c);
++
++    /// <summary>Note a creature seen. True the first time.</summary>
++    public static bool Seen(string c, Remiris.Player.PlayerController p = null)
++    {
++        if (string.IsNullOrEmpty(c) || HasSeen(c)) return false;
++        StoryFlags.Set(SeenPrefix + c);
++        Codex.Seen(c);
++        if (c == "sky_whale") { StoryFlags.Set(WonderFlag); p?.Post(WonderLine); Achievements.Note("wonder.sky_whale"); }
++        FirstSeen?.Invoke(c);
++        return true;
++    }
++
++    /// <summary>Aqua calmed it (the combat thread's fauna kit calls this). True the first time.</summary>
++    public static bool Calmed(string c)
++    {
++        if (c != null && c.StartsWith("wl_")) c = c[3..];
++        if (string.IsNullOrEmpty(c)) return false;
++        Seen(c);
++        RunStats.Bump("calmed");
++        if (StoryFlags.Has(CalmedPrefix + c)) return false;
++        StoryFlags.Set(CalmedPrefix + c);
++        FirstCalmed?.Invoke(c);
++        return true;
++    }
++
++    public static void Killed(string c)
++    {
++        if (string.IsNullOrEmpty(c)) return;
++        StoryFlags.Set(KilledPrefix + c);
++        Died?.Invoke(c);
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Remiris.Characters.HealthComponent.AnyDeath += (h, src) => { var b = h?.GetParent(); string c = CreatureOf(b); if (c.Length > 0) Killed(c); };
++        Died += c =>
++        {   // the siren's lure always comes for its quest (the drop table only gives it half the time)
++            if (c == "abyssal_siren" && QuestLog.Loaded && QuestLog.All.ContainsKey("q_az_siren") && QuestLog.State("q_az_siren") == "active" && !Items.Has("siren_lure"))
++                Items.Give("siren_lure", 1);
++        };
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        Loot.Ensure();
++        foreach (var c in NeverHunted) if (Loot.Foes.ContainsKey("wl_" + c)) errs.Add($"fauna: {c} is never hunted, but has a drop table");
++        Bounties.Load();
++        foreach (var t in Bounties.Templates.Values)
++            foreach (var w in t.Waves)
++                foreach (var f in w)
++                    if (NeverPosted.Contains(f.Kind.StartsWith("wl_") ? f.Kind[3..] : f.Kind)) errs.Add($"fauna: bounty {t.Id} posts {f.Kind}, which is never on a board");
++        foreach (var c in Charged) if (c != "luminous_koi" && !NeverHunted.Contains(c) && !Loot.Foes.ContainsKey("wl_" + c)) errs.Add($"fauna: {c} has no drop table");
++        return errs;
++    }
++}
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: notes charged fauna the players come near (twice a second, over the
++/// "enemy" and "wildlife" groups). SystemsBoot adds one.</summary>
++public partial class FaunaWatch : Node
++{
++    double _t;
++    public override void _Process(double delta)
++    {
++        _t += delta;
++        if (_t < 0.5) return;
++        _t = 0;
++        var tree = GetTree();
++        if (tree == null) return;
++        var players = tree.GetNodesInGroup("player").OfType<Remiris.Player.PlayerController>().Where(IsInstanceValid).ToList();
++        if (players.Count == 0) return;
++        foreach (var g in new[] { "enemy", "wildlife" })
++            foreach (var n in tree.GetNodesInGroup(g))
++            {
++                if (n is not Node3D b || !IsInstanceValid(b)) continue;
++                string c = Fauna.CreatureOf(b);
++                if (c.Length == 0 || Fauna.HasSeen(c)) continue;
++                float reach = Fauna.Reach.GetValueOrDefault(c, Fauna.SeeReach);
++                var p = players.FirstOrDefault(pl => pl.GlobalPosition.DistanceTo(b.GlobalPosition) <= reach);
++                if (p != null) Fauna.Seen(c, p);
++            }
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 7eb4e98..5a150d8 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -19,5 +19,7 @@ public partial class SystemsBoot : Node
+         LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
+         RunStats.Install();   // 12/04: the fight record (ws.stats.*) and its feats
+         Loot.Install();   // 12/04: foe drops to the pack, labyrinth rewards on their flags
++        Fauna.Install();   // 12/04 Azure Expanse: charged fauna seen, calmed and killed (quest steps, the sky whale wonder)
++        AddChild(new FaunaWatch { Name = "FaunaWatch" });
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index f16c1e6..796a9a7 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -36,7 +36,8 @@ public static class SystemsData
+         errs.AddRange(LabyrinthPlan.Validate());
+         errs.AddRange(Loot.Validate());
+         errs.AddRange(Merchants.Validate());
+-        errs.AddRange(SmithWork.Validate());   // 12/04: the smith's work with foe parts
++        errs.AddRange(SmithWork.Validate());
++        errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board   // 12/04: the smith's work with foe parts
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 5957a57..548916a 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -245,6 +245,7 @@ public partial class CoreLoopTest
+         await LootTests(origin);
+         await LootArtHookTests();
+         await SmithWorkTests();
++        FaunaTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -742,6 +743,37 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] armour={armour} ({w1}) weapon={weapon} ({w2}) altGrade={altGrade} ({w3}) altReforge={altReforge} ({w4} q={Growth.Quality("street_cleaver")} shards={Remiris.Systems.Items.Count("warden_blade_shard")}) listed={listed} pressed={pressed}", "levels");
+     }
+ 
++    void FaunaTests()
++    {
++        // ---- 12/04 Azure Expanse: sea drops and works, sea bounties, the reef warden calmed, the siren's lure, the whale road
++        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;
++        var errs = Fauna.Validate().Concat(SmithWork.Validate()).Concat(Loot.Validate()).ToList();
++        bool bounty = Bounties.Offered("azure_expanse", 3).Any(t => t.Id == "siren_fleet") && !Bounties.Offered("azure_expanse", 1).Any(t => t.Id == "siren_fleet");
++        bool drops = Loot.Foes.TryGetValue("wl_trench_behemoth", out var bt) && bt.Rows.Any(r => r.Item == "behemoth_lure")
++                     && !Loot.Foes.ContainsKey("wl_sky_whale") && SmithWork.All.Values.Any(w => w.Parts.ContainsKey("behemoth_scale"));
++        var qs = new[] { "q_az_reef_warden", "q_az_siren", "q_az_behemoth", "q_az_sky_whale" };
++        bool quests = QuestLog.Loaded && qs.All(QuestLog.All.ContainsKey)
++                      && qs.SelectMany(q => QuestLog.All[q].Steps).SelectMany(s => s.Done).All(c => QuestCheck.Problem(c) == null)
++                      && new[] { "enc_az_reef_sludge", "enc_az_siren", "enc_az_behemoth" }.All(e => Encounters.Get(e) != null);
++        foreach (var c in Fauna.Charged) { StoryFlags.Clear(Fauna.SeenPrefix + c); StoryFlags.Clear(Fauna.CalmedPrefix + c); StoryFlags.Clear(Fauna.KilledPrefix + c); }
++        StoryFlags.Clear(Fauna.WonderFlag);
++        bool calmed = !QuestCheck.Holds("fauna.calmed.reef_warden|fauna.killed.reef_warden") && Fauna.Calmed("wl_reef_warden") && !Fauna.Calmed("reef_warden")
++                      && QuestCheck.Holds("fauna.calmed.reef_warden|fauna.killed.reef_warden") && Fauna.HasSeen("reef_warden");
++        bool whale = Fauna.Seen("sky_whale") && StoryFlags.Has(Fauna.WonderFlag) && StoryFlags.Has(Codex.SeenPrefix + "sky_whale") && !Fauna.Seen("sky_whale");
++        WorldState.Set(QuestLog.Key("q_az_siren"), "active");
++        while (Remiris.Systems.Items.Count("siren_lure") > 0) Remiris.Systems.Items.Take("siren_lure", 1);
++        Fauna.Killed("abyssal_siren");
++        bool lure = Remiris.Systems.Items.Count("siren_lure") == 1 && StoryFlags.Has(Fauna.KilledPrefix + "abyssal_siren");
++        Fauna.Killed("abyssal_siren");
++        lure &= Remiris.Systems.Items.Count("siren_lure") == 1;
++        Remiris.Systems.Items.Take("siren_lure", 1);
++        QuestLog.Act = act0;
++        StoryFlags.Load(flags0);
++        Check(errs.Count == 0 && bounty && drops && quests && calmed && whale && lure,
++            "azure expanse: sea creatures drop parts the smith works, the siren fleet goes on the board in act 3, the reef warden is calmed with Aqua (or put down) for its quest, the siren's lure always comes for its quest, and the sky whale is a wonder that is never hunted",
++            $"errs=[{string.Join("; ", errs)}] bounty={bounty} drops={drops} quests={quests} calmed={calmed} whale={whale} lure={lure}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/tools/gen_azure_quests.py b/tools/gen_azure_quests.py
+new file mode 100644
+index 0000000..64b4d63
+--- /dev/null
++++ b/tools/gen_azure_quests.py
+@@ -0,0 +1,97 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04. Writes the Azure Expanse's charged-fauna quests and their fights:
++data/quests/q_az_*.json and data/encounters/enc_az_*.json.
++
++  The warden of the reef break  (Act 2+)  A reef warden has gone wild over a reef break; the fishers can't get out.
++                                          Calm it with Aqua (or put it down: the coral is good, the fishers remember),
++                                          then clear the Cult's sludge-dumpers that drove it mad. A fight.
++  The song under the hulls      (Act 3+)  Salvagers walk into the water when the singing starts. Find the abyssal
++                                          siren in the drowned fleet and break its song. A fight; bring back its lure.
++  What the lures call           (Act 4+)  After the siren: the trench behemoth under the Graveyard, one set piece.
++                                          Learn the bite's beat, strike the lures after each bite. A fight.
++  The whale road                (Act 2+)  Quiet on purpose: see a sky whale pass on a clear day. Nobody hunts them.
++
++Steps read the fauna flags (Systems/Fauna.cs): fauna.seen.<c>, fauna.calmed.<c>, fauna.killed.<c>. Three in four carry
++a fight (Oriid 12/04: about 3 in 5 side quests). The story thread owns the wording; these goals are DRAFT.
++Run: python3 tools/gen_azure_quests.py
++"""
++import json, os
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HEAD = "// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.\n"
++
++
++def F(kind, n=1, boss=False, note=None):
++    return {"kind": kind, "count": n, **({"boss": True} if boss else {}), **({"note": note} if note else {})}
++
++
++QUESTS = [
++    {
++        "id": "q_az_reef_warden", "title": "The Warden of the Reef Break", "acts": ["2", "3", "4", "5"],
++        "steps": [
++            ("s1", "The reef boats stay in: something huge holds the reef break. Go out and see it.", ["fauna.seen.reef_warden"]),
++            ("s2", "A reef warden, wild with sludge in its tide lines. Calm it with Aqua, or put it down.", ["fauna.calmed.reef_warden|fauna.killed.reef_warden"]),
++            ("s3", "Someone has been dumping thrall sludge on the reef. Find them.", ["fight:enc_az_reef_sludge"]),
++        ],
++        "reward": {"xp": "M", "marks": "M"}, "fight": {
++            "id": "enc_az_reef_sludge", "title": "The sludge-dumpers", "act": "2", "win": "all_down",
++            "goal": "Stop the cult crew dumping sludge on the reef.",
++            "waves": [[F("cultist", 3), F("handler", 1)], [F("thrall_pack", 3)]],
++        },
++    },
++    {
++        "id": "q_az_siren", "title": "The Song under the Hulls", "acts": ["3", "4", "5"],
++        "steps": [
++            ("s1", "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.", ["fauna.seen.abyssal_siren"]),
++            ("s2", "Break the song: hit it while it sings.", ["fight:enc_az_siren"]),
++            ("s3", "Take the siren's lure back to the salvage master.", ["has:siren_lure"]),
++        ],
++        "reward": {"xp": "M", "marks": "L"}, "fight": {
++            "id": "enc_az_siren", "title": "The singer in the hulls", "act": "3", "win": "boss_down",
++            "goal": "Break the siren's song.",
++            "waves": [[F("wl_veil_phantom", 2)], [F("wl_abyssal_siren", 1, boss=True, note="the singer; its lure always drops for the quest")]],
++        },
++        "gives": "siren_lure",
++    },
++    {
++        "id": "q_az_behemoth", "title": "What the Lures Call", "acts": ["4", "5"], "start": ["quest:q_az_siren"],
++        "steps": [
++            ("s1", "The siren's lure pulses on a slow beat, toward the trench under the Graveyard. Follow it down.", ["fauna.seen.trench_behemoth"]),
++            ("s2", "The trench behemoth. Learn the beat of its bite, strike the lures after each one.", ["fight:enc_az_behemoth"]),
++        ],
++        "reward": {"xp": "L", "marks": "L"}, "fight": {
++            "id": "enc_az_behemoth", "title": "The trench behemoth", "act": "4", "win": "boss_down",
++            "goal": "Bring down the trench behemoth.",
++            "waves": [[F("wl_veil_phantom", 2)], [F("wl_trench_behemoth", 1, boss=True, note="one, a set piece; never a spawn")]],
++        },
++    },
++    {
++        "id": "q_az_sky_whale", "title": "The Whale Road", "acts": ["2", "3", "4", "5"],
++        "steps": [
++            ("s1", "The old windwatchers say sky whales pass over the Expanse on clear, calm days. Watch the sky there.", ["fauna.seen.sky_whale"]),
++        ],
++        "reward": {"xp": "S"}, "quiet": True,
++    },
++]
++
++
++def main():
++    qdir, edir = os.path.join(ROOT, "data/quests"), os.path.join(ROOT, "data/encounters")
++    fights = 0
++    for q in QUESTS:
++        d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "azure_expanse",
++             "heard": [], "start": q.get("start", []), "talk": [],
++             "steps": [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]],
++             "done_sets": [f"quest.{q['id'][2:]}.done"], "reward": q["reward"], "bot": {"main": "do", "evil": "do"}}
++        with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
++        if "fight" in q:
++            fights += 1
++            f = q["fight"]
++            e = {"id": f["id"], "draft": True, "title": f["title"], "act": f["act"], "quest": q["id"], "order": "before",
++                 "goal": f["goal"], "win": f["win"], "ends_on": f["goal"], "waves": [{"foes": w} for w in f["waves"]]}
++            with open(os.path.join(edir, f["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(e, indent=2) + "\n")
++    print(f"{len(QUESTS)} quests, {fights} with a fight ({fights / len(QUESTS):.0%})")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/gen_bounties.py b/tools/gen_bounties.py
+index 1e06251..99a4c53 100644
+--- a/tools/gen_bounties.py
++++ b/tools/gen_bounties.py
+@@ -84,7 +84,38 @@ TEMPLATES = [
+         "waves": [[foes("cultist", [3, 4, 5, 6, 6])], [foes("cult_adept", [0, 0, 1, 1, 1], boss=True, note="the watch's reader")]],
+         "pay": [70, 130, 220, 320, 380], "cooldownDays": 1,
+     },
++    # ---- 12/04 Azure Expanse: the charged fauna (combat kits in the combat thread's ChargedFauna). Never on a board: the sky
++    # whale (never hunted), the reef warden (Aqua calms it; its quest is q_az_reef_warden) and the trench behemoth (one set piece).
++    {
++        "id": "barnacle_piers", "title": "Rocks that walk on the piers", "size": "small",
++        "text": "Two of the rocks on {site} got up in the night and took a pier apart. Strike them before they wake. Mind the claws.",
++        "regions": {"azure_expanse": 1}, "site": "w_saltmouth",
++        "waves": [[foes("wl_barnacle_hulk", [2, 2, 3, 3, 3])]],
++        "pay": [60, 100, 150, 200, 220], "cooldownDays": 2,
++    },
++    {
++        "id": "drake_dusk", "title": "A drake taking the boats", "size": "medium",
++        "text": "An azure drake has learned the fishing boats come in at dusk off {site}. Dodge the dive, strike on the climb.",
++        "regions": {"azure_expanse": 2}, "site": "w_reef",
++        "waves": [[foes("wl_azure_drake", [0, 1, 1, 2, 2])], [foes("wl_azure_drake", [0, 1, 1, 1, 1], boss=True, note="the old drake")]],
++        "pay": [0, 260, 420, 600, 680], "cooldownDays": 3,
++    },
++    {
++        "id": "veil_phantoms", "title": "Phantoms on the night nets", "size": "medium",
++        "text": "Night fishers off {site} come back with empty nets and one fewer man. Something pale wraps them. Bring Draw or Pyre.",
++        "regions": {"azure_expanse": 2}, "site": "w_reef",
++        "waves": [[foes("wl_veil_phantom", [0, 2, 2, 3, 3])]],
++        "pay": [0, 220, 380, 540, 600], "cooldownDays": 3,
++    },
++    {
++        "id": "siren_fleet", "title": "The singer in the drowned fleet", "size": "large",
++        "text": "Salvagers working the drowned fleet out from {site} hear singing under the hulls and walk into the water. Break the song: hit it while it sings.",
++        "regions": {"azure_expanse": 3}, "site": "w_saltmouth",
++        "waves": [[foes("wl_veil_phantom", [0, 0, 2, 2, 3])], [foes("wl_abyssal_siren", [0, 0, 1, 1, 1], boss=True, note="the singer")]],
++        "pay": [0, 0, 900, 1250, 1400], "cooldownDays": 4,
++    },
+ ]
++NEVER_ON_A_BOARD = {"wl_sky_whale", "wl_reef_warden", "wl_trench_behemoth"}
+ 
+ RULES = {
+     "boardSize": 3, "addAtDawn": 1, "maxTaken": 3, "expireDays": 5,
+@@ -122,7 +153,7 @@ def main():
+     for t in TEMPLATES:
+         assert len(t["pay"]) == 5, t["id"]
+         for w in t["waves"]:
+-            for f in w: assert len(f["count"]) == 5, t["id"]
++            for f in w: assert len(f["count"]) == 5 and f["kind"] not in NEVER_ON_A_BOARD, t["id"]
+     m = model()
+     data = {
+         "_comment": "[DRAFT - Claude] generated by tools/gen_bounties.py (quests thread 12/04). Edit the tool, not this file.",
+diff --git a/tools/gen_loot.py b/tools/gen_loot.py
+index 8e80d9d..a8845f3 100644
+--- a/tools/gen_loot.py
++++ b/tools/gen_loot.py
+@@ -56,6 +56,21 @@ FOE_ITEMS = [
+     item("cult_sigil_ring", "Cult Sigil Ring", "material", 45, 0.05, 20, good="metal", fenceOnly=True, art="tarnished iron, the Cult's mark scratched in; no honest shop will take it"),
+     item("adept_ward_glass", "Adept's Ward-glass", "material", 180, 0.2, 10, good="crystal", art="a cloudy lens an adept wore; it holds a faint smear of its ward"),
+ ]
++# 12/04 Azure Expanse: the charged fauna (art thread's sea set, combat kits). Living creatures, not the Cult's abominations:
++# they keep their own glow. The sky whale is never hunted and drops nothing; the trench behemoth is one set piece.
++SEA_ITEMS = [
++    item("drake_membrane", "Drake Wing-membrane", "material", 80, 0.3, 10, good="cloth", art="blue membrane, thin as oiled paper, a glowing vein still faintly lit"),
++    item("drake_horn", "Azure Drake Horn", "material", 150, 0.8, 10, good="medicine", art="a swept-back blue-black horn, ridged, cold to the touch"),
++    item("siren_claw", "Siren Claw", "material", 90, 0.3, 20, good="metal", art="a long hooked claw, eel-grey, sharp enough to shave with"),
++    item("siren_lure", "Siren's Lure", "material", 240, 0.4, 5, good="crystal", art="the glowing bulb from a siren's brow; it pulses slower out of the water and hums when held to the ear"),
++    item("phantom_rag", "Veil Phantom Rag", "material", 45, 0.1, 20, good="cloth", art="pale, rotten-looking cloth that is really skin; it makes no sound however you crumple it"),
++    item("phantom_core", "Veil Phantom Core", "material", 280, 0.5, 5, good="crystal", art="a pale bead of fixed Dawnlight that never dims; it warms what it touches"),
++    item("barnacle_plate", "Barnacle-hulk Plate", "material", 40, 2.0, 10, good="metal", art="a slab of barnacled shell, rock-grey outside, raw red inside"),
++    item("reef_coral_plate", "Reef Warden's Coral", "material", 120, 2.5, 10, good="crystal", art="a plate of living coral off a reef warden's shell; its tide lines fade by the day"),
++    item("behemoth_scale", "Trench Behemoth Scale", "material", 420, 4.0, 10, good="metal", art="an armoured scale the size of a shield, black with a dull blue sheen"),
++    item("behemoth_lure", "Behemoth Lure", "material", 1200, 2.0, 3, good="crystal", art="one of the three great lures; it still pulses on the beat of the bite"),
++]
++FOE_ITEMS = FOE_ITEMS + SEA_ITEMS
+ 
+ # ---------------------------------------------------------------------------------------------------------- body armour
+ # guard = share of incoming damage taken off before smith grades (Growth.Guard; cap 0.5)
+@@ -159,7 +174,17 @@ DROPS = {
+     "beast_hollowhorn": {"marks": None, "rows": [row("hollowhorn_horn", 0.7), row("cloth_and_hide_rough", 0.5)]},
+     "beast_brinejaw":   {"marks": None, "rows": [row("brinejaw_tooth", 0.8, 1, 3), row("shell", 0.4)]},
+     "beast":            {"marks": None, "rows": [row("cloth_and_hide_rough", 0.6), row("beast_trophy", 0.05)]},
++    # 12/04 Azure Expanse charged fauna (keys are the creatures' def ids; a boss rolls twice)
++    "wl_luminous_koi":    {"marks": None, "rows": [row("fish_glow", 1.0)]},
++    "wl_barnacle_hulk":   {"marks": None, "rows": [row("barnacle_plate", 0.9, 2, 3), row("shell", 0.5), row("pearl", 0.3)]},
++    "wl_reef_warden":     {"marks": None, "rows": [row("reef_coral_plate", 1.0, 1, 2), row("shell", 1.0, 2, 3)]},
++    "wl_azure_drake":     {"marks": None, "rows": [row("drake_scale", 0.9, 1, 2), row("drake_membrane", 0.6), row("drake_horn", 0.25)]},
++    "wl_veil_phantom":    {"marks": None, "rows": [row("phantom_rag", 0.8, 1, 2), row("phantom_core", 0.3), row("veilshard", 0.15)]},
++    "wl_abyssal_siren":   {"marks": None, "rows": [row("siren_claw", 0.8, 1, 2), row("siren_lure", 0.5)]},
++    "wl_trench_behemoth": {"marks": None, "rows": [row("behemoth_scale", 1.0, 3, 5), row("behemoth_lure", 1.0, 1, 3), row("pearl", 1.0, 2, 4)]},
+ }
++# never hunted (ecology.json, canon): no drop table, no bounty
++NEVER_HUNTED = ["wl_sky_whale"]
+ # the three named Warden captains drop their mark only when they finally fall (they are rivals before that)
+ CAPTAIN_DROPS = {c: {"item": it["id"], "once": True} for c, it in CAPTAINS.items()}
+ # a pack's biggest or a nest's queen (an encounter's "boss" foe) rolls twice
+@@ -205,7 +230,7 @@ MERCHANTS = [
+     {"district": "inkward", "name": "The Inkward curio stalls", "kind": "curio", "lean": 1.1,
+      "stock": [stock("focus_incense"), stock("crystal_dust_tea"), stock("charge_salts"), stock("overload_ward", 2), stock("star_chart_folio", 2),
+                stock("thermal_shard_chip"), stock("kinetic_shard_chip"), stock("electrostatic_shard_chip", 2), stock("aqua_shard_chip", 2)],
+-     "rare": ["resonant_shard_chip", "gravitational_shard_chip", "luminous_shard_chip"], "buys": ["adept_ward_glass", "hulk_core"]},
++     "rare": ["resonant_shard_chip", "gravitational_shard_chip", "luminous_shard_chip"], "buys": ["adept_ward_glass", "hulk_core", "siren_lure", "phantom_core"]},
+     {"district": "old_castle_town", "name": "The relic dealer under the old walls", "kind": "relics", "lean": 1.2,
+      "stock": [stock("lamplighters_hookblade"), stock("clan_sickle_sword"), stock("twin_stilettos", 2), stock("veyra_ore_hammer", 3),
+                stock("solari_sunsabre", 3), stock("first_war_blade", 3)],
+@@ -233,6 +258,8 @@ KILLS = {  # a player who fights what they meet, per act 1..5
+     "binder_queen": [0, 1, 2, 2, 1], "thrall_hulk.empty": [0, 2, 3, 3, 2], "thrall_hulk.claw": [0, 0, 2, 3, 2], "thrall_hulk.shield": [0, 0, 2, 3, 2],
+     "thrall_warden": [0, 3, 6, 8, 4], "cultist": [20, 30, 30, 30, 15], "cult_adept": [1, 4, 6, 6, 3], "handler": [2, 4, 4, 4, 2], "raider": [0, 10, 10, 5, 0],
+     "beast_rimeback": [0, 4, 6, 6, 2], "beast_stiltwing": [0, 4, 6, 6, 2], "beast_hollowhorn": [0, 4, 6, 6, 2], "beast_brinejaw": [0, 4, 6, 6, 2],
++    "wl_barnacle_hulk": [2, 3, 3, 3, 1], "wl_azure_drake": [0, 2, 3, 3, 1], "wl_veil_phantom": [0, 2, 4, 4, 2], "wl_abyssal_siren": [0, 0, 1, 2, 1],
++    "wl_trench_behemoth": [0, 0, 0, 1, 0],
+ }
+ 
+ 
+diff --git a/tools/gen_smith_work.py b/tools/gen_smith_work.py
+index 2bb2236..f0a56d4 100644
+--- a/tools/gen_smith_work.py
++++ b/tools/gen_smith_work.py
+@@ -51,6 +51,27 @@ WORKS = [
+      "Casts that reach you hit 15% softer."),
+     ("slab_backed", "armour", "Slab-backed", {"hulk_shield_slab": 1, "hulk_plate": 2}, 500, 3, {"guard": 0.07},
+      "A Hulk's shield slab across the back: 7% more guard."),
++    # ---- 12/04 Azure Expanse: the charged fauna's parts
++    ("barnacle_crust", "armour", "Barnacle-crusted", {"barnacle_plate": 4}, 140, 1, {"guard": 0.03, "guard_break_resist": 0.10},
++     "Barnacle-hulk plates over the shoulders: 3% more guard, and your guard holds a little longer."),
++    ("coral_plated", "armour", "Coral-plated", {"reef_coral_plate": 2}, 160, 1, {"guard": 0.03, "cast_guard": 0.05},
++     "A reef warden's coral. 3% more guard, casts a little softer. The fishers will know where it came from."),
++    ("membrane_lined", "armour", "Membrane-lined", {"drake_membrane": 3}, 260, 2, {"shock_resist": 0.40},
++     "Azure drake wing-membrane under the coat: Charge builds 40% slower."),
++    ("rag_wrapped", "armour", "Rag-wrapped", {"phantom_rag": 4}, 200, 2, {"stealth": 0.15},
++     "Veil phantom rags over the buckles: you move 15% quieter."),
++    ("horn_tipped", "weapon", "Horn-tipped", {"drake_horn": 1, "drake_scale": 2}, 320, 2, {"damage": 0.04, "posture": 0.10},
++     "An azure drake's horn set at the tip: 4% more damage, guards break a tenth sooner."),
++    ("siren_clawed", "weapon", "Siren-clawed", {"siren_claw": 3}, 380, 3, {"wet_bonus": 0.15},
++     "Siren claws along the back edge: hits on a Wet foe deal 15% more."),
++    ("lure_set", "weapon", "Lure-set", {"siren_lure": 1}, 600, 3, {"interrupt": 0.25},
++     "A siren's lure in the pommel hums against a cast: your hits break foes' casts and songs a quarter more often."),
++    ("phantom_cored", "weapon", "Phantom-cored", {"phantom_core": 1}, 500, 3, {"ward_wear": 0.25},
++     "A veil phantom's fixed Dawnlight in the grip: your blows wear wards down a quarter faster."),
++    ("behemoth_scaled", "armour", "Behemoth-scaled", {"behemoth_scale": 3}, 1400, 4, {"guard": 0.09},
++     "Three of the trench behemoth's scales across the chest: 9% more guard."),
++    ("trench_lantern", "weapon", "Trench-lantern", {"behemoth_lure": 1}, 1500, 4, {"reveal": 8},
++     "A behemoth lure bound to the blade: hidden foes within 8 m show in its light."),
+ ]
+ 
+ # what the effects mean, for the validator and the vault note
+@@ -69,6 +90,11 @@ EFFECTS = {
+     "chill_resist": "Chill build-up x(1-v) [combat hook]",
+     "guard_break_resist": "guard (block) meter x(1+v) [combat hook]",
+     "cast_guard": "cast damage taken x(1-v) [combat hook]",
++    "shock_resist": "Charged (Volt) build-up on you x(1-v) [combat hook]",
++    "stealth": "the noise you make x(1-v) [AI hook: hearing]",
++    "interrupt": "chance your hits break a foe's cast or song x(1+v) [combat hook]",
++    "ward_wear": "ward wear from your blows x(1+v) [combat hook]",
++    "reveal": "hidden foes within v metres show [combat hook]",
+ }
+ 
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+gate_windborne_heard:heard,P3 side and world,Guarded places,endless_reach,Night rider,The horses knew you before I did. So does everyone now.,natural and conversational; a real person at a real distance,matter-of-fact,3,4.8,7,(opens the scene) Detected while sneaking into the Clan's horse lines and the elders' fire,gate_windborne_heard:heard,1/1,,Detected while sneaking into the Clan's horse lines and the elders' fire,

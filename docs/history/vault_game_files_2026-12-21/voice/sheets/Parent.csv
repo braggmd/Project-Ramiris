@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+emb_seen_parent:a,P2 main story,Embodiment,Anywhere with people,Parent,"Inside, both of you. Don't look at it.",natural and conversational; a real person at a real distance,matter-of-fact,3,3.6,6,(opens the scene) Player embodied within 12 m of a parent (crowd director),emb_seen_parent:a,1/1,,Player embodied within 12 m of a parent (crowd director),

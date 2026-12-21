@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Local quest in Frostshatter Peaks and the Rabbit Folk.
+  "id": "q_rq_peaks_runner",
+  "draft": true,
+  "kind": "district",
+  "title": "The Young Runner",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_peaks_runner",
+    "qd_enc_sq_rq_peaks_runner_in",
+    "qd_enc_sq_rq_peaks_runner_after"
+  ],
+  "steps": [
+    {
+      "id": "fight_sq_rq_peaks_runner",
+      "goal": "Keep the Warrenkin youth safe on the road.",
+      "done": [
+        "fight:enc_sq_rq_peaks_runner"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A Warrenkin youth wants to see the city. Decide what to do with him.",
+      "done": [
+        "scene:rq_peaks_runner"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_peaks_runner.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "major_choice": 41,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

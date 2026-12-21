@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+emb_seen_after_seal:a,P2 main story,Embodiment,"The city, after the Seal Break",Townsfolk,"Look! Look, it's one of them! We're not finished, then.",natural and conversational; a real person at a real distance,matter-of-fact,4,4.4,7,"(opens the scene) Player embodied near a crowd, after ws.seal_broken",emb_seen_after_seal:a,1/1,,"Player embodied near a crowd, after ws.seal_broken",

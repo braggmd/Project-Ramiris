@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Remiris Light Body</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// The three romance companions (Saiya, Kaelin, Lirael) in the blend proportions, and Remiris's light body in each of their shapes (DRAFT).
+scene.background=new THREE.Color(0x4a5072);sun.intensity=.7;hemi.intensity=.6;scene.fog=new THREE.Fog(0x5a5a78,30,110);
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(400,200),mk('#5f584e',.9));g.rotation.x=-Math.PI/2;g.position.x=100;g.receiveShadow=true;scene.add(g);const back=new THREE.Mesh(new THREE.BoxGeometry(400,9,1),mk('#4a4e63',.9));back.position.set(100,4.5,-4);back.receiveShadow=true;scene.add(back)}
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1;
+ const dk=mk('#3a2a20',.8);[-1,1].forEach(s=>add(H,new THREE.BoxGeometry(.07,.014,.03),dk,s*.058,.05,.138,0,0,s*.06))}return f}
+function skirt(f,c,len=.75,r=.36){const B=f.children[0];const m=new THREE.Mesh(new THREE.CylinderGeometry(.21,r,len,16,1,true),mk(c,.9));m.material.side=THREE.DoubleSide;m.position.y=1.06-len/2;m.castShadow=true;B.add(m);return m}
+function hem(f,c,len,r){const B=f.children[0];const m=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,24),mk(c,.9));m.rotation.x=Math.PI/2;m.position.y=1.06-len;B.add(m)}
+function shards(f,lit=false){for(let i=0;i<5;i++){const a=-.5+i*.25;const s=new THREE.Mesh(new THREE.OctahedronGeometry(.035),lit?glow(0xfff0c0):glow(0x8ad07a));s.material.emissiveIntensity=lit?1.6:.6;s.position.set(Math.sin(a)*.2,1.5-Math.abs(a)*.12,.18+Math.cos(a)*.03);s.scale.y=1.6;f.add(s)}const cord=new THREE.Mesh(new THREE.TorusGeometry(.2,.008,6,24,Math.PI),lit?glow(0xfff0c0):mk('#6b5236'));cord.position.set(0,1.56,.14);cord.rotation.z=Math.PI;cord.rotation.x=.4;f.add(cord)}
+function staff(f,tip=0x245cdc){const s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.9,8),mk('#5a4a30'));s.position.set(.48,.95,.08);f.add(s);for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mk('#5f8c4e'));l.scale.set(1,.5,1.5);l.position.set(.48+(Math.random()-.5)*.1,1.3+i*.15,.08);f.add(l)}const t=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),glow(tip));t.position.set(.48,1.95,.08);f.add(t)}
+function crescent(f,bright=false){const c=new THREE.Mesh(new THREE.TorusGeometry(.035,.011,6,16,Math.PI*1.3),bright?glow(0xffffff):mk('#c6a36a',.3,.9));if(bright)c.material.emissiveIntensity=3;c.position.set(.1,1.46,.23);f.add(c);if(bright){const L=new THREE.PointLight(0xffffff,.8,2,2);L.position.set(.1,1.46,.4);f.add(L)}}
+const CP={
+ saiya:{n:'Saiya',role:'Wandering merchant, Cult-made channeler. Favours Aqua. Polite, guarded, silver-tongued',o:{h:.97,w:.92,cloth:'#3a3d4a',cloth2:'#2a2c36',cloak:['#33343c','#3a3a7a'],hood:true,hair:'long',hairC:'#ece8e0',pack:true,skin:'#e0c0a4'},deco:f=>crescent(f),
+  p:'On the road: a charcoal cloak with an indigo lining, the hood up to hide the white hair, a pack frame, and the gold crescent pin she turns when she lies. Slight and upright. She stands like someone who expects to be overcharged.'},
+ saiyaR:{n:'Saiya, revealed',role:'After the save',o:{h:.97,w:.92,cloth:'#5ab0c8',cloth2:'#3a8aa8',sleeve:'#cfe8f0',circlet:true,hair:'long',hairC:'#ece8e0',skin:'#e0c0a4',wings:'#e8eef4'},deco:f=>{crescent(f);skirt(f,'#5ab0c8',.82,.4)},
+  p:'White hair down, a thin silver circlet, and an Aqua-blue healer\'s dress. The wings only appear after the save, and they are the one large shape in her silhouette. The crescent pin stays.'},
+ kaelin:{n:'Kaelin Windreed',role:'From the Whispering Groves. Reads the Whisper Shards. Favours Thrum. Soft, careful',o:{h:.94,w:.9,cloth:'#8a9a6a',cloth2:'#5a6a48',cloak:['#a8a070','#6a7a50'],hair:'long',hairC:'#b06a38',skin:'#e8c8a8',satchel:'#6b5236'},deco:f=>{shards(f);skirt(f,'#7a8a5a',.5,.32)},
+  p:'A reed cloak in pale straw greens, long auburn hair, and a cord of Whisper Shards across her chest that glow faint green. She covers them with her hand when she doesn\'t want to hear. Smaller and rounder in the shoulders than the others.'},
+ lirael:{n:'Lirael Mossvein',role:'From the Verdant Veil. Keeps the forest alive. Favours Aqua. Dry, patient',o:{h:1.04,w:.96,cloth:'#3e5a3e',cloth2:'#2e4430',shawl:'#5f8c4e',hair:'long',hairC:'#2a1a10',skin:'#8a5a3a'},deco:f=>{staff(f);skirt(f,'#3e5a3e',.78,.4);hem(f,'#7aa858',.78,.4)},
+  p:'Tall, in layered moss greens with a moss-green hem, a mossy shawl, and a living staff budding leaves, with an Aqua tip. Long dark hair. She touches every tree she passes, so her idle pose has one hand out.'}};
+function person(key){const c=CP[key];const f=finish(figure(Object.assign({},c.o)));c.deco(f);return f}
+const CORE=new THREE.MeshBasicMaterial({color:0xfff4d8,transparent:true,opacity:.78,depthWrite:false});
+const HALO=new THREE.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending});
+function toLight(f,scale,keep){const meshes=[];f.traverse(m=>{if(m.isMesh&&!(keep&&keep(m)))meshes.push(m)});meshes.forEach(m=>{m.material=CORE;m.castShadow=false;const h=new THREE.Mesh(m.geometry,HALO);h.scale.setScalar(1.4);m.add(h)});
+ f.scale.setScalar(scale);const L=new THREE.PointLight(0xffe0a0,1.4,10,2);L.position.y=1.2;f.add(L);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.6,.66,48),new THREE.MeshBasicMaterial({color:0xffe8b0,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;f.add(ring);
+ for(let i=0;i<30;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.022,6,4),CORE);const a=Math.random()*6.28,r=.3+Math.random()*.5;p.position.set(Math.cos(a)*r,Math.random()*2.2,Math.sin(a)*r);f.add(p);const y0=p.position.y;ANIMS.push(t=>{p.position.y=(y0+t*.15)%2.3})}return f}
+const isGlowBit=m=>m.material&&m.material.emissive&&m.material.emissiveIntensity>=1.5;
+const LIGHTS={
+ lDefault:{t:'Remiris: the default',p:'With no female romance, Remiris is a woman of light about a head taller than the player, with a medium build. She has no face, only shape and long hair.',make:()=>{const f=finish(figure({h:1,w:1.02,hair:'long',hairC:'#fff'}));skirt(f,'#fff',.8,.42);return toLight(f,1.13)},beside:()=>finish(figure({cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',hair:'short',hairC:'#3b2a1e'}))},
+ lSaiya:{t:'Remiris as Saiya',p:'Saiya\'s height, build, long hair and wings in light. The crescent pin is the one bright point, so the player knows her at once.',make:()=>{const f=finish(figure(Object.assign({},CP.saiyaR.o,{wings:'#fff'})));skirt(f,'#fff',.82,.4);const L=toLight(f,1.13);crescent(L,true);return L},beside:()=>person('saiyaR')},
+ lKaelin:{t:'Remiris as Kaelin',p:'Kaelin\'s softer, smaller frame and long hair in light, with her whole shard cord lit bright.',make:()=>{const f=finish(figure(Object.assign({},CP.kaelin.o)));skirt(f,'#fff',.5,.32);const L=toLight(f,1.13);shards(L,true);return L},beside:()=>person('kaelin')},
+ lLirael:{t:'Remiris as Lirael',p:'Lirael\'s tall frame in light, with moss-green hems and shoots of green light rising where she steps.',make:()=>{const f=finish(figure(Object.assign({},CP.lirael.o)));skirt(f,'#fff',.78,.4);const L=toLight(f,1.13);const hm=new THREE.Mesh(new THREE.TorusGeometry(.4,.03,6,24),new THREE.MeshBasicMaterial({color:0x8ad07a}));hm.rotation.x=Math.PI/2;hm.position.y=.31;L.add(hm);
+   for(let i=0;i<9;i++){const s=new THREE.Mesh(new THREE.ConeGeometry(.03,.25+Math.random()*.2,5),new THREE.MeshBasicMaterial({color:0x9ae08a}));const a=Math.random()*6.28;s.position.set(Math.cos(a)*.5,.12,Math.sin(a)*.5);L.add(s)}return L},beside:()=>person('lirael')},
+ lPlayer:{t:'Remiris as the player',p:'If the player is a woman and was the one romanced, Remiris takes the player\'s own shape and stands facing her.',make:()=>{const f=finish(figure({h:.96,w:.94,hair:'bun'}));return toLight(f,1.13)},beside:()=>finish(figure({h:.96,w:.94,cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',hair:'bun',hairC:'#6a4a30'})),face:true}};
+const groups={};let gx=0;
+{const g=new THREE.Group();scene.add(g);groups.lineup=g;['saiya','saiyaR','kaelin','lirael'].forEach((k,i)=>{const f=person(k);f.position.x=(i-1.5)*1.5;g.add(f)});gx=40}
+['saiya','saiyaR','kaelin','lirael'].forEach(k=>{const g=new THREE.Group();g.position.x=gx;gx+=20;scene.add(g);groups[k]=g;const f=person(k);g.add(f);ANIMS.push(t=>{if(cur===k)f.rotation.y=Math.sin(t*.4)*.6})});
+Object.keys(LIGHTS).forEach(k=>{const g=new THREE.Group();g.position.x=gx;gx+=20;scene.add(g);groups[k]=g;const L=LIGHTS[k];const a=L.make();a.position.x=-.7;g.add(a);const b=L.beside();b.position.x=.9;if(L.face){a.rotation.y=Math.PI/2.2;b.rotation.y=-Math.PI/2.2}g.add(b)});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');let cur='lineup';
+const TAB=[['lineup','The three'],['saiya','Saiya'],['saiyaR','Saiya revealed'],['kaelin','Kaelin'],['lirael','Lirael'],['lDefault','Remiris: default'],['lSaiya','as Saiya'],['lKaelin','as Kaelin'],['lLirael','as Lirael'],['lPlayer','as the player']];
+function show(k){cur=k;const g=groups[k];const dark=k.startsWith('l')&&k!=='lineup'&&k!=='lirael';scene.background.set(dark?0x1a1c2a:0x4a5072);scene.fog.color.set(dark?0x1a1c2a:0x5a5a78);sun.intensity=dark?.25:.7;hemi.intensity=dark?.35:.6;
+ if(k==='lineup'){cam.position.set(.3,1.4,7.8);ctl.target.set(0,1,0);desc.innerHTML='<h2>The romance companions</h2><p>Left to right: Saiya on the road, Saiya revealed, Kaelin Windreed and Lirael Mossvein, in the same toon look and blend proportions as the player. Each has one shape that reads at a distance: Saiya\'s hood and pack (later her wings), Kaelin\'s shard cord, and Lirael\'s staff.</p>'}
+ else if(CP[k]){cam.position.set(g.position.x+.7,1.4,3.8);ctl.target.set(g.position.x,1,0);desc.innerHTML=`<h2>${CP[k].n}</h2><p class="role">${CP[k].role}</p><p>${CP[k].p}</p>`}
+ else{cam.position.set(g.position.x+.4,1.5,5.4);ctl.target.set(g.position.x,1.1,0);desc.innerHTML=`<h2>${LIGHTS[k].t}</h2><p>${LIGHTS[k].p}</p>`}
+ ctl.update();tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+TAB.forEach(([k,n])=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('lDefault');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

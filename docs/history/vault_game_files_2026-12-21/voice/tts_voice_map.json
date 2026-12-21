@@ -1,0 +1,1532 @@
+{
+ "draft": true,
+ "about": "Temp-voice slots and the speaker to slot map. Slots are by timbre and register, not by gender; a different engine re-maps the slots, not the speakers.",
+ "slots": {
+  "V01": {
+   "description": "warm mid-low, unhurried, adult",
+   "processing": ""
+  },
+  "V02": {
+   "description": "warm mid, brisk, adult",
+   "processing": ""
+  },
+  "V03": {
+   "description": "light mid-high, quick, young adult",
+   "processing": ""
+  },
+  "V04": {
+   "description": "dry low, slow, older",
+   "processing": ""
+  },
+  "V05": {
+   "description": "clipped mid, formal, adult",
+   "processing": "slight room"
+  },
+  "V06": {
+   "description": "soft mid-high, breathy, adult",
+   "processing": ""
+  },
+  "V07": {
+   "description": "bright high, child",
+   "processing": "formant up a little; never pitched-up adult"
+  },
+  "V08": {
+   "description": "rough low, tired, older",
+   "processing": ""
+  },
+  "V09": {
+   "description": "smooth low, courteous, adult",
+   "processing": "close mic, no reverb"
+  },
+  "V10": {
+   "description": "plain mid, friendly, adult",
+   "processing": ""
+  },
+  "V11": {
+   "description": "raspy mid-high, sly, adult",
+   "processing": ""
+  },
+  "V12": {
+   "description": "calm mid, narrator, adult",
+   "processing": "dry, no effects"
+  },
+  "V13": {
+   "description": "gentle mid-low, elder",
+   "processing": "slow rate 0.9"
+  },
+  "V14": {
+   "description": "crisp mid-high, official",
+   "processing": "slight radio band"
+  },
+  "V15": {
+   "description": "huge low, stone or echo",
+   "processing": "pitch down, long reverb, mark as EFFECT"
+  }
+ },
+ "speakers": {
+  "Shelter kid": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Tam": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Lamp-tender": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Stall kid": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Stall-keeper": {
+   "slot": "V02",
+   "note": ""
+  },
+  "King's Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Tamsin Horne": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Pip Arden": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Nell Fane": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Narrator": {
+   "slot": "V12",
+   "note": ""
+  },
+  "Cassius Thorne": {
+   "slot": "V09",
+   "note": ""
+  },
+  "Cult": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Woman in the crowd": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Man in the crowd": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Crowd": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Hooded child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Guard on a balcony": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Guard on the wall": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Cult runner": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Gate Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Katrina Novák": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Brin Calder": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Esen Pell": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Rook Vane": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Tovik Reed": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Shelter elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Buyer": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Neighbour": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Ysolde Varn": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Runner child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Muster sergeant": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Noodle seller": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Clerk's boy": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Tax clerk": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Old man": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Old man's daughter": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Shrine-keeper": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Temple keeper": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Old pilgrim": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Charm seller": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Nervous youth": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Sergeant Holm": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Sparring knight": {
+   "slot": "V04",
+   "note": ""
+  },
+  "The Cinder Warden": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The First King": {
+   "slot": "V15",
+   "note": ""
+  },
+  "Voice at a window": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Mathilde Saur": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Frozen guide": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Saiya": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Wade Merrick": {
+   "slot": null,
+   "note": "Wade never speaks (Oriid 12/05): no lines, no temp voice"
+  },
+  "Radomir Kessel": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Aldric Sterling": {
+   "slot": "V05",
+   "note": ""
+  },
+  "Warrenkin elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Cult adept": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Cultist": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Tavern regular": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "City Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Veiled knight": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Parent": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Rabbit Folk elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Scholar": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Windborne rider": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Brother Wren": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Townsfolk": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Kaelin Windreed": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Lirael Mossvein": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Rhen Windmane": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Road warden": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Noble fence": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Cult handler": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Elder Irena Havel": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Baltasar Ondrák": {
+   "slot": "V09",
+   "note": ""
+  },
+  "Vein runner": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Cult scout": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Guard captain": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Bell-keeper": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Last Listener": {
+   "slot": "V03",
+   "note": ""
+  },
+  "District warden": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Cassius's envoy": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Cult prisoner": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Dame Ysra Vale": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Councillor": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Young Cassius": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Household parent (the player's household)": {
+   "slot": "V10",
+   "note": ""
+  },
+  "The black seam": {
+   "slot": "V06",
+   "note": ""
+  },
+  "The iron ring": {
+   "slot": "V02",
+   "note": ""
+  },
+  "The window": {
+   "slot": "V02",
+   "note": ""
+  },
+  "The Celestial": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The stair": {
+   "slot": "V06",
+   "note": ""
+  },
+  "The tether line": {
+   "slot": "V08",
+   "note": ""
+  },
+  "The seal stone": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The stopped world": {
+   "slot": null,
+   "note": "audio design (time-stop ambience), not speech"
+  },
+  "Ramiris": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The lamp-tender": {
+   "slot": "V03",
+   "note": ""
+  },
+  "The Celestial (chorus)": {
+   "slot": null,
+   "note": "no temp voice: the chorus is an audio-design piece, not speech"
+  },
+  "The Celestial (Lust, alone)": {
+   "slot": "V04",
+   "note": ""
+  },
+  "The Celestial (Envy, alone)": {
+   "slot": "V08",
+   "note": ""
+  },
+  "The Celestial (Gluttony, alone)": {
+   "slot": "V02",
+   "note": ""
+  },
+  "The Celestial (Greed, alone)": {
+   "slot": "V03",
+   "note": ""
+  },
+  "The Celestial (Pride, alone)": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The Celestial (Sloth, alone)": {
+   "slot": "V08",
+   "note": ""
+  },
+  "The Celestial (Wrath, alone)": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Konstantin Ruhl": {
+   "slot": "V06",
+   "note": ""
+  },
+  "The Drowned Mercy": {
+   "slot": "V06",
+   "note": ""
+  },
+  "King's Shadow": {
+   "slot": "V02",
+   "note": ""
+  },
+  "The Last Listener": {
+   "slot": "V04",
+   "note": ""
+  },
+  "The Rime Bride": {
+   "slot": "V06",
+   "note": ""
+  },
+  "The Bellwright": {
+   "slot": "V08",
+   "note": ""
+  },
+  "The Linesman": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Listener guide": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Rhen": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Shepherd's hunter": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Porter": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Woman at a well": {
+   "slot": "V06",
+   "note": ""
+  },
+  "West gate Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Tally-man Orsk": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Edda Lorn": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Hermit": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Kaelin": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Lirael": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Woodward Hesk": {
+   "slot": "V03",
+   "note": ""
+  },
+  "The King's Shadow": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Hesper": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Rider's echo": {
+   "slot": "V11",
+   "note": ""
+  },
+  "King's shadow": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Barricade Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Spine Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Terrace gardener": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Dustveil stall-keeper": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Inkward copyist": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Veinworks foreman": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Warrenrow porter": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Mother at a door": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Guard clerk": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Veinworks mechanic": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Stranger": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Lattice clerk": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Warrenrow neighbour": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Carter's widow": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Trophy seller": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Board clerk": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Cell guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Spine gate Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Inkward Scholar": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Grove stall-keeper": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Canopy warden": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Ice cutter": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Old Castle Town baker": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Tobin Havel": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Orren Mask": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Tide-keeper Marro": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Pylon-watcher Bree": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Net-mender Isa": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Diver's mother": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Vasha Gale": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Pilgrim": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Veinworks buyer": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Astronomer Pell Oakes": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Corvin Dask": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Dam keeper Hanne": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Grey Choir singer": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Matron Silverwhisper": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Fen": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Headwoman Oda": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Corran Red": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Khaness Stormrider": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Wick-boss Harl": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Station log": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Healer Sorrel": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Kin scout": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Ash": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Scrap boss": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Quarry bruiser": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Ford woman": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Maren Holt": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Tobin Holt": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Ilka Rusk": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Petrus": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Widow Kell": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Reefborn child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Stormcaller": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Maren Shoal": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Legion captain": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Clan child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Deserter": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Stable hand": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Hollis Dray": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Relay log": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Warrenkin singer": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Warrenkin youth": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Climber's sister": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Old Brannoch": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Scholar child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Quarry foreman": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Mattis Glen": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Seed-keeper": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Kin scout's brother": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Bryn": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Elder Thornwhisper": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Grove Warden": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Sorrel": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Shard voice": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Azure Drake (narration card)": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Thunderhoof herd bull (narration card)": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Librarian": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Tessaly Moor": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Copyist": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Arcade stall-keeper": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Osric Penhallow": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Wenna": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Gate knight": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Kin healer Wren Ashfall": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Villager": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Lamp-Thief": {
+   "slot": "V11",
+   "note": ""
+  },
+  "House steward": {
+   "slot": "V10",
+   "note": ""
+  },
+  "House clerk": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Reefborn diver": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Pickpocket": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Tapper": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Tavern keeper Brannoc": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Mother Sela": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Net-watcher": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Odo": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Sergeant Ilse Dorn": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Vault guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Wen": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Hadda Rhenmark": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Night rider": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Arlo": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Ser Mirela Vost": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Bram": {
+   "slot": "V03",
+   "note": ""
+  },
+  "House runner": {
+   "slot": "V10",
+   "note": ""
+  },
+  "House agent": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Reefborn net-mender": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Clan tent-keeper": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Cutters' headman": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Outskirts clerk": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Quarry widow": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Canopy weaver": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Grove quartermaster": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Garran Holt": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Sela Brand": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Hesk": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Nim": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Kennel-master Brisk": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Cantor Ilm": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Tithe-sister Mabry": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Survivor": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Farmer": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Carpenter": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Echo-thrall": {
+   "slot": "V04",
+   "note": ""
+  },
+  "The Cinder King": {
+   "slot": "V11",
+   "note": ""
+  },
+  "The Celestial shard": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Tavern keeper": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Dace Ollery": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Marra Dunne": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Guard recruit": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Guard widow": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Gardener": {
+   "slot": "V01",
+   "note": ""
+  },
+  "House son": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Syndicate crew boss": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Old copyist": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Reading teacher": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Lamplighter": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Pillar keeper": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Gatekeeper": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Shift foreman": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Crane foreman": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Relief hall cook": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Shelter child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Lady in a carriage": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Bettor": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Servant": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Woman, carried": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Smuggler": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Lost child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Looter": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Crew boss": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Grey-robed speaker": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Ring child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Herder": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Wounded rider": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Storm-caller": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Passer-by": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Gate sergeant": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Kin healer": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Payroll guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Man in the bread line": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Debt collector": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Warrenrow child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Kin child": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Healer": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Weaver": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Kin elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Grandmother": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Clerk": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Petitioner": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Fisher": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Fisher's wife": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Reefborn": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Footman": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Maid": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Retainer": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Courier": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Cutter": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Cutter's girl": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Trader": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Gate guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Carter": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Runner": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Fence": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Farmer's son": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Farmer's wife": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Warden": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Rider": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Student": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Astronomer": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Apprentice": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Baker": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Arcade kid": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Other kid": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Old woman": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Shopper": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Townsman": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Townswoman": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Settler": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Father": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Courting girl": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Courting boy": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Quarryman": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Widow": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Net-mender": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Diver": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Mother": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Walker": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Night crew": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Docker": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Old Warden": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Young Warden": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Hall cook": {
+   "slot": "V08",
+   "note": ""
+  },
+  "Clan elder": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Cult soldier (grey ranks)": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Raider (any crew)": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Ash Hounds raider": {
+   "slot": "V06",
+   "note": ""
+  },
+  "Tallow Men raider": {
+   "slot": "V03",
+   "note": ""
+  },
+  "City Guard (while wanted)": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Pits fighter": {
+   "slot": "V02",
+   "note": ""
+  },
+  "Fire brigade": {
+   "slot": "V06",
+   "note": ""
+  },
+  "City guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Patrol guard": {
+   "slot": "V14",
+   "note": ""
+  },
+  "House retainer": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Bounty hunter": {
+   "slot": "V11",
+   "note": ""
+  },
+  "Guard officer": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Baton sergeant": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Syndicate collector": {
+   "slot": "V04",
+   "note": ""
+  },
+  "Townsperson": {
+   "slot": "V03",
+   "note": ""
+  },
+  "Crowd (barks)": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Guard (barks)": {
+   "slot": "V14",
+   "note": ""
+  },
+  "Crowd (child)": {
+   "slot": "V07",
+   "note": ""
+  },
+  "Crowd (elder)": {
+   "slot": "V13",
+   "note": ""
+  },
+  "Crowd (house_servant)": {
+   "slot": "V10",
+   "note": ""
+  },
+  "Crowd (dustveil)": {
+   "slot": "V01",
+   "note": ""
+  },
+  "Crowd (rabbit_folk)": {
+   "slot": "V11",
+   "note": ""
+  }
+ }
+}

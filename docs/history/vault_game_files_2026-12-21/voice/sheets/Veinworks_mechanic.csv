@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+lh_overtime_ready:n1,P2 main story,Acts 4 to 5 connectors,sc_4_07,Veinworks mechanic,Bring her back. Bring yourself back first.,natural and conversational; a real person at a real distance,matter-of-fact,3,3.2,5,Veinworks mechanic: She's fuelled. She's ugly. She'll outrun anything with legs.,lh_overtime_ready:n1,1/1,,"The Veinworks yard, when overtime is set, once",

@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Buying the groves warden lodge (whispering_groves, warden_village): price 900 marks (property.json worldHomes).
+  "id": "hm_groves_warden_lodge",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Grove quartermaster",
+      "line": "The lodge by the high hollow. You'll hear the chimes all night.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Grove quartermaster",
+      "line": "Some people can't sleep for it. The rest can't sleep without it.",
+      "options": [
+        {
+          "text": "I'll take it. (900 marks)",
+          "goto": "buy",
+          "set": [
+            "home.owned.groves_warden_lodge.warden_village"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Grove quartermaster",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (900 marks)",
+          "goto": "buy",
+          "set": [
+            "home.owned.groves_warden_lodge.warden_village"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Grove quartermaster",
+      "line": "Leave the windows open in a storm. The Shards in the walls like to hear it."
+    },
+    {
+      "id": "no",
+      "who": "Grove quartermaster",
+      "line": "It's not going anywhere. Trees don't."
+    }
+  ]
+}

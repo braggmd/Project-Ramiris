@@ -1,0 +1,422 @@
+From b498e7003ad14d1516ba2bcf1e601ff5278b5a56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 18:54:16 +0000
+Subject: [PATCH] Talk sync: 25 talks take the vault's later wording (Luna's
+ companion vocabularies, romance commit lines, city chain endings); structure
+ unchanged, text only [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/dialogue/a2_handler.json            | 2 +-
+ data/dialogue/a3_oath_kaelin.json        | 4 ++--
+ data/dialogue/a3_oath_lirael.json        | 4 ++--
+ data/dialogue/a3_oath_rhen.json          | 4 ++--
+ data/dialogue/a3_oath_saiya.json         | 4 ++--
+ data/dialogue/a5c_lirael_window.json     | 2 +-
+ data/dialogue/a5c_rhen_after.json        | 2 +-
+ data/dialogue/a5c_rhen_window.json       | 2 +-
+ data/dialogue/bt_rhen_lirael_2.json      | 2 +-
+ data/dialogue/ch_king_4.json             | 6 +++---
+ data/dialogue/ch_lender_4.json           | 2 +-
+ data/dialogue/ch_stacks_4.json           | 2 +-
+ data/dialogue/ct_lirael_1.json           | 2 +-
+ data/dialogue/emb_seen_parent.json       | 2 +-
+ data/dialogue/ep_vessel_rhen.json        | 2 +-
+ data/dialogue/kf_hesk_open.json          | 2 +-
+ data/dialogue/lf_hoarfrost_own_step.json | 2 +-
+ data/dialogue/lh_li_sludge.json          | 2 +-
+ data/dialogue/rc_ford_3.json             | 2 +-
+ data/dialogue/rm_kaelin_commit.json      | 2 +-
+ data/dialogue/rm_lirael_commit.json      | 2 +-
+ data/dialogue/rm_rhen_commit.json        | 2 +-
+ data/dialogue/rm_saiya_commit.json       | 2 +-
+ data/dialogue/rm_wade_spark.json         | 6 +++---
+ data/dialogue/rx_wade_virtue.json        | 2 +-
+ 25 files changed, 33 insertions(+), 33 deletions(-)
+
+diff --git a/data/dialogue/a2_handler.json b/data/dialogue/a2_handler.json
+index c0f76465..d2d1cea8 100644
+--- a/data/dialogue/a2_handler.json
++++ b/data/dialogue/a2_handler.json
+@@ -21,7 +21,7 @@
+           "major_choice": 5
+         },
+         {
+-          "text": "Drag him into the street and break him where people can watch.",
++          "text": "Drag him out and break him where people can watch.",
+           "goto": "public",
+           "set": [
+             "road.gift2.iron",
+diff --git a/data/dialogue/a3_oath_kaelin.json b/data/dialogue/a3_oath_kaelin.json
+index d483763e..432f72bb 100644
+--- a/data/dialogue/a3_oath_kaelin.json
++++ b/data/dialogue/a3_oath_kaelin.json
+@@ -31,12 +31,12 @@
+     {
+       "id": "sworn",
+       "who": "Kaelin Windreed",
+-      "line": "It's warm. Like a lamp somebody else is holding."
++      "line": "I'll keep the sound of you saying that. It's how I keep things."
+     },
+     {
+       "id": "later",
+       "who": "Kaelin Windreed",
+-      "line": "Then say it when you mean it."
++      "line": "Then say it when it's yours to say. I'll know the difference."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a3_oath_lirael.json b/data/dialogue/a3_oath_lirael.json
+index 60673a3b..ef17646e 100644
+--- a/data/dialogue/a3_oath_lirael.json
++++ b/data/dialogue/a3_oath_lirael.json
+@@ -31,12 +31,12 @@
+     {
+       "id": "sworn",
+       "who": "Lirael Mossvein",
+-      "line": "It's warm. Like a lamp somebody else is holding."
++      "line": "Then it's planted. Don't dig it up to check on it."
+     },
+     {
+       "id": "later",
+       "who": "Lirael Mossvein",
+-      "line": "Then say it when you mean it."
++      "line": "Not every seed takes the first spring. Ask me again."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a3_oath_rhen.json b/data/dialogue/a3_oath_rhen.json
+index 2df027db..04f10e18 100644
+--- a/data/dialogue/a3_oath_rhen.json
++++ b/data/dialogue/a3_oath_rhen.json
+@@ -31,12 +31,12 @@
+     {
+       "id": "sworn",
+       "who": "Rhen Windmane",
+-      "line": "It's warm. Like a lamp somebody else is holding."
++      "line": "Then it's a knot. Clan knots don't slip."
+     },
+     {
+       "id": "later",
+       "who": "Rhen Windmane",
+-      "line": "Then say it when you mean it."
++      "line": "Then I'll ask again when the weather's better."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a3_oath_saiya.json b/data/dialogue/a3_oath_saiya.json
+index 38d5b1cf..e141c82c 100644
+--- a/data/dialogue/a3_oath_saiya.json
++++ b/data/dialogue/a3_oath_saiya.json
+@@ -31,12 +31,12 @@
+     {
+       "id": "sworn",
+       "who": "Saiya",
+-      "line": "It's warm. Like a lamp somebody else is holding."
++      "line": "Done. No refunds. I mean it this time."
+     },
+     {
+       "id": "later",
+       "who": "Saiya",
+-      "line": "Then say it when you mean it."
++      "line": "Fine. The offer stands. It doesn't go up."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a5c_lirael_window.json b/data/dialogue/a5c_lirael_window.json
+index b29fbe58..431bd3a8 100644
+--- a/data/dialogue/a5c_lirael_window.json
++++ b/data/dialogue/a5c_lirael_window.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "ask",
+       "who": "Lirael Mossvein",
+-      "line": "Say it. I'm listening.",
++      "line": "Say it. Take your time. I'm taking mine.",
+       "options": [
+         {
+           "text": "The stair?",
+diff --git a/data/dialogue/a5c_rhen_after.json b/data/dialogue/a5c_rhen_after.json
+index eb138e40..a93b9ff8 100644
+--- a/data/dialogue/a5c_rhen_after.json
++++ b/data/dialogue/a5c_rhen_after.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "l_s2",
+       "who": "Rhen Windmane",
+-      "line": "Half the Reach is a hole and I didn't hear a thing."
++      "line": "Half the Reach is a hole and I never felt the weather turn."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a5c_rhen_window.json b/data/dialogue/a5c_rhen_window.json
+index 57cb95e9..8ab2a29e 100644
+--- a/data/dialogue/a5c_rhen_window.json
++++ b/data/dialogue/a5c_rhen_window.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "ask",
+       "who": "Rhen Windmane",
+-      "line": "Say it. I'm listening.",
++      "line": "Say it. I'm not going anywhere.",
+       "options": [
+         {
+           "text": "The stair?",
+diff --git a/data/dialogue/bt_rhen_lirael_2.json b/data/dialogue/bt_rhen_lirael_2.json
+index 71998d87..bbdcce75 100644
+--- a/data/dialogue/bt_rhen_lirael_2.json
++++ b/data/dialogue/bt_rhen_lirael_2.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "l2",
+       "who": "Lirael Mossvein",
+-      "line": "You owe the trees."
++      "line": "You've a thing or two to give back to the trees."
+     }
+   ]
+ }
+diff --git a/data/dialogue/ch_king_4.json b/data/dialogue/ch_king_4.json
+index 0b540bc1..66750b6f 100644
+--- a/data/dialogue/ch_king_4.json
++++ b/data/dialogue/ch_king_4.json
+@@ -10,7 +10,7 @@
+       "line": "Well? Did he read it? What did he say?",
+       "options": [
+         {
+-          "text": "I read it to him myself. He held your village's name in his hand. Then I asked the Guard to ride out.",
++          "text": "I read it to him myself. Then I asked the Guard to ride out.",
+           "goto": "read",
+           "need": [
+             "chain.king.petition"
+@@ -22,7 +22,7 @@
+           "road": "lantern"
+         },
+         {
+-          "text": "The King is too old to help. Take it to the Council Hall, and I'll come with you.",
++          "text": "Take it to the Council Hall. I'll come with you.",
+           "goto": "council",
+           "set": [
+             "chain.king.end=council"
+@@ -30,7 +30,7 @@
+           "road": "iron"
+         },
+         {
+-          "text": "He said yes. Pay me for the seal and I'll fetch his answer in writing.",
++          "text": "He said yes. Pay for the seal and I'll fetch it in writing.",
+           "goto": "forge",
+           "set": [
+             "chain.king.end=forged"
+diff --git a/data/dialogue/ch_lender_4.json b/data/dialogue/ch_lender_4.json
+index 154648e3..3745c87f 100644
+--- a/data/dialogue/ch_lender_4.json
++++ b/data/dialogue/ch_lender_4.json
+@@ -28,7 +28,7 @@
+           "road": "lantern"
+         },
+         {
+-          "text": "Take the copies to the Council Hall and let the hearing sort it out.",
++          "text": "Take the copies to the Council. Let the hearing sort it.",
+           "goto": "council",
+           "set": [
+             "chain.lender.end=council"
+diff --git a/data/dialogue/ch_stacks_4.json b/data/dialogue/ch_stacks_4.json
+index 909c7b32..e1c4c2e7 100644
+--- a/data/dialogue/ch_stacks_4.json
++++ b/data/dialogue/ch_stacks_4.json
+@@ -10,7 +10,7 @@
+       "line": "So. Who's been in my stacks?",
+       "options": [
+         {
+-          "text": "A student who needed money. Let me pay her debt and she'll stop.",
++          "text": "A student in debt. Let me pay it and she'll stop.",
+           "goto": "pay",
+           "set": [
+             "chain.stacks.end=paid"
+diff --git a/data/dialogue/ct_lirael_1.json b/data/dialogue/ct_lirael_1.json
+index 350273a0..2b8f32af 100644
+--- a/data/dialogue/ct_lirael_1.json
++++ b/data/dialogue/ct_lirael_1.json
+@@ -25,7 +25,7 @@
+     {
+       "id": "a",
+       "who": "Lirael Mossvein",
+-      "line": "It beats once a season. You'll hear it if you're still."
++      "line": "It beats once a season. You'll feel it if you're still."
+     },
+     {
+       "id": "sit",
+diff --git a/data/dialogue/emb_seen_parent.json b/data/dialogue/emb_seen_parent.json
+index 211737a1..d5417a4d 100644
+--- a/data/dialogue/emb_seen_parent.json
++++ b/data/dialogue/emb_seen_parent.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "a",
+       "who": "Parent",
+-      "line": "Inside. Both of you, get inside. Don't look at it."
++      "line": "Inside, both of you. Don't look at it."
+     }
+   ]
+ }
+diff --git a/data/dialogue/ep_vessel_rhen.json b/data/dialogue/ep_vessel_rhen.json
+index 72e9b88a..12defeda 100644
+--- a/data/dialogue/ep_vessel_rhen.json
++++ b/data/dialogue/ep_vessel_rhen.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "a",
+       "who": "Rhen Windmane",
+-      "line": "The storms don't speak to me anymore. I used to hear them coming a day out.",
++      "line": "The storms don't speak to me anymore. I used to smell them coming a day out.",
+       "next": "b"
+     },
+     {
+diff --git a/data/dialogue/kf_hesk_open.json b/data/dialogue/kf_hesk_open.json
+index 951b6862..ec2065c9 100644
+--- a/data/dialogue/kf_hesk_open.json
++++ b/data/dialogue/kf_hesk_open.json
+@@ -10,7 +10,7 @@
+       "line": "You're not a prisoner. I don't talk to you.",
+       "options": [
+         {
+-          "text": "Then I'll talk. Open the cells. Let them fight for their streets.",
++          "text": "I'll talk. Open the cells. Let them fight for their streets.",
+           "goto": "b",
+           "set": [
+             "king_finger.hesk.jail_opened"
+diff --git a/data/dialogue/lf_hoarfrost_own_step.json b/data/dialogue/lf_hoarfrost_own_step.json
+index 71d1e980..cf47054d 100644
+--- a/data/dialogue/lf_hoarfrost_own_step.json
++++ b/data/dialogue/lf_hoarfrost_own_step.json
+@@ -28,7 +28,7 @@
+       "line": "The bridge melts if you let go of them on the way back.",
+       "options": [
+         {
+-          "text": "Carry them back across, in step, and let them go at the other side.",
++          "text": "Carry them across in step, and let them go on the far side.",
+           "goto": "v",
+           "set": [
+             "labyrinth.hoarfrost.own_step=virtue"
+diff --git a/data/dialogue/lh_li_sludge.json b/data/dialogue/lh_li_sludge.json
+index 1f22cb73..e14e9413 100644
+--- a/data/dialogue/lh_li_sludge.json
++++ b/data/dialogue/lh_li_sludge.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "n1",
+       "who": "Lirael Mossvein",
+-      "line": "Somebody owes this water an apology."
++      "line": "Somebody should apologise to this water."
+     }
+   ],
+   "need": [
+diff --git a/data/dialogue/rc_ford_3.json b/data/dialogue/rc_ford_3.json
+index 51cc23c2..1a77202b 100644
+--- a/data/dialogue/rc_ford_3.json
++++ b/data/dialogue/rc_ford_3.json
+@@ -10,7 +10,7 @@
+       "line": "Well? Do we pack?",
+       "options": [
+         {
+-          "text": "Corran's band will work the Ford's fields for a share. No more burning.",
++          "text": "Corran's band farms the Ford for a share. No more fires.",
+           "goto": "r0",
+           "set": [
+             "rc.ford.end=peace",
+diff --git a/data/dialogue/rm_kaelin_commit.json b/data/dialogue/rm_kaelin_commit.json
+index 5665f66e..0efd9e37 100644
+--- a/data/dialogue/rm_kaelin_commit.json
++++ b/data/dialogue/rm_kaelin_commit.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "pick",
+       "who": "Kaelin Windreed",
+-      "line": "Well?",
++      "line": "Well? I'm listening for it.",
+       "options": [
+         {
+           "text": "Make one now.",
+diff --git a/data/dialogue/rm_lirael_commit.json b/data/dialogue/rm_lirael_commit.json
+index 51375f1b..b9c5fbec 100644
+--- a/data/dialogue/rm_lirael_commit.json
++++ b/data/dialogue/rm_lirael_commit.json
+@@ -31,7 +31,7 @@
+     {
+       "id": "pick",
+       "who": "Lirael Mossvein",
+-      "line": "Well?",
++      "line": "Well? Take your time. Just not all of it.",
+       "options": [
+         {
+           "text": "Plant it with me.",
+diff --git a/data/dialogue/rm_rhen_commit.json b/data/dialogue/rm_rhen_commit.json
+index 949c6e4e..680019a6 100644
+--- a/data/dialogue/rm_rhen_commit.json
++++ b/data/dialogue/rm_rhen_commit.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "pick",
+       "who": "Rhen Windmane",
+-      "line": "Well?",
++      "line": "Well? Don't leave me sitting out in the wind.",
+       "options": [
+         {
+           "text": "Then don't make peace with it.",
+diff --git a/data/dialogue/rm_saiya_commit.json b/data/dialogue/rm_saiya_commit.json
+index b9778fca..3ec58103 100644
+--- a/data/dialogue/rm_saiya_commit.json
++++ b/data/dialogue/rm_saiya_commit.json
+@@ -25,7 +25,7 @@
+     {
+       "id": "pick",
+       "who": "Saiya",
+-      "line": "Well?",
++      "line": "Well? I'm not quoting you a price on this one.",
+       "options": [
+         {
+           "text": "Then don't sell it.",
+diff --git a/data/dialogue/rm_wade_spark.json b/data/dialogue/rm_wade_spark.json
+index 996edf60..b6a8a103 100644
+--- a/data/dialogue/rm_wade_spark.json
++++ b/data/dialogue/rm_wade_spark.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "n1",
+       "who": "Narration",
+-      "line": "It's warm from his hand. He doesn't say anything. He doesn't need to.",
++      "line": "It's warm from his hand. He goes back to the other one.",
+       "options": [
+         {
+           "text": "Stay a while.",
+@@ -31,12 +31,12 @@
+     {
+       "id": "stay",
+       "who": "Narration",
+-      "line": "The fire burns down. Neither of you moves to fix it."
++      "line": "The fire burns down. His gauntlet comes off slowly and lies between you."
+     },
+     {
+       "id": "bye",
+       "who": "Narration",
+-      "line": "He nods. Neither of you treats it as the end of anything."
++      "line": "He nods once, lower than usual. Then he keeps watch at the edge of the light."
+     }
+   ]
+ }
+diff --git a/data/dialogue/rx_wade_virtue.json b/data/dialogue/rx_wade_virtue.json
+index 9ca098f3..9826d9eb 100644
+--- a/data/dialogue/rx_wade_virtue.json
++++ b/data/dialogue/rx_wade_virtue.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Narration",
+-      "line": "Wade lays a hand flat on his breastplate, over the heart, and nods once."
++      "line": "Wade lays a hand flat on his breastplate over the heart. He nods once."
+     }
+   ]
+ }
+-- 
+2.43.0
+

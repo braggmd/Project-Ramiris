@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "whispering_groves",
+  "band": "healing",
+  "danger": 2,
+  "healthMult": 0.9,
+  "reachable": [
+    1,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "groves_pack",
+      "weight": 3,
+      "units": [
+        {
+          "def": "thrall_pack",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "groves_skirlers",
+      "weight": 2,
+      "units": [
+        {
+          "def": "skirler",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "groves_wasps",
+      "weight": 2,
+      "units": [
+        {
+          "def": "wasp_swarm",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "day",
+        "dusk"
+      ],
+      "acts": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "groves_adept",
+      "weight": 1,
+      "units": [
+        {
+          "def": "cult_adept",
+          "count": 1
+        },
+        {
+          "def": "thrall",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "night"
+      ],
+      "acts": [
+        2,
+        5
+      ],
+      "wardPool": [
+        "Kinetic"
+      ]
+    }
+  ]
+}

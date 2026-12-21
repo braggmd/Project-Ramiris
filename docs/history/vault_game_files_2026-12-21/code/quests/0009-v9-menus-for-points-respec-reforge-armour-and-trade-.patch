@@ -1,0 +1,1681 @@
+From d4171319e302576b49329be485a59d1d9f8b7ef1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 02:01:37 +0000
+Subject: [PATCH] v9: menus for points, respec, reforge, armour and trade runs;
+ map art and words [DRAFT]
+
+- SkillsPage: spend Soul Level points (+ per attribute); at a shrine (a lit
+  waystone, Growth.AtShrine) the page offers the once-an-act respec.
+- SmithPage: reforge rows (quality up, marks plus materials) and wear rows for
+  body armour.
+- TraderPage + Wealth cargo: a merchant's yard in the city (cargo loads, carts
+  from pack to caravan) and a Verge trader (sells at 85% of 1.5x, short goods
+  pay more). Cart caps the cargo's value.
+- MapPage draws the art thread's sheet (res://art/ui/map/map_sheet_2048.png,
+  fetched by their tools/fetch_map_art.sh) under the fog, and shows the story
+  thread's world codex (data/text/world_codex.json, Systems/WorldCodex.cs):
+  rumour, tip or the region page by what you know; place lines on focus.
+- "The farms waystone" (no compass words).
+- Test: levels (v9 menus).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/prices.json                     |  37 +-
+ data/story/flags.json                        |   6 +
+ data/text/world_codex.json                   | 877 +++++++++++++++++++
+ data/world/map.json                          |   2 +-
+ scripts/Remiris/Systems/Growth.cs            |   5 +
+ scripts/Remiris/Systems/SystemsData.cs       |   1 +
+ scripts/Remiris/Systems/Wealth.cs            |  82 +-
+ scripts/Remiris/Systems/WorldCodex.cs        |  74 ++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  46 +
+ scripts/Remiris/UI/MapPage.cs                |  15 +-
+ scripts/Remiris/UI/SkillsPage.cs             |  35 +-
+ scripts/Remiris/UI/SmithPage.cs              |  49 ++
+ scripts/Remiris/UI/TraderPage.cs             | 135 +++
+ tools/gen_map.py                             |   5 +-
+ 14 files changed, 1349 insertions(+), 20 deletions(-)
+ create mode 100644 data/text/world_codex.json
+ create mode 100644 scripts/Remiris/Systems/WorldCodex.cs
+ create mode 100644 scripts/Remiris/UI/TraderPage.cs
+
+diff --git a/data/economy/prices.json b/data/economy/prices.json
+index eeb5d1f..5a61461 100644
+--- a/data/economy/prices.json
++++ b/data/economy/prices.json
+@@ -124,9 +124,6 @@
+     "markWorth": 0.667,
+     "what": "Outside the city (the Verge) a city mark buys less: sellers there ask price / markWorth, and pay price / markWorth for what you sell. Same coin everywhere.",
+     "traderBuyRate": 0.85,
+-    "traderKinds": [
+-      "trade_good"
+-    ],
+     "carts": [
+       {
+         "id": "pack",
+@@ -149,6 +146,38 @@
+         "carries": 20000
+       }
+     ],
+-    "tradeRun": "Carry city goods (food, crystal, metal, cloth, medicine) to a Verge trader: they pay traderBuyRate x price / markWorth x their supply mult, so short or scarce goods there are the profit (model about 25% a run net of risk)."
++    "tradeRun": "Buy cargo in the city (price x the district's supply), carry it on your cart (the cart caps the cargo's base value), and sell it to a Verge trader for traderBuyRate x price / markWorth x the settlement's supply. Short or scarce goods out there are the profit.",
++    "cargo": [
++      {
++        "id": "grain_sacks",
++        "name": "Sacks of grain",
++        "good": "food",
++        "price": 60
++      },
++      {
++        "id": "cloth_bolts",
++        "name": "Bolts of cloth",
++        "good": "cloth",
++        "price": 120
++      },
++      {
++        "id": "metal_ingots",
++        "name": "Metal ingots",
++        "good": "metal",
++        "price": 200
++      },
++      {
++        "id": "medicine_chest",
++        "name": "A medicine chest",
++        "good": "medicine",
++        "price": 250
++      },
++      {
++        "id": "crystal_crate",
++        "name": "A crate of charged crystal",
++        "good": "crystal",
++        "price": 300
++      }
++    ]
+   }
+ }
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 53a73f4..e27ff1f 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -574,6 +574,12 @@
+    "type": "flag",
+    "setBy": "Systems/Wealth.cs (Note)",
+    "note": "purse.comfortable / wealthy / rich / kingly: net worth first crossed 3,000 / 8,000 / 20,000 / 100,000 (Oriid 12/03)"
++  },
++  {
++   "prefix": "ws.trade.",
++   "type": "value",
++   "setBy": "Systems/Wealth.cs",
++   "note": "trade.cart (pack/mule/cart/caravan) and trade.cargo.<id> loads carried for Verge trade runs (12/04)"
+   }
+  ],
+  "renames": [
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+new file mode 100644
+index 0000000..e555285
+--- /dev/null
++++ b/data/text/world_codex.json
+@@ -0,0 +1,877 @@
++{
++ "schemaVersion": 1,
++ "draft": true,
++ "status": "DRAFT, story thread (Claude) 2026-12-04",
++ "about": "World codex and map text keyed to data/world/map.json ids. Regions: tip (hover), land, people and danger (codex page), rumours (map 'Rumoured' state, one picked per hear), act4 (replaces danger once the districts go dark). Places: codex line and optional rumour. Waystones: codex line and the 'lit' toast. aliases name the older map_tooltips.json id the same place used.",
++ "regions": [
++  {
++   "id": "old_castle",
++   "name": "The Old Castle",
++   "tip": "The royal town and the knights' halls",
++   "land": "West of the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
++   "people": "Royal townsfolk who think the city below is new money. The knights of the old halls, who keep their own counsel and their own doors.",
++   "danger": "Low on the roads. The knight halls are another matter: they don't arrest trespassers. They remember them.",
++   "rumours": [
++    {
++     "who": "Ring stall-keeper",
++     "line": "The knights up at the Old Castle still swear to the King. He hasn't come down in years."
++    },
++    {
++     "who": "Guard",
++     "line": "There's a tower in the castle pond. One causeway in. Nobody I know has crossed it."
++    }
++   ],
++   "act4": "The royal town shutters early. The knights walk the walls at night, and they let in anyone who knocks the right way.",
++   "gates": {
++    "rumour": "map.old_castle=heard",
++    "tip": "map.old_castle>=seen",
++    "codex": "map.old_castle>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "old_castle_town"
++   ]
++  },
++  {
++   "id": "verdant_crowns",
++   "name": "The Verdant Crowns",
++   "tip": "Wooded hills under the Observatory",
++   "land": "A small range of wooded hills close to the wall, capped by the Aetherium Observatory's green dome. Quarries bite into the slopes, and the survey roads run between them.",
++   "people": "Quarry crews and Scholars from the Observatory, and city families who walk up on rest days. Mattis Glen keeps the survey line.",
++   "danger": "The gentlest land outside the wall. Wolves in the high woods, and lately hooded men tending lamps that make the wrong smoke.",
++   "rumours": [
++    {
++     "who": "Scholar",
++     "line": "The Observatory has a cellar older than the dome. The Scholars stopped going down."
++    },
++    {
++     "who": "Quarry hand",
++     "line": "Somebody's lighting lamps along the ridge at night. Seven of them. In a line."
++    }
++   ],
++   "act4": "The survey line is dark now. Families still climb to the dome, to look back at the city and count the lights that are left.",
++   "gates": {
++    "rumour": "map.verdant_crowns=heard",
++    "tip": "map.verdant_crowns>=seen",
++    "codex": "map.verdant_crowns>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "verdant_crowns"
++   ]
++  },
++  {
++   "id": "ice_range",
++   "name": "The ice range",
++   "tip": "Cutters' huts and a clear blue arch",
++   "land": "A cold range toward the coast, where the snow never quite melts. Ice cutters work the high lakes and carry the blocks down to the city's ice-houses.",
++   "people": "Cutters in warm huts, and a few hermits who like the cold better than people. Old Brannoch has lived up here longer than anyone can say.",
++   "danger": "Cold that kills the careless. Skirler flocks roost on the cliffs. Under the blue arch lies a King's labyrinth, and the cold in there is older.",
++   "rumours": [
++    {
++     "who": "Ice-house porter",
++     "line": "The cutters stopped coming down. The ice-houses are half empty."
++    },
++    {
++     "who": "Old woman at the gate",
++     "line": "There's an arch of blue ice up in the range. Clear as glass. Something sleeps under it."
++    }
++   ],
++   "act4": "The toll road is open again, and the cutters carry ice down for nothing to the districts that have no cold of their own.",
++   "gates": {
++    "rumour": "map.ice_range=heard",
++    "tip": "map.ice_range>=seen",
++    "codex": "map.ice_range>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "ice_range"
++   ]
++  },
++  {
++   "id": "kings_tomb",
++   "name": "The First King's tomb",
++   "tip": "A sealed tomb, older than the city",
++   "land": "Beside the north lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
++   "people": "Nobody lives there. Pilgrims come to the temple on Stone Day. Nobody comes to the tomb.",
++   "danger": "The temple road is safe. The tomb is shut, and the city keeps it that way.",
++   "rumours": [
++    {
++     "who": "Pilgrim",
++     "line": "The tomb past the temple has never been opened. Not once. Not by anyone."
++    },
++    {
++     "who": "Child at the temple",
++     "line": "My brother says if you knock on the tomb door, someone knocks back."
++    }
++   ],
++   "act4": "The temple keepers keep a lamp in the tomb door now, and pray at it, which they never used to do.",
++   "gates": {
++    "rumour": "map.kings_tomb=heard",
++    "tip": "map.kings_tomb>=seen",
++    "codex": "map.kings_tomb>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "kings_tomb"
++   ]
++  },
++  {
++   "id": "whispering_groves",
++   "name": "The Whispering Groves",
++   "tip": "Pale bark, mist and chimes",
++   "land": "A buffer of pale woodland north of the city. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
++   "people": "The Grove Wardens and their Matron, Silverwhisper. They keep the old roads clear and the Whisper Shards safe. Sorrel tracks the storms.",
++   "danger": "Low to middling. Grey wolves follow the chime. A grey ring of dead trees spreads from something buried at its middle.",
++   "rumours": [
++    {
++     "who": "Grove Warden on the road",
++     "line": "Listen in the Groves when the wind turns. The trees are saying something, and it isn't to us."
++    },
++    {
++     "who": "Inkward student",
++     "line": "There are shards in the Groves that remember things. Somebody's digging them up."
++    }
++   ],
++   "act4": "The Wardens have pulled back to their village and ring every chime at once each night, so the city can hear them and know they're there.",
++   "gates": {
++    "rumour": "map.whispering_groves=heard",
++    "tip": "map.whispering_groves>=seen",
++    "codex": "map.whispering_groves>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": []
++  },
++  {
++   "id": "twin_mirrors",
++   "name": "The Twin Mirrors",
++   "tip": "The great lake north of the city",
++   "land": "Two still lakes north of the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
++   "people": "Dam keepers who have watched the same sluice for three generations, fishers on the shore, and a grove road running along the bank.",
++   "danger": "Quiet water hides deep cold. Somebody holds the cliff caves on the lake shore and doesn't welcome visitors.",
++   "rumours": [
++    {
++     "who": "Fisher",
++     "line": "The dam's older than the city. My grandfather said there's a door in it that only opens from the other side."
++    },
++    {
++     "who": "Dam keeper's boy",
++     "line": "The north lake's that still, you can see two of everything."
++    }
++   ],
++   "act4": "The keepers hold the sluice shut against the flood from the hills, and the lakes have stopped mirroring anything at all.",
++   "gates": {
++    "rumour": "map.twin_mirrors=heard",
++    "tip": "map.twin_mirrors>=seen",
++    "codex": "map.twin_mirrors>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "twin_mirrors"
++   ]
++  },
++  {
++   "id": "endless_reach",
++   "name": "The Endless Reach",
++   "tip": "Grass sea, herds and raiders",
++   "land": "A golden grass sea north-east of the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
++   "people": "The Windborne Clans under Khaness Stormrider, farm towns like Kettle Ford and Two Wells, and the Thunderhoof herds that the Clans follow.",
++   "danger": "Middling and open. Thunderstep storms charge the craters. Pack Hunters run the caravans, and bandit camps sit in the tall grass.",
++   "rumours": [
++    {
++     "who": "Clan trader",
++     "line": "Out on the Reach the storms hit the same hill every night. The Clans call it the Crown."
++    },
++    {
++     "who": "Farm wife at market",
++     "line": "Caravans from the Reach come in late or not at all. Something runs them in the grass."
++    }
++   ],
++   "act4": "The outer farms empty toward the wall. The Clans ride between them and the grass, and only one of the two can be saved.",
++   "gates": {
++    "rumour": "map.endless_reach=heard",
++    "tip": "map.endless_reach>=seen",
++    "codex": "map.endless_reach>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "endless_reach"
++   ]
++  },
++  {
++   "id": "east_farms",
++   "name": "The farms",
++   "tip": "Farms, the aqueduct and the east road",
++   "land": "Fields and orchards east of the wall, cut by the aqueduct and the east road. Most of what the city eats grows here, within sight of the gate.",
++   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the east road.",
++   "danger": "The healing band: a fall here is a bruise. Lately, things come out of the ditches at dusk.",
++   "rumours": [
++    {
++     "who": "Carter",
++     "line": "The east road's quiet now. Too quiet for harvest."
++    },
++    {
++     "who": "Market farmer",
++     "line": "Lost two hens and a dog this month. Didn't hear a thing."
++    }
++   ],
++   "act4": "The farm families have come inside the wall. The fields are still there, and nobody is there to bring them in.",
++   "gates": {
++    "rumour": "map.east_farms=heard",
++    "tip": "map.east_farms>=seen",
++    "codex": "map.east_farms>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "east_farms"
++   ]
++  },
++  {
++   "id": "verdant_veil",
++   "name": "The Verdant Veil",
++   "tip": "Twilight forest of walking trees",
++   "land": "A vast forest where it is always twilight under the canopy. The Veil Storms move the trees, and the paths with them. Ironroot Cathedral grows at its heart.",
++   "people": "The Verdant Kin, who live in the canopy villages under Elder Thornwhisper. Lirael Mossvein heals for them, and Bryn knows the bark roads.",
++   "danger": "High. The path you walked in on may not be there when you walk out. Something is poisoning the springs.",
++   "rumours": [
++    {
++     "who": "Herbalist",
++     "line": "The Kin sell medicine that works. Lately they've stopped selling. Sickness in the canopy, they say."
++    },
++    {
++     "who": "Lost carter",
++     "line": "I followed the same path into the Veil twice. It went somewhere different both times."
++    }
++   ],
++   "act4": "The Kin hold the Veil's edge while they carry their sick to safety. The trees stand still for them, mostly.",
++   "gates": {
++    "rumour": "map.verdant_veil=heard",
++    "tip": "map.verdant_veil>=seen",
++    "codex": "map.verdant_veil>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "verdant_veil"
++   ]
++  },
++  {
++   "id": "azure_expanse",
++   "name": "The Azure Expanse",
++   "tip": "Warm reef water and the deep beyond",
++   "land": "The sea south of the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
++   "people": "The Reefborn on their stilt villages, the Drowned Legion and their ships, and the Stormcallers, who bless the drowned and rob the living.",
++   "danger": "The Shallows are middling. The deeps are not. War-Currents can carry a boat out past rescue in an hour.",
++   "rumours": [
++    {
++     "who": "Dock porter",
++     "line": "Reefborn divers can hold their breath for a whole song. They say so, anyway."
++    },
++    {
++     "who": "Old sailor",
++     "line": "There's a bell under the bay that rings by itself. I've heard it. So has every drunk in Saltmouth."
++    }
++   ],
++   "act4": "Saltmouth has become a harbour for anyone who can still pay a boat. The three sea groups sail together, or not at all.",
++   "gates": {
++    "rumour": "map.azure_expanse=heard",
++    "tip": "map.azure_expanse>=seen",
++    "codex": "map.azure_expanse>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "azure_shallows"
++   ]
++  },
++  {
++   "id": "frostshatter_peaks",
++   "name": "The Frostshatter Peaks",
++   "tip": "Jagged peaks at the map's far edge",
++   "land": "Peaks so high and jagged they seem to hold up the edge of the world. Shard-white stone and a frozen waterfall. Higher still, an anchor stone ringed with blue light.",
++   "people": "Nobody, the maps say. The maps are wrong about that.",
++   "danger": "The hardest land there is, near the rotting edge. Blizzards, drops with no bottom, and things that climb out of the storm.",
++   "rumours": [
++    {
++     "who": "Ice cutter",
++     "line": "Past the range there are peaks nobody's ever climbed. Some nights, there are lights up there."
++    },
++    {
++     "who": "Hunter",
++     "line": "Saw a blue ring on a stone in the far peaks. It hummed. I didn't go closer."
++    }
++   ],
++   "act4": "From the peaks you can see the whole haven at once: the green, the city at its middle, and the storm wall all round.",
++   "gates": {
++    "rumour": "map.frostshatter_peaks=heard",
++    "tip": "map.frostshatter_peaks>=seen",
++    "codex": "map.frostshatter_peaks>=visited",
++    "act4": "act4.districts_dark"
++   },
++   "aliases": [
++    "frostshatter_peaks"
++   ]
++  }
++ ],
++ "places": [
++  {
++   "id": "w_old_castle",
++   "name": "The Old Castle",
++   "kind": "landmark",
++   "region": "old_castle",
++   "codex": "The Old Castle on its raised hill, west of the wall. The kings lived here before the Citadel was built, and the knights never left.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_old_castle=heard",
++    "codex": "map.w_old_castle>=visited"
++   }
++  },
++  {
++   "id": "w_ring_tower",
++   "name": "The island castle and the ring tower",
++   "kind": "door",
++   "region": "old_castle",
++   "codex": "A spire in the castle pond with a single causeway. The door at its foot has no handle on this side.",
++   "rumour": "There's a tower in the castle pond with a door and no handle.",
++   "gates": {
++    "rumour": "map.w_ring_tower=heard",
++    "codex": "map.w_ring_tower>=visited"
++   }
++  },
++  {
++   "id": "w_dam",
++   "name": "The Twin Mirrors dam",
++   "kind": "landmark",
++   "region": "twin_mirrors",
++   "codex": "The First War's dam between the two lakes. Three generations of keepers have worked its sluice.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_dam=heard",
++    "codex": "map.w_dam>=visited"
++   }
++  },
++  {
++   "id": "gr_road",
++   "name": "The grove road",
++   "kind": "landmark",
++   "region": "twin_mirrors",
++   "codex": "The grove road along the lake. The Wardens keep it clear, and the blight keeps trying to take it back.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_road=heard",
++    "codex": "map.gr_road>=visited"
++   }
++  },
++  {
++   "id": "gr_sorrel",
++   "name": "Sorrel's clearing",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "Sorrel's clearing, where she maps the Chime Storms on bark with a burnt stick.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_sorrel=heard",
++    "codex": "map.gr_sorrel>=visited"
++   }
++  },
++  {
++   "id": "gr_hollow",
++   "name": "The singing hollow",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "A hollow where every tree carries a chime. In a storm the sound comes from everywhere at once.",
++   "rumour": "There's a hollow in the Groves that sings when the wind's right.",
++   "gates": {
++    "rumour": "map.gr_hollow=heard",
++    "codex": "map.gr_hollow>=visited"
++   }
++  },
++  {
++   "id": "gr_post",
++   "name": "The listening post ruin",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "A listening post from the First War, cut into the hill. The shaft goes down further than any rope you'll find.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_post=heard",
++    "codex": "map.gr_post>=visited"
++   }
++  },
++  {
++   "id": "gr_thieves",
++   "name": "The Shard thieves' camp",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "A camp of diggers with Inkward cuffs and Cult tools. They are looking for shards, and they break most of what they find.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_thieves=heard",
++    "codex": "map.gr_thieves>=visited"
++   }
++  },
++  {
++   "id": "gr_kaelin",
++   "name": "Kaelin's clearing",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "A quiet clearing where Kaelin sits to listen to the Shards. She'll want you to whisper.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_kaelin=heard",
++    "codex": "map.gr_kaelin>=visited"
++   }
++  },
++  {
++   "id": "gr_blight",
++   "name": "The grey ring",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "A ring of grey trees that stopped living without falling down. It grows a pace a week.",
++   "rumour": "The grey's spreading in the Groves. A pace a week, the Wardens say.",
++   "gates": {
++    "rumour": "map.gr_blight=heard",
++    "codex": "map.gr_blight>=visited"
++   }
++  },
++  {
++   "id": "gr_storm",
++   "name": "The Chime Storm hollow",
++   "kind": "landmark",
++   "region": "whispering_groves",
++   "codex": "The hollow where the Chime Storms gather. Stand where the notes cross and the ground gives something up.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_storm=heard",
++    "codex": "map.gr_storm>=visited"
++   }
++  },
++  {
++   "id": "w_hollin_farm",
++   "name": "Hollin's Farm",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Hollin's Farm. Stone walls, a good well and a family that's kept both for five generations.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_hollin_farm=heard",
++    "codex": "map.w_hollin_farm>=visited"
++   }
++  },
++  {
++   "id": "w_two_wells",
++   "name": "Two Wells",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Two Wells, named for the one that's sweet and the one that isn't. Ask which before you drink.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_two_wells=heard",
++    "codex": "map.w_two_wells>=visited"
++   }
++  },
++  {
++   "id": "w_millbrook",
++   "name": "Millbrook",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Millbrook. The mill still turns, and the miller still overcharges.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_millbrook=heard",
++    "codex": "map.w_millbrook>=visited"
++   }
++  },
++  {
++   "id": "w_redfield",
++   "name": "Redfield",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Redfield, named for its poppies. The Clans graze their herds here in late summer.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_redfield=heard",
++    "codex": "map.w_redfield>=visited"
++   }
++  },
++  {
++   "id": "w_kettle_ford",
++   "name": "Kettle Ford",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Kettle Ford, where Herd's Highway crosses the river. It burned once, and the yards still smell of it.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_kettle_ford=heard",
++    "codex": "map.w_kettle_ford>=visited"
++   }
++  },
++  {
++   "id": "w_ashby_cross",
++   "name": "Ashby Cross",
++   "kind": "settlement",
++   "region": "endless_reach",
++   "codex": "Ashby Cross, a crossroads inn and three houses that lean on it.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_ashby_cross=heard",
++    "codex": "map.w_ashby_cross>=visited"
++   }
++  },
++  {
++   "id": "w_camp_ash_hounds",
++   "name": "The burned mill",
++   "kind": "camp",
++   "region": "endless_reach",
++   "codex": "A burned mill on the plain. The men who hold it now call themselves the Ash Hounds.",
++   "rumour": "Bandits took the burned mill on the plain. They call themselves the Ash Hounds.",
++   "gates": {
++    "rumour": "map.w_camp_ash_hounds=heard",
++    "codex": "map.w_camp_ash_hounds>=visited"
++   }
++  },
++  {
++   "id": "w_camp_grey_choir",
++   "name": "The sunken chapel",
++   "kind": "camp",
++   "region": "endless_reach",
++   "codex": "A chapel half sunk in the grass. Something sings in it at night. It isn't a choir.",
++   "rumour": "There's singing in the sunken chapel on the plain. Nobody living goes to services there.",
++   "gates": {
++    "rumour": "map.w_camp_grey_choir=heard",
++    "codex": "map.w_camp_grey_choir>=visited"
++   }
++  },
++  {
++   "id": "w_camp_tallow_men",
++   "name": "The lake-shore cliff caves",
++   "kind": "camp",
++   "region": "twin_mirrors",
++   "codex": "Caves in the lake-shore cliff. The men inside render something into tallow, and they don't say what.",
++   "rumour": "The cliff caves by the lake smell of tallow. Don't ask what they're boiling.",
++   "gates": {
++    "rumour": "map.w_camp_tallow_men=heard",
++    "codex": "map.w_camp_tallow_men>=visited"
++   }
++  },
++  {
++   "id": "w_camp_redcaps",
++   "name": "The stockade in the tall grass",
++   "kind": "camp",
++   "region": "endless_reach",
++   "codex": "A stockade in the tall grass, its stakes painted red. The Redcaps take a toll from anyone who walks by.",
++   "rumour": "The Redcaps' stockade is in the tall grass. You'll hear them before you see them.",
++   "gates": {
++    "rumour": "map.w_camp_redcaps=heard",
++    "codex": "map.w_camp_redcaps>=visited"
++   }
++  },
++  {
++   "id": "w_saltmouth",
++   "name": "Saltmouth",
++   "kind": "landmark",
++   "region": "azure_expanse",
++   "codex": "Saltmouth, the port where the river meets the sea. Every boat in the Expanse ties up here sooner or later.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_saltmouth=heard",
++    "codex": "map.w_saltmouth>=visited"
++   }
++  },
++  {
++   "id": "w_reef",
++   "name": "The reef",
++   "kind": "landmark",
++   "region": "azure_expanse",
++   "codex": "The reef ringing the Shallows. Focusing Blooms open on it at dusk, and the Reefborn dive between them.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_reef=heard",
++    "codex": "map.w_reef>=visited"
++   }
++  },
++  {
++   "id": "w_warren_falls",
++   "name": "The frozen waterfall",
++   "kind": "landmark",
++   "region": "frostshatter_peaks",
++   "codex": "A waterfall frozen solid in the far peaks. Behind the ice there's a dark shape the width of a door.",
++   "rumour": "In the far peaks there's a waterfall frozen solid, and something dark behind the ice.",
++   "gates": {
++    "rumour": "map.w_warren_falls=heard",
++    "codex": "map.w_warren_falls>=visited"
++   }
++  },
++  {
++   "id": "rc_obs",
++   "name": "The quarry under the dome",
++   "kind": "site",
++   "region": "verdant_crowns",
++   "codex": "The quarry under the Observatory's dome. The Scholars owe the quarry money, and the quarry has started sending men to collect.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_obs=heard",
++    "codex": "map.rc_obs>=visited"
++   }
++  },
++  {
++   "id": "rc_shrine",
++   "name": "The hill shrine crypt",
++   "kind": "site",
++   "region": "verdant_crowns",
++   "codex": "A hill shrine with a crypt under it. Somebody has moved into the crypt and taken the shrine with it.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_shrine=heard",
++    "codex": "map.rc_shrine>=visited"
++   }
++  },
++  {
++   "id": "rc_dam",
++   "name": "The sluice on the Twin Mirrors dam",
++   "kind": "site",
++   "region": "twin_mirrors",
++   "codex": "The sluice gear on the Twin Mirrors dam. It takes four keepers to turn and one fool to jam.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_dam=heard",
++    "codex": "map.rc_dam>=visited"
++   }
++  },
++  {
++   "id": "rc_ford",
++   "name": "Kettle Ford's yards",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "The yards at Kettle Ford, burned black and rebuilt half way.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_ford=heard",
++    "codex": "map.rc_ford>=visited"
++   }
++  },
++  {
++   "id": "rc_foal",
++   "name": "The iron ring on the plain",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "An iron ring standing in the grass, old as the craters. Storm foals are born near it, the Clans say.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_foal=heard",
++    "codex": "map.rc_foal>=visited"
++   }
++  },
++  {
++   "id": "rc_mouth",
++   "name": "Upriver from Saltmouth",
++   "kind": "site",
++   "region": "azure_expanse",
++   "codex": "The river upstream of Saltmouth, where something is clogging the water with black sludge.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_mouth=heard",
++    "codex": "map.rc_mouth>=visited"
++   }
++  },
++  {
++   "id": "rc_storm",
++   "name": "Vasha's ship",
++   "kind": "site",
++   "region": "azure_expanse",
++   "codex": "Vasha's ship, a Stormcaller hull with a crew of three and a ransom on its deck.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_storm=heard",
++    "codex": "map.rc_storm>=visited"
++   }
++  },
++  {
++   "id": "rc_heal",
++   "name": "The listening tree",
++   "kind": "site",
++   "region": "verdant_veil",
++   "codex": "A great tree in the Veil where the Kin bring their sick to listen. It answers, sometimes.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_heal=heard",
++    "codex": "map.rc_heal>=visited"
++   }
++  },
++  {
++   "id": "rc_path",
++   "name": "The moved path",
++   "kind": "site",
++   "region": "verdant_veil",
++   "codex": "A path in the Veil that moved one night and never moved back.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_path=heard",
++    "codex": "map.rc_path>=visited"
++   }
++  },
++  {
++   "id": "rc_road",
++   "name": "The storm gap's ice bridge",
++   "kind": "site",
++   "region": "frostshatter_peaks",
++   "codex": "An ice bridge across the storm gap in the far peaks. It holds, until it doesn't.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.rc_road=heard",
++    "codex": "map.rc_road>=visited"
++   }
++  },
++  {
++   "id": "w_lab_pyre",
++   "name": "The Aetherium Observatory",
++   "kind": "labyrinth",
++   "region": "verdant_crowns",
++   "codex": "A cellar under the Observatory, older than the dome. The lamps down there were cold for a long time.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_pyre>=seen"
++   }
++  },
++  {
++   "id": "w_lab_hoarfrost",
++   "name": "The Hoarfrost labyrinth",
++   "kind": "labyrinth",
++   "region": "ice_range",
++   "codex": "A clear blue arch in the ice range, and a stair down under the ice.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_hoarfrost>=seen"
++   }
++  },
++  {
++   "id": "w_lab_volt",
++   "name": "Stormheart under Thunder's Crown",
++   "kind": "labyrinth",
++   "region": "endless_reach",
++   "codex": "A door under Thunder's Crown, where the storms strike every night. It opens in the lightning.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_volt>=seen"
++   }
++  },
++  {
++   "id": "w_lab_aqua",
++   "name": "The Shallows",
++   "kind": "labyrinth",
++   "region": "azure_expanse",
++   "codex": "A King's labyrinth under the warm Shallows, flooded and lit by the reef.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_aqua>=seen"
++   }
++  },
++  {
++   "id": "w_lab_thrum",
++   "name": "Ironroot Cathedral",
++   "kind": "labyrinth",
++   "region": "verdant_veil",
++   "codex": "A cathedral grown from living trees at the heart of the Veil. It hums when you stand inside.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_thrum>=seen"
++   }
++  },
++  {
++   "id": "w_lab_dawnlight",
++   "name": "The First King's tomb and temple",
++   "kind": "labyrinth",
++   "region": "kings_tomb",
++   "codex": "The temple where children put their hands on the stone, and the tomb that lies beyond it.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_dawnlight>=seen"
++   }
++  },
++  {
++   "id": "w_lab_draw",
++   "name": "The Deep Warren",
++   "kind": "labyrinth",
++   "region": "frostshatter_peaks",
++   "codex": "A narrow way down in the far peaks. It goes deeper than the mountain is tall.",
++   "rumour": null,
++   "gates": {
++    "codex": "map.w_lab_draw>=seen"
++   }
++  }
++ ],
++ "waystones": [
++  {
++   "id": "waystone_whispering_groves",
++   "name": "The Grove Wardens' village",
++   "region": "whispering_groves",
++   "codex": "The Wardens' village stone, set in the roots of the oldest tree. Its chime rings when you touch it.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.whispering_groves"
++  },
++  {
++   "id": "waystone_verdant_crowns",
++   "name": "The Crowns waystone",
++   "region": "verdant_crowns",
++   "codex": "A survey stone on the Crowns road, older than the survey. It remembers every walker.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.verdant_crowns"
++  },
++  {
++   "id": "waystone_ice_range",
++   "name": "The ice range waystone",
++   "region": "ice_range",
++   "codex": "A stone by the cutters' huts, warm to the touch however cold the night.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.ice_range"
++  },
++  {
++   "id": "waystone_twin_mirrors",
++   "name": "The dam waystone",
++   "region": "twin_mirrors",
++   "codex": "The dam's stone, set into the First War's masonry. The keepers polish it for luck.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.twin_mirrors"
++  },
++  {
++   "id": "waystone_endless_reach",
++   "name": "The Reach waystone",
++   "region": "endless_reach",
++   "codex": "A standing stone on Herd's Highway. The Clans tie ribbons to it and never say why.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.endless_reach"
++  },
++  {
++   "id": "waystone_east_farms",
++   "name": "The farms waystone",
++   "region": "east_farms",
++   "codex": "A field stone the farmers plough round. It has been there longer than the farms.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.east_farms"
++  },
++  {
++   "id": "waystone_verdant_veil",
++   "name": "The Veil waystone",
++   "region": "verdant_veil",
++   "codex": "The Veil stone, the one thing in the forest that never moves.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.verdant_veil"
++  },
++  {
++   "id": "waystone_azure_expanse",
++   "name": "Saltmouth waystone",
++   "region": "azure_expanse",
++   "codex": "Saltmouth's stone on the harbour wall. Sailors touch it before they sail and after they come home.",
++   "lit": "The stone wakes under your hand and remembers you.",
++   "flag": "travel.waystone.azure_expanse"
++  }
++ ],
++ "cartographers": {
++  "inkward_cartographer": [
++   "Charts of everything the Scholars have walked. Forty marks a sheet, and I won't haggle.",
++   "That region? Here. Mind the edges. We guessed the edges."
++  ],
++  "saltmouth_chart_seller": [
++   "Sea charts, Reach charts, Veil charts if you're brave. Forty a sheet.",
++   "Drawn by sailors. Accurate, mostly. The sea monsters are decoration."
++  ]
++ }
++}
+\ No newline at end of file
+diff --git a/data/world/map.json b/data/world/map.json
+index e9eb4d7..8adcbae 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -719,7 +719,7 @@
+   },
+   {
+    "id": "waystone_east_farms",
+-   "name": "The east farms waystone",
++   "name": "The farms waystone",
+    "at": [
+     1000,
+     120
+diff --git a/scripts/Remiris/Systems/Growth.cs b/scripts/Remiris/Systems/Growth.cs
+index f267db5..a505bbd 100644
+--- a/scripts/Remiris/Systems/Growth.cs
++++ b/scripts/Remiris/Systems/Growth.cs
+@@ -146,6 +146,11 @@ public static class Growth
+     }
+ 
+     static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
++    /// <summary>True when the player stands at a shrine, where the skills page offers the respec. Default: within
++    /// ShrineReach metres of a lit waystone (the waystones are the road shrines; a guess until the world names shrines).</summary>
++    public static Func<bool> AtShrine = () => WorldMap.PlayerAt?.Invoke() is { } p
++        && WorldMap.Waystones.Any(w => WorldMap.Lit(w) && (w.X - p.x) * (w.X - p.x) + (w.Z - p.z) * (w.Z - p.z) <= ShrineReach * ShrineReach);
++    public static float ShrineReach = 12f;
+     public static int RespecPrice => RespecFee.Length == 0 ? 0 : RespecFee[Math.Min(ActNum, RespecFee.Length) - 1];
+     public static bool RespecUsed => WorldState.GetInt(RespecKey + ActNum) > 0;
+     /// <summary>At a shrine: every attribute back to the start, all points free again. Once an act, for a fee in marks.</summary>
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 1246be6..d820c4b 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -32,6 +32,7 @@ public static class SystemsData
+         errs.AddRange(NgPlus.Validate());
+         errs.AddRange(EndingTracker.Validate());
+         errs.AddRange(Wealth.Validate());
++        errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+         errs.AddRange(EcologySpawner.Validate());
+diff --git a/scripts/Remiris/Systems/Wealth.cs b/scripts/Remiris/Systems/Wealth.cs
+index 97408a1..0bf786e 100644
+--- a/scripts/Remiris/Systems/Wealth.cs
++++ b/scripts/Remiris/Systems/Wealth.cs
+@@ -14,16 +14,18 @@ namespace Remiris.Systems;
+ /// <item><see cref="NetWorth"/>: marks + owned property at sell value - debts. <see cref="Tier"/> names the band; crossing
+ /// a tier sets its purse.* flag once (for people's reactions and the story).</item>
+ /// <item>In the Verge, prices in marks are price / markWorth (<see cref="Purse.PlaceMult"/>), both ways.</item>
+-/// <item><see cref="TradeSale"/>: what a Verge trader pays for city goods (trade runs).</item>
++/// <item>Trade runs: buy cargo in the city, carry it on a cart (<see cref="CartNow"/> caps its value), sell it to a Verge trader (<see cref="SellCargo"/>).</item>
+ /// </list></summary>
+ public static class Wealth
+ {
+     public const string Path = "res://data/economy/prices.json";
+     public record Tier_(string Id, int From, string Flag);
+     public record Cart(string Id, int Price, int Carries);
++    public record CargoDef(string Id, string Name, string Good, int Price);
++    public static readonly List<CargoDef> Cargo = new();
++    public const string CartKey = "trade.cart", CargoPrefix = "trade.cargo.";
+     public static readonly List<Tier_> Tiers = new();
+     public static readonly List<Cart> Carts = new();
+-    public static readonly HashSet<string> TraderKinds = new();
+     public static float MarkWorth = 0.75f, TraderBuyRate = 0.85f;
+         static readonly HashSet<string> CityRegions = new() { "lucendra", "old_castle" };
+     /// <summary>True when the player stands in the Verge. Default: outside the city regions on the world map.</summary>
+@@ -33,7 +35,7 @@ public static class Wealth
+     public static List<string> Load()
+     {
+         var errs = new List<string>();
+-        _loaded = true; Tiers.Clear(); Carts.Clear(); TraderKinds.Clear();
++        _loaded = true; Tiers.Clear(); Carts.Clear(); Cargo.Clear();
+         if (!Godot.FileAccess.FileExists(Path)) { errs.Add("wealth: prices.json is missing"); return errs; }
+         try
+         {
+@@ -43,7 +45,7 @@ public static class Wealth
+             foreach (var t in w.GetProperty("tiers").EnumerateArray()) Tiers.Add(new(t.GetProperty("id").GetString(), t.GetProperty("from").GetInt32(), t.TryGetProperty("flag", out var fl) ? fl.GetString() : ""));
+             var v = r.GetProperty("verge");
+             MarkWorth = v.GetProperty("markWorth").GetSingle(); TraderBuyRate = v.GetProperty("traderBuyRate").GetSingle();
+-            foreach (var k in v.GetProperty("traderKinds").EnumerateArray()) TraderKinds.Add(k.GetString());
++            foreach (var c in v.GetProperty("cargo").EnumerateArray()) Cargo.Add(new(c.GetProperty("id").GetString(), c.GetProperty("name").GetString(), c.GetProperty("good").GetString(), c.GetProperty("price").GetInt32()));
+             foreach (var c in v.GetProperty("carts").EnumerateArray()) Carts.Add(new(c.GetProperty("id").GetString(), c.GetProperty("price").GetInt32(), c.GetProperty("carries").GetInt32()));
+         }
+         catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { errs.Add("wealth: " + ex.Message); }
+@@ -105,15 +107,60 @@ public static class Wealth
+ 
+     static string FlagOf(string tier) => Tiers.FirstOrDefault(x => x.Id == tier)?.Flag ?? "";
+ 
+-    /// <summary>What a Verge trader pays for n of an item: trader rate x price / markWorth x their supply factor.
+-    /// Zero for kinds traders don't buy, or in the city (city shops use Purse.SellPrice).</summary>
+-    public static int TradeSale(string itemId, int n = 1, string supply = "normal")
++    // ---------------------------------------------------------------- trade runs: cargo on a cart
++    public static CargoDef CargoOf(string id) { Ensure(); return Cargo.FirstOrDefault(c => c.Id == id); }
++    public static int Held(string id) => WorldState.GetInt(CargoPrefix + id);
++    public static int LoadValue => Cargo.Sum(c => Held(c.Id) * c.Price);
++    public static Cart CartNow { get { Ensure(); var id = WorldState.Get(CartKey); return Carts.FirstOrDefault(c => c.Id == id) ?? Carts.FirstOrDefault(); } }
++    public static int Room => Math.Max(0, (CartNow?.Carries ?? 0) - LoadValue);
++    public static Cart NextCart { get { var now = CartNow; int i = Carts.IndexOf(now); return i >= 0 && i + 1 < Carts.Count ? Carts[i + 1] : null; } }
++
++    /// <summary>A city merchant's yard: buy the next cart up. City only.</summary>
++    public static bool BuyCart(out string why)
+     {
+-        Ensure();
+-        var d = Items.Get(itemId);
+-        if (d == null || !TraderKinds.Contains(d.Kind) || InVerge?.Invoke() != true) return 0;
++        var next = NextCart;
++        why = next == null ? "You already run a caravan." : InVerge?.Invoke() == true ? "Carts are sold in the city." : !Purse.CanPay(next.Price) ? $"A {next.Id} is {next.Price} marks." : "";
++        if (why.Length > 0) return false;
++        Purse.Pay(next.Price, "cart " + next.Id);
++        WorldState.Set(CartKey, next.Id);
++        return true;
++    }
++
++    /// <summary>What the city asks for one load of cargo (base x the district's supply). Presence's discount applies.</summary>
++    public static int CityPrice(string id, string supply = "normal")
++    {
++        var c = CargoOf(id); if (c == null) return 0;
++        float su = Purse.SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
++        return Math.Max(1, (int)MathF.Round(c.Price * su * (1f - Growth.PresenceDiscount)));
++    }
++
++    /// <summary>What a Verge trader pays for one load: trader rate x price / markWorth x their supply (short pays more).</summary>
++    public static int VergePrice(string id, string supply = "normal")
++    {
++        var c = CargoOf(id); if (c == null) return 0;
+         float su = Purse.SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
+-        return (int)MathF.Round(d.Price * n * TraderBuyRate / MarkWorth * su);
++        return (int)MathF.Round(c.Price * TraderBuyRate / MarkWorth * su);
++    }
++
++    public static bool BuyCargo(string id, int n, string supply, out string why)
++    {
++        var c = CargoOf(id); int cost = CityPrice(id, supply) * n;
++        why = c == null ? "No such cargo." : InVerge?.Invoke() == true ? "Buy cargo in the city; out here you sell it." : c.Price * n > Room ? "Your cart can't take that much." : !Purse.CanPay(cost) ? $"That's {cost} marks." : "";
++        if (why.Length > 0) return false;
++        Purse.Pay(cost, "cargo " + id);
++        WorldState.Add(CargoPrefix + id, n);
++        return true;
++    }
++
++    public static int SellCargo(string id, int n, string supply, out string why)
++    {
++        n = Math.Min(n, Held(id));
++        why = InVerge?.Invoke() != true ? "City yards won't pay Verge prices. Take it out past the wall." : n <= 0 ? "You carry none of that." : "";
++        if (why.Length > 0) return 0;
++        int pay = VergePrice(id, supply) * n;
++        WorldState.Add(CargoPrefix + id, -n);
++        Purse.Earn(pay, "cargo sold " + id);
++        return pay;
+     }
+ 
+     public static List<string> Validate()
+@@ -141,6 +188,19 @@ public static class Wealth
+             if (NetWorth() != 19000 + (int)(Property.Get("tavern").Price * 0.6f) || !StoryFlags.Has(FlagOf("rich"))) { Note(); if (!StoryFlags.Has(FlagOf("rich"))) errs.Add("wealth: owning a tavern on 19,000 should make you rich"); }
+             Purse.Earn(100000, "test");
+             if (!StoryFlags.Has(FlagOf("kingly")) || Tier() != "kingly") errs.Add("wealth: 100,000 should be kingly");
++            // a trade run: a mule's worth of cloth bought in the city, sold short in the Verge
++            StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade.");
++            InVerge = () => false;
++            if (!BuyCart(out var w1) || CartNow.Id != Carts[1].Id) errs.Add("wealth: buying the first cart failed: " + w1);
++            int m0 = Purse.Marks;
++            if (!BuyCargo("cloth_bolts", 10, "normal", out var w2) || Held("cloth_bolts") != 10) errs.Add("wealth: buying cloth failed: " + w2);
++            if (BuyCargo("cloth_bolts", 10, "normal", out _)) errs.Add("wealth: the mule took more than it carries");
++            int spent = m0 - Purse.Marks;
++            InVerge = () => true;
++            int got = SellCargo("cloth_bolts", 10, "short", out var w3);
++            if (got <= spent || Held("cloth_bolts") != 0) errs.Add($"wealth: a trade run should pay (spent {spent}, got {got}) {w3}");
++            if (BuyCargo("cloth_bolts", 1, "normal", out _)) errs.Add("wealth: cargo was sold to you in the Verge");
++            InVerge = () => false;
+             if (Property.Get("estate")?.Price != From("rich")) errs.Add("wealth: an estate should cost what rich means (20,000)");
+         }
+         catch (Exception ex) { errs.Add("wealth: " + ex.Message); }
+diff --git a/scripts/Remiris/Systems/WorldCodex.cs b/scripts/Remiris/Systems/WorldCodex.cs
+new file mode 100644
+index 0000000..f146eeb
+--- /dev/null
++++ b/scripts/Remiris/Systems/WorldCodex.cs
+@@ -0,0 +1,74 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] world map thread 12/04: the map's words, from the story thread's data/text/world_codex.json
++/// (vault Claude/scripts/text/world_codex.json, made by world_codex.py from map.json). What shows follows what you know
++/// of a region (<see cref="WorldMap.StateOf"/>): a rumour line while Rumoured, the one-line tip once Seen, and the land,
++/// people and danger page once Charted. Places and waystones give their codex line once known.</summary>
++public static class WorldCodex
++{
++    public const string Path = "res://data/text/world_codex.json";
++    public record RegionText(string Id, string Tip, string Land, string People, string Danger, string[] Rumours);
++    static readonly Dictionary<string, RegionText> _regions = new();
++    static readonly Dictionary<string, string> _codex = new(), _lit = new();
++    static bool _loaded;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true; _regions.Clear(); _codex.Clear(); _lit.Clear();
++        if (!Godot.FileAccess.FileExists(Path)) { errs.Add("world codex: data/text/world_codex.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path));
++            var r = doc.RootElement;
++            static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
++            foreach (var g in r.GetProperty("regions").EnumerateArray())
++            {
++                var rum = g.TryGetProperty("rumours", out var rr) && rr.ValueKind == JsonValueKind.Array
++                    ? rr.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Object ? $"{S(x, "who")}: \"{S(x, "line")}\"" : x.GetString()).ToArray() : Array.Empty<string>();
++                _regions[S(g, "id")] = new(S(g, "id"), S(g, "tip"), S(g, "land"), S(g, "people"), S(g, "danger"), rum);
++            }
++            foreach (var p in r.GetProperty("places").EnumerateArray()) _codex[S(p, "id")] = S(p, "codex");
++            foreach (var w in r.GetProperty("waystones").EnumerateArray()) { _codex[S(w, "id")] = S(w, "codex"); _lit[S(w, "id")] = S(w, "lit"); }
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException) { errs.Add("world codex: " + ex.Message); }
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) Godot.GD.PushWarning("[world codex] " + e); }
++
++    public static RegionText Region(string id) { Ensure(); return _regions.GetValueOrDefault(id ?? ""); }
++
++    /// <summary>The words for a region at what you know of it. Empty while Unknown.</summary>
++    public static string About(string region)
++    {
++        var t = Region(region);
++        if (t == null) return "";
++        return WorldMap.StateOf(region) switch
++        {
++            WorldMap.Known.Rumoured => t.Rumours.Length > 0 ? t.Rumours[Math.Abs(region.GetHashCode()) % t.Rumours.Length] : "",
++            WorldMap.Known.Seen => t.Tip,
++            WorldMap.Known.Charted => string.Join(" ", new[] { t.Land, t.People, t.Danger }.Where(s => s.Length > 0)),
++            _ => "",
++        };
++    }
++
++    public static string Codex(string id) { Ensure(); return _codex.GetValueOrDefault(id ?? "", ""); }
++    public static string LitToast(string waystoneId) { Ensure(); return _lit.GetValueOrDefault(waystoneId ?? "", ""); }
++
++    /// <summary>Every region (but the city), place and waystone on the map has words.</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        foreach (var r in WorldMap.Regions.Where(r => r.Id != "lucendra")) if (Region(r.Id) == null) errs.Add($"world codex: no text for region {r.Id}");
++        foreach (var p in WorldMap.Places) if (Codex(p.Id).Length == 0) errs.Add($"world codex: no text for place {p.Id}");
++        foreach (var w in WorldMap.Waystones) if (Codex(w.Id).Length == 0) errs.Add($"world codex: no text for waystone {w.Id}");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 1c9ae48..a5a357a 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -8,6 +8,7 @@ using Remiris.Shared;
+ using Remiris.Story;
+ using Remiris.World;
+ using Remiris.Systems;
++using Attr = Remiris.Skills.Attr;
+ 
+ namespace Remiris.Tests;
+ 
+@@ -235,6 +236,7 @@ public partial class CoreLoopTest
+ 
+         await WorldTests(origin);
+         await WorldMapTests(origin);
++        await MenusV9Tests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -295,6 +297,50 @@ public partial class CoreLoopTest
+             $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+     }
+ 
++    async Task MenusV9Tests()
++    {
++        // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
++        float xp0 = Remiris.Skills.SoulProgress.Xp; var a0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Base[a]); string act0 = QuestLog.Act; int m0 = Remiris.Systems.Purse.Marks;
++        var verge0 = Remiris.Systems.Wealth.InVerge; var shrine0 = Remiris.Systems.Growth.AtShrine;
++        Remiris.Systems.Growth.Install();
++        Remiris.Skills.SoulProgress.Restore(Remiris.Systems.Growth.Levels.Length > 3 ? Remiris.Systems.Growth.Levels[2] + 1 : 500);
++        foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = Remiris.Systems.Growth.AttrStart;
++        var sp = Remiris.UI.SkillsPage.Make(); AddChild(sp); await Frames(1);
++        Remiris.Systems.Growth.AtShrine = () => true;
++        sp.Open(); await Frames(1);
++        int free = Remiris.Systems.Growth.Unspent;
++        bool raised = free > 0 && sp.RaiseButtons[Attr.Might].Visible && sp.RaiseAttr(Attr.Might) && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
++        Remiris.Systems.Purse.Earn(5000, "test");
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
++        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
++        sp.QueueFree();
++        // reforge at the smith
++        var smith = new Remiris.UI.SmithPage(); AddChild(smith); await Frames(1);
++        WorldState.Set(Remiris.Systems.Growth.QualityKey + "street_cleaver", ""); QuestLog.Act = "3";
++        Remiris.Systems.Items.Give("ore_fine", 1);
++        bool reforge = smith.Reforge("street_cleaver") && Remiris.Systems.Growth.Quality("street_cleaver") == "fine";
++        smith.QueueFree();
++        // a trade run: buy cloth in the city, sell it short in the Verge
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade.");
++        var tp = new Remiris.UI.TraderPage(); AddChild(tp); await Frames(1);
++        Remiris.Systems.Wealth.InVerge = () => false;
++        tp.Open(null, g => g == "cloth" ? "short" : "normal"); await Frames(1);
++        bool yard = tp.Rows.Any(r => r.Kind == "cart") && tp.Take("cart", "") && tp.Take("buy", "cloth_bolts") && Remiris.Systems.Wealth.Held("cloth_bolts") == 1;
++        int before = Remiris.Systems.Purse.Marks; tp.Close();
++        Remiris.Systems.Wealth.InVerge = () => true;
++        tp.Open(null, g => g == "cloth" ? "short" : "normal"); await Frames(1);
++        bool sold = tp.Rows.Any(r => r.Kind == "sell") && tp.Take("sell", "cloth_bolts") && Remiris.Systems.Purse.Marks > before + Remiris.Systems.Wealth.CargoOf("cloth_bolts").Price;
++        tp.QueueFree();
++        Remiris.Systems.Wealth.InVerge = verge0; Remiris.Systems.Growth.AtShrine = shrine0;
++        Remiris.Skills.SoulProgress.Restore(xp0); foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = a0[a]; QuestLog.Act = act0;
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade."); WorldState.Set(Remiris.Systems.Growth.QualityKey + "street_cleaver", ""); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
++        WorldState.Set(Remiris.Systems.Purse.MoneyKey, m0);
++        await Frames(1);
++        Check(raised && respec && reforge && yard && sold,
++            "levels (v9 menus): Soul Level points are spent on the skills page; at a shrine the page offers the respec once an act; the smith reforges a weapon to its next quality; the merchant's yard sells a cart and cargo, and a Verge trader buys it back at a profit",
++            $"raised={raised} respec={respec} reforge={reforge} yard={yard} sold={sold}", "levels");
++    }
++
+     async Task WorldMapTests(Vector3 origin)
+     {
+         // ---- world map thread 12/04: the map reads the world level (fog, regions, stations) and travels through it
+diff --git a/scripts/Remiris/UI/MapPage.cs b/scripts/Remiris/UI/MapPage.cs
+index 43ef158..a151cda 100644
+--- a/scripts/Remiris/UI/MapPage.cs
++++ b/scripts/Remiris/UI/MapPage.cs
+@@ -20,7 +20,10 @@ public partial class MapPage : Control
+     public int Draws { get; private set; }
+     MapSheet _sheet;
+     VBoxContainer _list;
+-    Label _status, _quest, _where;
++    Label _status, _quest, _where, _about;
++    public string About => _about?.Text ?? "";
++    /// <summary>The art thread's drawn sheet (v9-map/art, fetched by tools/fetch_map_art.sh). Without it the page draws plain paper.</summary>
++    public const string SheetArt = "res://art/ui/map/map_sheet_2048.png";
+ 
+     static readonly Color Paper = new("#E9DDBF"), PaperDark = new("#CDBB93"), InkC = new("#3B2E22"), Fog = new("#2A231C"), Rumour = new("#E0B070"), Label = new("#F2E6C8"),
+         Lit = new("#2F6FA8"), Unlit = new("#8C8273"), Pin = new("#B0302A"), You = new("#1E5A3A");
+@@ -45,6 +48,7 @@ public partial class MapPage : Control
+         left.AddChild(_sheet);
+         var right = new VBoxContainer { CustomMinimumSize = new Vector2(560, 760) }; right.AddThemeConstantOverride("separation", 10); row.AddChild(right);
+         _where = UiKit.Text("", 22, UiKit.Ink); right.AddChild(_where);
++        _about = UiKit.Text("", 18, UiKit.Muted); _about.AutowrapMode = TextServer.AutowrapMode.WordSmart; _about.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_about);
+         _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
+         right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
+         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
+@@ -64,6 +68,7 @@ public partial class MapPage : Control
+     {
+         var me = WorldMap.PlayerAt?.Invoke();
+         var reg = me is { } m ? WorldMap.RegionAt(m.x, m.z) : null;
++        _about.Text = reg != null && reg.Id != "lucendra" ? WorldCodex.About(reg.Id) : "";
+         _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
+         var mk = WorldMap.QuestMarker();
+         var near = WorldMap.NearestToQuest();
+@@ -80,6 +85,8 @@ public partial class MapPage : Control
+             b.Disabled = why.Length > 0;
+             string id = p.Id;
+             b.Pressed += () => Go(id);
++            string codex = WorldCodex.Codex(id);
++            if (codex.Length > 0) { b.FocusEntered += () => _about.Text = codex; b.MouseEntered += () => _about.Text = codex; }
+             _list.AddChild(b); TravelButtons.Add(b);
+         }
+         if (TravelButtons.Count == 0) _status.Text = "Light a waystone, or walk a district of the city, to travel from here.";
+@@ -103,6 +110,8 @@ public partial class MapPage : Control
+     public partial class MapSheet : Control
+     {
+         public MapPage Page;
++        Texture2D _art;
++        public bool HasArt => _art != null;
+         float Span => WorldMap.Marked * 1.15f;
+         Vector2 ToPx(float x, float z) => new((x / Span * 0.5f + 0.5f) * Size.X, (z / Span * 0.5f + 0.5f) * Size.Y);
+         float Px(float metres) => metres / (2f * Span) * Size.X;
+@@ -111,6 +120,8 @@ public partial class MapPage : Control
+         {
+             if (Page != null) Page.Draws++;
+             DrawRect(new Rect2(Vector2.Zero, Size), Paper);
++            _art ??= ResourceLoader.Exists(SheetArt) ? GD.Load<Texture2D>(SheetArt) : null;
++            if (_art != null) DrawTextureRect(_art, new Rect2(Vector2.Zero, Size), false);   // the sheet spans the same +-Span square
+             DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f);
+             var font = UiKit.Body;
+             // regions under the fog: seen and charted are inked; rumoured are dashed
+@@ -119,7 +130,7 @@ public partial class MapPage : Control
+                 var st = WorldMap.StateOf(r.Id);
+                 if (st == WorldMap.Known.Unknown) continue;
+                 var c = ToPx(r.X, r.Z);
+-                if (st != WorldMap.Known.Rumoured) DrawArc(c, Px(r.Radius), 0, Mathf.Tau, 48, InkC with { A = 0.6f }, 2f);
++                if (st != WorldMap.Known.Rumoured && _art == null) DrawArc(c, Px(r.Radius), 0, Mathf.Tau, 48, InkC with { A = 0.6f }, 2f);
+             }
+             // fog of war
+             int n = WorldMap.Side; float cell = WorldMap.Cell, half = WorldMap.Half;
+diff --git a/scripts/Remiris/UI/SkillsPage.cs b/scripts/Remiris/UI/SkillsPage.cs
+index b432024..d7a3e54 100644
+--- a/scripts/Remiris/UI/SkillsPage.cs
++++ b/scripts/Remiris/UI/SkillsPage.cs
+@@ -30,6 +30,10 @@ public partial class SkillsPage : Control
+     public int GlowFrame { get; private set; }
+     public Label SoulLabel { get; private set; }
+     public readonly Dictionary<Attr, Label> AttrLabels = new();
++    public readonly Dictionary<Attr, Button> RaiseButtons = new();
++    public Label PointsLabel { get; private set; }
++    public Button RespecButton { get; private set; }
++    public Label RespecSay { get; private set; }
+     Label _layers;
+     GridContainer _grid;
+     float _glowT;
+@@ -52,7 +56,17 @@ public partial class SkillsPage : Control
+         head.AddChild(UiKit.Text("SKILLS", 40, UiKit.Gold, true));
+         SoulLabel = UiKit.Text("", 30, UiKit.Ink, true); head.AddChild(SoulLabel);
+         var attrs = new HBoxContainer(); attrs.AddThemeConstantOverride("separation", 26); v.AddChild(attrs);
+-        foreach (var a in System.Enum.GetValues<Attr>()) { var l = UiKit.Text("", 22, UiKit.Ink); AttrLabels[a] = l; attrs.AddChild(l); }
++        foreach (var a in System.Enum.GetValues<Attr>())
++        {
++            var l = UiKit.Text("", 22, UiKit.Ink); AttrLabels[a] = l; attrs.AddChild(l);
++            // v9 progression (12/04): spend Soul Level points here, one press per point
++            var plus = UiKit.MenuButton("+", new Vector2(44, 40), 20); var aa = a; plus.Pressed += () => RaiseAttr(aa);
++            RaiseButtons[a] = plus; attrs.AddChild(plus);
++        }
++        var pts = new HBoxContainer(); pts.AddThemeConstantOverride("separation", 20); v.AddChild(pts);
++        PointsLabel = UiKit.Text("", 20, UiKit.Gold); pts.AddChild(PointsLabel);
++        RespecButton = UiKit.MenuButton("", new Vector2(520, 44), 18); RespecButton.Pressed += () => DoRespec(); pts.AddChild(RespecButton);
++        RespecSay = UiKit.Text("", 17, UiKit.Muted); pts.AddChild(RespecSay);
+         _layers = UiKit.Text("", 15, UiKit.Muted); v.AddChild(_layers);
+         v.AddChild(new HSeparator());
+         _grid = new GridContainer { Columns = 8 }; _grid.AddThemeConstantOverride("h_separation", 12); _grid.AddThemeConstantOverride("v_separation", 12);
+@@ -92,6 +106,18 @@ public partial class SkillsPage : Control
+         return card;
+     }
+ 
++    /// <summary>Spend one point on an attribute. Tests call it.</summary>
++    public bool RaiseAttr(Attr a) { bool ok = Remiris.Systems.Growth.Raise(a); Refresh(); return ok; }
++
++    /// <summary>The shrine's respec (once an act, for marks). Tests call it.</summary>
++    public bool DoRespec()
++    {
++        bool ok = Remiris.Systems.Growth.Respec(out var why);
++        RespecSay.Text = ok ? "Every point is yours to place again." : why;
++        Refresh();
++        return ok;
++    }
++
+     public bool IsOpen => Visible;
+     public void Open() { Visible = true; Refresh(); (Cards.Values.FirstOrDefault())?.GrabFocus(); }
+     public void Close() { Visible = false; Back?.Invoke(); }
+@@ -114,6 +140,13 @@ public partial class SkillsPage : Control
+             int c = at.Combined(a), b = at.Buff(a);
+             l.Text = $"{Attributes.Symbol(a)} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";
+         }
++        int free = Remiris.Systems.Growth.Unspent;
++        PointsLabel.Text = free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend";
++        foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
++        bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
++        RespecButton.Visible = shrine;
++        RespecButton.Text = Remiris.Systems.Growth.RespecUsed ? "The shrine has heard you this act" : $"Start over at the shrine ({Remiris.Systems.Growth.RespecPrice} marks)";
++        RespecButton.Disabled = Remiris.Systems.Growth.RespecUsed;
+         _layers.Visible = DebugSettings.DebugHud;
+         _layers.Text = "debug layers  " + string.Join("   ", System.Enum.GetValues<Attr>().Select(a => $"{Attributes.Symbol(a)} b{at.Base[a]}/p{at.Permanent[a]}/t{at.Temporary[a]}"));
+         foreach (var d in Remiris.Skills.Skills.Defs)
+diff --git a/scripts/Remiris/UI/SmithPage.cs b/scripts/Remiris/UI/SmithPage.cs
+index 86fefdd..68ec851 100644
+--- a/scripts/Remiris/UI/SmithPage.cs
++++ b/scripts/Remiris/UI/SmithPage.cs
+@@ -106,10 +106,59 @@ public partial class SmithPage : CanvasLayer
+             b.Pressed += () => Upgrade(idx);
+             _list.AddChild(b);
+         }
++        // v9 progression (12/04): reforge raises a weapon's quality (its grade ceiling); armour can be worn from here
++        ExtraRows.Clear();
++        foreach (var (id, name, ln) in Rows.ToList())
++        {
++            if (ln == SmithLine.Weapon && Growth.NextReforge(id) is { } r)
++            {
++                string mats = string.Join(", ", r.Materials.Select(m => $"{m.Value} {Remiris.Systems.Items.Get(m.Key)?.Name ?? m.Key}"));
++                AddExtra($"Reforge {name}: {QualityName(Growth.Quality(id))} to {QualityName(r.To)}  ·  {r.Marks} marks{(mats.Length > 0 ? ", " + mats : "")}", "reforge", id);
++            }
++            if (ln == SmithLine.Armor)
++                AddExtra(Growth.Worn == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.Guard * 100)}%" : $"Wear {name}", "wear", id);
++        }
+         if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
+         else Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+     }
+ 
++    public readonly List<(string Kind, string Id)> ExtraRows = new();
++
++    public static string QualityName(string q) => q switch { "fine" => "Fine", "master" => "Master-made", "relic" => "Relic", _ => "Common" };
++
++    void AddExtra(string text, string kind, string id)
++    {
++        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
++        b.AddThemeFontSizeOverride("font_size", 16);
++        b.AddThemeColorOverride("font_color", new Color("#5A3A1A"));
++        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
++        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
++        b.Pressed += () => { if (kind == "reforge") Reforge(id); else WearArmor(id); };
++        _list.AddChild(b);
++        ExtraRows.Add((kind, id));
++    }
++
++    /// <summary>Reforge a weapon to its next quality. Tests call it.</summary>
++    public bool Reforge(string id)
++    {
++        bool ok = Growth.TryReforge(id, out var why);
++        string name = Remiris.Systems.Items.Get(id)?.Name ?? id;
++        LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\" [DRAFT - Claude]" : why;
++        Fill(); _say.Text = LastSay;
++        return ok;
++    }
++
++    /// <summary>Put on a body armour the player carries (one body slot). Tests call it.</summary>
++    public bool WearArmor(string id)
++    {
++        if (!Rows.Any(r => r.Id == id && r.Line == SmithLine.Armor)) return false;
++        Growth.Wear(id);
++        if (_p != null && IsInstanceValid(_p)) Growth.Apply(_p);
++        LastSay = $"\"Sits right on you.\" [DRAFT - Claude]";
++        Fill(); _say.Text = LastSay;
++        return true;
++    }
++
+     /// <summary>Upgrade row i. Tests call it.</summary>
+     public bool Upgrade(int i)
+     {
+diff --git a/scripts/Remiris/UI/TraderPage.cs b/scripts/Remiris/UI/TraderPage.cs
+new file mode 100644
+index 0000000..54a564f
+--- /dev/null
++++ b/scripts/Remiris/UI/TraderPage.cs
+@@ -0,0 +1,135 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Systems;
++
++namespace Remiris.UI;
++
++/// <summary>[DRAFT - Claude] progression and loot thread 12/04: the trade-run page (Oriid 12/03: rich 20,000, the king
++/// 100,000; the city's gold is worth less in the Verge). In the city it is a merchant's yard: buy cargo and the next cart.
++/// In the Verge it is a trader: sell your cargo at Verge prices. Same ledger look as the smith's page. <see cref="SupplyOf"/>
++/// gives the good's supply word where you stand (glut ... cut_off); short goods sell high in the Verge.</summary>
++public partial class TraderPage : CanvasLayer
++{
++    public bool IsOpen => _root != null && _root.Visible;
++    public readonly List<(string Kind, string Id)> Rows = new();
++    public string LastSay { get; private set; } = "";
++    public Func<string, string> SupplyOf = _ => "normal";
++    Control _root;
++    VBoxContainer _list;
++    Label _head, _purse, _say;
++    Remiris.Player.PlayerController _p;
++
++    public override void _Ready()
++    {
++        Layer = 42;
++        _root = new Control { Visible = false };
++        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        AddChild(_root);
++        var shade = new ColorRect { Color = new Color(0.03f, 0.025f, 0.02f, 0.72f), MouseFilter = Control.MouseFilterEnum.Ignore };
++        shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        _root.AddChild(shade);
++        var page = new PanelContainer();
++        var sb = new StyleBoxFlat { BgColor = new Color("#E9DFC8"), BorderColor = new Color("#967848") };
++        sb.SetBorderWidthAll(0); sb.BorderWidthTop = 6; sb.SetContentMarginAll(28); sb.SetCornerRadiusAll(2);
++        page.AddThemeStyleboxOverride("panel", sb);
++        page.SetAnchorsPreset(Control.LayoutPreset.Center);
++        page.OffsetLeft = -460; page.OffsetRight = 460; page.OffsetTop = -290; page.OffsetBottom = 290;
++        _root.AddChild(page);
++        var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 10); page.AddChild(col);
++        _head = Ink(26, "#3A2A1A"); col.AddChild(_head);
++        _purse = Ink(16, "#6A5236"); col.AddChild(_purse);
++        col.AddChild(new HSeparator());
++        _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 4); col.AddChild(_list);
++        _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
++        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to take   B / Esc to leave"; col.AddChild(hint);
++    }
++
++    static Label Ink(int size, string hex)
++    {
++        var l = new Label();
++        l.AddThemeFontSizeOverride("font_size", size);
++        l.AddThemeColorOverride("font_color", new Color(hex));
++        return l;
++    }
++
++    public bool Verge => Wealth.InVerge?.Invoke() == true;
++
++    public void Open(Remiris.Player.PlayerController p, Func<string, string> supplyOf = null)
++    {
++        _p = p; if (supplyOf != null) SupplyOf = supplyOf;
++        LastSay = Verge ? "\"City cloth? City metal? Let's see what you hauled out here.\" [DRAFT - Claude]"
++                        : "\"Loads for the Verge. Mind the roads, and mind your cart.\" [DRAFT - Claude]";
++        Fill(); _say.Text = LastSay;
++        _root.Visible = true;
++        if (p != null) p.CutsceneLock = true;
++    }
++
++    public void Close()
++    {
++        _root.Visible = false;
++        if (_p != null && IsInstanceValid(_p)) _p.CutsceneLock = false;
++    }
++
++    void Fill()
++    {
++        var cart = Wealth.CartNow;
++        _head.Text = Verge ? "A Verge trader" : "A merchant's yard";
++        _purse.Text = $"Purse: {Purse.Marks} marks   ·   {Cap(cart?.Id ?? "pack")}: {Wealth.LoadValue} of {cart?.Carries ?? 0} carried";
++        foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
++        Rows.Clear();
++        if (Verge)
++        {
++            foreach (var c in Wealth.Cargo.Where(c => Wealth.Held(c.Id) > 0))
++                Row($"Sell {Wealth.Held(c.Id)} {c.Name}  ·  {Wealth.VergePrice(c.Id, SupplyOf(c.Good))} each{Word(SupplyOf(c.Good))}", "sell", c.Id);
++            if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "You carry nothing this trader wants."; _list.AddChild(none); }
++        }
++        else
++        {
++            foreach (var c in Wealth.Cargo)
++                Row($"Buy {c.Name}  ·  {Wealth.CityPrice(c.Id, SupplyOf(c.Good))} marks{(Wealth.Held(c.Id) > 0 ? $"  (carrying {Wealth.Held(c.Id)})" : "")}", "buy", c.Id);
++            if (Wealth.NextCart is { } n) Row($"Trade up to a {n.Id}: carries {n.Carries}  ·  {n.Price} marks", "cart", n.Id);
++        }
++        Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
++    }
++
++    static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
++    static string Word(string supply) => supply switch { "short" => "  (they're short)", "scarce" => "  (scarce here)", "cut_off" => "  (none to be had)", "glut" => "  (plenty here)", _ => "" };
++
++    void Row(string text, string kind, string id)
++    {
++        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
++        b.AddThemeFontSizeOverride("font_size", 17);
++        b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
++        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
++        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
++        b.Pressed += () => Take(kind, id);
++        _list.AddChild(b);
++        Rows.Add((kind, id));
++    }
++
++    /// <summary>Do a row: buy one load, sell every load of a kind, or trade up the cart. Tests call it.</summary>
++    public bool Take(string kind, string id)
++    {
++        var c = Wealth.CargoOf(id);
++        bool ok; string why;
++        switch (kind)
++        {
++            case "buy": ok = Wealth.BuyCargo(id, 1, SupplyOf(c?.Good ?? ""), out why); LastSay = ok ? $"One load of {c.Name.ToLowerInvariant()}, on your cart." : why; break;
++            case "sell": int got = Wealth.SellCargo(id, Wealth.Held(id), SupplyOf(c?.Good ?? ""), out why); ok = got > 0; LastSay = ok ? $"\"Done.\" {got} marks." : why; break;
++            case "cart": ok = Wealth.BuyCart(out why); LastSay = ok ? $"Your {Wealth.CartNow.Id} is waiting at the yard gate." : why; break;
++            default: return false;
++        }
++        Fill(); _say.Text = LastSay;
++        return ok;
++    }
++
++    public override void _Input(InputEvent e)
++    {
++        if (!IsOpen) return;
++        bool back = e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }
++                    || e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B };
++        if (back) { Close(); GetViewport().SetInputAsHandled(); }
++    }
++}
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index d125a87..06a808e 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -56,9 +56,12 @@ DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spin
+              ("civic_heart", "Civic Heart", 60, 160), ("parkside", "Parkside", 120, 200)]
+ 
+ 
++RENAME = {"The east farms waystone": "The farms waystone"}   # house rule: no compass words in player-facing names
++
++
+ def clean(name):
+     name = re.sub(r"\s*\(.*$", "", name or "").strip()
+-    return name
++    return RENAME.get(name, name)
+ 
+ 
+ def kind_of(site):
+-- 
+2.43.0
+

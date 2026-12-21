@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_road_crowns_rain_1:b,P4 barks,Ambient chatter,Ambient chatter,Walker,Then walk. Like me. Smugly.,natural and conversational; a real person at a real distance,matter-of-fact,3,2.4,4,Carter: Road's mud to the axle.,amb_road_crowns_rain_1:b,1/1,,Passing two idle NPCs in road_crowns at rain,

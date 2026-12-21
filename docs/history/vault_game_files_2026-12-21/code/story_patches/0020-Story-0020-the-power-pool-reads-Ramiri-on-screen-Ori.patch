@@ -1,0 +1,328 @@
+From db9e7e1f92068883a5f5856288bffe3548805645 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 17:31:41 +0000
+Subject: [PATCH] Story 0020: the power pool reads Ramiri on screen (Oriid's
+ card, 12/05)
+
+Ramiris is the being's name and a spoiler, so the HUD bar, cast refusals,
+crystal names, tooltips and tuning labels say Ramiri, the magic's own name.
+Code ids stay. The HUD row lookup accepts both names.
+---
+ scripts/Remiris/Items/ItemDatabase.cs         |  8 ++++----
+ scripts/Remiris/Player/PlayerController.cs    |  2 +-
+ scripts/Remiris/Player/PlayerControllerV74.cs |  4 ++--
+ scripts/Remiris/Remiris/PolarityCaster.cs     |  2 +-
+ scripts/Remiris/Remiris/PolarityCasterOwn.cs  |  2 +-
+ scripts/Remiris/Remiris/PolarityCasterVolt.cs |  2 +-
+ scripts/Remiris/Remiris/RemirisEnergy.cs      | 12 ++++++------
+ scripts/Remiris/Tests/CoreLoopTestCampaign.cs |  4 ++--
+ scripts/Remiris/Tests/CoreLoopTestV74.cs      |  2 +-
+ scripts/Remiris/Tuning/LiveTuningPowers.cs    | 16 ++++++++--------
+ scripts/Remiris/UI/DebugMenu.cs               |  4 ++--
+ scripts/Remiris/UI/InventoryPanel.cs          |  4 ++--
+ scripts/Remiris/UI/RemirisHud.cs              |  4 ++--
+ scripts/Remiris/UI/SettingsMenu.cs            |  4 ++--
+ 14 files changed, 35 insertions(+), 35 deletions(-)
+
+diff --git a/scripts/Remiris/Items/ItemDatabase.cs b/scripts/Remiris/Items/ItemDatabase.cs
+index 687a9882..8a841930 100644
+--- a/scripts/Remiris/Items/ItemDatabase.cs
++++ b/scripts/Remiris/Items/ItemDatabase.cs
+@@ -119,8 +119,8 @@ public static class ItemDatabase
+         Add(new()
+         {
+             Id = RamirisMax,
+-            Name = "Max Ramiris Crystal",
+-            Short = "Ramiris+",
++            Name = "Max Ramiri Crystal",
++            Short = "Ramiri+",
+             Category = ItemCategory.Magazine,
+             Weight = 0.5f,
+             KeepsPolarity = true,
+@@ -130,8 +130,8 @@ public static class ItemDatabase
+         Add(new()
+         {
+             Id = RamirisChild,
+-            Name = "Child Ramiris Crystal",
+-            Short = "Ramiris-",
++            Name = "Child Ramiri Crystal",
++            Short = "Ramiri-",
+             Category = ItemCategory.Magazine,
+             Weight = 0.4f,
+             KeepsPolarity = true,
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 0f2d3925..1095d366 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -324,7 +324,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             if (m.Def.KeepsPolarity)
+             {
+                 Energy.ClampToMax();
+-                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiris capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
++                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiri capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
+                 return;
+             }
+             Caster.Select(m.Def.MagazinePolarity);
+diff --git a/scripts/Remiris/Player/PlayerControllerV74.cs b/scripts/Remiris/Player/PlayerControllerV74.cs
+index d9d533f3..7c94429d 100644
+--- a/scripts/Remiris/Player/PlayerControllerV74.cs
++++ b/scripts/Remiris/Player/PlayerControllerV74.cs
+@@ -142,9 +142,9 @@ public partial class PlayerController
+     public void GiveRamirisCrystal(bool child = false)
+     {
+         string id = child ? ItemDatabase.RamirisChild : ItemDatabase.RamirisMax;
+-        if (Inventory.CountOf(id) > 0) { Post("That Ramiris crystal is already carried"); return; }
++        if (Inventory.CountOf(id) > 0) { Post("That Ramiri crystal is already carried"); return; }
+         if (!Inventory.TryAdd(ItemDatabase.Create(id))) Post(Inventory.LastFail);
+-        else Post(child ? "Child Ramiris Crystal added" : "Max Ramiris Crystal added");
++        else Post(child ? "Child Ramiri Crystal added" : "Max Ramiri Crystal added");
+     }
+ 
+     public void GiveBandages(int n = 3)
+diff --git a/scripts/Remiris/Remiris/PolarityCaster.cs b/scripts/Remiris/Remiris/PolarityCaster.cs
+index 0377cbee..6fca7cc3 100644
+--- a/scripts/Remiris/Remiris/PolarityCaster.cs
++++ b/scripts/Remiris/Remiris/PolarityCaster.cs
+@@ -116,7 +116,7 @@ public partial class PolarityCaster : Node
+         float need = RamirisPools.Required(ab?.Id ?? "");
+         float have = _energy?.MaxEnergy ?? 0f;
+         if (have + 0.01f >= need) return true;
+-        string why = $"Ramiris pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
++        string why = $"Ramiri pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
+         Say(why);
+         OnCastRefused?.Invoke(why);
+         return false;
+diff --git a/scripts/Remiris/Remiris/PolarityCasterOwn.cs b/scripts/Remiris/Remiris/PolarityCasterOwn.cs
+index 48a50643..c748b8e1 100644
+--- a/scripts/Remiris/Remiris/PolarityCasterOwn.cs
++++ b/scripts/Remiris/Remiris/PolarityCasterOwn.cs
+@@ -650,7 +650,7 @@ public partial class PolarityCaster
+         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
+         {
+             StopFlame();
+-            Say(_flameCold ? "Frost thrower stops. Not enough Ramiris." : "Flamethrower stops. Not enough Ramiris.");
++            Say(_flameCold ? "Frost thrower stops. Not enough Ramiri." : "Flamethrower stops. Not enough Ramiri.");
+             return;
+         }
+         _flameT += d;
+diff --git a/scripts/Remiris/Remiris/PolarityCasterVolt.cs b/scripts/Remiris/Remiris/PolarityCasterVolt.cs
+index 3ce6ea45..105232e2 100644
+--- a/scripts/Remiris/Remiris/PolarityCasterVolt.cs
++++ b/scripts/Remiris/Remiris/PolarityCasterVolt.cs
+@@ -536,7 +536,7 @@ public partial class PolarityCaster
+         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
+         {
+             StopFlame();
+-            Say("Force lightning stops. Not enough Ramiris.");
++            Say("Force lightning stops. Not enough Ramiri.");
+             return;
+         }
+         _flameT += d;
+diff --git a/scripts/Remiris/Remiris/RemirisEnergy.cs b/scripts/Remiris/Remiris/RemirisEnergy.cs
+index cf9f111d..0db8ea70 100644
+--- a/scripts/Remiris/Remiris/RemirisEnergy.cs
++++ b/scripts/Remiris/Remiris/RemirisEnergy.cs
+@@ -17,7 +17,7 @@ namespace Remiris.Field;
+ public partial class RemirisEnergy : Node
+ {
+     public float Energy { get; private set; } = Constants.EnergyMax;
+-    /// <summary>No Ramiris crystal: the tuned energy max (baseline 100). A Ramiris crystal replaces that with its capacity.</summary>
++    /// <summary>No Ramiri crystal: the tuned energy max (baseline 100). A Ramiri crystal replaces that with its capacity.</summary>
+     public float MaxEnergy
+     {
+         get
+@@ -71,7 +71,7 @@ public partial class RemirisEnergy : Node
+         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
+         if (!RamirisCrystalEquipped() && RackCharge(p) < cost) { LastFail = $"{Elements.Name(p)} magazine empty - press E to install a fresh one"; return false; }
+         float pool = PoolCost(cost);
+-        if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
++        if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
+         LastFail = "";
+         return true;
+     }
+@@ -97,7 +97,7 @@ public partial class RemirisEnergy : Node
+         if (!ramiris && RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
+         if (!ramiris && RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
+         float pool = PoolCost(ca + cb);
+-        if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
++        if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
+         if (!ramiris)
+         {
+             if (a == MagazinePolarity) MagazineCharge -= ca; else _rack[a] = RackCharge(a) - ca;
+@@ -112,7 +112,7 @@ public partial class RemirisEnergy : Node
+     {
+         if (DebugSettings.UnlimitedPowers) return true;
+         float pool = PoolCost(cost);
+-        if (Energy < pool) { LastFail = "Not enough Remiris energy"; return false; }
++        if (Energy < pool) { LastFail = "Not enough Ramiri."; return false; }
+         Energy -= pool;
+         return true;
+     }
+@@ -162,7 +162,7 @@ public partial class RemirisEnergy : Node
+     /// <summary>Consumable refill (echo vial — PROTOTYPE effect).</summary>
+     public void Restore(float amount) => Energy = Mathf.Min(MaxEnergy, Energy + amount);
+ 
+-    /// <summary>A spare magazine quickly restores a percent of the Ramiris pool. Only while a Ramiris crystal sets that pool.
++    /// <summary>A spare magazine quickly restores a percent of the Ramiri pool. Only while a Ramiri crystal sets that pool.
+     /// With no crystal, install still only refreshes the element magazine, which is the baseline.</summary>
+     void RefillPoolFromMagazine()
+     {
+@@ -272,7 +272,7 @@ public partial class RemirisEnergy : Node
+     }
+ }
+ 
+-/// <summary>How large a Ramiris pool a power needs. The crystal sets the pool. It does not grant the power.</summary>
++/// <summary>How large a Ramiri pool a power needs. The crystal sets the pool. It does not grant the power.</summary>
+ public static class RamirisPools
+ {
+     public static float Required(string abilityId) => abilityId switch
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCampaign.cs b/scripts/Remiris/Tests/CoreLoopTestCampaign.cs
+index 9a49bf7c..c0c6594f 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestCampaign.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestCampaign.cs
+@@ -186,12 +186,12 @@ public partial class CoreLoopTest
+         await Frames(2);
+         Remiris.UI.RemirisHud.HideVitals = true;
+         await Frames(2);
+-        bool stackOff = !P.Hud.VitalRowVisible("Health") && !P.Hud.VitalRowVisible("Ramiris") && !P.Hud.VitalRowVisible("Magazine")
++        bool stackOff = !P.Hud.VitalRowVisible("Health") && !P.Hud.VitalRowVisible("Ramiri") && !P.Hud.VitalRowVisible("Magazine")
+             && !P.Hud.VitalRowVisible("Overload") && !P.Hud.VitalRowVisible("Embodied") && !P.Hud.VitalRowVisible("Body temp")
+             && !P.Hud.EmbodiedNameVisible && P.Hud.ChargeRowVisible;
+         Remiris.UI.RemirisHud.HideVitals = false;
+         await Frames(2);
+-        bool stackOn = P.Hud.VitalRowVisible("Health") && P.Hud.VitalRowVisible("Ramiris") && P.Hud.VitalRowVisible("Magazine")
++        bool stackOn = P.Hud.VitalRowVisible("Health") && P.Hud.VitalRowVisible("Ramiri") && P.Hud.VitalRowVisible("Magazine")
+             && P.Hud.VitalRowVisible("Embodied") && P.Hud.VitalRowVisible("Body temp");
+         Remiris.Shared.DebugSettings.DebugHud = wasDbg;
+         P.SetChildMode(wasChild);
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV74.cs b/scripts/Remiris/Tests/CoreLoopTestV74.cs
+index 36ddc053..4dfd7689 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV74.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV74.cs
+@@ -380,7 +380,7 @@ public partial class CoreLoopTest
+         await Frames(3);
+         Input.ActionRelease(InputActions.HandLeft);
+         await Frames(4);
+-        bool wellRefused = P.Caster.CastsFired == wellCasts && P.LastMessage.Contains("Ramiris pool") && P.LastMessage.Contains("Well");
++        bool wellRefused = P.Caster.CastsFired == wellCasts && P.LastMessage.Contains("Ramiri pool") && P.LastMessage.Contains("Well");
+         bool maxMeets = inv.Equip(max) && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqWell
+                         && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqIgnite
+                         && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqRepel
+diff --git a/scripts/Remiris/Tuning/LiveTuningPowers.cs b/scripts/Remiris/Tuning/LiveTuningPowers.cs
+index 3b095b8c..2b813186 100644
+--- a/scripts/Remiris/Tuning/LiveTuningPowers.cs
++++ b/scripts/Remiris/Tuning/LiveTuningPowers.cs
+@@ -41,7 +41,7 @@ public static partial class LiveTuning
+         Add("hoarfrost.splash_damage", "Hoarfrost", "Shard splash damage", "", Constants.HoarfrostSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
+         Add("hoarfrost.flame_seconds", "Hoarfrost", "Frost thrower", "s", Constants.HoarfrostFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
+         Add("hoarfrost.flame_range", "Hoarfrost", "Frost thrower range", "m", Constants.HoarfrostFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
+-        Add("hoarfrost.flame_pool_percent", "Hoarfrost", "Frost thrower cost", "%/s", Constants.HoarfrostFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
++        Add("hoarfrost.flame_pool_percent", "Hoarfrost", "Frost thrower cost", "%/s", Constants.HoarfrostFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool per second.");
+         Add("hoarfrost.flame_tick", "Hoarfrost", "Frost thrower tick", "s", Constants.HoarfrostFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+         Add("hoarfrost.flame_damage", "Hoarfrost", "Frost thrower damage", "", Constants.HoarfrostFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
+         Add("hoarfrost.cold_radius", "Hoarfrost", "Cold wave radius", "m", Constants.HoarfrostColdRadius, 2f, 24f, 0.5f, "PROTOTYPE. Mirrors the heat wave.");
+@@ -76,7 +76,7 @@ public static partial class LiveTuning
+         Add("pyre.splash_damage", "Pyre", "Splash damage", "", Constants.PyreSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
+         Add("pyre.flame_seconds", "Pyre", "Flamethrower", "s", Constants.PyreFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
+         Add("pyre.flame_range", "Pyre", "Flamethrower range", "m", Constants.PyreFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
+-        Add("pyre.flame_pool_percent", "Pyre", "Flamethrower cost", "%/s", Constants.PyreFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
++        Add("pyre.flame_pool_percent", "Pyre", "Flamethrower cost", "%/s", Constants.PyreFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool per second.");
+         Add("pyre.flame_tick", "Pyre", "Flamethrower tick", "s", Constants.PyreFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+         Add("pyre.flame_damage", "Pyre", "Flamethrower damage", "", Constants.PyreFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
+         Add("pyre.heat_radius", "Pyre", "Heat wave radius", "m", Constants.PyreHeatRadius, 2f, 24f, 0.5f, "PROTOTYPE. Replaces the 4.5 m fireball.");
+@@ -257,7 +257,7 @@ public static partial class LiveTuning
+         Add("volt.lightning_range", "Volt", "Force lightning range", "m", Constants.VoltLightningRange, 1f, 24f, 0.5f, "PROTOTYPE.");
+         Add("volt.lightning_damage", "Volt", "Force lightning tick", "", Constants.VoltLightningDamage, 0f, 40f, 0.5f, "PROTOTYPE.");
+         Add("volt.lightning_tick", "Volt", "Force lightning interval", "s", Constants.VoltLightningTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+-        Add("volt.lightning_pool", "Volt", "Force lightning pool", "%/s", Constants.VoltLightningPool, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool spent per second.");
++        Add("volt.lightning_pool", "Volt", "Force lightning pool", "%/s", Constants.VoltLightningPool, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool spent per second.");
+         Add("volt.lightning_chain", "Volt", "Force lightning chain", "m", Constants.VoltLightningChain, 0.5f, 12f, 0.1f, "PROTOTYPE. One jump to a nearby target.");
+         Add("volt.gaze_pull", "Volt", "Magnet pull after", "s", Constants.VoltGazePull, 0.1f, 6f, 0.1f, "PROTOTYPE. Faint pull while looking.");
+         Add("volt.gaze_capture", "Volt", "Magnet capture after", "s", Constants.VoltGazeCapture, 0.2f, 8f, 0.1f, "PROTOTYPE. Stored over the shoulder.");
+@@ -280,11 +280,11 @@ public static partial class LiveTuning
+ 
+     static void RegisterV74()
+     {
+-        Add("crystal.ramiris_max", "Shared", "Max Ramiris pool", "", Constants.RamirisMaxCapacity, 50f, 8000f, 50f, "PROTOTYPE ceiling. Equipped Max crystal sets the Ramiris pool to this.");
+-        Add("crystal.ramiris_child", "Shared", "Child Ramiris pool", "", Constants.RamirisChildCapacity, 10f, 500f, 5f, "PROTOTYPE stand-in. Low pool for tuning a child's abilities later. Not child mode.");
+-        Add("ramiris.regen_percent", "Shared", "Ramiris regen", "%/s", Constants.RamirisRegenPercent, 0f, 20f, 0.5f, "PROTOTYPE. Percent of the current pool per second. 4% at a pool of 100 is the old 4/s.");
+-        Add("ramiris.magazine_refill_percent", "Shared", "Magazine pool refill", "%", Constants.RamirisMagazineRefillPercent, 0f, 100f, 5f, "PROTOTYPE. Spare magazine restores this percent of the pool while a Ramiris crystal is equipped.");
+-        Add("pool.req.ice_frost", "Pool", "Frost required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE. 0 = any Ramiris pool can cast it.");
++        Add("crystal.ramiris_max", "Shared", "Max Ramiri pool", "", Constants.RamirisMaxCapacity, 50f, 8000f, 50f, "PROTOTYPE ceiling. Equipped Max crystal sets the Ramiri pool to this.");
++        Add("crystal.ramiris_child", "Shared", "Child Ramiri pool", "", Constants.RamirisChildCapacity, 10f, 500f, 5f, "PROTOTYPE stand-in. Low pool for tuning a child's abilities later. Not child mode.");
++        Add("ramiris.regen_percent", "Shared", "Ramiri regen", "%/s", Constants.RamirisRegenPercent, 0f, 20f, 0.5f, "PROTOTYPE. Percent of the current pool per second. 4% at a pool of 100 is the old 4/s.");
++        Add("ramiris.magazine_refill_percent", "Shared", "Magazine pool refill", "%", Constants.RamirisMagazineRefillPercent, 0f, 100f, 5f, "PROTOTYPE. Spare magazine restores this percent of the pool while a Ramiri crystal is equipped.");
++        Add("pool.req.ice_frost", "Pool", "Frost required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE. 0 = any Ramiri pool can cast it.");
+         Add("pool.req.fire_ignite", "Pool", "Ignite required pool", "", Constants.PoolReqIgnite, 0f, 300f, 5f, "PROTOTYPE. A smaller pool refuses Pyre.");
+         Add("pool.req.elec_shock", "Pool", "Shock required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
+         Add("pool.req.light_mend", "Pool", "Mend required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
+diff --git a/scripts/Remiris/UI/DebugMenu.cs b/scripts/Remiris/UI/DebugMenu.cs
+index 4eb6b4a0..3421a826 100644
+--- a/scripts/Remiris/UI/DebugMenu.cs
++++ b/scripts/Remiris/UI/DebugMenu.cs
+@@ -146,8 +146,8 @@ public partial class DebugMenu : CanvasLayer
+         Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"), ("Refill", () => _p?.DebugRefill(), "refill"),
+             ("Reset player", () => ResetPlayer(), "resetplayer"), ("Reset bots", () => ResetBots(), "resetbots"), ("Reset world", () => ResetWorld(), "resetworld"));
+         Row(vb, ("Roster", () => Remiris.AI.YardActor.PlaceRoster(LevelRoot, _p), "yard74"), ("Bandages", () => _p?.GiveBandages(), "bandage74"),
+-            ("Max Ramiris Crystal", () => _p?.GiveRamirisCrystal(), "ramiris"),
+-            ("Child Ramiris Crystal", () => _p?.GiveRamirisCrystal(true), "ramiris_child"),
++            ("Max Ramiri Crystal", () => _p?.GiveRamirisCrystal(), "ramiris"),
++            ("Child Ramiri Crystal", () => _p?.GiveRamirisCrystal(true), "ramiris_child"),
+             ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
+             ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
+         Row(vb, ("Child mode", () => SetChildMode(!(_p?.ChildMode ?? false)), "child"), ("Difficulty: Harsh", () => CycleDifficulty(), "difficulty"),
+diff --git a/scripts/Remiris/UI/InventoryPanel.cs b/scripts/Remiris/UI/InventoryPanel.cs
+index 5efb9f06..3b7eccba 100644
+--- a/scripts/Remiris/UI/InventoryPanel.cs
++++ b/scripts/Remiris/UI/InventoryPanel.cs
+@@ -274,8 +274,8 @@ public partial class InventoryPanel : Control
+         {
+             float cap = Remiris.Tuning.LiveTuning.Get(d.Id == ItemDatabase.RamirisChild ? "crystal.ramiris_child" : "crystal.ramiris_max", d.MagazineCapacity);
+             s += d.Id == ItemDatabase.RamirisChild
+-                ? $"\nPROTOTYPE stand-in. Ramiris pool {cap:0}, for tuning a child's abilities later. Does not grant powers."
+-                : $"\nPROTOTYPE ceiling. Ramiris pool {cap:0}. Does not grant powers.";
++                ? $"\nPROTOTYPE stand-in. Ramiri pool {cap:0}, for tuning a child's abilities later. Does not grant powers."
++                : $"\nPROTOTYPE ceiling. Ramiri pool {cap:0}. Does not grant powers.";
+         }
+         else if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
+         if (d.TwoHanded) s += "\nHeavy: poor one-handed, better dual wielded, best two-handed (hold B / Q + trigger).";
+diff --git a/scripts/Remiris/UI/RemirisHud.cs b/scripts/Remiris/UI/RemirisHud.cs
+index 039fe68e..57ce7304 100644
+--- a/scripts/Remiris/UI/RemirisHud.cs
++++ b/scripts/Remiris/UI/RemirisHud.cs
+@@ -105,7 +105,7 @@ public partial class RemirisHud : CanvasLayer
+         _titleLabel = Title(VersionTitle); vb.AddChild(_titleLabel);
+         (_hp, _hpV) = Bar(vb, "Health", new Color(0.85f, 0.2f, 0.2f));
+         (_stam, _stamV) = Bar(vb, "Stamina", new Color(0.3f, 0.8f, 0.3f));
+-        (_energy, _energyV) = Bar(vb, "Ramiris", new Color(0.3f, 0.6f, 1f));
++        (_energy, _energyV) = Bar(vb, "Ramiri", new Color(0.3f, 0.6f, 1f));
+         (_mag, _magV) = Bar(vb, "Magazine", new Color(0.55f, 0.9f, 1f));
+         (_over, _overV) = Bar(vb, "Overload", PolarityVisuals.OverloadSafe);
+         (_chargeL, _chargeLV) = Bar(vb, "Left", new Color(0.9f, 0.9f, 0.4f));
+@@ -347,7 +347,7 @@ public partial class RemirisHud : CanvasLayer
+         return name switch
+         {
+             "Health" => Row(_hp)?.Visible == true,
+-            "Ramiris" => Row(_energy)?.Visible == true,
++            "Ramiri" or "Ramiris" => Row(_energy)?.Visible == true,
+             "Magazine" => Row(_mag)?.Visible == true,
+             "Overload" => Row(_over)?.Visible == true,
+             "Embodied" => Row(_emb)?.Visible == true,
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 3097fb7e..f42ae46d 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -363,8 +363,8 @@ public partial class SettingsMenu : CanvasLayer
+         DebugButton(p, "Reset world", "Empty the module and stand the bots up.", () => Player()?.DebugUi.ResetWorld());
+         DebugButton(p, "Roster", "Spawn the careful, fragile, guard, and civilian set.", () => { var pl = Player(); if (pl != null) Remiris.AI.YardActor.PlaceRoster(pl.GetParent(), pl); });
+         DebugButton(p, "Bandages", "Add field bandages.", () => Player()?.GiveBandages());
+-        DebugButton(p, "Max Ramiris Crystal", "PROTOTYPE. Sets the Ramiris pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
+-        DebugButton(p, "Child Ramiris Crystal", "PROTOTYPE stand-in. A small Ramiris pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
++        DebugButton(p, "Max Ramiri Crystal", "PROTOTYPE. Sets the Ramiri pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
++        DebugButton(p, "Child Ramiri Crystal", "PROTOTYPE stand-in. A small Ramiri pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
+         DebugButton(p, "Refill", "Health, stamina, energy, magazines.", () => Player()?.DebugRefill());
+         Header(p, "Less used");
+         DebugButton(p, "Open Tuning", "F3.", () => Player()?.ToggleTuningPowers());
+-- 
+2.43.0
+

@@ -1,0 +1,180 @@
+From 6773815f4fb0c5feacaee64bb0700dc82e8eb0a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 18:59:14 +0000
+Subject: [PATCH] Talk sync, second half: the four romance sparks get their own
+ goodnights again (Luna's no-shared-lines pass), Saiya's humming line, and the
+ Stormheart plate in words (order 3-1-4-2-5 unchanged) [DRAFT - Claude, story
+ thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/dialogue/rm_kaelin_spark.json | 10 ++--------
+ data/dialogue/rm_lirael_spark.json | 10 ++--------
+ data/dialogue/rm_rhen_spark.json   | 10 ++--------
+ data/dialogue/rm_saiya_after.json  |  8 +-------
+ data/dialogue/rm_saiya_spark.json  | 16 ++++++++--------
+ data/dialogue/sv_r3.json           | 12 +++++++++---
+ 6 files changed, 24 insertions(+), 42 deletions(-)
+
+diff --git a/data/dialogue/rm_kaelin_spark.json b/data/dialogue/rm_kaelin_spark.json
+index e76031b2..5fc032b2 100644
+--- a/data/dialogue/rm_kaelin_spark.json
++++ b/data/dialogue/rm_kaelin_spark.json
+@@ -37,18 +37,12 @@
+     {
+       "id": "stay",
+       "who": "Narration",
+-      "line": "The fire burns down. Neither of you moves to fix it."
++      "line": "The fire burns down. She listens to it go."
+     },
+     {
+       "id": "bye",
+-      "who": "Kaelin Windreed",
+-      "line": "Goodnight.",
+-      "next": "bye_p2"
+-    },
+-    {
+-      "id": "bye_p2",
+       "who": "Narration",
+-      "line": "Neither of you says it like it's the end of anything."
++      "line": "She says your name quietly once, as if checking it's still there."
+     }
+   ]
+ }
+diff --git a/data/dialogue/rm_lirael_spark.json b/data/dialogue/rm_lirael_spark.json
+index bd4c728e..61c187dc 100644
+--- a/data/dialogue/rm_lirael_spark.json
++++ b/data/dialogue/rm_lirael_spark.json
+@@ -37,18 +37,12 @@
+     {
+       "id": "stay",
+       "who": "Narration",
+-      "line": "The fire burns down. Neither of you moves to fix it."
++      "line": "The fire burns down. She banks the last coals with a stick and leaves one glowing."
+     },
+     {
+       "id": "bye",
+       "who": "Lirael Mossvein",
+-      "line": "Goodnight.",
+-      "next": "bye_p2"
+-    },
+-    {
+-      "id": "bye_p2",
+-      "who": "Narration",
+-      "line": "Neither of you says it like it's the end of anything."
++      "line": "Sleep. It will all still be here. So will I."
+     }
+   ]
+ }
+diff --git a/data/dialogue/rm_rhen_spark.json b/data/dialogue/rm_rhen_spark.json
+index 4e28911f..734dd7c1 100644
+--- a/data/dialogue/rm_rhen_spark.json
++++ b/data/dialogue/rm_rhen_spark.json
+@@ -43,18 +43,12 @@
+     {
+       "id": "stay",
+       "who": "Narration",
+-      "line": "The fire burns down. Neither of you moves to fix it."
++      "line": "The fire burns down. He tells the sky a joke it doesn't laugh at."
+     },
+     {
+       "id": "bye",
+       "who": "Rhen Windmane",
+-      "line": "Goodnight.",
+-      "next": "bye_p2"
+-    },
+-    {
+-      "id": "bye_p2",
+-      "who": "Narration",
+-      "line": "Neither of you says it like it's the end of anything."
++      "line": "Same time tomorrow. As if there were another time."
+     }
+   ]
+ }
+diff --git a/data/dialogue/rm_saiya_after.json b/data/dialogue/rm_saiya_after.json
+index 80452a34..74f06050 100644
+--- a/data/dialogue/rm_saiya_after.json
++++ b/data/dialogue/rm_saiya_after.json
+@@ -7,13 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Rhen Windmane",
+-      "line": "Saiya's humming.",
+-      "next": "n0_s2"
+-    },
+-    {
+-      "id": "n0_s2",
+-      "who": "Rhen Windmane",
+-      "line": "I've ridden with her a long while and I've never once heard her hum.",
++      "line": "Saiya's humming. I've ridden with her a long while and she's never once hummed.",
+       "next": "n1"
+     },
+     {
+diff --git a/data/dialogue/rm_saiya_spark.json b/data/dialogue/rm_saiya_spark.json
+index 921e68a5..85f85668 100644
+--- a/data/dialogue/rm_saiya_spark.json
++++ b/data/dialogue/rm_saiya_spark.json
+@@ -43,18 +43,18 @@
+     {
+       "id": "stay",
+       "who": "Narration",
+-      "line": "The fire burns down. Neither of you moves to fix it."
++      "line": "The fire burns down. She quotes you a price for the evening.",
++      "next": "stay_s2"
+     },
+     {
+-      "id": "bye",
+-      "who": "Saiya",
+-      "line": "Goodnight.",
+-      "next": "bye_p2"
++      "id": "stay_s2",
++      "who": "Narration",
++      "line": "Then she laughs at herself and takes it back."
+     },
+     {
+-      "id": "bye_p2",
+-      "who": "Narration",
+-      "line": "Neither of you says it like it's the end of anything."
++      "id": "bye",
++      "who": "Saiya",
++      "line": "Goodnight. No charge."
+     }
+   ]
+ }
+diff --git a/data/dialogue/sv_r3.json b/data/dialogue/sv_r3.json
+index e9d0fa98..d3c2a920 100644
+--- a/data/dialogue/sv_r3.json
++++ b/data/dialogue/sv_r3.json
+@@ -1,5 +1,5 @@
+ {
+-  // [DRAFT - Claude] The Order Board. Five switches in order; the wrong one resets all five. The plaque gives the order in the Fifth King's hand.
++  // [DRAFT - Claude] The Order Board. Five switches in order; the wrong one resets all five. The plaque gives the order 3, 1, 4, 2, 5 in the Fifth King's hand (matches the build).
+   "id": "sv_r3",
+   "draft": true,
+   "start": "a",
+@@ -31,13 +31,19 @@
+     {
+       "id": "read",
+       "who": "Wall plaque",
+-      "line": "3 . 1 . 4 . 2 . 5",
++      "line": "THE MIDDLE FIRST, THEN THE FAR LEFT.",
+       "next": "read_s2"
+     },
+     {
+       "id": "read_s2",
+       "who": "Wall plaque",
+-      "line": "TEST EACH TWICE.",
++      "line": "THEN THE FOURTH AND THE SECOND, COUNTING FROM THE LEFT. THE FAR RIGHT LAST.",
++      "next": "read_s3"
++    },
++    {
++      "id": "read_s3",
++      "who": "Wall plaque",
++      "line": "CHECK EACH ONE TWICE.",
+       "next": "after"
+     },
+     {
+-- 
+2.43.0
+

@@ -1,0 +1,277 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-04",
+ "about": "Item text v2: quality labels and tooltips, the reforged form line for each weapon, smith grade tooltips, reforge text, armour and relic items (ids marked PROPOSED need the loot thread), consumable group headers. The 120 v1 item names and descriptions in text/items.json stay as they are.",
+ "quality": {
+  "common": {
+   "label": "Common",
+   "tip": "Street work. The smith can take it as far as Balanced."
+  },
+  "fine": {
+   "label": "Fine",
+   "tip": "Made by someone who cared. The smith can take it to Masterwork."
+  },
+  "master": {
+   "label": "Master-made",
+   "tip": "A maker's mark under the grip. The smith can take it all the way to Storied."
+  },
+  "relic": {
+   "label": "Relic",
+   "tip": "Old, and older than the city's records. It takes every grade, and it remembers each one."
+  }
+ },
+ "weaponQualityDefault": {
+  "common": [
+   "street_cleaver",
+   "quarterstaff",
+   "masons_mallet",
+   "knuckle_spikes",
+   "hunters_javelin",
+   "rondel_dagger",
+   "guard_pike"
+  ],
+  "fine": [
+   "knights_sword",
+   "guard_flechette",
+   "iron_maul",
+   "lamplighters_hookblade",
+   "clan_sickle_sword",
+   "thalor_boarding_spear",
+   "shadow_needle",
+   "twin_stilettos"
+  ],
+  "master": [
+   "solari_sunsabre",
+   "shock_baton",
+   "veyra_ore_hammer"
+  ]
+ },
+ "weaponForms": {
+  "street_cleaver": {
+   "fine": "Rebalanced, the tip lightened. It still chops, but now it chooses where.",
+   "master": "Garrow folded new steel along the spine. It rings when it cuts, like a good bell."
+  },
+  "quarterstaff": {
+   "fine": "Iron caps on both ends. It still walks well. It hits better.",
+   "master": "Banded heartwood, oiled dark. It flexes and comes back faster than the hand that swings it."
+  },
+  "masons_mallet": {
+   "fine": "A truer head on a longer haft. Rebuilt stone gives way at the first knock.",
+   "master": "Dense stone cut with the grain. Still no current, and now it barely jars the arm."
+  },
+  "knuckle_spikes": {
+   "fine": "The spikes are filed even and the iron fits the fingers.",
+   "master": "Shaped to your own knuckles. Nothing slips, and the spikes go in clean."
+  },
+  "hunters_javelin": {
+   "fine": "A seasoned shaft and a barbed head. It flies straight and stays where it lands.",
+   "master": "Weighted for the throw by someone who has hunted with it. It comes back to the hand like a habit."
+  },
+  "rondel_dagger": {
+   "fine": "A new point on an old Guard blade. Mail parts for it.",
+   "master": "The spike is hardened twice. It finds the gap in plate before you look for it."
+  },
+  "guard_pike": {
+   "fine": "Seasoned ash and a fresh head. It holds the line a step further out.",
+   "master": "The head is socketed deep and the shaft is straight as a plumb line. A wall of one."
+  },
+  "knights_sword": {
+   "master": "The old sun on the guard is recut. The edge holds through a whole night's fighting."
+  },
+  "guard_flechette": {
+   "master": "Narrow as a reed and stiff as a bar. It goes through the joint and out the other side."
+  },
+  "iron_maul": {
+   "master": "The head is reset on a heartwood haft. Doors stop being a question."
+  },
+  "lamplighters_hookblade": {
+   "master": "The curve is honed along its whole length. It still trims a wick, very neatly."
+  },
+  "clan_sickle_sword": {
+   "master": "New bronze over the old, and a Clan name scratched on the tang. It cuts from the saddle like wind."
+  },
+  "thalor_boarding_spear": {
+   "master": "The hook is barbed and the haft is tarred. What it catches stays caught."
+  },
+  "shadow_needle": {
+   "master": "Blacked and balanced. One quiet strike, and it never needs another."
+  },
+  "twin_stilettos": {
+   "master": "Matched to the gram. Your two hands stop arguing over which goes first."
+  }
+ },
+ "grades": {
+  "weapon": [
+   {
+    "name": "Plain",
+    "tip": "As it came. Nothing wrong with it, and nothing done for it."
+   },
+   {
+    "name": "Honed",
+    "tip": "The edge or the face is dressed. It bites a little deeper."
+   },
+   {
+    "name": "Tempered",
+    "tip": "Heat-treated and settled. One more blow fits in the string before the finisher."
+   },
+   {
+    "name": "Balanced",
+    "tip": "Weighted to your hand. It moves where you mean it to."
+   },
+   {
+    "name": "Masterwork",
+    "tip": "Everything a smith knows, in one piece. The finisher carries on into a second blow."
+   },
+   {
+    "name": "Storied",
+    "tip": "It has a history now, and the smith has told it into the steel. Nothing in the city is better."
+   }
+  ],
+  "armour": [
+   {
+    "name": "Plain",
+    "tip": "As it came."
+   },
+   {
+    "name": "Honed",
+    "tip": "Straps refitted and seams doubled."
+   },
+   {
+    "name": "Tempered",
+    "tip": "Hardened where blows land most."
+   },
+   {
+    "name": "Balanced",
+    "tip": "Fitted to you. You forget you are wearing it."
+   },
+   {
+    "name": "Masterwork",
+    "tip": "It turns a blow that should have broken a rib."
+   },
+   {
+    "name": "Storied",
+    "tip": "It has kept you alive long enough to have a story. The smith has stitched that story into it."
+   }
+  ]
+ },
+ "reforge": [
+  {
+   "from": "common",
+   "to": "fine",
+   "text": "From Act 3. Garrow strips it back to the core and remakes it as a Fine piece. It keeps its grade."
+  },
+  {
+   "from": "fine",
+   "to": "master",
+   "text": "From Act 4. A Fine piece is remade with fine ore and a veilshard. It becomes Master-made and can reach Storied."
+  }
+ ],
+ "armour": [
+  {
+   "id": "padded_jack",
+   "quality": "common",
+   "name": "Padded Jack",
+   "desc": "Quilted cloth stuffed with wool. It stops a knife skidding off a rib, and not much more.",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "plate_vest",
+   "quality": "common",
+   "name": "Plate Vest",
+   "desc": "Iron plates sewn into a leather vest. Guard surplus, heavy at the shoulders.",
+   "status": "built"
+  },
+  {
+   "id": "dustveil_leathers",
+   "quality": "fine",
+   "name": "Dustveil Leathers",
+   "desc": "Oiled hide with pockets in places nobody checks. It moves without a sound.",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "clan_riding_coat",
+   "quality": "fine",
+   "name": "Clan Riding Coat",
+   "desc": "A Windborne long coat, split for the saddle and lined against the plains wind.",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "warden_hide_coat",
+   "quality": "fine",
+   "name": "Warden-hide Coat",
+   "desc": "Cured from the plates of a fallen Warden. It still smells faintly of goo when it rains.",
+   "status": "built"
+  },
+  {
+   "id": "guard_officers_brigandine",
+   "quality": "fine",
+   "name": "Guard Officer's Brigandine",
+   "desc": "Small plates riveted inside red cloth. Officers wear it under the coat so the street can't count the plates.",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "house_duelling_doublet",
+   "quality": "master",
+   "name": "House Duelling Doublet",
+   "desc": "A Terrace doublet with steel in the lining. Made to look like silk and fight like mail.",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "veyra_ore_mail",
+   "quality": "master",
+   "name": "Veyra Ore Mail",
+   "desc": "Mail of ringing ore-iron. It hums when struck and warns you a breath before the next blow.",
+   "status": "PROPOSED"
+  }
+ ],
+ "relics": [
+  {
+   "id": "relic_first_watch_blade",
+   "family": "slash",
+   "name": "The First Watch",
+   "desc": "A Guard blade older than the Guard. The crossguard shows a sun with every ray still on it.",
+   "found": "the Old Castle knight halls, Reckoning or oath",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "relic_drowned_bell_spear",
+   "family": "pierce",
+   "name": "Bell-Ringer's Spear",
+   "desc": "A chapel spear pulled from the drowned nave. Strike stone with it and the bay answers.",
+   "found": "the Drowned Bell (region quest)",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "relic_last_stitch",
+   "family": "jab",
+   "name": "The Last Stitch",
+   "desc": "A surgeon's spike from the First War. It goes in so neatly the wound forgets to bleed.",
+   "found": "the Mender's cache (Lirael's quest)",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "relic_anchor_maul",
+   "family": "blunt",
+   "name": "Anchor-Song Maul",
+   "desc": "A Warrenkin maul with a groove worn by the anchor song. It hums the note when it lands.",
+   "found": "A Door of Your Own (Frostshatter Peaks)",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "relic_riders_knot",
+   "family": "slash",
+   "name": "Rider's Knot",
+   "desc": "Nine bronze knots wound on the grip of a Clan blade that came back without its rider.",
+   "found": "The Riders' Road (Rhen's quest)",
+   "status": "PROPOSED"
+  }
+ ],
+ "consumableGroups": {
+  "healing": "Bandages and salves. They close a wound over a few breaths.",
+  "energy": "Echo vials and charge salts. They give a power back what you spent.",
+  "food": "Meals heal slowly and last a while. Better food lasts longer.",
+  "remedy": "Each remedy answers one trouble, like the cold or the sludge.",
+  "feast": "House and region delicacies. They heal well and give one small edge for the hour."
+ }
+}

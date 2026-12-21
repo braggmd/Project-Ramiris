@@ -1,0 +1,164 @@
+From 3d227e26ddc84d29e9b3a01a85d74f61063a9882 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 17:49:14 +0000
+Subject: [PATCH] Story 0022: first two hours voice and pacing pass
+
+Each household mentor now sends the player to the ice door in their own
+voice (Rook's questions, Brin's orders, Pell's records, Tovik's few words);
+Tovik no longer gives directions at the door he has just walked you to. The
+Choke 2 outcomes are narration, not the mentor's lines. 'rumour' in British
+spelling. The observatory is in the Crowns, as the vision shows.
+---
+ data/dialogue/a1_choke2_moment.json | 8 ++++----
+ data/dialogue/a1_named_brin.json    | 4 ++--
+ data/dialogue/a1_named_pell.json    | 4 ++--
+ data/dialogue/a1_named_rook.json    | 6 +++---
+ data/dialogue/a1_named_tovik.json   | 4 ++--
+ data/dialogue/at1_after.json        | 2 +-
+ 6 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/data/dialogue/a1_choke2_moment.json b/data/dialogue/a1_choke2_moment.json
+index 0179c5b3..24aa1464 100644
+--- a/data/dialogue/a1_choke2_moment.json
++++ b/data/dialogue/a1_choke2_moment.json
+@@ -41,23 +41,23 @@
+     },
+     {
+       "id": "hold",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "The stair holds. People pour past you into the dark streets."
+     },
+     {
+       "id": "break",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "The Warden falls and the line breaks with it."
+     },
+     {
+       "id": "shield",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "It works. The Warden's charge stops in the crowd.",
+       "next": "shield_s2"
+     },
+     {
+       "id": "shield_s2",
+-      "who": "{speaker}",
++      "who": "Narration",
+       "line": "Nobody who was there forgets who pushed them."
+     }
+   ]
+diff --git a/data/dialogue/a1_named_brin.json b/data/dialogue/a1_named_brin.json
+index 54334312..7085da12 100644
+--- a/data/dialogue/a1_named_brin.json
++++ b/data/dialogue/a1_named_brin.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "known",
+       "who": "Brin Calder",
+-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
++      "line": "West, past the Old Castle and up into the hills. March till your breath shows.",
+       "options": [
+         {
+           "text": "I'll go.",
+@@ -33,7 +33,7 @@
+     {
+       "id": "end_ok",
+       "who": "Brin Calder",
+-      "line": "Take a coat."
++      "line": "Take a coat. That's an order."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a1_named_pell.json b/data/dialogue/a1_named_pell.json
+index 5cb2dee7..de6512f5 100644
+--- a/data/dialogue/a1_named_pell.json
++++ b/data/dialogue/a1_named_pell.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "known",
+       "who": "Esen Pell",
+-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
++      "line": "West, in the hills past the Old Castle. The old survey marks it in blue ink.",
+       "options": [
+         {
+           "text": "I'll go.",
+@@ -33,7 +33,7 @@
+     {
+       "id": "end_ok",
+       "who": "Esen Pell",
+-      "line": "Take a coat."
++      "line": "Take a coat. And bring it back."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a1_named_rook.json b/data/dialogue/a1_named_rook.json
+index 814dd04a..3e423416 100644
+--- a/data/dialogue/a1_named_rook.json
++++ b/data/dialogue/a1_named_rook.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "name",
+       "who": "Rook Vane",
+-      "line": "There's a rumor about an ice door out west, in the hills. For you, family price.",
++      "line": "There's a rumour about an ice door out west, in the hills. For you, family price.",
+       "next": "name_s2"
+     },
+     {
+@@ -19,7 +19,7 @@
+     {
+       "id": "known",
+       "who": "Rook Vane",
+-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
++      "line": "West, in the hills past the Old Castle. Follow the cold. Hard to miss, isn't it?",
+       "options": [
+         {
+           "text": "I'll go.",
+@@ -33,7 +33,7 @@
+     {
+       "id": "end_ok",
+       "who": "Rook Vane",
+-      "line": "Take a coat."
++      "line": "Take a coat. A plain one."
+     }
+   ]
+ }
+diff --git a/data/dialogue/a1_named_tovik.json b/data/dialogue/a1_named_tovik.json
+index bf149a16..12a8c862 100644
+--- a/data/dialogue/a1_named_tovik.json
++++ b/data/dialogue/a1_named_tovik.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "known",
+       "who": "Tovik Reed",
+-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
++      "line": "This is it. Come home the same way.",
+       "options": [
+         {
+           "text": "I'll go.",
+@@ -33,7 +33,7 @@
+     {
+       "id": "end_ok",
+       "who": "Tovik Reed",
+-      "line": "Take a coat."
++      "line": "Here. Take my coat."
+     }
+   ]
+ }
+diff --git a/data/dialogue/at1_after.json b/data/dialogue/at1_after.json
+index cf458347..85ca5374 100644
+--- a/data/dialogue/at1_after.json
++++ b/data/dialogue/at1_after.json
+@@ -49,7 +49,7 @@
+     {
+       "id": "c_s2",
+       "who": "Narration",
+-      "line": "West, past the Crowns, a ridge you never noticed has an observatory on it."
++      "line": "West, in the Crowns, a ridge you never noticed has an observatory on it."
+     }
+   ],
+   "need": [
+-- 
+2.43.0
+

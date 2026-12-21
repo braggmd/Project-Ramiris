@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Progression_gear_law_v1_OPTION.md; ids agreed with the story thread 12/02",
+  "standingFlag": "ws.standing.<id>",
+  "words": [
+    "hated",
+    "wary",
+    "neutral",
+    "known",
+    "trusted",
+    "sworn"
+  ],
+  "factions": [
+    {
+      "id": "guard",
+      "name": "King's Guard",
+      "calling": "warden"
+    },
+    {
+      "id": "houses",
+      "name": "The Houses",
+      "calling": "factor"
+    },
+    {
+      "id": "scholars",
+      "name": "Scholars",
+      "calling": "reader"
+    },
+    {
+      "id": "syndicates",
+      "name": "Syndicates",
+      "calling": "shade"
+    },
+    {
+      "id": "veiled_flame",
+      "name": "Veiled Flame",
+      "calling": "keeper"
+    },
+    {
+      "id": "council",
+      "name": "The Council",
+      "calling": null
+    },
+    {
+      "id": "windborne",
+      "name": "Windborne Clans",
+      "calling": "outrider"
+    },
+    {
+      "id": "sea",
+      "name": "Reefborn and the sea groups",
+      "calling": "outrider"
+    },
+    {
+      "id": "grove",
+      "name": "Grove Wardens",
+      "calling": "outrider"
+    },
+    {
+      "id": "kin",
+      "name": "Verdant Kin",
+      "calling": "outrider"
+    }
+  ],
+  "notStanding": {
+    "rabbit_folk": "read the private Heart (ws.heart.band), see data/home/property.json"
+  },
+  "skillFlag": "skill.<id> (for example skill.haggle, row 1 of the Factor calling)"
+}

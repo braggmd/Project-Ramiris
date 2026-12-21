@@ -1,0 +1,3 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+ev_spine_bribe:open,P3 side and world,Street events,Street events,Gate sergeant,Papers go missing all the time. For the right price.,"clipped, official, tired of being asked",matter-of-fact,3,4.4,7,"(opens the scene) Act 2+, adult. Director tag: take",ev_spine_bribe:open,1/1,,"Act 2+, adult. Director tag: take",
+ev_spine_bribe:r1,P3 side and world,Street events,Street events,Gate sergeant,A prisoner's papers vanish.,"clipped, official, tired of being asked",matter-of-fact,3,2.0,4,Player: Pay him.,ev_spine_bribe:r1,1/1,,"Act 2+, adult. Director tag: take",

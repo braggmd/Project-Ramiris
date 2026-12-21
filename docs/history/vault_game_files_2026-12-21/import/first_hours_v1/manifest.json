@@ -1,0 +1,1060 @@
+{
+ "draft": true,
+ "set": "first_hours_v1",
+ "title": "First hours import set: after Pyre to the open map",
+ "about": "The first hours after the slice, from the Chandler's lamps (sc_1_08) to the open map (sc_2_02) and the first three Act 2 labyrinth doors. Adds the work board, the Collector's book and Saiya as the first companion (scripts/first_hours.py), and the repeatable world content with the hooks that turn it on. Load after slice_v1. The acts2_5_v1 set still holds the same files; this set is the short path to play the next hours.",
+ "files": [
+  {
+   "n": 1,
+   "scene": "sc_1_08",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_08.json",
+   "note": "The Chandler's lamps"
+  },
+  {
+   "n": 2,
+   "scene": "sc_1_08",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_chandler_lamps.json",
+   "note": "After Pyre is cleared, passing the new lamps in the lower Ring"
+  },
+  {
+   "n": 3,
+   "scene": "sc_1_08",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_city_lamps.json",
+   "note": "Lower Ring streets, after labyrinth.pyre.cleared, once per area visit"
+  },
+  {
+   "n": 4,
+   "scene": "sc_1_08",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_city_gates_open.json",
+   "note": "Near the east gate, after labyrinth.pyre.cleared, once"
+  },
+  {
+   "n": 5,
+   "scene": "sc_1_08",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_board_intro.json",
+   "note": "The Guard post by the Ring, after quest.main_sc_1_08.done, first time"
+  },
+  {
+   "n": 6,
+   "scene": "sc_1_08",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_board_first_paid.json",
+   "note": "Handing in the first notice at any Guard post, once"
+  },
+  {
+   "n": 7,
+   "scene": "sc_1_08",
+   "kind": "quest",
+   "file": "quests/q_fh_work_board.json",
+   "note": "The work board"
+  },
+  {
+   "n": 8,
+   "scene": "sc_1_09",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_09.json",
+   "note": "Named after Lockdown"
+  },
+  {
+   "n": 9,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_named_brin.json",
+   "note": "After Pyre, at home, if household.brin"
+  },
+  {
+   "n": 10,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_named_pell.json",
+   "note": "After Pyre, at home, if household.pell"
+  },
+  {
+   "n": 11,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_named_rook.json",
+   "note": "After Pyre, at home, if household.rook"
+  },
+  {
+   "n": 12,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_named_tovik.json",
+   "note": "After Pyre, at home, if household.tovik"
+  },
+  {
+   "n": 13,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_named_none.json",
+   "note": "After Pyre, at home, if household.none"
+  },
+  {
+   "n": 14,
+   "scene": "sc_1_09",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_road_west.json",
+   "note": "Passing the west gate, after labyrinth.hoarfrost.known, once"
+  },
+  {
+   "n": 15,
+   "scene": "sc_1_10",
+   "kind": "level",
+   "file": "levels/hoarfrost_blockout.json",
+   "note": "block-out"
+  },
+  {
+   "n": 16,
+   "scene": "sc_1_10",
+   "kind": "quest",
+   "file": "quests/q_lab_hoarfrost.json",
+   "note": "The Ice Dungeon"
+  },
+  {
+   "n": 17,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_cutters_welcome.json",
+   "note": "The cutting pond, first time, on the way to the Ice Dungeon"
+  },
+  {
+   "n": 18,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_hermit.json",
+   "note": "Crossing the hermit's bridge with labyrinth.hoarfrost.known, once"
+  },
+  {
+   "n": 19,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_door.json",
+   "note": "At the Ice Dungeon door, first time"
+  },
+  {
+   "n": 20,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_doorway.json",
+   "note": "Entering hoar_guide, first time; grants power.hoarfrost, then a1_frost_guide plays"
+  },
+  {
+   "n": 21,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_frost_guide.json",
+   "note": "Entering the Ice Dungeon"
+  },
+  {
+   "n": 22,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r1.json",
+   "note": "Entering hoar_r1"
+  },
+  {
+   "n": 23,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r1_fall.json",
+   "note": "The first fall in hoar_r1"
+  },
+  {
+   "n": 24,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r2.json",
+   "note": "Entering hoar_r2"
+  },
+  {
+   "n": 25,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r2_fall.json",
+   "note": "The first fall in hoar_r2"
+  },
+  {
+   "n": 26,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r3.json",
+   "note": "Entering hoar_r3"
+  },
+  {
+   "n": 27,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r3_ward.json",
+   "note": "The first Hoarfrost hit on the adept's ward"
+  },
+  {
+   "n": 28,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r3_gate.json",
+   "note": "First frost cast on the r3 grille (optional shortcut to the ledge)"
+  },
+  {
+   "n": 29,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r3_both.json",
+   "note": "The first time a bridge melts in the trench"
+  },
+  {
+   "n": 30,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/labyrinths/lab_hoar_echo.json",
+   "note": "The fork, room 4, and the bottom"
+  },
+  {
+   "n": 31,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r4.json",
+   "note": "At the fork in hoar_r4, after lab_hoar_echo"
+  },
+  {
+   "n": 32,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r4_back.json",
+   "note": "Picking the lantern back up from the hook"
+  },
+  {
+   "n": 33,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r5.json",
+   "note": "Entering hoar_r5"
+  },
+  {
+   "n": 34,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r5_shove.json",
+   "note": "The first statue shove"
+  },
+  {
+   "n": 35,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r6.json",
+   "note": "Entering hoar_r6"
+  },
+  {
+   "n": 36,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_r6_onehand.json",
+   "note": "Entering hoar_r6 with hoar_lantern_carried"
+  },
+  {
+   "n": 37,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/boss_fights/bf_rime_bride_intro.json",
+   "note": "Entering the Hoarfrost Keeper's arena, first time only"
+  },
+  {
+   "n": 38,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/labyrinths/lab_hoar_keeper.json",
+   "note": "Line 1 at fight start, line 2 when the copy pattern breaks"
+  },
+  {
+   "n": 39,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_keeper_lantern.json",
+   "note": "The Rime Bride's first copied move while hoar_lantern_carried"
+  },
+  {
+   "n": 40,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_keeper_setdown.json",
+   "note": "Setting the lantern down during the Rime Bride fight"
+  },
+  {
+   "n": 41,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_frost_bottom.json",
+   "note": "After the Rime Bride falls, at the bottom of the Ice Dungeon"
+  },
+  {
+   "n": 42,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_exit.json",
+   "note": "Leaving through the exit arch after labyrinth.hoarfrost.keeper"
+  },
+  {
+   "n": 43,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_edda.json",
+   "note": "At the exit arch after a1_frost_bottom, if hoar_lantern_delivered"
+  },
+  {
+   "n": 44,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/hoarfrost/hf_cutters_back.json",
+   "note": "Returning to the cutting pond after labyrinth.hoarfrost.cleared"
+  },
+  {
+   "n": 45,
+   "scene": "sc_1_10",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_tavern_first.json",
+   "note": "The Lumen Ring tavern, first visit after labyrinth.hoarfrost.cleared"
+  },
+  {
+   "n": 46,
+   "scene": "sc_1_11",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_11.json",
+   "note": "Saiya at the stall"
+  },
+  {
+   "n": 47,
+   "scene": "sc_1_11",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_saiya_stall.json",
+   "note": "Open world, at Saiya's stall on her first seeded stop"
+  },
+  {
+   "n": 48,
+   "scene": "sc_1_11",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_saiya_book.json",
+   "note": "Saiya's cart, the second visit after companion.saiya.met"
+  },
+  {
+   "n": 49,
+   "scene": "sc_1_11",
+   "kind": "quest",
+   "file": "quests/q_fh_collectors_book.json",
+   "note": "The Collector's book"
+  },
+  {
+   "n": 50,
+   "scene": "sc_1_12",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_12.json",
+   "note": "Choke 2: The Second Cascade (Q10, Q11)"
+  },
+  {
+   "n": 51,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_brin.json",
+   "note": "Start of the Second Cascade, if household.brin"
+  },
+  {
+   "n": 52,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_pell.json",
+   "note": "Start of the Second Cascade, if household.pell"
+  },
+  {
+   "n": 53,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_rook.json",
+   "note": "Start of the Second Cascade, if household.rook"
+  },
+  {
+   "n": 54,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_tovik.json",
+   "note": "Start of the Second Cascade, if household.tovik"
+  },
+  {
+   "n": 55,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_none.json",
+   "note": "Start of the Second Cascade, if household.none"
+  },
+  {
+   "n": 56,
+   "scene": "sc_1_12",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_choke2_moment.json",
+   "note": "Mid Choke 2, when the Warden's line forms"
+  },
+  {
+   "n": 57,
+   "scene": "sc_1_12",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_1_second_cascade.json",
+   "note": "Act 1, as Choke 2 begins in the plaza"
+  },
+  {
+   "n": 58,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_lumen_hours.json",
+   "note": "The Pillar Hours"
+  },
+  {
+   "n": 59,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_lumen_hours.json",
+   "note": "Act 1, child, day: the old keeper by the pillar"
+  },
+  {
+   "n": 60,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_spine_kit.json",
+   "note": "Lost Kit"
+  },
+  {
+   "n": 61,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_spine_kit.json",
+   "note": "Act 1, child, the Spine stair"
+  },
+  {
+   "n": 62,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_spine_names.json",
+   "note": "Names on the Stair"
+  },
+  {
+   "n": 63,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_spine_names.json",
+   "note": "Any act, at the names on the Spine stair"
+  },
+  {
+   "n": 64,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_warren_shelter.json",
+   "note": "The Shelter Door"
+  },
+  {
+   "n": 65,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_warren_shelter.json",
+   "note": "Act 1, child, at the debt-shelter door (the Escaped slave origin's goal)"
+  },
+  {
+   "n": 66,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_dust_stair.json",
+   "note": "The Hidden Stair"
+  },
+  {
+   "n": 67,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_dust_stair.json",
+   "note": "Act 1, child, the cat behind the rope stall (the Orphan origin's goal)"
+  },
+  {
+   "n": 68,
+   "scene": "city",
+   "kind": "quest",
+   "file": "quests/q_sq_vein_whistle.json",
+   "note": "Crane Whistles"
+  },
+  {
+   "n": 69,
+   "scene": "city",
+   "kind": "talk",
+   "file": "talk/side_quests/sq_vein_whistle.json",
+   "note": "Act 1 onward, a crane crew"
+  },
+  {
+   "n": 70,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_region_crowns.json",
+   "note": "The Smoke Survey"
+  },
+  {
+   "n": 71,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_1.json",
+   "note": "Act 1, after the notice in the Daymarket is read"
+  },
+  {
+   "n": 72,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_2.json",
+   "note": "At the cut stair, rq.crowns.1. Sets rq.crowns.2 on the climb"
+  },
+  {
+   "n": 73,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_3.json",
+   "note": "At the dead watch-hut, after the two thralls fall"
+  },
+  {
+   "n": 74,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_4.json",
+   "note": "On the observatory roof at dusk, rq.crowns.3. Sets rq.crowns.4 and fills the Crowns map"
+  },
+  {
+   "n": 75,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_5.json",
+   "note": "At the quarry office, rq.crowns.4. Sets rq.crowns.5, rq.crowns.done and adds the Chandler clue to the hunt board. Mattis becomes a Daymarket map-seller"
+  },
+  {
+   "n": 76,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_rq_crowns_kids.json",
+   "note": "Kids"
+  },
+  {
+   "n": 77,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_kids.json",
+   "note": "Act 1 on, at the observatory ledge at night"
+  },
+  {
+   "n": 78,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_rq_crowns_quarry.json",
+   "note": "Quarry"
+  },
+  {
+   "n": 79,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_crowns_quarry.json",
+   "note": "Act 1 on, at the quarry face. Sets rq.crowns.quarry when he is out; the crew gives a discount on stone and a nod in the Daymarket"
+  },
+  {
+   "n": 80,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_region_ice.json",
+   "note": "The Frozen Toll"
+  },
+  {
+   "n": 81,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_1.json",
+   "note": "After the Ice Dungeon, if Edda Lorn was freed (otherwise speaker: Ice cutter)"
+  },
+  {
+   "n": 82,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_2.json",
+   "note": "At the toll bridge, rq.ice.1 (speaker: Ice cutter if Edda wasn't freed). Sets rq.ice.2 across"
+  },
+  {
+   "n": 83,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_3.json",
+   "note": "At the hermit's cave, rq.ice.2. Sets rq.ice.3"
+  },
+  {
+   "n": 84,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_4.json",
+   "note": "At the Skirler roost, rq.ice.3. After the roost is cleared, sets rq.ice.4 and a Chandler clue"
+  },
+  {
+   "n": 85,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_5.json",
+   "note": "After the Skirler roost is cleared, back at the cutters' camp"
+  },
+  {
+   "n": 86,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_rq_ice_statue.json",
+   "note": "Statue"
+  },
+  {
+   "n": 87,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_statue.json",
+   "note": "After the Ice Dungeon, at the cutters' hamlet. Sets rq.ice.statue when the Shard is handed to a Scholar"
+  },
+  {
+   "n": 88,
+   "scene": "regions",
+   "kind": "quest",
+   "file": "quests/q_rq_ice_springs.json",
+   "note": "Springs"
+  },
+  {
+   "n": 89,
+   "scene": "regions",
+   "kind": "talk",
+   "file": "talk/region_quests/rq_ice_springs.json",
+   "note": "After the Ice Dungeon, at the hot springs. The path opens between the 11th and 13th hour. Sets rq.ice.springs inside"
+  },
+  {
+   "n": 90,
+   "scene": "sc_2_01",
+   "kind": "quest",
+   "file": "quests/q_main_sc_2_01.json",
+   "note": "Household Winter (Q12)"
+  },
+  {
+   "n": 91,
+   "scene": "sc_2_01",
+   "kind": "talk",
+   "file": "talk/act2/a2_winter_brin.json",
+   "note": "Start of Act 2 at home, if household.brin"
+  },
+  {
+   "n": 92,
+   "scene": "sc_2_01",
+   "kind": "talk",
+   "file": "talk/act2/a2_winter_pell.json",
+   "note": "Start of Act 2 at home, if household.pell"
+  },
+  {
+   "n": 93,
+   "scene": "sc_2_01",
+   "kind": "talk",
+   "file": "talk/act2/a2_winter_rook.json",
+   "note": "Start of Act 2 at home, if household.rook"
+  },
+  {
+   "n": 94,
+   "scene": "sc_2_01",
+   "kind": "talk",
+   "file": "talk/act2/a2_winter_tovik.json",
+   "note": "Start of Act 2 at home, if household.tovik"
+  },
+  {
+   "n": 95,
+   "scene": "sc_2_02",
+   "kind": "quest",
+   "file": "quests/q_main_sc_2_02.json",
+   "note": "The open map"
+  },
+  {
+   "n": 96,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/act2/a2_open_map_warden.json",
+   "note": "First time the player passes the main gate in Act 2"
+  },
+  {
+   "n": 97,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_saiya_join.json",
+   "note": "The outer gate as the map opens; again at the gate while comp.saiya.waiting"
+  },
+  {
+   "n": 98,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_gate_out.json",
+   "note": "Passing the outer gate with Saiya in the party, once"
+  },
+  {
+   "n": 99,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_first_statue.json",
+   "note": "Right after a2_open_map_warden ends, Saiya in the party"
+  },
+  {
+   "n": 100,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_board.json",
+   "note": "At any work board with Saiya, first time"
+  },
+  {
+   "n": 101,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_cap.json",
+   "note": "The first time notice or sale pay halves at the daily cap, Saiya present"
+  },
+  {
+   "n": 102,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_road.json",
+   "note": "After the first road encounter resolves, Saiya present"
+  },
+  {
+   "n": 103,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_rumour.json",
+   "note": "Leaving a tavern after a Lead rumour played, Saiya present, once"
+  },
+  {
+   "n": 104,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_lead_marked.json",
+   "note": "The first time any lead.*.tier=3, Saiya present"
+  },
+  {
+   "n": 105,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_watched.json",
+   "note": "Within 300 m of a settlement in the watched state, Saiya present, once per settlement"
+  },
+  {
+   "n": 106,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_reach.json",
+   "note": "Entering the Endless Reach, Saiya in the party, once"
+  },
+  {
+   "n": 107,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_azure.json",
+   "note": "Entering the Azure Expanse, Saiya in the party, once"
+  },
+  {
+   "n": 108,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_market.json",
+   "note": "Selling at any market outside the city with Saiya, first time"
+  },
+  {
+   "n": 109,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/companion_banter/bk_saiya_road.json",
+   "note": "Meeting Saiya again on the road; once per area visit"
+  },
+  {
+   "n": 110,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/companion_banter/bk_saiya_good.json",
+   "note": "After a good-tagged choice she saw; once per area visit"
+  },
+  {
+   "n": 111,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/companion_banter/bk_saiya_evil.json",
+   "note": "After an evil-tagged choice she saw; once per area visit"
+  },
+  {
+   "n": 112,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/companion_banter/bk_saiya_hurt.json",
+   "note": "Player at low health; once per area visit"
+  },
+  {
+   "n": 113,
+   "scene": "sc_2_02",
+   "kind": "talk",
+   "file": "talk/companion_banter/ct_saiya_1.json",
+   "note": "At rest with Saiya, bond tier 1"
+  },
+  {
+   "n": 114,
+   "scene": "sc_2_02",
+   "kind": "quest",
+   "file": "quests/q_fh_saiya_joins.json",
+   "note": "Carry the light end"
+  },
+  {
+   "n": 115,
+   "scene": "sc_2_02",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_2_open_map.json",
+   "note": "Act 2, the first time the player passes the healing band's edge"
+  },
+  {
+   "n": 116,
+   "scene": "sc_2_03",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_volt_door.json",
+   "note": "At the Stormheart door, Saiya in the party, first time"
+  },
+  {
+   "n": 117,
+   "scene": "sc_2_03",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_aqua_door.json",
+   "note": "At the Shallows door, Saiya in the party, first time"
+  },
+  {
+   "n": 118,
+   "scene": "sc_2_03",
+   "kind": "talk",
+   "file": "talk/first_hours/fh_sy_thrum_door.json",
+   "note": "At the Ironroot door, Saiya in the party, first time"
+  },
+  {
+   "n": 119,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/ui.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 120,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/front_end.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 121,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/coaching.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 122,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/hints.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 123,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/items.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 124,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/powers.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 125,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/skills.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 126,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/bosses.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 127,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/barks.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 128,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/signs.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 129,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/shops.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 130,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/prompts.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 131,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/journal.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 132,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/help.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 133,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/codex_help.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 134,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/map_tooltips.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 135,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/codex_hover.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 136,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/options_menu.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 137,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/signs_act2.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 138,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/shops_act2.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 139,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/prompts_act2.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 140,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/journal_act2.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 141,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/signs_act3_5.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 142,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/shops_act3_5.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 143,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/prompts_act3_5.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 144,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/journal_act3_5.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 145,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/rebirth_lore.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 146,
+   "scene": "all",
+   "kind": "data",
+   "file": "data/pacing_encounters_v1.json",
+   "note": "pacing fix data: encounters, changed rooms, second-pass waves, systems asks"
+  },
+  {
+   "n": 147,
+   "scene": "all",
+   "kind": "data",
+   "file": "data/world_content_v1.json",
+   "note": "repeatable world content: notices, road encounters, rumours, Leads"
+  },
+  {
+   "n": 148,
+   "scene": "all",
+   "kind": "data",
+   "file": "data/first_hours_hooks_v1.json",
+   "note": "when each piece of world content turns on, by flag"
+  },
+  {
+   "n": 149,
+   "scene": "all",
+   "kind": "flags",
+   "file": "flags.json",
+   "note": "77 registry flags"
+  },
+  {
+   "n": 150,
+   "scene": "all",
+   "kind": "route",
+   "file": "routes/route_first_hours_v1.json",
+   "note": "4 choice points, 22 quests"
+  }
+ ],
+ "skipped": [],
+ "missing": []
+}

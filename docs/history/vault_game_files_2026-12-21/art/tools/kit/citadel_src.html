@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Citadel on the West Hill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · The Citadel v2 · DRAFT</div><h1>The Citadel on the West Hill</h1>
+<p class="lede">New Citadel pictures to replace the old star-bastion ones. The Citadel is a very large castle in pale Inheritance stone on a raised hill west of the city, a little above the Lumen Ring. It holds a library and every hall the city needs for its events, and its front half, the side facing the city, was never built [Oriid Direct - 06:57 - 12/02/2026]. The King's Guard holds it under Aldric Sterling; the Spine bell hangs in the keep's tower.</p></header>
+<nav><a href="#c0">From the city</a><a href="#c1">The unbuilt front</a><a href="#c2">The Citadel stair</a><a href="#c3">The muster yard</a></nav>
+<div id="list"></div>
+<footer>2D stand-ins. Sources: Claude/story/Seats_of_power_v1_OPTION.md (castle on the raised hill, front half never built, library and event halls), Claude/story/Level_design_Festival_and_escape_v1_OPTION.md (citadel_stair: the first fight), Claude/art/data/boards_data.json (stair brief: steps 0.17 m by 0.32 m, landings every sixth step, iron rails, blue and gold Guard banners), Combat Art Kit v1 (Inheritance stone, switchback road from the Spine street).</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HUD*/
+</script>
+<script>
+/*UIM*/
+</script>
+<script>
+/*CIT*/
+</script>
+<script>
+const W=2300;const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+function scr(id,title,tg,draw,notes){sec(id,title,tg,1294,c=>{c.save();c.scale(W/1920,W/1920);draw(c);c.restore()},notes)}
+const GUARD={pose:'ready',body:'A',garment:'tabard',c1:'#2b2d3a',c2:'#2a4a7a',hair:'short',hairC:'#2e2018',skin:'#c08a68',helm:'#4a4e58'};
+function ring(c,x,y,rx,ry,n=24){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,lx=x+Math.cos(a)*rx,ly=y+Math.sin(a)*ry;const g=c.createRadialGradient(lx,ly,0,lx,ly,22);g.addColorStop(0,'rgba(255,226,150,.9)');g.addColorStop(1,'rgba(255,226,150,0)');c.fillStyle=g;c.fillRect(lx-22,ly-22,44,44)}}
+function daySky(c){const g=c.createLinearGradient(0,0,0,800);g.addColorStop(0,'#7aa0c8');g.addColorStop(1,'#d8e4e8');c.fillStyle=g;c.fillRect(0,0,1920,1080);c.fillStyle='rgba(255,255,255,.7)';[[300,180,120],[1300,120,160],[1600,260,90]].forEach(k=>{c.beginPath();c.ellipse(k[0],k[1],k[2],k[2]*.3,0,0,7);c.fill()})}
+function tag(c,t,x,y){c.font='600 22px "Source Sans 3",sans-serif';const w=c.measureText(t).width+20;c.fillStyle='rgba(14,14,20,.78)';c.fillRect(x-10,y-24,w,34);c.fillStyle='#fff';c.textAlign='left';c.fillText(t,x,y)}
+
+scr('c0','From the city at dusk','replaces citadel_options__v0 and lucendra_landmarks__citadel',c=>{uDusk(c,1920,1080,{mx:1500,my:180,mr:44,fx:1620,fy:280});
+ uSkyline(c,820,1920,21,'#4a3e58',false,160);
+ ctHill(c,700,840,1200,280,'dusk');citadel(c,600,562,10,'dusk');
+ // the city below, east (right), with the Lumen Ring
+ uSkyline(c,900,1920,22,'#2e2638',true,180);c.fillStyle='#1e1a26';c.fillRect(0,900,1920,180);
+ c.save();c.globalCompositeOperation='lighter';ring(c,1380,860,240,50,26);c.restore();
+ tag(c,'The Citadel: the built back half, keep and Spine bell',40,60);tag(c,'The front half, toward the city, was never built',1010,560);tag(c,'Switchback road from the Spine street',1030,760);tag(c,'The Lumen Ring',1300,960);
+},'From the city the Citadel reads as one long pale range on its hill, west of the city and a little above the Lumen Ring: the library wing, the event hall, the keep with the Spine bell tower and the corner towers, all under blue slate. On the city side the castle simply stops. Its unbuilt front half is footings, wall stubs and a tower raised one storey, with grass in the courses. The road climbs the east flank in switchbacks from the Spine street.');
+
+scr('c1','The unbuilt front, by day','close view of where the castle stops',c=>{daySky(c);
+ c.fillStyle='#7a9a5a';c.fillRect(0,880,1920,200);c.fillStyle='#668a4a';c.fillRect(0,880,1920,14);
+ citadel(c,620,880,16,'day');
+ tag(c,'Library: tall arched windows',120,300);tag(c,'Keep and Spine bell',560,120);tag(c,'Inner face of the built range, never meant to show',900,560);tag(c,'Footings and a tower raised one storey',1300,720);
+},'The front half was planned and never raised. Its footings trace the plan in the grass, two wall stubs end in steps, and one tower stops after a storey. The built range\'s inner wall, meant to face a courtyard, now faces the city, plainer than the rest. Guess: the city treats the empty front as the Citadel\'s forecourt, so the muster yard and the festival gathering use it.');
+
+scr('c2','The Citadel stair, Cascade night','replaces ramiris_slice_environments__stair and regions__4',c=>{
+ const g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0e1222');g.addColorStop(1,'#2a2238');c.fillStyle=g;c.fillRect(0,0,1920,1080);uMoons(c,300,140,34,420,220);
+ // the castle wall and gate at the top right
+ ctWall(c,1180,420,740,260,'night');ctTower(c,1300,420,120,320,8,'night');ctTower(c,1820,420,110,300,8,'night');
+ c.fillStyle='#14121a';c.beginPath();c.moveTo(1500,420);c.lineTo(1500,260);c.arc(1580,260,80,Math.PI,0);c.lineTo(1660,420);c.fill();
+ [[1440,260],[1720,260]].forEach(b=>{c.fillStyle='#2a4a7a';c.fillRect(b[0]-24,b[1],48,120);c.fillStyle='#b8903a';c.fillRect(b[0]-24,b[1],48,8);c.beginPath();c.moveTo(b[0]-24,b[1]+120);c.lineTo(b[0],b[1]+136);c.lineTo(b[0]+24,b[1]+120);c.fill()});
+ // the stair: steps 0.17 x 0.32 m at 120 px/m, landing every sixth step
+ const s=120,ri=.17*s,ru=.32*s;let x=20,y=1040;const pts=[[x,y]];
+ c.fillStyle='#3a3648';c.beginPath();c.moveTo(0,1080);
+ for(let f=0;f<5;f++){for(let k=0;k<6;k++){c.lineTo(x,y-ri);x+=ru;y-=ri;c.lineTo(x,y);pts.push([x,y])}const lw=f===4?200:90;c.lineTo(x+lw,y);x+=lw;pts.push([x,y])}
+ c.lineTo(x,1080);c.closePath();c.fill();
+ // step faces and darker landings
+ let X=20,Y=1040;for(let f=0;f<5;f++){for(let k=0;k<6;k++){c.fillStyle='#8a8296';c.fillRect(X,Y-ri,ru,4);c.fillStyle='#5a5468';c.fillRect(X,Y-ri+4,4,ri-4);X+=ru;Y-=ri}const lw=f===4?200:90;c.fillStyle='#4a4458';c.fillRect(X,Y,lw,10);c.fillStyle='#6a6278';c.fillRect(X,Y-2,lw,3);
+  // wall lamp on each landing
+  c.fillStyle='#1e1a22';c.fillRect(X+lw/2-3,Y-150,6,50);const lg=c.createRadialGradient(X+lw/2,Y-150,0,X+lw/2,Y-150,120);lg.addColorStop(0,'rgba(255,190,100,.6)');lg.addColorStop(1,'rgba(255,190,100,0)');c.fillStyle=lg;c.fillRect(X+lw/2-120,Y-270,240,240);c.fillStyle='#ffd27a';c.fillRect(X+lw/2-6,Y-160,12,14);
+  if(f===2){c.save();c.translate(X+70,Y-4);c.rotate(-.05);c.fillStyle='#c8ccd6';c.fillRect(-50,-3,90,5);c.fillStyle='#b8903a';c.fillRect(-58,-7,8,13);c.fillStyle='#5a3a24';c.fillRect(-74,-3,16,5);c.restore();c.font='600 20px "Source Sans 3"';c.fillStyle='rgba(14,14,20,.78)';c.fillRect(X-10,Y+20,250,30);c.fillStyle='#fff';c.fillText('the fallen Guard\'s blade',X,Y+42)}
+  X+=lw}
+ // iron rail following the nosings
+ c.strokeStyle='#1a1820';c.lineWidth=4;c.beginPath();pts.forEach((p,i)=>{i?c.lineTo(p[0],p[1]-70):c.moveTo(p[0],p[1]-70)});c.stroke();pts.forEach((p,i)=>{if(i%2===0){c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-70);c.stroke()}});
+ // braziers at the top
+ [[1480,420],[1680,420]].forEach(b=>{c.fillStyle='#2a2228';c.fillRect(b[0]-14,b[1]-40,28,40);const fg=c.createRadialGradient(b[0],b[1]-50,0,b[0],b[1]-50,160);fg.addColorStop(0,'rgba(255,170,70,.9)');fg.addColorStop(1,'rgba(255,170,70,0)');c.fillStyle=fg;c.fillRect(b[0]-160,b[1]-210,320,320);c.fillStyle='#ffb050';c.beginPath();c.moveTo(b[0]-14,b[1]-40);c.quadraticCurveTo(b[0],b[1]-90,b[0]+14,b[1]-40);c.fill()});
+ // fires in the city below
+ const fl=c.createLinearGradient(0,1080,0,700);fl.addColorStop(0,'rgba(255,110,40,.5)');fl.addColorStop(1,'rgba(255,110,40,0)');c.fillStyle=fl;c.fillRect(0,700,700,380);
+ tag(c,'Gate arch, Guard banners, braziers',1420,120);tag(c,'Landing every sixth step, wall lamp on each',260,600);tag(c,'Fires of the Cascade below',40,1060);
+},'The stair climbs the hill to the castle gate. Steps are 0.17 m by 0.32 m in five flights, with a darker landing every sixth step, a wall lamp at each landing and a wrought iron rail. At the top are the gate arch, blue Guard banners with gold trim and two braziers; the fallen Guard\'s blade lies on the third landing as the first pickup. On Cascade night the only light is the lamps, the braziers and the fires in the city below. Same brief as before; only the setting moved from the bastion to the hill.');
+
+scr('c3','The muster yard','replaces regions__5 (was the star courtyard)',c=>{uDusk(c,1920,1080,{mx:1700,my:140,mr:34,fx:1790,fy:220});
+ // view out east over the city through the unbuilt front
+ uSkyline(c,700,1920,31,'#3a3048',true,120);c.save();c.globalCompositeOperation='lighter';ring(c,1500,690,200,30,22);c.restore();
+ // the built range behind, the keep
+ ctHall(c,0,700,700,300,'dusk',{lib:true,n:8,rh:90});ctTower(c,860,700,180,460,10,'dusk',{rh:150});ctHall(c,960,700,320,220,'dusk',{n:4,rh:70});
+ // yard floor and the footing line where the castle stops
+ const gg=c.createLinearGradient(0,700,0,1080);gg.addColorStop(0,'#8a8070');gg.addColorStop(1,'#5a5448');c.fillStyle=gg;c.fillRect(0,700,1920,380);c.strokeStyle='rgba(40,30,20,.2)';c.lineWidth=2;for(let i=0;i<10;i++){c.beginPath();c.moveTo(0,720+i*38);c.lineTo(1920,720+i*38);c.stroke()}
+ ctUnbuilt(c,1330,760,560,10,'dusk',7);
+ // the step where Aldric stands
+ c.fillStyle='#b8ac94';c.fillRect(760,700,300,30);c.fillStyle='#968a74';c.fillRect(760,730,300,10);
+ drawPerson(c,900,700,150,{pose:'idle',body:'A',garment:'plate',c1:'#2a4a7a',c2:'#b8903a',cape:'#2a4a7a',hair:'short',hairC:'#6a5a4a',skin:'#c8946c',age:'middle'});
+ // dummies and guards drilling
+ [[300,960],[560,980],[1180,960]].forEach(d=>{c.fillStyle='#6a4a30';c.fillRect(d[0]-4,d[1]-190,8,190);c.fillRect(d[0]-50,d[1]-150,100,10);c.fillStyle='#c8b890';c.beginPath();c.ellipse(d[0],d[1]-120,34,48,0,0,7);c.fill();c.beginPath();c.arc(d[0],d[1]-190,22,0,7);c.fill()});
+ [[400,960],[660,990],[1060,980],[1280,1000]].forEach((g,i)=>drawPerson(c,g[0],g[1],140,Object.assign({},GUARD,{pose:i%2?'ready':'idle'})));
+ tag(c,'Aldric watches from the step',760,620);tag(c,'Training dummies for stance, dodge and parry',200,700);tag(c,'The yard runs out where the castle stops: the city below',1300,620);
+},'The muster yard is the paved court of the built back half. The library wing and the keep stand behind it, and Aldric watches from the keep step. Its east side has no wall: the yard runs out over the footings of the unbuilt front, so drill happens against a view of the city and the Lumen Ring. This replaces the old star courtyard. Guards wear the Guard tabard in blue over dark cloth.');
+
+const L=document.getElementById('list');
+function build(){SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});window.__ready=true}
+Promise.race([document.fonts.load('600 20px "Source Sans 3"'),new Promise(r=>setTimeout(r,1200))]).then(build,build);
+</script>
+</body></html>

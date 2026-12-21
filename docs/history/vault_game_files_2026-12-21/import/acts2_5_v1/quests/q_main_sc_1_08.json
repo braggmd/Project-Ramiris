@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] sc_1_08, Talk, A House lamp-yard. From the Act scene breakdown.
+  "id": "q_main_sc_1_08",
+  "draft": true,
+  "kind": "main",
+  "title": "The Chandler's lamps",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_chandler_lamps",
+    "fh_city_lamps",
+    "fh_city_gates_open",
+    "fh_board_intro",
+    "fh_board_first_paid"
+  ],
+  "steps": [
+    {
+      "id": "fight_1_08",
+      "goal": "Win the fight: The lamp-yard.",
+      "done": [
+        "fight:enc_1_08"
+      ]
+    },
+    {
+      "id": "scene",
+      "goal": "Mathilde Saur sells Cult censers on House credit. A seed for her Act 3 hunt",
+      "done": [
+        "scene:a1_chandler_lamps",
+        "scene:fh_city_lamps",
+        "scene:fh_city_gates_open",
+        "scene:fh_board_intro",
+        "scene:fh_board_first_paid"
+      ]
+    }
+  ],
+  "done_sets": [
+    "ws.hunt.chandler.step=seed",
+    "quest.main_sc_1_08.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

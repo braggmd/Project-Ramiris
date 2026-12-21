@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoarfrost Labyrinth Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Hoarfrost labyrinth kit v1 · DRAFT</div><h1>Hoarfrost Labyrinth Kit</h1>
+<p class="lede">The modular set for the second labyrinth, the Ice Dungeon: ice and stone pieces on a 2 m grid, how each one freezes and thaws, which surfaces carry Volt, what breaks, and the Rime Bride's mirror hall. Room ids follow the Hoarfrost level design (<code>hoar_guide</code> to <code>hoar_keeper</code>) and the look follows the Hoarfrost interiors: blue glacier chasms under slow snow, where the only warm light is the lantern and the player's Pyre.</p></header>
+<nav><a href="#s0">Materials</a><a href="#s1">Modular pieces</a><a href="#s2">Freeze and thaw</a><a href="#s3">Conductive</a><a href="#s4">Breakables</a><a href="#s5">Rooms</a><a href="#s6">Mirror hall</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Piece list</h3><span class="tier">ids for the build: HF_&lt;piece&gt;</span></div><div class="tw"><table id="tbl"><tr><th>Id</th><th>Size (m)</th><th>Rooms</th><th>States</th><th>Volt</th></tr></table></div></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/story/Level_design_Hoarfrost_Ice_Dungeon_v1_OPTION.md (rooms, sizes, timings), Labyrinth interiors (Hoarfrost concepts), Keeper Fight Looks (the Rime Bride), Combat Art Kit (statuses). Grid 2 m; walls 4 m wide by 6 m tall. Timings wait on the built Hoarfrost cast.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.88)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.6)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(12,18,32,.72)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+const W=2300;
+const PIECES=[
+ ['HF_wall_ice','4 x 6','all','frozen; thinned by Pyre to a 2 s gap','no: ice never carries'],
+ ['HF_wall_stone','4 x 6','hoar_guide, r3, r6, keeper','none (stone)','no'],
+ ['HF_wall_stone_iced','4 x 6','r1, r2, r5','rime sheath melts off with Pyre','no'],
+ ['HF_floor_snow','2 x 2','all fall zones','packed; footprints','no'],
+ ['HF_floor_ice','2 x 2','r1, r2, r4','dry ice; dripping when thawing','no; meltwater on it does'],
+ ['HF_floor_mirror','2 x 2','hoar_keeper','mirror ice; reflects','no; the rim meltpools do'],
+ ['HF_ledge_lip','4 x 1','r1, r2','frost marks where a bridge will hold','no'],
+ ['HF_pillar_rest','1.5 top x 8','r2','rest stop; never melts','no'],
+ ['HF_vent_warm','3 x 3','r2','steam plume; halves bridge life','no'],
+ ['HF_trench_warm','3 wide','r3','glow; bridge lasts 2.5 s','no'],
+ ['HF_door_frozen','3 x 3.6','r3','Pyre 4 s melts it open','meltwater: yes'],
+ ['HF_crack_narrow','0.7 x 6','r4 left','no lantern fits','no'],
+ ['HF_road_ice','4 wide','r4 right','switchback ice road','no; its brass rail does'],
+ ['HF_lantern_hook','0.4','r4','empty / lantern hung','no'],
+ ['HF_statue','1 x 2.4','r5','idle, moving unseen, held 8 s','no'],
+ ['HF_vein','4 x 0.3','r6 (every 6 m)','dormant, ledge 10 s, fading','no'],
+ ['HF_steps_ice','1 x 0.4','r2, r1 fall','old ice steps back up','no'],
+ ['HF_arch_sealed','4 x 5','hoar_guide','frost-sealed; opens on Hoarfrost','no'],
+ ['HF_retry_stone','1.2 x 1.8','hoar_keeper S','hoarfrost_keeper_door','no'],
+ ['HF_arch_exit','5 x 7','hoar_keeper N','closed; opens on win to dawn','no'],
+ ['HF_meltpool','2 to 6','r2, r3, keeper rim','water / frozen / thawing','yes, the whole connected pool'],
+ ['HF_brass_rail','2 long','r4 road, r6 rungs','old Inheritance brass','yes, all metal; live metal shocks what touches it']];
+const ptb=document.getElementById('tbl');PIECES.forEach(p=>{ptb.insertAdjacentHTML('beforeend',`<tr><td><code>${p[0]}</code></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`)});
+const SECS=[];
+function sec(id,title,tag,H,draw,notes){SECS.push({id,title,tag,H,draw,notes})}
+
+// 0 materials
+sec('s0','Materials and palette','toon bands, no outlines',560,c=>{chasmBack(c,W,560);
+ const M=[['Glacier ice',(c,x,y)=>iceBlock(c,x,y,240,240,1),[HF.iceL,HF.iceM,HF.iceD]],['Deep ice',(c,x,y)=>iceBlock(c,x,y,240,240,2,{cols:[HF.iceM,HF.iceD,HF.iceX]}),[HF.iceX]],['Old stone',(c,x,y)=>{stoneBlock(c,x,y,240,240,3,60);frostRim(c,x,y,240)},[HF.stoneL,HF.stoneM,HF.stoneD]],['Packed snow',(c,x,y)=>{bands(c,x,y,240,240,[HF.snow,'#e4ecf4',HF.snowS])},[HF.snow,HF.snowS]],
+  ['Mirror ice',(c,x,y)=>mirrorFloor(c,x,y,240,240),['#dcecf8','#9ab8d4']],['Meltwater',(c,x,y)=>{bands(c,x,y,240,240,[HF.waterL,HF.water,'#24486e']);c.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<6;i++)c.fillRect(x+20+i*30,y+40+i*28,90,3)},[HF.water,HF.waterL]],
+  ['Frost vein',(c,x,y)=>{c.fillStyle=HF.stoneD;c.fillRect(x,y,240,240);veinLine(c,x+20,y+120,200,90,0,4)},[HF.vein]],['Lantern warm',(c,x,y)=>{c.fillStyle='#1a1e2c';c.fillRect(x,y,240,240);lantern(c,x+120,y+190,220)},[HF.lamp,HF.lampC]]];
+ M.forEach((m,i)=>{const x=40+i*280,y=70;m[1](c,x,y);lb(c,m[0],x,y+280);m[2].forEach((h,j)=>{c.fillStyle=h;c.fillRect(x+j*62,y+300,52,30);mono(c,h,x+j*62,y+350,'left','rgba(255,250,240,.6)',12)})});
+ lb(c,'Ice reads cold by bands, light at the top and deep blue below. Old stone is the pale Inheritance stone under rime. Warm colour is kept for the lantern and Pyre only.',40,40)},
+ 'Ice has three bands from rime white to deep blue, with lighter fracture facets and trapped bubbles in place of outlines. Stone is the pale Inheritance block, rimed on top edges. Mirror ice is the Bride\'s floor only.');
+
+// 1 modular pieces
+sec('s1','Modular pieces','elevations, 1 m = 50 px, grid 2 m',1320,c=>{bands(c,0,0,W,1320,['#141c30','#1a2440']);const k=50;
+ const cells=[
+  ['HF_wall_ice',(x,y)=>iceBlock(c,x-k*2,y-k*6,k*4,k*6,11)],
+  ['HF_wall_stone',(x,y)=>{stoneBlock(c,x-k*2,y-k*6,k*4,k*6,12,k)}],
+  ['HF_wall_stone_iced',(x,y)=>{stoneBlock(c,x-k*2,y-k*6,k*4,k*6,13,k);c.globalAlpha=.75;iceBlock(c,x-k*2,y-k*6,k*4,k*2.6,13);c.globalAlpha=1;icicles(c,x-k*2,y-k*3.4,k*4,k*.5,'whole',13)}],
+  ['HF_floor_ice + snow',(x,y)=>{iceBlock(c,x-k*2,y-k*.5,k*2,k*.5,14);bands(c,x,y-k*.5,k*2,k*.5,[HF.snow,HF.snowS]);snowCap(c,x,y-k*.5,k*2,10)}],
+  ['HF_floor_mirror',(x,y)=>mirrorFloor(c,x-k*2,y-k*.5,k*4,k*.5)],
+  ['HF_ledge_lip',(x,y)=>{stoneBlock(c,x-k*2,y-k*1,k*4,k,15,k);snowCap(c,x-k*2,y-k,k*4);c.strokeStyle=HF.frost;c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.moveTo(x-k*1.6,y-k*1.1);c.lineTo(x+k*1.6,y-k*1.1);c.stroke();c.setLineDash([]);mono(c,'frost = bridge holds',x,y-k*1.6,'center')}],
+  ['HF_pillar_rest',(x,y)=>{stoneBlock(c,x-k*.75,y-k*6,k*1.5,k*6,16,k*.7);snowCap(c,x-k*.85,y-k*6,k*1.7);lantern(c,x+k*.3,y-k*6,k*.9,0)}],
+  ['HF_vent_warm',(x,y)=>{stoneBlock(c,x-k*1.5,y-k*.6,k*3,k*.6,17,k);c.fillStyle='#2a1a18';c.fillRect(x-k,y-k*.62,k*2,k*.2);c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*.6,k*1.4,HF.pyreL,.45);c.restore();c.fillStyle='rgba(230,236,244,.35)';for(let i=0;i<6;i++){c.beginPath();c.ellipse(x+Math.sin(i)*k*.4,y-k*(1+i*.7),k*(.4+i*.12),k*.3,0,0,7);c.fill()}}],
+  ['HF_trench_warm',(x,y)=>{stoneBlock(c,x-k*2.5,y-k*.8,k,k*.8,18,k);stoneBlock(c,x+k*1.5,y-k*.8,k,k*.8,19,k);c.fillStyle='#3a1a10';c.fillRect(x-k*1.5,y-k*.4,k*3,k*.4);c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*.3,k*1.8,HF.pyre,.6);c.restore();bridgeSeg(c,x-k*1.6,y-k*.95,k*3.2,k,.7,1,18);mono(c,'3 m',x,y+22,'center')}],
+  ['HF_door_frozen',(x,y)=>frozenDoor(c,x,y,k,0,20)],
+  ['HF_crack_narrow',(x,y)=>{iceBlock(c,x-k*2,y-k*6,k*4,k*6,21,{cols:[HF.iceM,HF.iceD,HF.iceX]});c.fillStyle='#0c1220';c.beginPath();c.moveTo(x-k*.35,y);c.lineTo(x-k*.2,y-k*3);c.lineTo(x-k*.4,y-k*6);c.lineTo(x+k*.25,y-k*6);c.lineTo(x+k*.1,y-k*3);c.lineTo(x+k*.35,y);c.fill();mono(c,'0.7 m',x,y+22,'center')}],
+  ['HF_road_ice',(x,y)=>{c.fillStyle=HF.iceD;c.beginPath();c.moveTo(x-k*2,y);c.lineTo(x+k*2,y-k*2);c.lineTo(x+k*2,y-k*1.6);c.lineTo(x-k*2,y+k*.4);c.fill();c.fillStyle=HF.iceL;c.beginPath();c.moveTo(x-k*2,y);c.lineTo(x+k*2,y-k*2);c.lineTo(x+k*2,y-k*2.12);c.lineTo(x-k*2,y-k*.12);c.fill();c.fillStyle=HF.brass;c.fillRect(x-k*2,y-k*1.1,k*4,4);for(let i=0;i<5;i++)c.fillRect(x-k*2+i*k,y-k*1.1-(i*k*.5),5,k*1.1)}],
+  ['HF_lantern_hook',(x,y)=>{stoneBlock(c,x-k*1,y-k*4,k*2,k*4,22,k);c.strokeStyle='#3a3640';c.lineWidth=5;c.beginPath();c.moveTo(x,y-k*2.6);c.lineTo(x+k*.4,y-k*2.6);c.arc(x+k*.4,y-k*2.45,k*.15,-Math.PI/2,Math.PI*.6);c.stroke();lantern(c,x+k*.4,y-k*1.75,k,1)}],
+  ['HF_statue',(x,y)=>statue(c,x,y,k,'idle',23)],
+  ['HF_vein',(x,y)=>{stoneBlock(c,x-k*2,y-k*6,k*4,k*6,24,k);veinLine(c,x-k*1.6,y-k*4.5,k*3.2,k,0,24);veinLine(c,x-k*1.6,y-k*1.5,k*3.2,k,1,25);mono(c,'6 m apart in r6',x,y+22,'center')}],
+  ['HF_steps_ice',(x,y)=>{for(let i=0;i<6;i++)iceBlock(c,x-k*1.5+i*k*.5,y-k*(i+1)*.5,k*1,k*.4,26+i,{cols:[HF.iceL,HF.iceM]})}],
+  ['HF_arch_sealed',(x,y)=>{stoneBlock(c,x-k*2.2,y-k*5.4,k*4.4,k*5.4,27,k);c.save();c.beginPath();c.moveTo(x-k*1.5,y);c.lineTo(x-k*1.5,y-k*3.5);c.arc(x,y-k*3.5,k*1.5,Math.PI,0);c.lineTo(x+k*1.5,y);c.clip();iceBlock(c,x-k*1.5,y-k*5,k*3,k*5,27);c.restore();frostRim(c,x-k*2.2,y-k*5.4,k*4.4)}],
+  ['HF_retry_stone',(x,y)=>{c.fillStyle=HF.stoneM;c.beginPath();c.moveTo(x-k*.6,y);c.lineTo(x-k*.5,y-k*1.6);c.quadraticCurveTo(x,y-k*1.9,x+k*.5,y-k*1.6);c.lineTo(x+k*.6,y);c.fill();c.fillStyle=HF.stoneL;c.fillRect(x-k*.5,y-k*1.5,k*.3,k*1.5);c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*1,k*.5,HF.frost,.7);c.restore();c.strokeStyle=HF.rime;c.lineWidth=3;c.beginPath();c.moveTo(x,y-k*1.3);c.lineTo(x,y-k*.7);c.moveTo(x-k*.25,y-k);c.lineTo(x+k*.25,y-k);c.stroke()}],
+  ['HF_arch_exit',(x,y)=>{stoneBlock(c,x-k*2.6,y-k*7,k*5.2,k*7,29,k);c.fillStyle='#1c2438';c.beginPath();c.moveTo(x-k*1.8,y);c.lineTo(x-k*1.8,y-k*4.6);c.arc(x,y-k*4.6,k*1.8,Math.PI,0);c.lineTo(x+k*1.8,y);c.fill();snowCap(c,x-k*2.6,y-k*7,k*5.2)}],
+  ['HF_meltpool',(x,y)=>{c.fillStyle=HF.water;c.beginPath();c.ellipse(x,y-k*.1,k*2,k*.35,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x-k,y-k*.15,k*1.2,3)}],
+  ['HF_brass_rail',(x,y)=>{c.fillStyle=HF.brass;c.fillRect(x-k*2,y-k*1.1,k*4,6);c.fillRect(x-k*2,y-k*.6,k*4,4);for(let i=0;i<3;i++)c.fillRect(x-k*2+i*k*2-3,y-k*1.1,7,k*1.1);frostRim(c,x-k*2,y-k*1.1+6,k*4,30)}]];
+ const cw=W/7.4;cells.forEach((p,i)=>{const col=i%7,row=Math.floor(i/7),x=cw*.75+col*cw,y=380+row*420;
+  c.strokeStyle='rgba(150,196,255,.12)';c.lineWidth=1;for(let g=-2;g<=2;g++){c.beginPath();c.moveTo(x+g*k*2,y-k*7);c.lineTo(x+g*k*2,y);c.stroke()}for(let g=0;g<=3;g++){c.beginPath();c.moveTo(x-k*4,y-g*k*2);c.lineTo(x+k*4,y-g*k*2);c.stroke()}
+  p[1](x,y);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(x-cw*.45,y,cw*.9,2);lb(c,p[0],x,y+50,'center','600 18px "Source Sans 3",sans-serif')});
+ },'Every piece snaps to a 2 m grid. Walls are 4 m wide and 6 m tall, with ice, stone and iced-stone faces mixed freely. Pieces that change state (bridge, door, statue, vein, pool) are shown on their own below.');
+
+// 2 freeze and thaw
+sec('s2','Freeze and thaw states','left to right in time',1500,c=>{bands(c,0,0,W,1500,['#121a2c','#16203a']);const k=70,cols=[420,860,1300,1740];
+ const rows=[
+  ['Player bridge (r1, r2)','HF_fx_bridge: 4 m along the aim line, forms in 0.5 s, lasts 5 s',['formed, 0 s','thinning, 3 s','cracking, 4.5 s','gone, 5 s'],(i,x,y)=>{if(i<3)bridgeSeg(c,x-k*2,y-k*.35,k*4,k,[1,.5,.2][i],0,40);else{c.fillStyle=hfa(HF.waterL,.8);for(let j=0;j<10;j++){c.beginPath();c.ellipse(x-k*2+j*k*.4,y+(j%3)*20,3,6,0,0,7);c.fill()}}}],
+  ['Bridge over a warm draft (r2 vent, r3 trench)','half life: 2.5 s; steam on the underside',['formed, 0 s','sweating, 1.5 s','sagging, 2.2 s','gone, 2.5 s'],(i,x,y)=>{c.save();c.globalCompositeOperation='lighter';G(c,x,y+k*1.4,k*2,HF.pyreL,.35);c.restore();if(i<3){c.save();if(i===2){c.translate(x,y);c.transform(1,0,0,1,0,0);c.translate(-x,-y)}bridgeSeg(c,x-k*2,y-k*.35+(i===2?10:0),k*4,k,[1,.45,.15][i],1,41);c.restore();c.fillStyle='rgba(230,236,244,.35)';for(let j=0;j<i+1;j++){c.beginPath();c.ellipse(x-k+j*k,y-k*.7,k*.5,k*.2,0,0,7);c.fill()}}}],
+  ['Frozen door (r3)','HF_door_frozen: only Pyre melts it, 4 s of fire, top down',['frozen','Pyre, 2 s','Pyre, 3.5 s','open, meltwater'],(i,x,y)=>{frozenDoor(c,x,y+k*.3,k*.55,[0,.45,.85,1][i],42);if(i===1||i===2){c.save();c.globalCompositeOperation='lighter';G(c,x-k*1.4,y-k*1.2,k*.8,HF.pyreL,.8);c.restore()}}],
+  ['Meltpool','water freezes under Hoarfrost and holds 8 s; Pyre thaws it at once',['water','frozen, walkable','thawing','water again'],(i,x,y)=>{c.fillStyle=i===1?HF.iceL:HF.water;c.beginPath();c.ellipse(x,y,k*2,k*.45,0,0,7);c.fill();if(i===1){c.fillStyle=HF.rime;c.beginPath();c.ellipse(x,y-4,k*1.8,k*.32,0,0,7);c.fill();frostRim(c,x-k*1.6,y-k*.3,k*3.2)}if(i===2){c.fillStyle=HF.iceL;for(let j=0;j<5;j++){c.beginPath();c.ellipse(x-k*1.3+j*k*.65,y,k*.25,k*.1,0,0,7);c.fill()}c.save();c.globalCompositeOperation='lighter';G(c,x,y,k*1.4,HF.pyreL,.4);c.restore()}c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x-k,y-4,k*1.2,3)}],
+  ['Statue (r5)','moves only when unseen; Hoarfrost holds it 8 s even unseen',['idle, watched','moved, unseen','reached: 6 m shove','held, 8 s ring'],(i,x,y)=>{statue(c,x,y+k*.3,k*.85,['idle','moving','moving','held'][i],43);if(i===2){c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=4;c.beginPath();c.moveTo(x+k*.5,y-k*.6);c.lineTo(x+k*2,y-k*.6);c.lineTo(x+k*1.8,y-k*.8);c.moveTo(x+k*2,y-k*.6);c.lineTo(x+k*1.8,y-k*.4);c.stroke();mono(c,'6 m',x+k*1.25,y-k*.75,'center')}}],
+  ['Frost vein ledge (r6)','Hoarfrost on a vein makes a ledge for 10 s',['dormant vein','ledge, 0 s','ledge, 8 s','fading, 10 s'],(i,x,y)=>{stoneBlock(c,x-k*2,y-k*1.2,k*4,k*1.6,44,k*.6);veinLine(c,x-k*1.6,y-k*.4,k*3.2,k*.8,[0,1,1,2][i],44);if(i===2){c.fillStyle=hfa(HF.waterL,.8);for(let j=0;j<5;j++){c.beginPath();c.ellipse(x-k*1.4+j*k*.7,y+k*.1,2.5,5,0,0,7);c.fill()}}}]];
+ rows.forEach((r,ri)=>{const y=150+ri*230;lb(c,r[0],40,y-60,'left','700 20px "Source Sans 3",sans-serif');mono(c,r[1],40,y-34);r[2].forEach((s,i)=>{const x=cols[i]+300;r[3](i,x,y+60);mono(c,s,x,y+130,'center','rgba(255,250,240,.75)',14)});
+  c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,y+150,W,2)});
+ },'Every melt shows as meltwater drips and a thinner, darker band before it goes; a state never vanishes without one beat of warning. Warm drafts show as an orange underglow and steam, so the player can read the halved bridge life before stepping on.');
+
+// 3 conductive
+sec('s3','Conductive surfaces','what carries Volt',760,c=>{chasmBack(c,W,760);const k=60,gy=560;
+ const segs=[['Dry snow',0,(x,w)=>{bands(c,x,gy,w,200,[HF.snow,HF.snowS]);snowCap(c,x,gy,w)}],['Dry stone',0,(x,w)=>stoneBlock(c,x,gy,w,200,51,k)],['Dripping ice',3,(x,w)=>{iceBlock(c,x,gy,w,200,52);c.fillStyle=hfa(HF.waterL,.85);for(let i=0;i<9;i++){c.beginPath();c.ellipse(x+20+i*w/9,gy+8+(i%3)*10,3,6,0,0,7);c.fill()}}],['Meltwater pool',2,(x,w)=>{bands(c,x,gy,w,200,[HF.waterL,HF.water,'#24486e'])}],['Brass rail',1,(x,w)=>{stoneBlock(c,x,gy,w,200,53,k);c.fillStyle=HF.brass;c.fillRect(x,gy-60,w,8);c.fillRect(x+20,gy-60,8,60);c.fillRect(x+w-28,gy-60,8,60)}],['Wet stone',4,(x,w)=>{stoneBlock(c,x,gy,w,200,54,k);c.fillStyle='rgba(60,110,154,.45)';c.fillRect(x,gy,w,200);c.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<5;i++)c.fillRect(x+20+i*w/5,gy+8,w/8,3)}],['Ice (any)',0,(x,w)=>iceBlock(c,x,gy,w,200,55,{cols:[HF.iceL,HF.iceM,HF.iceD]})]];
+ const LBL=['no','carries','yes: the whole connected pool','not yet: about to carry','yes, within 8 m of the spark'];
+ const sw=W/segs.length;segs.forEach((s,i)=>{const x=i*sw;s[2](x,sw);tag(c,s[0],x+sw/2,gy+70,'center');tag(c,LBL[s[1]],x+sw/2,gy+104,'center',s[1]&&s[1]!==3?HF.voltL:'#fff')});
+ voltArc(c,[[sw*3+20,gy-6],[sw*4-10,gy-4]],56);voltArc(c,[[sw*4+10,gy-58],[sw*5-10,gy-58]],57);voltArc(c,[[sw*5+10,gy-4],[sw*5.75,gy-6]],58,.8);
+ c.save();c.globalCompositeOperation='lighter';G(c,sw*3.5,gy,sw*.8,HF.volt,.35);c.restore();
+ for(let i=0;i<5;i++){voltArc(c,[[sw*3.5,gy-4],[sw*3.5+(i-2)*90,gy-60-((i*37)%40)]],60+i,.6)}
+ c.fillStyle=HF.voltL;c.beginPath();c.arc(sw*3+20,gy-6,10,0,7);c.fill();tag(c,'spark lands here',sw*3+20,gy-40,'center');
+ c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.moveTo(sw*5.75,gy-120);c.lineTo(sw*5.75,gy+30);c.stroke();c.setLineDash([]);tag(c,'8 m from the spark: stops',sw*5.75+14,gy-130);
+ tag(c,'live rail shocks whoever touches it',sw*4.5,gy-100,'center',HF.voltL);
+ enemy(c,sw*3.55,gy,90,'thrall','broken');enemy(c,sw*1.4,gy,90,'thrall','idle');tag(c,'on dry stone: no shock',sw*1.4,gy-200,'center');tag(c,'in the pool: shocked',sw*3.55,gy-220,'center',HF.voltL);
+ player(c,sw*.5,gy,90,{pose:'cast',power:HF.volt});
+ lb(c,'Built-game rule: metal and water carry, ice never does. Freezing a pool with Hoarfrost cuts a circuit; melting it with Pyre makes one.',40,50,'left','600 22px "Source Sans 3",sans-serif');
+ },'Rules from the built game: ice never carries current, wet or not, and dripping ice reads as about to carry (it becomes water). Water carries across the whole connected pool. Wet ground carries within 8 m of the spark. Dry stone, snow and mud do not. All metal carries, and live metal shocks the ground, crystals and bodies touching it. Wet pieces get a white shine band so the player can read them before casting.');
+
+// 4 breakables
+sec('s4','Breakables','whole, cracked, broken',1260,c=>{bands(c,0,0,W,1260,['#121a2c','#18233c']);const k=70;
+ const B=[
+  ['HF_brk_icicles','Icicle curtain','any hit or Pyre; blocks a side path in r2 and r6',(st,x,y)=>icicles(c,x-k*1.5,y-k*2.6,k*3,k*.85,st,70)],
+  ['HF_brk_pane','Thin ice pane','blunt (maul) or Pyre; slash only cracks it',(st,x,y)=>{c.save();c.globalAlpha=st==='shattered'?.0:1;iceBlock(c,x-k*1.2,y-k*2.4,k*2.4,k*2.4,71,{cols:[hfa(HF.iceL,.8),hfa(HF.iceM,.8)]});c.restore();if(st==='cracked'){c.strokeStyle='rgba(30,50,90,.8)';c.lineWidth=2;for(let i=0;i<7;i++){c.beginPath();c.moveTo(x,y-k*1.2);c.lineTo(x+Math.cos(i)*k*1.1,y-k*1.2+Math.sin(i*1.7)*k*1.1);c.stroke()}}if(st==='shattered'){for(let i=0;i<18;i++){c.fillStyle=i%2?HF.iceL:HF.iceM;const sx=x-k*1.4+i*k*.16,sy=y-6-(i%3)*5;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+10,sy-12);c.lineTo(sx+18,sy);c.fill()}}c.fillStyle=HF.stoneD;c.fillRect(x-k*1.4,y-k*2.5,k*.2,k*2.5);c.fillRect(x+k*1.2,y-k*2.5,k*.2,k*2.5)}],
+  ['HF_brk_cache','Frozen cache','Pyre thaws the shell (2 s), then open it',(st,x,y)=>{prop(c,x,y,k*.9,'crate');if(st!=='shattered'){c.save();c.globalAlpha=st==='whole'?.75:.45;iceBlock(c,x-k*.75,y-k*1.4,k*1.5,k*1.4,72,{cols:[hfa(HF.rime,.7),hfa(HF.iceL,.6),hfa(HF.iceM,.6)]});c.restore()}if(st==='cracked'){c.fillStyle=hfa(HF.waterL,.8);for(let i=0;i<6;i++){c.beginPath();c.ellipse(x-k*.6+i*k*.24,y+6,3,6,0,0,7);c.fill()}c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*.6,k,HF.pyreL,.4);c.restore()}if(st==='shattered'){c.fillStyle=HF.water;c.beginPath();c.ellipse(x,y+4,k*.9,k*.12,0,0,7);c.fill()}}],
+  ['HF_brk_jar','Rime jar','any hit; drops a little stamina tonic or nothing',(st,x,y)=>{if(st!=='shattered'){c.fillStyle=HF.stoneM;c.beginPath();c.ellipse(x,y-k*.5,k*.4,k*.5,0,0,7);c.fill();c.fillStyle=HF.stoneL;c.fillRect(x-k*.2,y-k*1.1,k*.4,k*.2);frostRim(c,x-k*.35,y-k*.9,k*.7);if(st==='cracked'){c.strokeStyle='#3a3a44';c.lineWidth=2;c.beginPath();c.moveTo(x-k*.1,y-k*.9);c.lineTo(x+k*.05,y-k*.5);c.lineTo(x-k*.05,y-k*.2);c.stroke()}}else{for(let i=0;i<7;i++){c.fillStyle=i%2?HF.stoneL:HF.stoneM;c.beginPath();c.moveTo(x-k*.6+i*k*.18,y);c.lineTo(x-k*.5+i*k*.18,y-k*.2);c.lineTo(x-k*.4+i*k*.18,y);c.fill()}}}],
+  ['HF_brk_shell','Thrall ice shell','a Frozen foe: any heavy hit shatters it for a crit',(st,x,y)=>{enemy(c,x,y,80,'thrall',st==='shattered'?'broken':'idle');if(st!=='shattered'){c.save();c.globalAlpha=st==='whole'?.6:.4;iceBlock(c,x-k*.6,y-k*2.2,k*1.2,k*2.2,74,{cols:[hfa(HF.rime,.6),hfa(HF.iceL,.5),hfa(HF.iceM,.5)]});c.restore()}else{for(let i=0;i<14;i++){c.fillStyle=i%2?HF.iceL:HF.rime;const a=i/14*6.28;c.beginPath();c.moveTo(x+Math.cos(a)*k*.8,y-k+Math.sin(a)*k*.8);c.lineTo(x+Math.cos(a)*k*.8+8,y-k+Math.sin(a)*k*.8-10);c.lineTo(x+Math.cos(a)*k*.8+14,y-k+Math.sin(a)*k*.8);c.fill()}}}]];
+ const st=['whole','cracked','shattered'];B.forEach((b,ri)=>{const y=210+ri*230;lb(c,b[1],40,y-40,'left','700 20px "Source Sans 3",sans-serif');mono(c,b[0],40,y-14);mono(c,b[2],40,y+12,'left','rgba(255,250,240,.75)',14);st.forEach((s,i)=>{const x=900+i*480;b[3](s,x,y+60);mono(c,s,x,y+100,'center')})});
+ },'Breakables never hide the main path, only side rewards and shortcuts. Ice breaks with a bright white shard burst and a short ring; stone jars break in dull grey. A Frozen foe (from the status list) is a breakable too: a heavy hit shatters the shell for extra posture damage.');
+
+// 5 rooms
+sec('s5','Rooms, in order','plan view, 1 m = 9 px, top is the way on',680,c=>{bands(c,0,0,W,680,['#121a2c','#16203a']);const s=9;
+ const R=[['hoar_guide','Frozen doorway',10,10,'HF_arch_sealed, HF_wall_stone, hg_edda, hg_lantern'],['hoar_r1','First Bridge',12,20,'HF_ledge_lip, chasm 3.5 m, HF_floor_snow below'],['hoar_r2','The Melt',14,30,'HF_pillar_rest x2, HF_vent_warm, HF_steps_ice'],['hoar_r3','Fire and Ice',16,20,'HF_trench_warm, HF_door_frozen, HF_meltpool'],['hoar_r4','The Fork',30,24,'HF_crack_narrow, HF_road_ice, HF_lantern_hook'],['hoar_r5','Hall of Statues',12,36,'HF_statue x12, HF_wall_stone_iced'],['hoar_r6','The Long Fall',12,12,'HF_vein x6 (6 m apart), 40 m deep'],['hoar_keeper','Mirror hall',28,28,'HF_floor_mirror, HF_retry_stone, HF_arch_exit']];
+ let x=50;const base=470;R.forEach((r,i)=>{const w=r[2]*s,l=r[3]*s;const y0=base-l;
+  if(i===7){c.fillStyle=HF.iceL;c.beginPath();c.arc(x+w/2,base-w/2,w/2,0,7);c.fill();c.fillStyle='#c4dcee';c.beginPath();c.arc(x+w/2,base-w/2,w/2-10,0,7);c.fill()}else{c.fillStyle=HF.snowS;c.fillRect(x,y0,w,l);c.fillStyle=HF.iceM;c.fillRect(x,y0,4,l);c.fillRect(x+w-4,y0,4,l)}
+  // room detail
+  const d={1:()=>{c.fillStyle='#0c1220';c.fillRect(x+4,base-13*s,w-8,3.5*s)},2:()=>{c.fillStyle='#0c1220';c.fillRect(x+4,base-24*s,w-8,18*s);c.fillStyle=HF.stoneM;[12,18].forEach(z=>{c.beginPath();c.arc(x+w/2,base-z*s,.75*s,0,7);c.fill()});c.save();c.globalCompositeOperation='lighter';G(c,x+w/2,base-15*s,w*.5,HF.pyreL,.3);c.restore()},
+   3:()=>{c.fillStyle='#4a1a10';c.fillRect(x+4,base-13*s,w-8,3*s);c.fillStyle=HF.iceD;c.fillRect(x+w/2-1.5*s,y0,3*s,6);[[-3,6],[3,6]].forEach(([fx,fz])=>{c.fillStyle='#8a8a90';c.beginPath();c.arc(x+w/2+fx*s,base-fz*s,5,0,7);c.fill()})},
+   4:()=>{c.fillStyle='#0c1220';c.fillRect(x+4*s,y0,1.2*s,l-6*s);c.fillStyle=HF.iceD;for(let j=0;j<4;j++)c.fillRect(x+16*s,base-(8+j*4)*s,12*s,1.2*s);c.fillStyle=HF.lamp;c.beginPath();c.arc(x+5.5*s,base-8*s,4,0,7);c.fill()},
+   5:()=>{for(let j=0;j<6;j++){c.fillStyle=HF.stoneM;c.fillRect(x+4,base-(4+j*5.2)*s,10,10);c.fillRect(x+w-14,base-(4+j*5.2)*s,10,10)}},
+   6:()=>{c.strokeStyle=HF.vein;c.lineWidth=2;c.strokeRect(x+10,y0+10,w-20,l-20);mono(c,'40 m down',x+w/2,y0+l/2+5,'center','rgba(20,30,50,.8)',12)},
+   7:()=>{rimeBride(c,x+w/2,base-w*.7,22);c.fillStyle=HF.stoneM;c.fillRect(x+w/2-6,base-14,12,14);c.fillStyle='#1c2438';c.fillRect(x+w/2-14,base-w-4,28,10)},0:()=>{c.fillStyle=HF.iceD;c.fillRect(x+w/2-2*s,base-4,4*s,4);c.fillStyle=HF.lamp;c.beginPath();c.arc(x+w/2+2*s,base-5*s,4,0,7);c.fill()}};
+  d[i]&&d[i]();
+  c.fillStyle='#fff';c.beginPath();c.moveTo(x+w/2,y0-18);c.lineTo(x+w/2-8,y0-6);c.lineTo(x+w/2+8,y0-6);c.fill();
+  lb(c,r[1],x,base+36,'left','700 18px "Source Sans 3",sans-serif');mono(c,r[0],x,base+60,'left',HF.frost,14);mono(c,r[2]+' x '+r[3]+' m',x,base+82,'left','rgba(255,250,240,.6)',13);
+  c.save();c.font='13px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.55)';const words=r[4].split(', ');words.forEach((wd,j)=>c.fillText(wd,x,base+104+j*17));c.restore();
+  x+=Math.max(w,170)+(i===7?0:40)});
+ lb(c,'The way down: doorway, six Walk rooms, the shaft, the Keeper. Warm glow marks vents and the trench; the lantern dot marks Edda (doorway) and the hook (fork).',40,50,'left','600 20px "Source Sans 3",sans-serif');
+ },'Room sizes are the level design\'s block-out sizes. The Fork is drawn with its two ways side by side: the 0.7 m crack on the left (lantern hook beside it) and the ice road switchbacks on the right.');
+
+// 6 mirror hall
+sec('s6','The Rime Bride\'s mirror hall','hoar_keeper: radius 14 m, 14 m high',1000,c=>{bands(c,0,0,W,1000,['#141c30','#1e2c48','#3a5274']);
+ // plan left
+ const cx=360,cy=470,r=14*20;c.fillStyle=HF.stoneM;c.beginPath();c.arc(cx,cy,r+24,0,7);c.fill();c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();mirrorFloor(c,cx-r,cy-r,r*2,r*2);c.restore();
+ c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;[r*.33,r*.66].forEach(rr=>{c.beginPath();c.arc(cx,cy,rr,0,7);c.stroke()});
+ for(let i=0;i<8;i++){const a=i/8*6.28+.2;c.fillStyle=HF.iceD;c.beginPath();c.arc(cx+Math.cos(a)*(r-20),cy+Math.sin(a)*(r-20),14,0,7);c.fill()}
+ c.fillStyle='#1c2438';c.fillRect(cx-40,cy-r-30,80,34);mono(c,'N  HF_arch_exit: opens on win, dawn',cx,cy-r-44,'center');
+ c.fillStyle=HF.stoneL;c.fillRect(cx-14,cy+r+6,28,28);mono(c,'S  entry from the shaft · HF_retry_stone',cx,cy+r+60,'center');
+ c.fillStyle=HF.frost;c.beginPath();c.arc(cx,cy-r*.5,16,0,7);c.fill();tag(c,'Bride starts',cx+30,cy-r*.5+6);
+ c.fillStyle='#fff';c.beginPath();c.arc(cx,cy+r*.5,12,0,7);c.fill();tag(c,'player + lantern',cx+26,cy+r*.5+6);
+ c.fillStyle=HF.lamp;c.beginPath();c.arc(cx-30,cy+r*.5+10,6,0,7);c.fill();
+ c.fillStyle=HF.water;c.beginPath();c.arc(cx+r*.62,cy+r*.2,26,0,7);c.fill();c.beginPath();c.arc(cx-r*.6,cy-r*.15,22,0,7);c.fill();tag(c,'meltpool (conductive)',cx+r*.62,cy+r*.2+52,'center');
+ tag(c,'ice columns x8',cx-r*.2,cy-r*.05,'center');
+ // view right
+ const vx=780,vw=W-vx-40,gy=760;c.save();c.beginPath();c.rect(vx,40,vw,900);c.clip();bands(c,vx,40,vw,gy-40,['#1a2238','#26344e','#3a4a6a','#5a7090']);
+ for(let i=0;i<7;i++){const px=vx+60+i*vw/6.5;iceBlock(c,px,80,70,gy-80,80+i,{cols:[HF.iceM,HF.iceD,HF.iceX]});c.fillStyle='rgba(234,244,255,.25)';c.beginPath();c.moveTo(px-20,40);c.lineTo(px+35,220);c.lineTo(px+90,40);c.fill()}
+ c.fillStyle='#1c2438';c.beginPath();c.moveTo(vx+vw*.46,gy);c.lineTo(vx+vw*.46,gy-300);c.arc(vx+vw*.52,gy-300,vw*.06,Math.PI,0);c.lineTo(vx+vw*.58,gy);c.fill();
+ mirrorFloor(c,vx,gy,vw,240);
+ // reflections
+ c.save();c.globalAlpha=.28;c.translate(0,gy*2);c.scale(1,-1);rimeBride(c,vx+vw*.62,gy,118);player(c,vx+vw*.25,gy,118);c.restore();
+ wardRing1(c,vx+vw*.62,gy,250,HF.aqua,.3);rimeBride(c,vx+vw*.62+190,gy,110,.35);rimeBride(c,vx+vw*.62,gy,118);player(c,vx+vw*.25,gy,118);lantern(c,vx+vw*.25+50,gy-80,110,1);
+ c.save();c.globalCompositeOperation='lighter';G(c,vx+vw*.62,gy-200,140,HF.lamp,.18);c.restore();
+ slowSnow(c,W,1000,90,120);c.restore();
+ lb(c,'Plan',40,60,'left','700 22px "Source Sans 3",sans-serif');lb(c,'View from the entry: phase 1, Aqua ward',vx,30+0,'left','700 22px "Source Sans 3",sans-serif');
+ tag(c,'lantern: lights her next move a beat early',vx+40,gy-300);tag(c,'her double: your last move, one beat late',vx+vw*.62+60,gy-440);
+ },'Mirror-smooth ice floor that reflects the fight; eight ice columns as cover against her copied ranged moves; two meltpools at the rim that carry Volt. The lantern is the only warm light, and while carried it lights her next copied move a beat early. Win: the north arch opens on the western hills at dawn.');
+sec('s7','Mirror hall: the three phases','ward colours from the level design',620,c=>{bands(c,0,0,W,620,['#141c30','#22304c']);const pw=W/3;
+ const P=[['Phase 1: Aqua ward','Hoarfrost answers',HF.aqua,HF.frost],['Phase 2: Hoarfrost ward','Pyre answers; the floor rim melts',HF.frost,HF.pyre],['Phase 3: leans on your most-used power','alternate powers, parry, or switch hands',HF.volt,'#ffffff']];
+ P.forEach((p,i)=>{const x0=i*pw,gy=480;c.save();c.beginPath();c.rect(x0+10,10,pw-20,600);c.clip();bands(c,x0,0,pw,gy,['#1a2238','#2a3a58','#4a6080']);mirrorFloor(c,x0,gy,pw,140);
+  if(i===1){c.fillStyle=HF.water;c.fillRect(x0,gy,pw,22);c.save();c.globalCompositeOperation='lighter';G(c,x0+pw*.3,gy-60,90,HF.pyreL,.6);c.restore()}
+  wardRing1(c,x0+pw*.62,gy,170,p[2],i);rimeBride(c,x0+pw*.62,gy,80);player(c,x0+pw*.28,gy,80,{pose:'cast',power:p[3]});
+  if(i===2){rimeBride(c,x0+pw*.62+110,gy,74,.35);rimeBride(c,x0+pw*.62-110,gy,74,.25)}
+  c.restore();lb(c,p[0],x0+30,50,'left','700 22px "Source Sans 3",sans-serif');mono(c,p[1],x0+30,80);c.fillStyle=p[2];c.fillRect(x0+30,96,60,10)});
+ },'Phase 3 draws the ward in the colour of the power the player has used most in this fight (Volt shown). Her doubles multiply in phase 3: two pale copies, each a beat further behind.');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

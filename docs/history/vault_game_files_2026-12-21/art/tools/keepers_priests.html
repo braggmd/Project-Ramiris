@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keepers and Priests</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// The seven Keepers (tier 3, adapting ward), the Cult priests, and small story items (DRAFT).
+scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x3a3f5a,30,120);sun.intensity=.55;hemi.intensity=.55;
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+const BLACK=new THREE.MeshBasicMaterial({color:0x07060c}),HAZE=o=>new THREE.MeshBasicMaterial({color:0x7a4ab0,transparent:true,opacity:o,depthWrite:false});
+function floor(g,c='#4a4652',r=14){const f=new THREE.Mesh(new THREE.CircleGeometry(r,48),mk(c,.9));f.rotation.x=-Math.PI/2;f.receiveShadow=true;g.add(f)}
+// tier-3 adapting ward: three rings whose colour segments cycle through the powers it has learned
+function adaptWard(g,x,y,z,r,cols){for(let k=0;k<3;k++){const ring=new THREE.Group();ring.position.set(x,y+k*r*.35,z);g.add(ring);const n=cols.length;for(let i=0;i<n;i++){const seg=new THREE.Mesh(new THREE.TorusGeometry(r*(1+k*.08),r*.03,6,24,Math.PI*2/n*.9),glow(cols[i]));seg.material.emissiveIntensity=.45;seg.rotation.z=i*Math.PI*2/n;ring.add(seg)}const kk=k;ANIMS.push(t=>{ring.rotation.x=Math.PI/2+Math.sin(t*.5+kk)*.3;ring.rotation.z=t*(.35+kk*.2)})}}
+const PYRE=0xff7a2e,FROST=0x96c4ff,VOLT=0xc77dff,AQUA=0x245cdc,THRUM=0x3fe0b0,DRAW=0x6b4fa8,DAWN=0xffe296;
+const GROUPS={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=60;scene.add(g);GROUPS[k]=g;fn(g)}
+function hero(g,x,z,ry=0){const f=finish(figure({cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',belt:'#5b4231',hair:'short',hairC:'#3b2a1e'}));f.position.set(x,0,z);f.rotation.y=ry;g.add(f);return f}
+// --- small items ---
+G('mark',g=>{const wall=new THREE.Mesh(new THREE.BoxGeometry(8,6,.6),mk('#5a3a2e',.9));wall.position.set(0,3,-1);g.add(wall);floor(g,'#3a2e28',8);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(2.2,3.2,.2),mk('#3a2a20'));door.position.set(0,1.6,-.6);g.add(door);
+ // the First King's mark: a hand holding a flame, carved and gilded with brass
+ const mark=new THREE.Group();mark.position.set(0,4.2,-.65);g.add(mark);const br=mk('#c6a36a',.35,.7);
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(.55,.5,.12),br);palm.position.y=-.1;mark.add(palm);for(let i=0;i<4;i++){const fg=new THREE.Mesh(new THREE.BoxGeometry(.1,.38,.1),br);fg.position.set(-.2+i*.135,.25,.02);fg.rotation.x=-.35;mark.add(fg)}const th=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.1),br);th.position.set(-.34,0,.02);th.rotation.z=.7;mark.add(th);
+ const fl=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,10),glow(0xff9a40));fl.position.set(0,.62,.12);mark.add(fl);const fl2=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,8),glow(0xffe0a0));fl2.position.set(0,.55,.18);mark.add(fl2);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,6,32),br);ring.position.y=.15;mark.add(ring);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.45,.35),glow(0xe8b060));lamp.position.set(2.2,2.6,-.4);g.add(lamp);const L=new THREE.PointLight(0xffb867,1.2,9,2);L.position.set(2.2,2.6,.3);g.add(L);const L2=new THREE.PointLight(0xffb867,.8,6,2);L2.position.set(0,4.3,.6);g.add(L2)});
+G('shadowking',g=>{floor(g,'#d8cfb8',14);for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.6,.7,9,12),mk('#e8e2d2'));p.position.set(-10+i*4,4.5,-8);g.add(p)}
+ // the sleeping Echo, struck for centuries
+ const echo=finish(figure({cloth:'#f0e8d0',cloth2:'#d8cfb8',hair:'short',hairC:'#e8e0cc',beard:'#e8e0cc',circlet:true}));echo.rotation.set(-Math.PI/2,0,0);echo.position.set(-1.2,.25,.5);echo.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive=new THREE.Color(0x6a5a30)}});g.add(echo);
+ // the King's Shadow: Cassius's height (1.9 m) and stance, no face, unlit black with a violet rim
+ const ks=finish(figure({h:1,w:1.02,cloth:'#000',cloth2:'#000',cloak:['#000','#000'],hair:'short',circlet:true,prop:'sword'}));ks.position.set(.6,0,-.4);ks.rotation.y=-.7;{const core=new THREE.Mesh(new THREE.OctahedronGeometry(.11),glow(0xd0502a));core.position.set(0,1.32,.3);ks.children[0].add(core);const ms=[];ks.traverse(m=>{if(m.isMesh&&m!==core)ms.push(m)});const hz=new THREE.MeshBasicMaterial({color:0x2a1208,transparent:true,opacity:.5,depthWrite:false});hz.side=THREE.BackSide;ms.forEach(m=>{m.material=BLACK;const r=new THREE.Mesh(m.geometry,hz);r.scale.setScalar(1.12);m.add(r)})}g.add(ks);
+ const blade=new THREE.Mesh(new THREE.BoxGeometry(.06,1.3,.02),BLACK);blade.position.set(.15,2.3,-.1);blade.rotation.z=.4;ks.add(blade);adaptWard(g,.6,.6,-.4,1.1,[DAWN,PYRE,VOLT,FROST,AQUA,THRUM,DRAW]);hero(g,-5.0,3,2.4)});
+G('lent',g=>{floor(g,'#4a4652',8);const pr=finish(figure({cloth:'#3a2a44',cloth2:'#20182a',cloak:['#2a2030','#6a3a8a'],hood:true,hair:'hood',mask:'#d8d0bc'}));g.add(pr);
+ for(const s of[-1,1])for(let i=0;i<10;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.14,8,6),HAZE(.28));h.position.set(s*(.45+Math.random()*.2),.75+Math.random()*.35,.1+Math.random()*.15);g.add(h)}
+ const r=new THREE.Mesh(new THREE.RingGeometry(1.4,2.2,40),HAZE(.25));r.rotation.x=-Math.PI/2;r.position.y=.03;g.add(r)});
+// --- the seven Keepers ---
+G('cinder',g=>{floor(g,'#3a2e28');for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.35,1,10),mk('#2b2d3a'));b.position.set(Math.cos(a)*8,.5,Math.sin(a)*8-2);g.add(b);const f=new THREE.Mesh(new THREE.ConeGeometry(.4,.9,8),glow(PYRE));f.position.set(Math.cos(a)*8,1.4,Math.sin(a)*8-2);g.add(f);const L=new THREE.PointLight(0xff8a40,.8,8,2);L.position.copy(f.position);g.add(L)}
+ const c=new THREE.Group();c.position.set(0,0,-2);g.add(c);const iron=mk('#2b2d3a',.6,.4);
+ for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2,8),iron);l.position.set(s*.5,1,0);c.add(l)}const t=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1),iron);t.position.y=2.8;c.add(t);for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,1.9,8),iron);a.position.set(s*1.05,2.4,0);a.rotation.z=s*.25;c.add(a)}
+ const cage=new THREE.Mesh(new THREE.CylinderGeometry(.6,.7,1.1,6,1,true),new THREE.MeshStandardMaterial({color:0x2b2d3a,wireframe:true}));cage.position.y=4.2;c.add(cage);const fl=new THREE.Mesh(new THREE.SphereGeometry(.45,12,10),glow(0xffb050));fl.position.y=4.2;c.add(fl);const L=new THREE.PointLight(0xffa050,2,14,2);L.position.y=4.2;c.add(L);
+ adaptWard(g,0,1.5,-2,1.6,[PYRE]);hero(g,-4.0,4,2.4)});
+G('rime',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(14,48),mk('#c8e0f0',.15,.3));fl.rotation.x=-Math.PI/2;g.add(fl);
+ const mk2=(x,op)=>{const f=finish(figure({h:1.08,w:.9,cloth:'#d8ecf8',cloth2:'#a8d0ea',sleeve:'#e8f4fc',hair:'long',hairC:'#f0f8ff',circlet:true,skin:'#d0e8f8'}));const sk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.6,1.1,16,1,true),mk('#c8e4f4',.2));sk.material.side=THREE.DoubleSide;sk.position.y=.55;f.add(sk);
+  const veil=new THREE.Mesh(new THREE.ConeGeometry(.5,1.4,16,1,true),new THREE.MeshStandardMaterial({color:0xeef8ff,transparent:true,opacity:.45,side:THREE.DoubleSide}));veil.position.y=1.55;f.add(veil);
+  if(op<1)f.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=op}});f.position.set(x,0,-1);f.scale.setScalar(1.3);g.add(f);return f};
+ const a=mk2(0,1);a.children[0].rotation.z=.15;const b=mk2(-1.1,.35);b.children[0].rotation.z=.05;
+ for(let i=0;i<12;i++){const s=new THREE.Mesh(new THREE.ConeGeometry(.3,2+Math.random()*3,5),mk('#bfe6ff',.2));s.position.set((Math.random()-.5)*20,1,-8-Math.random()*4);g.add(s)}
+ adaptWard(g,0,1,-1,1.3,[PYRE,FROST]);hero(g,-3.6,3,2.4)});
+G('linesman',g=>{floor(g,'#4a4438');for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const sw=new THREE.Mesh(new THREE.BoxGeometry(.5,1.2,.4),mk('#967848',.4,.6));sw.position.set(Math.cos(a)*7,.6,Math.sin(a)*7-2);g.add(sw);const lt=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),glow(i%2?VOLT:0x3a3a30));lt.position.set(Math.cos(a)*7,1.35,Math.sin(a)*7-2);g.add(lt)}
+ const c=new THREE.Group();c.position.set(0,0,-2);g.add(c);const cu=mk('#b87a3a',.35,.7),dk=mk('#2b2d3a',.6);
+ for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),cu);l.position.set(s*.4,1.7,0);c.add(l)}const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.25,1.6,8),dk);t.position.y=4.1;c.add(t);
+ for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,2.8,6),cu);a.position.set(s*1.3,3.6,0);a.rotation.z=s*1.1;c.add(a);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),glow(VOLT));h.position.set(s*2.45,2.9,0);c.add(h)}
+ const head=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,6),cu);head.position.y=5.1;c.add(head);const eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),glow(VOLT));eye.position.set(0,5.05,.15);c.add(eye);
+ for(let i=0;i<5;i++){const w=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,6+Math.random()*3,4),cu);w.position.set((Math.random()-.5)*2,.05,-2+Math.random()*4);w.rotation.set(Math.PI/2,0,Math.random()*3);g.add(w)}
+ adaptWard(g,0,1.2,-2,1.5,[PYRE,FROST,VOLT]);hero(g,-4.0,3,2.4)});
+G('mercy',g=>{const wat=new THREE.Mesh(new THREE.CircleGeometry(24,48),mk('#3a8a98',.2));wat.rotation.x=-Math.PI/2;wat.position.y=.2;g.add(wat);const sand=new THREE.Mesh(new THREE.CircleGeometry(4,32),mk('#d8c49a'));sand.rotation.x=-Math.PI/2;sand.position.set(3,.25,5);g.add(sand);
+ const c=new THREE.Group();c.position.set(-2,0,-6);g.add(c);const pale=mk('#d8d4cc',.8);const body=new THREE.Mesh(new THREE.SphereGeometry(4,24,16),pale);body.scale.set(1.6,.8,1);body.position.y=1.8;c.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(1.8,18,14),pale);head.scale.set(1,.8,1.3);head.position.set(5.6,2.2,1);c.add(head);for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),mk('#2a2430'));e.position.set(6.6,2.6,1+s*.9);c.add(e)}
+ for(let i=0;i<10;i++){const pts=[];let x=-3+Math.random()*6,y=2.5+Math.random(),z=-1+Math.random()*2;for(let k=0;k<6;k++){pts.push(new THREE.Vector3(x,y,z+(z>0?1:-1)*1.2));x+=(Math.random()-.5)*1.5;y-=.3}
+  const v=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.09,5),BLACK);c.add(v)}
+ for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(2.4,.3,1),pale);f.position.set(-3+i*2,.6,i%2?2.6:-2.6);f.rotation.y=(i%2?1:-1)*.4;c.add(f)}
+ for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.6+Math.random()*.6,12),BLACK);p.rotation.x=-Math.PI/2;p.position.set(-2+Math.random()*8,.22,-3+Math.random()*4);g.add(p)}
+ adaptWard(g,-2,1.5,-6,5,[PYRE,FROST,VOLT,AQUA]);hero(g,-4.0,5,2.4)});
+G('bell',g=>{floor(g,'#3e5a3e');const tr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.4,16,12),mk('#5a5a62',.5,.5));tr.position.set(0,8,-6);g.add(tr);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const r=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,5,6),mk('#5a5a62',.5,.5));r.position.set(Math.cos(a)*3,1,-6+Math.sin(a)*3);r.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);g.add(r)}
+ for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(5+Math.random()*2,12,10),mk(['#4e7a3e','#5f8c4e'][i%2]));c.position.set((Math.random()-.5)*8,17+Math.random()*3,-6+(Math.random()-.5)*6);c.scale.y=.6;g.add(c)}
+ for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,1,1.4,14,1,true),mk('#967848',.3,.8));b.material.side=THREE.DoubleSide;b.position.set(-4+i*4,10.5-i*.6,-3.2);g.add(b);const rope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2,4),mk('#5a4a30'));rope.position.set(-4+i*4,12.2-i*.6,-3.2);g.add(rope);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.2+i*.3,1.3+i*.3,40),glow(THRUM));ring.position.set(-4+i*4,10.3-i*.6,-3.1);g.add(ring)}
+ adaptWard(g,0,1.5,-6,3.6,[PYRE,FROST,VOLT,AQUA,THRUM]);hero(g,-4.0,5,2.4)});
+G('listener',g=>{floor(g,'#5a4a3a',10);const wall=new THREE.Mesh(new THREE.CylinderGeometry(8,8,6,32,1,true,Math.PI,Math.PI),mk('#6e5a44'));wall.material.side=THREE.DoubleSide;wall.position.set(0,3,0);g.add(wall);
+ const L=finish(figure({h:.82,w:.9,cloth:'#6a5a4a',cloth2:'#4a3a30',shawl:'#8a6a5a',ears:'#c8b8a8',muzzle:'#d8c8b8',hair:'silver',hairC:'#d8d4cc',skin:'#c8b8a8',prop:'staff'}));L.position.set(0,.45,-3);g.add(L);
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,.45,12),mk('#8a7a68'));st.position.set(0,.22,-3.2);g.add(st);for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.2+Math.random()*.2,8),mk('#e8e2d2'));c.position.set(-2+i*.5,.12,-1.6-Math.abs(i-4)*.12);g.add(c);const f=new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),glow(0xffc070));f.position.set(-2+i*.5,.34,-1.6-Math.abs(i-4)*.12);g.add(f)}
+ const LL=new THREE.PointLight(0xffb060,1.2,8,2);LL.position.set(0,1,-1.5);g.add(LL);const h=hero(g,0,1.2,Math.PI);h.children[0].scale.y*=.62;h.children[0].position.y=0});
+// --- priests ---
+G('chandler',g=>{floor(g,'#3e3a44');
+ // her arena is a crystal-power substation: crystal pylons on iron frames, cables overhead; the mains cut out and surge back
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;if(Math.sin(a)>.2)continue;const x=Math.cos(a)*6.5,z=Math.sin(a)*6.5-1;const live=i%2===0;
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(1.2,3.2,1.2),mk('#2b2d3a',.5,.6));fr.position.set(x,1.6,z);g.add(fr);
+  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.6),live?glow(0x8ad0e8):mk('#3a4048',.3));cr.scale.y=1.8;cr.position.set(x,3.9,z);g.add(cr);if(live)cr.material.emissiveIntensity=.45;if(live){const L=new THREE.PointLight(0x8ad0e8,.8,7,2);L.position.set(x,3.9,z);g.add(L)}
+  const cb=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,6.6,6),mk('#1a1a20'));cb.position.set(x/2,4.6,(z-1)/2);cb.lookAt(0,4.6,-1);cb.rotateX(Math.PI/2);g.add(cb)}
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.6,.8,1.4,10),mk('#2b2d3a',.5,.6));hub.position.set(2.4,.7,-2.6);g.add(hub);const sw=new THREE.Mesh(new THREE.BoxGeometry(.1,.7,.1),mk('#c6a36a',.3,.8));sw.position.set(2.4,1.6,-2.6);sw.rotation.z=.5;g.add(sw);
+ for(let i=0;i<9;i++){const h=new THREE.Mesh(new THREE.CircleGeometry(.8+Math.random()*1.2,16),HAZE(.25));h.rotation.x=-Math.PI/2;h.position.set((Math.random()-.5)*9,.03,(Math.random()-.5)*7-1);g.add(h)}
+ const c=finish(figure({h:1,w:.96,cloth:'#5a3a2a',cloth2:'#3a2418',cloak:['#3a2a20','#6a3a8a'],hair:'bun',hairC:'#d8d4cc',mask:'#d8d0bc',belt:'#3a2418',apron:'#c8b8a0',satchel:'#3a2418'}));c.position.set(0,0,-1);g.add(c);
+ for(const s of[-1,1])for(let i=0;i<14;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(.1+Math.random()*.15,8,6),HAZE(.3));h.position.set(s*(.45+Math.random()*.25),.7+Math.random()*.45,-1+.1+Math.random()*.2);g.add(h)}
+ adaptWard(g,0,.7,-1,.9,[0xb8b8c8]);hero(g,-4.0,3,2.4)});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!o.material.wireframe){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side,transparent:m.transparent,opacity:m.opacity}));o.material=tc.get(m)}});
+const V={
+ mark:['The First King\'s mark','Oriid ruled that the First King built Pyre, so his mark (a hand holding a flame inside a ring) is cast in brass over the furnace hall door in the Lamp Cellars and over the lamp at the Unlit Stair. The flame is the only lit part.',[2.5,3.2,7],[0,3.4,-1]],
+ shadowking:['Dawnlight Keeper: the King\'s Shadow','The First King\'s own wrath (story update 12/02): his height, a crown\'s outline and no face. It is unlit black with an ember of red-gold wrath behind the ribs, and no violet, frozen mid-blow over the sleeping Echo of the First King, as it has been for centuries. Its adapting ward cycles through all seven colours, the hardest ward in the game.',[5,2.6,8],[0,1.4,0]],
+ cinder:['Pyre Keeper: the Cinder Warden','A lamp-headed iron construct, about 4.5 m tall, with a caged fire for a head. Six braziers ring the furnace hall, and every one that burns feeds its ward. The ward knows one colour: Pyre.',[6,3.4,9],[0,2.6,-2]],
+ rime:['Hoarfrost Keeper: the Rime Bride','A tall figure of ice in a frozen gown and veil on a mirror floor. Her double (faint, behind her) is the copy that repeats the player\'s moves one beat late. Her ward has learned two colours: Pyre and Hoarfrost.',[4.5,2.4,7],[-.4,1.8,-1]],
+ linesman:['Volt Keeper: the Linesman','A long-limbed copper and iron figure, 5 m tall, that rebuilds broken circuits faster than they break. Six switches ring the arena, and cables trail from its feet. Three ward colours: Pyre, Hoarfrost and Volt.',[6,3.4,9],[0,2.8,-2]],
+ mercy:['Aqua Keeper: the Drowned Mercy','A huge, pale, gentle lagoon creature with the Mender\'s black sludge running in its veins and pooling around it. It is sick, not evil, and it can be healed instead of fought. Four ward colours.',[12,6,14],[0,2,-5]],
+ bell:['Thrum Keeper: the Bellwright','An iron-barked tree that has rung for 900 years, with three bronze bells in its branches. The fight is a rhythm duel: each ring sends out a green sound wave for the player to answer with Thrum. Five ward colours.',[7,4,12],[0,6,-4]],
+ listener:['Draw Keeper: the Last Listener','Not a fight. She is an old Listener of the Rabbit Folk, the last of the Corps who remembers the King\'s voice, sitting on a low stone in a candlelit burrow with her ears down. The player kneels and listens to her story to the end. No ward.',[2.2,1.6,4.6],[0,.9,-2.4]],
+ chandler:['Cult priest: the Chandler (Temperance)','One of Cassius\'s five fingers. A priest in a wax-stained apron and a violet-lined cloak, with a bone half-mask and white hair in a bun. She rations the city\'s crystal power. Her arena is a substation where the mains cut out and surge back: crystal pylons on iron frames, half of them dead. Her Shadow rolls across the floor in dark patches that hide her. Her ward is Kinetic (grey).',[4,2.4,7],[0,1.3,-1]],};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();sun.position.set(o.x-12,16,12);sun.target.position.set(o.x,0,0);scene.add(sun.target);desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].includes(': ')?V[k][0].split(': ')[1].split(' (')[0]:V[k][0];b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('cinder');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

@@ -1,0 +1,326 @@
+From c41f646ca7df14b459bde891913fb649c6a086dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:28:54 +0000
+Subject: [PATCH] Map places for the other region-only side quest fights: 11
+ new sites, the rest on places the map already has
+
+The story thread's list (region_only_quest_fights_2026-12-04.txt): each fight step gets a place to
+stage at (QuestFights). New sites through tools/gen_map.py with draft codex lines: az_sunken_vault,
+vv_band_village, er_scattered_herd, gr_pools, ic_under_lake, ic_courier_pass, er_wrecked_caravan,
+vv_kin_camp, cr_dome_path, fp_anchor_stone, er_lightning_tree. Existing places: rc_dam, w_warren_falls,
+rc_obs, rc_road, w_hollin_farm. The windborne reckoning stays with GateFights.
+Tests: levels 68, map 5, devtools 15, wild 15, eco 10; data OK.
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/text/world_codex.json | 143 +++++++++++++++++++++++++++++++++++++
+ data/world/map.json        | 110 ++++++++++++++++++++++++++++
+ tools/gen_map.py           |  14 +++-
+ 3 files changed, 266 insertions(+), 1 deletion(-)
+
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index 93a8d7be..fd212ffc 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -861,6 +861,149 @@
+     "codex": "map.ic_toll_house>=visited"
+    },
+    "draft": "quests thread 12/04; wording checked by the story thread 12/04"
++  },
++  {
++   "id": "az_sunken_vault",
++   "name": "The sunken vault",
++   "kind": "site",
++   "region": "azure_expanse",
++   "codex": "Stone steps going down under the tide line. The water that comes out of the door is thick, and it smells of the Cult.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.az_sunken_vault=heard",
++    "codex": "map.az_sunken_vault>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "vv_band_village",
++   "name": "The village in the grey band",
++   "kind": "site",
++   "region": "verdant_veil",
++   "codex": "Huts where the trees have gone hard and grey. The Kin carry medicine here, when the road lets them.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.vv_band_village=heard",
++    "codex": "map.vv_band_village>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "er_scattered_herd",
++   "name": "The scattered herd",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "Trampled grass for a mile, and Clan beasts standing in twos and threes, too frightened to graze.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.er_scattered_herd=heard",
++    "codex": "map.er_scattered_herd>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "gr_pools",
++   "name": "The apprentice's pools",
++   "kind": "site",
++   "region": "whispering_groves",
++   "codex": "Still pools under the chime trees, where a Warden's apprentice learns to listen. Lately something else drinks there.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.gr_pools=heard",
++    "codex": "map.gr_pools>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "ic_under_lake",
++   "name": "The lake under the lake",
++   "kind": "site",
++   "region": "ice_range",
++   "codex": "A frozen lake with a second lake under the ice. The light comes up from below, blue and wrong.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.ic_under_lake=heard",
++    "codex": "map.ic_under_lake>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "ic_courier_pass",
++   "name": "The courier's pass",
++   "kind": "site",
++   "region": "ice_range",
++   "codex": "A notch in the range where the snow couriers cross. Their poles mark the way, when the wind leaves them standing.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.ic_courier_pass=heard",
++    "codex": "map.ic_courier_pass>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "er_wrecked_caravan",
++   "name": "The wrecked caravan",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "Overturned wagons in the long grass, the traces cut. Whatever ran into them did not stop to loot.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.er_wrecked_caravan=heard",
++    "codex": "map.er_wrecked_caravan>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "vv_kin_camp",
++   "name": "The Kin's camp",
++   "kind": "site",
++   "region": "verdant_veil",
++   "codex": "Hammocks strung high between the trees, out of reach of the ground. The sick lie in the lowest ones.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.vv_kin_camp=heard",
++    "codex": "map.vv_kin_camp>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "cr_dome_path",
++   "name": "The path below the dome",
++   "kind": "site",
++   "region": "verdant_crowns",
++   "codex": "A goat path from the Observatory down to the road. Children climb it in a morning and need a day to come down.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.cr_dome_path=heard",
++    "codex": "map.cr_dome_path>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "fp_anchor_stone",
++   "name": "The cracked anchor stone",
++   "kind": "site",
++   "region": "frostshatter_peaks",
++   "codex": "A standing stone at the storm's edge, split down the middle. The Warrenkin sing to it, and the storm leans away.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.fp_anchor_stone=heard",
++    "codex": "map.fp_anchor_stone>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "er_lightning_tree",
++   "name": "The lightning tree",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "A dead oak, black from a hundred strikes. A Thunderbird nests in the top of it anyway.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.er_lightning_tree=heard",
++    "codex": "map.er_lightning_tree>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
+   }
+  ],
+  "waystones": [
+diff --git a/data/world/map.json b/data/world/map.json
+index d440bf8c..d29197d4 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -631,6 +631,116 @@
+     750
+    ],
+    "region": "ice_range"
++  },
++  {
++   "id": "az_sunken_vault",
++   "name": "The sunken vault",
++   "kind": "site",
++   "at": [
++    -150,
++    2900
++   ],
++   "region": "azure_expanse"
++  },
++  {
++   "id": "vv_band_village",
++   "name": "The village in the grey band",
++   "kind": "site",
++   "at": [
++    2200,
++    400
++   ],
++   "region": "verdant_veil"
++  },
++  {
++   "id": "er_scattered_herd",
++   "name": "The scattered herd",
++   "kind": "site",
++   "at": [
++    2350,
++    -1350
++   ],
++   "region": "endless_reach"
++  },
++  {
++   "id": "gr_pools",
++   "name": "The apprentice's pools",
++   "kind": "site",
++   "at": [
++    300,
++    -2200
++   ],
++   "region": "whispering_groves"
++  },
++  {
++   "id": "ic_under_lake",
++   "name": "The lake under the lake",
++   "kind": "site",
++   "at": [
++    -1700,
++    1350
++   ],
++   "region": "ice_range"
++  },
++  {
++   "id": "ic_courier_pass",
++   "name": "The courier's pass",
++   "kind": "site",
++   "at": [
++    -2050,
++    750
++   ],
++   "region": "ice_range"
++  },
++  {
++   "id": "er_wrecked_caravan",
++   "name": "The wrecked caravan",
++   "kind": "site",
++   "at": [
++    1500,
++    -1800
++   ],
++   "region": "endless_reach"
++  },
++  {
++   "id": "vv_kin_camp",
++   "name": "The Kin's camp",
++   "kind": "site",
++   "at": [
++    2650,
++    1050
++   ],
++   "region": "verdant_veil"
++  },
++  {
++   "id": "cr_dome_path",
++   "name": "The path below the dome",
++   "kind": "site",
++   "at": [
++    -2550,
++    -150
++   ],
++   "region": "verdant_crowns"
++  },
++  {
++   "id": "fp_anchor_stone",
++   "name": "The cracked anchor stone",
++   "kind": "site",
++   "at": [
++    3850,
++    2050
++   ],
++   "region": "frostshatter_peaks"
++  },
++  {
++   "id": "er_lightning_tree",
++   "name": "The lightning tree",
++   "kind": "site",
++   "at": [
++    2500,
++    -2400
++   ],
++   "region": "endless_reach"
+   }
+  ],
+  "districts": [
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index 05059049..254d3965 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -54,7 +54,19 @@ EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless
+                 # 12/04 quests thread (v10 clean-up): places for Act 1 region quest fights, which named only a region
+                 ("cr_first_lamp", "The first lamp on the survey line", -2250, -200, "verdant_crowns"),   # q_region_crowns, enc_sq_region_crowns
+                 ("gr_wolf_track", "The wolf track under the chimes", -850, -1750, "whispering_groves"),   # q_region_groves, enc_sq_region_groves
+-                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range")]   # q_region_ice, enc_sq_region_ice
++                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range"),   # q_region_ice, enc_sq_region_ice
++                # the other region-only side quest fights (story thread's list 12/04)
++                ("az_sunken_vault", "The sunken vault", -150, 2900, "azure_expanse"),   # q_faction_sea_groups
++                ("vv_band_village", "The village in the grey band", 2200, 400, "verdant_veil"),   # q_faction_verdant_kin
++                ("er_scattered_herd", "The scattered herd", 2350, -1350, "endless_reach"),   # q_faction_windborne
++                ("gr_pools", "The apprentice's pools", 300, -2200, "whispering_groves"),   # q_rc_appr
++                ("ic_under_lake", "The lake under the lake", -1700, 1350, "ice_range"),   # q_rc_lake
++                ("ic_courier_pass", "The courier's pass", -2050, 750, "ice_range"),   # q_rc_post
++                ("er_wrecked_caravan", "The wrecked caravan", 1500, -1800, "endless_reach"),   # q_region_reach
++                ("vv_kin_camp", "The Kin's camp", 2650, 1050, "verdant_veil"),   # q_region_veil
++                ("cr_dome_path", "The path below the dome", -2550, -150, "verdant_crowns"),   # q_rq_crowns_kids
++                ("fp_anchor_stone", "The cracked anchor stone", 3850, 2050, "frostshatter_peaks"),   # q_rq_peaks_anchor
++                ("er_lightning_tree", "The lightning tree", 2500, -2400, "endless_reach")]   # q_rq_reach_birds
+ HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
+ 
+ DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),
+-- 
+2.43.0
+

@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] sc_e_02, Talk, The Citadel. From the Act scene breakdown.
+  "id": "q_main_sc_e_02",
+  "draft": true,
+  "kind": "main",
+  "title": "Crown or Council",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_crown_council",
+    "vf_turn_crown",
+    "vf_turn_knives"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Win the trial, refuse and appoint, or form a council",
+      "done": [
+        "scene:ep_crown_council",
+        "scene:vf_turn_crown",
+        "scene:vf_turn_knives"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 34,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

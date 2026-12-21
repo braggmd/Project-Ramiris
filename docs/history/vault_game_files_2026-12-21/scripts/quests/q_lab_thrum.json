@@ -1,0 +1,87 @@
+{
+  // [DRAFT - Claude] First pass. Tests Charity. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_thrum",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "Ironroot Cathedral",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "verdant_veil",
+  "heard": [
+    "labyrinth.thrum.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_thrum_echo",
+    "lab_thrum_keeper",
+    "bf_bellwright_intro",
+    "ic_bell_beat",
+    "ic_bell_kaelin",
+    "ic_bell_lirael",
+    "ic_bell_look",
+    "ic_bell_miss",
+    "ic_bell_next",
+    "ic_bell_silence",
+    "ic_bell_three",
+    "ic_door",
+    "ic_door_lirael",
+    "ic_exit",
+    "ic_hesk",
+    "ic_lirael_after",
+    "ic_r1",
+    "ic_r1_wrong",
+    "ic_r2",
+    "ic_r2_kaelin",
+    "ic_r2_pulse",
+    "ic_r3",
+    "ic_r3_lirael",
+    "ic_r4",
+    "ic_r4_burn",
+    "ic_r4_glass",
+    "ic_r4_ring",
+    "ic_r4_ward",
+    "ic_r5",
+    "ic_r5_saiya",
+    "ic_r6",
+    "ic_r6_back",
+    "ic_r6_none",
+    "ic_weld",
+    "ic_woodward"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of Ironroot Cathedral.",
+      "done": [
+        "labyrinth.thrum.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.thrum.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.thrum.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.thrum.cleared",
+    "power.thrum"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

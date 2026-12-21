@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md",
+  "trustRange": [
+    0,
+    100
+  ],
+  "words": [
+    [
+      0,
+      "Wary"
+    ],
+    [
+      30,
+      "Steady"
+    ],
+    [
+      60,
+      "Close"
+    ],
+    [
+      85,
+      "Sworn"
+    ]
+  ],
+  "changes": {
+    "matchSeen": 5,
+    "matchBigChoice": 10,
+    "againstSeen": -5,
+    "crimeSeenLantern": -3,
+    "cityKillSeen": -10,
+    "testPassed": 15,
+    "unseenShare": 0.5
+  },
+  "oath": {
+    "needsBeats": [
+      "need",
+      "test"
+    ],
+    "trackAtLeast": 60
+  },
+  "claimTrial": {
+    "minutes": 5,
+    "keepsTrust": true
+  },
+  "cultRescue": {
+    "days": 3,
+    "afterTimer": "prison_rescue_late"
+  },
+  "party": {
+    "slots": 1,
+    "secondSlotFromAct": 4
+  },
+  "banter": {
+    "minGapSeconds": 90,
+    "onePerAreaVisitPerFile": true,
+    "priority": [
+      "arc",
+      "danger",
+      "choice",
+      "place"
+    ],
+    "combat": "one_callout_only"
+  },
+  "flags": [
+    "companion.<id>.met",
+    "companion.<id>.recruited",
+    "companion.<id>.test_lantern",
+    "companion.<id>.test_iron",
+    "companion.<id>.oath",
+    "companion.<id>.dead",
+    "companion.<id>.soul",
+    "companion.<id>.soul_taken",
+    "companion.<id>.left"
+  ],
+  "values": [
+    "ws.companion.<id>.lantern",
+    "ws.companion.<id>.iron",
+    "ws.companion.<id>.beat",
+    "ws.companion.<id>.oath_track",
+    "ws.companion.<id>.gift_day",
+    "ws.party.slot1",
+    "ws.party.slot2"
+  ]
+}

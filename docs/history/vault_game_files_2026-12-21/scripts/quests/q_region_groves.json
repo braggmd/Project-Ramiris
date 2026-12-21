@@ -1,0 +1,78 @@
+{
+  // [DRAFT - Claude] Region chain: Whispering Groves: the Chime Road (Acts 1 to 3, low to mid). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_groves",
+  "draft": true,
+  "kind": "district",
+  "title": "The Chime Road",
+  "acts": [
+    "1",
+    "2",
+    "3"
+  ],
+  "where": "whispering_groves",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_groves_1",
+    "rq_groves_2",
+    "rq_groves_3",
+    "rq_groves_4",
+    "rq_groves_5",
+    "qd_enc_sq_region_groves_in",
+    "qd_enc_sq_region_groves_after"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Stand in the next Chime Storm and point where the wrong chime comes from.",
+      "done": [
+        "scene:rq_groves_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "During a Chime Storm, trees ring in a pattern. Stand where the notes cross and a Shard surfaces.",
+      "done": [
+        "scene:rq_groves_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Find the old shaft and hear the Shard inside it.",
+      "done": [
+        "scene:rq_groves_3"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "Thieves are digging Shards out with tools that crack them. Drive them off, or follow them.",
+      "done": [
+        "scene:rq_groves_4"
+      ]
+    },
+    {
+      "id": "fight_sq_region_groves",
+      "goal": "Follow the chime past the wolves.",
+      "done": [
+        "fight:enc_sq_region_groves"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "Bring the found Shards to the Matron. This step is the Grove Wardens' Errand and opens their Test (faction line)",
+      "done": [
+        "scene:rq_groves_5"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_groves.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

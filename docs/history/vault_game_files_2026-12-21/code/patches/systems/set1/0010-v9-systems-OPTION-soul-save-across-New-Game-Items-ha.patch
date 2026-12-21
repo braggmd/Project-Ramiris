@@ -1,0 +1,2350 @@
+From c05f8ea533a47f779e36d034fd6cb076da589c6d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:08:44 +0000
+Subject: [PATCH] v9 systems (OPTION): soul save across New Game+, Items
+ (has:<id>), Purse (marks, prices, fines, loans), DifficultyRows (mode rows,
+ New Game+ scaling, co-op x1.6)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/difficulty/difficulty.json           |   74 ++
+ data/economy/prices.json                  |   87 ++
+ data/items/items.json                     | 1403 +++++++++++++++++++++
+ scripts/Remiris/Systems/DifficultyRows.cs |  122 ++
+ scripts/Remiris/Systems/Items.cs          |  161 +++
+ scripts/Remiris/Systems/Purse.cs          |  210 +++
+ scripts/Remiris/Systems/SoulSave.cs       |  205 +++
+ scripts/Remiris/Systems/SystemsData.cs    |    4 +
+ 8 files changed, 2266 insertions(+)
+ create mode 100644 data/difficulty/difficulty.json
+ create mode 100644 data/economy/prices.json
+ create mode 100644 data/items/items.json
+ create mode 100644 scripts/Remiris/Systems/DifficultyRows.cs
+ create mode 100644 scripts/Remiris/Systems/Items.cs
+ create mode 100644 scripts/Remiris/Systems/Purse.cs
+ create mode 100644 scripts/Remiris/Systems/SoulSave.cs
+
+diff --git a/data/difficulty/difficulty.json b/data/difficulty/difficulty.json
+new file mode 100644
+index 0000000..cead160
+--- /dev/null
++++ b/data/difficulty/difficulty.json
+@@ -0,0 +1,74 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Difficulty_and_accessibility_v1_OPTION.md",
++  "notes": "New rows for StealthTuning.Difficulties. Parry window is built and canon. Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty.",
++  "rows": {
++    "Harsh": {
++      "parryWindow": 0.2,
++      "damageTakenAdult": 1.0,
++      "attackTokens": 2,
++      "wardReformSeconds": 7,
++      "bossStaggerSeconds": 4,
++      "bladeWardWear": 1.0,
++      "retryHintAfterDeaths": 2,
++      "guestXp": 0.4
++    },
++    "Easier": {
++      "parryWindow": 0.3,
++      "damageTakenAdult": 0.7,
++      "attackTokens": 1,
++      "wardReformSeconds": 9,
++      "bossStaggerSeconds": 5,
++      "bladeWardWear": 1.5,
++      "retryHintAfterDeaths": 2,
++      "guestXp": 0.5
++    }
++  },
++  "changeAnyTimeOutsideFight": true,
++  "ngplus": {
++    "source": "[Oriid Direct - 16:38 - 12/02/2026]: difficulty rises slightly each playthrough, a few bonus enemies and 1-2 new items per run to keep it fresh; late runs are fast because the soul keeps everything",
++    "perRun": {
++      "enemyHealthPct": 8,
++      "enemyDamagePct": 6,
++      "healthCapPct": 40,
++      "damageCapPct": 30,
++      "numbering": "run 1 = the first New Game+ (story numbering)",
++      "full": "data/progression/ngplus.json scaling"
++    },
++    "bonusPerRun": {
++      "see": "data/progression/ngplus.json freshPerRun"
++    },
++    "runCap": 7,
++    "note": "The kept soul outgrows the scaling on purpose, so runs 5-7 feel overpowered (Oriid: finish as a child by the seventh ending). Harsh/Easier apply on top"
++  },
++  "accessibility": {
++    "seeing": [
++      "element_shapes",
++      "colourblind_presets_3",
++      "high_contrast_tells",
++      "text_size_3",
++      "subtitle_background",
++      "speaker_names",
++      "fov_slider"
++    ],
++    "hearing": [
++      "offscreen_sound_marks",
++      "bellwright_beat_ring",
++      "statue_sound_tell"
++    ],
++    "movingAndTiming": [
++      "slow_on_perfect_parry",
++      "aim_help",
++      "auto_pickup",
++      "hold_or_toggle",
++      "puzzle_timing_assist",
++      "one_hand_layout"
++    ],
++    "thinkingAndReading": [
++      "puzzle_outlines",
++      "last_listener_text_or_summary",
++      "quest_pin_on"
++    ]
++  }
++}
+\ No newline at end of file
+diff --git a/data/economy/prices.json b/data/economy/prices.json
+new file mode 100644
+index 0000000..ad360d5
+--- /dev/null
++++ b/data/economy/prices.json
+@@ -0,0 +1,87 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
++  "currency": {
++    "id": "mark",
++    "name": "the mark"
++  },
++  "services": {
++    "meal": 8,
++    "lodging": 10,
++    "railFare": 3,
++    "spireGate": 0,
++    "crystalRecharge": 5,
++    "homeRentWeek": 50,
++    "homeUpgrade": [
++      200,
++      1500
++    ],
++    "kitchenFee": [
++      5,
++      20
++    ]
++  },
++  "selling": {
++    "shopBuyRate": 0.3,
++    "fenceBuyRate": 0.2,
++    "blackMarketTrophyRate": 0.6,
++    "sameDayResaleDrop": 0.1,
++    "resaleFloor": 0.1
++  },
++  "goods": [
++    "food",
++    "crystal",
++    "metal",
++    "cloth",
++    "medicine"
++  ],
++  "supply": {
++    "levels": [
++      "glut",
++      "normal",
++      "short",
++      "scarce",
++      "cut_off"
++    ],
++    "mult": [
++      0.85,
++      1.0,
++      1.2,
++      1.5,
++      2.0
++    ],
++    "recoverDays": 2,
++    "cutOffRemovesRare": true
++  },
++  "standing": {
++    "levels": [
++      "hostile",
++      "wary",
++      "neutral",
++      "trusted",
++      "honoured"
++    ],
++    "mult": [
++      null,
++      1.15,
++      1.0,
++      0.9,
++      0.8
++    ]
++  },
++  "loans": {
++    "capByAct": [
++      500,
++      500,
++      1500,
++      4000
++    ],
++    "weeklyInterest": 0.1
++  },
++  "barter": {
++    "bundleWorth": 60,
++    "chargedCrystalWorth": 25
++  },
++  "deathCost": 0
++}
+diff --git a/data/items/items.json b/data/items/items.json
+new file mode 100644
+index 0000000..faa7324
+--- /dev/null
++++ b/data/items/items.json
+@@ -0,0 +1,1403 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Claude/systems/Items_companions_travel_saves_v1_OPTION.md + Economy_and_crafting_numbers_v1_OPTION.md",
++  "notes": "Base list: weapons, consumables, materials, tools. World objects are props, not items, and live in the puzzle kit. Built items keep their ItemDatabase ids; match by name if ids differ.",
++  "items": [
++    {
++      "id": "street_cleaver",
++      "name": "Street Cleaver",
++      "kind": "weapon",
++      "price": 0,
++      "weight": 2.5,
++      "stack": 1,
++      "built": true,
++      "family": "slash",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "knights_sword",
++      "name": "Knight's Sword",
++      "kind": "weapon",
++      "price": 140,
++      "weight": 2.5,
++      "stack": 1,
++      "built": true,
++      "family": "slash",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "lamplighters_hookblade",
++      "name": "Lamplighter's Hookblade",
++      "kind": "weapon",
++      "price": 90,
++      "weight": 2.5,
++      "stack": 1,
++      "family": "slash",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "solari_sunsabre",
++      "name": "Solari Sunsabre",
++      "kind": "weapon",
++      "price": 220,
++      "weight": 2.5,
++      "stack": 1,
++      "family": "slash",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "clan_sickle_sword",
++      "name": "Clan Sickle-sword",
++      "kind": "weapon",
++      "price": 120,
++      "weight": 2.5,
++      "stack": 1,
++      "family": "slash",
++      "material": "bronze",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "guard_flechette",
++      "name": "Guard Flechette",
++      "kind": "weapon",
++      "price": 110,
++      "weight": 3,
++      "stack": 1,
++      "built": true,
++      "family": "pierce",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "guard_pike",
++      "name": "Guard Pike",
++      "kind": "weapon",
++      "price": 70,
++      "weight": 3,
++      "stack": 1,
++      "family": "pierce",
++      "material": "wood",
++      "conducts": false,
++      "burns": true,
++      "slots": 0
++    },
++    {
++      "id": "thalor_boarding_spear",
++      "name": "Thalor Boarding Spear",
++      "kind": "weapon",
++      "price": 95,
++      "weight": 3,
++      "stack": 1,
++      "family": "pierce",
++      "material": "wood",
++      "conducts": false,
++      "burns": true,
++      "slots": 0
++    },
++    {
++      "id": "hunters_javelin",
++      "name": "Hunter's Javelin",
++      "kind": "weapon",
++      "price": 12,
++      "weight": 3,
++      "stack": 1,
++      "family": "pierce",
++      "material": "wood",
++      "conducts": false,
++      "burns": true,
++      "slots": 0
++    },
++    {
++      "id": "shadow_needle",
++      "name": "Shadow Needle",
++      "kind": "weapon",
++      "price": 80,
++      "weight": 1,
++      "stack": 1,
++      "built": true,
++      "family": "jab",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "rondel_dagger",
++      "name": "Rondel Dagger",
++      "kind": "weapon",
++      "price": 45,
++      "weight": 1,
++      "stack": 1,
++      "family": "jab",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "twin_stilettos",
++      "name": "Twin Stilettos",
++      "kind": "weapon",
++      "price": 130,
++      "weight": 1,
++      "stack": 1,
++      "family": "jab",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "knuckle_spikes",
++      "name": "Knuckle Spikes",
++      "kind": "weapon",
++      "price": 30,
++      "weight": 1,
++      "stack": 1,
++      "family": "jab",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "iron_maul",
++      "name": "Iron Maul",
++      "kind": "weapon",
++      "price": 120,
++      "weight": 4.5,
++      "stack": 1,
++      "built": true,
++      "family": "blunt",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "shock_baton",
++      "name": "Shock Baton",
++      "kind": "weapon",
++      "price": 160,
++      "weight": 4.5,
++      "stack": 1,
++      "family": "blunt",
++      "material": "metal",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "veyra_ore_hammer",
++      "name": "Veyra Ore-Hammer",
++      "kind": "weapon",
++      "price": 200,
++      "weight": 4.5,
++      "stack": 1,
++      "family": "blunt",
++      "material": "ore_iron",
++      "conducts": true,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "quarterstaff",
++      "name": "Quarterstaff",
++      "kind": "weapon",
++      "price": 25,
++      "weight": 4.5,
++      "stack": 1,
++      "family": "blunt",
++      "material": "wood",
++      "conducts": false,
++      "burns": true,
++      "slots": 0
++    },
++    {
++      "id": "masons_mallet",
++      "name": "Mason's Mallet",
++      "kind": "weapon",
++      "price": 40,
++      "weight": 4.5,
++      "stack": 1,
++      "family": "blunt",
++      "material": "stone",
++      "conducts": false,
++      "burns": false,
++      "slots": 0
++    },
++    {
++      "id": "field_bandage",
++      "name": "Field Bandage",
++      "kind": "consumable",
++      "price": 6,
++      "weight": 0.2,
++      "stack": 5,
++      "built": true,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "linen_wrap",
++      "name": "Linen Wrap",
++      "kind": "consumable",
++      "price": 8,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "herbal_salve",
++      "name": "Herbal Salve",
++      "kind": "consumable",
++      "price": 15,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "menders_poultice",
++      "name": "Mender's Poultice",
++      "kind": "consumable",
++      "price": 25,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "stitch_kit",
++      "name": "Stitch Kit",
++      "kind": "consumable",
++      "price": 30,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "shrine_water",
++      "name": "Shrine Water",
++      "kind": "consumable",
++      "price": 20,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "healers_draught",
++      "name": "Healer's Draught",
++      "kind": "consumable",
++      "price": 45,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "bone_set_splint",
++      "name": "Bone-set Splint",
++      "kind": "consumable",
++      "price": 35,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "healing",
++      "good": "medicine"
++    },
++    {
++      "id": "echo_vial_harmony",
++      "name": "Echo Vial: Harmony",
++      "kind": "consumable",
++      "price": 40,
++      "weight": 0.2,
++      "stack": 5,
++      "built": true,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "echo_vial_steady",
++      "name": "Echo Vial: Steady",
++      "kind": "consumable",
++      "price": 40,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "echo_vial_surge",
++      "name": "Echo Vial: Surge",
++      "kind": "consumable",
++      "price": 55,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "crystal_dust_tea",
++      "name": "Crystal-dust Tea",
++      "kind": "consumable",
++      "price": 15,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "charge_salts",
++      "name": "Charge Salts",
++      "kind": "consumable",
++      "price": 25,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "overload_ward",
++      "name": "Overload Ward",
++      "kind": "consumable",
++      "price": 60,
++      "weight": 0.2,
++      "stack": 5,
++      "group": "energy",
++      "good": "crystal"
++    },
++    {
++      "id": "festival_skewers",
++      "name": "Festival Skewers",
++      "kind": "consumable",
++      "price": 3,
++      "weight": 0.2,
++      "stack": 10,
++      "built": true,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "lumen_ring"
++    },
++    {
++      "id": "ring_bread",
++      "name": "Ring Bread",
++      "kind": "consumable",
++      "price": 2,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "lumen_ring"
++    },
++    {
++      "id": "lantern_pie",
++      "name": "Lantern Pie",
++      "kind": "consumable",
++      "price": 5,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "crown_terraces"
++    },
++    {
++      "id": "dustveil_noodles",
++      "name": "Dustveil Noodles",
++      "kind": "consumable",
++      "price": 4,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "dustveil"
++    },
++    {
++      "id": "smoked_eel",
++      "name": "Smoked Eel",
++      "kind": "consumable",
++      "price": 5,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "veinworks"
++    },
++    {
++      "id": "honey_cakes",
++      "name": "Honey Cakes",
++      "kind": "consumable",
++      "price": 4,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "inkward"
++    },
++    {
++      "id": "clan_jerky",
++      "name": "Clan Jerky",
++      "kind": "consumable",
++      "price": 4,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "outskirts"
++    },
++    {
++      "id": "grove_berries",
++      "name": "Grove Berries",
++      "kind": "consumable",
++      "price": 2,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "outskirts"
++    },
++    {
++      "id": "roast_chestnuts",
++      "name": "Roast Chestnuts",
++      "kind": "consumable",
++      "price": 3,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "warrenrow"
++    },
++    {
++      "id": "plains_milk",
++      "name": "Plains Milk",
++      "kind": "consumable",
++      "price": 2,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "east_farms"
++    },
++    {
++      "id": "lantern_sugar",
++      "name": "Lantern Sugar",
++      "kind": "consumable",
++      "price": 6,
++      "weight": 0.2,
++      "stack": 10,
++      "group": "street_food",
++      "good": "food",
++      "soldIn": "lumen_ring"
++    },
++    {
++      "id": "drying_powder",
++      "name": "Drying Powder",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "clear_wet"
++    },
++    {
++      "id": "warming_tea",
++      "name": "Warming Tea",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "resist_cold"
++    },
++    {
++      "id": "cooling_salve",
++      "name": "Cooling Salve",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "resist_heat"
++    },
++    {
++      "id": "grounding_chalk",
++      "name": "Grounding Chalk",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "resist_shock"
++    },
++    {
++      "id": "sludge_purge",
++      "name": "Sludge Purge",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "clean_sludge"
++    },
++    {
++      "id": "smelling_salts",
++      "name": "Smelling Salts",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "end_dazzle"
++    },
++    {
++      "id": "antidote",
++      "name": "Antidote",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "cure_poison"
++    },
++    {
++      "id": "ear_plugs",
++      "name": "Ear Plugs",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "block_rattle"
++    },
++    {
++      "id": "night_drops",
++      "name": "Night Drops",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "see_dark"
++    },
++    {
++      "id": "focus_incense",
++      "name": "Focus Incense",
++      "kind": "consumable",
++      "price": 12,
++      "weight": 0.1,
++      "stack": 5,
++      "group": "status",
++      "good": "medicine",
++      "effect": "steady_aim"
++    },
++    {
++      "id": "sunfire_peppers",
++      "name": "Sunfire Peppers",
++      "kind": "consumable",
++      "price": 30,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "ember_glazed_duck",
++      "name": "Ember-glazed Duck",
++      "kind": "consumable",
++      "price": 38,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "gilded_honey_wine",
++      "name": "Gilded Honey Wine",
++      "kind": "consumable",
++      "price": 46,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "spun_lantern_sugar",
++      "name": "Spun Lantern Sugar",
++      "kind": "consumable",
++      "price": 54,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "radiant_tea",
++      "name": "Radiant Tea",
++      "kind": "consumable",
++      "price": 62,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "solar_loaf",
++      "name": "Solar Loaf",
++      "kind": "consumable",
++      "price": 70,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "flamebrandy",
++      "name": "Flamebrandy",
++      "kind": "consumable",
++      "price": 78,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "solari",
++      "buff": "warmth",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "frost_oysters",
++      "name": "Frost Oysters",
++      "kind": "consumable",
++      "price": 30,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "ice_wine",
++      "name": "Ice Wine",
++      "kind": "consumable",
++      "price": 38,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "pearl_custard",
++      "name": "Pearl Custard",
++      "kind": "consumable",
++      "price": 46,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "sea_salt_essence",
++      "name": "Sea-salt Essence",
++      "kind": "consumable",
++      "price": 54,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "snow_sorbet",
++      "name": "Snow Sorbet",
++      "kind": "consumable",
++      "price": 62,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "glacier_trout",
++      "name": "Glacier Trout",
++      "kind": "consumable",
++      "price": 70,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "mist_liqueur",
++      "name": "Mist Liqueur",
++      "kind": "consumable",
++      "price": 78,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "thalor",
++      "buff": "cooling",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "stone_baked_roast",
++      "name": "Stone-baked Roast",
++      "kind": "consumable",
++      "price": 30,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "orebread",
++      "name": "Orebread",
++      "kind": "consumable",
++      "price": 38,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "deep_mushroom_pie",
++      "name": "Deep Mushroom Pie",
++      "kind": "consumable",
++      "price": 46,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "iron_stout",
++      "name": "Iron Stout",
++      "kind": "consumable",
++      "price": 54,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "root_truffles",
++      "name": "Root Truffles",
++      "kind": "consumable",
++      "price": 62,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "quarry_cheese",
++      "name": "Quarry Cheese",
++      "kind": "consumable",
++      "price": 70,
++      "weight": 0.3,
++      "stack": 5,
++      "group": "delicacy",
++      "house": "veyra",
++      "buff": "steadiness",
++      "good": "food",
++      "giftable": true
++    },
++    {
++      "id": "ore_scrap",
++      "name": "Ore (scrap)",
++      "kind": "material",
++      "price": 4,
++      "weight": 1,
++      "stack": 20,
++      "material": "ore",
++      "grade": "scrap",
++      "good": "metal"
++    },
++    {
++      "id": "ore_iron",
++      "name": "Ore (iron)",
++      "kind": "material",
++      "price": 15,
++      "weight": 1,
++      "stack": 20,
++      "material": "ore",
++      "grade": "iron",
++      "good": "metal"
++    },
++    {
++      "id": "ore_fine",
++      "name": "Ore (fine)",
++      "kind": "material",
++      "price": 60,
++      "weight": 1,
++      "stack": 20,
++      "material": "ore",
++      "grade": "fine",
++      "good": "metal"
++    },
++    {
++      "id": "timber_green",
++      "name": "Timber (green)",
++      "kind": "material",
++      "price": 3,
++      "weight": 1,
++      "stack": 20,
++      "material": "timber",
++      "grade": "green",
++      "good": "cloth"
++    },
++    {
++      "id": "timber_seasoned",
++      "name": "Timber (seasoned)",
++      "kind": "material",
++      "price": 10,
++      "weight": 1,
++      "stack": 20,
++      "material": "timber",
++      "grade": "seasoned",
++      "good": "cloth"
++    },
++    {
++      "id": "timber_heartwood",
++      "name": "Timber (heartwood)",
++      "kind": "material",
++      "price": 40,
++      "weight": 1,
++      "stack": 20,
++      "material": "timber",
++      "grade": "heartwood",
++      "good": "cloth"
++    },
++    {
++      "id": "cloth_and_hide_rough",
++      "name": "Cloth and Hide (rough)",
++      "kind": "material",
++      "price": 3,
++      "weight": 1,
++      "stack": 20,
++      "material": "cloth_and_hide",
++      "grade": "rough",
++      "good": "cloth"
++    },
++    {
++      "id": "cloth_and_hide_woven",
++      "name": "Cloth and Hide (woven)",
++      "kind": "material",
++      "price": 10,
++      "weight": 1,
++      "stack": 20,
++      "material": "cloth_and_hide",
++      "grade": "woven",
++      "good": "cloth"
++    },
++    {
++      "id": "cloth_and_hide_oiled",
++      "name": "Cloth and Hide (oiled)",
++      "kind": "material",
++      "price": 35,
++      "weight": 1,
++      "stack": 20,
++      "material": "cloth_and_hide",
++      "grade": "oiled",
++      "good": "cloth"
++    },
++    {
++      "id": "thermal_shard_chip",
++      "name": "Thermal Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Thermal",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "thermal_shard_cut",
++      "name": "Thermal Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Thermal",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "thermal_shard_flawless",
++      "name": "Thermal Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Thermal",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "kinetic_shard_chip",
++      "name": "Kinetic Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Kinetic",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "kinetic_shard_cut",
++      "name": "Kinetic Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Kinetic",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "kinetic_shard_flawless",
++      "name": "Kinetic Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Kinetic",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "electrostatic_shard_chip",
++      "name": "Electrostatic Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Electrostatic",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "electrostatic_shard_cut",
++      "name": "Electrostatic Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Electrostatic",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "electrostatic_shard_flawless",
++      "name": "Electrostatic Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Electrostatic",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "aqua_shard_chip",
++      "name": "Aqua Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Aqua",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "aqua_shard_cut",
++      "name": "Aqua Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Aqua",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "aqua_shard_flawless",
++      "name": "Aqua Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Aqua",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "resonant_shard_chip",
++      "name": "Resonant Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Resonant",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "resonant_shard_cut",
++      "name": "Resonant Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Resonant",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "resonant_shard_flawless",
++      "name": "Resonant Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Resonant",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "gravitational_shard_chip",
++      "name": "Gravitational Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Gravitational",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "gravitational_shard_cut",
++      "name": "Gravitational Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Gravitational",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "gravitational_shard_flawless",
++      "name": "Gravitational Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Gravitational",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "luminous_shard_chip",
++      "name": "Luminous Shard (chip)",
++      "kind": "material",
++      "price": 20,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Luminous",
++      "grade": "chip",
++      "good": "crystal"
++    },
++    {
++      "id": "luminous_shard_cut",
++      "name": "Luminous Shard (cut)",
++      "kind": "material",
++      "price": 80,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Luminous",
++      "grade": "cut",
++      "good": "crystal"
++    },
++    {
++      "id": "luminous_shard_flawless",
++      "name": "Luminous Shard (flawless)",
++      "kind": "material",
++      "price": 300,
++      "weight": 0.1,
++      "stack": 20,
++      "material": "crystal_shard",
++      "power": "Luminous",
++      "grade": "flawless",
++      "good": "crystal"
++    },
++    {
++      "id": "lockpick_set_bent",
++      "name": "Lockpick Set (bent)",
++      "kind": "tool",
++      "price": 5,
++      "weight": 0.2,
++      "stack": 1,
++      "grade": "bent",
++      "breaksOnFail": true
++    },
++    {
++      "id": "lockpick_set_steel",
++      "name": "Lockpick Set (steel)",
++      "kind": "tool",
++      "price": 25,
++      "weight": 0.2,
++      "stack": 1,
++      "grade": "steel",
++      "breaksOnFail": true
++    },
++    {
++      "id": "lockpick_set_master",
++      "name": "Lockpick Set (master)",
++      "kind": "tool",
++      "price": 120,
++      "weight": 0.2,
++      "stack": 1,
++      "grade": "master",
++      "breaksOnFail": true
++    },
++    {
++      "id": "aetherium",
++      "name": "Aetherium",
++      "kind": "material",
++      "price": 400,
++      "weight": 0.5,
++      "stack": 5,
++      "material": "late",
++      "source": "houses_or_labyrinths",
++      "good": "crystal"
++    },
++    {
++      "id": "veilshard",
++      "name": "Veilshard",
++      "kind": "material",
++      "price": 450,
++      "weight": 0.5,
++      "stack": 5,
++      "material": "late",
++      "source": "houses_or_labyrinths",
++      "good": "crystal"
++    },
++    {
++      "id": "teraforge",
++      "name": "Teraforge",
++      "kind": "material",
++      "price": 500,
++      "weight": 0.5,
++      "stack": 5,
++      "material": "late",
++      "source": "houses_or_labyrinths",
++      "good": "crystal"
++    },
++    {
++      "id": "whetstone",
++      "name": "Whetstone",
++      "kind": "tool",
++      "price": 12,
++      "weight": 0.3,
++      "stack": 1
++    },
++    {
++      "id": "oath_token_saiya",
++      "name": "Oath Token Saiya",
++      "kind": "key",
++      "price": 0,
++      "weight": 0,
++      "stack": 1,
++      "questItem": true,
++      "givenBy": "companion.saiya.oath"
++    },
++    {
++      "id": "oath_token_rhen",
++      "name": "Oath Token Rhen",
++      "kind": "key",
++      "price": 0,
++      "weight": 0,
++      "stack": 1,
++      "questItem": true,
++      "givenBy": "companion.rhen.oath"
++    },
++    {
++      "id": "oath_token_kaelin",
++      "name": "Oath Token Kaelin",
++      "kind": "key",
++      "price": 0,
++      "weight": 0,
++      "stack": 1,
++      "questItem": true,
++      "givenBy": "companion.kaelin.oath"
++    },
++    {
++      "id": "oath_token_lirael",
++      "name": "Oath Token Lirael",
++      "kind": "key",
++      "price": 0,
++      "weight": 0,
++      "stack": 1,
++      "questItem": true,
++      "givenBy": "companion.lirael.oath"
++    },
++    {
++      "id": "oath_token_wade",
++      "name": "Oath Token Wade",
++      "kind": "key",
++      "price": 0,
++      "weight": 0,
++      "stack": 1,
++      "questItem": true,
++      "givenBy": "companion.wade.oath"
++    },
++    {
++      "id": "council_seal",
++      "name": "Council Seal",
++      "kind": "key",
++      "price": 0,
++      "weight": 0.2,
++      "stack": 1,
++      "questItem": true,
++      "source": "council_vaults"
++    },
++    {
++      "id": "flame_signet",
++      "name": "Flame Signet",
++      "kind": "key",
++      "price": 0,
++      "weight": 0.2,
++      "stack": 1,
++      "questItem": true,
++      "source": "old_castle_halls"
++    },
++    {
++      "id": "officer_badges",
++      "name": "Officer Badges",
++      "kind": "key",
++      "price": 0,
++      "weight": 0.2,
++      "stack": 1,
++      "questItem": true,
++      "source": "act4_officers"
++    },
++    {
++      "id": "first_kings_lamp",
++      "name": "First King's Lamp",
++      "kind": "key",
++      "price": 0,
++      "weight": 0.2,
++      "stack": 1,
++      "questItem": true,
++      "source": "dawnlight_kings_trial"
++    },
++    {
++      "id": "barter_bundle",
++      "name": "Barter Bundle",
++      "kind": "trade_good",
++      "price": 0,
++      "weight": 2,
++      "stack": 5,
++      "worthMarks": 60,
++      "perRegion": true
++    }
++  ]
++}
+diff --git a/scripts/Remiris/Systems/DifficultyRows.cs b/scripts/Remiris/Systems/DifficultyRows.cs
+new file mode 100644
+index 0000000..de72554
+--- /dev/null
++++ b/scripts/Remiris/Systems/DifficultyRows.cs
+@@ -0,0 +1,122 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The data rows behind difficulty (OPTION, systems thread 12/02; data/difficulty/difficulty.json from the Difficulty and
++/// accessibility doc, plus data/progression/ngplus.json scaling). StealthTuning.Difficulties stays the one table for
++/// the modes; this adds the numbers the doc gives each mode (damage taken, attack tokens, ward re-form time, boss stagger,
++/// blade wear, retry hints, guest xp), the New Game+ foe scaling and the co-op health multiplier.
++/// Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty (doc rule).
++/// </summary>
++public static class DifficultyRows
++{
++    public const string DataPath = "res://data/difficulty/difficulty.json";
++    public const string NgPlusPath = "res://data/progression/ngplus.json";
++    public const string RunKey = "ngplus.run";
++
++    public sealed class Row
++    {
++        public string Id;
++        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f;
++        public int AttackTokens = 2, RetryHintAfterDeaths = 2;
++    }
++
++    public static readonly Dictionary<string, Row> Rows = new();
++    public static readonly List<(int Run, float Health, float Damage)> NgPlus = new();
++    public static float CoopHealthMult = 1.6f;
++    static bool _loaded;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true; Rows.Clear(); NgPlus.Clear();
++        if (FileAccess.FileExists(DataPath) && Json.ParseString(FileAccess.GetFileAsString(DataPath)) is var v && v.VariantType == Variant.Type.Dictionary)
++        {
++            var d = v.AsGodotDictionary();
++            if (d.ContainsKey("rows"))
++                foreach (var kv in d["rows"].AsGodotDictionary())
++                {
++                    var o = kv.Value.AsGodotDictionary();
++                    float F(string k, float def) => o.ContainsKey(k) ? (float)o[k].AsDouble() : def;
++                    var r = new Row { Id = kv.Key.AsString() };
++                    r.ParryWindow = F("parryWindow", r.ParryWindow); r.DamageTakenAdult = F("damageTakenAdult", r.DamageTakenAdult);
++                    r.WardReformSeconds = F("wardReformSeconds", r.WardReformSeconds); r.BossStaggerSeconds = F("bossStaggerSeconds", r.BossStaggerSeconds);
++                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.GuestXp = F("guestXp", r.GuestXp);
++                    r.AttackTokens = (int)F("attackTokens", r.AttackTokens); r.RetryHintAfterDeaths = (int)F("retryHintAfterDeaths", r.RetryHintAfterDeaths);
++                    Rows[r.Id] = r;
++                }
++            if (d.ContainsKey("coopHealthMult")) CoopHealthMult = (float)d["coopHealthMult"].AsDouble();
++        }
++        else errs.Add($"{DataPath}: missing or not JSON");
++        foreach (var def in Remiris.AI.StealthTuning.Difficulties)
++        {
++            if (!Rows.TryGetValue(def.Label, out var r)) { errs.Add($"{DataPath}: no row for mode {def.Label}"); continue; }
++            if (Math.Abs(r.ParryWindow - def.ParryWindow) > 0.001f) errs.Add($"{DataPath}: {def.Label} parryWindow {r.ParryWindow} differs from the built (canon) {def.ParryWindow}");
++        }
++        if (FileAccess.FileExists(NgPlusPath) && Json.ParseString(FileAccess.GetFileAsString(NgPlusPath)) is var n && n.VariantType == Variant.Type.Dictionary)
++        {
++            var sc = n.AsGodotDictionary()["scaling"].AsGodotDictionary();
++            foreach (var row in sc["runs"].AsGodotArray())
++            {
++                var o = row.AsGodotDictionary();
++                NgPlus.Add((o["run"].AsInt32(), (float)o["enemyHealthPct"].AsDouble(), (float)o["enemyDamagePct"].AsDouble()));
++            }
++            for (int i = 1; i < NgPlus.Count; i++)
++                if (NgPlus[i].Health < NgPlus[i - 1].Health || NgPlus[i].Damage < NgPlus[i - 1].Damage) errs.Add($"{NgPlusPath}: run {NgPlus[i].Run} is easier than the run before");
++        }
++        else errs.Add($"{NgPlusPath}: missing (New Game+ scaling off)");
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[difficulty] " + e); }
++
++    /// <summary>The row for the current mode (StealthTuning.Mode), or a Harsh default.</summary>
++    public static Row Current
++    {
++        get
++        {
++            Ensure();
++            var name = Remiris.AI.StealthTuning.Diff.Label;
++            return Rows.TryGetValue(name, out var r) ? r : Rows.Values.FirstOrDefault() ?? new Row { Id = "Harsh" };
++        }
++    }
++
++    /// <summary>0 on a first life, 1 on the first New Game+, and so on (written by SoulSave at a rebirth).</summary>
++    public static int Run => WorldState.GetInt(RunKey);
++
++    static (float Health, float Damage) Step(int run)
++    {
++        Ensure();
++        if (run <= 0 || NgPlus.Count == 0) return (0, 0);
++        var row = NgPlus.LastOrDefault(r => r.Run <= run);
++        return (row.Health, row.Damage);
++    }
++
++    /// <summary>Foe health multiplier for this run and player count (co-op x1.6 while two are in).</summary>
++    public static float FoeHealthMult(int players = 1) => (1f + Step(Run).Health / 100f) * (players >= 2 ? CoopHealthMult : 1f);
++
++    /// <summary>Foe damage multiplier (New Game+ steps x the mode's damage taken, adults only).</summary>
++    public static float FoeDamageMult(bool adult = true) => (1f + Step(Run).Damage / 100f) * (adult ? Current.DamageTakenAdult : 1f);
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.Clear();
++            if (Math.Abs(FoeHealthMult() - 1f) > 0.001f) errs.Add("difficulty self-test: a first life should have no foe scaling");
++            if (Math.Abs(FoeHealthMult(2) - CoopHealthMult) > 0.001f) errs.Add($"difficulty self-test: co-op health should be x{CoopHealthMult}");
++            WorldState.Set(RunKey, 99);
++            if (NgPlus.Count > 0 && Math.Abs(FoeHealthMult() - (1f + NgPlus[^1].Health / 100f)) > 0.001f) errs.Add("difficulty self-test: runs past the table should hold the last row");
++        }
++        finally { StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/Items.cs b/scripts/Remiris/Systems/Items.cs
+new file mode 100644
+index 0000000..3e90b18
+--- /dev/null
++++ b/scripts/Remiris/Systems/Items.cs
+@@ -0,0 +1,161 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// Inventory (OPTION, systems thread 12/02; data/items/items.json from the Items, companions, travel and saves doc).
++/// Counts live in world values ws.inv.&lt;id&gt;=n, so they save and load with the run and need no new save field. While
++/// the count is above zero the plain flag item.&lt;id&gt; is also set, so QuestCheck's existing item.&lt;id&gt; read keeps
++/// working; <see cref="Check"/> answers "has:&lt;id&gt;" and "has:&lt;id&gt;:&lt;n&gt;" for quest and dialogue conditions.
++/// Stacks follow items.json "stack" (1 = unique). Key and quest items can never be sold or dropped.
++/// </summary>
++public static class Items
++{
++    public const string DataPath = "res://data/items/items.json";
++    public const string CountPrefix = "inv.", FlagPrefix = "item.";
++
++    public sealed class Def
++    {
++        public string Id, Name, Kind, Group = "";
++        public int Price, Stack = 1;
++        public float Weight;
++        public bool QuestItem;
++        public bool Unsellable => QuestItem || Kind == "key";
++    }
++
++    static Dictionary<string, Def> _defs;
++    public static event Action<string, int> Changed;   // (id, new count)
++
++    public static IReadOnlyDictionary<string, Def> Defs { get { Ensure(); return _defs; } }
++
++    static void Ensure() { if (_defs == null) foreach (var e in Load()) GD.PushWarning("[items] " + e); }
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _defs = new();
++        if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing (items work, but every id is unknown)"); return errs; }
++        var v = Json.ParseString(FileAccess.GetFileAsString(DataPath));
++        if (v.VariantType != Variant.Type.Dictionary || !v.AsGodotDictionary().ContainsKey("items")) { errs.Add($"{DataPath}: no items list"); return errs; }
++        foreach (var row in v.AsGodotDictionary()["items"].AsGodotArray())
++        {
++            var o = row.AsGodotDictionary();
++            string S(string k) => o.ContainsKey(k) && o[k].VariantType != Variant.Type.Nil ? o[k].AsString() : "";
++            var d = new Def
++            {
++                Id = S("id"), Name = S("name"), Kind = S("kind"), Group = S("group"),
++                Price = o.ContainsKey("price") && o["price"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["price"].AsDouble() : 0,
++                Stack = o.ContainsKey("stack") && o["stack"].VariantType is Variant.Type.Int or Variant.Type.Float ? Math.Max(1, (int)o["stack"].AsDouble()) : 1,
++                Weight = o.ContainsKey("weight") && o["weight"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["weight"].AsDouble() : 0f,
++                QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
++            };
++            if (d.Id == "") { errs.Add($"{DataPath}: an item has no id"); continue; }
++            if (!_defs.TryAdd(d.Id, d)) errs.Add($"{DataPath}: item {d.Id} is listed twice");
++            if (d.Price < 0) errs.Add($"{DataPath}: {d.Id} has a negative price");
++        }
++        return errs;
++    }
++
++    public static Def Get(string id) { Ensure(); return _defs.TryGetValue(id ?? "", out var d) ? d : null; }
++    public static bool Known(string id) => Get(id) != null;
++
++    public static int Count(string id) => WorldState.GetInt(CountPrefix + id);
++    public static bool Has(string id, int n = 1) => Count(id) >= n;
++
++    /// <summary>Adds up to n (a stack caps it). Returns how many were actually added. Unknown ids are added with a
++    /// warning, so story items not yet in items.json still work.</summary>
++    public static int Give(string id, int n = 1)
++    {
++        if (string.IsNullOrEmpty(id) || n <= 0) return 0;
++        var d = Get(id);
++        if (d == null) GD.PushWarning($"[items] {id} is not in items.json");
++        int cap = d?.Stack ?? 99, have = Count(id);
++        int add = Math.Min(n, Math.Max(0, cap - have));
++        if (add > 0) Set(id, have + add);
++        return add;
++    }
++
++    /// <summary>Removes n if the player has them all; otherwise changes nothing and returns false.</summary>
++    public static bool Take(string id, int n = 1)
++    {
++        if (n <= 0) return true;
++        int have = Count(id);
++        if (have < n) return false;
++        Set(id, have - n);
++        return true;
++    }
++
++    static void Set(string id, int n)
++    {
++        if (n > 0) { WorldState.Set(CountPrefix + id, n); StoryFlags.Set(FlagPrefix + id); }
++        else { StoryFlags.ClearPrefix(WorldState.ValuePrefix + CountPrefix + id + "="); StoryFlags.Clear(FlagPrefix + id); }
++        Changed?.Invoke(id, n);
++    }
++
++    /// <summary>Everything carried: (id, count).</summary>
++    public static IEnumerable<(string Id, int Count)> All()
++    {
++        string head = WorldState.ValuePrefix + CountPrefix;
++        foreach (var f in StoryFlags.All.ToList())
++        {
++            if (!f.StartsWith(head)) continue;
++            int eq = f.IndexOf('=');
++            if (eq < 0 || !int.TryParse(f[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n <= 0) continue;
++            yield return (f[head.Length..eq], n);
++        }
++    }
++
++    public static float CarriedWeight() => All().Sum(x => (Get(x.Id)?.Weight ?? 0f) * x.Count);
++
++    /// <summary>Clears the pack (a New Game+ rebirth, or a test). Key items go too: the world resets.</summary>
++    public static void Clear()
++    {
++        foreach (var (id, _) in All().ToList()) Set(id, 0);
++    }
++
++    /// <summary>A quest or dialogue condition: "has:&lt;id&gt;" or "has:&lt;id&gt;:&lt;n&gt;" (and "!has:..."). Anything else
++    /// returns null, so the caller can fall through to its own checks.</summary>
++    public static bool? Check(string cond)
++    {
++        if (string.IsNullOrEmpty(cond)) return null;
++        bool not = cond.StartsWith("!");
++        var c = not ? cond[1..] : cond;
++        if (!c.StartsWith("has:")) return null;
++        var parts = c[4..].Split(':');
++        int n = parts.Length > 1 && int.TryParse(parts[1], out var x) ? x : 1;
++        bool r = Has(parts[0], n);
++        return not ? !r : r;
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.Clear();
++            var stack = _defs.Values.FirstOrDefault(d => d.Stack > 1);
++            var unique = _defs.Values.FirstOrDefault(d => d.Stack == 1);
++            if (stack != null)
++            {
++                int got = Give(stack.Id, stack.Stack + 5);
++                if (got != stack.Stack) errs.Add($"items self-test: {stack.Id} should cap at {stack.Stack}, gave {got}");
++                if (Check($"has:{stack.Id}:{stack.Stack}") != true || !StoryFlags.Has(FlagPrefix + stack.Id)) errs.Add("items self-test: has: or the item. flag did not follow a give");
++                if (Take(stack.Id, stack.Stack + 1)) errs.Add("items self-test: took more than the player had");
++                Take(stack.Id, stack.Stack);
++                if (StoryFlags.Has(FlagPrefix + stack.Id) || Check("!has:" + stack.Id) != true) errs.Add("items self-test: the item. flag stayed after the last one was taken");
++            }
++            if (unique != null && (Give(unique.Id) != 1 || Give(unique.Id) != 0)) errs.Add($"items self-test: unique {unique.Id} stacked");
++            Clear();
++            if (All().Any()) errs.Add("items self-test: Clear left items behind");
++        }
++        finally { StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/Purse.cs b/scripts/Remiris/Systems/Purse.cs
+new file mode 100644
+index 0000000..e298d1b
+--- /dev/null
++++ b/scripts/Remiris/Systems/Purse.cs
+@@ -0,0 +1,210 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// Money (OPTION, systems thread 12/02; data/economy/prices.json from the Economy and crafting numbers doc).
++/// Marks live in world value ws.money. Fines owed stay where Story/Law writes them today (ws.law.fines_owed); the purse
++/// pays them. Prices are base x supply x standing; a hostile seller refuses (null price).
++/// </summary>
++public static class Purse
++{
++    public const string DataPath = "res://data/economy/prices.json";
++    public const string MoneyKey = "money", FinesKey = "law.fines_owed", LoanKey = "loan.owed", LoanWeekKey = "loan.week";
++
++    public static float ShopBuyRate = 0.3f, FenceBuyRate = 0.2f, SameDayResaleDrop = 0.1f, ResaleFloor = 0.1f, LoanWeeklyInterest = 0.1f;
++    public static readonly Dictionary<string, float> SupplyMult = new() { ["glut"] = 0.85f, ["normal"] = 1f, ["short"] = 1.2f, ["scarce"] = 1.5f, ["cut_off"] = 2f };
++    public static readonly Dictionary<string, float?> StandingMult = new() { ["hostile"] = null, ["wary"] = 1.15f, ["neutral"] = 1f, ["trusted"] = 0.9f, ["honoured"] = 0.8f };
++    public static int[] LoanCapByAct = { 500, 500, 1500, 4000 };
++    public static readonly Dictionary<string, int> Services = new();
++    static bool _loaded;
++
++    public static event Action<int> Changed;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true;
++        if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing, using built-in numbers"); return errs; }
++        var v = Json.ParseString(FileAccess.GetFileAsString(DataPath));
++        if (v.VariantType != Variant.Type.Dictionary) { errs.Add($"{DataPath}: not JSON"); return errs; }
++        var d = v.AsGodotDictionary();
++        if (d.ContainsKey("selling"))
++        {
++            var s = d["selling"].AsGodotDictionary();
++            float F(string k, float def) => s.ContainsKey(k) ? (float)s[k].AsDouble() : def;
++            ShopBuyRate = F("shopBuyRate", ShopBuyRate); FenceBuyRate = F("fenceBuyRate", FenceBuyRate);
++            SameDayResaleDrop = F("sameDayResaleDrop", SameDayResaleDrop); ResaleFloor = F("resaleFloor", ResaleFloor);
++        }
++        if (d.ContainsKey("supply"))
++        {
++            var s = d["supply"].AsGodotDictionary();
++            var lv = s["levels"].AsGodotArray(); var m = s["mult"].AsGodotArray();
++            if (lv.Count != m.Count) errs.Add($"{DataPath}: supply levels and mult differ in length");
++            for (int i = 0; i < Math.Min(lv.Count, m.Count); i++) SupplyMult[lv[i].AsString()] = (float)m[i].AsDouble();
++        }
++        if (d.ContainsKey("standing"))
++        {
++            var s = d["standing"].AsGodotDictionary();
++            var lv = s["levels"].AsGodotArray(); var m = s["mult"].AsGodotArray();
++            for (int i = 0; i < Math.Min(lv.Count, m.Count); i++) StandingMult[lv[i].AsString()] = m[i].VariantType == Variant.Type.Nil ? null : (float)m[i].AsDouble();
++        }
++        if (d.ContainsKey("loans"))
++        {
++            var l = d["loans"].AsGodotDictionary();
++            if (l.ContainsKey("capByAct")) LoanCapByAct = l["capByAct"].AsGodotArray().Select(x => (int)x.AsDouble()).ToArray();
++            if (l.ContainsKey("weeklyInterest")) LoanWeeklyInterest = (float)l["weeklyInterest"].AsDouble();
++        }
++        if (d.ContainsKey("services"))
++            foreach (var kv in d["services"].AsGodotDictionary())
++                if (kv.Value.VariantType is Variant.Type.Int or Variant.Type.Float) Services[kv.Key.AsString()] = (int)kv.Value.AsDouble();
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[purse] " + e); }
++
++    public static int Marks => WorldState.GetInt(MoneyKey);
++    public static bool CanPay(int marks) => marks <= 0 || Marks >= marks;
++
++    public static void Earn(int marks, string why = "")
++    {
++        if (marks <= 0) return;
++        WorldState.Set(MoneyKey, Marks + marks);
++        Remiris.Playtest.PlaytestLog.Ev("money.earn", ("marks", marks), ("why", why));
++        Changed?.Invoke(Marks);
++    }
++
++    /// <summary>Takes the marks if the player has them all. Returns false and changes nothing otherwise.</summary>
++    public static bool Pay(int marks, string why = "")
++    {
++        if (marks <= 0) return true;
++        if (!CanPay(marks)) return false;
++        WorldState.Set(MoneyKey, Marks - marks);
++        Remiris.Playtest.PlaytestLog.Ev("money.pay", ("marks", marks), ("why", why));
++        Changed?.Invoke(Marks);
++        return true;
++    }
++
++    /// <summary>A service price from prices.json services (meal, lodging, railFare ...), or the fallback.</summary>
++    public static int Service(string id, int fallback = 0) { Ensure(); return Services.TryGetValue(id, out var p) ? p : fallback; }
++
++    /// <summary>What a seller asks: base x supply x standing, rounded, at least 1. Null when the seller is hostile.</summary>
++    public static int? BuyPrice(int basePrice, string supply = "normal", string standing = "neutral")
++    {
++        Ensure();
++        if (basePrice <= 0) return 0;
++        if (!StandingMult.TryGetValue(standing ?? "neutral", out var sm)) sm = 1f;
++        if (sm == null) return null;
++        float su = SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
++        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value));
++    }
++
++    /// <summary>What a shop (or a fence) pays. Bought back the same day loses a further 10%. Never below the floor.</summary>
++    public static int SellPrice(int basePrice, bool fence = false, bool sameDay = false)
++    {
++        Ensure();
++        if (basePrice <= 0) return 0;
++        float r = fence ? FenceBuyRate : ShopBuyRate;
++        if (sameDay) r -= SameDayResaleDrop;
++        r = Math.Max(r, ResaleFloor);
++        return Math.Max(1, Mathf.RoundToInt(basePrice * r));
++    }
++
++    /// <summary>Buys an item: pays and gives it. False (nothing changes) if the price can't be paid or the stack is full.</summary>
++    public static bool Buy(string itemId, string supply = "normal", string standing = "neutral", int n = 1)
++    {
++        var d = Items.Get(itemId);
++        if (d == null) return false;
++        var price = BuyPrice(d.Price, supply, standing);
++        if (price == null || !CanPay(price.Value * n)) return false;
++        if (Items.Count(itemId) + n > d.Stack) return false;
++        Pay(price.Value * n, "buy " + itemId);
++        Items.Give(itemId, n);
++        return true;
++    }
++
++    /// <summary>Sells an item. Key and quest items can't be sold.</summary>
++    public static bool Sell(string itemId, bool fence = false, int n = 1)
++    {
++        var d = Items.Get(itemId);
++        if (d == null || d.Unsellable || !Items.Take(itemId, n)) return false;
++        Earn(SellPrice(d.Price, fence) * n, "sell " + itemId);
++        return true;
++    }
++
++    // ---- fines and loans ----
++    public static int FinesOwed => WorldState.GetInt(FinesKey);
++
++    /// <summary>Pays as much of the fines as the purse covers (all if possible). Returns what was paid.</summary>
++    public static int PayFines(bool all = true)
++    {
++        int owed = FinesOwed;
++        int pay = all ? (Marks >= owed ? owed : 0) : Math.Min(owed, Marks);
++        if (pay <= 0) return 0;
++        Pay(pay, "fines");
++        WorldState.Set(FinesKey, owed - pay);
++        return pay;
++    }
++
++    public static int LoanOwed => WorldState.GetInt(LoanKey);
++    public static int LoanCap(int act) => LoanCapByAct[Math.Clamp(act - 1, 0, LoanCapByAct.Length - 1)];
++
++    public static bool TakeLoan(int marks, int act)
++    {
++        if (marks <= 0 || LoanOwed + marks > LoanCap(act)) return false;
++        WorldState.Set(LoanKey, LoanOwed + marks);
++        Earn(marks, "loan");
++        return true;
++    }
++
++    /// <summary>Weekly interest; call once per in-game day (it charges on every 7th day since the loan started).</summary>
++    public static void LoanDay(int day)
++    {
++        if (LoanOwed <= 0) return;
++        int start = WorldState.GetInt(LoanWeekKey, day);
++        if (start == day) WorldState.Set(LoanWeekKey, day);
++        else if ((day - start) % 7 == 0) WorldState.Set(LoanKey, Mathf.CeilToInt(LoanOwed * (1f + LoanWeeklyInterest)));
++    }
++
++    public static int RepayLoan(int marks)
++    {
++        int pay = Math.Min(Math.Min(marks, LoanOwed), Marks);
++        if (pay <= 0) return 0;
++        Pay(pay, "loan");
++        WorldState.Set(LoanKey, LoanOwed - pay);
++        if (LoanOwed == 0) StoryFlags.ClearPrefix(WorldState.ValuePrefix + LoanWeekKey + "=");
++        return pay;
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.Clear();
++            Earn(100);
++            if (Pay(150) || Marks != 100) errs.Add("purse self-test: paid more than the purse held");
++            if (BuyPrice(100, "scarce", "trusted") != Mathf.RoundToInt(100 * SupplyMult["scarce"] * StandingMult["trusted"].Value)) errs.Add("purse self-test: buy price is not base x supply x standing");
++            if (BuyPrice(100, "normal", "hostile") != null) errs.Add("purse self-test: a hostile seller sold");
++            if (SellPrice(100) != Mathf.RoundToInt(100 * ShopBuyRate)) errs.Add("purse self-test: shop sell rate");
++            WorldState.Set(FinesKey, 60);
++            if (PayFines() != 60 || FinesOwed != 0 || Marks != 40) errs.Add("purse self-test: fines were not paid from the purse");
++            var item = Items.Defs.Values.FirstOrDefault(d => d.Price > 0 && d.Price <= 40 && !d.Unsellable);
++            if (item != null)
++            {
++                if (!Buy(item.Id) || !Items.Has(item.Id)) errs.Add($"purse self-test: could not buy {item.Id}");
++                if (!Sell(item.Id) || Items.Has(item.Id)) errs.Add($"purse self-test: could not sell {item.Id}");
++            }
++            var key = Items.Defs.Values.FirstOrDefault(d => d.Unsellable);
++            if (key != null) { Items.Give(key.Id); if (Sell(key.Id)) errs.Add($"purse self-test: sold key item {key.Id}"); }
++        }
++        finally { StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SoulSave.cs b/scripts/Remiris/Systems/SoulSave.cs
+new file mode 100644
+index 0000000..2fae81c
+--- /dev/null
++++ b/scripts/Remiris/Systems/SoulSave.cs
+@@ -0,0 +1,205 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The soul save: what survives New Game+ (OPTION, systems thread 12/02; [Oriid Direct - 16:38 - 12/02/2026]: at each
++/// rebirth the soul keeps everything, only the body changes; data/progression/ngplus.json "soul" and the story thread's
++/// endings/new_game_plus.json "carries").
++///
++/// One file per profile, user://soul.json, beside the run saves and never inside one. <see cref="Capture"/> at an ending
++/// writes it; <see cref="Rebirth"/> starts the next life from it. Run saves stay as they were (a finished run can be
++/// reloaded). The soul is the flags under <see cref="KeepPrefixes"/>, Soul XP, carried powers, endings seen, the memory
++/// of last life's major choices, half of each settled virtue habit, up to 1000 marks and one keepsake item.
++/// </summary>
++public static class SoulSave
++{
++    public static string FilePath = "user://soul.json";
++    public const int Version = 1;
++    public const int MarksCarryCap = 1000;
++    public const float HabitCarry = 0.5f;
++
++    /// <summary>Flag families the soul keeps: skills and their grades, upgrades (skill evolutions), affinity points, the
++    /// New Game+ record itself, and the body slots (so "keep the old body" is the default).</summary>
++    public static readonly string[] KeepPrefixes = { "skill.", "upgrade.", "ngplus.", WorldState.ValuePrefix + "aff.", WorldState.ValuePrefix + "player.body." };
++
++    /// <summary>Each real ending keeps one power (ending_cycle.json, [Oriid via card - 16:35 - 12/02/2026]).</summary>
++    public static readonly Dictionary<string, string> EndingPower = new()
++    {
++        ["ascension"] = "dawnlight", ["saiyas_ascension"] = "aqua", ["the_watch"] = "volt", ["the_parting"] = "hoarfrost",
++        ["redemption"] = "draw", ["iron_seal"] = "thrum", ["damnation"] = "pyre",
++    };
++
++    /// <summary>The tier the player reached in a power this life. The game thread points this at its power tiers; the
++    /// default reads ws.power.tier.&lt;power&gt; and falls back to 1.</summary>
++    public static Func<string, int> PowerTier = p => Math.Max(1, WorldState.GetInt("power.tier." + p, 1));
++
++    /// <summary>Soul XP lives in V6/SoulProgress (private setter). Readers and writers are hooks so the game thread can
++    /// swap in a proper restore; the default writer uses reflection.</summary>
++    public static Func<float> GetXp = () => Remiris.Skills.SoulProgress.Xp;
++    public static Action<float> SetXp = xp =>
++        typeof(Remiris.Skills.SoulProgress).GetProperty("Xp")?.SetValue(null, xp);
++
++    public sealed class Soul
++    {
++        public int Version = SoulSave.Version, Run;
++        public float Xp;
++        public List<string> Flags = new();
++        public Dictionary<string, int> Carried = new();
++        public List<string> EndingsSeen = new();
++        public Dictionary<string, string> Memory = new();
++        public Dictionary<string, float> Habits = new();
++        public int Marks;
++        public string Keepsake = "";
++    }
++
++    public static bool Exists => FileAccess.FileExists(FilePath);
++
++    public static Soul Read()
++    {
++        if (!Exists) return null;
++        var v = FlagRegistry.ParseLenient(FileAccess.GetFileAsString(FilePath));
++        if (v.VariantType != Variant.Type.Dictionary) { GD.PushWarning("[soul] soul.json unreadable"); return null; }
++        var d = v.AsGodotDictionary();
++        var s = new Soul
++        {
++            Version = d.ContainsKey("version") ? d["version"].AsInt32() : 0,
++            Run = d.ContainsKey("run") ? d["run"].AsInt32() : 0,
++            Xp = d.ContainsKey("xp") ? (float)d["xp"].AsDouble() : 0f,
++            Marks = d.ContainsKey("marks") ? d["marks"].AsInt32() : 0,
++            Keepsake = d.ContainsKey("keepsake") ? d["keepsake"].AsString() : "",
++        };
++        if (d.ContainsKey("flags")) s.Flags = d["flags"].AsGodotArray().Select(x => x.AsString()).ToList();
++        if (d.ContainsKey("endingsSeen")) s.EndingsSeen = d["endingsSeen"].AsGodotArray().Select(x => x.AsString()).ToList();
++        if (d.ContainsKey("carried")) foreach (var kv in d["carried"].AsGodotDictionary()) s.Carried[kv.Key.AsString()] = kv.Value.AsInt32();
++        if (d.ContainsKey("memory")) foreach (var kv in d["memory"].AsGodotDictionary()) s.Memory[kv.Key.AsString()] = kv.Value.AsString();
++        if (d.ContainsKey("habits")) foreach (var kv in d["habits"].AsGodotDictionary()) s.Habits[kv.Key.AsString()] = (float)kv.Value.AsDouble();
++        return s;
++    }
++
++    static void Write(Soul s)
++    {
++        var carried = new Godot.Collections.Dictionary(); foreach (var kv in s.Carried) carried[kv.Key] = kv.Value;
++        var memory = new Godot.Collections.Dictionary(); foreach (var kv in s.Memory) memory[kv.Key] = kv.Value;
++        var habits = new Godot.Collections.Dictionary(); foreach (var kv in s.Habits) habits[kv.Key] = kv.Value;
++        var d = new Godot.Collections.Dictionary
++        {
++            ["version"] = s.Version, ["run"] = s.Run, ["xp"] = s.Xp, ["marks"] = s.Marks, ["keepsake"] = s.Keepsake,
++            ["flags"] = new Godot.Collections.Array(s.Flags.Select(f => (Variant)f)),
++            ["endingsSeen"] = new Godot.Collections.Array(s.EndingsSeen.Select(f => (Variant)f)),
++            ["carried"] = carried, ["memory"] = memory, ["habits"] = habits,
++        };
++        int slash = FilePath.LastIndexOf('/');
++        if (slash > "user://".Length) DirAccess.MakeDirRecursiveAbsolute(FilePath[..slash]);
++        using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
++        if (f == null) { GD.PushWarning($"[soul] cannot write {FilePath}"); return; }
++        f.StoreString(Json.Stringify(d, "  "));
++    }
++
++    /// <summary>The player picks one item from the pack to carry into the next life (any kind).</summary>
++    public static void SetKeepsake(string itemId) => WorldState.Set("ngplus.keepsake", itemId ?? "");
++
++    /// <summary>Call when an ending plays (any ending, the Unmaking and Damnation included). Merges this life into the soul
++    /// file: endings seen, the ending's power at the highest tier reached, kept flags, XP, memory, habits, marks, keepsake.
++    /// A finished run's own save is not touched.</summary>
++    public static Soul Capture(string endingId)
++    {
++        var s = Read() ?? new Soul();
++        s.Version = Version;
++        s.Run = Math.Max(s.Run, DifficultyRows.Run);
++        if (!string.IsNullOrEmpty(endingId) && !s.EndingsSeen.Contains(endingId)) s.EndingsSeen.Add(endingId);
++        StoryFlags.Set("ngplus.seen." + endingId);
++        if (endingId != null && EndingPower.TryGetValue(endingId, out var power))
++            s.Carried[power] = Math.Max(s.Carried.TryGetValue(power, out var t) ? t : 0, PowerTier(power));
++        foreach (var kv in s.Carried.ToList())
++            if (Carries(kv.Key)) s.Carried[kv.Key] = Math.Max(kv.Value, PowerTier(kv.Key));   // a carried power grew this life
++        s.Flags = StoryFlags.All.Where(f => KeepPrefixes.Any(f.StartsWith)).Where(f => !f.StartsWith(WorldState.ValuePrefix + DifficultyRows.RunKey + "=")).ToList();
++        s.Xp = Math.Max(s.Xp, GetXp());
++        s.Memory.Clear();
++        foreach (var c in HeartBands.Choices) { var road = HeartBands.Picked(c.Id); if (road != null) s.Memory[c.Id] = road; }
++        s.Habits.Clear();
++        foreach (var p in Virtues.Powers) s.Habits[p] = Virtues.Settled(p) * HabitCarry;
++        s.Marks = Math.Min(Purse.Marks, MarksCarryCap);
++        s.Keepsake = WorldState.Get("ngplus.keepsake");
++        Write(s);
++        return s;
++    }
++
++    /// <summary>Starts the next life: the world's flags are cleared and the soul is laid back in. Call after the new run's
++    /// fresh flag state is set up and before the Prologue. Returns the new run number (1 = first New Game+).</summary>
++    public static int Rebirth()
++    {
++        var s = Read();
++        if (s == null) { GD.PushWarning("[soul] no soul.json: nothing to be reborn from"); return 0; }
++        s.Run += 1;
++        StoryFlags.Clear();
++        foreach (var f in s.Flags) StoryFlags.Set(f);
++        WorldState.Set(DifficultyRows.RunKey, s.Run);
++        foreach (var e in s.EndingsSeen) StoryFlags.Set("ngplus.seen." + e);
++        foreach (var kv in s.Carried) { StoryFlags.Set("ngplus.carried." + kv.Key); WorldState.Set("power.tier." + kv.Key, kv.Value); }
++        foreach (var kv in s.Memory) StoryFlags.Set($"ngplus.memory.{kv.Key}={kv.Value}");
++        foreach (var kv in s.Habits) WorldState.Set($"virtue.{kv.Key}.settled", Mathf.RoundToInt(kv.Value * 10f));
++        if (s.Marks > 0) WorldState.Set(Purse.MoneyKey, s.Marks);
++        if (!string.IsNullOrEmpty(s.Keepsake)) Items.Give(s.Keepsake);
++        SetXp?.Invoke(s.Xp);
++        Write(s);
++        Remiris.Playtest.PlaytestLog.Ev("ngplus.rebirth", ("run", s.Run), ("carried", s.Carried.Count), ("endings", s.EndingsSeen.Count));
++        return s.Run;
++    }
++
++    public static bool Carries(string power) => StoryFlags.Has("ngplus.carried." + power);
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        var saved = StoryFlags.All.ToList();
++        var path = FilePath;
++        var tier = PowerTier;
++        var getXp = GetXp; var setXp = SetXp;
++        float xp = 0;
++        try
++        {
++            FilePath = "user://selftest/soul_selftest.json";
++            if (FileAccess.FileExists(FilePath)) DirAccess.RemoveAbsolute(FilePath);
++            GetXp = () => 420f; SetXp = v => xp = v;
++            PowerTier = p => p == "pyre" ? 4 : 1;
++            StoryFlags.Clear();
++            StoryFlags.Set("skill.blade.2");
++            StoryFlags.Set("quest.any.step");
++            WorldState.Set("player.body.height", "1.04");
++            WorldState.Set(Purse.MoneyKey, 2500);
++            var key = Items.Defs.Keys.FirstOrDefault();
++            if (key != null) SetKeepsake(key);
++            var first = HeartBands.Choices.FirstOrDefault(c => c.Options.ContainsKey("good"));
++            if (first != null) HeartBands.Pick(first.Id, "good");
++            Capture("damnation");
++            int run = Rebirth();
++            if (run != 1 || DifficultyRows.Run != 1) errs.Add($"soul self-test: the first rebirth should be run 1, got {run}");
++            if (!StoryFlags.Has("skill.blade.2")) errs.Add("soul self-test: a skill did not survive the rebirth");
++            if (StoryFlags.Has("quest.any.step")) errs.Add("soul self-test: quest progress survived the rebirth");
++            if (WorldState.Get("player.body.height") != "1.04") errs.Add("soul self-test: the body was not kept by default");
++            if (!Carries("pyre") || WorldState.GetInt("power.tier.pyre") != 4) errs.Add("soul self-test: Damnation should carry Pyre at the tier reached (4)");
++            if (!StoryFlags.Has("ngplus.seen.damnation")) errs.Add("soul self-test: the ending seen was lost");
++            if (Purse.Marks != MarksCarryCap) errs.Add($"soul self-test: marks should carry up to {MarksCarryCap}, got {Purse.Marks}");
++            if (key != null && !Items.Has(key)) errs.Add("soul self-test: the keepsake did not come through");
++            if (first != null && !StoryFlags.Has($"ngplus.memory.{first.Id}=good")) errs.Add("soul self-test: last life's major choice is not in memory");
++            if (first != null && HeartBands.Picked(first.Id) != null) errs.Add("soul self-test: the Heart pick itself survived (it should reset)");
++            if (Math.Abs(xp - 420f) > 0.01f) errs.Add("soul self-test: Soul XP was not restored");
++            Capture("ascension");
++            var s = Read();
++            if (s == null || !s.Carried.ContainsKey("pyre") || !s.Carried.ContainsKey("dawnlight") || s.EndingsSeen.Count != 2) errs.Add("soul self-test: a second ending should add to the soul, not replace it");
++            DirAccess.RemoveAbsolute(FilePath);
++        }
++        finally
++        {
++            FilePath = path; PowerTier = tier; GetXp = getXp; SetXp = setXp;
++            StoryFlags.Load(saved); HeartBands.Refresh();
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 894210f..7673c83 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -13,6 +13,10 @@ public static class SystemsData
+         errs.AddRange(Shelter.Validate());
+         errs.AddRange(HeartBands.Validate());
+         errs.AddRange(Virtues.Validate());
++        errs.AddRange(Items.Validate());
++        errs.AddRange(Purse.Validate());
++        errs.AddRange(DifficultyRows.Validate());
++        errs.AddRange(SoulSave.Validate());
+         return errs;
+     }
+ }
+-- 
+2.43.0
+

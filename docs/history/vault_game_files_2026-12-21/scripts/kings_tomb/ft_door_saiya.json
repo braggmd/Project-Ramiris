@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] At the tomb door with Saiya. She gave up Dawn Light to escape the lab.
+  "id": "ft_door_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "The other thing I gave away. It's in there, isn't it. I can feel it, like a tooth that isn't there anymore.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Go and get it. I'll be right behind you. Don't make me watch you wait, though. I'm no good at it."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.known",
+    "comp.saiya.state=party"
+  ]
+}

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_east_farms_dawn_1:b,P4 barks,Ambient chatter,Ambient chatter,Farmer's son,Then I'll carry. Again.,natural and conversational; a real person at a real distance,matter-of-fact,3,2.0,4,Farmer: Aqueduct's low.,amb_east_farms_dawn_1:b,1/1,,Passing two idle NPCs in east_farms at dawn,

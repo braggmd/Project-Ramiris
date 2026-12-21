@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+ev_warren_bread:open,P3 side and world,Street events,Street events,Man in the bread line,I was here first. I was.,natural and conversational; a real person at a real distance,matter-of-fact,3,2.8,5,"(opens the scene) Acts 1 to 3, the relief hall. Director tag: give; leads to sq_warren_bread",ev_warren_bread:open,1/1,,"Acts 1 to 3, the relief hall. Director tag: give; leads to sq_warren_bread",

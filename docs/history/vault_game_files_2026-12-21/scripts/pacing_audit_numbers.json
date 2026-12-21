@@ -1,0 +1,78 @@
+{
+ "before": {
+  "3": {
+   "spine": 287,
+   "ground": 224,
+   "total": 511,
+   "heavy": 95,
+   "quests": 29.4,
+   "per_hour": 3.4,
+   "spine_per_hour": 3.5,
+   "majors": 22,
+   "gq": 30,
+   "bosses": 5
+  },
+  "4": {
+   "spine": 222,
+   "ground": 160,
+   "total": 381,
+   "heavy": 112,
+   "quests": 29.9,
+   "per_hour": 4.7,
+   "spine_per_hour": 5.4,
+   "majors": 15,
+   "gq": 25,
+   "bosses": 1
+  },
+  "5": {
+   "spine": 132,
+   "ground": 27,
+   "total": 160,
+   "heavy": 82,
+   "quests": 9.3,
+   "per_hour": 3.5,
+   "spine_per_hour": 3.2,
+   "majors": 4,
+   "gq": 9,
+   "bosses": 2
+  }
+ },
+ "after": {
+  "3": {
+   "spine": 299,
+   "ground": 224,
+   "total": 523,
+   "heavy": 107,
+   "quests": 29.4,
+   "per_hour": 3.4,
+   "spine_per_hour": 3.4,
+   "majors": 22,
+   "gq": 30,
+   "bosses": 5
+  },
+  "4": {
+   "spine": 227,
+   "ground": 160,
+   "total": 387,
+   "heavy": 112,
+   "quests": 31.9,
+   "per_hour": 4.9,
+   "spine_per_hour": 5.8,
+   "majors": 15,
+   "gq": 25,
+   "bosses": 1
+  },
+  "5": {
+   "spine": 132,
+   "ground": 27,
+   "total": 160,
+   "heavy": 82,
+   "quests": 9.3,
+   "per_hour": 3.5,
+   "spine_per_hour": 3.2,
+   "majors": 4,
+   "gq": 9,
+   "bosses": 2
+  }
+ }
+}

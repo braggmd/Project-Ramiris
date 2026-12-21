@@ -1,0 +1,11380 @@
+{
+ "schemaVersion": 2,
+ "status": "DRAFT",
+ "source": "systems thread gen_flags.py: story thread quest_flags.json + game code literals + systems data. Flag audit v1 naming rules.",
+ "saveFlagsVersion": 3,
+ "versionFlag": "save.v",
+ "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
+ "prefixes": [
+  {
+   "prefix": "campaign.chapter.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (FlagChapter)",
+   "note": "one per chapter reached"
+  },
+  {
+   "prefix": "campaign.ending.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (FlagEnding)"
+  },
+  {
+   "prefix": "campaign.grammar.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (FlagGrammar)",
+   "note": "index"
+  },
+  {
+   "prefix": "campaign.trial.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (FlagTrial)",
+   "note": "index 0-6"
+  },
+  {
+   "prefix": "campaign.priest.dead.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs",
+   "readBy": "Records"
+  },
+  {
+   "prefix": "campaign.priest.spared.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs",
+   "readBy": "Records"
+  },
+  {
+   "prefix": "companion.",
+   "type": "flag",
+   "setBy": "Story/Companion.cs",
+   "note": "companion.<id>.met/.recruited/.oath/.dead/.soul/.soul_rest; systems CompanionRules: .test/.left/.loved_given/.strained/.soul_taken; companion.due.<talk> (talks queued for the next rest)"
+  },
+  {
+   "prefix": "labyrinth.",
+   "type": "flag",
+   "setBy": "Story/Labyrinths.cs",
+   "note": "labyrinth.<id>.known/.walk/.echo/.keeper/.cleared/.trial/.own_step"
+  },
+  {
+   "prefix": "keeper.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (boss data id)"
+  },
+  {
+   "prefix": "age.stage.",
+   "type": "flag",
+   "setBy": "Story/AgeStage.cs"
+  },
+  {
+   "prefix": "upgrade.",
+   "type": "flag",
+   "setBy": "Story/Upgrades.cs"
+  },
+  {
+   "prefix": "hint.stage.",
+   "type": "flag",
+   "setBy": "hint ladder"
+  },
+  {
+   "prefix": "scene.",
+   "type": "flag",
+   "setBy": "street director",
+   "note": "scene.<event id> seen"
+  },
+  {
+   "prefix": "record.",
+   "type": "flag",
+   "note": "record.<verb>.<subject>.<publicity>"
+  },
+  {
+   "prefix": "promise.",
+   "type": "flag",
+   "setBy": "Records"
+  },
+  {
+   "prefix": "quest.",
+   "type": "flag",
+   "note": "quest.<id>.<step>, written by the quest runner"
+  },
+  {
+   "prefix": "ws.quest.",
+   "type": "value",
+   "note": "quest state"
+  },
+  {
+   "prefix": "ws.district.",
+   "type": "value",
+   "values": [
+    "open",
+    "tense",
+    "locked_down",
+    "lost"
+   ],
+   "note": "ws.district.<id>.state"
+  },
+  {
+   "prefix": "ws.standing.",
+   "type": "value",
+   "values": [
+    "hated",
+    "wary",
+    "neutral",
+    "known",
+    "trusted",
+    "sworn"
+   ],
+   "note": "data/progression/factions.json"
+  },
+  {
+   "prefix": "ws.warrant.",
+   "type": "value",
+   "kind": "int",
+   "note": "ws.warrant.<district>"
+  },
+  {
+   "prefix": "ws.companion.",
+   "type": "value",
+   "note": "ws.companion.<id>.loyalty; systems CompanionRules: .lantern/.iron (0-100), .oath_track, .gift_day, .gifts, .crime_act<n>, .home_until, .taken_day; ws.companion.band_seen"
+  },
+  {
+   "prefix": "ws.hunt.",
+   "type": "value",
+   "note": "ws.hunt.<id>.step"
+  },
+  {
+   "prefix": "ws.home.",
+   "type": "value",
+   "note": "systems Property: ws.home.<property>.<place>.owner/.paid, ws.home.income_week, ws.home.upkeep_owed"
+  },
+  {
+   "prefix": "home.",
+   "type": "flag",
+   "note": "home.<property or room>.offered/.owned; systems Property: home.owned.<property>.<place>, home.seized.<property>.<place>, home.rabbit_folk_burrow.offered/.owned"
+  },
+  {
+   "prefix": "gate.",
+   "type": "flag",
+   "note": "gate.<place>.heard/.forced"
+  },
+  {
+   "prefix": "skill.",
+   "type": "flag",
+   "note": "skill.<id> learned"
+  },
+  {
+   "prefix": "tut.",
+   "type": "flag",
+   "note": "tut.<verb>.shown/.done (first hour pacing)"
+  },
+  {
+   "prefix": "guest.",
+   "type": "flag",
+   "note": "co-op guest record, never on the host"
+  },
+  {
+   "prefix": "ws.virtue.",
+   "type": "value",
+   "setBy": "Systems/Virtues.cs",
+   "note": "ws.virtue.<power>.recent/.settled (tenths), .hits (3-day window), shrine.day, dawn.day"
+  },
+  {
+   "prefix": "ws.player.body.",
+   "type": "value",
+   "note": "rebirth and character creation body slots (data/progression/ngplus.json)"
+  },
+  {
+   "prefix": "romance.",
+   "type": "flag",
+   "note": "romance.<id>, .spark, .closed (story thread; one romance at a time)"
+  },
+  {
+   "prefix": "pq.",
+   "type": "flag",
+   "note": "pq.<companion>.<choice> (companion personal quests)"
+  },
+  {
+   "prefix": "rq.",
+   "type": "flag",
+   "note": "rq.<region>.<n>/.done and word flags (region quests)"
+  },
+  {
+   "prefix": "rf.",
+   "type": "flag",
+   "note": "Rabbit Folk (rf.read.seen ...)"
+  },
+  {
+   "prefix": "standing.",
+   "type": "flag",
+   "note": "standing.<faction>.<level> gates"
+  },
+  {
+   "prefix": "ngplus.",
+   "type": "flag",
+   "note": "ngplus.seen.<ending>, ngplus.memory.<key> (story thread new_game_plus.json); kept across New Game+"
+  },
+  {
+   "prefix": "item.",
+   "type": "flag",
+   "note": "item.<id>: a story item the player holds (item.grove_seed, item.saiya_pin)"
+  },
+  {
+   "prefix": "world.",
+   "type": "flag",
+   "note": "world.<lasting change to a place>, e.g. world.celestial_crater (boss onWin / worldChange)"
+  },
+  {
+   "prefix": "heart.",
+   "type": "flag",
+   "note": "heart.<major choice id>=good|evil|neither (Systems/HeartBands.cs; data/story/heart.json)"
+  },
+  {
+   "prefix": "save.",
+   "type": "flag",
+   "note": "reserved for the save format (save.v=<n>)"
+  },
+  {
+   "prefix": "king_finger.",
+   "type": "flag",
+   "note": "king_finger.<id> (story kings_hands.json), .dead/.spared (evil-route fights, data/progression/king_fingers.json); story talk (Claude/scripts/kings_fingers, 3aadb44) also sets fane.knife_taken, names_heard, holt.sparred, sterling.met, mask.ring_seen, mask.told, mask.ring_used, mask.dead, hesk.jail_opened, and .dead for brand, sterling and wren"
+  },
+  {
+   "prefix": "sq.fish_order.",
+   "note": "side activity: fishmonger rare-fish order (story d2f9913)",
+   "type": "flag",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "sq.card_shark.",
+   "note": "side activity: card shark, burned|guard|kept (story d2f9913)",
+   "type": "value",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "sq.rabbit_garden.",
+   "note": "side activity: garden gift to the Rabbit Folk (story d2f9913)",
+   "type": "flag",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "side.",
+   "note": "side activities data (data/world/side_activities.json): side.fish.<id>, side.recipe.<id>, side.card.<id>, side.pits.rank=<n>, side.roof.<route>=<medal>",
+   "type": "value",
+   "setBy": "side activities (not built yet)"
+  },
+  {
+   "prefix": "doc.",
+   "type": "flag",
+   "setBy": "found documents (story Claude/scripts/documents/documents.json)",
+   "note": "doc.<group>.<n>, groups colony, war, eras, labyrinths, regions, city"
+  },
+  {
+   "prefix": "raid.",
+   "type": "value",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: raider party state: active|wiped"
+  },
+  {
+   "prefix": "settle.",
+   "type": "value",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: settlement cycle state thriving|watched|raided|burned|rebuilding|safe|growing"
+  },
+  {
+   "prefix": "edge.gap.",
+   "type": "flag",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: an off-map gap found"
+  },
+  {
+   "prefix": "travel.",
+   "type": "flag",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: waystone lit, mount owned"
+  },
+  {
+   "prefix": "rc.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Story region chains (Claude/scripts/region_chains/)"
+  },
+  {
+   "prefix": "gap.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Story gap scenes: gap.fleet.*, gap.pass.read"
+  },
+  {
+   "prefix": "hunt.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Priest hunt clues, e.g. hunt.mender.clue_river"
+  },
+  {
+   "prefix": "emb.",
+   "type": "value",
+   "setBy": "Systems/EmbodimentSurge.cs",
+   "note": "Embodiment (systems + story): world values emb.<power>.use (use points), emb.<power>.depth (spill/run/flood/brim), emb.<power>.day (day cap); story flags emb.first, emb.first_public, emb.<element>.known, emb.overspent_once, emb.brim_seen, emb.seen_by.<companion>"
+  },
+  {
+   "prefix": "achievement.",
+   "type": "flag",
+   "setBy": "Systems/Achievements.cs",
+   "note": "Achievement event flags (achievement.<event>)"
+  },
+  {
+   "prefix": "ngplus.seen.",
+   "type": "flag",
+   "setBy": "story talk / code",
+   "note": "ngplus.seen.<ending>: the rb_unlock_<ending> card plays once at the first wake after that ending"
+  },
+  {
+   "prefix": "ws.party.",
+   "type": "value",
+   "setBy": "Systems/CompanionRules.cs",
+   "note": "ws.party.slot1/.slot2: who walks with the player (one at a time; a second slot from Act 4, GUESS)"
+  },
+  {
+   "prefix": "law.",
+   "type": "flag",
+   "setBy": "Systems/LawDriver.cs",
+   "note": "law.remember.<person>: killed in the city, walked again at dawn and remembers the player"
+  },
+  {
+   "prefix": "ws.law.",
+   "type": "value",
+   "setBy": "Systems/LawDriver.cs",
+   "note": "ws.law.heat (x10), .bounty, .manhunt_min, .hot.<crime>, .service_orders, .fines_owed, .dead.<person>=<day>"
+  },
+  {
+   "prefix": "ws.time.",
+   "type": "value",
+   "setBy": "Systems/WorldTime.cs",
+   "note": "ws.time.dawn_day, .weather, .raids_tonight"
+  },
+  {
+   "prefix": "ws.debt.",
+   "type": "value",
+   "setBy": "Systems/Property.cs",
+   "note": "ws.debt.<property>.<place> owed to a House, .weekly, .missed (3 = seized)"
+  },
+  {
+   "prefix": "ws.stash.",
+   "type": "value",
+   "setBy": "Systems/Property.cs",
+   "note": "ws.stash.<chest>.<item>: chest 'shelter' (linked homes share it) or <property>.<place>"
+  },
+  {
+   "prefix": "ws.rf.",
+   "type": "value",
+   "setBy": "Systems/RabbitFolk.cs",
+   "note": "ws.rf.route (smuggler|sneak|force), ws.rf.warren (hostile)"
+  },
+  {
+   "prefix": "ws.emb.",
+   "type": "value",
+   "setBy": "Systems/EmbodimentSurge.cs",
+   "note": "ws.emb.<power>.use/.depth/.day"
+  },
+  {
+   "prefix": "ws.settle.",
+   "type": "value",
+   "setBy": "Systems/RaidCycle.cs",
+   "note": "ws.settle.<id>.state/.days"
+  },
+  {
+   "prefix": "ws.raid.",
+   "type": "value",
+   "setBy": "Systems/RaidCycle.cs",
+   "note": "ws.raid.<party>, .target"
+  },
+  {
+   "prefix": "ws.loan.",
+   "type": "value",
+   "setBy": "Systems/Purse.cs",
+   "note": "ws.loan.owed, ws.loan.week"
+  },
+  {
+   "prefix": "ws.ngplus.",
+   "type": "value",
+   "setBy": "Systems/SoulSave.cs + Rebirth",
+   "note": "ws.ngplus.run, .memory"
+  }
+ ],
+ "renames": [
+  {
+   "from": "mercy.drowned_cleansed",
+   "to": "labyrinth.aqua.mercy_cleansed",
+   "since": 2
+  },
+  {
+   "from": "aqua_mercy_cleansed",
+   "to": "labyrinth.aqua.mercy_cleansed",
+   "since": 2
+  },
+  {
+   "from": "cult.cassius.dead",
+   "to": "campaign.cassius.dead",
+   "since": 2
+  },
+  {
+   "from": "comp.saiya.met",
+   "to": "companion.saiya.met",
+   "since": 2
+  }
+ ],
+ "flags": [
+  {
+   "name": "aging.adult",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken",
+    "q_main_sc_1_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "aging.teen",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_04"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.aqua",
+   "type": "flag",
+   "set_by": [
+    "q_own_aqua"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.dawnlight",
+   "type": "flag",
+   "set_by": [
+    "q_own_dawnlight"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.draw",
+   "type": "flag",
+   "set_by": [
+    "q_own_draw"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.hoarfrost",
+   "type": "flag",
+   "set_by": [
+    "q_own_hoarfrost"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.pyre",
+   "type": "flag",
+   "set_by": [
+    "q_own_pyre"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.thrum",
+   "type": "flag",
+   "set_by": [
+    "q_own_thrum"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ascension.fork.volt",
+   "type": "flag",
+   "set_by": [
+    "q_own_volt"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "campaign.awakened",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "campaign.awakening.by",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ],
+   "values": [
+    "player",
+    "saiya",
+    "none"
+   ]
+  },
+  {
+   "name": "campaign.awakening.first",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ]
+  },
+  {
+   "name": "campaign.awakening.full",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ]
+  },
+  {
+   "name": "campaign.board.seen",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "campaign.cassius.dead",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_02"
+   ],
+   "read_by": [
+    "data/bosses/archon_cassius.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.celestial.faced",
+   "type": "flag",
+   "set_by": [
+    "data/bosses/celestial.json"
+   ],
+   "read_by": [
+    "data/bosses/celestial.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ]
+  },
+  {
+   "name": "campaign.grammar.",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/progression/soul.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.0",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.1",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.2",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.3",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.4",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.6",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.7",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.8",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.9",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.late_key",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_trial_aqua",
+    "q_trial_dawnlight",
+    "q_trial_draw",
+    "q_trial_hoarfrost",
+    "q_trial_pyre",
+    "q_trial_thrum",
+    "q_trial_volt"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "campaign.merrick.down",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.almoner",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_almoner_caught"
+   ],
+   "read_by": [
+    "q_hunt_almoner",
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_almoner.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.chandler",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_chandler_caught"
+   ],
+   "read_by": [
+    "q_hunt_chandler",
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_chandler.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.mender",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_mender_caught"
+   ],
+   "read_by": [
+    "q_hunt_mender",
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_mender.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.reader",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_reader_caught"
+   ],
+   "read_by": [
+    "q_hunt_reader",
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_reader.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.shepherd",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_shepherd_caught"
+   ],
+   "read_by": [
+    "q_hunt_shepherd",
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_shepherd.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.almoner",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_almoner_caught"
+   ],
+   "read_by": [
+    "q_hunt_almoner",
+    "data/bosses/hunt_almoner.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.chandler",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_chandler_caught"
+   ],
+   "read_by": [
+    "q_hunt_chandler",
+    "data/bosses/hunt_chandler.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.mender",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_mender_caught"
+   ],
+   "read_by": [
+    "q_hunt_mender",
+    "data/bosses/hunt_mender.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.reader",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_reader_caught"
+   ],
+   "read_by": [
+    "q_hunt_reader",
+    "data/bosses/hunt_reader.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.shepherd",
+   "type": "flag",
+   "set_by": [
+    "bs_hunt_shepherd_caught"
+   ],
+   "read_by": [
+    "q_hunt_shepherd",
+    "data/bosses/hunt_shepherd.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.wade.first_meeting",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/bosses/army_wade.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "cassius.heard",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "celestial.last_word",
+   "type": "flag",
+   "set_by": [
+    "cel_last_word"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread 12/02, commit 7318c1c"
+   ]
+  },
+  {
+   "name": "choke2.crowd_shield",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "choke3.gate_closed_early",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "clan.earn.watch",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_door"
+   ],
+   "read_by": [
+    "q_gate_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "clock.on",
+   "type": "flag",
+   "set_by": [
+    "a4_counter_starts",
+    "q_main_sc_4_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "comp.saiya.overpaid",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "comp.saiya.pressed",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "comp.saiya.state",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_10"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.kaelin.asked",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "companion.kaelin.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_kaelin_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.kaelin.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.kaelin.met",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_meet"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.kaelin.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_kaelin"
+   ],
+   "read_by": [
+    "data/items/items.json",
+    "data/dialogue/a5_choice.json",
+    "data/dialogue/companion_oath.json",
+    "data/dialogue/a3_oath_kaelin.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "companion.kaelin.oath_asked",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "companion.kaelin.recruited",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_meet",
+    "q_main_sc_3_03"
+   ],
+   "read_by": [
+    "ep_evening",
+    "data/dialogue/companion_recruit.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "companion.kaelin.returned",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "companion.lirael.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_lirael_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.lirael.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.lirael.met",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_meet"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.lirael.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_lirael"
+   ],
+   "read_by": [
+    "data/items/items.json",
+    "data/dialogue/a5_choice.json",
+    "data/dialogue/a3_oath_lirael.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "companion.lirael.recruited",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_meet",
+    "q_main_sc_3_04"
+   ],
+   "read_by": [
+    "ep_evening"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_rhen_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.met",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_meet"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_rhen"
+   ],
+   "read_by": [
+    "data/items/items.json",
+    "data/dialogue/a5_choice.json",
+    "data/dialogue/a3_oath_rhen.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "companion.rhen.recruited",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_meet",
+    "q_main_sc_2_07"
+   ],
+   "read_by": [
+    "ep_evening",
+    "gate_windborne_door"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.saiya.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_saiya_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.saiya.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.saiya.met",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall",
+    "q_main_sc_1_11"
+   ],
+   "read_by": [
+    "ep_evening"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.saiya.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_saiya"
+   ],
+   "read_by": [
+    "scripts/Remiris/Systems/Virtues.cs",
+    "data/items/items.json",
+    "data/story/ascension.json",
+    "data/dialogue/a5_choice.json",
+    "data/dialogue/a3_oath_saiya.json"
+   ],
+   "from": [
+    "quests",
+    "code",
+    "data"
+   ]
+  },
+  {
+   "name": "companion.wade.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.wade.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/items/items.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "council.earn.errand",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_door"
+   ],
+   "read_by": [
+    "q_gate_vaults"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "council.writ",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "gate_vaults_door",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "crown.knives",
+   "type": "flag",
+   "set_by": [
+    "ep_crown_council"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.kaelin.1",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.kaelin.2",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_2"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.kaelin.3",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.kaelin.4",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.lirael.1",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.lirael.2",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_2"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.lirael.3",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.lirael.4",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.rhen.1",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.rhen.2",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_2"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.rhen.3",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.rhen.4",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.saiya.1",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.saiya.2",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_2"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.saiya.3",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ct.saiya.4",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_03"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.almoner_met",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.chandler_seen",
+   "type": "flag",
+   "set_by": [
+    "a1_chandler_lamps"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.kessel.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.kessel.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.kessel.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.mender_lab",
+   "type": "flag",
+   "set_by": [
+    "a2_mender_sickbed",
+    "q_main_sc_2_10"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ondrak.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ondrak.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ondrak.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ruhl.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ruhl.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.ruhl.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.saur.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.saur.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.saur.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.shepherd_trace",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence",
+    "ev_pens_cold",
+    "q_main_sc_2_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.varn.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.varn.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "cult.varn.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "dawn.base",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "dawn.full",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "dawn.sacrificed",
+   "type": "flag",
+   "set_by": [
+    "a5_shadow_lamp",
+    "shadow_lamp"
+   ],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "quests",
+    "systems"
+   ]
+  },
+  {
+   "name": "district.hold_started",
+   "type": "flag",
+   "set_by": [
+    "a4_district_warden"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "district.sent_word",
+   "type": "flag",
+   "set_by": [
+    "a4_district_warden"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "edge.prisoner_refused",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_prisoner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "edge.traded_innocent",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_envoy"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "edge.walked",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_envoy",
+    "a4_edge_prisoner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ending.best_ready",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs",
+    "Systems/Virtues.cs",
+    "Story/Campaign.cs"
+   ],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "code",
+    "systems"
+   ]
+  },
+  {
+   "name": "ending.chosen",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_main_sc_5_05"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "epilogue.left_again",
+   "type": "flag",
+   "set_by": [
+    "ep_nomad"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "epilogue.outskirt_peace",
+   "type": "flag",
+   "set_by": [
+    "ep_nomad"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "epilogue.ring_relit",
+   "type": "flag",
+   "set_by": [
+    "ep_afterlight"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.band_looted",
+   "type": "flag",
+   "set_by": [
+    "ev_band_stone"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.crown_carriage",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_carriage"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.crown_letter",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_letter"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.crown_spoon",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_servant"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.dark_binder_chased",
+   "type": "flag",
+   "set_by": [
+    "ev_dark_binder"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.dust_cells_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_dust_cells"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.grove_shard",
+   "type": "flag",
+   "set_by": [
+    "ev_grove_shard"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.ink_copyist",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_copyist"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.ink_glyph",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_glyph"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.ink_pages",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_pages"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.lumen_glasses",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_glasses"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.lumen_horn_asked",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_horn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.lumen_horn_bought",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_horn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.reach_beast_taken",
+   "type": "flag",
+   "set_by": [
+    "ev_reach_rider"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.spine_bribe_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_bribe"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.spine_bribe_reported",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_bribe"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.spine_carver",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_carver"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.spine_helmet",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_helmet"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.vein_payroll_route",
+   "type": "flag",
+   "set_by": [
+    "ev_vein_payroll"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.vein_whistle",
+   "type": "flag",
+   "set_by": [
+    "ev_vein_whistle"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.warren_debt_bought",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_debt"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ev.warren_debt_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_debt"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fest.bell_rung",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "fest.heard_speech",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_03"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fest.lit_wick",
+   "type": "flag",
+   "set_by": [
+    "pro_ring_lamp"
+   ],
+   "read_by": [
+    "data/dialogue/pro_ring_lamp.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fest.mercy.left",
+   "type": "flag",
+   "set_by": [
+    "pro_spare"
+   ],
+   "read_by": [
+    "data/dialogue/pro_spare.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fest.mercy.public",
+   "type": "flag",
+   "set_by": [
+    "pro_spare",
+    "q_main_sc_p_06"
+   ],
+   "read_by": [
+    "data/dialogue/pro_spare.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fest.played_tag",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "fest.raced",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "fest.thanked_wade",
+   "type": "flag",
+   "set_by": [
+    "pro_stair"
+   ],
+   "read_by": [
+    "a2_katrina_rumor",
+    "a3_wade_thread",
+    "data/dialogue/pro_stair.json",
+    "data/dialogue/a3_wade_thread.json",
+    "data/dialogue/a2_katrina_rumor.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fest.took_satchel",
+   "type": "flag",
+   "set_by": [
+    "pro_spare"
+   ],
+   "read_by": [
+    "a1_varn_hall",
+    "data/dialogue/a1_varn_hall.json",
+    "data/dialogue/pro_spare.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fest.wade_seen",
+   "type": "flag",
+   "set_by": [
+    "pro_stair",
+    "q_main_sc_p_07"
+   ],
+   "read_by": [
+    "data/dialogue/pro_stair.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "fl_flame.killed",
+   "type": "flag",
+   "set_by": [
+    "fl_flame_surrendered"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_flame.refused",
+   "type": "flag",
+   "set_by": [
+    "fl_flame_surrendered"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_grove.door",
+   "type": "flag",
+   "set_by": [
+    "ev_grove_blight"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_grove.shards_city",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_grove.shards_hidden",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_grove.shards_sold",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_guard.door",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_guard.fence_framed",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_guard.fence_honest",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_houses.door",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_houses.kept_own",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_dark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_houses.spent_on_poor",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_dark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_lampthieves.door",
+   "type": "flag",
+   "set_by": [
+    "fl_lampthieves_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_scholars.door",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_scholars.fragment_burned",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_fragment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_scholars.fragment_kept",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_fragment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_sea.sold_out",
+   "type": "flag",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_sea.truce",
+   "type": "flag",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_syndicate.door",
+   "type": "flag",
+   "set_by": [
+    "fl_syndicate_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_tappers.door",
+   "type": "flag",
+   "set_by": [
+    "fl_tappers_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_verdant.door",
+   "type": "flag",
+   "set_by": [
+    "ev_veil_spring"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "fl_windborne.door",
+   "type": "flag",
+   "set_by": [
+    "ev_reach_rider"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.earn.watch",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_door"
+   ],
+   "read_by": [
+    "q_gate_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "garden.moonbell.bloomed",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "gate.flame.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.flame.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.flame.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.flame.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": [
+    "gate_flame_reckoning",
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.flame.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.reefborn.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.reefborn.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.reefborn.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.reefborn.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": [
+    "gate_reefborn_reckoning",
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.reefborn.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.vaults.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.vaults.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.vaults.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.vaults.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": [
+    "gate_vaults_reckoning",
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.vaults.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.windborne.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.windborne.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.windborne.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.windborne.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": [
+    "gate_windborne_reckoning",
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "gate.windborne.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "handler.broken",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "handler.sister_taken",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "handler.talked_down",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "heart.evil_run",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs",
+    "Systems/Virtues.cs",
+    "Story/Campaign.cs"
+   ],
+   "read_by": [
+    "a5_shadow_lamp",
+    "a5c_rhen_eve",
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "quests",
+    "code",
+    "systems"
+   ]
+  },
+  {
+   "name": "hoar_lantern_carried",
+   "type": "flag",
+   "set_by": [
+    "a1_frost_guide"
+   ],
+   "read_by": [
+    "a1_frost_bottom"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "hoar_lantern_delivered",
+   "type": "flag",
+   "set_by": [
+    "a1_frost_bottom"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.crowns_quarry_cottage.quarry_village",
+   "type": "flag",
+   "set_by": [
+    "hm_crowns_quarry_cottage"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.estate.crown_terraces",
+   "type": "flag",
+   "set_by": [
+    "hm_estate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.groves_warden_lodge.warden_village",
+   "type": "flag",
+   "set_by": [
+    "hm_groves_warden_lodge"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.ice_cutters_hut.cutters_hamlet",
+   "type": "flag",
+   "set_by": [
+    "hm_ice_cutters_hut"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.outskirts_city_house.outskirts_city",
+   "type": "flag",
+   "set_by": [
+    "hm_outskirts_city_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.reach_clan_tent.windborne_camp",
+   "type": "flag",
+   "set_by": [
+    "hm_reach_clan_tent"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.shallows_stilt_house.reefborn_village",
+   "type": "flag",
+   "set_by": [
+    "hm_shallows_stilt_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.veil_canopy_room.canopy_village",
+   "type": "flag",
+   "set_by": [
+    "hm_veil_canopy_room"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.rabbit_folk_burrow.offered",
+   "type": "flag",
+   "set_by": [
+    "rf_home_earned",
+    "rf_home_good"
+   ],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "home.rabbit_folk_burrow.owned",
+   "type": "flag",
+   "set_by": [
+    "rf_home_earned",
+    "rf_home_good"
+   ],
+   "read_by": [
+    "q_rf_home",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "home.raid.done",
+   "type": "flag",
+   "set_by": [
+    "Systems/Shelter.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
+   "name": "home.raid.lost",
+   "type": "flag",
+   "set_by": [
+    "Systems/Shelter.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
+   "name": "house.ransom_paid",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "house.rescued",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [
+    "a2_katrina_rumor"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "house.traded_family",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "house.traded_lead",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "household.brin",
+   "type": "flag",
+   "set_by": [
+    "a1_door_brin"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_brin.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.parent_saved",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [
+    "data/dialogue/a2_who_you_house.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.pell",
+   "type": "flag",
+   "set_by": [
+    "a1_door_pell"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_pell.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.rook",
+   "type": "flag",
+   "set_by": [
+    "a1_door_rook",
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "read_by": [
+    "a2_trophy_fence",
+    "data/dialogue/a2_trophy_fence.json",
+    "data/dialogue/a1_door_rook.json"
+   ],
+   "from": [
+    "quests",
+    "code",
+    "data"
+   ]
+  },
+  {
+   "name": "household.tasted_brin",
+   "type": "flag",
+   "set_by": [
+    "a1_door_brin"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_brin.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.tasted_pell",
+   "type": "flag",
+   "set_by": [
+    "a1_door_pell"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_pell.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.tasted_rook",
+   "type": "flag",
+   "set_by": [
+    "a1_door_rook"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_rook.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.tasted_tovik",
+   "type": "flag",
+   "set_by": [
+    "a1_door_tovik"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_tovik.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.tovik",
+   "type": "flag",
+   "set_by": [
+    "a1_door_tovik"
+   ],
+   "read_by": [
+    "data/dialogue/a1_door_tovik.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "household.winter_seen",
+   "type": "flag",
+   "set_by": [
+    "a2_winter_brin",
+    "a2_winter_pell",
+    "a2_winter_rook",
+    "a2_winter_tovik"
+   ],
+   "read_by": [
+    "data/dialogue/a2_winter_rook.json",
+    "data/dialogue/a2_winter_pell.json",
+    "data/dialogue/a2_winter_tovik.json",
+    "data/dialogue/a2_winter_brin.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "hunt.journal_open",
+   "type": "flag",
+   "set_by": [
+    "a3_six_faces"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "item.grove_seed",
+   "type": "flag",
+   "set_by": [
+    "a5c_lirael_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "kaelin.shard_cut",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "kaelin.shard_sold",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "kaelin.shard_whole",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "key.late",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_08"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_aqua"
+   ],
+   "read_by": [
+    "q_trial_aqua",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua",
+    "data/bosses/keeper_drowned_mercy.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.keeper_rested",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.mercy_cleansed",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "a2_aqua_mercy_after"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_aqua"
+   ],
+   "read_by": [
+    "q_own_aqua",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_aqua_passed",
+    "q_trial_aqua"
+   ],
+   "read_by": [
+    "q_own_aqua",
+    "q_trial_aqua",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_aqua_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_dawnlight"
+   ],
+   "read_by": [
+    "q_trial_dawnlight",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight",
+    "data/bosses/keeper_kings_shadow.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_dawnlight"
+   ],
+   "read_by": [
+    "q_own_dawnlight",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_dawnlight_passed",
+    "q_trial_dawnlight"
+   ],
+   "read_by": [
+    "q_own_dawnlight",
+    "q_trial_dawnlight",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_dawnlight_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_draw"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_trial_draw",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw",
+    "data/bosses/keeper_last_listener.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.keeper_left",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_draw"
+   ],
+   "read_by": [
+    "q_own_draw",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_draw_passed",
+    "q_trial_draw"
+   ],
+   "read_by": [
+    "q_own_draw",
+    "q_trial_draw",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_draw_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_hoarfrost"
+   ],
+   "read_by": [
+    "q_trial_hoarfrost",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost",
+    "data/bosses/keeper_rime_bride.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.known",
+   "type": "flag",
+   "set_by": [
+    "a1_named_brin",
+    "a1_named_none",
+    "a1_named_pell",
+    "a1_named_rook",
+    "a1_named_tovik",
+    "q_main_sc_1_09"
+   ],
+   "read_by": [
+    "q_lab_hoarfrost"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_hoarfrost"
+   ],
+   "read_by": [
+    "q_own_hoarfrost",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_hoarfrost_passed",
+    "q_trial_hoarfrost"
+   ],
+   "read_by": [
+    "q_own_hoarfrost",
+    "q_trial_hoarfrost",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_hoarfrost_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_pyre"
+   ],
+   "read_by": [
+    "a1_chandler_lamps",
+    "q_trial_pyre",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_pyre",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.keeper",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "read_by": [
+    "q_lab_pyre",
+    "data/bosses/keeper_cinder_warden.json",
+    "data/home/shelter.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "code",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.known",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken",
+    "q_main_sc_1_06"
+   ],
+   "read_by": [
+    "q_lab_pyre"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_pyre"
+   ],
+   "read_by": [
+    "q_own_pyre",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_pyre_passed",
+    "q_trial_pyre"
+   ],
+   "read_by": [
+    "q_own_pyre",
+    "q_trial_pyre",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_pyre_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_pyre",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_thrum"
+   ],
+   "read_by": [
+    "q_trial_thrum",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum",
+    "data/bosses/keeper_bellwright.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_thrum"
+   ],
+   "read_by": [
+    "q_own_thrum",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_thrum_passed",
+    "q_trial_thrum"
+   ],
+   "read_by": [
+    "q_own_thrum",
+    "q_trial_thrum",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_thrum_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.alone",
+   "type": "flag",
+   "set_by": [
+    "a2_volt_rhen_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_volt"
+   ],
+   "read_by": [
+    "q_trial_volt",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt",
+    "data/bosses/keeper_linesman.json",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_volt"
+   ],
+   "read_by": [
+    "q_own_volt",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_volt_passed",
+    "q_trial_volt"
+   ],
+   "read_by": [
+    "q_own_volt",
+    "q_trial_volt",
+    "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_volt_passed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt",
+    "data/labyrinths/labyrinths.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.with_rhen",
+   "type": "flag",
+   "set_by": [
+    "a2_volt_rhen_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "lirael.grove_burned_inside",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "lirael.wound_burned",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "lirael.wound_healed",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "lockdown.day1.started",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "lore.charter_half",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "a3_warrenkin",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "lore.first_king",
+   "type": "flag",
+   "set_by": [
+    "a3_first_king_scrap",
+    "q_main_sc_3_09"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "moon.entered",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "moon.gate_opened",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "moon.summit_watched",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "ngplus.fast_path",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
+   "name": "ngplus.seen.damnation",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "origin.goal_parents",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_family"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "origin.goal_shelter",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_escaped"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "origin.goal_stair",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_orphan"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "origin.tally_marked",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_escaped"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "overtime",
+   "type": "flag",
+   "set_by": [
+    "a4_overtime"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.aqua",
+   "type": "flag",
+   "set_by": [
+    "q_lab_aqua"
+   ],
+   "read_by": [
+    "rq_sea_5"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.dawnlight",
+   "type": "flag",
+   "set_by": [
+    "a5_shadow_lamp",
+    "q_lab_dawnlight"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.draw",
+   "type": "flag",
+   "set_by": [
+    "q_lab_draw"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.hoarfrost",
+   "type": "flag",
+   "set_by": [
+    "q_lab_hoarfrost"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.pyre",
+   "type": "flag",
+   "set_by": [
+    "q_lab_pyre"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.shadow",
+   "type": "flag",
+   "set_by": [
+    "a5_shadow_lamp",
+    "shadow_lamp"
+   ],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "quests",
+    "systems"
+   ]
+  },
+  {
+   "name": "power.thrum",
+   "type": "flag",
+   "set_by": [
+    "q_lab_thrum"
+   ],
+   "read_by": [
+    "rq_peaks_anchor"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "power.volt",
+   "type": "flag",
+   "set_by": [
+    "q_lab_volt"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.kaelin.faced",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.kaelin.kept",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.lirael.asked",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.lirael.season",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.rhen.leave",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.rhen.pole",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.guard",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.hers",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.name",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.wade.show",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.wade.stair",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.any.step",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_grove_wardens"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_guard"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_houses"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_scholars"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_sea_groups"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_syndicates"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_veiled_flame"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_verdant_kin"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_windborne"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_flame.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_flame_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame_back"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_flame_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_reefborn.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_reefborn_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn_back"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_reefborn_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_vaults.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_vaults_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults_back"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_vaults_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_windborne.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_windborne_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne_back"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.gate_windborne_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.house_buyback.on",
+   "type": "flag",
+   "set_by": [
+    "hm_seized"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.hunt_almoner.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_almoner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.hunt_chandler.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_chandler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.hunt_mender.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_mender"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.hunt_reader.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_reader"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.hunt_shepherd.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_shepherd"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_02"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_03"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_04"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_05.job_paid",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_main_sc_1_05"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_08"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_09"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_11"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_12"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_02"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_07"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_08"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_09"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_10.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_10"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_11"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_12"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_13.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_13"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_2_14.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_14"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_02"
+   ],
+   "read_by": [
+    "q_main_sc_3_02"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_03"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_04"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_09"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_10.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_10"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_11"
+   ],
+   "read_by": [
+    "q_main_sc_3_11"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_12"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_13.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_13"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_02"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_03"
+   ],
+   "read_by": [
+    "q_main_sc_4_03"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_04"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_07"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_08"
+   ],
+   "read_by": [
+    "q_main_sc_4_08"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_02"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_03"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_04"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_02"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_03"
+   ],
+   "read_by": [
+    "q_main_sc_p_03"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_04"
+   ],
+   "read_by": [
+    "q_main_sc_p_04"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_07"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_crowns.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_crowns"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_groves.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_groves"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_ice.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_ice"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_reach.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_reach"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_rf.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_rf"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_sea.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_sea"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.region_veil.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_veil"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rf_carry.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_rf_earn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rf_earn.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_earn"
+   ],
+   "read_by": [
+    "q_rf_home",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "quest.rf_home.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_home"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rf_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rf_smuggle.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_smuggle"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rf_sneak.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_sneak"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_kids.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_crowns_kids"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_quarry.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_crowns_quarry"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_blight.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_groves_blight"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_lost.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_groves_lost"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_springs.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_ice_springs"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_statue.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_ice_statue"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_peaks_anchor.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_peaks_anchor"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_peaks_runner.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_peaks_runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_birds.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_reach_birds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_deserter.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_reach_deserter"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_10.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_11.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_6.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_8.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf",
+    "q_rf_home",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_9.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "gate_reefborn_door"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_koi.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_sea_koi"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_whale.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_sea_whale"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_seed.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_veil_seed"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_stone.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_veil_stone"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_credit.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_credit"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_credit.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_credit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_credit.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_credit"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_garden.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_garden.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_garden"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_garden.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_son.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_son"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_son.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_son"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_son.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_son"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_fence.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_fence"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_fence.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_fence.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_fence"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_lamps.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_lamps.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_lamps"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_lamps.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_stair.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_stair"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_stair.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_stair"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_stair.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_stair"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_copyist.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_copyist"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_copyist.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_copyist"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_copyist.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_copyist"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_pages.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_pages"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_pages.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_pages"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_pages.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_pages"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_reading.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_reading.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_reading"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_reading.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_arcade.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_arcade"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_arcade.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_arcade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_arcade.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_arcade"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_halo.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_halo.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_halo"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_halo.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_hours.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_hours"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_hours.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_hours"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_hours.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_hours"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_bell.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_bell"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_bell.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_bell"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_bell.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_bell"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_kit.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_kit"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_kit.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_kit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_kit.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_kit"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_names.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_names.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_names"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_names.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_gate.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_gate.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_gate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_gate.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_shift.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_shift"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_shift.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_shift",
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "read_by": [
+    "data/home/shelter.json"
+   ],
+   "from": [
+    "quests",
+    "code",
+    "data"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_shift.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_shift"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_whistle.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_whistle"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_whistle.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_whistle"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_whistle.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_whistle"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_bread.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_bread.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_bread"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_bread.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_shelter.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_shelter"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_shelter.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_shelter"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_shelter.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_shelter"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_walls.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_walls"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_walls.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_walls"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_walls.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_walls"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "record.awakening.kept",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken"
+   ],
+   "read_by": [
+    "data/dialogue/a1_awaken.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "record.awakening.told",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken"
+   ],
+   "read_by": [
+    "data/dialogue/a1_awaken.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "record.met.ysolde_varn",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": [
+    "data/dialogue/a1_varn_hall.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "record.varn.asked_source",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": [
+    "data/dialogue/a1_varn_hall.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "reef.earn.dive",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_door"
+   ],
+   "read_by": [
+    "q_gate_reefborn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.blood",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "rf.earn.carry",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.earn.song",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.earn.sponsor",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.garden_gift",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "rf.garden_gift_small",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "rf.prologue_child",
+   "type": "flag",
+   "set_by": [
+    "pro_hooded",
+    "q_main_sc_p_05"
+   ],
+   "read_by": [
+    "data/dialogue/pro_hooded.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "rf.prologue_followed",
+   "type": "flag",
+   "set_by": [
+    "pro_hooded"
+   ],
+   "read_by": [
+    "a2_listening_well",
+    "data/dialogue/a2_listening_well.json",
+    "data/dialogue/pro_hooded.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "rf.reckoning.fight",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.reckoning.ran",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.sentence.tunnels",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.smuggler.paid",
+   "type": "flag",
+   "set_by": [
+    "rf_smuggler"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_rf_smuggle",
+    "rf_reckoning"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.smuggler.threatened",
+   "type": "flag",
+   "set_by": [
+    "rf_smuggler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.sneak.seen",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_rf_reckoning",
+    "quests",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "rf.state",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_09"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.warrenkin",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rf.warrenkin.trust",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
+   ]
+  },
+  {
+   "name": "rhen.herd_credit",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rhen.herd_shared",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rhen.herd_taken",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift1.iron",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift1.lantern",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift2.iron",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift2.lantern",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift3.iron",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "road.gift3.lantern",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.kaelin",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.kaelin.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.kaelin.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_lirael_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_lirael_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_rhen_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_rhen_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_saiya_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_saiya_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_wade_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.3",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.censer_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.censer_out",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.kids",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_kids"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.lamp_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.lamp_out",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.on",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.4",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.lost",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_lost"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.on",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.thieves_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.thieves_off",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.ice.5",
+   "type": "flag",
+   "set_by": [
+    "rq_ice_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.ice.on",
+   "type": "flag",
+   "set_by": [
+    "rq_ice_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.peaks.anchor",
+   "type": "flag",
+   "set_by": [
+    "rq_peaks_anchor"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.5",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.bull_calmed",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.bull_down",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.on",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.4",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.5",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.drake_clean",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.drake_off",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.on",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.veil.on",
+   "type": "flag",
+   "set_by": [
+    "rq_veil_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.mastered",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "scripts/Remiris/Systems/Virtues.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "saiya.monastery_early",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": [
+    "a5_tomb_rite"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.monastery_looted",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.monastery_sold",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.remiris_taken",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "scale.locked",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_05"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "shepherd.clue_favor",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "shepherd.clue_paid",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "shepherd.clue_threat",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "skill.blade.2",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "skill.haggle",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "rf_smuggler",
+    "quests",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "sq.crown_credit.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_credit.solari",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_credit.thalor",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_credit.veyra",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_garden.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_garden"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_son.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_son"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.crown_son.read",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_son"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.dust_fence.on",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.dust_lamps.gave",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.dust_lamps.kept",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.dust_lamps.on",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.dust_stair.known",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_stair"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.ink_copyist.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_copyist"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.ink_pages.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_pages"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.ink_reading.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_reading"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.ink_reading.watcher",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_reading"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.lumen_arcade.dig",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.lumen_arcade.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.lumen_arcade.talk",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.lumen_halo.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_halo"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.lumen_hours.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_hours"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.spine_bell.asked",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.spine_bell.on",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.spine_bell.report",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.spine_kit.on",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_kit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.spine_names.carved",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_names"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.vein_gate.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_gate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.vein_shift.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_shift"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.vein_whistle.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_whistle"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.warren_bread.on",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_bread"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.warren_shelter.known",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_knock",
+    "sq_warren_shelter"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.warren_walls.guard",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_walls"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "sq.warren_walls.on",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_walls"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "standing.house.trusted",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "hm_estate",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "thrum.gift_given",
+   "type": "flag",
+   "set_by": [
+    "a2_thrum_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.aqua.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_aqua_door",
+    "q_own_aqua"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.dawnlight.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_dawnlight_door",
+    "q_own_dawnlight"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.draw.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_draw_door",
+    "q_own_draw"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.hoarfrost.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_hoarfrost_door",
+    "q_own_hoarfrost"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.pyre.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_pyre_door",
+    "q_own_pyre"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.thrum.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_thrum_door",
+    "q_own_thrum"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tree.volt.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_volt_door",
+    "q_own_volt"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tut.shop.done",
+   "type": "flag",
+   "set_by": [
+    "a1_job_brin_pay",
+    "a1_job_pell_pay",
+    "a1_job_rook_pay",
+    "a1_job_tovik_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "tut.shrine.done",
+   "type": "flag",
+   "set_by": [
+    "a1_job_shrine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "vault.key",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_01"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "veiled_flame.book",
+   "type": "value",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "veiled_flame.book_read",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "veiled_flame.invited",
+   "type": "flag",
+   "set_by": [
+    "a3_old_castle_invite"
+   ],
+   "read_by": [
+    "ep_crown_council",
+    "gate_flame_door"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "veiled_flame.test_on",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "veiled_flame.test_passed",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "wade.branch",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_06"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "wade.rumor",
+   "type": "flag",
+   "set_by": [
+    "a2_katrina_rumor",
+    "q_main_sc_2_11"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "wade.thread",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread",
+    "q_main_sc_3_12"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "wade.thread_kept",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "wade.thread_told",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": [
+    "a4_wade_door"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "wade.thread_used",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "warren.key",
+   "type": "flag",
+   "set_by": [
+    "a3_warren_key"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "warrenkin.trust",
+   "type": "flag",
+   "set_by": [
+    "a3_warrenkin"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "warrenkin.watched",
+   "type": "flag",
+   "set_by": [
+    "a3_warrenkin"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "word.plaza_dropped",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "word.plaza_kept",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "word.plaza_sold",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.clock.minutes",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/Virtues.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "ws.days",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.debt.house",
+   "type": "value",
+   "set_by": [
+    "hm_estate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.citadel_spine.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.crown_terraces.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.dustveil.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.inkward.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.lumen_ring.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.veinworks.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district.warrenrow.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.district_price.overtime_applied",
+   "type": "value",
+   "set_by": [
+    "Systems.DistrictPrice.Begin"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "ws.ending",
+   "type": "value",
+   "set_by": [
+    "Story/EndingPlaces.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "values": [
+    "best",
+    "good",
+    "temp",
+    "redemption",
+    "iron",
+    "damnation",
+    "unmaking"
+   ]
+  },
+  {
+   "name": "ws.epilogue.with",
+   "type": "value",
+   "set_by": [
+    "ep_evening"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl.double",
+   "type": "value",
+   "set_by": [
+    "fl_double_agent"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl_lampthieves.last",
+   "type": "value",
+   "set_by": [
+    "fl_lampthieves_last"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl_sea.door",
+   "type": "value",
+   "set_by": [
+    "ev_shore_wreck"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl_sea.sided",
+   "type": "value",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl_tappers.last",
+   "type": "value",
+   "set_by": [
+    "fl_tappers_last"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.fl_windborne.run",
+   "type": "value",
+   "set_by": [
+    "fl_windborne_run"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.flame",
+   "type": "value",
+   "set_by": [
+    "gate_flame_door",
+    "gate_flame_reckoning"
+   ],
+   "read_by": [
+    "q_gate_flame",
+    "q_gate_flame_back"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.flame.helper",
+   "type": "value",
+   "set_by": [
+    "gate_flame_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.flame.route",
+   "type": "value",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.reefborn",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_door",
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": [
+    "q_gate_reefborn",
+    "q_gate_reefborn_back"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.reefborn.helper",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.reefborn.route",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.vaults",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_door",
+    "gate_vaults_reckoning"
+   ],
+   "read_by": [
+    "q_gate_vaults",
+    "q_gate_vaults_back"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.vaults.helper",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.vaults.route",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.windborne",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_door",
+    "gate_windborne_reckoning"
+   ],
+   "read_by": [
+    "q_gate_windborne",
+    "q_gate_windborne_back"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.windborne.helper",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_reckoning"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.gate.windborne.route",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.heart",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.heart.band",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_rf_home",
+    "rf_reckoning",
+    "quests",
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data",
+    "systems"
+   ],
+   "values": [
+    "absolute_good",
+    "good",
+    "neutral",
+    "evil",
+    "absolute_evil"
+   ],
+   "default": "neutral"
+  },
+  {
+   "name": "ws.heart.evil",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.heart.good",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.heat",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.home.income_week",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "ws.home.residents",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/home/shelter.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.home.stage",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/home/shelter.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ],
+   "values": [
+    "cots",
+    "kitchen_bench",
+    "yard",
+    "rooms_by_people",
+    "refuge"
+   ]
+  },
+  {
+   "name": "ws.hunt.almoner.step",
+   "type": "value",
+   "set_by": [
+    "q_main_sc_1_03"
+   ],
+   "read_by": [
+    "q_hunt_almoner"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.hunt.chandler.step",
+   "type": "value",
+   "set_by": [
+    "q_main_sc_1_08"
+   ],
+   "read_by": [
+    "q_hunt_chandler"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.hunt.mender.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_mender"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.hunt.reader.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_reader"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.hunt.shepherd.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_shepherd"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.ice_toll",
+   "type": "value",
+   "set_by": [
+    "rq_ice_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.infected",
+   "type": "value",
+   "set_by": [
+    "a4_infected_district"
+   ],
+   "read_by": [
+    "data/dialogue/a4_infected_district.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.law.fines_owed",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Story/Law.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "ws.leader",
+   "type": "value",
+   "set_by": [
+    "ep_crown_council"
+   ],
+   "read_by": [
+    "data/dialogue/ep_crown_council.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.lt.take",
+   "type": "value",
+   "set_by": [
+    "fl_lampthieves_take",
+    "fl_tappers_take"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.marn.day",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "ws.money",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code",
+    "systems"
+   ],
+   "kind": "int",
+   "default": "0"
+  },
+  {
+   "name": "ws.ngplus.keepsake",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "ws.overtime_lost",
+   "type": "value",
+   "set_by": [
+    "a4_overtime_lost"
+   ],
+   "read_by": [
+    "Systems.DistrictPrice.Begin"
+   ],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "ws.party.slot1",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/companions/_rules.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "ws.party.slot2",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/companions/_rules.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "ws.peaks_runner",
+   "type": "value",
+   "set_by": [
+    "rq_peaks_runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.player.body.height",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_grove_wardens",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_guard",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_houses",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_scholars",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_sea_groups",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_syndicates",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_veiled_flame",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_verdant_kin",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_faction_windborne",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_flame",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_flame_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_flame_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_vaults",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_vaults_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_vaults_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_windborne",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_windborne_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_gate_windborne_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_hunt_almoner",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_hunt_chandler",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_hunt_mender",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_hunt_reader",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_hunt_shepherd",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_lab_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_10",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_13",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_14",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_10",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_13",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_own_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_crowns",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_groves",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_ice",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_reach",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_rf",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_sea",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_region_veil",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rf_earn",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rf_home",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rf_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rf_smuggle",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rf_sneak",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_crowns_kids",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_crowns_quarry",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_groves_blight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_groves_lost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_ice_springs",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_ice_statue",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_peaks_anchor",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_peaks_runner",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_reach_birds",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_reach_deserter",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_sea_koi",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_sea_whale",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_veil_seed",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_rq_veil_stone",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_crown_credit",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_crown_garden",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_crown_son",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_dust_fence",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_dust_lamps",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_dust_stair",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_ink_copyist",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_ink_pages",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_ink_reading",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_arcade",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_halo",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_hours",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_spine_bell",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_spine_kit",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_spine_names",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_vein_gate",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_vein_shift",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_vein_whistle",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_warren_bread",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_warren_shelter",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_sq_warren_walls",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.quest.q_trial_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.ramiris.shape",
+   "type": "value",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ],
+   "values": [
+    "saiya",
+    "kaelin",
+    "lirael",
+    "player",
+    "default"
+   ]
+  },
+  {
+   "name": "ws.reach_deserter",
+   "type": "value",
+   "set_by": [
+    "rq_reach_deserter"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.rf.draw_route",
+   "type": "value",
+   "set_by": [
+    "rf_read_absolute_evil",
+    "rf_smuggler"
+   ],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.rf.smuggler",
+   "type": "value",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.rf.state",
+   "type": "value",
+   "set_by": [
+    "a2_listening_well"
+   ],
+   "read_by": [
+    "a3_warrenkin"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.rf.warren",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "data/home/property.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ],
+   "values": [
+    "welcome",
+    "escort",
+    "watched",
+    "refused",
+    "hostile",
+    "sentenced"
+   ]
+  },
+  {
+   "name": "ws.rf_state",
+   "type": "value",
+   "set_by": [
+    "rf_read_absolute_evil",
+    "rf_reckoning"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_rf_smuggle",
+    "q_rf_sneak",
+    "data/home/shelter.json",
+    "data/dialogue/a2_listening_well.json",
+    "data/dialogue/a3_warrenkin.json"
+   ],
+   "from": [
+    "quests",
+    "data",
+    "systems"
+   ],
+   "values": [
+    "open",
+    "closed",
+    "sold",
+    "still_hidden"
+   ],
+   "default": "still_hidden"
+  },
+  {
+   "name": "ws.sea_bell",
+   "type": "value",
+   "set_by": [
+    "rq_sea_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.seal.vessel",
+   "type": "value",
+   "set_by": [
+    "Story/EndingPlaces.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
+   "name": "ws.shield_first",
+   "type": "value",
+   "set_by": [
+    "a4_district_price"
+   ],
+   "read_by": [
+    "data/dialogue/a4_district_price.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.standing.sea",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "gate_reefborn_door",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.standing.windborne",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "gate_windborne_door",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ws.vow",
+   "type": "value",
+   "set_by": [
+    "a3_vow"
+   ],
+   "read_by": [
+    "data/home/shelter.json",
+    "data/dialogue/a3_vow.json"
+   ],
+   "from": [
+    "quests",
+    "data",
+    "systems"
+   ],
+   "values": [
+    "shelter",
+    "strike"
+   ]
+  },
+  {
+   "name": "ws.wade_branch",
+   "type": "value",
+   "set_by": [
+    "a4_wade_door"
+   ],
+   "read_by": [
+    "data/dialogue/a4_wade_door.json"
+   ],
+   "from": [
+    "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "ws.wanted",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Story/Law.cs",
+    "scripts/Remiris/Systems/Shelter.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
+   "name": "rf.road.on",
+   "type": "flag",
+   "set_by": "rf_road (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
+  },
+  {
+   "name": "rf.road.end",
+   "type": "value",
+   "set_by": "rf_road: guest|errand (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
+  },
+  {
+   "name": "awakening.full",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Ascension (code): the second Awakening"
+  },
+  {
+   "name": "ngplus.body",
+   "type": "value",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "value new or same; NG+ body editor (code) sets it so sense and companion lines pick their version"
+  },
+  {
+   "name": "ngplus.fresh.7",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: took the child's wooden sword"
+  },
+  {
+   "name": "ngplus.seventh.walked",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: a hint only; the ending gate reads major choices alone"
+  },
+  {
+   "name": "region.<id>.discovered",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.RegionEntered (code)"
+  },
+  {
+   "name": "edge.storm.survived",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.EdgeBand (code)"
+  },
+  {
+   "name": "raid.<party>.ended",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/RaidCycle.Wipe (code)"
+  },
+  {
+   "name": "labyrinth.<power>.trial",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onWin (trial_<power>.json)"
+  },
+  {
+   "name": "labyrinth.aqua.trial_failed",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
+  }
+ ]
+}

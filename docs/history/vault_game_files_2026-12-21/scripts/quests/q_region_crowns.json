@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] Region chain: Verdant Crowns: the Smoke Survey (Act 1, healing band). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_crowns",
+  "draft": true,
+  "kind": "district",
+  "title": "The Smoke Survey",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_crowns_1",
+    "rq_crowns_2",
+    "rq_crowns_3",
+    "rq_crowns_4",
+    "rq_crowns_5",
+    "qd_enc_sq_region_crowns_in",
+    "qd_enc_sq_region_crowns_after"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Walk the survey line with Mattis and count the lights.",
+      "done": [
+        "scene:rq_crowns_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "An old switchback stair is fallen. Pyre burns the root mats holding loose stone, opening a climb.",
+      "done": [
+        "scene:rq_crowns_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "The first lamp. A Cult censer, the wrong smoke (Chandler tie).",
+      "done": [
+        "scene:rq_crowns_3"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "From the roof, all seven censers form a line pointing to the city's west gate. The Chandler is marking a route",
+      "done": [
+        "scene:rq_crowns_4"
+      ]
+    },
+    {
+      "id": "fight_sq_region_crowns",
+      "goal": "Walk the survey line to the first lamp.",
+      "done": [
+        "fight:enc_sq_region_crowns"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+      "done": [
+        "scene:rq_crowns_5"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_crowns.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

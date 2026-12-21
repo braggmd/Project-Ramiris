@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "frostshatter_peaks",
+  "band": "rotting_edge",
+  "danger": 7,
+  "healthMult": 1.4,
+  "reachable": [
+    3,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "peaks_wolves",
+      "weight": 3,
+      "units": [
+        {
+          "def": "rime_wolf",
+          "count": 5
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "peaks_wraith",
+      "weight": 2,
+      "units": [
+        {
+          "def": "edge_wraith",
+          "count": 1
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "wardPool": [
+        "Thermal",
+        "Kinetic",
+        "Aqua"
+      ]
+    },
+    {
+      "id": "peaks_hulks",
+      "weight": 1,
+      "units": [
+        {
+          "def": "thrall_hulk",
+          "count": 1
+        },
+        {
+          "def": "rime_wolf",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "weather": [
+        "blizzard"
+      ]
+    }
+  ]
+}

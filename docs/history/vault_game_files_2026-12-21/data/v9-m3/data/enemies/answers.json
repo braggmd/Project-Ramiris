@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Power_ideas_from_Hogwarts_Legacy_v1_OPTION.md",
+  "notes": "Draft answer table, ward kind -> powers that break it. The built EnemyWard.Answers table wins if it differs. Blade wear and a clean parry break any ward.",
+  "answers": {
+    "Kinetic": [
+      "Thermal",
+      "Resonant"
+    ],
+    "Aqua": [
+      "Kinetic",
+      "Electrostatic"
+    ],
+    "Thermal": [
+      "Aqua",
+      "Kinetic"
+    ],
+    "Luminous": [
+      "Gravitational",
+      "Thermal"
+    ]
+  }
+}

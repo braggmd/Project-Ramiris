@@ -1,0 +1,354 @@
+From 2122e92bc39d212bd601e67876c35fa0994b6d73 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:53:11 +0000
+Subject: [PATCH 25/25] Embodiment surge: sustained overflow, use-based levels,
+ rising cost (DRAFT)
+
+Oriid 12/02 17:50 ET: embodiment is a surging overflow of energy that can be sustained and upgraded through use,
+but costs the player more. data/progression/embodiment.json: hold to sustain, drain 2/s ramping 8%/s, no regen while
+on, 3 s burnout at 0 energy; five surge levels per power from use points (1/s held, 2/s in a fight, 10 per ultimate,
+300 a day) raising the buff (x1.00-1.32), open cost (10-18) and drain (2.0-3.6/s); per-power overflow looks for the art
+thread. Systems/EmbodimentSurge.cs: OpenCost, Tick, CostToHold, Earn, LevelOf, BoostMult, OverflowLook + self-test in
+SystemsData.Validate. flags.json: embody. prefix. EmbodiedRemiris wiring is left to the game thread.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/progression/embodiment.json           | 117 ++++++++++++++
+ data/story/flags.json                      |   6 +
+ scripts/Remiris/Systems/EmbodimentSurge.cs | 168 +++++++++++++++++++++
+ scripts/Remiris/Systems/SystemsData.cs     |   1 +
+ 4 files changed, 292 insertions(+)
+ create mode 100644 data/progression/embodiment.json
+ create mode 100644 scripts/Remiris/Systems/EmbodimentSurge.cs
+
+diff --git a/data/progression/embodiment.json b/data/progression/embodiment.json
+new file mode 100644
+index 00000000..b049fbe1
+--- /dev/null
++++ b/data/progression/embodiment.json
+@@ -0,0 +1,117 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Embodiment surge v1 (systems thread 12/02) from Oriid's embodiment note [Oriid Direct - 17:50 - 12/02/2026]",
++  "rule": "Embodiment is a surging overflow of energy out of the user. It is sustained while held and drains energy the whole time, harder the longer it runs; it grows stronger with use, and each level costs more [Oriid Direct - 17:50 - 12/02/2026]",
++  "sustain": {
++    "hold": "press to open, it stays on until released, the energy runs out, or the player is knocked down twice in 3 s",
++    "drainRampPerSecond": 0.08,
++    "drainFormula": "drainPerSecond x (1 + drainRampPerSecond x seconds held)",
++    "regenWhileOn": false,
++    "releaseLinger": "the existing release linger (Constants.EmbodiedReleaseLinger) fades the overflow out",
++    "burnout": {
++      "when": "energy hits 0 while embodied",
++      "spentSeconds": 3,
++      "does": "no casts and no new embodiment for 3 s; the overflow gutters out (art)"
++    },
++    "child": "the child body has no embodiment (unchanged)",
++    "swap": "the v5.1 free swap stays: changing power keeps the drain clock",
++    "examples": "level 1 from full (100): about 23 s held; level 5: about 14 s, but 32% stronger"
++  },
++  "growth": {
++    "measure": "use points per power, saved as world value embody.<power>.use",
++    "earn": {
++      "perSecondHeld": 1,
++      "perSecondHeldInFight": 2,
++      "perUltimate": 10,
++      "capPerDay": 300
++    },
++    "why": "upgraded through more use [Oriid Direct - 17:50 - 12/02/2026]: the power you embody most grows fastest",
++    "affinity": "separate from the element affinity tiers (1-5): the tier-5 ultimate still comes from affinity; surge levels only scale the overflow, its buff and its cost",
++    "notice": "on a level up: a short flare of the overflow and the journal line 'Your <power> runs deeper.' (DRAFT text, story owns wording)"
++  },
++  "levels": [
++    {
++      "level": 1,
++      "useNeeded": 0,
++      "boostMult": 1.0,
++      "openCost": 10,
++      "drainPerSecond": 2.0,
++      "overflowLook": 0.4
++    },
++    {
++      "level": 2,
++      "useNeeded": 120,
++      "boostMult": 1.08,
++      "openCost": 12,
++      "drainPerSecond": 2.4,
++      "overflowLook": 0.55
++    },
++    {
++      "level": 3,
++      "useNeeded": 400,
++      "boostMult": 1.16,
++      "openCost": 14,
++      "drainPerSecond": 2.8,
++      "overflowLook": 0.7
++    },
++    {
++      "level": 4,
++      "useNeeded": 900,
++      "boostMult": 1.24,
++      "openCost": 16,
++      "drainPerSecond": 3.2,
++      "overflowLook": 0.85
++    },
++    {
++      "level": 5,
++      "useNeeded": 1800,
++      "boostMult": 1.32,
++      "openCost": 18,
++      "drainPerSecond": 3.6,
++      "overflowLook": 1.0
++    }
++  ],
++  "byPower": {
++    "pyre": {
++      "polarity": "Thermal",
++      "overflow": "a fire aura: flames pour up off the shoulders and arms, embers in the trail",
++      "levelGrowth": "the flames climb higher and whiter"
++    },
++    "hoarfrost": {
++      "polarity": "Kinetic",
++      "overflow": "cold pours off as falling frost mist; rime creeps over the skin",
++      "levelGrowth": "the mist thickens and the ground frosts under each step"
++    },
++    "volt": {
++      "polarity": "Electrostatic",
++      "overflow": "no flow: arcs jump across the skin and snap to nearby metal",
++      "levelGrowth": "more arcs, longer jumps",
++      "note": "Oriid: it might not be a flow for Volt"
++    },
++    "aqua": {
++      "polarity": "Aqua",
++      "overflow": "water streams upward off the body and droplets orbit it",
++      "levelGrowth": "a fuller stream, a wider orbit"
++    },
++    "thrum": {
++      "polarity": "Resonant",
++      "overflow": "rings of pressure pulse out from the chest, the air shimmers",
++      "levelGrowth": "the rings come faster and reach further"
++    },
++    "draw": {
++      "polarity": "Gravitational",
++      "overflow": "an inward flow: dust and grit drawn in and circling",
++      "levelGrowth": "larger pieces lift and circle"
++    },
++    "dawnlight": {
++      "polarity": "Luminous",
++      "overflow": "no flow at all: an overall radiance from the player",
++      "levelGrowth": "the radiance brightens until the outline blurs",
++      "note": "Oriid: Dawnlight might just be an overall radiance"
++    }
++  },
++  "placeholder": "until the art thread's looks land, the existing aura sphere stays, scaled by overflowLook",
++  "celestial": "Celestial tiers 2-3 keep their own rule: ultimates chain without the meter (celestial.json timeStop)",
++  "flagPrefix": "embody."
++}
+\ No newline at end of file
+diff --git a/data/story/flags.json b/data/story/flags.json
+index cac333d1..2b53cea5 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -305,6 +305,12 @@
+    "type": "flag",
+    "setBy": "story thread scripts",
+    "note": "Priest hunt clues, e.g. hunt.mender.clue_river"
++  },
++  {
++   "prefix": "embody.",
++   "type": "value",
++   "setBy": "Systems/EmbodimentSurge.cs",
++   "note": "embody.<power>.use (surge use points) and embody.<power>.day (day cap stamp)"
+   }
+  ],
+  "renames": [
+diff --git a/scripts/Remiris/Systems/EmbodimentSurge.cs b/scripts/Remiris/Systems/EmbodimentSurge.cs
+new file mode 100644
+index 00000000..e2ed2fdd
+--- /dev/null
++++ b/scripts/Remiris/Systems/EmbodimentSurge.cs
+@@ -0,0 +1,168 @@
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using Godot;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// Embodiment surge (DRAFT, systems thread 12/02; data/progression/embodiment.json). Oriid 12/02 17:50 ET: embodiment is
++/// a surging overflow of energy out of the user; it can be sustained, it grows with use, and it costs the player more.
++/// Pure rules, no node: the game thread's EmbodiedRemiris calls <see cref="OpenCost"/> on activate, <see cref="Tick"/>
++/// every frame while held (spend what it returns; end at 0 energy and call <see cref="Burnout"/>), and
++/// <see cref="Earn"/> for use points. Use points live in world value embody.&lt;power&gt;.use so they save with the run.
++/// </summary>
++public static class EmbodimentSurge
++{
++    public const string DataPath = "res://data/progression/embodiment.json";
++    public const string UsePrefix = "embody.";
++    public static readonly string[] Powers = { "pyre", "hoarfrost", "volt", "aqua", "thrum", "draw", "dawnlight" };
++
++    public sealed record Level(int Number, int UseNeeded, float BoostMult, float OpenCost, float DrainPerSecond, float OverflowLook);
++
++    public static readonly List<Level> Levels = new();
++    public static float DrainRamp = 0.08f, SpentSeconds = 3f;
++    public static int PerSecond = 1, PerSecondInFight = 2, PerUltimate = 10, CapPerDay = 300;
++
++    static bool _loaded;
++
++    /// <summary>Reads the data file. Missing or broken data keeps the built-in defaults (same numbers as the file).</summary>
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true;
++        Defaults();
++        if (!FileAccess.FileExists(DataPath)) { errs.Add("embodiment: " + DataPath + " not found, using defaults"); return errs; }
++        var v = Json.ParseString(FileAccess.GetFileAsString(DataPath));
++        if (v.VariantType != Variant.Type.Dictionary) { errs.Add("embodiment: data is not an object"); return errs; }
++        var d = v.AsGodotDictionary();
++        if (d.TryGetValue("sustain", out var s) && s.AsGodotDictionary() is { } sd)
++        {
++            if (sd.TryGetValue("drainRampPerSecond", out var r)) DrainRamp = (float)r.AsDouble();
++            if (sd.TryGetValue("burnout", out var b) && b.AsGodotDictionary().TryGetValue("spentSeconds", out var ss)) SpentSeconds = (float)ss.AsDouble();
++        }
++        if (d.TryGetValue("growth", out var g) && g.AsGodotDictionary().TryGetValue("earn", out var e) && e.AsGodotDictionary() is { } ed)
++        {
++            int I(string k, int def) => ed.TryGetValue(k, out var x) ? x.AsInt32() : def;
++            PerSecond = I("perSecondHeld", PerSecond); PerSecondInFight = I("perSecondHeldInFight", PerSecondInFight);
++            PerUltimate = I("perUltimate", PerUltimate); CapPerDay = I("capPerDay", CapPerDay);
++        }
++        if (d.TryGetValue("levels", out var lv) && lv.VariantType == Variant.Type.Array)
++        {
++            var list = new List<Level>();
++            foreach (var x in lv.AsGodotArray())
++            {
++                var l = x.AsGodotDictionary();
++                list.Add(new Level(l["level"].AsInt32(), l["useNeeded"].AsInt32(), (float)l["boostMult"].AsDouble(),
++                    (float)l["openCost"].AsDouble(), (float)l["drainPerSecond"].AsDouble(), (float)l["overflowLook"].AsDouble()));
++            }
++            for (int i = 0; i < list.Count; i++)
++            {
++                if (list[i].Number != i + 1) errs.Add($"embodiment: level {i + 1} is numbered {list[i].Number}");
++                if (i > 0 && (list[i].UseNeeded <= list[i - 1].UseNeeded || list[i].OpenCost < list[i - 1].OpenCost || list[i].DrainPerSecond < list[i - 1].DrainPerSecond))
++                    errs.Add($"embodiment: level {i + 1} must need more use and cost at least as much as level {i}");
++            }
++            if (list.Count > 0 && errs.Count == 0) { Levels.Clear(); Levels.AddRange(list); }
++        }
++        if (d.TryGetValue("byPower", out var bp)) foreach (var p in Powers) if (!bp.AsGodotDictionary().ContainsKey(p)) errs.Add($"embodiment: byPower has no {p}");
++        return errs;
++    }
++
++    static void Defaults()
++    {
++        Levels.Clear();
++        int[] need = { 0, 120, 400, 900, 1800 };
++        for (int i = 0; i < 5; i++)
++            Levels.Add(new Level(i + 1, need[i], 1f + 0.08f * i, 10f + 2f * i, 2f + 0.4f * i, 0.4f + 0.15f * i));
++        DrainRamp = 0.08f; SpentSeconds = 3f; PerSecond = 1; PerSecondInFight = 2; PerUltimate = 10; CapPerDay = 300;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[embodiment] " + e); }
++
++    public static int Use(string power) => WorldState.GetInt(UsePrefix + power + ".use");
++    static string DayKey(string power) => UsePrefix + power + ".day";
++
++    /// <summary>The power's surge level (1-5) from its use points.</summary>
++    public static Level LevelOf(string power)
++    {
++        Ensure();
++        int use = Use(power);
++        var best = Levels[0];
++        foreach (var l in Levels) if (use >= l.UseNeeded) best = l;
++        return best;
++    }
++
++    public static float OpenCost(string power) => LevelOf(power).OpenCost;
++    public static float BoostMult(string power) => LevelOf(power).BoostMult;
++    public static float OverflowLook(string power) => LevelOf(power).OverflowLook;
++
++    /// <summary>Energy to spend this frame for a surge held <paramref name="heldSeconds"/> so far. It rises the longer it runs.</summary>
++    public static float Tick(string power, float heldSeconds, float dt)
++    {
++        var l = LevelOf(power);
++        return l.DrainPerSecond * (1f + DrainRamp * Mathf.Max(0f, heldSeconds)) * dt;
++    }
++
++    /// <summary>Total energy a surge costs if held for <paramref name="seconds"/> (open cost included). For the HUD and tests.</summary>
++    public static float CostToHold(string power, float seconds)
++    {
++        var l = LevelOf(power);
++        return l.OpenCost + l.DrainPerSecond * (seconds + 0.5f * DrainRamp * seconds * seconds);
++    }
++
++    /// <summary>Adds use points: per whole second held (doubled in a fight) and per ultimate, capped per in-game day.
++    /// Returns true when the power reached a new level.</summary>
++    public static bool Earn(string power, float secondsHeld, bool inFight, int ultimates, int day)
++    {
++        Ensure();
++        int before = LevelOf(power).Number;
++        int pts = (int)MathF.Floor(secondsHeld) * (inFight ? PerSecondInFight : PerSecond) + ultimates * PerUltimate;
++        string dk = DayKey(power);
++        string stamp = WorldState.Get(dk);
++        int usedToday = 0;
++        if (stamp.StartsWith(day.ToString(CultureInfo.InvariantCulture) + ":")) int.TryParse(stamp[(stamp.IndexOf(':') + 1)..], out usedToday);
++        pts = Math.Clamp(pts, 0, Math.Max(0, CapPerDay - usedToday));
++        if (pts == 0) return false;
++        WorldState.Add(UsePrefix + power + ".use", pts);
++        WorldState.Set(dk, day.ToString(CultureInfo.InvariantCulture) + ":" + (usedToday + pts).ToString(CultureInfo.InvariantCulture));
++        return LevelOf(power).Number > before;
++    }
++
++    /// <summary>Self-test: levels rise with use, each level costs more and lasts less from full energy, the day cap holds,
++    /// and the drain ramps. Restores the world values it touched.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>(Load().FindAll(e => !e.Contains("not found")));
++        const string p = "pyre";
++        string use0 = WorldState.Get(UsePrefix + p + ".use"), day0 = WorldState.Get(DayKey(p));
++        try
++        {
++            WorldState.Set(UsePrefix + p + ".use", 0); WorldState.Set(DayKey(p), "");
++            if (LevelOf(p).Number != 1) errs.Add("embodiment self-test: no use should be level 1");
++            float hold1 = SecondsFromFull(p);
++            if (hold1 < 18f || hold1 > 28f) errs.Add($"embodiment self-test: level 1 from full lasts {hold1:0.0}s, expected about 23");
++            if (Tick(p, 10f, 1f) <= Tick(p, 0f, 1f)) errs.Add("embodiment self-test: the drain does not rise the longer it is held");
++            for (int day = 1; day <= 10 && LevelOf(p).Number < 5; day++) Earn(p, 400f, true, 2, day);
++            if (LevelOf(p).Number != 5) errs.Add("embodiment self-test: heavy use did not reach level 5");
++            float hold5 = SecondsFromFull(p);
++            if (!(hold5 < hold1) || OpenCost(p) <= Levels[0].OpenCost || BoostMult(p) <= 1f) errs.Add("embodiment self-test: level 5 should be stronger and cost more");
++            WorldState.Set(UsePrefix + p + ".use", 0); WorldState.Set(DayKey(p), "");
++            Earn(p, 1000f, true, 0, 42);
++            if (Use(p) != CapPerDay) errs.Add($"embodiment self-test: the day cap did not hold ({Use(p)})");
++            Earn(p, 10f, false, 0, 42);
++            if (Use(p) != CapPerDay) errs.Add("embodiment self-test: earning past the cap on the same day");
++            Earn(p, 10f, false, 0, 43);
++            if (Use(p) != CapPerDay + 10) errs.Add("embodiment self-test: a new day did not reset the cap");
++        }
++        finally { WorldState.Set(UsePrefix + p + ".use", use0); WorldState.Set(DayKey(p), day0); }
++        return errs;
++    }
++
++    static float SecondsFromFull(string power, float energy = 100f)
++    {
++        float t = 0f, e = energy - OpenCost(power);
++        while (e > 0f && t < 600f) { e -= Tick(power, t, 0.05f); t += 0.05f; }
++        return t;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 588fefdf..e57c7d1f 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -19,6 +19,7 @@ public static class SystemsData
+         errs.AddRange(SoulSave.Validate());
+         errs.AddRange(Remiris.Core.AccessOptions.Validate());
+         errs.AddRange(SaveSafety.Validate());
++        errs.AddRange(EmbodimentSurge.Validate());
+         return errs;
+     }
+ }
+-- 
+2.43.0
+

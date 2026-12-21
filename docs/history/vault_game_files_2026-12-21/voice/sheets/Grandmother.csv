@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_city_act4_3:b,P4 barks,Ambient chatter,Ambient chatter,Grandmother,It's the middle. Ends are quieter than this.,"slow, dry, unhurried",matter-of-fact,3,3.6,6,Child: Is it the end?,amb_city_act4_3:b,1/1,,"Passing two idle NPCs in city at act4 (Act 4, a dark district)",

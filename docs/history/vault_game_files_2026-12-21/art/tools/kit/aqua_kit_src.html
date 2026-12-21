@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure Shallows Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Azure Shallows kit v1 · DRAFT</div><h1>Azure Shallows Kit</h1>
+<p class="lede">The modular set for the Aqua labyrinth, the Azure Shallows: an endless tidal flat under a green sky and a low sun, coral halls rising like ribs, warm pools, and a slow 4-minute tide that floods the flat knee-deep and drains it. It follows the same parts as the Hoarfrost and Stormheart kits. Site ids follow the open-world level design (<code>aqua_r1</code> to <code>keeper_drowned_mercy</code>). The theme is Kindness: the last door will not open while anything inside is wounded.</p></header>
+<nav><a href="#s0">Materials</a><a href="#s1">Modular pieces</a><a href="#s2">States</a><a href="#s3">Conductive</a><a href="#s4">Breakables</a><a href="#s5">Sites</a><a href="#s6">Mercy's lagoon</a><a href="#s7">Phases and cleanse</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Piece list</h3><span class="tier">ids for the build: AQ_&lt;piece&gt;</span></div><div class="tw"><table id="ptbl"><tr><th>Id</th><th>Size (m)</th><th>Sites</th><th>States</th><th>Volt</th></tr></table></div></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/story/Level_design_open_labyrinths_Volt_Aqua_Thrum_v1_OPTION.md (sites, sizes, timings), Claude/story/Labyrinth_interiors_Volt_Aqua_v1_OPTION.md (the five sores, ward phases), Keeper Fight Looks (the Drowned Mercy), conduction rules from the built game. Timings wait on the built Aqua cast.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*AQUA*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(14,30,34,.78)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+const W=2300;const DK=['#14262a','#1a3034'];
+const PIECES=[
+ ['AQ_flat','10 x 10 tile','everywhere','ankle-deep (low tide), knee-deep (high tide)','yes: water; one connected pool at high tide'],
+ ['AQ_rib_coral','8 to 14 tall','hall walls, horizon','static','no'],
+ ['AQ_wall_reef','any x 6','r3 approach, r6 gate','static','no'],
+ ['AQ_pool_tide','8 across, 3 deep','r1','wounded crab-thing, healed (climbs out)','yes: water'],
+ ['AQ_pool_warm','2 to 6','flat, keeper rim','steam','yes: water'],
+ ['AQ_hall_coral','20 x 30','r2 (A and B)','flooded, drained','yes when flooded'],
+ ['AQ_sluice','3 x 3.6','r2','shut, open','no (wood and stone)'],
+ ['AQ_lever','1','r2 hall A floor','up, down (opens the high ledge)','no'],
+ ['AQ_door_wounded','3 x 4','r3','cracked and weeping light, healing, open','no'],
+ ['AQ_channel_sludge','60 long, 6 segments','r4','sludge, cleansing, current (carries the player 10 m)','current: yes'],
+ ['AQ_door_count','3.4 x 4.6','r5','count 5..1 (rose lamps), 0 (opens)','no'],
+ ['AQ_gate_tide','25 across','r6','pouring, held back (Aqua), frozen wall 6 s, frozen arch 20 s','water: yes; ice: no'],
+ ['AQ_basin','3 across','keeper rim (x5)','poisoned, clean','yes: water'],
+ ['AQ_reset_stone','1.2 x 1.8','every site edge','dark, glowing','no'],
+ ['AQ_brk_blister','1.4','r4 banks, keeper','whole, cracked, burst (slows)','no'],
+ ['AQ_brk_coral','1.2','halls','whole, cracked, broken','no'],
+ ['AQ_brk_clam','1.4','flat, halls','shut, ajar, open (pearl)','no']];
+const ptb=document.getElementById('ptbl');PIECES.forEach(p=>ptb.insertAdjacentHTML('beforeend',`<tr><td><code>${p[0]}</code></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`));
+const SECS=[];function sec(id,title,tag,H,draw,notes){SECS.push({id,title,tag,H,draw,notes})}
+
+sec('s0','Materials and palette','toon bands, no outlines',560,c=>{greenSky(c,0,0,W,560,1);
+ const M=[['Green sky',(c,x,y)=>greenSky(c,x,y,240,240,2),[AQ.sky1,AQ.sky2,AQ.sky3]],['Tidal flat',(c,x,y)=>flat(c,x,y,240,240,0,3),[AQ.seaL,AQ.sea,AQ.seaD]],['Wet sand',(c,x,y)=>{bands(c,x,y,240,240,[AQ.sand,AQ.sandW]);c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++)c.fillRect(x+20+i*35,y+60+(i%3)*50,30,3)},[AQ.sand,AQ.sandW]],['Bone coral',(c,x,y)=>{c.fillStyle=AQ.sky2;c.fillRect(x,y,240,240);coralRib(c,x+30,y+240,22,9,4)},[AQ.coral,AQ.coralR,AQ.coralD]],
+  ['Reef wall',(c,x,y)=>{c.fillStyle=AQ.sky2;c.fillRect(x,y,240,240);coralWall(c,x,y+240,240,220,5)},[AQ.coralD]],['Old stone',(c,x,y)=>{bands(c,x,y,240,240,[AQ.stoneL,AQ.stone,'#6a6a62'])},[AQ.stoneL,AQ.stone]],['Sludge',(c,x,y)=>{c.fillStyle=AQ.sea;c.fillRect(x,y,240,240);sludge(c,x,y,240,240,0,6)},[AQ.sludge,AQ.oil]],['Healing light',(c,x,y)=>{c.fillStyle=AQ.seaD;c.fillRect(x,y,240,240);c.save();c.globalCompositeOperation='lighter';G(c,x+120,y+120,110,AQ.heal,.8);c.restore()},[AQ.heal,AQ.aquaL,AQ.aqua]]];
+ M.forEach((m,i)=>{const x=40+i*280,y=70;m[1](c,x,y);tag(c,m[0],x+8,y+282);m[2].forEach((h,j)=>{c.fillStyle=h;c.fillRect(x+j*62,y+300,52,30);tag(c,h,x+j*62+8,y+356)})});
+ tag(c,'Warm and bright, the only sunlit labyrinth. Coral is pale bone with rose bands; the Mender\'s sludge is the one black thing, with an oily violet sheen.',40,40)},
+ 'The sky is green and the sun sits low on the horizon behind the coral spire. Aqua\'s own colour (#245CDC) is kept for casts; healing reads as pale sea-green (#9ae8d8) so the player can tell a heal from a push.');
+
+sec('s1','Modular pieces','elevations; 1 m = 40 px',1260,c=>{bands(c,0,0,W,1260,DK);const k=40;
+ const cells=[
+  ['AQ_flat, low / high tide',(x,y)=>{flat(c,x-k*3,y-k*.3,k*3,k*.3,0,10);flat(c,x,y-k*.8,k*3,k*.8,1,11);tideMark(c,x-k*3,y,k*6,k)}],
+  ['AQ_rib_coral (12 m)',(x,y)=>{coralRib(c,x-k*2.5,y,k*.9,13,12);coralRib(c,x+k*2.5,y,-k*.9,13,13)}],
+  ['AQ_wall_reef',(x,y)=>coralWall(c,x-k*3,y,k*6,k*6,14)],
+  ['AQ_pool_tide (r1)',(x,y)=>tidePoolCrab(c,x,y-k*.5,k*.8,'wounded')],
+  ['AQ_pool_warm',(x,y)=>warmPool(c,x,y-k*.3,k*2.4,k*.5)],
+  ['AQ_sluice (r2)',(x,y)=>sluice(c,x,y,k*1.2,0)],
+  ['AQ_lever (r2)',(x,y)=>{lever(c,x-k,y,k*1.4,0);lever(c,x+k,y,k*1.4,1)}],
+  ['AQ_door_wounded (r3)',(x,y)=>woundedDoor(c,x,y,k*1.3,0)],
+  ['AQ_channel_sludge (r4)',(x,y)=>{sludge(c,x-k*3,y-k*1.2,k*3,k*1.2,0,15);sludge(c,x,y-k*1.2,k*3,k*1.2,1,16)}],
+  ['AQ_door_count (r5)',(x,y)=>countDoor(c,x,y,k*1.1,3)],
+  ['AQ_gate_tide (r6)',(x,y)=>{coralWall(c,x-k*4,y,k*1.5,k*5,17);coralWall(c,x+k*2.5,y,k*1.5,k*5,18);tideWave(c,x,y,k*.9,'pour')}],
+  ['AQ_reset_stone',(x,y)=>{c.fillStyle=AQ.stone;c.beginPath();c.moveTo(x-k*.6,y);c.lineTo(x-k*.5,y-k*1.8);c.quadraticCurveTo(x,y-k*2.1,x+k*.5,y-k*1.8);c.lineTo(x+k*.6,y);c.fill();c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*1.1,k*.6,AQ.heal,.6);c.restore()}]];
+ const cw=W/6.3;cells.forEach((p,i)=>{const col=i%6,row=Math.floor(i/6),x=cw*.65+col*cw,y=520+row*560;c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x-cw*.45,y,cw*.9,2);p[1](x,y);tag(c,p[0],x,y+46,'center')});
+ },'Coral ribs are the big repeating piece: they arch up and over to make the halls, and stand alone on the horizon. Everything sits on the flat tile, whose water depth follows the tide. The tide mark (white dashes) is painted on every vertical piece at knee height.');
+
+sec('s2','States','left to right in time',1680,c=>{bands(c,0,0,W,1680,DK);const k=50,cols=[420,860,1300,1740];
+ const rows=[
+  ['Tide (whole flat)','a 4-minute cycle; never deep enough to drown',['low: ankle-deep','rising','high: knee-deep','draining'],(i,x,y)=>{const d=[.15,.5,.9,.5][i];c.fillStyle=AQ.sand;c.fillRect(x-k*2,y+k*.4,k*4,k*.6);flat(c,x-k*2,y+k*.4-d*k,k*4,d*k+k*.6,d>.6?1:0,20+i);player(c,x,y+k*.4,k*.9);tideMark(c,x-k*2,y+k*.4,k*4,k)}],
+  ['Tide pool (aqua_r1)','touch grants Aqua; heal the crab-thing and the coral parts',['wounded','healing','healed: climbs out','coral parts'],(i,x,y)=>{if(i<3){tidePoolCrab(c,x,y+k*.6,k*.45,i===2?'healed':'wounded');if(i===1){c.save();c.globalCompositeOperation='lighter';G(c,x,y+k*.6,k*1.2,AQ.heal,.7);c.restore()}}else{coralRib(c,x-k*1.6,y+k,k*.5,6,30,-1);coralRib(c,x+k*1.6,y+k,-k*.5,6,31,-1)}}],
+  ['Two halls and a sluice (aqua_r2)','lower A, pull the lever, raise A, swim up to the high exit',['A flooded, B dry','A lowered: lever reachable','lever pulled: ledge opens','A raised: swim up'],(i,x,y)=>{const lvl=[.85,.15,.15,1][i];c.fillStyle=AQ.coralD;c.fillRect(x-k*2.2,y-k*.6,k*.15,k*2);c.fillRect(x+k*2.05,y-k*.6,k*.15,k*2);c.fillRect(x-k*.08,y-k*.6,k*.16,k*2);bands(c,x-k*2.05,y+k*1.4-lvl*k*1.8,k*1.97,lvl*k*1.8,[AQ.seaL,AQ.sea]);const lb2=[.1,.85,.85,.05][i];bands(c,x+k*.08,y+k*1.4-lb2*k*1.8,k*1.97,lb2*k*1.8,[AQ.seaL,AQ.sea]);lever(c,x-k*1.4,y+k*1.4,k*.6,i>=2?1:0);c.fillStyle=i>=2?AQ.gold:'#4a4a44';c.fillRect(x-k*2.05,y-k*.5,k*.6,k*.12);tag(c,'A',x-k,y-k*.75,'center');tag(c,'B',x+k,y-k*.75,'center')}],
+  ['Wounded door (aqua_r3)','heal it and it opens; hitting it does nothing',['cracked, weeping','healing','healed','open'],(i,x,y)=>{woundedDoor(c,x,y+k*1.4,k*.6,[0,.5,.95,1][i]);if(i===1){c.save();c.globalCompositeOperation='lighter';G(c,x,y+k*.2,k*1.4,AQ.heal,.6);c.restore()}}],
+  ['Sludge channel (aqua_r4)','cleansed one segment at a time; each becomes current that carries you 10 m',['sludge','cleansing','current','current carries you'],(i,x,y)=>{sludge(c,x-k*2,y+k*.4,k*4,k*1.1,[0,.5,1,1][i],40+i);if(i===3)player(c,x,y+k*.8,k*.8)}],
+  ['Tide gate (aqua_r6)','Aqua holds it (energy drains); Hoarfrost freezes the wave 6 s; both make an arch for 20 s',['pouring','held back by Aqua','frozen wall, 6 s','frozen arch, 20 s'],(i,x,y)=>tideWave(c,x,y+k*1.4,k*.7,['pour','held','frozen','arch'][i])]];
+ rows.forEach((r,ri)=>{const y=150+ri*260;tag(c,r[0],48,y-60);mono(c,r[1],40,y-30);r[2].forEach((s,i)=>{const x=cols[i]+300;r[3](i,x,y+20);mono(c,s,x,y+150,'center','rgba(255,250,240,.85)',14)});c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,y+172,W,2)});
+ },'Heals show as pale sea-green light; pushes and pulls of water show as Aqua blue rings. The count door in r5 is lit by one rose lamp per wounded thing still in the labyrinth, and opens at zero.');
+
+sec('s3','Conductive surfaces','what carries Volt (built-game rules)',780,c=>{greenSky(c,0,0,W,560,50);const gy=560;
+ const segs=[['Low tide: puddles',0,(x,w)=>{c.fillStyle=AQ.sand;c.fillRect(x,gy,w,220);for(let i=0;i<3;i++){c.fillStyle=AQ.sea;c.beginPath();c.ellipse(x+w*(.2+i*.3),gy+30,w*.1,10,0,0,7);c.fill()}}],['High tide: one pool',2,(x,w)=>{flat(c,x,gy,w*3,220,1,51)}],['',2,()=>{}],['',2,()=>{}],['Wet sand',3,(x,w)=>{bands(c,x,gy,w,220,[AQ.sand,AQ.sandW]);c.fillStyle='rgba(60,100,150,.3)';c.fillRect(x,gy,w,220)}],['Coral and stone',0,(x,w)=>{c.fillStyle=AQ.sand;c.fillRect(x,gy,w,220);coralWall(c,x,gy+40,w,60,52)}],['Frozen wave',0,(x,w)=>{c.fillStyle=AQ.seaD;c.fillRect(x,gy,w,220);iceBlock(c,x+10,gy-16,w-20,30,53)}]];
+ const LBL=['separate puddles: only the one you hit','yes: the whole connected flat','','','yes, within 8 m of the spark','no','no: ice never carries'];
+ const sw=W/7;segs.forEach((s,i)=>{if(s[0]){const x=i*sw,w=i===1?sw*3:sw;s[2](x,sw)}});segs.forEach((s,i)=>{if(!s[0])return;const x=i*sw,w=i===1?sw*3:sw;tag(c,s[0],x+w/2,gy+80,'center');tag(c,LBL[i],x+w/2,gy+114,'center',s[1]?AQ.volt:'#fff')});
+ voltArc(c,[[sw*1+20,gy+6],[sw*2.5,gy+10],[sw*4-10,gy+6]],54);c.save();c.globalCompositeOperation='lighter';G(c,sw*2.5,gy+10,sw*1.4,AQ.volt,.3);c.restore();
+ player(c,sw*1.2,gy+10,90,{pose:'cast',power:AQ.volt});enemy(c,sw*2.3,gy+14,90,'thrall','broken');enemy(c,sw*3.3,gy+14,90,'binder','broken');enemy(c,sw*.5,gy,90,'thrall','idle');
+ tag(c,'a spark at high tide shocks everyone on the flat, you too',sw*2.5,gy-260,'center',AQ.volt);tag(c,'low tide: the next puddle is safe',sw*.5,gy-210,'center');
+ tag(c,'Rule from the built game: water carries across the whole connected pool. At high tide the flat is one pool.',40,50);
+ },'This is the big Volt idea in the Shallows: the tide changes what is connected. At low tide the flat breaks into puddles and a spark stays in the one it lands in; at high tide the whole flat is one pool and a spark reaches every body standing in it, the player included. Hoarfrost ice never carries, so a frozen strip is a safe path. Sludge is not on the rule list from the build; I drew it as not carrying. The elements thread should confirm.');
+
+sec('s4','Breakables','whole, cracked, broken',820,c=>{bands(c,0,0,W,820,DK);const k=70;
+ const B=[['AQ_brk_blister','Sludge blister','any hit bursts it into a slow patch 3 m across for 6 s; Aqua cleanses it with no burst. Use it on foes',(st,x,y)=>sludgeBlister(c,x,y,k,st)],
+  ['AQ_brk_coral','Coral branch','any hit; blocks side ways in the halls, never the main path',(st,x,y)=>coralBranch(c,x,y,k,st)],
+  ['AQ_brk_clam','Giant clam','Hoarfrost or a blunt hit pries it; a pearl or a tonic inside',(st,x,y)=>clamCache(c,x,y,k,st)]];
+ const st=['whole','cracked','shattered'];B.forEach((b,ri)=>{const y=200+ri*230;tag(c,b[1],48,y-50);mono(c,b[0],40,y-20);lb(c,b[2],40,y+8,'left','400 16px "Source Sans 3",sans-serif','rgba(255,250,240,.8)');st.forEach((s,i)=>{const x=1300+i*360;b[3](s,x,y+50);mono(c,s,x,y+90,'center')})});
+ },'Kindness applies to things, not breakables: breaking coral or clams does not count as wounding. Only creatures and the wounded door count toward the r5 door.');
+
+sec('s5','Sites on the flat','plan, 900 x 400 m, 1 m = 2 px; the walk runs left to right',1000,c=>{bands(c,0,0,W,1000,DK);const ox=120,oy=420,s=1.6;flat(c,ox,oy-200*s,900*s+120,400*s,0,60);
+ const P=(x,z)=>[ox+z*s+60,oy-x*s];
+ for(let i=0;i<18;i++){const [x,y]=P(-180+((i*61)%360),40+i*48);c.fillStyle=AQ.coral;c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+ const S=[['aqua_r1','The Tide Pool',0,30,12],['aqua_r2','Rising Water',0,140,40],['aqua_r3','The Wounded Door',-40,230,10],['aqua_r4','Sludge Channel',0,330,35],['aqua_r5','The Wounded Hall',0,440,25],['aqua_r6','Tide Gate',0,560,30],['keeper_drowned_mercy','The Drowned Mercy',0,700,35]];
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.setLineDash([10,10]);c.beginPath();S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+ S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);c.fillStyle=i===6?hfa(AQ.heal,.35):'rgba(255,255,255,.22)';c.beginPath();c.arc(x,y,q[4]*s,0,7);c.fill();c.strokeStyle=i===6?AQ.heal:'rgba(255,255,255,.7)';c.lineWidth=2;c.stroke();tag(c,q[1],x-60,y+(i%2?q[4]*s+30:-q[4]*s-14))});
+ const [sx,sy]=P(0,760);c.fillStyle=AQ.coralR;c.beginPath();c.moveTo(sx-14,sy+20);c.lineTo(sx,sy-60);c.lineTo(sx+14,sy+20);c.fill();tag(c,'coral spire: always on the horizon',sx-150,sy+60);
+ const N=[['aqua_r1','AQ_pool_tide, wounded crab-thing'],['aqua_r2','AQ_hall_coral A and B, AQ_sluice, AQ_lever; Pyre-ward adept in B, thrall'],['aqua_r3','AQ_door_wounded in AQ_wall_reef'],['aqua_r4','AQ_channel_sludge (60 m, six segments), AQ_brk_blister; 2 Binders, thrall'],['aqua_r5','AQ_hall_coral, AQ_door_count; wounded thralls (2 to 5)'],['aqua_r6','AQ_gate_tide in AQ_wall_reef (25 m)'],['keeper','lagoon radius 35, AQ_pool_warm rim, AQ_reset_stone']];
+ N.forEach((n,i)=>{const x=60+(i%3)*740,y=850+Math.floor(i/3)*52;mono(c,n[0],x,y-6,'left',AQ.heal,15);lb(c,n[1],x,y+16,'left','400 16px "Source Sans 3",sans-serif')});
+ },'The flat is open and horizontal with sites 90 to 120 m apart. The coral spire over the Mercy\'s lagoon is always on the horizon, and the coral ribs of distant halls break the skyline on the way.');
+
+sec('s6','The Drowned Mercy\'s lagoon','keeper_drowned_mercy: radius 35 m',1000,c=>{greenSky(c,0,0,W,1000,70);
+ const cx=380,cy=520,r=35*9;c.fillStyle=AQ.sand;c.beginPath();c.arc(cx,cy,r+26,0,7);c.fill();c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();flat(c,cx-r,cy-r,r*2,r*2,1,71);c.restore();
+ c.fillStyle=hfa(AQ.coralR,.8);for(let i=0;i<10;i++){const a=i/10*6.28;c.beginPath();c.arc(cx+Math.cos(a)*(r+12),cy+Math.sin(a)*(r+12),10,0,7);c.fill()}
+ c.fillStyle='rgba(234,240,232,.7)';c.beginPath();c.ellipse(cx,cy-r*.25,r*.38,r*.22,0,0,7);c.fill();
+ [0,1,2,3,4].forEach(i=>{const a=Math.PI*(.15+i*.175);const bx=cx+Math.cos(a+Math.PI)*r*.82,by=cy-Math.sin(a+Math.PI)*r*.82;c.fillStyle=i===0?AQ.heal:AQ.sludge;c.beginPath();c.ellipse(bx,by,24,12,0,0,7);c.fill();c.strokeStyle=AQ.stoneL;c.lineWidth=4;c.stroke()});
+ c.fillStyle='#fff';c.beginPath();c.arc(cx,cy+r*.62,12,0,7);c.fill();c.fillStyle=AQ.stone;c.fillRect(cx-12,cy+r+6,24,24);
+ tag(c,'the Mercy, half in the water',cx-90,cy-r*.52);tag(c,'five poisoned basins round the rim (one cleaned)',cx-r*.9,cy+r*.2);tag(c,'player',cx+20,cy+r*.62+6);tag(c,'reset stone',cx+18,cy+r+26);tag(c,'whole lagoon is one pool: Volt reaches all of it',cx-r,cy-r-34,'left',AQ.volt);
+ const vx=820,vw=W-vx-40,gy=790;c.save();c.beginPath();c.rect(vx,40,vw,920);c.clip();greenSky(c,vx,40,vw,gy-40,72);
+ const [spx,spy]=[vx+vw*.78,gy-20];c.fillStyle=AQ.coralR;c.beginPath();c.moveTo(spx-60,spy);c.lineTo(spx-10,40);c.lineTo(spx+40,spy);c.fill();c.fillStyle=AQ.coral;c.beginPath();c.moveTo(spx-60,spy);c.lineTo(spx-10,40);c.lineTo(spx-20,spy);c.fill();
+ for(let i=0;i<4;i++)coralRib(c,vx+120+i*60,gy-40,18,16-i*2,80+i);
+ flat(c,vx,gy-40,vw,260,1,73);
+ wardRing1(c,vx+vw*.6,gy,380,AQ.pyre,.3);drownedMercy(c,vx+vw*.6,gy,118);basin(c,vx+vw*.1,gy+110,120,1);basin(c,vx+vw*.93,gy+110,120,0);player(c,vx+vw*.25,gy+20,118,{pose:'cast',power:AQ.aquaL});
+ c.save();c.globalCompositeOperation='lighter';G(c,vx+vw*.25+70,gy-110,80,AQ.heal,.6);c.restore();
+ c.restore();lb(c,'Plan',40,60,'left','700 22px "Source Sans 3",sans-serif');tag(c,'View from the south: phase 1, Pyre ward; one basin cleaned',vx+8,30);
+ tag(c,'cleaning a basin is not an attack: the ward does not matter',vx+vw*.25-80,gy-260,'left',AQ.heal);tag(c,'clean (blue)',vx+vw*.1-40,gy+170);tag(c,'poisoned',vx+vw*.93-60,gy+170);
+ },'The lagoon is a sunken circle of knee-deep water ringed with rose coral and three warm pools, with the coral spire behind the Mercy. Five poisoned basins sit round the rim, black with sludge, and turn clear blue when cleaned with Aqua while dodging its thrashing. As basins are cleaned the black veins on the Mercy fade. This follows the Keeper Fight Looks page and the scripted fight.');
+
+sec('s7','Drowned Mercy: phases and the cleanse','two ways to win',640,c=>{bands(c,0,0,W,640,DK);const pw=W/4;
+ const P=[['Phase 1: Pyre ward','Aqua or Hoarfrost answers',AQ.pyre,AQ.aquaL,0],['Phase 2: against your breaking power','after Aqua: Hoarfrost ward (Pyre answers)',AQ.frost,AQ.pyre,0],['Phase 3: leans on your most-used power','',AQ.aqua,'#ffffff',0],['The cleanse: clean all five basins','it sinks and rests (the good tag)',AQ.heal,AQ.heal,5]];
+ P.forEach((p,i)=>{const x0=i*pw,gy=500;c.save();c.beginPath();c.rect(x0+8,8,pw-16,624);c.clip();greenSky(c,x0,0,pw,gy,90+i);flat(c,x0,gy-30,pw,170,1,95+i);
+  if(i<3){wardRing1(c,x0+pw*.62,gy,200,p[2],i);drownedMercy(c,x0+pw*.62,gy,64);for(let j=0;j<5;j++)basin(c,x0+40+j*(pw-80)/5+20,gy+100,50,j<i?1:0);player(c,x0+pw*.18,gy+10,64,{pose:'cast',power:p[3]})}
+  else{c.save();c.globalAlpha=.55;drownedMercy(c,x0+pw*.6,gy+70,64);c.restore();for(let j=0;j<5;j++)basin(c,x0+40+j*(pw-80)/5+20,gy+100,50,1);player(c,x0+pw*.18,gy+10,64)}
+  c.restore();tag(c,p[0],x0+34,50);if(p[1])mono(c,p[1],x0+26,82,'left','rgba(255,250,240,.85)');c.fillStyle=p[2];c.fillRect(x0+26,96,60,10)});
+ },'Either win clears the labyrinth. Basins cleaned so far stay clean across phases (shown counting up along the bottom). In the cleanse ending it sinks lower into the lagoon, the black veins gone, and the water clears.');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

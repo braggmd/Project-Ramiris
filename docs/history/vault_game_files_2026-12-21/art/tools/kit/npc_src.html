@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPC Wardrobe Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a;--accInk:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:30px 0 4px}h3{font:700 17px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:780px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.card p{margin:4px 0 8px;color:var(--mute);font-size:14px}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+.names{display:grid;gap:4px;margin-top:6px;font-size:13px}
+.names div{display:flex;gap:8px;flex-wrap:wrap}.names code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.chips{display:flex;gap:4px;align-items:center}.chips i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+.hide{display:none}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · NPC wardrobe kit v1 · DRAFT</div><h1>NPC Wardrobe Kit</h1>
+<p class="lede">Hair and clothes for the city's people, by district and by job, plus the companions' outfit variants. Each figure is a kit recipe the crowd system can roll: a body, a garment, a palette and one or two props. Same Workshop toon look as the creator: three flat bands, no outlines, Blend proportions.</p></header>
+<nav id="nav"></nav>
+<div id="out"></div>
+<h2 id="rules">How the crowd rolls a person</h2>
+<div class="tw"><table>
+<tr><th>Step</th><th>Rule</th></tr>
+<tr><td>1. District</td><td>Pick the district palette (four dyes and one accent). Passers-by from other districts can appear at 15%, in their own palette.</td></tr>
+<tr><td>2. Job</td><td>Regulars take the job kit for their post (garment, hat, prop). Passers-by take the district's resident kit.</td></tr>
+<tr><td>3. Body</td><td>Body A or B 50/50; age child 12%, teen 12%, adult 50%, middle 16%, elder 10%; build and height random inside the creator's ranges.</td></tr>
+<tr><td>4. Hair</td><td>From the district's hair weights (table below), colour from the 12 creator colours. Hats and hoods override hair when the job has one.</td></tr>
+<tr><td>5. Time and weather</td><td>Night adds hoods and scarves at 40%. Snow adds a cloak. Festival days add the Ring sash to 30% of everyone.</td></tr>
+<tr><td>6. Named people</td><td>Named NPCs never roll. They use a fixed recipe and a hero-tier face.</td></tr>
+</table></div>
+<h2>Hair weights by district</h2>
+<div class="tw"><table id="hairT"></table></div>
+<footer>Kit ids follow <code>KT_npc_&lt;district&gt;_&lt;role&gt;</code> and <code>KT_comp_&lt;name&gt;_&lt;variant&gt;</code>. Power colours stay off ordinary clothes; only a companion's power tip carries one. Figures are 2D stand-ins for the 3D kit.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+const D=[
+{id:'lumen',n:'Lumen Ring',d:'Arcades and the festival square. Warm dyes, sashes, the most colour in the city.',pal:['#a8733c','#e8dcc0','#8a4a2a','#2e5a5a','#d9a23a'],hair:{short:2,long:3,braid:3,bun:2,curls:2,crop:1},
+ r:[['vendor','Arcade vendor',{garment:'apron',c1:'#8a4a2a',c2:'#e8dcc0',hair:'bun',hairC:4,skin:3,body:'A',prop:'basket'}],['chime','Chime-seller',{garment:'coat',c1:'#2e5a5a',c2:'#e8dcc0',sash:'#d9a23a',hat:'cap',hatC:'#a8733c',hair:'short',hairC:1,skin:7,body:'B',prop:'chimes'}],['reveller','Festival-goer',{garment:'dress',c1:'#a8733c',c2:'#e8dcc0',sash:'#d9a23a',hair:'braid',hairC:8,skin:1,body:'A',pose:'wave'}],['lamplighter','Lamplighter',{garment:'coat',c1:'#3a3040',c2:'#a8733c',hat:'brim',hatC:'#2b2d3a',hair:'long',hairC:2,skin:4,body:'A',prop:'pole'}],['child','Street child',{age:'child',garment:'tunic',c1:'#8a4a2a',c2:'#e8dcc0',hair:'curls',hairC:3,skin:9,body:'B'}]]},
+{id:'spine',n:'Citadel Spine',d:'The Guard, grey stone and the bells. Blue-grey and steel; little colour besides the Guard cape.',pal:['#4a5a72','#7a7e88','#2b2d3a','#d8ccb4','#6a7ea0'],hair:{short:4,crop:4,bun:2,braid:1,shaved:2},
+ r:[['guard','Guard',{garment:'plate',c1:'#4a5a72',c2:'#d8ccb4',metal:'#8a8e98',cape:'#6a7ea0',helm:'#7a7e88',hair:'crop',hairC:1,skin:5,body:'B',prop:'spear'}],['guard_b','Guard, off duty',{garment:'tunic',c1:'#4a5a72',c2:'#d8ccb4',cape:'#6a7ea0',hair:'bun',hairC:2,skin:2,body:'A',prop:'sword'}],['bell','Bell-ringer',{garment:'robe',c1:'#2b2d3a',c2:'#7a7e88',hair:'shaved',hairC:10,skin:6,body:'B',age:'elder',prop:'rope'}],['clerk','Guard clerk',{garment:'coat',c1:'#4a5a72',c2:'#d8ccb4',hair:'short',hairC:0,skin:8,body:'A',prop:'scroll'}],['mason','Stonemason',{garment:'apron',c1:'#7a7e88',c2:'#a89a88',hat:'cap',hatC:'#5a5e66',hair:'short',hairC:3,skin:3,body:'B',prop:'hammer',build:.8}]]},
+{id:'crown',n:'Crown Terraces',d:'The Great Houses and the gardens. House colours on servants; long cuts and fine cloth on the families.',pal:['#d9a23a','#e8dcc0','#4a2e48','#2e4a32','#a8a8b0'],hair:{long:4,bun:4,braid:3,short:2,curls:1},
+ r:[['solari','House Solari',{garment:'coat',c1:'#e8dcc0',c2:'#d9a23a',lining:'#d9a23a',hair:'long',hairC:7,skin:1,body:'A',build:.2}],['veyra','House Veyra',{garment:'coat',c1:'#4a2e48',c2:'#a8a8b0',lining:'#a8a8b0',hair:'bun',hairC:0,skin:6,body:'A',circlet:1}],['thalor','House Thalor',{garment:'coat',c1:'#2e4a32',c2:'#b08a4a',lining:'#b08a4a',hair:'short',hairC:10,skin:4,body:'B',age:'middle'}],['servant','House servant',{garment:'apron',c1:'#2b2d3a',c2:'#e8dcc0',sash:'#d9a23a',hair:'bun',hairC:5,skin:8,body:'A',prop:'book'}],['gardener','Gardener',{garment:'tunic',c1:'#4a5a3a',c2:'#d8ccb4',hat:'brim',hatC:'#a8733c',hair:'short',hairC:4,skin:5,body:'B',prop:'basket',propC:'#6a9a4a'}]]},
+{id:'inkward',n:'Inkward',d:'Scholars, the academy and the observatory. Indigo and ink black, ink-stained sleeves, satchels and books.',pal:['#2e3a6a','#1c1e2a','#d8ccb4','#6a5a3a','#5a6a9a'],hair:{short:3,long:3,bun:3,braid:2,curls:2,crop:1},
+ r:[['scholar','Scholar',{garment:'robe',c1:'#2e3a6a',c2:'#d8ccb4',hair:'short',hairC:10,skin:3,body:'B',age:'elder',prop:'book'}],['student','Academy student',{garment:'coat',c1:'#5a6a9a',c2:'#d8ccb4',satchel:1,hair:'curls',hairC:2,skin:9,body:'A',age:'teen'}],['observer','Observatory keeper',{garment:'robe',c1:'#1c1e2a',c2:'#5a6a9a',scarf:'#5a6a9a',hair:'long',hairC:11,skin:6,body:'A',prop:'staff'}],['copyist','Copyist',{garment:'tunic',c1:'#d8ccb4',c2:'#2e3a6a',sleeve:'#2e3a6a',hair:'bun',hairC:1,skin:2,body:'A',prop:'scroll'}],['tutor','Tutor',{garment:'coat',c1:'#6a5a3a',c2:'#d8ccb4',hair:'short',hairC:3,skin:7,body:'B',age:'middle',prop:'book',propC:'#2e3a6a'}]]},
+{id:'warren',n:'Warrenrow',d:'The poor quarter, the Almoner\'s halls and the Rabbit Folk below. Faded, patched, layered; hoods and shawls.',pal:['#6a6458','#8a7a62','#4a4038','#6e2a26','#a89a78'],hair:{short:3,long:2,crop:3,curls:2,braid:2,shaved:2},
+ r:[['resident','Resident',{garment:'tunic',c1:'#6a6458',c2:'#a89a78',hood:'#4a4038',hair:'short',hairC:2,skin:5,body:'B'}],['almoner','Almoner\'s helper',{garment:'robe',c1:'#d8ccb4',c2:'#6e2a26',sash:'#6e2a26',hair:'bun',hairC:3,skin:4,body:'A',prop:'basket',propC:'#c8a060'}],['child','Child',{age:'child',garment:'tunic',c1:'#8a7a62',c2:'#a89a78',hair:'crop',hairC:1,skin:3,body:'A'}],['rabbit','Rabbit Folk',{garment:'tunic',c1:'#5a5040',c2:'#a89a78',ears:'rabbit',fur:'#a89078',hair:'short',hairC:5,skin:4,body:'A',scarf:'#6a6458'}],['elder','Elder',{garment:'dress',c1:'#4a4038',c2:'#a89a78',scarf:'#6e2a26',hair:'bun',hairC:11,skin:7,body:'A',age:'elder'}]]},
+{id:'dust',n:'Dustveil',d:'The market and the main gate. Stalls by day, the Syndicates by night. Sun-faded ochres; night crews in charcoal.',pal:['#a8733c','#c8955a','#d8ccb4','#2b2d3a','#2e5a5a'],hair:{short:3,crop:2,braid:2,bun:2,long:2,curls:2,shaved:1},
+ r:[['stall','Stall-keeper',{garment:'apron',c1:'#a8733c',c2:'#d8ccb4',scarf:'#2e5a5a',hair:'braid',hairC:0,skin:8,body:'A',prop:'basket'}],['fish','Fish-row seller',{garment:'apron',c1:'#4a5a72',c2:'#2e5a5a',hat:'cap',hatC:'#2e5a5a',hair:'short',hairC:4,skin:3,body:'B',prop:'fish'}],['mapseller','Map seller',{garment:'coat',c1:'#c8955a',c2:'#d8ccb4',satchel:1,hat:'brim',hatC:'#6a4a32',hair:'long',hairC:5,skin:5,body:'B',prop:'scroll'}],['syndicate','Syndicate runner (night)',{garment:'coat',c1:'#2b2d3a',c2:'#4a4038',scarf:'#2b2d3a',hood:'#1c1e2a',hair:'crop',hairC:0,skin:6,body:'A'}],['gate','Gate Guard',{garment:'plate',c1:'#4a5a72',c2:'#d8ccb4',metal:'#8a8e98',hat:'cap',hatC:'#4a5a72',hair:'short',hairC:2,skin:10,body:'B',prop:'spear'}]]},
+{id:'vein',n:'Veinworks',d:'Smoke, cranes, docks and the crystal works. Soot greys and leather, rolled sleeves, caps and harness.',pal:['#4a4e56','#5a4432','#6a6e78','#8a4a2a','#c8b890'],hair:{crop:4,short:4,shaved:3,bun:2,braid:1},
+ r:[['crane','Crane crew',{garment:'tunic',c1:'#4a4e56',c2:'#c8b890',sash:'#5a4432',hat:'cap',hatC:'#5a4432',hair:'crop',hairC:1,skin:6,body:'B',build:.7,prop:'rope'}],['dock','Dock hand',{garment:'tunic',c1:'#c8b890',c2:'#4a4e56',scarf:'#8a4a2a',hair:'shaved',hairC:0,skin:10,body:'B',build:.9}],['crystal','Crystal worker',{garment:'apron',c1:'#4a4e56',c2:'#5a4432',hair:'bun',hairC:2,skin:2,body:'A',prop:'hammer'}],['smith','Smith',{garment:'apron',c1:'#6a6e78',c2:'#5a4432',hair:'short',hairC:0,skin:8,body:'B',build:1,prop:'hammer',age:'middle'}],['foreman','Foreman',{garment:'coat',c1:'#5a4432',c2:'#c8b890',hat:'brim',hatC:'#3a3640',hair:'short',hairC:10,skin:4,body:'A',age:'middle',prop:'scroll'}]]},
+{id:'civic',n:'Civic heart',d:'The Council Hall and its square. Long formal coats, seals, messengers at a run.',pal:['#2b2d3a','#6e2a26','#d8ccb4','#967848','#4a5a72'],hair:{short:4,bun:3,long:2,braid:2,crop:1},
+ r:[['councillor','Councillor',{garment:'coat',c1:'#2b2d3a',c2:'#d8ccb4',sash:'#6e2a26',lining:'#6e2a26',hair:'short',hairC:10,skin:5,body:'B',age:'elder'}],['clerk','Hall clerk',{garment:'coat',c1:'#4a5a72',c2:'#d8ccb4',hair:'bun',hairC:2,skin:3,body:'A',prop:'scroll'}],['runner','Messenger',{garment:'tunic',c1:'#6e2a26',c2:'#d8ccb4',satchel:1,hair:'crop',hairC:6,skin:2,body:'B',age:'teen'}],['petitioner','Petitioner',{garment:'dress',c1:'#967848',c2:'#d8ccb4',scarf:'#4a5a72',hair:'long',hairC:1,skin:9,body:'A'}]]},
+{id:'park',n:'Parkside',d:'The middle class. Clean, practical, a little proud: waistcoats, good boots, one nice colour each.',pal:['#4a5a3a','#d8ccb4','#2e3a6a','#8a4a2a','#e8dcc0'],hair:{short:3,long:3,bun:2,braid:2,curls:2,crop:2},
+ r:[['shopkeeper','Shopkeeper',{garment:'apron',c1:'#2e3a6a',c2:'#e8dcc0',hair:'short',hairC:3,skin:4,body:'B',age:'middle'}],['family','Parent',{garment:'dress',c1:'#4a5a3a',c2:'#e8dcc0',hair:'braid',hairC:5,skin:6,body:'A'}],['kid','Child',{age:'child',garment:'tunic',c1:'#8a4a2a',c2:'#e8dcc0',hair:'short',hairC:5,skin:6,body:'B'}],['walker','Evening walker',{garment:'coat',c1:'#8a4a2a',c2:'#d8ccb4',scarf:'#d8ccb4',hair:'long',hairC:7,skin:0,body:'A'}]]},
+{id:'farms',n:'East farms',d:'Fields and orchards outside the wall. Straw hats, undyed linen, earth browns.',pal:['#c8b07a','#d8ccb4','#6a5a3a','#4a5a3a','#a8733c'],hair:{short:3,braid:3,bun:2,long:2,crop:2},
+ r:[['farmer','Farmer',{garment:'tunic',c1:'#6a5a3a',c2:'#d8ccb4',hat:'brim',hatC:'#c8b07a',hair:'short',hairC:4,skin:5,body:'B',prop:'pitchfork'}],['hand','Farm hand',{garment:'apron',c1:'#d8ccb4',c2:'#a8733c',hair:'braid',hairC:6,skin:3,body:'A',prop:'basket',propC:'#c84a2a'}],['picker','Orchard picker',{garment:'dress',c1:'#4a5a3a',c2:'#d8ccb4',scarf:'#a8733c',hair:'bun',hairC:3,skin:7,body:'A',age:'teen'}],['old','Old farmer',{garment:'tunic',c1:'#6a5a3a',c2:'#c8b07a',hat:'brim',hatC:'#a8733c',hair:'short',hairC:11,skin:8,body:'B',age:'elder'}]]},
+{id:'outskirts',n:'The Outskirts',d:'Settlers and the stables. Road wear: cloaks, hoods, scarves against dust.',pal:['#6a6458','#8a5a3a','#4a4038','#a89a78','#5a6a5a'],hair:{short:3,long:3,braid:3,crop:2,curls:1,mane:1},
+ r:[['settler','Settler',{garment:'coat',c1:'#6a6458',c2:'#a89a78',hood:'#4a4038',scarf:'#8a5a3a',hair:'long',hairC:2,skin:4,body:'A'}],['stable','Stablehand',{garment:'tunic',c1:'#8a5a3a',c2:'#a89a78',hair:'mane',hairC:5,skin:3,body:'B',prop:'rope'}],['drover','Drover',{garment:'coat',c1:'#5a6a5a',c2:'#a89a78',hat:'brim',hatC:'#4a4038',hair:'short',hairC:1,skin:9,body:'B',prop:'staff'}],['wagoner','Wagoner',{garment:'apron',c1:'#4a4038',c2:'#a89a78',hair:'braid',hairC:0,skin:7,body:'A',age:'middle'}]]},
+{id:'oldcastle',n:'Old Castle Town',d:'Below the King\'s house. Quiet, old money gone thin. Knights of the order pass in structured coats.',pal:['#2b2d3a','#4a2e2a','#d8ccb4','#E0442A','#7a7e88'],hair:{short:4,bun:2,long:2,braid:2,crop:2},
+ r:[['knight','Veiled Flame knight',{garment:'coat',c1:'#1c1e2a',c2:'#4a2e2a',lining:'#c84a2a',mask:'#1a1a22',hair:'short',hairC:0,skin:5,body:'B',prop:'sword'}],['knight_b','Knight, unmasked',{garment:'coat',c1:'#1c1e2a',c2:'#4a2e2a',lining:'#c84a2a',hair:'bun',hairC:2,skin:2,body:'A'}],['steward','Castle steward',{garment:'coat',c1:'#4a2e2a',c2:'#d8ccb4',hair:'short',hairC:11,skin:3,body:'B',age:'elder',prop:'scroll'}],['townsfolk','Townsperson',{garment:'dress',c1:'#7a7e88',c2:'#d8ccb4',scarf:'#4a2e2a',hair:'long',hairC:3,skin:6,body:'A'}]]},
+{id:'cult',n:'Cult (anywhere)',d:'Rank and file hide in plain clothes. The tells are the grey sash and the white-stone band at the wrist.',pal:['#7a7a78','#e8e6e0','#3a3836','#5a5a58','#6A3A8A'],hair:{short:3,crop:3,shaved:2,long:2,bun:2},
+ r:[['rank','Rank and file',{garment:'tunic',c1:'#5a5a58',c2:'#3a3836',sash:'#8a8a88',wrist:'#e8e6e0',hair:'shaved',hairC:1,skin:4,body:'B'}],['hidden','Hidden member',{garment:'apron',c1:'#a8733c',c2:'#d8ccb4',wrist:'#e8e6e0',hair:'bun',hairC:4,skin:6,body:'A',prop:'basket'}],['adept','Adept (tier 2)',{garment:'robe',c1:'#3a3836',c2:'#7a7a78',sash:'#8a8a88',wrist:'#e8e6e0',hood:'#2a2826',hair:'short',hairC:0,skin:3,body:'A'}],['wade','Army tabard (Wade\'s line)',{garment:'tabard',c1:'#2b2d3a',c2:'#7a7a78',metal:'#4a4e56',helm:'#4a4e56',hair:'short',hairC:2,skin:3,body:'B',prop:'sword',build:.8}]]}
+];
+const C=[
+{id:'saiya',n:'Saiya',v:[['road','Road',{garment:'dress',c1:'#2b2d3a',c2:'#2e3a6a',hood:'#2b2d3a',cape:'#2e3a6a',hair:'long',hairC:11,skin:2,body:'A',satchel:1}],['revealed','Revealed',{garment:'dress',c1:'#245CDC',c2:'#EAF4FF',circlet:1,hair:'long',hairC:11,skin:2,body:'A',pose:'cast',power:'#245CDC'}]]},
+{id:'kaelin',n:'Kaelin Windreed',v:[['road','Road',{garment:'coat',c1:'#8a9a5a',c2:'#c8b07a',cape:'#6a7a4a',satchel:1,hair:'long',hairC:9,skin:1,body:'A'}],['town','Town',{garment:'tunic',c1:'#c8b07a',c2:'#8a9a5a',scarf:'#6a7a4a',hair:'braid',hairC:9,skin:1,body:'A'}]]},
+{id:'lirael',n:'Lirael Mossvein',v:[['road','Road',{garment:'robe',c1:'#3a4a2e',c2:'#6a7a4a',scarf:'#4a5a3a',hair:'long',hairC:1,skin:5,body:'A',height:1.07,prop:'staff',propC:'#245CDC'}],['rest','At rest',{garment:'dress',c1:'#6a7a4a',c2:'#3a4a2e',hair:'bun',hairC:1,skin:5,body:'A',height:1.07,pose:'sit'}]]},
+{id:'rhen',n:'Rhen Windmane',v:[['road','Road',{garment:'coat',c1:'#8a6a4a',c2:'#5a4432',hair:'mane',hairC:5,skin:6,body:'B',build:.6,prop:'spear',propC:'#C77DFF'}],['winter','Winter',{garment:'coat',c1:'#6a5a4a',c2:'#5a4432',hood:'#a89078',cape:'#a89078',hair:'mane',hairC:5,skin:6,body:'B',build:.6,prop:'spear',propC:'#C77DFF'}]]},
+{id:'aldric',n:'Aldric Sterling',v:[['duty','On duty',{garment:'plate',c1:'#4a5a72',c2:'#d8ccb4',metal:'#8a8e98',cape:'#6a7ea0',hair:'short',hairC:10,skin:3,body:'B',age:'middle',build:.6,prop:'sword'}],['home','Off duty',{garment:'coat',c1:'#4a5a72',c2:'#d8ccb4',hair:'short',hairC:10,skin:3,body:'B',age:'middle',build:.6}]]},
+{id:'katrina',n:'Katrina Novák',v:[['work','Working',{garment:'apron',c1:'#6e2a26',c2:'#e8dcc0',scarf:'#a8733c',hair:'braid',hairC:3,skin:2,body:'A',prop:'basket'}],['festival','Festival',{garment:'dress',c1:'#6e2a26',c2:'#e8dcc0',sash:'#d9a23a',scarf:'#a8733c',hair:'braid',hairC:3,skin:2,body:'A',pose:'wave'}]]},
+{id:'irena',n:'Elder Irena Havel',v:[['council','Council',{garment:'robe',c1:'#5a5040',c2:'#a89a78',scarf:'#6e2a26',ears:'rabbit',fur:'#c8c0b0',hair:'bun',hairC:11,skin:4,body:'A',age:'elder',prop:'staff'}],['home','Below',{garment:'dress',c1:'#6a6458',c2:'#a89a78',ears:'rabbit',fur:'#c8c0b0',hair:'bun',hairC:11,skin:4,body:'A',age:'elder',pose:'sit'}]]},
+{id:'mirela',n:'Mirela Voss',v:[['rounds','On rounds',{garment:'coat',c1:'#3a3040',c2:'#a8733c',hat:'brim',hatC:'#2b2d3a',hair:'long',hairC:2,skin:7,body:'A',prop:'pole'}],['tavern','Tavern',{garment:'tunic',c1:'#a8733c',c2:'#3a3040',scarf:'#3a3040',hair:'long',hairC:2,skin:7,body:'A',pose:'sit'}]]}
+];
+const ACC={dusk:['#3a2c4a','#b8664a','#e8a870']};
+function backdrop(c,W,H,pal){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#33304a');g.addColorStop(.62,'#9a6050');g.addColorStop(.78,'#d89a6a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle=cmix(pal[0],'#2d2f4d',.65);for(let i=0;i<9;i++){const w=W/9;c.fillRect(i*w+6,H*(.36+((i*37)%5)*.04),w-12,H)}c.fillStyle='#4a4048';c.fillRect(0,H*.84,W,H*.16);c.fillStyle='rgba(0,0,0,.16)';for(let i=0;i<5;i++)c.fillRect(0,H*.84+i*i*3,W,1.5)}
+function full(o){return Object.assign({skin:SKIN[o.skin??3],hairC:HAIRC[o.hairC??2]},o,{skin:SKIN[o.skin??3],hairC:HAIRC[o.hairC??2]})}
+function lineup(list,pal,tall){const cv=document.createElement('canvas');const n=list.length;cv.width=Math.max(5,n)*230;cv.height=tall?560:520;const c=cv.getContext('2d');backdrop(c,cv.width,cv.height,pal);
+ list.forEach((it,i)=>drawPerson(c,(i+.5)*cv.width/n,cv.height*.93,cv.height*.43,full(it)));return cv}
+const out=document.getElementById('out'),nav=document.getElementById('nav');
+function sec(id,label){const b=document.createElement('button');b.textContent=label;b.dataset.id=id;b.onclick=()=>{document.getElementById('s-'+id).scrollIntoView({behavior:'smooth'})};nav.appendChild(b)}
+sec('districts','Districts');sec('companions','Companions');sec('rules','Crowd rules');
+let h=document.createElement('h2');h.id='s-districts';h.textContent='By district and job';out.appendChild(h);
+D.forEach(d=>{const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${d.n}</h3><div class="chips">${d.pal.map(x=>`<i style="background:${x}" title="${x}"></i>`).join('')}</div></div><p>${d.d}</p>`;
+ card.appendChild(lineup(d.r.map(r=>r[2]),d.pal));const nm=document.createElement('div');nm.className='names';nm.innerHTML='<div>'+d.r.map(r=>`<span>${r[1]} <code>KT_npc_${d.id}_${r[0]}</code></span>`).join(' · ')+'</div>';card.appendChild(nm);out.appendChild(card)});
+h=document.createElement('h2');h.id='s-companions';h.textContent='Companion outfit variants';out.appendChild(h);
+const p=document.createElement('p');p.className='note';p.textContent='Two looks each. The second is the one they wear in town, at rest or on a festival day; the first is the road look. Power tips carry the companion\'s power colour.';out.appendChild(p);
+for(let i=0;i<C.length;i+=2){const grp=C.slice(i,i+2);const card=document.createElement('div');card.className='card';const list=[];grp.forEach(cc=>cc.v.forEach(v=>list.push(v[2])));card.appendChild(lineup(list,['#4a4e63'],true));
+ const nm=document.createElement('div');nm.className='names';nm.innerHTML=grp.map(cc=>`<div><b>${cc.n}</b> ${cc.v.map(v=>`<span>${v[1]} <code>KT_comp_${cc.id}_${v[0]}</code></span>`).join(' · ')}</div>`).join('');card.appendChild(nm);out.appendChild(card)}
+const HS=['short','crop','long','braid','bun','curls','mane','shaved'];
+document.getElementById('hairT').innerHTML='<tr><th>District</th>'+HS.map(x=>`<th>${x}</th>`).join('')+'</tr>'+D.map(d=>{const t=Object.values(d.hair).reduce((a,b)=>a+b,0);return`<tr><td>${d.n}</td>`+HS.map(x=>`<td>${d.hair[x]?Math.round(100*d.hair[x]/t)+'%':'·'}</td>`).join('')+'</tr>'}).join('');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',e.target.id==='s-'+b.dataset.id||e.target.id===b.dataset.id))}),{rootMargin:'-40% 0px -55% 0px'});
+['s-districts','s-companions','rules'].forEach(id=>io.observe(document.getElementById(id)));
+document.querySelector('[data-id=rules]').onclick=()=>document.getElementById('rules').scrollIntoView({behavior:'smooth'});
+</script></body></html>

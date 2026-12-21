@@ -1,0 +1,983 @@
+From b64e2d4ba8c3839af0132a541195ef4745dbadbe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 21:46:39 +0000
+Subject: [PATCH] v9 systems (OPTION): seven virtue meters, ending gate (+1/-2,
+ main-story only), Virtues.EndingOpen; heart.json pair/main/turnedFrom
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/story/heart.json                  | 198 ++++++++++----
+ scripts/Remiris/Systems/HeartBands.cs  |  26 +-
+ scripts/Remiris/Systems/SystemsBoot.cs |   1 +
+ scripts/Remiris/Systems/SystemsData.cs |   1 +
+ scripts/Remiris/Systems/Virtues.cs     | 348 +++++++++++++++++++++++++
+ 5 files changed, 527 insertions(+), 47 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/Virtues.cs
+
+diff --git a/data/story/heart.json b/data/story/heart.json
+index f4a940f..35e7c9b 100644
+--- a/data/story/heart.json
++++ b/data/story/heart.json
+@@ -23,6 +23,17 @@
+       "evilShareAtLeast": 0.75
+     }
+   },
++  "endingGate": {
++    "source": "[Oriid Direct - 16:35 - 12/02/2026]; Claude/scripts/endings/ending_cycle.json",
++    "counts": "choices with main=true only",
++    "weights": {
++      "good": 1,
++      "evil": -2,
++      "neither": 0
++    },
++    "turned": "an evil pick on a choice with turnedFrom, after a good pick on that earlier choice, is -2 (so the pair nets -1)",
++    "pairs": "pair names the power whose virtue the choice tests: the meters read it, the gate does not"
++  },
+   "choices": [
+     {
+       "id": "major.01",
+@@ -32,7 +43,9 @@
+       "options": {
+         "good": "Help them up in public",
+         "neither": "Walk past; take the satchel"
+-      }
++      },
++      "pair": "aqua",
++      "main": true
+     },
+     {
+       "id": "major.02",
+@@ -43,7 +56,9 @@
+         "good": "Keep it",
+         "evil": "Break it to profit when it costs someone else",
+         "neither": "Break it when it costs only you"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": true
+     },
+     {
+       "id": "major.03",
+@@ -53,7 +68,9 @@
+       "options": {
+         "evil": "Use the fleeing crowd as a shield",
+         "neither": "Shield the bunks (Lantern) or break the pack (Iron)"
+-      }
++      },
++      "pair": "thrum",
++      "main": true
+     },
+     {
+       "id": "major.04",
+@@ -63,7 +80,9 @@
+       "options": {
+         "good": "Carry it down",
+         "neither": "Drop it"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": true
+     },
+     {
+       "id": "major.05",
+@@ -74,7 +93,9 @@
+         "good": "Talk him down",
+         "evil": "Break him and hand his sister to the Guard as leverage",
+         "neither": "Break him in public (Iron)"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": true
+     },
+     {
+       "id": "major.06",
+@@ -85,7 +106,9 @@
+         "good": "Rescue or pay, and save everyone in the house",
+         "evil": "Trade another family's location to the Cult",
+         "neither": "Trade a Cult lead (Deal)"
+-      }
++      },
++      "pair": "thrum",
++      "main": true
+     },
+     {
+       "id": "major.07",
+@@ -95,7 +118,9 @@
+       "options": {
+         "good": "Cleanse it",
+         "neither": "Fight it down"
+-      }
++      },
++      "pair": "aqua",
++      "main": true
+     },
+     {
+       "id": "major.08",
+@@ -106,7 +131,9 @@
+         "good": "Keep it (Open)",
+         "evil": "Sell it to the Shepherd's buyers",
+         "neither": "Report it to the Guard (Closed); leave it (Still Hidden)"
+-      }
++      },
++      "pair": "draw",
++      "main": true
+     },
+     {
+       "id": "major.09",
+@@ -116,7 +143,9 @@
+       "options": {
+         "evil": "Close the gate on civilians to save the ground",
+         "neither": "Cover the evacuation (Lantern) or counter-charge (Iron)"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": true
+     },
+     {
+       "id": "major.10",
+@@ -127,7 +156,9 @@
+         "good": "Share them with the Clans",
+         "evil": "Take them and pay the Clans nothing",
+         "neither": "Take them and pay in credit (Iron)"
+-      }
++      },
++      "pair": "thrum",
++      "main": true
+     },
+     {
+       "id": "major.11",
+@@ -138,7 +169,9 @@
+         "good": "Let it play through",
+         "evil": "Sell the shard to the Reader",
+         "neither": "Cut it short (Iron)"
+-      }
++      },
++      "pair": "volt",
++      "main": true
+     },
+     {
+       "id": "major.12",
+@@ -149,7 +182,9 @@
+         "good": "Heal it slowly",
+         "evil": "Burn it with the Grove's people still inside",
+         "neither": "Burn it after warning them (Iron)"
+-      }
++      },
++      "pair": "pyre",
++      "main": true
+     },
+     {
+       "id": "major.13",
+@@ -160,7 +195,9 @@
+         "good": "Go early",
+         "evil": "Sell the monastery's location to the Cult",
+         "neither": "Take the loot first"
+-      }
++      },
++      "pair": "volt",
++      "main": true
+     },
+     {
+       "id": "major.14",
+@@ -171,7 +208,9 @@
+         "good": "Finish and tell her",
+         "evil": "Use the name the Cult held him with against him",
+         "neither": "Keep his name from her (Ugly)"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": true
+     },
+     {
+       "id": "major.15",
+@@ -182,7 +221,9 @@
+         "good": "Pay her debts and break her ranks",
+         "evil": "Keep her ledger to own her people",
+         "neither": "Use the ledger under new leadership (Iron)"
+-      }
++      },
++      "pair": "thrum",
++      "main": true
+     },
+     {
+       "id": "major.16",
+@@ -193,7 +234,9 @@
+         "good": "Free the penned lines",
+         "evil": "Sell the pens back to the Cult",
+         "neither": "Take the pens as a convoy asset (Iron)"
+-      }
++      },
++      "pair": "draw",
++      "main": true
+     },
+     {
+       "id": "major.17",
+@@ -204,7 +247,9 @@
+         "good": "Cleanse the sludge",
+         "evil": "Field his hybrids",
+         "neither": "Take the formula and lock it away (Iron)"
+-      }
++      },
++      "pair": "aqua",
++      "main": true
+     },
+     {
+       "id": "major.18",
+@@ -215,7 +260,9 @@
+         "good": "Return the clauses",
+         "evil": "Keep the clauses to break seals yourself",
+         "neither": "Keep them sealed in the Scholars' vault (Iron)"
+-      }
++      },
++      "pair": "volt",
++      "main": true
+     },
+     {
+       "id": "major.19",
+@@ -226,7 +273,9 @@
+         "good": "Relight the true lamps",
+         "evil": "Keep the lamps burning people's light",
+         "neither": "Seize the network (Iron)"
+-      }
++      },
++      "pair": "pyre",
++      "main": true
+     },
+     {
+       "id": "major.20",
+@@ -237,7 +286,9 @@
+         "good": "Free her cast-out",
+         "evil": "Use her rolls to purge your rivals",
+         "neither": "Take the rolls and hand them to the Guard (Iron)"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": true
+     },
+     {
+       "id": "major.21",
+@@ -247,7 +298,9 @@
+       "options": {
+         "good": "Turn him in honestly",
+         "evil": "Take his ledger and frame a rival"
+-      }
++      },
++      "pair": "draw",
++      "main": false
+     },
+     {
+       "id": "major.22",
+@@ -257,7 +310,9 @@
+       "options": {
+         "good": "Give the light back to the lower city",
+         "evil": "Sell the ledger to the Cult's buyers"
+-      }
++      },
++      "pair": "thrum",
++      "main": false
+     },
+     {
+       "id": "major.23",
+@@ -267,7 +322,9 @@
+       "options": {
+         "good": "Burn it",
+         "evil": "Keep it"
+-      }
++      },
++      "pair": "pyre",
++      "main": false
+     },
+     {
+       "id": "major.24",
+@@ -278,7 +335,9 @@
+         "good": "Swear and keep it",
+         "evil": "Swear and break it later",
+         "neither": "Do not swear"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": true
+     },
+     {
+       "id": "major.25",
+@@ -287,7 +346,9 @@
+       "choice": "Shelter or Strike",
+       "options": {
+         "neither": "Both. The Vow is never good or evil"
+-      }
++      },
++      "pair": null,
++      "main": true
+     },
+     {
+       "id": "major.26",
+@@ -297,7 +358,9 @@
+       "options": {
+         "good": "Refuse",
+         "evil": "Kill him"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": false
+     },
+     {
+       "id": "major.27",
+@@ -307,7 +370,9 @@
+       "options": {
+         "good": "Spend the House's credit on the poor",
+         "evil": "Keep only the House's districts lit"
+-      }
++      },
++      "pair": "thrum",
++      "main": false
+     },
+     {
+       "id": "major.28",
+@@ -318,7 +383,9 @@
+         "good": "Shield the poor",
+         "evil": "Sell the shield to the highest bidder",
+         "neither": "Shield the key route (Iron)"
+-      }
++      },
++      "pair": "aqua",
++      "main": true
+     },
+     {
+       "id": "major.29",
+@@ -329,7 +396,9 @@
+         "good": "Cleanse it",
+         "evil": "Burn it with people inside",
+         "neither": "Burn it after it is cleared (Iron)"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": true
+     },
+     {
+       "id": "major.30",
+@@ -340,7 +409,10 @@
+         "good": "Refuse the Cult prisoner's death wish",
+         "evil": "Trade one innocent for the Almoner's ledger",
+         "neither": "Walk away"
+-      }
++      },
++      "pair": "thrum",
++      "main": true,
++      "turnedFrom": "major.15"
+     },
+     {
+       "id": "major.31",
+@@ -351,7 +423,10 @@
+         "good": "Bring him home (Good branch)",
+         "evil": "Kill him after he yields",
+         "neither": "Duel him (Bad branch); let him go (Ugly)"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": true,
++      "turnedFrom": "major.14"
+     },
+     {
+       "id": "major.32",
+@@ -362,7 +437,10 @@
+         "good": "Let her finish it",
+         "evil": "Take her Remiris for your own Dawnlight",
+         "neither": "Take Dawnlight as it is"
+-      }
++      },
++      "pair": "draw",
++      "main": true,
++      "turnedFrom": "major.13"
+     },
+     {
+       "id": "major.33",
+@@ -373,7 +451,9 @@
+         "good": "Light the seven-socket stair and climb (or hand Saiya the lamp); or hold the seal stone, or leave a sworn companion kneeling at it",
+         "evil": "Evil run: set a group's tokens in Cassius's iron ring (Iron Seal), or hold the lamp line until half the city is dark (Damnation)",
+         "neither": "Evil run: walk into the black seam with empty hands (Redemption)"
+-      }
++      },
++      "pair": null,
++      "main": true
+     },
+     {
+       "id": "major.34",
+@@ -383,7 +463,9 @@
+       "options": {
+         "evil": "Crown, keeping the Veiled Flame's knives for your enemies",
+         "neither": "Crown or Council"
+-      }
++      },
++      "pair": "draw",
++      "main": true
+     },
+     {
+       "id": "major.35",
+@@ -394,7 +476,9 @@
+         "good": "Broker a truce that shares it",
+         "evil": "Sell the other two to the Legion's guns",
+         "neither": "Take one side fairly"
+-      }
++      },
++      "pair": "thrum",
++      "main": false
+     },
+     {
+       "id": "major.36",
+@@ -405,7 +489,9 @@
+         "good": "Carry them to the Inkward archive for all to hear",
+         "evil": "Sell them to the Reader",
+         "neither": "Keep them hidden in the groves"
+-      }
++      },
++      "pair": "volt",
++      "main": false
+     },
+     {
+       "id": "major.37",
+@@ -416,7 +502,9 @@
+         "good": "Ride for whoever is in more danger",
+         "evil": "Sell the Clans' route to the highest House",
+         "neither": "Pick either side honestly"
+-      }
++      },
++      "pair": "aqua",
++      "main": false
+     },
+     {
+       "id": "major.38",
+@@ -427,7 +515,9 @@
+         "good": "Pay Brannoch's toll from your own goods",
+         "evil": "Take the cutters' ice and sell it",
+         "neither": "Let the cutters argue it out"
+-      }
++      },
++      "pair": "pyre",
++      "main": false
+     },
+     {
+       "id": "major.39",
+@@ -438,7 +528,9 @@
+         "good": "Keep his secret",
+         "evil": "Sell his name to the bounty board",
+         "neither": "Report him to the Guard"
+-      }
++      },
++      "pair": "aqua",
++      "main": false
+     },
+     {
+       "id": "major.40",
+@@ -449,7 +541,9 @@
+         "good": "Give it to the Legion to call their dead",
+         "evil": "Sell it to the Chandler's buyers",
+         "neither": "Give it to the Stormcallers to silence"
+-      }
++      },
++      "pair": "thrum",
++      "main": false
+     },
+     {
+       "id": "major.41",
+@@ -460,7 +554,9 @@
+         "good": "Take him to the city and keep him hidden",
+         "evil": "Show him in the Daymarket for coin",
+         "neither": "Leave him"
+-      }
++      },
++      "pair": "draw",
++      "main": false
+     },
+     {
+       "id": "major.42",
+@@ -471,7 +567,9 @@
+         "good": "Hear the Warren out and serve the sentence, or take the blame and free Nim",
+         "evil": "Leave Nim to them, or fight the Warren",
+         "neither": "Run"
+-      }
++      },
++      "pair": "draw",
++      "main": false
+     },
+     {
+       "id": "major.43",
+@@ -482,7 +580,9 @@
+         "good": "Fight Hadda one to one, or take the debt and spare Arlo",
+         "evil": "Leave Arlo to the Clan",
+         "neither": "Pay the blood-price, or ride off"
+-      }
++      },
++      "pair": "dawnlight",
++      "main": false
+     },
+     {
+       "id": "major.44",
+@@ -493,7 +593,9 @@
+         "good": "Mend the nets by hand, or take Odo's month of rowing",
+         "evil": "Leave Odo to be put ashore",
+         "neither": "Pay for the nets, or swim for it"
+-      }
++      },
++      "pair": "volt",
++      "main": false
+     },
+     {
+       "id": "major.45",
+@@ -504,7 +606,9 @@
+         "good": "Swear their silence, or take Bram's debt",
+         "evil": "Leave Bram to them",
+         "neither": "Owe them a favour, or run"
+-      }
++      },
++      "pair": "hoarfrost",
++      "main": false
+     },
+     {
+       "id": "major.46",
+@@ -515,7 +619,9 @@
+         "good": "Go to the hearing, or take the warrant and clear the clerk",
+         "evil": "Leave the clerk to be charged",
+         "neither": "Bribe the sergeant, or run"
+-      }
++      },
++      "pair": "volt",
++      "main": false
+     }
+   ]
+ }
+diff --git a/scripts/Remiris/Systems/HeartBands.cs b/scripts/Remiris/Systems/HeartBands.cs
+index 29ef36b..6eedffd 100644
+--- a/scripts/Remiris/Systems/HeartBands.cs
++++ b/scripts/Remiris/Systems/HeartBands.cs
+@@ -28,9 +28,20 @@ public static class HeartBands
+     /// <summary>Share of (weighted) good among good + evil picks. Thresholds match data/home/property.json heartLevels.</summary>
+     public static double AbsoluteGood = 0.75, Good = 0.55, Evil = 0.45, AbsoluteEvil = 0.25;
+ 
+-    public sealed class Choice { public string Id, Source, Text; public int Act; public Dictionary<string, string> Options = new(); }
++    public sealed class Choice
++    {
++        public string Id, Source, Text; public int Act; public Dictionary<string, string> Options = new();
++        /// <summary>The power whose virtue this stand tests (heart.json "pair"), "none" for a deliberate null (the Vow, the moon), or "" if the row has no field yet.</summary>
++        public string Pair = "";
++        /// <summary>A main-story stand that counts for the ending gate (heart.json "main"). Rows without the field count.</summary>
++        public bool Main = true;
++        /// <summary>The earlier choice this one can betray (heart.json "turnedFrom"), or "".</summary>
++        public string TurnedFrom = "";
++    }
+ 
+     public static List<Choice> Choices { get; private set; } = new();
++    /// <summary>Ending-gate weights from heart.json endingGate ([Oriid Direct - 16:35 - 12/02/2026]: +1 and -2).</summary>
++    public static int GateGood = 1, GateEvil = -2;
+     public static Dictionary<int, double> ActWeight { get; private set; } = new();
+     static bool _loaded, _hooked, _busy;
+ 
+@@ -59,14 +70,27 @@ public static class HeartBands
+                     Source = o.ContainsKey("source") ? o["source"].AsString() : "",
+                     Text = o.ContainsKey("choice") ? o["choice"].AsString() : "",
+                 };
++                if (o.ContainsKey("pair")) c.Pair = o["pair"].VariantType == Variant.Type.Nil ? "none" : o["pair"].AsString();   // null = deliberately no pair
++                if (o.ContainsKey("main")) c.Main = o["main"].AsBool();
++                if (o.ContainsKey("turnedFrom")) c.TurnedFrom = o["turnedFrom"].AsString();
+                 if (o.ContainsKey("options")) foreach (var kv in o["options"].AsGodotDictionary()) c.Options[kv.Key.AsString()] = kv.Value.AsString();
+                 if (string.IsNullOrEmpty(c.Id)) { errs.Add($"{DataPath}: a choice has no id"); continue; }
+                 if (!seen.Add(c.Id)) errs.Add($"{DataPath}: choice {c.Id} is listed twice");
+                 foreach (var road in c.Options.Keys) if (road is not ("good" or "evil" or "neither")) errs.Add($"{DataPath}: {c.Id} has road '{road}' (good, evil or neither)");
+                 if (c.Options.Count == 0) errs.Add($"{DataPath}: {c.Id} has no options");
+                 if (!ActWeight.ContainsKey(c.Act)) errs.Add($"{DataPath}: {c.Id} is in act {c.Act}, which has no weight");
++                if (c.Pair is not ("" or "none") && Array.IndexOf(Virtues.Powers, c.Pair) < 0) errs.Add($"{DataPath}: {c.Id} has pair '{c.Pair}', not one of the seven powers");
+                 Choices.Add(c);
+             }
++        foreach (var c in Choices)
++            if (c.TurnedFrom != "" && !Choices.Any(x => x.Id == c.TurnedFrom)) errs.Add($"{DataPath}: {c.Id} is turnedFrom {c.TurnedFrom}, which is not a choice");
++        GateGood = 1; GateEvil = -2;
++        if (d.ContainsKey("endingGate") && d["endingGate"].AsGodotDictionary() is var g && g.ContainsKey("weights"))
++        {
++            var w = g["weights"].AsGodotDictionary();
++            if (w.ContainsKey("good")) GateGood = w["good"].AsInt32();
++            if (w.ContainsKey("evil")) GateEvil = w["evil"].AsInt32();
++        }
+         return errs;
+     }
+ 
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 879aae1..15e54a2 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -9,6 +9,7 @@ public partial class SystemsBoot : Node
+     public override void _Ready()
+     {
+         HeartBands.Hook();
++        Virtues.Hook();
+         Shelter.AutoBuild();
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index ab5753b..894210f 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -12,6 +12,7 @@ public static class SystemsData
+         errs.AddRange(FlagRegistry.ValidateData());
+         errs.AddRange(Shelter.Validate());
+         errs.AddRange(HeartBands.Validate());
++        errs.AddRange(Virtues.Validate());
+         return errs;
+     }
+ }
+diff --git a/scripts/Remiris/Systems/Virtues.cs b/scripts/Remiris/Systems/Virtues.cs
+new file mode 100644
+index 0000000..fe5442b
+--- /dev/null
++++ b/scripts/Remiris/Systems/Virtues.cs
+@@ -0,0 +1,348 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++using Remiris.World;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The seven hidden virtue meters and the ending gate (OPTION, systems thread 12/02; spec:
++/// Claude/systems/Virtue_meters_and_element_reactions_v1_OPTION.md, built on [Oriid Direct - 16:32 - 12/02/2026] and
++/// [Oriid Direct - 16:35 - 12/02/2026]; ending rules from the story thread's Claude/scripts/endings/ending_cycle.json).
++///
++/// Two weights, kept apart:
++/// - Deeds (<see cref="Deed"/>, <see cref="Act"/>): how the player fights and treats people. Light, fading, read by the
++///   AI director, people, prices and companions. They never decide an ending.
++/// - Stands: the major choices in data/story/heart.json, recorded by HeartBands.Pick. Each moves its pair's meter
++///   (+10 virtue, -20 sin) and, if the row is main-story, the ending gate (+1, -2). Stands never fade.
++///
++/// Meters live in world values (ws.virtue.&lt;power&gt;.recent and .settled, in tenths), so they save with the run.
++/// Stands are not stored twice: they are read back from the heart.&lt;id&gt; picks.
++/// One read point for the ending places: <see cref="EndingOpen"/>.
++/// </summary>
++public static class Virtues
++{
++    public static readonly string[] Powers = { "pyre", "hoarfrost", "volt", "aqua", "thrum", "draw", "dawnlight" };
++    public static readonly string[] Virtue = { "Temperance", "Chastity", "Diligence", "Kindness", "Charity", "Humility", "Patience" };
++    public static readonly string[] Sin = { "Gluttony", "Lust", "Sloth", "Envy", "Greed", "Pride", "Wrath" };
++
++    /// <summary>What happened to the person a deed touched. The value is its weight (doc table, DRAFT).</summary>
++    public enum DeedKind
++    {
++        Helped = 2,              // healed, shielded, pulled out of danger, a fire put out near them
++        Spared = 1,              // spared, let flee, disarmed, stunned and left alive
++        Wounded = 0,             // a limb, knocked down
++        QuickKill = -1,          // a clean kill
++        CruelKill = -3,          // burned alive, frozen awake, drowned
++        HarmedSurrendered = -4,  // harmed someone who gave up or was fleeing
++        HarmedBystander = -5,    // marker; weighs -4 (see Weight)
++    }
++
++    // ---- tuning (doc, DRAFT) ----
++    public const float StandVirtue = 10f, StandSin = -20f, MeterCap = 100f;
++    public const float SelfDefence = 0.25f, RecentFadePerDay = 1f / 3f, SettleShare = 0.2f, SettleCapPerDay = 4f;
++    public const float CounterShare1 = 0.35f, CounterShare2 = 0.50f, CounterShare3 = 0.70f;
++    public const int CounterMinHits = 12;   // fewer hits on people than this in the window and the director reads nothing
++    const string K = "virtue.";
++
++    /// <summary>Set while a no-count space is active: sparring, the arena, festival games, trial rooms, child sections,
++    /// director-started riots. Deeds are dropped.</summary>
++    public static bool NoCount;
++
++    static bool _hooked;
++
++    public static int Index(string power) => Array.IndexOf(Powers, (power ?? "").ToLowerInvariant());
++
++    static float GetF(string key) => WorldState.GetInt(K + key) / 10f;
++    static void SetF(string key, float v) => WorldState.Set(K + key, Mathf.RoundToInt(v * 10f));
++
++    public static float Recent(string power) => GetF(power + ".recent");
++    public static float Settled(string power) => GetF(power + ".settled");
++
++    /// <summary>Stands' share of a meter: +10 per virtuous pick on that pair, -20 per sinful one.</summary>
++    public static float Stands(string power)
++    {
++        float s = 0;
++        foreach (var c in HeartBands.Choices)
++        {
++            if (c.Pair != power) continue;
++            var road = HeartBands.Picked(c.Id);
++            if (road == "good") s += StandVirtue;
++            else if (road == "evil") s += StandSin;
++        }
++        return s;
++    }
++
++    /// <summary>The whole meter, -100 (sin) to +100 (virtue). Nobody shows it to the player.</summary>
++    public static float Meter(string power) => Mathf.Clamp(Settled(power) + Recent(power) + Stands(power), -MeterCap, MeterCap);
++
++    /// <summary>The habit layer only (settled + stands): what companions and the Celestial's tier-1 games read.</summary>
++    public static float Habit(string power) => Mathf.Clamp(Settled(power) + Stands(power), -MeterCap, MeterCap);
++
++    /// <summary>The pair with the lowest habit, for the Celestial's tier-1 game weighting. Null when none is negative.</summary>
++    public static string WorstSin()
++    {
++        string worst = null; float lo = 0;
++        foreach (var p in Powers) { float h = Habit(p); if (h < lo) { lo = h; worst = p; } }
++        return worst;
++    }
++
++    public static float Weight(DeedKind k) => k == DeedKind.HarmedBystander ? -4f : (float)(int)k;
++
++    /// <summary>A power touched a person. selfDefence: they attacked first, are Cult, a hunter, or a guard chasing a
++    /// wanted player (negative weights x0.25). Thralls, hybrids and beasts are not people: don't call this for them.</summary>
++    public static void Deed(string power, DeedKind kind, bool selfDefence = false)
++    {
++        int i = Index(power);
++        if (i < 0) { GD.PushWarning($"[virtue] unknown power {power}"); return; }
++        CountHit(power);
++        float w = Weight(kind);
++        if (w < 0 && selfDefence) w *= SelfDefence;
++        Act(power, w, kind.ToString());
++    }
++
++    /// <summary>An act that belongs to a pair with no power used (giving, theft, a promise kept, a boast), or a deed
++    /// already weighed. Lands in the recent layer.</summary>
++    public static void Act(string power, float weight, string why = "")
++    {
++        Hook();
++        if (NoCount || weight == 0 || Index(power) < 0) return;
++        SetF(power + ".recent", Mathf.Clamp(Recent(power) + weight, -MeterCap, MeterCap));
++        Remiris.Playtest.PlaytestLog.Ev("virtue.deed", ("power", power), ("w", weight), ("why", why));
++    }
++
++    /// <summary>Making amends cancels a deed's recent weight in full (pay for a home, heal someone you hurt, return goods).</summary>
++    public static void Amend(string power, float weightToCancel)
++    {
++        if (Index(power) < 0 || weightToCancel >= 0) return;
++        float r = Recent(power);
++        if (r < 0) SetF(power + ".recent", Mathf.Min(0, r - weightToCancel));
++    }
++
++    /// <summary>Rest at a lamp shrine: halves the negative part of every recent layer. Once a day.</summary>
++    public static bool Shrine()
++    {
++        int day = CityClock.Day;
++        if (WorldState.GetInt(K + "shrine.day") == day) return false;
++        WorldState.Set(K + "shrine.day", day);
++        foreach (var p in Powers) { float r = Recent(p); if (r < 0) SetF(p + ".recent", r * 0.5f); }
++        return true;
++    }
++
++    /// <summary>A new act clears the recent layers. Only what settled stays.</summary>
++    public static void NewAct() { foreach (var p in Powers) SetF(p + ".recent", 0); }
++
++    /// <summary>Each dawn: 20% of recent settles (at most 4 points per meter), then recent fades by a third, and the
++    /// usage window moves one day. Runs once per in-game day; safe to call more often.</summary>
++    public static void Dawn()
++    {
++        int day = CityClock.Day;
++        if (WorldState.GetInt(K + "dawn.day") >= day) return;
++        WorldState.Set(K + "dawn.day", day);
++        foreach (var p in Powers)
++        {
++            float r = Recent(p);
++            float settle = Mathf.Clamp(r * SettleShare, -SettleCapPerDay, SettleCapPerDay);
++            SetF(p + ".settled", Mathf.Clamp(Settled(p) + settle, -MeterCap, MeterCap));
++            SetF(p + ".recent", r * (1f - RecentFadePerDay));
++            var h = Hits(p);
++            WorldState.Set(K + p + ".hits", $"0,{h[0]},{h[1]}");
++        }
++    }
++
++    // ---- usage share and director counters ----
++
++    /// <summary>Hits on people in the last three in-game days: [today, yesterday, the day before].</summary>
++    public static int[] Hits(string power)
++    {
++        var parts = WorldState.Get(K + power + ".hits", "0,0,0").Split(',');
++        var h = new int[3];
++        for (int i = 0; i < 3 && i < parts.Length; i++) int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out h[i]);
++        return h;
++    }
++
++    static void CountHit(string power)
++    {
++        if (NoCount) return;
++        var h = Hits(power);
++        WorldState.Set(K + power + ".hits", $"{h[0] + 1},{h[1]},{h[2]}");
++    }
++
++    public static float Share(string power)
++    {
++        int total = Powers.Sum(p => Hits(p).Sum());
++        return total < CounterMinHits ? 0f : Hits(power).Sum() / (float)total;
++    }
++
++    /// <summary>0 nothing, 1 one foe in four carries the counter, 2 half (shops stock it), 3 squads plan around it
++    /// (tier-2 wards pick it, hunters bring a specialist). With a virtuous recent meter the city brings counters to help,
++    /// not against the player: read <see cref="CountersHostile"/>.</summary>
++    public static int CounterLevel(string power)
++    {
++        float s = Share(power);
++        return s > CounterShare3 ? 3 : s > CounterShare2 ? 2 : s >= CounterShare1 ? 1 : 0;
++    }
++
++    public static bool CountersHostile(string power) => Recent(power) + Settled(power) < 0;
++
++    /// <summary>The power the director should counter most, or null.</summary>
++    public static string MostCountered()
++    {
++        string best = null; int lv = 0;
++        foreach (var p in Powers) { int l = CounterLevel(p); if (l > lv) { lv = l; best = p; } }
++        return best;
++    }
++
++    // ---- the ending gate ----
++
++    /// <summary>The ending gate: main-story stands only, +1 good, -2 evil ([Oriid Direct - 16:35 - 12/02/2026]).
++    /// A turned stand (an evil pick on a choice whose turnedFrom was picked good) is -2 like any evil pick, so the pair
++    /// nets -1, Oriid's example. Side-quest majors never count.</summary>
++    public static (int Score, int Good, int Evil, int Turned) Gate()
++    {
++        Hook();
++        int score = 0, g = 0, e = 0, t = 0;
++        foreach (var c in HeartBands.Choices)
++        {
++            if (!c.Main) continue;
++            var road = HeartBands.Picked(c.Id);
++            if (road == "good") { score += HeartBands.GateGood; g++; }
++            else if (road == "evil")
++            {
++                score += HeartBands.GateEvil; e++;
++                if (c.TurnedFrom != "" && HeartBands.Picked(c.TurnedFrom) == "good") t++;
++            }
++        }
++        return (score, g, e, t);
++    }
++
++    /// <summary>An evil run: the gate is below zero (DRAFT threshold: one evil stand outweighs two good ones).</summary>
++    public static bool EvilRun => Gate().Score < 0;
++
++    public const string FlagEvilRun = "heart.evil_run", FlagBestReady = "ending.best_ready";
++
++    /// <summary>Writes heart.evil_run from the gate (call where Campaign sets it today, before the moon). Returns it.</summary>
++    public static bool StampEvilRun()
++    {
++        bool evil = EvilRun;
++        if (evil) StoryFlags.Set(FlagEvilRun);
++        else StoryFlags.Clear(FlagEvilRun);
++        return evil;
++    }
++
++    public static readonly string[] Endings =
++        { "ascension", "saiyas_ascension", "the_watch", "the_parting", "redemption", "iron_seal", "damnation", "the_final_king", "the_unmaking" };
++
++    /// <summary>Optional override for tests and the ending places; defaults to Campaign.GrammarPct.</summary>
++    public static Func<int> GrammarPct = () => Campaign.GrammarPct();
++
++    /// <summary>Does this ending's place answer in this run? One read point for Story/EndingPlaces. Follows
++    /// ending_cycle.json: good endings need a run that is not evil, evil endings need an evil run, Best needs
++    /// ending.best_ready, the Watch and the Parting need Field Grammar 60 without Best, the Final King needs all seven
++    /// real endings seen on the profile, and the Unmaking answers when nothing else does. The place's own act
++    /// requirements (a sworn companion, a lamp, a group of strong-willed people) stay with the place.</summary>
++    public static bool EndingOpen(string endingId)
++    {
++        bool evil = EvilRun;
++        bool best = StoryFlags.Has(FlagBestReady);
++        int fg = GrammarPct();
++        switch (endingId)
++        {
++            case "ascension": return best && !evil;
++            case "saiyas_ascension": return best && !evil && StoryFlags.Has("companion.saiya.oath") && StoryFlags.Has("saiya.mastered");
++            case "the_watch": return !best && !evil && fg >= 60;
++            case "the_parting": return !best && !evil && fg >= 60 && StoryFlags.All.Any(f => f.StartsWith("companion.") && f.EndsWith(".oath"));
++            case "redemption":
++            case "iron_seal":
++            case "damnation": return evil;
++            case "the_final_king": return best && !evil && SevenSeen();
++            case "the_unmaking": return !best && !evil && fg < 60;
++            default: GD.PushWarning($"[virtue] unknown ending {endingId}"); return false;
++        }
++    }
++
++    static readonly string[] Real = { "ascension", "saiyas_ascension", "the_watch", "the_parting", "redemption", "iron_seal", "damnation" };
++    public static bool SevenSeen() => Real.All(id => StoryFlags.Has("ngplus.seen." + id));
++
++    // ---- wiring ----
++
++    /// <summary>Safe to call many times. Loads the Heart table and settles the meters at each dawn.</summary>
++    public static void Hook()
++    {
++        HeartBands.Hook();
++        if (_hooked) return;
++        _hooked = true;
++        CityClock.PartChanged += part => { if (part == DayPart.Dawn) Dawn(); };
++    }
++
++    /// <summary>For --validate-data: every choice has a pair, and a scratch run moves meters and the gate as the doc says.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        Hook();
++        int noPair = HeartBands.Choices.Count(c => c.Pair == "");
++        if (noPair > 0) errs.Add($"virtue: {noPair} major choices in heart.json have no pair");
++        if (!HeartBands.Choices.Any(c => c.Main)) errs.Add("virtue: no major choice is main-story, so the ending gate can never move");
++        var saved = StoryFlags.All.ToList();
++        bool nc = NoCount;
++        try
++        {
++            StoryFlags.Clear(); NoCount = false;
++            if (Gate().Score != 0 || EvilRun) errs.Add("virtue self-test: a new game should have gate 0 and no evil run");
++            Deed("pyre", DeedKind.CruelKill);
++            Deed("pyre", DeedKind.CruelKill, selfDefence: true);
++            if (Mathf.Abs(Recent("pyre") - (-3.8f)) > 0.11f) errs.Add($"virtue self-test: two cruel Pyre kills (one in self-defence) should be -3.75, is {Recent("pyre")}");
++            Deed("aqua", DeedKind.Wounded);
++            if (Recent("aqua") != 0) errs.Add("virtue self-test: a wounded limb should weigh nothing");
++            WorldState.Set("clock.minutes", 1440 * 2 + 6 * 60);   // day 3, dawn
++            Dawn();
++            if (Settled("pyre") >= 0 || Settled("pyre") < -SettleCapPerDay) errs.Add($"virtue self-test: dawn should settle part of the recent layer, settled is {Settled("pyre")}");
++            if (Recent("pyre") <= -3.8f) errs.Add("virtue self-test: the recent layer did not fade at dawn");
++            if (Shrine() == false || Shrine()) errs.Add("virtue self-test: the shrine should work once a day");
++            NewAct();
++            if (Recent("pyre") != 0) errs.Add("virtue self-test: a new act should clear the recent layer");
++
++            // Gate: a turned stand nets -1 with its earlier good one (Oriid's example).
++            var turned = HeartBands.Choices.FirstOrDefault(c => c.Main && c.TurnedFrom != "" && c.Options.ContainsKey("evil"));
++            var earlier = turned == null ? null : HeartBands.Get(turned.TurnedFrom);
++            if (turned != null && earlier != null && earlier.Options.ContainsKey("good"))
++            {
++                HeartBands.Pick(earlier.Id, "good");
++                HeartBands.Pick(turned.Id, "evil");
++                var g = Gate();
++                int expect = (earlier.Main ? HeartBands.GateGood : 0) + HeartBands.GateEvil;
++                if (g.Score != expect || g.Turned != 1) errs.Add($"virtue self-test: save then betray should net {expect} with one turned stand, got {g.Score} ({g.Turned} turned)");
++                if (!EvilRun || !EndingOpen("damnation") || EndingOpen("ascension")) errs.Add("virtue self-test: a net negative gate should open the evil endings only");
++                if (turned.Pair != "" && Stands(turned.Pair) >= 0 && turned.Pair == earlier.Pair) errs.Add("virtue self-test: the turned stand did not cost its pair's meter");
++            }
++            var side = HeartBands.Choices.FirstOrDefault(c => !c.Main && c.Options.ContainsKey("evil") && HeartBands.Picked(c.Id) == null);
++            if (side != null)
++            {
++                int before = Gate().Score;
++                HeartBands.Pick(side.Id, "evil");
++                if (Gate().Score != before) errs.Add($"virtue self-test: side-quest choice {side.Id} moved the ending gate");
++            }
++            StoryFlags.Clear();
++            GrammarPct = () => 70;
++            if (!EndingOpen("the_watch") || EndingOpen("the_unmaking") || EndingOpen("redemption")) errs.Add("virtue self-test: a clean run at Field Grammar 70 should open the Watch only");
++            GrammarPct = () => 30;
++            if (!EndingOpen("the_unmaking")) errs.Add("virtue self-test: a clean run under Field Grammar 60 without Best should leave only the Unmaking");
++            StoryFlags.Set(FlagBestReady);
++            if (!EndingOpen("ascension") || EndingOpen("the_final_king")) errs.Add("virtue self-test: Best ready should open Ascension, not the Final King");
++            foreach (var id in Real) StoryFlags.Set("ngplus.seen." + id);
++            if (!EndingOpen("the_final_king")) errs.Add("virtue self-test: all seven seen plus Best should open the Final King");
++        }
++        finally
++        {
++            GrammarPct = () => Campaign.GrammarPct();
++            NoCount = nc;
++            StoryFlags.Load(saved);
++            HeartBands.Refresh();
++        }
++        return errs;
++    }
++}
+-- 
+2.43.0
+

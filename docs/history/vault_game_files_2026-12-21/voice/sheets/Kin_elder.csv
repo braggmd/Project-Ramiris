@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_canopy_village_veil_1:b,P4 barks,Ambient chatter,Ambient chatter,Kin elder,Then you've a new view. Be grateful.,"slow, dry, unhurried",matter-of-fact,3,3.2,5,Weaver: The trees moved again. My room's on the other side now.,amb_canopy_village_veil_1:b,1/1,,Passing two idle NPCs in canopy_village at veil,

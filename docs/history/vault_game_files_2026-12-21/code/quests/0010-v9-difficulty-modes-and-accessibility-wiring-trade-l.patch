@@ -1,0 +1,577 @@
+From c6ca69b9ef5747cb55ca434e7bc8d80722abd7c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 02:08:05 +0000
+Subject: [PATCH] v9: difficulty modes and accessibility wiring; trade lines;
+ map words [DRAFT]
+
+- difficulty.json rows gain postureDealt (Easier 1.25) and directorPressure
+  (Easier 0.75); DifficultyRows.PostureDealtMult / DirectorPressure; validate
+  that Easier is never harder than Harsh on any row.
+- Every ordinary foe hit now takes the mode's damage and NG+ step
+  (FoeDamageMult), not only bosses. Player hits deal the mode's posture.
+- Tell timing stays out of the modes (canon); the Tell lead assist covers it.
+- StoryUi.Subtitle obeys Subtitles on/off, subtitle size and backing, and
+  speaker names. CombatAssists.EffectiveSet: the ACCESS colour filter drives
+  the tell colours unless the COMBAT tab picked its own set.
+- TraderPage and Wealth use the story thread's trade_lines.json.
+- world_codex.json re-copied (no compass words); map travel adds an hour in
+  HeavySnow, Sleet and Gale (weather thread's new kinds).
+- access-test: subtitles, colour filter, mode margins.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/difficulty/difficulty.json            |  9 ++-
+ data/text/trade_lines.json                 | 69 ++++++++++++++++++++++
+ data/text/world_codex.json                 | 26 ++++----
+ data/world/map.json                        |  3 +
+ scripts/Remiris/AI/EnemyAI.cs              |  2 +-
+ scripts/Remiris/AI/EnemyPosture.cs         |  1 +
+ scripts/Remiris/Core/CombatAssists.cs      |  7 ++-
+ scripts/Remiris/Story/StoryUi.cs           | 29 ++++++++-
+ scripts/Remiris/Systems/DifficultyRows.cs  | 14 ++++-
+ scripts/Remiris/Systems/Wealth.cs          | 50 +++++++++++++++-
+ scripts/Remiris/Tests/AccessibilityTest.cs | 26 ++++++++
+ scripts/Remiris/UI/TraderPage.cs           | 24 +++++---
+ tools/gen_map.py                           |  2 +-
+ 13 files changed, 230 insertions(+), 32 deletions(-)
+ create mode 100644 data/text/trade_lines.json
+
+diff --git a/data/difficulty/difficulty.json b/data/difficulty/difficulty.json
+index 1338c58..4a02de5 100644
+--- a/data/difficulty/difficulty.json
++++ b/data/difficulty/difficulty.json
+@@ -3,6 +3,7 @@
+   "status": "DRAFT",
+   "source": "Difficulty_and_accessibility_v1_OPTION.md",
+   "notes": "New rows for StealthTuning.Difficulties. Parry window is built and canon. Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty.",
++  "modesNote": "[DRAFT - Claude] 12/04: what a mode moves. Foe damage (damageTakenAdult, now on every foe hit, not only bosses), posture you deal (postureDealt), the break time, the attack-token cap and the AI director's pressure (directorPressure: how hard it pushes raids, ambushes and fresh waves; the director reads it). Tell timing never changes with a mode (canon); the Tell lead time assist covers it.",
+   "rows": {
+     "Harsh": {
+       "parryWindow": 0.2,
+@@ -13,7 +14,9 @@
+       "breakTime": 2.2,
+       "bladeWardWear": 1.0,
+       "retryHintAfterDeaths": 2,
+-      "guestXp": 0.5
++      "guestXp": 0.5,
++      "postureDealt": 1.0,
++      "directorPressure": 1.0
+     },
+     "Easier": {
+       "parryWindow": 0.3,
+@@ -24,7 +27,9 @@
+       "breakTime": 2.6,
+       "bladeWardWear": 1.5,
+       "retryHintAfterDeaths": 2,
+-      "guestXp": 0.5
++      "guestXp": 0.5,
++      "postureDealt": 1.25,
++      "directorPressure": 0.75
+     }
+   },
+   "changeAnyTimeOutsideFight": true,
+diff --git a/data/text/trade_lines.json b/data/text/trade_lines.json
+new file mode 100644
+index 0000000..b8674f1
+--- /dev/null
++++ b/data/text/trade_lines.json
+@@ -0,0 +1,69 @@
++{
++ "draft": true,
++ "about": "Trade page lines [DRAFT - Claude 2026-12-04] for UI/TraderPage.cs. greet.<city|verge> (+ .purse.<tier> once the purse flag is set; verge.short when the settlement is short); buy/sell/cart keyed by cargo or cart id; {marks} is filled by the page; why.* replace the refusal strings; supply.* replace Word().",
++ "lines": {
++  "greet": {
++   "city": [
++    "Loads for the Verge. Mind the roads, and mind your cart.",
++    "Grain's cheap this week. Out past the wall it won't be.",
++    "Buying to sell outside? Smart. Half the yard's doing it."
++   ],
++   "city.purse.wealthy": [
++    "Back again. You're keeping my yard in business."
++   ],
++   "city.purse.rich": [
++    "Good to see you. I put the best loads aside, just in case."
++   ],
++   "city.purse.kingly": [
++    "Whatever you want. I'll have the boys load it for you."
++   ],
++   "verge": [
++    "City cloth? City metal? Let's see what you hauled out here.",
++    "Came up the road with a full cart? Brave. Show me.",
++    "Your city marks spend thin out here. Your cargo doesn't."
++   ],
++   "verge.purse.rich": [
++    "You again. Word is you buy half the city's yards."
++   ],
++   "verge.short": [
++    "We've gone without for weeks. Whatever you've brought, I'll pay well."
++   ]
++  },
++  "buy": {
++   "grain_sacks": "Grain, on your cart. Keep it dry.",
++   "cloth_bolts": "Cloth, on your cart. Out there they patch their patches.",
++   "metal_ingots": "Ingots, on your cart. Heavy. Mind the axle.",
++   "medicine_chest": "Medicine, on your cart. Don't let it freeze.",
++   "crystal_crate": "A crystal crate, on your cart. Pad it well."
++  },
++  "sell": {
++   "grain_sacks": "Bread for a month. Done. {marks} marks.",
++   "cloth_bolts": "New coats before the cold. Done. {marks} marks.",
++   "metal_ingots": "Nails at last. Done. {marks} marks.",
++   "medicine_chest": "You've no idea what this is worth here. Well, {marks} marks.",
++   "crystal_crate": "Light for the long nights. Done. {marks} marks."
++  },
++  "cart": {
++   "mule": "Your mule's at the yard gate. She bites.",
++   "cart": "Your cart's at the yard gate. Grease the wheels.",
++   "caravan": "Your caravan's at the yard gate. You'll want guards."
++  },
++  "why": {
++   "no_cargo": "I don't deal in that.",
++   "verge_buy": "Buy cargo in the city. Out here you sell it.",
++   "cart_full": "Your cart can't take that much.",
++   "too_poor": "That's {marks} marks. Come back when you have it.",
++   "city_sell": "City yards won't pay Verge prices. Take it out past the wall.",
++   "none_held": "You carry none of that.",
++   "have_caravan": "You already run a caravan. There's nothing bigger.",
++   "carts_city": "Carts are sold in the city.",
++   "nothing_wanted": "You carry nothing I want."
++  },
++  "supply": {
++   "short": "they're short",
++   "scarce": "scarce here",
++   "cut_off": "none to be had",
++   "glut": "plenty here"
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index e555285..7cacd40 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -8,7 +8,7 @@
+    "id": "old_castle",
+    "name": "The Old Castle",
+    "tip": "The royal town and the knights' halls",
+-   "land": "West of the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
++   "land": "Outside the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
+    "people": "Royal townsfolk who think the city below is new money. The knights of the old halls, who keep their own counsel and their own doors.",
+    "danger": "Low on the roads. The knight halls are another matter: they don't arrest trespassers. They remember them.",
+    "rumours": [
+@@ -92,7 +92,7 @@
+    "id": "kings_tomb",
+    "name": "The First King's tomb",
+    "tip": "A sealed tomb, older than the city",
+-   "land": "Beside the north lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
++   "land": "Beside the twin lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
+    "people": "Nobody lives there. Pilgrims come to the temple on Stone Day. Nobody comes to the tomb.",
+    "danger": "The temple road is safe. The tomb is shut, and the city keeps it that way.",
+    "rumours": [
+@@ -120,7 +120,7 @@
+    "id": "whispering_groves",
+    "name": "The Whispering Groves",
+    "tip": "Pale bark, mist and chimes",
+-   "land": "A buffer of pale woodland north of the city. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
++   "land": "A buffer of pale woodland between the city and the lakes. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
+    "people": "The Grove Wardens and their Matron, Silverwhisper. They keep the old roads clear and the Whisper Shards safe. Sorrel tracks the storms.",
+    "danger": "Low to middling. Grey wolves follow the chime. A grey ring of dead trees spreads from something buried at its middle.",
+    "rumours": [
+@@ -145,8 +145,8 @@
+   {
+    "id": "twin_mirrors",
+    "name": "The Twin Mirrors",
+-   "tip": "The great lake north of the city",
+-   "land": "Two still lakes north of the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
++   "tip": "The great lakes past the wall",
++   "land": "Two still lakes beyond the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
+    "people": "Dam keepers who have watched the same sluice for three generations, fishers on the shore, and a grove road running along the bank.",
+    "danger": "Quiet water hides deep cold. Somebody holds the cliff caves on the lake shore and doesn't welcome visitors.",
+    "rumours": [
+@@ -156,7 +156,7 @@
+     },
+     {
+      "who": "Dam keeper's boy",
+-     "line": "The north lake's that still, you can see two of everything."
++     "line": "The upper lake's that still, you can see two of everything."
+     }
+    ],
+    "act4": "The keepers hold the sluice shut against the flood from the hills, and the lakes have stopped mirroring anything at all.",
+@@ -174,7 +174,7 @@
+    "id": "endless_reach",
+    "name": "The Endless Reach",
+    "tip": "Grass sea, herds and raiders",
+-   "land": "A golden grass sea north-east of the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
++   "land": "A golden grass sea beyond the lakes and the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
+    "people": "The Windborne Clans under Khaness Stormrider, farm towns like Kettle Ford and Two Wells, and the Thunderhoof herds that the Clans follow.",
+    "danger": "Middling and open. Thunderstep storms charge the craters. Pack Hunters run the caravans, and bandit camps sit in the tall grass.",
+    "rumours": [
+@@ -201,14 +201,14 @@
+   {
+    "id": "east_farms",
+    "name": "The farms",
+-   "tip": "Farms, the aqueduct and the east road",
+-   "land": "Fields and orchards east of the wall, cut by the aqueduct and the east road. Most of what the city eats grows here, within sight of the gate.",
+-   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the east road.",
++   "tip": "Farms, the aqueduct and the farm road",
++   "land": "Fields and orchards outside the gate, cut by the aqueduct and the farm road. Most of what the city eats grows here, within sight of the gate.",
++   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the farm road.",
+    "danger": "The healing band: a fall here is a bruise. Lately, things come out of the ditches at dusk.",
+    "rumours": [
+     {
+      "who": "Carter",
+-     "line": "The east road's quiet now. Too quiet for harvest."
++     "line": "The farm road's quiet now. Too quiet for harvest."
+     },
+     {
+      "who": "Market farmer",
+@@ -258,7 +258,7 @@
+    "id": "azure_expanse",
+    "name": "The Azure Expanse",
+    "tip": "Warm reef water and the deep beyond",
+-   "land": "The sea south of the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
++   "land": "The sea below the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
+    "people": "The Reefborn on their stilt villages, the Drowned Legion and their ships, and the Stormcallers, who bless the drowned and rob the living.",
+    "danger": "The Shallows are middling. The deeps are not. War-Currents can carry a boat out past rescue in an hour.",
+    "rumours": [
+@@ -317,7 +317,7 @@
+    "name": "The Old Castle",
+    "kind": "landmark",
+    "region": "old_castle",
+-   "codex": "The Old Castle on its raised hill, west of the wall. The kings lived here before the Citadel was built, and the knights never left.",
++   "codex": "The Old Castle on its raised hill, outside the wall. The kings lived here before the Citadel was built, and the knights never left.",
+    "rumour": null,
+    "gates": {
+     "rumour": "map.w_old_castle=heard",
+diff --git a/data/world/map.json b/data/world/map.json
+index 8adcbae..303cfbb 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -807,6 +807,9 @@
+   "extraHours": {
+    "Storm": 1,
+    "Snow": 1,
++   "HeavySnow": 1,
++   "Sleet": 1,
++   "Gale": 1,
+    "Rain": 0
+   },
+   "never": [
+diff --git a/scripts/Remiris/AI/EnemyAI.cs b/scripts/Remiris/AI/EnemyAI.cs
+index 7f37afb..5a69674 100644
+--- a/scripts/Remiris/AI/EnemyAI.cs
++++ b/scripts/Remiris/AI/EnemyAI.cs
+@@ -814,7 +814,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
+         if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Peril == Peril.Sweep ? 80f : 50f))
+         {
+             Hits++;
+-            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f);
++            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
+             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
+             Target.TakeHit(dmg, knock, this);
+             if (CurMove is { Chain: > 0 } && _chainLeft == 0) Remiris.Story.CombatBarks.Foe(this, "foe_finishes_string");   // v9 combat voice: the last cut of a chain landed
+diff --git a/scripts/Remiris/AI/EnemyPosture.cs b/scripts/Remiris/AI/EnemyPosture.cs
+index b8dc7aa..ed6bedd 100644
+--- a/scripts/Remiris/AI/EnemyPosture.cs
++++ b/scripts/Remiris/AI/EnemyPosture.cs
+@@ -71,6 +71,7 @@ public partial class EnemyAI
+         if (push.LengthSquared() > 0.01f && !HeavyBody) ApplyCentralImpulse(push * Mass / 75f);
+         if (PostureBroken) return;
+         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
++        if (source is Remiris.Player.PlayerController) mult *= Remiris.Systems.DifficultyRows.PostureDealtMult;   // 12/04: Easier breaks guards sooner
+         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
+         if (Posture >= PostureMax)
+         {
+diff --git a/scripts/Remiris/Core/CombatAssists.cs b/scripts/Remiris/Core/CombatAssists.cs
+index a66312a..1e038d7 100644
+--- a/scripts/Remiris/Core/CombatAssists.cs
++++ b/scripts/Remiris/Core/CombatAssists.cs
+@@ -47,11 +47,14 @@ public static class CombatAssists
+     };
+ 
+     /// <summary>The tell colours of the current set (ordinary, perilous). Shape and sound carry the meaning first.</summary>
+-    public static Color Ordinary => ColourSet switch
++    /// <summary>12/04: the tell set in force. The COMBAT tab's own choice wins; left on Default, the ACCESS tab's colour
++    /// filter picks one (red-weak and green-weak to Red-green, blue-weak to Blue-yellow), so one setting covers both.</summary>
++    public static int EffectiveSet => ColourSet != 0 ? ColourSet : AccessOptions.ColourMode switch { 1 or 2 => 1, 3 => 2, _ => 0 };
++    public static Color Ordinary => EffectiveSet switch
+     {
+         2 => new Color("f4e6c4"), 3 => Colors.White, _ => new Color("f5d76e"),
+     };
+-    public static Color Perilous => ColourSet switch
++    public static Color Perilous => EffectiveSet switch
+     {
+         1 => new Color("a3147e"), 3 => new Color("1a1a1a"), _ => new Color("b0182c"),
+     };
+diff --git a/scripts/Remiris/Story/StoryUi.cs b/scripts/Remiris/Story/StoryUi.cs
+index accbc0b..8181524 100644
+--- a/scripts/Remiris/Story/StoryUi.cs
++++ b/scripts/Remiris/Story/StoryUi.cs
+@@ -134,7 +134,34 @@ public partial class StoryUi : CanvasLayer
+         _bossBar.Value = frac;
+     }
+ 
+-    public void Subtitle(string line) { _subtitle.Text = line; _subT = Remiris.Shared.Constants.SubtitleSeconds; }
++    /// <summary>A spoken line at the bottom of the screen. 12/04 accessibility: the Subtitles option hides it, and the
++    /// ACCESS tab sets its size, its backing and whether the speaker's name shows ("Name: line").</summary>
++    public void Subtitle(string line)
++    {
++        if (!Remiris.Core.GameOptions.Subtitles) { _subtitle.Text = ""; return; }
++        StyleSubtitle();
++        _subtitle.Text = Remiris.Core.AccessOptions.SpeakerNames ? line : StripSpeaker(line);
++        _subT = Remiris.Shared.Constants.SubtitleSeconds;
++    }
++
++    /// <summary>"Holm: \"Up.\"" becomes "\"Up.\"" when speaker names are off.</summary>
++    public static string StripSpeaker(string line)
++    {
++        if (string.IsNullOrEmpty(line)) return line ?? "";
++        int i = line.IndexOf(": ", System.StringComparison.Ordinal);
++        return i > 0 && i < 40 && !line[..i].Contains('"') ? line[(i + 2)..] : line;
++    }
++
++    public float SubtitleFontSize { get; private set; } = 22;
++    void StyleSubtitle()
++    {
++        SubtitleFontSize = Mathf.Round(22 * Remiris.Core.AccessOptions.SubtitleScale);
++        _subtitle.AddThemeFontSizeOverride("font_size", (int)SubtitleFontSize);
++        float a = Mathf.Clamp(Remiris.Core.AccessOptions.SubtitleBackground, 0f, 1f);
++        var sb = new StyleBoxFlat { BgColor = new Color(0.02f, 0.02f, 0.03f, a * 0.85f) };
++        sb.SetContentMarginAll(6); sb.SetCornerRadiusAll(4);
++        _subtitle.AddThemeStyleboxOverride("normal", sb);
++    }
+ 
+     static Label L(int size, Color c, int outline)
+     {
+diff --git a/scripts/Remiris/Systems/DifficultyRows.cs b/scripts/Remiris/Systems/DifficultyRows.cs
+index 47cc96d..680cf9a 100644
+--- a/scripts/Remiris/Systems/DifficultyRows.cs
++++ b/scripts/Remiris/Systems/DifficultyRows.cs
+@@ -23,7 +23,7 @@ public static class DifficultyRows
+     public sealed class Row
+     {
+         public string Id;
+-        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
++        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, PostureDealt = 1f, DirectorPressure = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
+         public int AttackTokens = 2, RetryHintAfterDeaths = 2;
+     }
+ 
+@@ -47,7 +47,7 @@ public static class DifficultyRows
+                     var r = new Row { Id = kv.Key.AsString() };
+                     r.ParryWindow = F("parryWindow", r.ParryWindow); r.DamageTakenAdult = F("damageTakenAdult", r.DamageTakenAdult);
+                     r.WardReformSeconds = F("wardReformSeconds", r.WardReformSeconds); r.BossStaggerSeconds = F("bossStaggerSeconds", r.BossStaggerSeconds);
+-                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.BreakTime = F("breakTime", r.BreakTime); r.GuestXp = F("guestXp", r.GuestXp);
++                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.PostureDealt = F("postureDealt", r.PostureDealt); r.DirectorPressure = F("directorPressure", r.DirectorPressure); r.BreakTime = F("breakTime", r.BreakTime); r.GuestXp = F("guestXp", r.GuestXp);
+                     r.AttackTokens = (int)F("attackTokens", r.AttackTokens); r.RetryHintAfterDeaths = (int)F("retryHintAfterDeaths", r.RetryHintAfterDeaths);
+                     Rows[r.Id] = r;
+                 }
+@@ -104,9 +104,19 @@ public static class DifficultyRows
+     /// <summary>Foe damage multiplier (New Game+ steps x the mode's damage taken, adults only).</summary>
+     public static float FoeDamageMult(bool adult = true) => (1f + Step(Run).Damage / 100f) * (adult ? Current.DamageTakenAdult : 1f);
+ 
++    /// <summary>Posture your hits deal (the mode's postureDealt). Tell timing is not a mode's: see CombatAssists.TellLead.</summary>
++    public static float PostureDealtMult => Current.PostureDealt;
++    /// <summary>How hard the AI director pushes (raids, ambushes, fresh waves): 1 on Harsh, less on Easier.</summary>
++    public static float DirectorPressure => Current.DirectorPressure;
++
+     public static List<string> Validate()
+     {
+         var errs = Load();
++        foreach (var r in Rows.Values)
++            if (r.PostureDealt <= 0f || r.DirectorPressure <= 0f || r.DamageTakenAdult <= 0f) errs.Add($"{DataPath}: {r.Id} has a zero or negative multiplier");
++        if (Rows.TryGetValue("Harsh", out var h) && Rows.TryGetValue("Easier", out var e)
++            && (e.DamageTakenAdult > h.DamageTakenAdult || e.PostureDealt < h.PostureDealt || e.DirectorPressure > h.DirectorPressure || e.BreakTime < h.BreakTime))
++            errs.Add($"{DataPath}: Easier should never be harder than Harsh on any row");
+         var saved = StoryFlags.All.ToList();
+         try
+         {
+diff --git a/scripts/Remiris/Systems/Wealth.cs b/scripts/Remiris/Systems/Wealth.cs
+index 0bf786e..904c779 100644
+--- a/scripts/Remiris/Systems/Wealth.cs
++++ b/scripts/Remiris/Systems/Wealth.cs
+@@ -119,7 +119,7 @@ public static class Wealth
+     public static bool BuyCart(out string why)
+     {
+         var next = NextCart;
+-        why = next == null ? "You already run a caravan." : InVerge?.Invoke() == true ? "Carts are sold in the city." : !Purse.CanPay(next.Price) ? $"A {next.Id} is {next.Price} marks." : "";
++        why = next == null ? TradeLines.Why("have_caravan") : InVerge?.Invoke() == true ? TradeLines.Why("carts_city") : !Purse.CanPay(next.Price) ? TradeLines.Why("too_poor", next.Price) : "";
+         if (why.Length > 0) return false;
+         Purse.Pay(next.Price, "cart " + next.Id);
+         WorldState.Set(CartKey, next.Id);
+@@ -145,7 +145,7 @@ public static class Wealth
+     public static bool BuyCargo(string id, int n, string supply, out string why)
+     {
+         var c = CargoOf(id); int cost = CityPrice(id, supply) * n;
+-        why = c == null ? "No such cargo." : InVerge?.Invoke() == true ? "Buy cargo in the city; out here you sell it." : c.Price * n > Room ? "Your cart can't take that much." : !Purse.CanPay(cost) ? $"That's {cost} marks." : "";
++        why = c == null ? TradeLines.Why("no_cargo") : InVerge?.Invoke() == true ? TradeLines.Why("verge_buy") : c.Price * n > Room ? TradeLines.Why("cart_full") : !Purse.CanPay(cost) ? TradeLines.Why("too_poor", cost) : "";
+         if (why.Length > 0) return false;
+         Purse.Pay(cost, "cargo " + id);
+         WorldState.Add(CargoPrefix + id, n);
+@@ -155,7 +155,7 @@ public static class Wealth
+     public static int SellCargo(string id, int n, string supply, out string why)
+     {
+         n = Math.Min(n, Held(id));
+-        why = InVerge?.Invoke() != true ? "City yards won't pay Verge prices. Take it out past the wall." : n <= 0 ? "You carry none of that." : "";
++        why = InVerge?.Invoke() != true ? TradeLines.Why("city_sell") : n <= 0 ? TradeLines.Why("none_held") : "";
+         if (why.Length > 0) return 0;
+         int pay = VergePrice(id, supply) * n;
+         WorldState.Add(CargoPrefix + id, -n);
+@@ -208,3 +208,47 @@ public static class Wealth
+         return errs;
+     }
+ }
++
++/// <summary>The story thread's trade page lines (data/text/trade_lines.json, vault Claude/scripts/text/trade_lines.json).
++/// Keys: greet.city|verge (+ .purse.tier, verge.short), buy.cargo, sell.cargo {marks}, cart.id, why.code {marks}, supply.word.</summary>
++public static class TradeLines
++{
++    public const string Path = "res://data/text/trade_lines.json";
++    static readonly Dictionary<string, string[]> _lines = new();
++    static bool _loaded;
++    static readonly Random _rng = new();
++
++    static void Ensure()
++    {
++        if (_loaded) return;
++        _loaded = true;
++        if (!Godot.FileAccess.FileExists(Path)) return;
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path));
++            void Walk(JsonElement e, string key)
++            {
++                switch (e.ValueKind)
++                {
++                    case JsonValueKind.Object: foreach (var p in e.EnumerateObject()) Walk(p.Value, key.Length == 0 ? p.Name : key + "." + p.Name); break;
++                    case JsonValueKind.Array: _lines[key] = e.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()).ToArray(); break;
++                    case JsonValueKind.String: _lines[key] = new[] { e.GetString() }; break;
++                }
++            }
++            Walk(doc.RootElement.GetProperty("lines"), "");
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { Godot.GD.PushWarning("[trade lines] " + ex.Message); }
++    }
++
++    public static bool Has(string key) { Ensure(); return _lines.TryGetValue(key, out var v) && v.Length > 0; }
++
++    /// <summary>A line for the key ({marks} filled), one at random when there are several; the fallback when missing.</summary>
++    public static string Get(string key, string fallback = "", int marks = 0)
++    {
++        Ensure();
++        string s = _lines.TryGetValue(key, out var v) && v.Length > 0 ? v[_rng.Next(v.Length)] : fallback;
++        return s.Replace("{marks}", marks.ToString());
++    }
++
++    public static string Why(string code, int marks = 0) => Get("why." + code, code.Replace('_', ' '), marks);
++}
+diff --git a/scripts/Remiris/Tests/AccessibilityTest.cs b/scripts/Remiris/Tests/AccessibilityTest.cs
+index 1e70e8b..4861568 100644
+--- a/scripts/Remiris/Tests/AccessibilityTest.cs
++++ b/scripts/Remiris/Tests/AccessibilityTest.cs
+@@ -74,6 +74,32 @@ public partial class AccessibilityTest : Node
+             bool a3 = HoldToggle.Resolve("t", true, false, false, stop: true);
+             if (!a1 || !a2 || a3) errs.Add($"toggle over frames: {a1} {a2} {a3}");
+ 
++            // 12/04: subtitles obey the options; the colour filter drives the tell colours; the modes move margins only
++            var ui = new Remiris.Story.StoryUi(); AddChild(ui);
++            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
++            GameOptions.Subtitles = true; AccessOptions.SpeakerNames = false; AccessOptions.SubtitleSize = 3;
++            ui.Subtitle("Holm: \"Up.\"");
++            if (ui.SubtitleText != "\"Up.\"" || ui.SubtitleFontSize < 30) errs.Add($"subtitle options not applied ({ui.SubtitleText} / {ui.SubtitleFontSize})");
++            AccessOptions.SpeakerNames = true; ui.Subtitle("Holm: \"Up.\"");
++            if (ui.SubtitleText != "Holm: \"Up.\"") errs.Add("speaker names on lost the name");
++            GameOptions.Subtitles = false; ui.Subtitle("Holm: \"Up.\"");
++            if (ui.SubtitleText != "") errs.Add("subtitles off still showed a line");
++            GameOptions.Subtitles = true; AccessOptions.SubtitleSize = 1;
++            ui.QueueFree();
++            int cs0 = CombatAssists.ColourSet; CombatAssists.ColourSet = 0;
++            var defOrd = CombatAssists.Ordinary; AccessOptions.ColourMode = 2;
++            if (CombatAssists.EffectiveSet != 1 || CombatAssists.Perilous == new Color("b0182c")) errs.Add("a green-weak filter did not switch the tell colours");
++            CombatAssists.ColourSet = 3;
++            if (CombatAssists.EffectiveSet != 3) errs.Add("the COMBAT tab's own tell colours should win over the filter");
++            CombatAssists.ColourSet = cs0; AccessOptions.ColourMode = 0;
++            var harsh = Remiris.AI.StealthTuning.Difficulties[0].Id; var mode0 = Remiris.AI.StealthTuning.Mode;
++            Remiris.AI.StealthTuning.Mode = harsh;
++            float dH = Remiris.Systems.DifficultyRows.FoeDamageMult(), pH = Remiris.Systems.DifficultyRows.PostureDealtMult, rH = Remiris.Systems.DifficultyRows.DirectorPressure;
++            Remiris.AI.StealthTuning.Mode = Remiris.AI.StealthTuning.Difficulties[1].Id;
++            float dE = Remiris.Systems.DifficultyRows.FoeDamageMult(), pE = Remiris.Systems.DifficultyRows.PostureDealtMult, rE = Remiris.Systems.DifficultyRows.DirectorPressure;
++            Remiris.AI.StealthTuning.Mode = mode0;
++            if (!(dE < dH && pE > pH && rE < rH)) errs.Add($"Easier should take less damage, break guards sooner and ease the director (dmg {dH}/{dE} posture {pH}/{pE} pressure {rH}/{rE})");
++
+             // reset row
+             sm.Widgets.TryGetValue("acc_toggle_sprint", out _);
+             GameOptions.Set(() => AccessOptions.ResetDefaults());
+diff --git a/scripts/Remiris/UI/TraderPage.cs b/scripts/Remiris/UI/TraderPage.cs
+index 54a564f..7c7477f 100644
+--- a/scripts/Remiris/UI/TraderPage.cs
++++ b/scripts/Remiris/UI/TraderPage.cs
+@@ -59,8 +59,7 @@ public partial class TraderPage : CanvasLayer
+     public void Open(Remiris.Player.PlayerController p, Func<string, string> supplyOf = null)
+     {
+         _p = p; if (supplyOf != null) SupplyOf = supplyOf;
+-        LastSay = Verge ? "\"City cloth? City metal? Let's see what you hauled out here.\" [DRAFT - Claude]"
+-                        : "\"Loads for the Verge. Mind the roads, and mind your cart.\" [DRAFT - Claude]";
++        LastSay = "\"" + Greet() + "\"";
+         Fill(); _say.Text = LastSay;
+         _root.Visible = true;
+         if (p != null) p.CutsceneLock = true;
+@@ -83,7 +82,7 @@ public partial class TraderPage : CanvasLayer
+         {
+             foreach (var c in Wealth.Cargo.Where(c => Wealth.Held(c.Id) > 0))
+                 Row($"Sell {Wealth.Held(c.Id)} {c.Name}  ·  {Wealth.VergePrice(c.Id, SupplyOf(c.Good))} each{Word(SupplyOf(c.Good))}", "sell", c.Id);
+-            if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "You carry nothing this trader wants."; _list.AddChild(none); }
++            if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = TradeLines.Why("nothing_wanted"); _list.AddChild(none); }
+         }
+         else
+         {
+@@ -94,8 +93,19 @@ public partial class TraderPage : CanvasLayer
+         Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+     }
+ 
++    /// <summary>The story thread's greeting: a purse tier line once that flag is set, a "we're short" line in a short Verge
++    /// settlement, else a random plain one.</summary>
++    string Greet()
++    {
++        string side = Verge ? "verge" : "city";
++        foreach (var tier in new[] { "kingly", "rich", "wealthy" })
++            if (Remiris.Core.StoryFlags.Has("purse." + tier) && TradeLines.Has($"greet.{side}.purse.{tier}")) return TradeLines.Get($"greet.{side}.purse.{tier}");
++        if (Verge && Wealth.Cargo.Any(c => SupplyOf(c.Good) is "short" or "scarce") && TradeLines.Has("greet.verge.short")) return TradeLines.Get("greet.verge.short");
++        return TradeLines.Get("greet." + side, Verge ? "Let's see what you hauled out here." : "Loads for the Verge.");
++    }
++
+     static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+-    static string Word(string supply) => supply switch { "short" => "  (they're short)", "scarce" => "  (scarce here)", "cut_off" => "  (none to be had)", "glut" => "  (plenty here)", _ => "" };
++    static string Word(string supply) => supply is "normal" or "" or null ? "" : $"  ({TradeLines.Get("supply." + supply, supply)})";
+ 
+     void Row(string text, string kind, string id)
+     {
+@@ -116,9 +126,9 @@ public partial class TraderPage : CanvasLayer
+         bool ok; string why;
+         switch (kind)
+         {
+-            case "buy": ok = Wealth.BuyCargo(id, 1, SupplyOf(c?.Good ?? ""), out why); LastSay = ok ? $"One load of {c.Name.ToLowerInvariant()}, on your cart." : why; break;
+-            case "sell": int got = Wealth.SellCargo(id, Wealth.Held(id), SupplyOf(c?.Good ?? ""), out why); ok = got > 0; LastSay = ok ? $"\"Done.\" {got} marks." : why; break;
+-            case "cart": ok = Wealth.BuyCart(out why); LastSay = ok ? $"Your {Wealth.CartNow.Id} is waiting at the yard gate." : why; break;
++            case "buy": ok = Wealth.BuyCargo(id, 1, SupplyOf(c?.Good ?? ""), out why); LastSay = ok ? "\"" + TradeLines.Get("buy." + id, $"One load of {c.Name.ToLowerInvariant()}, on your cart.") + "\"" : why; break;
++            case "sell": int got = Wealth.SellCargo(id, Wealth.Held(id), SupplyOf(c?.Good ?? ""), out why); ok = got > 0; LastSay = ok ? "\"" + TradeLines.Get("sell." + id, "Done. {marks} marks.", got) + "\"" : why; break;
++            case "cart": ok = Wealth.BuyCart(out why); LastSay = ok ? "\"" + TradeLines.Get("cart." + Wealth.CartNow.Id, $"Your {Wealth.CartNow.Id} is at the yard gate.") + "\"" : why; break;
+             default: return false;
+         }
+         Fill(); _say.Text = LastSay;
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index 06a808e..36bc76f 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -125,7 +125,7 @@ def main():
+             "hoursPerKm": 1, "minHours": 1,
+             "stationsFrom": "the district's station lights the first time you walk the district; city stations only reach city stations",
+             "refuseIn": ["Blizzard"],
+-            "extraHours": {"Storm": 1, "Snow": 1, "Rain": 0},
++            "extraHours": {"Storm": 1, "Snow": 1, "HeavySnow": 1, "Sleet": 1, "Gale": 1, "Rain": 0},
+             "never": ["wanted 2+", "in a fight", "in a raid", "inside a labyrinth"],
+         },
+         "cartographers": [
+-- 
+2.43.0
+

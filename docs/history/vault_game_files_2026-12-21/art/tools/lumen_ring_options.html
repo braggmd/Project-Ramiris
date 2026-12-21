@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Ring Options</title>
+<style>
+:root{--bg:#1b1d22;--panel:rgba(30,32,38,.88);--ink:#ece6da;--mute:#a9a296;--acc:#e8a948;--line:rgba(255,255,255,.12)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#1b1d22}}
+:root[data-theme="light"]{--bg:#1b1d22}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+canvas{display:block}
+.panel{position:absolute;left:12px;top:12px;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+h1{font:600 20px Georgia,serif;color:var(--acc);margin:0 0 4px}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{background:#2a2d34;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+button.on{background:var(--acc);color:#1d1a14;border-color:var(--acc)}
+#desc h2{font:600 15px Georgia,serif;margin:2px 0 4px}
+#desc p{margin:0 0 6px;font-size:13px}
+#desc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--mute)}
+.row{display:flex;gap:6px;margin-top:10px}
+.foot{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;color:var(--mute);font-size:12px}
+@media (max-width:600px){.panel{left:8px;right:8px;max-width:none;top:8px;padding:10px 12px}#desc ul{display:none}}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>Lumen Ring</h1>
+  <p class="sub">Three ways to build the city centre. Same spot, same church to the north and station to the south. 1 unit = 1 m.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="desc"></div>
+  <div class="row"><button id="bDay">Day</button><button id="bDusk" class="on">Dusk</button><button id="bNight">Night</button></div>
+</div>
+<div class="foot">Drag to orbit, right-drag to pan, scroll to zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const OPTS=[
+ {k:'A+B',n:'Chosen: Lamp Wheel inside the Halo',p:'The mix you picked. The round arcade plaza and the ancient Lumen pillar from A sit inside the raised halo ring from B. The halo is 184 m across and 14 m up on arches, with a walkway on top that links the districts. Eight spoke streets pass under its arches into the plaza, and four bridges run off the walkway toward the church, the station and the east and west districts.',
+  l:['Pillar: the walk-toward light at the centre','Arcade: shops, shelter and NPC routines','Halo walkway: fast route between districts, and the Chandler fight stage']},
+ {k:'A',n:'A. The Lamp Wheel',p:'A wide round plaza, about 130 m across, ringed by a two-storey arcade of shops. In the middle stands the ancient Lumen pillar, the one piece of Inheritance tech, lit from inside. Eight streets leave it like spokes, so most of the city reaches it in a straight line.',
+  l:['Reads at once from any street: walk toward the light','Arcade gives the hub area shops, shelter and NPC routines','Easiest to build and stream as one game zone']},
+ {k:'B',n:'B. The Halo Viaduct',p:'The ring is a raised ancient structure, 180 m across and 14 m up on arches. Its top is a walkway that links the districts above the traffic, and its inner face glows at night. Streets pass under the arches into a market garden inside.',
+  l:['The ring is literal: a landmark visible across the city','Two levels: crowd below, fast route on top','Strong boss arena for the Chandler (lights on the ring)']},
+ {k:'C',n:'C. The Light Well',p:'A sunken bowl of four terraces stepping down to a pool, with a shaft of light rising from the water into the sky. Shops line each terrace. Bridges from the church and the station cross over the well to a small island at the centre.',
+  l:['Most dramatic at night: the beam marks the centre','Terraces give vertical play and climbing routes','Heaviest to build; needs ramps for crowds']}
+];
+const LIGHT_KEY={day:{sky:0xa9c7e3,fog:0xb9cde0,amb:.55,sun:1.05,sunc:0xfff1d6,glow:.25,hemi:0x9fb6cf},dusk:{sky:0xe6a77a,fog:0xc99a80,amb:.38,sun:.75,sunc:0xffa868,glow:.9,hemi:0x6b5a78},night:{sky:0x14182a,fog:0x1a1f33,amb:.16,sun:.12,sunc:0x8aa0ff,glow:1.6,hemi:0x253055}};
+let mode='dusk',cur=0;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc99a80,250,900);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,3000);cam.position.set(230,170,260);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(0,8,0);ctl.maxPolarAngle=1.45;ctl.enableDamping=true;
+const amb=new THREE.HemisphereLight(0xffffff,0x6b5a78,.4);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xffa868,.8);sun.position.set(-260,180,140);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:900});scene.add(sun);
+const mk=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={cob:mk('#8d8476'),pave:mk('#a99f8c'),grass:mk('#6f7f4e'),stone:mk('#b8ab92'),dark:mk('#4b4540'),brick:mk('#9a5b43'),plaster:mk('#d9ccb0'),timber:mk('#5b4231'),
+ slate:mk('#4d5563',.7),tile:mk('#a5533a'),verd:mk('#5f9284',.6,.3),gold:mk('#c79a45',.4,.6),water:new THREE.MeshStandardMaterial({color:0x2e5d6a,roughness:.15,metalness:.3}),
+ inh:mk('#e8e2d2',.35,.2)};
+const glowMats=[];
+function glow(c,base){const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:base,roughness:.5});m.userData.base=base;glowMats.push(m);return m}
+const G={lamp:glow(0xffc46b,1),inh:glow(0x9fe6ff,1),win:glow(0xffb35c,.8),beam:new THREE.MeshBasicMaterial({color:0xbff2ff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})};
+const lights=[];
+let root=null,KEEP=[];
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=24,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function cone(p,r,h,x,y,z,m,s=8){const o=SH(new THREE.Mesh(new THREE.ConeGeometry(r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function ring(p,r1,r2,h,y,m,s=96){const sh=new THREE.Shape();sh.absarc(0,0,r2,0,Math.PI*2,false);const ho=new THREE.Path();ho.absarc(0,0,r1,0,Math.PI*2,true);sh.holes.push(ho);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:s});g.rotateX(-Math.PI/2);const o=SH(new THREE.Mesh(g,m));o.position.y=y;p.add(o);return o}
+function disc(p,r,y,m){const o=new THREE.Mesh(new THREE.CircleGeometry(r,96),m);o.rotation.x=-Math.PI/2;o.position.y=y;o.receiveShadow=true;p.add(o);return o}
+function plight(p,x,y,z,c=0xffc46b,i=1,d=90){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);l.userData.base=i;p.add(l);lights.push(l);return l}
+function lamp(p,x,z,y=0){cyl(p,.18,4.2,x,y,z,M.dark,6);const b=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),G.lamp);b.position.set(x,y+4.5,z);p.add(b)}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function gable(p,w,d,h,x,y,z,ry,m){const sh=new THREE.Shape();sh.moveTo(-w/2-.4,0);sh.lineTo(0,h);sh.lineTo(w/2+.4,0);sh.lineTo(-w/2-.4,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:d+.8,bevelEnabled:false});g.translate(0,0,-(d+.8)/2);const o=SH(new THREE.Mesh(g,m));o.position.set(x,y,z);o.rotation.y=ry;p.add(o)}
+function house(p,x,z,ry,w,d,fl,y=0){const h=fl*3.4;const wall=rnd()<.45?M.brick:(rnd()<.5?M.plaster:M.stone);box(p,w,h,d,x,y,z,wall,ry);
+ if(wall===M.plaster)box(p,w+.15,.35,d+.15,x,y+3.3,z,M.timber,ry);
+ gable(p,w,d,Math.min(w,d)*.55,x,y+h,z,ry,rnd()<.6?M.slate:M.tile);
+ const c=Math.cos(ry),s=Math.sin(ry);for(let f=0;f<fl;f++)for(let i=-1;i<=1;i+=2){if(rnd()<.5)continue;const wx=x+c*i*w*.25+s*(d/2+.05),wz=z-s*i*w*.25+c*(d/2+.05);const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1.4),G.win);o.position.set(wx,y+f*3.4+1.9,wz);o.rotation.y=ry;p.add(o)}}
+// town around the centre, skipping spoke streets
+function town(p,rin,rout,spokes,streetW=11){for(let r=rin;r<rout;r+=17){const n=Math.floor(2*Math.PI*r/13);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r*.01;
+ if(spokes.some(s=>{let d=Math.abs(((a-s+Math.PI*3)%(Math.PI*2))-Math.PI);return d*r<streetW}))continue;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<38&&KEEP.some(k=>Math.abs(z-k)<48))continue;
+ const w=8+rnd()*3,d=9+rnd()*4;house(p,x,z,-a+Math.PI/2,w,d,2+Math.floor(rnd()*3+(r<rin+40?1:0)))}}}
+function church(p,z){const g=new THREE.Group();g.position.set(0,0,z);p.add(g);box(g,22,18,48,0,0,-10,M.stone);gable(g,22,48,10,0,18,-10,0,M.slate);
+ box(g,10,34,10,0,0,16,M.stone);cone(g,6.5,24,0,34,16,M.verd,4);box(g,30,12,14,0,0,-28,M.stone);
+ const w=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),G.win);w.position.set(0,24,21.1);g.add(w)}
+function station(p,z){const g=new THREE.Group();g.position.set(0,0,z);p.add(g);box(g,60,14,22,0,0,0,M.brick);
+ const v=SH(new THREE.Mesh(new THREE.CylinderGeometry(14,14,64,24,1,true,0,Math.PI),M.verd));v.rotation.z=Math.PI/2;v.position.set(0,14,22);v.material.side=THREE.DoubleSide;g.add(v);
+ box(g,64,1,30,0,13.5,22,M.dark);box(g,12,24,12,0,0,-6,M.brick);cone(g,7.5,8,0,24,-6,M.slate,4);
+ const ck=new THREE.Mesh(new THREE.CircleGeometry(2.8,24),G.lamp);ck.position.set(0,19,-12.1);ck.rotation.y=Math.PI;g.add(ck)}
+function spokes8(){return [0,1,2,3,4,5,6,7].map(i=>i*Math.PI/4+Math.PI/8)}
+function streets(p,r0,r1,angs,w,y=.05){angs.forEach(a=>{const L=r1-r0;const o=new THREE.Mesh(new THREE.PlaneGeometry(L,w),M.cob);o.rotation.x=-Math.PI/2;o.rotation.z=-a;o.position.set(Math.cos(a)*(r0+L/2),y,Math.sin(a)*(r0+L/2));o.receiveShadow=true;p.add(o)})}
+function axis(p,r0,r1,w){const L=r1-r0;[1,-1].forEach(sg=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,L),M.pave);o.rotation.x=-Math.PI/2;o.position.set(0,.06,sg*(r0+L/2));o.receiveShadow=true;p.add(o)})}
+function base(p,hole=0){const mkR=(a,b,y,m)=>{const g=hole?new THREE.Mesh(new THREE.RingGeometry(Math.max(a,hole),b,96),m):new THREE.Mesh(new THREE.CircleGeometry(b,96),m);g.rotation.x=-Math.PI/2;g.position.y=y;g.receiveShadow=true;p.add(g)};mkR(0,420,0,M.grass);mkR(0,300,.02,M.cob.clone());}
+function tree(p,x,z,y=0){cyl(p,.35,3,x,y,z,M.timber,5);const t=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,0),mk('#4f6b3a'));t.position.set(x,y+4.6,z);SH(t);p.add(t)}
+
+function buildA(p){base(p);const sp=spokes8();const ax=[Math.PI/2,-Math.PI/2];
+ disc(p,66,.08,M.pave);ring(p,20,24,.6,.08,M.stone);
+ for(let r=30;r<64;r+=8)ring(p,r,r+.6,.04,.1,M.dark);
+ streets(p,66,300,sp,10);axis(p,66,300,16);
+ // arcade: piers and two storeys of shops
+ const n=48;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;if([...sp,...ax].some(s=>Math.abs(((a-s+Math.PI*3)%(Math.PI*2))-Math.PI)<.07))continue;
+  const x=Math.cos(a),z=Math.sin(a);cyl(p,.7,6,x*67,0,z*67,M.stone,8);box(p,8,7,8,x*72,6,z*72,M.plaster,-a);box(p,8.6,6,9,x*72,0,z*72,M.stone,-a);
+  gable(p,8,9,3.5,x*72,13,z*72,-a+Math.PI/2,M.tile);const w=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4),G.win);w.position.set(x*67.9,8.5,z*67.9);w.lookAt(0,8.5,0);p.add(w)}
+ ring(p,66,77,.8,6,M.stone);
+ // the Lumen pillar
+ cyl(p,9,2,0,0,0,M.stone,32);cyl(p,6,2,0,2,0,M.inh,32);cyl(p,3.2,34,0,4,0,M.inh,8,2.4);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const s=new THREE.Mesh(new THREE.BoxGeometry(.35,30,.35),G.inh);s.position.set(Math.cos(a)*2.9,20,Math.sin(a)*2.9);p.add(s)}
+ const cr=new THREE.Mesh(new THREE.TorusGeometry(5,.6,8,32),M.gold);cr.rotation.x=Math.PI/2;cr.position.y=38;p.add(cr);
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),G.inh);orb.position.y=42;p.add(orb);plight(p,0,42,0,0x9fe6ff,2.4,180);
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;lamp(p,Math.cos(a)*44,Math.sin(a)*44)}
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.13;tree(p,Math.cos(a)*56,Math.sin(a)*56)}
+ [[0,-55],[0,55],[40,40],[-40,-40]].forEach(([x,z])=>plight(p,x,6,z,0xffc46b,1.1,60));
+ KEEP=[-125-8,125+8];church(p,-125);station(p,125);town(p,98,300,[...sp,...ax]);}
+
+function buildB(p){base(p);const sp=spokes8();const ax=[Math.PI/2,-Math.PI/2];const RR=90,H=14;
+ streets(p,0,300,sp,10);axis(p,0,300,16);
+ disc(p,82,.08,mk('#62773f'));
+ // market garden inside: stalls and trees
+ for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,r=20+rnd()*55;if(sp.some(s=>Math.abs(((a-s+Math.PI*3)%(Math.PI*2))-Math.PI)*r<7))continue;
+  if(rnd()<.5){tree(p,Math.cos(a)*r,Math.sin(a)*r)}else{box(p,4,2.4,3,Math.cos(a)*r,0,Math.sin(a)*r,M.timber,-a);gable(p,4.4,3.4,1.4,Math.cos(a)*r,2.4,Math.sin(a)*r,-a,rnd()<.5?mk('#b5483a'):mk('#d7b45a'))}}
+ // fountain with an Inheritance lamp
+ ring(p,10,12,1,0,M.stone);disc(p,10,.7,M.water);cyl(p,1.4,9,0,0,0,M.inh,12);const o=new THREE.Mesh(new THREE.SphereGeometry(1.8,16,12),G.inh);o.position.y=10.5;p.add(o);
+ // the halo: piers + arches + deck + glowing inner band
+ const n=64;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;cyl(p,1.8,H,Math.cos(a)*RR,0,Math.sin(a)*RR,M.inh,10,1.4)}
+ ring(p,RR-6,RR+6,2.4,H,M.inh,128);ring(p,RR-6.2,RR-5.6,1.2,H-1.4,G.inh,128);ring(p,RR+5.6,RR+6.2,1.2,H-1.4,G.inh,128);
+ ring(p,RR-6,RR-5.4,1.4,H+2.4,M.gold,128);ring(p,RR+5.4,RR+6,1.4,H+2.4,M.gold,128);
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2;lamp(p,Math.cos(a)*RR,Math.sin(a)*RR,H+2.4)}
+ // arch soffits
+ for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2;const t=new THREE.Mesh(new THREE.TorusGeometry(3.6,.7,6,12,Math.PI),M.inh);t.position.set(Math.cos(a)*RR,H-3.4,Math.sin(a)*RR);t.rotation.y=-a+Math.PI/2;SH(t);p.add(t)}
+ // stair towers at the 8 spokes, up to the deck
+ sp.forEach(a=>{const x=Math.cos(a)*(RR+12),z=Math.sin(a)*(RR+12);cyl(p,5,H+3,x,0,z,M.stone,12);cone(p,5.8,5,x,H+3,z,M.verd,12)});
+ // 4 bridge links from the deck to the districts
+ [Math.PI/2,-Math.PI/2,0,Math.PI].forEach(a=>{for(let k=0;k<5;k++){const r=RR+10+k*12;box(p,7,1.4,12,Math.cos(a)*r,H+1,Math.sin(a)*r,M.inh,-a+Math.PI/2);if(k%2)cyl(p,1.2,H+1,Math.cos(a)*r,0,Math.sin(a)*r,M.stone,8)}});
+ [[0,-RR],[0,RR],[RR,0],[-RR,0],[64,64],[-64,64],[64,-64],[-64,-64]].forEach(([x,z])=>plight(p,x,H-4,z,0x9fe6ff,1.2,50));plight(p,0,12,0,0x9fe6ff,1.4,70);
+ KEEP=[-175-8,175+8];church(p,-175);station(p,175);town(p,112,300,[...sp,...ax,0,Math.PI]);}
+
+function buildC(p){base(p,73);const sp=spokes8();const ax=[Math.PI/2,-Math.PI/2];
+ streets(p,72,300,sp.filter((_,i)=>i%2==0),10);axis(p,72,300,16);
+ // terraces stepping down: ground y=0, tiers to -16
+ const tiers=[[72,60,0],[60,48,-4],[48,36,-8],[36,24,-12]];
+ tiers.forEach(([ro,ri,y],ti)=>{ring(p,ri,ro,2,y-2,ti%2?M.stone:M.pave,128);
+  // retaining wall face with shop windows
+  ring(p,ri-.6,ri,4,y-6,M.stone,128);const nn=Math.floor(ri*.7);for(let i=0;i<nn;i++){const a=i/nn*Math.PI*2;const w=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2),G.win);w.position.set(Math.cos(a)*(ri-.7),y-4.6,Math.sin(a)*(ri-.7));w.lookAt(0,y-4.6,0);p.add(w)}
+  for(let i=0;i<Math.floor(ro*.25);i++){const a=i/Math.floor(ro*.25)*Math.PI*2;lamp(p,Math.cos(a)*(ri+2),Math.sin(a)*(ri+2),y)}});
+ ring(p,72,74,3,0,M.stone,128);
+ disc(p,24,-17,M.water);ring(p,23,24,1,-17,M.stone);
+ // ramps down at 4 diagonals
+ sp.filter((_,i)=>i%2==1).forEach(a=>{for(let k=0;k<4;k++){const r=66-k*12;box(p,6,1,12,Math.cos(a)*r,-k*4-2.5,Math.sin(a)*r,M.pave,-a+Math.PI/2)}});
+ // central island and the beam
+ cyl(p,7,4,0,-17,0,M.stone,24);cyl(p,4,3,0,-13,0,M.inh,24);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.6,260,24,1,true),G.beam);beam.position.y=-10+130;p.add(beam);
+ const core=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,40,12),G.inh);core.position.y=-10+20;p.add(core);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const fin=SH(new THREE.Mesh(new THREE.BoxGeometry(1,14,5),M.inh));fin.position.set(Math.cos(a)*5.5,-6,Math.sin(a)*5.5);fin.rotation.y=-a;p.add(fin)}
+ // bridges from church and station
+ [1,-1].forEach(s=>{for(let k=0;k<6;k++){const z=s*(14+k*11);box(p,8,1.4,11.2,0,-1.4,z,M.stone);box(p,.6,1.2,11.2,3.7,0,z,M.stone);box(p,.6,1.2,11.2,-3.7,0,z,M.stone);if(k%2==0)cyl(p,1.4,16,0,-17,z,M.stone,10)}});
+ plight(p,0,-6,0,0x9fe6ff,3,140);[[50,0],[-50,0],[0,50],[0,-50]].forEach(([x,z])=>plight(p,x,-6,z,0xffc46b,1,50));
+ KEEP=[-120-8,120+8];church(p,-120);station(p,120);town(p,96,300,[...sp.filter((_,i)=>i%2==0),...ax]);}
+
+function plazaA(p,sp,ax){
+ disc(p,66,.08,M.pave);ring(p,20,24,.6,.08,M.stone);
+ for(let r=30;r<64;r+=8)ring(p,r,r+.6,.04,.1,M.dark);
+ 
+ // arcade: piers and two storeys of shops
+ const n=48;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;if([...sp,...ax].some(s=>Math.abs(((a-s+Math.PI*3)%(Math.PI*2))-Math.PI)<.07))continue;
+  const x=Math.cos(a),z=Math.sin(a);cyl(p,.7,6,x*67,0,z*67,M.stone,8);box(p,8,7,8,x*72,6,z*72,M.plaster,-a);box(p,8.6,6,9,x*72,0,z*72,M.stone,-a);
+  gable(p,8,9,3.5,x*72,13,z*72,-a+Math.PI/2,M.tile);const w=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4),G.win);w.position.set(x*67.9,8.5,z*67.9);w.lookAt(0,8.5,0);p.add(w)}
+ ring(p,66,77,.8,6,M.stone);
+ // the Lumen pillar
+ cyl(p,9,2,0,0,0,M.stone,32);cyl(p,6,2,0,2,0,M.inh,32);cyl(p,3.2,34,0,4,0,M.inh,8,2.4);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const s=new THREE.Mesh(new THREE.BoxGeometry(.35,30,.35),G.inh);s.position.set(Math.cos(a)*2.9,20,Math.sin(a)*2.9);p.add(s)}
+ const cr=new THREE.Mesh(new THREE.TorusGeometry(5,.6,8,32),M.gold);cr.rotation.x=Math.PI/2;cr.position.y=38;p.add(cr);
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),G.inh);orb.position.y=42;p.add(orb);plight(p,0,42,0,0x9fe6ff,2.4,180);
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;lamp(p,Math.cos(a)*44,Math.sin(a)*44)}
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.13;tree(p,Math.cos(a)*56,Math.sin(a)*56)}
+ [[0,-55],[0,55],[40,40],[-40,-40]].forEach(([x,z])=>plight(p,x,6,z,0xffc46b,1.1,60));
+ KEEP=[-125-8,125+8];}
+function halo(p,RR,H,sp){ // the halo: piers + arches + deck + glowing inner band
+ const n=64;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;cyl(p,1.8,H,Math.cos(a)*RR,0,Math.sin(a)*RR,M.inh,10,1.4)}
+ ring(p,RR-6,RR+6,2.4,H,M.inh,128);ring(p,RR-6.2,RR-5.6,1.2,H-1.4,G.inh,128);ring(p,RR+5.6,RR+6.2,1.2,H-1.4,G.inh,128);
+ ring(p,RR-6,RR-5.4,1.4,H+2.4,M.gold,128);ring(p,RR+5.4,RR+6,1.4,H+2.4,M.gold,128);
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2;lamp(p,Math.cos(a)*RR,Math.sin(a)*RR,H+2.4)}
+ // arch soffits
+ for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2;const t=new THREE.Mesh(new THREE.TorusGeometry(3.6,.7,6,12,Math.PI),M.inh);t.position.set(Math.cos(a)*RR,H-3.4,Math.sin(a)*RR);t.rotation.y=-a+Math.PI/2;SH(t);p.add(t)}
+ // stair towers at the 8 spokes, up to the deck
+ sp.forEach(a=>{const x=Math.cos(a)*(RR+12),z=Math.sin(a)*(RR+12);cyl(p,5,H+3,x,0,z,M.stone,12);cone(p,5.8,5,x,H+3,z,M.verd,12)});
+ // 4 bridge links from the deck to the districts
+ [Math.PI/2,-Math.PI/2,0,Math.PI].forEach(a=>{for(let k=0;k<5;k++){const r=RR+10+k*12;box(p,7,1.4,12,Math.cos(a)*r,H+1,Math.sin(a)*r,M.inh,-a+Math.PI/2);if(k%2)cyl(p,1.2,H+1,Math.cos(a)*r,0,Math.sin(a)*r,M.stone,8)}});
+ }
+function buildD(p){base(p);const sp=spokes8();const ax=[Math.PI/2,-Math.PI/2];
+ streets(p,77,300,sp,10);axis(p,77,300,16);disc(p,84,.04,M.pave);
+ plazaA(p,sp,ax);halo(p,92,14,sp);
+ [[0,-92],[0,92],[92,0],[-92,0],[65,65],[-65,65],[65,-65],[-65,-65]].forEach(([x,z])=>plight(p,x,10,z,0x9fe6ff,1,45));
+ KEEP=[-183,183];church(p,-175);station(p,175);town(p,116,300,[...sp,...ax,0,Math.PI]);}
+const BUILD=[buildD,buildA,buildB,buildC];
+function show(i){cur=i;if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}lights.length=0;seed=7;root=new THREE.Group();scene.add(root);BUILD[i](root);
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ const o=OPTS[i];document.getElementById('desc').innerHTML=`<h2>${o.n}</h2><p>${o.p}</p><ul>${o.l.map(x=>'<li>'+x+'</li>').join('')}</ul>`;setMode(mode)}
+function setMode(m){mode=m;const k=LIGHT_KEY[m];scene.background=new THREE.Color(k.sky);scene.fog.color.set(k.fog);amb.intensity=k.amb;amb.groundColor.set(k.hemi);sun.intensity=k.sun;sun.color.set(k.sunc);
+ sun.position.set(m==='day'?-120:-260,m==='day'?260:m==='dusk'?110:200,140);
+ glowMats.forEach(g=>g.emissiveIntensity=g.userData.base*k.glow);G.beam.opacity=m==='day'?.12:m==='dusk'?.3:.5;lights.forEach(l=>l.intensity=l.userData.base*(m==='day'?.15:m==='dusk'?.8:1.4));
+ ['Day','Dusk','Night'].forEach(n=>document.getElementById('b'+n).classList.toggle('on',n.toLowerCase()===m))}
+OPTS.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.k==='A+B'?'Chosen (A+B)':'Option '+o.k;b.onclick=()=>show(i);document.getElementById('tabs').appendChild(b)});
+bDay.onclick=()=>setMode('day');bDusk.onclick=()=>setMode('dusk');bNight.onclick=()=>setMode('night');
+window.__show=show;window.__mode=setMode;window.__cam=(x,y,z,ty=8)=>{cam.position.set(x,y,z);ctl.target.set(0,ty,0);ctl.update()};
+show(0);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();window.__ready=true;
+</script>
+</body>
+</html>

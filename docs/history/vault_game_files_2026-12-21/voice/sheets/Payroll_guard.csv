@@ -1,0 +1,4 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+ev_vein_payroll:open,P3 side and world,Street events,Street events,Payroll guard,Keep moving. Nothing to see.,"clipped, official, tired of being asked",matter-of-fact,3,2.4,4,"(opens the scene) Act 2+, adult. Director tag: take",ev_vein_payroll:open,1/1,,"Act 2+, adult. Director tag: take",
+ev_vein_payroll:r1,P3 side and world,Street events,Street events,Payroll guard,The cart rolls on toward the refinery.,"clipped, official, tired of being asked",matter-of-fact,3,3.2,5,Player: Keep moving.,ev_vein_payroll:r1,1/1,,"Act 2+, adult. Director tag: take",
+ev_vein_payroll:r2,P3 side and world,Street events,Street events,Payroll guard,"Back gate, every fourth day.","clipped, official, tired of being asked",matter-of-fact,3,2.4,4,Player: Note the route.,ev_vein_payroll:r2,1/1,,"Act 2+, adult. Director tag: take",

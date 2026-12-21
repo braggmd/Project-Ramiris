@@ -1,0 +1,174 @@
+From 765577af67c4b9e8c43251124a72b2f9b5393757 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:12:06 +0000
+Subject: [PATCH] Side quest fights are staged in the open world: a step that
+ ends on a fight now happens at its place
+
+Nothing in the overworld staged a side quest's "fight:" step (only bounties, road events and gate
+reckonings were staged), so those steps, the NG+ ambush steps and the talks that need the fight won
+could not be finished. Systems/QuestFights.Now lists the due fights (active non-main quest, current
+step ends on a fight not yet over, at a place the map knows); RegionKit stages each when the player
+comes within Bounties.StageNear, the bounty way. Test added to "v10 silent content".
+Tests: levels 68, campaign 28, routes 5, devtools 15, city 11, town 7, wild 15, stealth 14, eco 10.
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ scripts/Remiris/Levels/RegionKit.cs           |  1 +
+ .../Remiris/Levels/RegionKitQuestFights.cs    | 27 ++++++++++++
+ scripts/Remiris/Systems/QuestFights.cs        | 41 +++++++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  | 28 +++++++++++--
+ 4 files changed, 93 insertions(+), 4 deletions(-)
+ create mode 100644 scripts/Remiris/Levels/RegionKitQuestFights.cs
+ create mode 100644 scripts/Remiris/Systems/QuestFights.cs
+
+diff --git a/scripts/Remiris/Levels/RegionKit.cs b/scripts/Remiris/Levels/RegionKit.cs
+index bc0e38a1..5e700d51 100644
+--- a/scripts/Remiris/Levels/RegionKit.cs
++++ b/scripts/Remiris/Levels/RegionKit.cs
+@@ -131,6 +131,7 @@ public partial class RegionKit : SliceKit
+             }
+         }
+         BountyTick(local);
++        QuestFightTick(local);   // 12/04 v10: side quest fights at their places (RegionKitQuestFights)
+     }
+     /// <summary>12/04: a taken bounty's fight is staged the first time the player comes near its site (again after leaving).</summary>
+     readonly System.Collections.Generic.HashSet<string> _bountyArmed = new(), _bountySeen = new();
+diff --git a/scripts/Remiris/Levels/RegionKitQuestFights.cs b/scripts/Remiris/Levels/RegionKitQuestFights.cs
+new file mode 100644
+index 00000000..23351997
+--- /dev/null
++++ b/scripts/Remiris/Levels/RegionKitQuestFights.cs
+@@ -0,0 +1,27 @@
++using System.Collections.Generic;
++using Godot;
++
++namespace Remiris.Levels;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04 (v10 clean-up): stages side quest fights (Systems/QuestFights) the first
++/// time the player comes within Bounties.StageNear of the step's place, again after going past StageFar.</summary>
++public partial class RegionKit
++{
++    readonly HashSet<string> _questFightArmed = new(), _questFightSeen = new();
++    public readonly List<string> QuestFightsStaged = new();
++
++    void QuestFightTick(Vector3 local)
++    {
++        foreach (var f in Remiris.Systems.QuestFights.Now())
++        {
++            float dist = new Vector2(f.X - local.X, f.Z - local.Z).Length();
++            if (_questFightSeen.Add(f.Encounter)) _questFightArmed.Add(f.Encounter);   // a step that just came due is live at once
++            if (dist > Remiris.Systems.Bounties.StageFar) { _questFightArmed.Add(f.Encounter); continue; }
++            if (dist <= Remiris.Systems.Bounties.StageNear && _questFightArmed.Remove(f.Encounter))
++            {
++                QuestFightsStaged.Add(f.Encounter);
++                Remiris.Systems.Bounties.Call(Level, f.Encounter, Level.ToGlobal(new Vector3(f.X, local.Y, f.Z)), Level.Player);
++            }
++        }
++    }
++}
+diff --git a/scripts/Remiris/Systems/QuestFights.cs b/scripts/Remiris/Systems/QuestFights.cs
+new file mode 100644
+index 00000000..d78a43a3
+--- /dev/null
++++ b/scripts/Remiris/Systems/QuestFights.cs
+@@ -0,0 +1,41 @@
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// [DRAFT - Claude] quests thread 12/04 (v10 clean-up): side quest fights in the open world.
++///
++/// A side quest step that ends on "fight:&lt;encounter&gt;" opens that encounter (Encounters.IsOpen), but nothing in the
++/// overworld ever staged it, so those steps (and the NG+ ambush steps, and the talks that need the fight won) could not
++/// be finished. The overworld (Levels/RegionKit) now stages each due fight the first time the player comes near the
++/// step's place, the same way it stages a taken bounty (Bounties.Call, StageNear/StageFar). Main quest fights stay with
++/// the campaign's own scenes.
++/// </summary>
++public static class QuestFights
++{
++    public sealed record Due(string Quest, string Encounter, float X, float Z);
++
++    /// <summary>Fights due now: an active side quest whose current step ends on a fight not yet won or spared, at a
++    /// place the map knows (the step's place, else the quest's). Region-only quests have no spot to stage at.</summary>
++    public static List<Due> Now()
++    {
++        var due = new List<Due>();
++        if (!QuestLog.Loaded) return due;
++        foreach (var q in QuestLog.All.Values)
++        {
++            if (q.Kind == "main" || QuestLog.State(q.Id) != "active") continue;
++            var s = QuestLog.Current(q.Id);
++            if (s == null) continue;
++            var fight = s.Done.FirstOrDefault(c => c.StartsWith("fight:"));
++            if (fight == null) continue;
++            string enc = fight[6..];
++            if (Encounters.Over(enc) || Encounters.Get(enc) == null) continue;
++            var at = WorldMap.Resolve(s.Where.Length > 0 ? s.Where : q.Where);
++            if (at is not { place: true } p) continue;
++            due.Add(new Due(q.Id, enc, p.x, p.z));
++        }
++        return due;
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index ca23c96e..40807892 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -888,7 +888,7 @@ public partial class CoreLoopTest
+         await Frames(3);
+         var k = (RegionKit)lv.Kit;
+         k.FreezeFoes = true;
+-        bool placed = false, shown = false, hidden = false, played = false, works = false;
++        bool placed = false, shown = false, hidden = false, played = false, works = false, fights = false; string fightEnc = "";
+         string playedId = "", worksTalk = "", next0 = "";
+         try
+         {
+@@ -912,6 +912,26 @@ public partial class CoreLoopTest
+             worksTalk = k.Talk.Running ? k.Talk.Id : "";
+             if (k.Talk.Running) k.Talk.Through();
+             works = worksTalk == "cw_clerk_intro" && CityWorks.OnArrive("civic_heart") == "";
++            // side quest fights: a step that ends on a fight is staged when the player comes near its place, once
++            if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++            var fq = QuestLog.All.Values.Where(q => q.Kind != "main").FirstOrDefault(q => q.Steps.Any(s => s.Done.Any(c => c.StartsWith("fight:")))
++                && Remiris.Systems.WorldMap.Resolve(q.Steps.First(s => s.Done.Any(c => c.StartsWith("fight:"))).Where is { Length: > 0 } w ? w : q.Where) is { place: true });
++            if (fq != null)
++            {
++                var st = fq.Steps.First(s => s.Done.Any(c => c.StartsWith("fight:")));
++                fightEnc = st.Done.First(c => c.StartsWith("fight:"))[6..];
++                Encounters.Reset();
++                WorldState.Set(QuestLog.Key(fq.Id), "active");
++                foreach (var s in fq.Steps.TakeWhile(s => s != st)) StoryFlags.Set($"quest.{fq.Id}.step.{s.Id}");
++                var due = QuestFights.Now().FirstOrDefault(d => d.Quest == fq.Id);
++                var stage0 = Bounties.Stage; var staged = new List<string>();
++                Bounties.Stage = (_, enc, _, _) => { staged.Add(enc); return null; };
++                k.Feet = new Vector3(1e6f, 0, 1e6f); await Frames(2);
++                if (due != null) { k.Feet = lv.ToGlobal(new Vector3(due.X, 0f, due.Z)); await Frames(90); }
++                Bounties.Stage = stage0;
++                StoryFlags.Set($"encounter.{fightEnc}.won");
++                fights = due != null && due.Encounter == fightEnc && staged.Count(e => e == fightEnc) == 1 && !QuestFights.Now().Any(d => d.Quest == fq.Id);
++            }
+         }
+         finally { lv.QueueFree(); await Frames(2); }
+         bool walkOff = !CityWorks.WalkUp;
+@@ -926,9 +946,9 @@ public partial class CoreLoopTest
+         QuestLog.Act = "4"; bool dark4 = TalkSpots.SyncAct() && StoryFlags.Has(TalkSpots.DarkFlag);
+         road &= !dark3 && dark4; QuestLog.Act = qa0;
+         TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
+-        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
+-            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
+-            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch}", "levels");
++        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road && fights,
++            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count; side quest fights are staged at their places",
++            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch} fights={fights} ({fightEnc})", "levels");
+     }
+ 
+     void QuestSaveTests()
+-- 
+2.43.0
+

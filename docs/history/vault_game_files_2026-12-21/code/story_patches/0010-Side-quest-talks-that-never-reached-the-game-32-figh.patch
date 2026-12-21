@@ -1,0 +1,4804 @@
+From aa7dd197eb27124d8e81e9ad643bb4a192cbf925 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 18:31:15 +0000
+Subject: [PATCH] Side quest talks that never reached the game: 32 fight talks
+ for live encounters (qd_enc_*) and 73 district and faction quest talks
+ (qd_sq_*, qd_fac_*) from the vault's quest_talk batches [DRAFT - Claude,
+ story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ .../qd_enc_sq_faction_veiled_flame_after.json | 16 ++++
+ .../qd_enc_sq_faction_veiled_flame_in.json    | 19 +++++
+ .../qd_enc_sq_region_crowns_after.json        | 16 ++++
+ data/dialogue/qd_enc_sq_region_crowns_in.json | 19 +++++
+ .../qd_enc_sq_region_groves_after.json        | 16 ++++
+ data/dialogue/qd_enc_sq_region_groves_in.json | 19 +++++
+ data/dialogue/qd_enc_sq_region_ice_after.json | 16 ++++
+ data/dialogue/qd_enc_sq_region_ice_in.json    | 19 +++++
+ .../qd_enc_sq_region_reach_after.json         | 16 ++++
+ data/dialogue/qd_enc_sq_region_reach_in.json  | 19 +++++
+ data/dialogue/qd_enc_sq_region_sea_after.json | 16 ++++
+ data/dialogue/qd_enc_sq_region_sea_in.json    | 19 +++++
+ .../dialogue/qd_enc_sq_region_veil_after.json | 16 ++++
+ data/dialogue/qd_enc_sq_region_veil_in.json   | 19 +++++
+ data/dialogue/qd_enc_sq_rf_earn_after.json    | 16 ++++
+ data/dialogue/qd_enc_sq_rf_earn_in.json       | 13 ++++
+ .../qd_enc_sq_rq_crowns_kids_after.json       | 16 ++++
+ .../dialogue/qd_enc_sq_rq_crowns_kids_in.json | 19 +++++
+ .../qd_enc_sq_rq_crowns_quarry_after.json     | 16 ++++
+ .../qd_enc_sq_rq_crowns_quarry_in.json        | 13 ++++
+ .../qd_enc_sq_rq_groves_blight_after.json     | 16 ++++
+ .../qd_enc_sq_rq_groves_blight_in.json        | 19 +++++
+ .../qd_enc_sq_rq_peaks_anchor_after.json      | 16 ++++
+ .../qd_enc_sq_rq_peaks_anchor_in.json         | 19 +++++
+ .../qd_enc_sq_rq_peaks_runner_after.json      | 16 ++++
+ .../qd_enc_sq_rq_peaks_runner_in.json         | 19 +++++
+ .../qd_enc_sq_rq_reach_birds_after.json       | 16 ++++
+ .../dialogue/qd_enc_sq_rq_reach_birds_in.json | 19 +++++
+ .../qd_enc_sq_rq_reach_deserter_after.json    | 16 ++++
+ .../qd_enc_sq_rq_reach_deserter_in.json       | 19 +++++
+ .../qd_enc_sq_rq_sea_whale_after.json         | 16 ++++
+ data/dialogue/qd_enc_sq_rq_sea_whale_in.json  | 19 +++++
+ data/dialogue/qd_fac_grove_door.json          | 27 +++++++
+ data/dialogue/qd_fac_grove_errand.json        | 30 ++++++++
+ data/dialogue/qd_fac_grove_oath.json          | 36 +++++++++
+ data/dialogue/qd_fac_grove_test.json          | 49 ++++++++++++
+ data/dialogue/qd_fac_guard_errand.json        | 41 ++++++++++
+ data/dialogue/qd_fac_guard_oath.json          | 55 +++++++++++++
+ data/dialogue/qd_fac_guard_turn.json          | 53 +++++++++++++
+ data/dialogue/qd_fac_houses_errand.json       | 50 ++++++++++++
+ data/dialogue/qd_fac_houses_oath.json         | 36 +++++++++
+ data/dialogue/qd_fac_houses_seal.json         | 49 ++++++++++++
+ data/dialogue/qd_fac_scholars_errand.json     | 41 ++++++++++
+ data/dialogue/qd_fac_scholars_oath.json       | 42 ++++++++++
+ data/dialogue/qd_fac_scholars_test.json       | 43 +++++++++++
+ data/dialogue/qd_fac_sea_door.json            | 41 ++++++++++
+ data/dialogue/qd_fac_sea_errand.json          | 30 ++++++++
+ data/dialogue/qd_fac_sea_oath.json            | 58 ++++++++++++++
+ data/dialogue/qd_fac_sea_turn.json            | 32 ++++++++
+ data/dialogue/qd_fac_synd_errand.json         | 51 ++++++++++++
+ data/dialogue/qd_fac_synd_heist.json          | 41 ++++++++++
+ data/dialogue/qd_fac_synd_oath.json           | 57 ++++++++++++++
+ data/dialogue/qd_fac_synd_turn.json           | 47 +++++++++++
+ data/dialogue/qd_fac_wind_door.json           | 46 +++++++++++
+ data/dialogue/qd_fac_wind_errand.json         | 30 ++++++++
+ data/dialogue/qd_fac_wind_oath.json           | 33 ++++++++
+ data/dialogue/qd_fac_wind_test.json           | 47 +++++++++++
+ data/dialogue/qd_sq_crown_credit_turn.json    | 53 +++++++++++++
+ data/dialogue/qd_sq_crown_credit_work.json    | 36 +++++++++
+ data/dialogue/qd_sq_crown_garden_act4.json    | 63 +++++++++++++++
+ data/dialogue/qd_sq_crown_garden_turn.json    | 44 +++++++++++
+ data/dialogue/qd_sq_crown_garden_work.json    | 36 +++++++++
+ data/dialogue/qd_sq_crown_son_turn.json       | 47 +++++++++++
+ data/dialogue/qd_sq_crown_son_work.json       | 52 +++++++++++++
+ data/dialogue/qd_sq_dust_fence_turn.json      | 53 +++++++++++++
+ data/dialogue/qd_sq_dust_fence_work.json      | 42 ++++++++++
+ data/dialogue/qd_sq_dust_lamps_act4.json      | 45 +++++++++++
+ data/dialogue/qd_sq_dust_lamps_turn.json      | 47 +++++++++++
+ data/dialogue/qd_sq_dust_lamps_work.json      | 36 +++++++++
+ data/dialogue/qd_sq_dust_stair_turn.json      | 45 +++++++++++
+ data/dialogue/qd_sq_dust_stair_work.json      | 30 ++++++++
+ data/dialogue/qd_sq_ink_copyist_turn.json     | 53 +++++++++++++
+ data/dialogue/qd_sq_ink_copyist_work.json     | 47 +++++++++++
+ data/dialogue/qd_sq_ink_pages_turn.json       | 48 ++++++++++++
+ data/dialogue/qd_sq_ink_pages_work.json       | 43 +++++++++++
+ data/dialogue/qd_sq_ink_reading_act4.json     | 45 +++++++++++
+ data/dialogue/qd_sq_ink_reading_turn.json     | 46 +++++++++++
+ data/dialogue/qd_sq_ink_reading_work.json     | 57 ++++++++++++++
+ data/dialogue/qd_sq_lumen_arcade_turn.json    | 51 ++++++++++++
+ data/dialogue/qd_sq_lumen_arcade_work.json    | 77 +++++++++++++++++++
+ data/dialogue/qd_sq_lumen_halo_act4.json      | 51 ++++++++++++
+ data/dialogue/qd_sq_lumen_halo_turn.json      | 56 ++++++++++++++
+ data/dialogue/qd_sq_lumen_halo_work.json      | 53 +++++++++++++
+ data/dialogue/qd_sq_lumen_hours_turn.json     | 58 ++++++++++++++
+ data/dialogue/qd_sq_lumen_hours_work.json     | 63 +++++++++++++++
+ data/dialogue/qd_sq_spine_bell_turn.json      | 56 ++++++++++++++
+ data/dialogue/qd_sq_spine_bell_work.json      | 77 +++++++++++++++++++
+ data/dialogue/qd_sq_spine_kit_turn.json       | 46 +++++++++++
+ data/dialogue/qd_sq_spine_kit_work.json       | 30 ++++++++
+ data/dialogue/qd_sq_spine_names_turn.json     | 44 +++++++++++
+ data/dialogue/qd_sq_spine_names_work.json     | 47 +++++++++++
+ data/dialogue/qd_sq_vein_gate_act4.json       | 45 +++++++++++
+ data/dialogue/qd_sq_vein_gate_turn.json       | 47 +++++++++++
+ data/dialogue/qd_sq_vein_gate_work.json       | 47 +++++++++++
+ data/dialogue/qd_sq_vein_shift_turn.json      | 49 ++++++++++++
+ data/dialogue/qd_sq_vein_shift_work.json      | 36 +++++++++
+ data/dialogue/qd_sq_vein_whistle_turn.json    | 46 +++++++++++
+ data/dialogue/qd_sq_vein_whistle_work.json    | 30 ++++++++
+ data/dialogue/qd_sq_warren_bread_act4.json    | 45 +++++++++++
+ data/dialogue/qd_sq_warren_bread_turn.json    | 67 ++++++++++++++++
+ data/dialogue/qd_sq_warren_bread_work.json    | 63 +++++++++++++++
+ data/dialogue/qd_sq_warren_shelter_turn.json  | 44 +++++++++++
+ data/dialogue/qd_sq_warren_shelter_work.json  | 36 +++++++++
+ data/dialogue/qd_sq_warren_walls_turn.json    | 52 +++++++++++++
+ data/dialogue/qd_sq_warren_walls_work.json    | 51 ++++++++++++
+ 105 files changed, 3948 insertions(+)
+ create mode 100644 data/dialogue/qd_enc_sq_faction_veiled_flame_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_faction_veiled_flame_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_crowns_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_crowns_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_groves_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_groves_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_ice_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_ice_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_reach_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_reach_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_sea_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_sea_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_veil_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_region_veil_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rf_earn_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rf_earn_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_crowns_kids_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_crowns_kids_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_crowns_quarry_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_crowns_quarry_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_groves_blight_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_groves_blight_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_peaks_anchor_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_peaks_anchor_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_peaks_runner_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_peaks_runner_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_reach_birds_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_reach_birds_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_reach_deserter_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_reach_deserter_in.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_sea_whale_after.json
+ create mode 100644 data/dialogue/qd_enc_sq_rq_sea_whale_in.json
+ create mode 100644 data/dialogue/qd_fac_grove_door.json
+ create mode 100644 data/dialogue/qd_fac_grove_errand.json
+ create mode 100644 data/dialogue/qd_fac_grove_oath.json
+ create mode 100644 data/dialogue/qd_fac_grove_test.json
+ create mode 100644 data/dialogue/qd_fac_guard_errand.json
+ create mode 100644 data/dialogue/qd_fac_guard_oath.json
+ create mode 100644 data/dialogue/qd_fac_guard_turn.json
+ create mode 100644 data/dialogue/qd_fac_houses_errand.json
+ create mode 100644 data/dialogue/qd_fac_houses_oath.json
+ create mode 100644 data/dialogue/qd_fac_houses_seal.json
+ create mode 100644 data/dialogue/qd_fac_scholars_errand.json
+ create mode 100644 data/dialogue/qd_fac_scholars_oath.json
+ create mode 100644 data/dialogue/qd_fac_scholars_test.json
+ create mode 100644 data/dialogue/qd_fac_sea_door.json
+ create mode 100644 data/dialogue/qd_fac_sea_errand.json
+ create mode 100644 data/dialogue/qd_fac_sea_oath.json
+ create mode 100644 data/dialogue/qd_fac_sea_turn.json
+ create mode 100644 data/dialogue/qd_fac_synd_errand.json
+ create mode 100644 data/dialogue/qd_fac_synd_heist.json
+ create mode 100644 data/dialogue/qd_fac_synd_oath.json
+ create mode 100644 data/dialogue/qd_fac_synd_turn.json
+ create mode 100644 data/dialogue/qd_fac_wind_door.json
+ create mode 100644 data/dialogue/qd_fac_wind_errand.json
+ create mode 100644 data/dialogue/qd_fac_wind_oath.json
+ create mode 100644 data/dialogue/qd_fac_wind_test.json
+ create mode 100644 data/dialogue/qd_sq_crown_credit_turn.json
+ create mode 100644 data/dialogue/qd_sq_crown_credit_work.json
+ create mode 100644 data/dialogue/qd_sq_crown_garden_act4.json
+ create mode 100644 data/dialogue/qd_sq_crown_garden_turn.json
+ create mode 100644 data/dialogue/qd_sq_crown_garden_work.json
+ create mode 100644 data/dialogue/qd_sq_crown_son_turn.json
+ create mode 100644 data/dialogue/qd_sq_crown_son_work.json
+ create mode 100644 data/dialogue/qd_sq_dust_fence_turn.json
+ create mode 100644 data/dialogue/qd_sq_dust_fence_work.json
+ create mode 100644 data/dialogue/qd_sq_dust_lamps_act4.json
+ create mode 100644 data/dialogue/qd_sq_dust_lamps_turn.json
+ create mode 100644 data/dialogue/qd_sq_dust_lamps_work.json
+ create mode 100644 data/dialogue/qd_sq_dust_stair_turn.json
+ create mode 100644 data/dialogue/qd_sq_dust_stair_work.json
+ create mode 100644 data/dialogue/qd_sq_ink_copyist_turn.json
+ create mode 100644 data/dialogue/qd_sq_ink_copyist_work.json
+ create mode 100644 data/dialogue/qd_sq_ink_pages_turn.json
+ create mode 100644 data/dialogue/qd_sq_ink_pages_work.json
+ create mode 100644 data/dialogue/qd_sq_ink_reading_act4.json
+ create mode 100644 data/dialogue/qd_sq_ink_reading_turn.json
+ create mode 100644 data/dialogue/qd_sq_ink_reading_work.json
+ create mode 100644 data/dialogue/qd_sq_lumen_arcade_turn.json
+ create mode 100644 data/dialogue/qd_sq_lumen_arcade_work.json
+ create mode 100644 data/dialogue/qd_sq_lumen_halo_act4.json
+ create mode 100644 data/dialogue/qd_sq_lumen_halo_turn.json
+ create mode 100644 data/dialogue/qd_sq_lumen_halo_work.json
+ create mode 100644 data/dialogue/qd_sq_lumen_hours_turn.json
+ create mode 100644 data/dialogue/qd_sq_lumen_hours_work.json
+ create mode 100644 data/dialogue/qd_sq_spine_bell_turn.json
+ create mode 100644 data/dialogue/qd_sq_spine_bell_work.json
+ create mode 100644 data/dialogue/qd_sq_spine_kit_turn.json
+ create mode 100644 data/dialogue/qd_sq_spine_kit_work.json
+ create mode 100644 data/dialogue/qd_sq_spine_names_turn.json
+ create mode 100644 data/dialogue/qd_sq_spine_names_work.json
+ create mode 100644 data/dialogue/qd_sq_vein_gate_act4.json
+ create mode 100644 data/dialogue/qd_sq_vein_gate_turn.json
+ create mode 100644 data/dialogue/qd_sq_vein_gate_work.json
+ create mode 100644 data/dialogue/qd_sq_vein_shift_turn.json
+ create mode 100644 data/dialogue/qd_sq_vein_shift_work.json
+ create mode 100644 data/dialogue/qd_sq_vein_whistle_turn.json
+ create mode 100644 data/dialogue/qd_sq_vein_whistle_work.json
+ create mode 100644 data/dialogue/qd_sq_warren_bread_act4.json
+ create mode 100644 data/dialogue/qd_sq_warren_bread_turn.json
+ create mode 100644 data/dialogue/qd_sq_warren_bread_work.json
+ create mode 100644 data/dialogue/qd_sq_warren_shelter_turn.json
+ create mode 100644 data/dialogue/qd_sq_warren_shelter_work.json
+ create mode 100644 data/dialogue/qd_sq_warren_walls_turn.json
+ create mode 100644 data/dialogue/qd_sq_warren_walls_work.json
+
+diff --git a/data/dialogue/qd_enc_sq_faction_veiled_flame_after.json b/data/dialogue/qd_enc_sq_faction_veiled_flame_after.json
+new file mode 100644
+index 00000000..272f44b9
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_faction_veiled_flame_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_faction_veiled_flame (enc_sq_faction_veiled_flame).
++  "id": "qd_enc_sq_faction_veiled_flame_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Veiled knight",
++      "line": "That's his guard done. And him on his knees. Now comes the part the Flame is for."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_faction_veiled_flame.won|encounter.enc_sq_faction_veiled_flame.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_faction_veiled_flame_in.json b/data/dialogue/qd_enc_sq_faction_veiled_flame_in.json
+new file mode 100644
+index 00000000..cba769f5
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_faction_veiled_flame_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_faction_veiled_flame (enc_sq_faction_veiled_flame).
++  "id": "qd_enc_sq_faction_veiled_flame_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Veiled knight",
++      "line": "He's in the cellar with three of his own. They'll fight. He won't. He's not the fighting sort.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Below, a hooded man drops his knife and puts his hands on his head before anyone has moved."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_crowns_after.json b/data/dialogue/qd_enc_sq_region_crowns_after.json
+new file mode 100644
+index 00000000..e628af16
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_crowns_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_crowns (enc_sq_region_crowns).
++  "id": "qd_enc_sq_region_crowns_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Mattis Glen",
++      "line": "They burned their own notes. Not all of them. The quarry office will have the rest. Oil's bought somewhere."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_crowns.won|encounter.enc_sq_region_crowns.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_crowns_in.json b/data/dialogue/qd_enc_sq_region_crowns_in.json
+new file mode 100644
+index 00000000..035a67b0
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_crowns_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_crowns (enc_sq_region_crowns).
++  "id": "qd_enc_sq_region_crowns_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Mattis Glen",
++      "line": "Seven lights in a line, and somebody's guarding the line. Of course they are.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Hooded figures stand at the first censer. They have seen the two of you and they are not going to let you read their map."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_groves_after.json b/data/dialogue/qd_enc_sq_region_groves_after.json
+new file mode 100644
+index 00000000..e7e472c5
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_groves_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_groves (enc_sq_region_groves).
++  "id": "qd_enc_sq_region_groves_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Sorrel",
++      "line": "They were after the Shards too, or after whoever carried them. Take these to the Matron. She'll know what they're worth."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_groves.won|encounter.enc_sq_region_groves.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_groves_in.json b/data/dialogue/qd_enc_sq_region_groves_in.json
+new file mode 100644
+index 00000000..8ba70cb4
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_groves_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_groves (enc_sq_region_groves).
++  "id": "qd_enc_sq_region_groves_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Sorrel",
++      "line": "Listen. The chime's moving toward the lakes. And something's following it, the same as us.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Between the ringing trees, grey wolves slip from shadow to shadow."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_ice_after.json b/data/dialogue/qd_enc_sq_region_ice_after.json
+new file mode 100644
+index 00000000..6849e317
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_ice_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_ice (enc_sq_region_ice).
++  "id": "qd_enc_sq_region_ice_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Old Brannoch",
++      "line": "Quiet. First quiet in a year. The cutters can go home. Now there's the matter of what they owe me."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_ice.won|encounter.enc_sq_region_ice.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_ice_in.json b/data/dialogue/qd_enc_sq_region_ice_in.json
+new file mode 100644
+index 00000000..f0c0822e
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_ice_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_ice (enc_sq_region_ice).
++  "id": "qd_enc_sq_region_ice_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Old Brannoch",
++      "line": "That cliff. That's where they roost. Strung up there like lamps, by somebody who wanted a toll road nobody uses.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "The cliff face shrieks. A flock tears loose from it and comes down the wind."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_reach_after.json b/data/dialogue/qd_enc_sq_region_reach_after.json
+new file mode 100644
+index 00000000..0d423574
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_reach_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_reach (enc_sq_region_reach).
++  "id": "qd_enc_sq_region_reach_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The wreck is quiet. The bull has run off toward the Crown, and the storm is coming in behind it."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_reach.won|encounter.enc_sq_region_reach.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_reach_in.json b/data/dialogue/qd_enc_sq_region_reach_in.json
+new file mode 100644
+index 00000000..dba409c6
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_reach_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_reach (enc_sq_region_reach).
++  "id": "qd_enc_sq_region_reach_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The trail ends where the caravan did. Pack Hunters are still picking at the wreck. They lift their heads and start to giggle.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Beyond them, the herd bull stamps and bellows in a cloud of wrong smoke."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_sea_after.json b/data/dialogue/qd_enc_sq_region_sea_after.json
+new file mode 100644
+index 00000000..4fad26d5
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_sea_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_sea (enc_sq_region_sea).
++  "id": "qd_enc_sq_region_sea_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Maren Shoal",
++      "line": "We made it, just. Listen to it hum. Something out in the deep heard that too."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_sea.won|encounter.enc_sq_region_sea.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_sea_in.json b/data/dialogue/qd_enc_sq_region_sea_in.json
+new file mode 100644
+index 00000000..39107073
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_sea_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_sea (enc_sq_region_sea).
++  "id": "qd_enc_sq_region_sea_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Maren Shoal",
++      "line": "Tide's turning. We've got till the water's at the chapel door. And we're not the only ones who came for the bell.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Shapes slide through the flooded nave. The bell above them hums, though nobody has touched it."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_veil_after.json b/data/dialogue/qd_enc_sq_region_veil_after.json
+new file mode 100644
+index 00000000..08a2e6e5
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_veil_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_veil (enc_sq_region_veil).
++  "id": "qd_enc_sq_region_veil_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Bryn",
++      "line": "They're gone. Gran's coughing, but she's swearing too. Swearing's good. Swearing means better."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_region_veil.won|encounter.enc_sq_region_veil.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_region_veil_in.json b/data/dialogue/qd_enc_sq_region_veil_in.json
+new file mode 100644
+index 00000000..9aee38f9
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_region_veil_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_region_veil (enc_sq_region_veil).
++  "id": "qd_enc_sq_region_veil_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The swarm comes up out of the grey scar. Binders cling to the pipe, and smaller things crawl into the coughing camp.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Bryn",
++      "line": "They're in the houses! Gran's in there!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rf_earn_after.json b/data/dialogue/qd_enc_sq_rf_earn_after.json
+new file mode 100644
+index 00000000..7ad76b5a
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rf_earn_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rf_earn (enc_sq_rf_earn).
++  "id": "qd_enc_sq_rf_earn_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Tobin Havel",
++      "line": "You came back down with it. Grandmother will want to see your hands. That's how she says thank you."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rf_earn.won|encounter.enc_sq_rf_earn.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rf_earn_in.json b/data/dialogue/qd_enc_sq_rf_earn_in.json
+new file mode 100644
+index 00000000..088b0c14
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rf_earn_in.json
+@@ -0,0 +1,13 @@
++{
++  // [DRAFT - Claude] Fight line for q_rf_earn (enc_sq_rf_earn).
++  "id": "qd_enc_sq_rf_earn_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Tobin Havel",
++      "line": "The high run's never empty. Whatever you're carrying for us, something up there wants it more."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_crowns_kids_after.json b/data/dialogue/qd_enc_sq_rq_crowns_kids_after.json
+new file mode 100644
+index 00000000..cd92168f
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_crowns_kids_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_crowns_kids (enc_sq_rq_crowns_kids).
++  "id": "qd_enc_sq_rq_crowns_kids_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Scholar child",
++      "line": "Are they gone? Really gone? ...Can we come down now? We can't, actually. That's the other problem."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_crowns_kids.won|encounter.enc_sq_rq_crowns_kids.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_crowns_kids_in.json b/data/dialogue/qd_enc_sq_rq_crowns_kids_in.json
+new file mode 100644
+index 00000000..edbd3412
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_crowns_kids_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_crowns_kids (enc_sq_rq_crowns_kids).
++  "id": "qd_enc_sq_rq_crowns_kids_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "High on the observatory steps, three small faces. Below them, on the path, grey wolves pace and sniff the wind.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Scholar child",
++      "line": "Don't come up! They follow whoever comes up!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_crowns_quarry_after.json b/data/dialogue/qd_enc_sq_rq_crowns_quarry_after.json
+new file mode 100644
+index 00000000..002ab1df
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_crowns_quarry_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_crowns_quarry (enc_sq_rq_crowns_quarry).
++  "id": "qd_enc_sq_rq_crowns_quarry_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Quarry foreman",
++      "line": "That's the last of them. Now. He's still swearing under there. Good sign."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_crowns_quarry.won|encounter.enc_sq_rq_crowns_quarry.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_crowns_quarry_in.json b/data/dialogue/qd_enc_sq_rq_crowns_quarry_in.json
+new file mode 100644
+index 00000000..d18602a8
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_crowns_quarry_in.json
+@@ -0,0 +1,13 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_crowns_quarry (enc_sq_rq_crowns_quarry).
++  "id": "qd_enc_sq_rq_crowns_quarry_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Quarry foreman",
++      "line": "The fall broke open a den! Things are coming out of the rock. Keep them off us, we'll keep digging!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_groves_blight_after.json b/data/dialogue/qd_enc_sq_rq_groves_blight_after.json
+new file mode 100644
+index 00000000..7a7c5881
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_groves_blight_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_groves_blight (enc_sq_rq_groves_blight).
++  "id": "qd_enc_sq_rq_groves_blight_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Grove Warden",
++      "line": "There. Now dig, while the ground is quiet. Use a spade. Don't touch it with your hands."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_groves_blight.won|encounter.enc_sq_rq_groves_blight.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_groves_blight_in.json b/data/dialogue/qd_enc_sq_rq_groves_blight_in.json
+new file mode 100644
+index 00000000..81114d70
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_groves_blight_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_groves_blight (enc_sq_rq_groves_blight).
++  "id": "qd_enc_sq_rq_groves_blight_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Grove Warden",
++      "line": "Something guards the middle. It came up out of the grey when we tried to dig.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "The ground in the ring is soft and black. Something under it is moving toward you."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_peaks_anchor_after.json b/data/dialogue/qd_enc_sq_rq_peaks_anchor_after.json
+new file mode 100644
+index 00000000..4c81c336
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_peaks_anchor_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_peaks_anchor (enc_sq_rq_peaks_anchor).
++  "id": "qd_enc_sq_rq_peaks_anchor_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Warrenkin singer",
++      "line": "The crack's filled. Listen. Hardly a whine. Now, the song. It's the song that keeps it."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_peaks_anchor.won|encounter.enc_sq_rq_peaks_anchor.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_peaks_anchor_in.json b/data/dialogue/qd_enc_sq_rq_peaks_anchor_in.json
+new file mode 100644
+index 00000000..e0510ec4
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_peaks_anchor_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_peaks_anchor (enc_sq_rq_peaks_anchor).
++  "id": "qd_enc_sq_rq_peaks_anchor_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The crack in the anchor stone whines. Out of the storm beyond it, things with too many joints climb toward the sound.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warrenkin singer",
++      "line": "They come every night the song is weak. Keep them off the stone while we mend it."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_peaks_runner_after.json b/data/dialogue/qd_enc_sq_rq_peaks_runner_after.json
+new file mode 100644
+index 00000000..746cfbd5
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_peaks_runner_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_peaks_runner (enc_sq_rq_peaks_runner).
++  "id": "qd_enc_sq_rq_peaks_runner_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Warrenkin youth",
++      "line": "You didn't let me run. ...Thank you. Is it much further? Is the city loud?"
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_peaks_runner.won|encounter.enc_sq_rq_peaks_runner.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_peaks_runner_in.json b/data/dialogue/qd_enc_sq_rq_peaks_runner_in.json
+new file mode 100644
+index 00000000..4e486363
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_peaks_runner_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_peaks_runner (enc_sq_rq_peaks_runner).
++  "id": "qd_enc_sq_rq_peaks_runner_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Halfway down the high road, shapes cross the path ahead. They've smelt the youth, and they don't care about you.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warrenkin youth",
++      "line": "Should I run? I'm fast. I'm very fast."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_reach_birds_after.json b/data/dialogue/qd_enc_sq_rq_reach_birds_after.json
+new file mode 100644
+index 00000000..5083d0f3
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_reach_birds_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_reach_birds (enc_sq_rq_reach_birds).
++  "id": "qd_enc_sq_rq_reach_birds_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Clan child",
++      "line": "The storm's breaking. They've gone. She's still sitting. She's still sitting!"
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_reach_birds.won|encounter.enc_sq_rq_reach_birds.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_reach_birds_in.json b/data/dialogue/qd_enc_sq_rq_reach_birds_in.json
+new file mode 100644
+index 00000000..291650cf
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_reach_birds_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_reach_birds (enc_sq_rq_reach_birds).
++  "id": "qd_enc_sq_rq_reach_birds_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Clan child",
++      "line": "Skirlers! They want the eggs! The storm's not done yet!",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Thunder rolls over the plain. The Thunderbird screams from the nest, wings spread over its eggs."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_reach_deserter_after.json b/data/dialogue/qd_enc_sq_rq_reach_deserter_after.json
+new file mode 100644
+index 00000000..b1eed4bd
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_reach_deserter_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_reach_deserter (enc_sq_rq_reach_deserter).
++  "id": "qd_enc_sq_rq_reach_deserter_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Deserter",
++      "line": "You turned them. Why would you... no. Don't tell me why. Come inside. We should talk."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_reach_deserter.won|encounter.enc_sq_rq_reach_deserter.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_reach_deserter_in.json b/data/dialogue/qd_enc_sq_rq_reach_deserter_in.json
+new file mode 100644
+index 00000000..e17048e7
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_reach_deserter_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_reach_deserter (enc_sq_rq_reach_deserter).
++  "id": "qd_enc_sq_rq_reach_deserter_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Three riders in old Guard coats come up the farm track with a warrant and a rope.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Bounty man",
++      "line": "Deserter's in that house. Step aside. The bounty's not split four ways."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_sea_whale_after.json b/data/dialogue/qd_enc_sq_rq_sea_whale_after.json
+new file mode 100644
+index 00000000..84e6a836
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_sea_whale_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_sea_whale (enc_sq_rq_sea_whale).
++  "id": "qd_enc_sq_rq_sea_whale_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Stormcaller",
++      "line": "The water's rising. They won't come back while it's deep. Now, about floating her..."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_rq_sea_whale.won|encounter.enc_sq_rq_sea_whale.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_sq_rq_sea_whale_in.json b/data/dialogue/qd_enc_sq_rq_sea_whale_in.json
+new file mode 100644
+index 00000000..e47fe688
+--- /dev/null
++++ b/data/dialogue/qd_enc_sq_rq_sea_whale_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_rq_sea_whale (enc_sq_rq_sea_whale).
++  "id": "qd_enc_sq_rq_sea_whale_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The sky-whale lies on the sandbar, breathing slow. In the shallows round it, Brinejaws circle, waiting for it to weaken.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Stormcaller",
++      "line": "The tide turns soon. Keep them off till it does."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_fac_grove_door.json b/data/dialogue/qd_fac_grove_door.json
+new file mode 100644
+index 00000000..f31065fc
+--- /dev/null
++++ b/data/dialogue/qd_fac_grove_door.json
+@@ -0,0 +1,27 @@
++{
++  // [DRAFT - Claude] Act 2. A grove road blocked by blight. Clear it, and a Warden thanks you with a seed.
++  "id": "qd_fac_grove_door",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The grove road is choked with grey growth that crawls over the stones like wet ash. It flinches from your hand.",
++      "options": [
++        {
++          "text": "Clear it.",
++          "goto": "b",
++          "set": [
++            "quest.faction_grove_wardens.door"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Grove Warden",
++      "line": "You cleared it bare-handed. Most people bring fire and burn the road with it. Take this seed. Plant it somewhere you'll come back to."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_fac_grove_errand.json b/data/dialogue/qd_fac_grove_errand.json
+new file mode 100644
+index 00000000..74941ef3
+--- /dev/null
++++ b/data/dialogue/qd_fac_grove_errand.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 2 to 3. Guard a Shard-carrier from the Reader's thieves (enc_sq_faction_grove_wardens).
++  "id": "qd_fac_grove_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Matron Silverwhisper",
++      "line": "One of my carriers walks a Shard to the Whispering Shrine tonight. The Reader's people know it. Walk with her.",
++      "options": [
++        {
++          "text": "I'll walk with her.",
++          "goto": "b",
++          "set": [
++            "quest.faction_grove_wardens.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "Halfway along the grove road, ink-cuffed men step out of the trees with knives."
++    }
++  ],
++  "need": [
++    "quest.faction_grove_wardens.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_grove_oath.json b/data/dialogue/qd_fac_grove_oath.json
+new file mode 100644
+index 00000000..c1741d92
+--- /dev/null
++++ b/data/dialogue/qd_fac_grove_oath.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Act 3. The Shards rebuilt into the First King's memory, heard in the Whispering Shrine.
++  "id": "qd_fac_grove_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The Shards sit in a ring on the shrine floor. When the last one is set they speak together. The shrine fills with one man's memory.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Matron Silverwhisper",
++      "line": "The Wardens have kept this for a long time. Now you've heard it too. That makes you one of us, whether you swear or not.",
++      "options": [
++        {
++          "text": "Then I'm one of you.",
++          "goto": "c",
++          "set": [
++            "quest.faction_grove_wardens.oath"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Matron Silverwhisper",
++      "line": "Then keep the seed we gave you. It's the only oath we have."
++    }
++  ],
++  "need": [
++    "quest.faction_grove_wardens.test|companion.kaelin.shard_test"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_grove_test.json b/data/dialogue/qd_fac_grove_test.json
+new file mode 100644
+index 00000000..09b34392
+--- /dev/null
++++ b/data/dialogue/qd_fac_grove_test.json
+@@ -0,0 +1,49 @@
++{
++  // [DRAFT - Claude] Act 3. Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays (Major choices row 11 is Kaelin's).
++  "id": "qd_fac_grove_test",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Matron Silverwhisper",
++      "line": "Kaelin would know what to do with this. She isn't here. So you'll keep it. One night. Don't let it out of your hand.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "At midnight the Shard grows warm and starts to whisper in a voice you almost know. It shows you a hall full of light, and a man with a crown, weeping.",
++      "options": [
++        {
++          "text": "Hold it till morning.",
++          "goto": "c",
++          "set": [
++            "quest.faction_grove_wardens.test"
++          ]
++        },
++        {
++          "text": "Cover it. Don't listen.",
++          "goto": "d",
++          "set": [
++            "quest.faction_grove_wardens.test"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Matron Silverwhisper",
++      "line": "You listened all night. Good. Now you know what we're keeping."
++    },
++    {
++      "id": "d",
++      "who": "Matron Silverwhisper",
++      "line": "Covered, and still whole. That's also a kind of keeping."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_faction_grove_wardens.won|encounter.enc_sq_faction_grove_wardens.spared",
++    "!companion.kaelin.recruited"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_guard_errand.json b/data/dialogue/qd_fac_guard_errand.json
+new file mode 100644
+index 00000000..0a0c7f8d
+--- /dev/null
++++ b/data/dialogue/qd_fac_guard_errand.json
+@@ -0,0 +1,41 @@
++{
++  // [DRAFT - Claude] Act 2. Escort a caravan the Beasts will hit. Ends on the fight lead-in (enc_sq_faction_guard).
++  "id": "qd_fac_guard_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Aldric Sterling",
++      "line": "Grain caravan to the lake farms. Six wagons, four guards, one of you. The road's been quiet. I don't like quiet.",
++      "options": [
++        {
++          "text": "I'll walk with it.",
++          "goto": "b"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "Two miles out, the draught animals stop and won't be whipped on. In the ditch beside the road, something is laughing.",
++      "options": [
++        {
++          "text": "Keep the wagons moving.",
++          "goto": "c",
++          "set": [
++            "quest.faction_guard.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Aldric Sterling",
++      "line": "Wheels turning, heads down! Nobody stops for anything!"
++    }
++  ],
++  "need": [
++    "fl_guard.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_guard_oath.json b/data/dialogue/qd_fac_guard_oath.json
+new file mode 100644
+index 00000000..f6486a1e
+--- /dev/null
++++ b/data/dialogue/qd_fac_guard_oath.json
+@@ -0,0 +1,55 @@
++{
++  // [DRAFT - Claude] Act 2 to 3. Sworn at the Muster Stair; the contract knives. After the caravan fight and the fence test.
++  "id": "qd_fac_guard_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Aldric Sterling",
++      "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Aldric Sterling",
++      "line": "You brought the caravan in. You brought the fence in. Take the knife. Cut your name into the roll.",
++      "options": [
++        {
++          "text": "Cut it.",
++          "goto": "c",
++          "set": [
++            "quest.faction_guard.oath"
++          ],
++          "standing": {
++            "guard": 2
++          }
++        },
++        {
++          "text": "I'll serve without the knife.",
++          "goto": "d",
++          "set": [
++            "quest.faction_guard.oath"
++          ],
++          "standing": {
++            "guard": 1
++          }
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Aldric Sterling",
++      "line": "Welcome to the Guard. The pay is bad. The company is worse. You'll never be alone on a wall again."
++    },
++    {
++      "id": "d",
++      "who": "Aldric Sterling",
++      "line": "Hm. Some of the best never swore. Your name goes on the roll anyway. In my hand."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_faction_guard.won|encounter.enc_sq_faction_guard.spared",
++    "fl_guard.fence_honest|fl_guard.fence_framed"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_guard_turn.json b/data/dialogue/qd_fac_guard_turn.json
+new file mode 100644
+index 00000000..a59c78f1
+--- /dev/null
++++ b/data/dialogue/qd_fac_guard_turn.json
+@@ -0,0 +1,53 @@
++{
++  // [DRAFT - Claude] Act 4. The Guard holds the districts during the Clock. A Warden player commands one district's defense.
++  "id": "qd_fac_guard_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Aldric Sterling",
++      "line": "The districts are going dark one by one. I can hold four. There are seven.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Aldric Sterling",
++      "line": "You'll take one. Pick it, and hold it till the bells say otherwise.",
++      "options": [
++        {
++          "text": "The lower city. Warrenrow.",
++          "goto": "c",
++          "set": [
++            "quest.faction_guard.turn",
++            "fl_guard.held=warrenrow"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "The Veinworks. Without power, the rest fall.",
++          "goto": "d",
++          "set": [
++            "quest.faction_guard.turn",
++            "fl_guard.held=veinworks"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Aldric Sterling",
++      "line": "The poorest street in the city, and you chose it first. Go."
++    },
++    {
++      "id": "d",
++      "who": "Aldric Sterling",
++      "line": "Cold sense. Correct, too. Go."
++    }
++  ],
++  "need": [
++    "quest.faction_guard.oath",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_houses_errand.json b/data/dialogue/qd_fac_houses_errand.json
+new file mode 100644
+index 00000000..fdcb9f55
+--- /dev/null
++++ b/data/dialogue/qd_fac_houses_errand.json
+@@ -0,0 +1,50 @@
++{
++  // [DRAFT - Claude] Act 2. Fund the Windborne for the Spine gate assault, on House credit.
++  "id": "qd_fac_houses_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "House steward",
++      "line": "The Windborne will ride for the Spine gate if somebody pays for the oats. The House will pay. Through you.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "House steward",
++      "line": "Take this note to the Clan quartermaster. Don't haggle. The House doesn't haggle, it remembers.",
++      "options": [
++        {
++          "text": "Deliver it as written.",
++          "goto": "c",
++          "set": [
++            "quest.faction_houses.errand"
++          ]
++        },
++        {
++          "text": "Add a line: the House pays for their wounded too.",
++          "goto": "d",
++          "set": [
++            "quest.faction_houses.errand",
++            "fl_houses.paid_wounded"
++          ],
++          "road": "lantern"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "House steward",
++      "line": "Good. The riders will be told who fed their horses."
++    },
++    {
++      "id": "d",
++      "who": "House steward",
++      "line": "...That will cost us. It will also be very difficult to take back. Fine."
++    }
++  ],
++  "need": [
++    "fl_houses.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_houses_oath.json b/data/dialogue/qd_fac_houses_oath.json
+new file mode 100644
+index 00000000..41c86b28
+--- /dev/null
++++ b/data/dialogue/qd_fac_houses_oath.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Act 3. Sworn as a Factor with a House seal. A rival House demands a yard duel first (enc_sq_faction_houses).
++  "id": "qd_fac_houses_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "House steward",
++      "line": "The seal is ready. And a rival House says you've no right to it. They've named a champion.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "House steward",
++      "line": "It's an old custom. A yard, a crowd, two blades. Nobody dies, usually. Stand for us?",
++      "options": [
++        {
++          "text": "I'll stand.",
++          "goto": "c",
++          "set": [
++            "quest.faction_houses.oath"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The crowd parts. In the yard, the rival champion is already stretching."
++    }
++  ],
++  "need": [
++    "quest.sq_crown_credit.finish"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_houses_seal.json b/data/dialogue/qd_fac_houses_seal.json
+new file mode 100644
+index 00000000..a2e886d1
+--- /dev/null
++++ b/data/dialogue/qd_fac_houses_seal.json
+@@ -0,0 +1,49 @@
++{
++  // [DRAFT - Claude] Act 3. The seal, after the yard duel.
++  "id": "qd_fac_houses_seal",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "House steward",
++      "line": "Our champion. They'll be talking about that in every counting room by supper.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The seal is heavy, warm from the steward's hand. A House sigil in old gold.",
++      "options": [
++        {
++          "text": "Take it.",
++          "goto": "c",
++          "standing": {
++            "court": 2
++          }
++        },
++        {
++          "text": "Take it, and ask what it costs.",
++          "goto": "d",
++          "standing": {
++            "court": 1
++          }
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "House steward",
++      "line": "Factor. Spend it wisely. Spend it, at least."
++    },
++    {
++      "id": "d",
++      "who": "House steward",
++      "line": "It costs your name, whenever the House needs to borrow it. Everything costs that, here."
++    }
++  ],
++  "need": [
++    "quest.faction_houses.oath",
++    "encounter.enc_sq_faction_houses.won|encounter.enc_sq_faction_houses.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_scholars_errand.json b/data/dialogue/qd_fac_scholars_errand.json
+new file mode 100644
+index 00000000..cba423ea
+--- /dev/null
++++ b/data/dialogue/qd_fac_scholars_errand.json
+@@ -0,0 +1,41 @@
++{
++  // [DRAFT - Claude] Act 2. Recover a fragment from a sealed vault (enc_sq_faction_scholars).
++  "id": "qd_fac_scholars_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Scholar",
++      "line": "There's a vault under the old stacks we stopped opening sixty years ago. The fragment we need is in it. So is whatever we locked in with it.",
++      "options": [
++        {
++          "text": "I'll bring it out.",
++          "goto": "b"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The vault is cold. The fragment lies on a reading stand. The dust around it has footprints in it, and they aren't yours.",
++      "options": [
++        {
++          "text": "Take the fragment.",
++          "goto": "c",
++          "set": [
++            "quest.faction_scholars.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Something in the dark of the vault turns to look at the light."
++    }
++  ],
++  "need": [
++    "fl_scholars.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_scholars_oath.json b/data/dialogue/qd_fac_scholars_oath.json
+new file mode 100644
+index 00000000..1b6f0eb7
+--- /dev/null
++++ b/data/dialogue/qd_fac_scholars_oath.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] Act 3. Sworn as a Reader; access to the deep stacks. (Not the priest: the Scholars' rank of the same name.)
++  "id": "qd_fac_scholars_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Scholar",
++      "line": "The masters voted. Narrowly, and with shouting. You're to be a Reader of the archive.",
++      "options": [
++        {
++          "text": "Accept the key to the deep stacks.",
++          "goto": "b",
++          "set": [
++            "quest.faction_scholars.oath"
++          ]
++        },
++        {
++          "text": "Ask what the deep stacks hold.",
++          "goto": "c",
++          "set": [
++            "quest.faction_scholars.oath"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Scholar",
++      "line": "Lock the door behind you. Always. Things in there wander."
++    },
++    {
++      "id": "c",
++      "who": "Scholar",
++      "line": "Everything we were afraid to read. Now you're the one who isn't."
++    }
++  ],
++  "need": [
++    "quest.faction_scholars.test"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_scholars_test.json b/data/dialogue/qd_fac_scholars_test.json
+new file mode 100644
+index 00000000..ca742572
+--- /dev/null
++++ b/data/dialogue/qd_fac_scholars_test.json
+@@ -0,0 +1,43 @@
++{
++  // [DRAFT - Claude] Act 2 to 3. Read the First King Scrap aloud in the archive.
++  "id": "qd_fac_scholars_test",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Scholar",
++      "line": "You got it out. Now the hard part. Read it. Aloud. In front of the masters, who all claim they can read it and none of whom can.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The scrap is in the King's script. The words come easily, the way they did for the copyist.",
++      "options": [
++        {
++          "text": "Read it aloud.",
++          "goto": "c",
++          "set": [
++            "quest.faction_scholars.test"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "'What is sealed must be paid for. Each time. By someone.' The archive goes very quiet.",
++      "next": "d"
++    },
++    {
++      "id": "d",
++      "who": "Scholar",
++      "line": "Well. That's the end of a few careers. Yours is just starting."
++    }
++  ],
++  "need": [
++    "quest.faction_scholars.errand",
++    "encounter.enc_sq_faction_scholars.won|encounter.enc_sq_faction_scholars.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_sea_door.json b/data/dialogue/qd_fac_sea_door.json
+new file mode 100644
+index 00000000..01223ba7
+--- /dev/null
++++ b/data/dialogue/qd_fac_sea_door.json
+@@ -0,0 +1,41 @@
++{
++  // [DRAFT - Claude] Act 2. A wreck on the shore: Reefborn salvage it, the Legion raid it, the Stormcallers bless the dead.
++  "id": "qd_fac_sea_door",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "A merchant hull lies broken on the rocks. Divers swim it from below. Armed men wait on the cliff. A robed woman sings over the drowned.",
++      "options": [
++        {
++          "text": "Help the divers.",
++          "goto": "b",
++          "set": [
++            "quest.faction_sea_groups.door",
++            "fl_sea.first=reefborn"
++          ]
++        },
++        {
++          "text": "Help the singer bury the dead.",
++          "goto": "c",
++          "set": [
++            "quest.faction_sea_groups.door",
++            "fl_sea.first=stormcallers"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Reefborn diver",
++      "line": "Extra pair of lungs. Good. Grab what floats. Leave what's dead."
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The singer nods to you and goes on. The men on the cliff look disappointed."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_fac_sea_errand.json b/data/dialogue/qd_fac_sea_errand.json
+new file mode 100644
+index 00000000..bf20aaec
+--- /dev/null
++++ b/data/dialogue/qd_fac_sea_errand.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 2 to 3. Clear a sunken vault of the Cult's sludge (enc_sq_faction_sea_groups).
++  "id": "qd_fac_sea_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Reefborn diver",
++      "line": "There's an old vault under the bay, and something's been pouring black sludge into it. The fish won't go near. Neither will we, alone.",
++      "options": [
++        {
++          "text": "I'll go down with you.",
++          "goto": "b",
++          "set": [
++            "quest.faction_sea_groups.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "Under the water the vault door hangs open. Inside, the sludge moves like it's breathing, and things in it are waking up."
++    }
++  ],
++  "need": [
++    "quest.faction_sea_groups.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_sea_oath.json b/data/dialogue/qd_fac_sea_oath.json
+new file mode 100644
+index 00000000..5149358b
+--- /dev/null
++++ b/data/dialogue/qd_fac_sea_oath.json
+@@ -0,0 +1,58 @@
++{
++  // [DRAFT - Claude] Act 3. Sworn to one group: a boat and a sea route.
++  "id": "qd_fac_sea_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Reefborn diver",
++      "line": "After the truce, or whatever it was, the groups want to know whose you are.",
++      "options": [
++        {
++          "text": "The Reefborn.",
++          "goto": "b",
++          "set": [
++            "quest.faction_sea_groups.oath",
++            "fl_sea.sworn=reefborn"
++          ]
++        },
++        {
++          "text": "The Stormcallers.",
++          "goto": "c",
++          "set": [
++            "quest.faction_sea_groups.oath",
++            "fl_sea.sworn=stormcallers"
++          ]
++        },
++        {
++          "text": "The Legion.",
++          "goto": "d",
++          "set": [
++            "quest.faction_sea_groups.oath",
++            "fl_sea.sworn=legion"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Reefborn diver",
++      "line": "Then you get a boat with a leak and a crew who'll die for you. Fair trade."
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The singer marks your palm with salt. 'The sea will remember you kindly. Mostly.'"
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "A captain tosses you a sword-belt. 'We pay on time. We ask questions never.'"
++    }
++  ],
++  "need": [
++    "fl_sea.truce|fl_sea.sold_out",
++    "encounter.enc_sq_faction_sea_groups.won|encounter.enc_sq_faction_sea_groups.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_sea_turn.json b/data/dialogue/qd_fac_sea_turn.json
+new file mode 100644
+index 00000000..16b0fd60
+--- /dev/null
++++ b/data/dialogue/qd_fac_sea_turn.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Act 5 option route. The sea route to the tomb: with a truce all three sail, with one group one ship.
++  "id": "qd_fac_sea_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Reefborn diver",
++      "line": "You want to reach the tomb by sea. There's a way. Nobody comes back from it, they say. They also said that about the vault.",
++      "options": [
++        {
++          "text": "Sail.",
++          "goto": "b",
++          "set": [
++            "quest.faction_sea_groups.turn",
++            "fl_sea.route_open"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "At dawn the boats push off. However many there are, they go together."
++    }
++  ],
++  "need": [
++    "quest.faction_sea_groups.oath",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_synd_errand.json b/data/dialogue/qd_fac_synd_errand.json
+new file mode 100644
+index 00000000..bacfbb5f
+--- /dev/null
++++ b/data/dialogue/qd_fac_synd_errand.json
+@@ -0,0 +1,51 @@
++{
++  // [DRAFT - Claude] Act 1 to 2. Fence a trophy, and learn it is a Thrall horn.
++  "id": "qd_fac_synd_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Pickpocket",
++      "line": "Easy job. Take this to the Dustveil fence, get the price, bring the coin. Don't open the cloth.",
++      "options": [
++        {
++          "text": "Open the cloth.",
++          "goto": "b"
++        },
++        {
++          "text": "Carry it as it is.",
++          "goto": "c"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "A curved grey horn, cracked and sawn off something that was once an animal. It smells of the goo the Thralls leave behind.",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The fence weighs it and pays double, then chalks a crook on the cloth and sets it aside for 'the regular buyer'.",
++      "options": [
++        {
++          "text": "Take the coin back.",
++          "goto": "d",
++          "set": [
++            "quest.faction_syndicates.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Pickpocket",
++      "line": "Double? For a horn? ...Somebody wants those very badly. I don't like that."
++    }
++  ],
++  "need": [
++    "fl_syndicate.door"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_synd_heist.json b/data/dialogue/qd_fac_synd_heist.json
+new file mode 100644
+index 00000000..d3e03d57
+--- /dev/null
++++ b/data/dialogue/qd_fac_synd_heist.json
+@@ -0,0 +1,41 @@
++{
++  // [DRAFT - Claude] Act 2. The first heist: a House vault. Opens the Tappers line. Ends on the escape fight (enc_sq_faction_syndicates).
++  "id": "qd_fac_synd_heist",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Pickpocket",
++      "line": "House vault. Two locks, one guard who sleeps, one who doesn't. We go in at the bell.",
++      "options": [
++        {
++          "text": "Go in.",
++          "goto": "b"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "Inside: crates of sealed lamp-credit chits. More light than Dustveil sees in a year.",
++      "options": [
++        {
++          "text": "Fill the bags.",
++          "goto": "c",
++          "set": [
++            "quest.faction_syndicates.test"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Pickpocket",
++      "line": "Bells! Who rang the... the one who doesn't sleep. Out! Now!"
++    }
++  ],
++  "need": [
++    "quest.faction_syndicates.errand"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_synd_oath.json b/data/dialogue/qd_fac_synd_oath.json
+new file mode 100644
+index 00000000..41846e2d
+--- /dev/null
++++ b/data/dialogue/qd_fac_synd_oath.json
+@@ -0,0 +1,57 @@
++{
++  // [DRAFT - Claude] Act 2 to 3. Sworn in a Dustveil cellar. A safe house and a name only the Syndicate uses.
++  "id": "qd_fac_synd_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "A cellar under a cooper's. Candles, a table, six people who don't give names.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Pickpocket",
++      "line": "You got out with the take. That's the oath, mostly. The rest is a name. Pick one. Nobody up there will ever hear it.",
++      "options": [
++        {
++          "text": "Call me Lark.",
++          "goto": "c",
++          "set": [
++            "quest.faction_syndicates.oath",
++            "fl_syndicate.name=lark"
++          ],
++          "standing": {
++            "undercroft": 2
++          }
++        },
++        {
++          "text": "Call me Nobody.",
++          "goto": "d",
++          "set": [
++            "quest.faction_syndicates.oath",
++            "fl_syndicate.name=nobody"
++          ],
++          "standing": {
++            "undercroft": 2
++          }
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Pickpocket",
++      "line": "Lark. Up early, sings when it shouldn't. Fits."
++    },
++    {
++      "id": "d",
++      "who": "Pickpocket",
++      "line": "Ha. Nobody. Everyone tries that one. You're the first it suits."
++    }
++  ],
++  "need": [
++    "quest.faction_syndicates.test",
++    "encounter.enc_sq_faction_syndicates.won|encounter.enc_sq_faction_syndicates.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_synd_turn.json b/data/dialogue/qd_fac_synd_turn.json
+new file mode 100644
+index 00000000..c9446d72
+--- /dev/null
++++ b/data/dialogue/qd_fac_synd_turn.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 4. The Syndicate moves people out through the smugglers' routes while the districts go dark.
++  "id": "qd_fac_synd_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Pickpocket",
++      "line": "Smugglers' runs go under three districts. We usually move crates. Tonight we move people, as many as fit.",
++      "options": [
++        {
++          "text": "Move them free. I'll pay what's owed.",
++          "goto": "b",
++          "set": [
++            "quest.faction_syndicates.turn",
++            "fl_syndicate.routes=free"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Charge the rich. Carry the poor.",
++          "goto": "c",
++          "set": [
++            "quest.faction_syndicates.turn",
++            "fl_syndicate.routes=fair"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Pickpocket",
++      "line": "Free. The crews will grumble the whole way, and then tell their children they did it."
++    },
++    {
++      "id": "c",
++      "who": "Pickpocket",
++      "line": "Now that's Syndicate thinking. Rich pay double, poor ride free."
++    }
++  ],
++  "need": [
++    "quest.faction_syndicates.oath",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_wind_door.json b/data/dialogue/qd_fac_wind_door.json
+new file mode 100644
+index 00000000..29c1319e
+--- /dev/null
++++ b/data/dialogue/qd_fac_wind_door.json
+@@ -0,0 +1,46 @@
++{
++  // [DRAFT - Claude] Act 2. A wounded rider on the road (an AI director nudge). Bring them to a Clan camp, or take their beast.
++  "id": "qd_fac_wind_door",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Wounded rider",
++      "line": "Pack Hunters. Took my leg and half my herd. My mount's still good. She'll carry one.",
++      "options": [
++        {
++          "text": "Then she carries you. To your camp.",
++          "goto": "b",
++          "set": [
++            "quest.faction_windborne.door",
++            "fl_windborne.rider_saved"
++          ],
++          "standing": {
++            "nomads": 1
++          },
++          "road": "lantern"
++        },
++        {
++          "text": "Then she carries me. You'll keep.",
++          "goto": "c",
++          "set": [
++            "quest.faction_windborne.door",
++            "fl_windborne.mount_taken"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "At the camp, they take the rider down gently. A woman in a storm-grey coat watches you the whole time."
++    },
++    {
++      "id": "c",
++      "who": "Wounded rider",
++      "line": "...Riders don't forget faces. Neither do their horses."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_fac_wind_errand.json b/data/dialogue/qd_fac_wind_errand.json
+new file mode 100644
+index 00000000..de4c04bb
+--- /dev/null
++++ b/data/dialogue/qd_fac_wind_errand.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 2. Recover a herd scattered by a Pack Hunter run (enc_sq_faction_windborne). The Clans pay in a riding beast.
++  "id": "qd_fac_wind_errand",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Khaness Stormrider",
++      "line": "You brought my rider home. Now my herd's spread over three valleys and the things that did it are still out there.",
++      "options": [
++        {
++          "text": "I'll bring them in.",
++          "goto": "b",
++          "set": [
++            "quest.faction_windborne.errand"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Khaness Stormrider",
++      "line": "Ride low. Don't call to the herd. The Hunters hear names."
++    }
++  ],
++  "need": [
++    "fl_windborne.rider_saved"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_wind_oath.json b/data/dialogue/qd_fac_wind_oath.json
+new file mode 100644
+index 00000000..7f97bb9b
+--- /dev/null
++++ b/data/dialogue/qd_fac_wind_oath.json
+@@ -0,0 +1,33 @@
++{
++  // [DRAFT - Claude] Act 3. Ride with the Clans at the Spine gate, then the Sky Sentinel ridge.
++  "id": "qd_fac_wind_oath",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Khaness Stormrider",
++      "line": "We ride for the Spine gate at first light. After, the Sky Sentinel ridge. Ride with us, and you're Clan.",
++      "options": [
++        {
++          "text": "I'll ride.",
++          "goto": "b",
++          "set": [
++            "quest.faction_windborne.oath"
++          ],
++          "standing": {
++            "nomads": 2
++          }
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Khaness Stormrider",
++      "line": "Then take the mount we owe you. She's fast and she bites. You'll suit each other."
++    }
++  ],
++  "need": [
++    "quest.faction_windborne.test|companion.rhen.herd_rights"
++  ]
++}
+diff --git a/data/dialogue/qd_fac_wind_test.json b/data/dialogue/qd_fac_wind_test.json
+new file mode 100644
+index 00000000..8da6cec8
+--- /dev/null
++++ b/data/dialogue/qd_fac_wind_test.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 3. The herd-rights test without Rhen (with Rhen it is his arc's scene; Major choices row 10).
++  "id": "qd_fac_wind_test",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Khaness Stormrider",
++      "line": "Rhen should be asking this. He isn't here. So I will. Who rides the herd's grazing? The clan that holds it, or the clan that needs it?",
++      "options": [
++        {
++          "text": "The clan that needs it.",
++          "goto": "b",
++          "set": [
++            "quest.faction_windborne.test",
++            "fl_windborne.rights=need"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "The clan that holds it.",
++          "goto": "c",
++          "set": [
++            "quest.faction_windborne.test",
++            "fl_windborne.rights=hold"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Khaness Stormrider",
++      "line": "Need. That answer has started wars. It's also ended them."
++    },
++    {
++      "id": "c",
++      "who": "Khaness Stormrider",
++      "line": "Hold. Old law. It keeps peace until winter."
++    }
++  ],
++  "need": [
++    "encounter.enc_sq_faction_windborne.won|encounter.enc_sq_faction_windborne.spared",
++    "!companion.rhen.recruited"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_credit_turn.json b/data/dialogue/qd_sq_crown_credit_turn.json
+new file mode 100644
+index 00000000..f275d122
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_credit_turn.json
+@@ -0,0 +1,53 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The steward pays. The House the player helped most leads the Factor Test.
++  "id": "qd_sq_crown_credit_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "House steward",
++      "line": "You got out with it. Good. Let me see. ...Oh. Oh, that's very bad for them. Very good for us.",
++      "options": [
++        {
++          "text": "Use it to make them pay their lamp debts.",
++          "goto": "b",
++          "set": [
++            "quest.sq_crown_credit.finish",
++            "sq.crown_credit.lamps"
++          ],
++          "standing": {
++            "court": 1
++          },
++          "road": "lantern"
++        },
++        {
++          "text": "Use it however you like. Pay me.",
++          "goto": "c",
++          "set": [
++            "quest.sq_crown_credit.finish",
++            "sq.crown_credit.paid"
++          ],
++          "standing": {
++            "court": 1
++          },
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "House steward",
++      "line": "Lamp debts. To the lower city. ...We'll say it was our idea."
++    },
++    {
++      "id": "c",
++      "who": "House steward",
++      "line": "Spoken like a Terrace child. Here. Our House remembers who helped it first."
++    }
++  ],
++  "need": [
++    "quest.sq_crown_credit.do",
++    "encounter.enc_sq_sq_crown_credit.won|encounter.enc_sq_sq_crown_credit.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_credit_work.json b/data/dialogue/qd_sq_crown_credit_work.json
+new file mode 100644
+index 00000000..2811968f
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_credit_work.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The three Houses' books. The steward's House is the one picked at the hook.
++  "id": "qd_sq_crown_credit_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Three counting rooms, three sets of books. The Solari count in gold leaf. Veyra counts in ore. Thalor counts twice.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The numbers don't lie, but one House's do. Its lamp credit is spent three times over, on lamps nobody has lit.",
++      "options": [
++        {
++          "text": "Take the proof to the steward.",
++          "goto": "c",
++          "set": [
++            "quest.sq_crown_credit.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "On the way out, a House's hired men are waiting in the stairwell. They want the ledger back."
++    }
++  ],
++  "need": [
++    "sq.crown_credit.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_garden_act4.json b/data/dialogue/qd_sq_crown_garden_act4.json
+new file mode 100644
+index 00000000..e2fb50b5
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_garden_act4.json
+@@ -0,0 +1,63 @@
++{
++  // [DRAFT - Claude] Act 4. The House closes the garden gate on people fleeing the dark districts.
++  "id": "qd_sq_crown_garden_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The gate is chained. On the far side, people press against it with bundles and children. On this side, House guards.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Gardener",
++      "line": "I told them. I told them they'd climb it anyway. They had me lock it.",
++      "options": [
++        {
++          "text": "Open it. Now.",
++          "goto": "c",
++          "set": [
++            "sq.crown_garden.act4.opened"
++          ],
++          "road": "iron"
++        },
++        {
++          "text": "Buy it open from the steward.",
++          "goto": "d",
++          "set": [
++            "sq.crown_garden.act4.bought"
++          ]
++        },
++        {
++          "text": "Hold it open with me.",
++          "goto": "e",
++          "set": [
++            "sq.crown_garden.act4.held"
++          ],
++          "road": "lantern"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The chain parts. The guards look at you, then at each other, and step back."
++    },
++    {
++      "id": "d",
++      "who": "Gardener",
++      "line": "He'll take it. He'd sell the roses if the price was right."
++    },
++    {
++      "id": "e",
++      "who": "Gardener",
++      "line": "Ha. Like old times. I didn't see a thing."
++    }
++  ],
++  "need": [
++    "quest.sq_crown_garden.finish",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_garden_turn.json b/data/dialogue/qd_sq_crown_garden_turn.json
+new file mode 100644
+index 00000000..254e9a78
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_garden_turn.json
+@@ -0,0 +1,44 @@
++{
++  // [DRAFT - Claude] Act 1 to 3, child. The gardener, as the children go back over the gate.
++  "id": "qd_sq_crown_garden_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Gardener",
++      "line": "Time's up. The steward walks at the bell.",
++      "options": [
++        {
++          "text": "Can we come back?",
++          "goto": "b",
++          "set": [
++            "quest.sq_crown_garden.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "What if he sees us?",
++          "goto": "c",
++          "set": [
++            "quest.sq_crown_garden.finish"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Gardener",
++      "line": "I don't see children on that gate. I never have."
++    },
++    {
++      "id": "c",
++      "who": "Gardener",
++      "line": "Then he'll see a gardener who doesn't see anything. I'm very good at it."
++    }
++  ],
++  "need": [
++    "quest.sq_crown_garden.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_garden_work.json b/data/dialogue/qd_sq_crown_garden_work.json
+new file mode 100644
+index 00000000..319c1fbf
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_garden_work.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Act 1 to 3, child. Tag in the Terrace garden.
++  "id": "qd_sq_crown_garden_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Lower-city children drop over the gate one by one. The gardener turns his back and prunes something very slowly.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "A girl tags you and runs. 'You're it!'",
++      "options": [
++        {
++          "text": "Chase her.",
++          "goto": "c",
++          "set": [
++            "quest.sq_crown_garden.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Round the fountain, under the roses, over a bench a lord once sat on. Nobody falls. Nobody gets caught for a long time."
++    }
++  ],
++  "need": [
++    "sq.crown_garden.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_son_turn.json b/data/dialogue/qd_sq_crown_son_turn.json
+new file mode 100644
+index 00000000..8ff465f6
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_son_turn.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 2, teen. Back with the House son.
++  "id": "qd_sq_crown_son_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "House son",
++      "line": "Well? Did she shout?",
++      "options": [
++        {
++          "text": "She'd written you the same letter.",
++          "goto": "b",
++          "need": [
++            "sq.crown_son.told"
++          ],
++          "set": [
++            "quest.sq_crown_son.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "It's delivered. That's all I know.",
++          "goto": "c",
++          "set": [
++            "quest.sq_crown_son.finish"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "House son",
++      "line": "She... what? Then we were both too scared to say it. That's almost funny. That's almost a reason to marry her."
++    },
++    {
++      "id": "c",
++      "who": "House son",
++      "line": "Delivered. Good. Then whatever happens, I said it."
++    }
++  ],
++  "need": [
++    "quest.sq_crown_son.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_crown_son_work.json b/data/dialogue/qd_sq_crown_son_work.json
+new file mode 100644
+index 00000000..61a18c05
+--- /dev/null
++++ b/data/dialogue/qd_sq_crown_son_work.json
+@@ -0,0 +1,52 @@
++{
++  // [DRAFT - Claude] Act 2, teen. Carrying the letter to the Veyra gate. If the player read it first, they know it ends the contract.
++  "id": "qd_sq_crown_son_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Veyra gate porter",
++      "line": "A letter for the house? From him? Give it here.",
++      "options": [
++        {
++          "text": "Hand it over sealed.",
++          "goto": "b",
++          "set": [
++            "quest.sq_crown_son.do"
++          ]
++        },
++        {
++          "text": "It says he won't marry her. Thought you should know.",
++          "goto": "c",
++          "need": [
++            "sq.crown_son.read"
++          ],
++          "set": [
++            "quest.sq_crown_son.do",
++            "sq.crown_son.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Veyra gate porter",
++      "line": "Sealed and all. She'll read it in the garden, and then the shouting starts."
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The porter's face does something complicated.",
++      "next": "c2"
++    },
++    {
++      "id": "c2",
++      "who": "Veyra gate porter",
++      "line": "Then she'll be glad. She wrote him the same letter last week. His porter must have burned it."
++    }
++  ],
++  "need": [
++    "sq.crown_son.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_fence_turn.json b/data/dialogue/qd_sq_dust_fence_turn.json
+new file mode 100644
+index 00000000..f4285004
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_fence_turn.json
+@@ -0,0 +1,53 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. After the pens (enc_sq_sq_dust_fence). Bring him out, or bring the crews the proof.
++  "id": "qd_sq_dust_fence_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Syndicate crew boss",
++      "line": "You found him. Alive? In the pens? Who keeps people in pens?",
++      "options": [
++        {
++          "text": "He's here. Get him somewhere safe.",
++          "goto": "b",
++          "set": [
++            "quest.sq_dust_fence.finish",
++            "sq.dust_fence.saved"
++          ],
++          "standing": {
++            "undercroft": 1
++          },
++          "road": "lantern"
++        },
++        {
++          "text": "Here's his chalk number. You know who did it now.",
++          "goto": "c",
++          "set": [
++            "quest.sq_dust_fence.finish",
++            "sq.dust_fence.proof"
++          ],
++          "standing": {
++            "undercroft": 1
++          },
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Syndicate crew boss",
++      "line": "We owe you. All three crews do, and they'll hate that."
++    },
++    {
++      "id": "c",
++      "who": "Syndicate crew boss",
++      "line": "Then we stop blaming each other and start blaming them. That'll be loud."
++    }
++  ],
++  "need": [
++    "quest.sq_dust_fence.do",
++    "encounter.enc_sq_sq_dust_fence.won|encounter.enc_sq_sq_dust_fence.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_fence_work.json b/data/dialogue/qd_sq_dust_fence_work.json
+new file mode 100644
+index 00000000..4b2dd156
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_fence_work.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. Tracing the fence to the pens where he is kept as stock for the rite.
++  "id": "qd_sq_dust_fence_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "He owed everyone. The last one he owed was a man in a brown cloak who paid in fresh coin, and walked him to the far cells.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "Past the cells, a yard of pens. People sit in them without a sound. Numbers are chalked on their foreheads.",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "One of them is the fence. He sees you and doesn't dare call out.",
++      "options": [
++        {
++          "text": "Open the pen.",
++          "goto": "d",
++          "set": [
++            "quest.sq_dust_fence.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "A horn blows somewhere above the yard."
++    }
++  ],
++  "need": [
++    "sq.dust_fence.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_lamps_act4.json b/data/dialogue/qd_sq_dust_lamps_act4.json
+new file mode 100644
+index 00000000..a85cb1ab
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_lamps_act4.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Act 4. Dustveil is dark unless the player kept its lamps going.
++  "id": "qd_sq_dust_lamps_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Tapper",
++      "line": "Every district round us is black. We're lit. Folk are walking miles to stand under our lamps.",
++      "options": [
++        {
++          "text": "Let them stand. Share the credit.",
++          "goto": "b",
++          "set": [
++            "sq.dust_lamps.act4.shared"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Guard the junction box. Lights for those who hold the line.",
++          "goto": "c",
++          "set": [
++            "sq.dust_lamps.act4.guarded"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Tapper",
++      "line": "Shared light. We'll go broke by morning, and nobody will be eaten in the dark."
++    },
++    {
++      "id": "c",
++      "who": "Tapper",
++      "line": "Then we hold the box. Nobody cuts it twice."
++    }
++  ],
++  "need": [
++    "sq.dust_lamps.lit",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_lamps_turn.json b/data/dialogue/qd_sq_dust_lamps_turn.json
+new file mode 100644
+index 00000000..84b72408
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_lamps_turn.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 2. After the lamp-cutters are beaten (enc_sq_sq_dust_lamps).
++  "id": "qd_sq_dust_lamps_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Tapper",
++      "line": "Lights are back. For tonight. They'll come again.",
++      "options": [
++        {
++          "text": "Keep the stalls lit. Charge them nothing.",
++          "goto": "b",
++          "set": [
++            "quest.sq_dust_lamps.finish",
++            "sq.dust_lamps.lit"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Charge what you like. Just keep them lit.",
++          "goto": "c",
++          "set": [
++            "quest.sq_dust_lamps.finish",
++            "sq.dust_lamps.lit"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Tapper",
++      "line": "Nothing. ...You're bad for business. Fine. Nothing."
++    },
++    {
++      "id": "c",
++      "who": "Tapper",
++      "line": "Now you talk like a Tapper."
++    }
++  ],
++  "need": [
++    "quest.sq_dust_lamps.do",
++    "encounter.enc_sq_sq_dust_lamps.won|encounter.enc_sq_sq_dust_lamps.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_lamps_work.json b/data/dialogue/qd_sq_dust_lamps_work.json
+new file mode 100644
+index 00000000..416ab8a2
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_lamps_work.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Act 2. Running the stolen lamp-credit to the stalls, or spending it.
++  "id": "qd_sq_dust_lamps_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Dustveil's lamps flicker on stolen credit. Then, one by one down the lane, they go dark.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Tapper",
++      "line": "That's not us. Somebody's cutting the lines at the junction box. Chandler's men.",
++      "options": [
++        {
++          "text": "Then I'll stop them.",
++          "goto": "c",
++          "set": [
++            "quest.sq_dust_lamps.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Tapper",
++      "line": "They carry hooks for the wires. Hooks work on necks too. Mind yours."
++    }
++  ],
++  "need": [
++    "sq.dust_lamps.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_stair_turn.json b/data/dialogue/qd_sq_dust_stair_turn.json
+new file mode 100644
+index 00000000..1a01e35c
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_stair_turn.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Act 1, child. The tin box.
++  "id": "qd_sq_dust_stair_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "In the tin box: a wooden spinning top and a drawing of a house with too many windows.",
++      "options": [
++        {
++          "text": "Leave it as you found it.",
++          "goto": "b",
++          "set": [
++            "quest.sq_dust_stair.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Take the top.",
++          "goto": "c",
++          "set": [
++            "quest.sq_dust_stair.finish",
++            "sq.dust_stair.top"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The cat curls up on the blanket. It's yours now, this room. Yours and the cat's."
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "It still spins. The cat watches it go round until it falls."
++    }
++  ],
++  "need": [
++    "quest.sq_dust_stair.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_dust_stair_work.json b/data/dialogue/qd_sq_dust_stair_work.json
+new file mode 100644
+index 00000000..4b08f085
+--- /dev/null
++++ b/data/dialogue/qd_sq_dust_stair_work.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 1, child. The stair behind the stall.
++  "id": "qd_sq_dust_stair_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The stair goes down into the dark. It smells of wet stone and old fruit. The cat sits halfway down, waiting.",
++      "options": [
++        {
++          "text": "Follow it down.",
++          "goto": "b",
++          "set": [
++            "quest.sq_dust_stair.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "At the bottom: a small dry room. A blanket, a candle stub, a tin box. Somebody lived here once."
++    }
++  ],
++  "need": [
++    "sq.dust_stair.known"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_copyist_turn.json b/data/dialogue/qd_sq_ink_copyist_turn.json
+new file mode 100644
+index 00000000..899322a5
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_copyist_turn.json
+@@ -0,0 +1,53 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The copyist hears the player read the King's script. Leads to the Reader's Door.
++  "id": "qd_sq_ink_copyist_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Old copyist",
++      "line": "Nobody's read that script for four hundred years. Some of us say we can. We lie.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Old copyist",
++      "line": "There's a door under the archive. The Reader wants what's behind it. You, he'd want more.",
++      "options": [
++        {
++          "text": "Then keep my name out of his hearing.",
++          "goto": "c",
++          "set": [
++            "quest.sq_ink_copyist.finish",
++            "sq.ink_copyist.read"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Then show me the door.",
++          "goto": "d",
++          "set": [
++            "quest.sq_ink_copyist.finish",
++            "sq.ink_copyist.read",
++            "faction.scholars.door_hint"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Old copyist",
++      "line": "I'm old. I forget names. Yours first."
++    },
++    {
++      "id": "d",
++      "who": "Old copyist",
++      "line": "The old stacks. Under the dead shelf. Don't go alone."
++    }
++  ],
++  "need": [
++    "quest.sq_ink_copyist.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_copyist_work.json b/data/dialogue/qd_sq_ink_copyist_work.json
+new file mode 100644
+index 00000000..a33cb6f8
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_copyist_work.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The second and third fragments. The third is in the First King's script.
++  "id": "qd_sq_ink_copyist_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Old copyist",
++      "line": "The second fragment. A tax roll. Dull, and it must still be perfect.",
++      "options": [
++        {
++          "text": "Copy it.",
++          "goto": "b"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Old copyist",
++      "line": "Good. Better than good. Come back for the last one. It's the one I've been afraid of.",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The third fragment is in a script you've never learned. You can read it anyway. The letters line up into words as you look.",
++      "options": [
++        {
++          "text": "Copy it, and read it aloud.",
++          "goto": "d",
++          "set": [
++            "quest.sq_ink_copyist.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "'The doors were made to open for one hand. Not ours. Not yet.'"
++    }
++  ],
++  "need": [
++    "sq.ink_copyist.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_pages_turn.json b/data/dialogue/qd_sq_ink_pages_turn.json
+new file mode 100644
+index 00000000..1957ca16
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_pages_turn.json
+@@ -0,0 +1,48 @@
++{
++  // [DRAFT - Claude] Act 2. Turn him in, or turn him round (he cuts blanks and reports back).
++  "id": "qd_sq_ink_pages_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Scholar",
++      "line": "Did you find them? The cutter?",
++      "options": [
++        {
++          "text": "A student. He'll cut blanks now, and tell us who buys.",
++          "goto": "b",
++          "set": [
++            "quest.sq_ink_pages.finish",
++            "sq.ink_pages.turned",
++            "sq.ink_reading.cutter_found"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "A student. Here's his name.",
++          "goto": "c",
++          "set": [
++            "quest.sq_ink_pages.finish",
++            "sq.ink_pages.turned_in",
++            "sq.ink_reading.cutter_found"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Scholar",
++      "line": "A spy in the spy's pocket. How very Inkward of you."
++    },
++    {
++      "id": "c",
++      "who": "Scholar",
++      "line": "The masters will deal with him. Loudly, I expect."
++    }
++  ],
++  "need": [
++    "quest.sq_ink_pages.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_pages_work.json b/data/dialogue/qd_sq_ink_pages_work.json
+new file mode 100644
+index 00000000..d390c072
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_pages_work.json
+@@ -0,0 +1,43 @@
++{
++  // [DRAFT - Claude] Act 2. Catching the page-cutter: a student paid by the Reader.
++  "id": "qd_sq_ink_pages_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Late in the stacks. A lamp is lit where no lamp should be. A student kneels over an open book with a thin blade.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Student",
++      "line": "Don't. Please. They pay me a mark a page. My mother's in the Almoner's book.",
++      "options": [
++        {
++          "text": "Who pays you?",
++          "goto": "c",
++          "set": [
++            "quest.sq_ink_pages.do"
++          ]
++        },
++        {
++          "text": "Give me the blade.",
++          "goto": "c",
++          "set": [
++            "quest.sq_ink_pages.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Student",
++      "line": "A man with ink on his cuffs. He only wants the pages with the old script. I don't even know what they say."
++    }
++  ],
++  "need": [
++    "sq.ink_pages.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_reading_act4.json b/data/dialogue/qd_sq_ink_reading_act4.json
+new file mode 100644
+index 00000000..88560cc0
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_reading_act4.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Act 4. The reading room becomes a shelter, or stays a ruin.
++  "id": "qd_sq_ink_reading_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Reading teacher",
++      "line": "Families from the dark streets are sleeping under the benches. The primer's become a pillow.",
++      "options": [
++        {
++          "text": "Let them stay. Find blankets.",
++          "goto": "b",
++          "set": [
++            "sq.ink_reading.act4.shelter"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "It can't be held. Send them to the Citadel.",
++          "goto": "c",
++          "set": [
++            "sq.ink_reading.act4.ruin"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Reading teacher",
++      "line": "I'll teach the ones who can't sleep."
++    },
++    {
++      "id": "c",
++      "who": "Reading teacher",
++      "line": "...You're right. Paper burns. Go on, I'll lead them."
++    }
++  ],
++  "need": [
++    "quest.sq_ink_reading.finish",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_reading_turn.json b/data/dialogue/qd_sq_ink_reading_turn.json
+new file mode 100644
+index 00000000..a4749b08
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_reading_turn.json
+@@ -0,0 +1,46 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. After the fire is kept off the reading room (enc_sq_sq_ink_reading).
++  "id": "qd_sq_ink_reading_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Reading teacher",
++      "line": "The door's scorched. The primer isn't. Twelve children went home and not one of them knows how close it was.",
++      "options": [
++        {
++          "text": "Keep teaching. I'll come by at noon.",
++          "goto": "b",
++          "set": [
++            "quest.sq_ink_reading.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Teach somewhere he doesn't know.",
++          "goto": "c",
++          "set": [
++            "quest.sq_ink_reading.finish",
++            "sq.ink_reading.moved"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Reading teacher",
++      "line": "Then they'll learn faster, if only to show off for you."
++    },
++    {
++      "id": "c",
++      "who": "Reading teacher",
++      "line": "A cellar, then. Children read well in cellars. Nobody tells them to sit up."
++    }
++  ],
++  "need": [
++    "quest.sq_ink_reading.do",
++    "encounter.enc_sq_sq_ink_reading.won|encounter.enc_sq_sq_ink_reading.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_ink_reading_work.json b/data/dialogue/qd_sq_ink_reading_work.json
+new file mode 100644
+index 00000000..dc8b575d
+--- /dev/null
++++ b/data/dialogue/qd_sq_ink_reading_work.json
+@@ -0,0 +1,57 @@
++{
++  // [DRAFT - Claude] Acts 2 to 4. Watching the door; the watcher is the Reader's man. In Act 3 they come to burn it unless the cutter was found.
++  "id": "qd_sq_ink_reading_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Noon. A thin man with ink on his cuffs leans in the doorway across the lane, reading nothing.",
++      "options": [
++        {
++          "text": "Ask him what he wants.",
++          "goto": "b"
++        },
++        {
++          "text": "Follow him when he leaves.",
++          "goto": "c"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Thin man",
++      "line": "Me? I like to hear children read. It's very... instructive. Who's teaching them, exactly?",
++      "next": "d"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "He walks to a chandlery, buys four jars of lamp oil, and walks back.",
++      "next": "d"
++    },
++    {
++      "id": "d",
++      "who": "Reading teacher",
++      "line": "Oil. In Inkward. Everything here is paper.",
++      "options": [
++        {
++          "text": "Then we stand at the door.",
++          "goto": "e",
++          "set": [
++            "quest.sq_ink_reading.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "e",
++      "who": "Narration",
++      "line": "When the bells ring the evening hour, torches come down the lane."
++    }
++  ],
++  "need": [
++    "sq.ink_reading.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_arcade_turn.json b/data/dialogue/qd_sq_lumen_arcade_turn.json
+new file mode 100644
+index 00000000..32d40c53
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_arcade_turn.json
+@@ -0,0 +1,51 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The stall-keepers after the fight with the lender's men.
++  "id": "qd_sq_lumen_arcade_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Arcade stall-keeper",
++      "line": "His men came down the stair like a sack of bricks. Was that you?",
++      "options": [
++        {
++          "text": "He'll take half the rate, for a year.",
++          "goto": "b",
++          "set": [
++            "quest.sq_lumen_arcade.finish",
++            "sq.lumen_arcade.deal"
++          ],
++          "standing": {
++            "court": 1
++          },
++          "road": "lantern"
++        },
++        {
++          "text": "He sells horn. The buyer marks his crates with a crook.",
++          "goto": "c",
++          "set": [
++            "quest.sq_lumen_arcade.finish",
++            "sq.lumen_arcade.horn",
++            "hunt.shepherd.hint"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Arcade stall-keeper",
++      "line": "Half. I can live on half. My mother will want to kiss you. Don't let her."
++    },
++    {
++      "id": "c",
++      "who": "Arcade stall-keeper",
++      "line": "A crook. Like a herdsman. ...I know who buys like that. Everyone does, and nobody says it."
++    }
++  ],
++  "need": [
++    "quest.sq_lumen_arcade.do",
++    "encounter.enc_sq_sq_lumen_arcade.won|encounter.enc_sq_sq_lumen_arcade.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_arcade_work.json b/data/dialogue/qd_sq_lumen_arcade_work.json
+new file mode 100644
+index 00000000..707c22e1
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_arcade_work.json
+@@ -0,0 +1,77 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. The lender's office over the arcade. Lantern: talk a new deal. Iron: the back room.
++  "id": "qd_sq_lumen_arcade_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "The lender",
++      "line": "You've come about my three little stalls. Sit. Everyone sits.",
++      "options": [
++        {
++          "text": "They can't pay at this rate. Give them a year.",
++          "goto": "b",
++          "need": [
++            "sq.lumen_arcade.talk"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "What's in your back room?",
++          "goto": "c",
++          "road": "iron"
++        },
++        {
++          "text": "Just looking.",
++          "goto": "x"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "The lender",
++      "line": "A year. Do you know what a year costs? ...Fine. A year, at half the rate, if they sell through me.",
++      "next": "d"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Behind the curtain: crates of grey horn, sawn from things that were never animals. A buyer's mark is chalked on each lid, a crook.",
++      "next": "c2"
++    },
++    {
++      "id": "c2",
++      "who": "The lender",
++      "line": "Horn's horn. Somebody buys it. I don't ask what for, and neither will you.",
++      "next": "d"
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "Boots on the stair below. He has called his men.",
++      "options": [
++        {
++          "text": "Let them come.",
++          "goto": "e",
++          "set": [
++            "quest.sq_lumen_arcade.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "e",
++      "who": "The lender",
++      "line": "Nothing personal. I'm a patient man. They aren't."
++    },
++    {
++      "id": "x",
++      "who": "The lender",
++      "line": "Then look somewhere else."
++    }
++  ],
++  "need": [
++    "sq.lumen_arcade.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_halo_act4.json b/data/dialogue/qd_sq_lumen_halo_act4.json
+new file mode 100644
+index 00000000..1ae4e83d
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_halo_act4.json
+@@ -0,0 +1,51 @@
++{
++  // [DRAFT - Claude] Act 4. The halo is the last light in the centre. Keep it lit for one night.
++  "id": "qd_sq_lumen_halo_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Lamplighter",
++      "line": "Everything's dark but us. If the halo goes out, the centre goes with it.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Lamplighter",
++      "line": "One night. Oil's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
++      "options": [
++        {
++          "text": "We'll keep it lit.",
++          "goto": "c",
++          "set": [
++            "sq.lumen_halo.act4.kept"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Take the oil for the gates instead.",
++          "goto": "d",
++          "set": [
++            "sq.lumen_halo.act4.oil"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Lamplighter",
++      "line": "Then don't look down. Look along."
++    },
++    {
++      "id": "d",
++      "who": "Lamplighter",
++      "line": "...Gates. Yes. Light's no use to the dead. Take it."
++    }
++  ],
++  "need": [
++    "quest.sq_lumen_halo.finish",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_halo_turn.json b/data/dialogue/qd_sq_lumen_halo_turn.json
+new file mode 100644
+index 00000000..25ee261b
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_halo_turn.json
+@@ -0,0 +1,56 @@
++{
++  // [DRAFT - Claude] Act 3. The same round, after the lamps go false: Skirlers roost on the viaduct (enc_sq_sq_lumen_halo).
++  "id": "qd_sq_lumen_halo_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Lamplighter",
++      "line": "They roosted on my lamps. Shrieking things. You walked the whole round through them.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Lamplighter",
++      "line": "Half the lamps burn wrong now anyway. White and cold. That isn't fire.",
++      "options": [
++        {
++          "text": "Light them the old way, with a wick.",
++          "goto": "c",
++          "set": [
++            "quest.sq_lumen_halo.finish",
++            "sq.lumen_halo.wick"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Leave the cold ones. Mark them for the Guard.",
++          "goto": "d",
++          "set": [
++            "quest.sq_lumen_halo.finish",
++            "sq.lumen_halo.marked"
++          ],
++          "standing": {
++            "guard": 1
++          },
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Lamplighter",
++      "line": "Wick and oil. My father would laugh. ...Thank you."
++    },
++    {
++      "id": "d",
++      "who": "Lamplighter",
++      "line": "Marked. Someone should know which lamps lie."
++    }
++  ],
++  "need": [
++    "quest.sq_lumen_halo.do",
++    "encounter.enc_sq_sq_lumen_halo.won|encounter.enc_sq_sq_lumen_halo.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_halo_work.json b/data/dialogue/qd_sq_lumen_halo_work.json
+new file mode 100644
+index 00000000..3b80a041
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_halo_work.json
+@@ -0,0 +1,53 @@
++{
++  // [DRAFT - Claude] Act 1 onward. The lamp round on the halo viaduct.
++  "id": "qd_sq_lumen_halo_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The viaduct runs in a ring above the city. Wind pulls at your sleeves. Below, the Lumen pillar hums.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Lamplighter",
++      "line": "Left to right. Wick first, then the flame. Don't look down. Look along.",
++      "options": [
++        {
++          "text": "Light the next one.",
++          "goto": "c"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Lamplighter",
++      "line": "There. You've got a lighter's hand. Mine shook like that once. Then one day it didn't.",
++      "next": "d"
++    },
++    {
++      "id": "d",
++      "who": "Lamplighter",
++      "line": "When my father did this round, the whole halo was lit by one man before the bells finished.",
++      "options": [
++        {
++          "text": "Then let's beat the bells.",
++          "goto": "e",
++          "set": [
++            "quest.sq_lumen_halo.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "e",
++      "who": "Lamplighter",
++      "line": "Ha! Go on, then. Forty lamps."
++    }
++  ],
++  "need": [
++    "sq.lumen_halo.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_hours_turn.json b/data/dialogue/qd_sq_lumen_hours_turn.json
+new file mode 100644
+index 00000000..edea54c9
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_hours_turn.json
+@@ -0,0 +1,58 @@
++{
++  // [DRAFT - Claude] Act 1, child. Dusk at the pillar: the keeper teaches the hour-marks.
++  "id": "qd_sq_lumen_hours_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The shadow reaches the last notch. All along the Ring the halo lights come on at once.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Pillar keeper",
++      "line": "That's the dusk mark. The lights always follow it. Now you know when they'll change, wherever you are.",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Pillar keeper",
++      "line": "I'll find my glasses one day. Till then, the city has your eyes.",
++      "options": [
++        {
++          "text": "I'll come back tomorrow.",
++          "goto": "d",
++          "set": [
++            "quest.sq_lumen_hours.finish",
++            "sq.lumen_hours.marks"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Can I keep a notch for myself?",
++          "goto": "e",
++          "set": [
++            "quest.sq_lumen_hours.finish",
++            "sq.lumen_hours.marks"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Pillar keeper",
++      "line": "Do. I'll keep the steps warm."
++    },
++    {
++      "id": "e",
++      "who": "Pillar keeper",
++      "line": "Ha. Take the little star. Nobody else ever looks at it."
++    }
++  ],
++  "need": [
++    "quest.sq_lumen_hours.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_lumen_hours_work.json b/data/dialogue/qd_sq_lumen_hours_work.json
+new file mode 100644
+index 00000000..51b2eb54
+--- /dev/null
++++ b/data/dialogue/qd_sq_lumen_hours_work.json
+@@ -0,0 +1,63 @@
++{
++  // [DRAFT - Claude] Act 1, child. Reading the shadow marks on the Lumen pillar for the keeper.
++  "id": "qd_sq_lumen_hours_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The pillar's shadow lies across the steps. Notches are cut into the stone where it falls, one for every hour.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Pillar keeper",
++      "line": "Where's the tip of the shadow now? Which notch?",
++      "options": [
++        {
++          "text": "The one with the little star.",
++          "goto": "c"
++        },
++        {
++          "text": "Between two. I can't tell.",
++          "goto": "d"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Pillar keeper",
++      "line": "The star. Then it's the trade hour. The bells will start in a breath. Listen.",
++      "next": "e"
++    },
++    {
++      "id": "d",
++      "who": "Pillar keeper",
++      "line": "Between is an hour too. Halfway. You call it 'the turn'. Nobody teaches that anymore.",
++      "next": "e"
++    },
++    {
++      "id": "e",
++      "who": "Narration",
++      "line": "Down in the market, a bell starts, right where she said it would.",
++      "options": [
++        {
++          "text": "Keep reading.",
++          "goto": "f",
++          "set": [
++            "quest.sq_lumen_hours.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "f",
++      "who": "Pillar keeper",
++      "line": "Stay till the lights come on. That's the last mark, and the best one."
++    }
++  ],
++  "need": [
++    "sq.lumen_hours.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_bell_turn.json b/data/dialogue/qd_sq_spine_bell_turn.json
+new file mode 100644
+index 00000000..2d3601b2
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_bell_turn.json
+@@ -0,0 +1,56 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. After the messengers are caught on the back stair (enc_sq_sq_spine_bell).
++  "id": "qd_sq_spine_bell_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "One messenger is down. The other has pulled his hood back. He has the bell-keeper's jaw.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Bell-keeper",
++      "line": "Teo. Oh, Teo.",
++      "options": [
++        {
++          "text": "Take him home. I didn't see this.",
++          "goto": "c",
++          "set": [
++            "quest.sq_spine_bell.finish",
++            "sq.spine_bell.son_out"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "He goes to Aldric. You both do.",
++          "goto": "d",
++          "set": [
++            "quest.sq_spine_bell.finish",
++            "sq.spine_bell.handed"
++          ],
++          "standing": {
++            "guard": 1
++          },
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Bell-keeper",
++      "line": "I'll ring true from now on. Every count. Whoever pulls the big lever one day, I'll ring for them."
++    },
++    {
++      "id": "d",
++      "who": "Bell-keeper",
++      "line": "...Yes. That's fair. That's what I'd do, if he were somebody else's."
++    }
++  ],
++  "need": [
++    "quest.sq_spine_bell.do",
++    "encounter.enc_sq_sq_spine_bell.won|encounter.enc_sq_sq_spine_bell.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_bell_work.json b/data/dialogue/qd_sq_spine_bell_work.json
+new file mode 100644
+index 00000000..e7777be3
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_bell_work.json
+@@ -0,0 +1,77 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. Counting the bell with the keeper, and finding where the message goes.
++  "id": "qd_sq_spine_bell_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Bell-keeper",
++      "line": "Noon. Eleven rings, then one more, late. That's 'back stair, no patrol'.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Bell-keeper",
++      "line": "Somebody hears it and comes. I've never seen who. I never wanted to.",
++      "options": [
++        {
++          "text": "Then I'll see for you.",
++          "goto": "c",
++          "need": [
++            "sq.spine_bell.asked"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Aldric's men can wait at the back stair.",
++          "goto": "d",
++          "need": [
++            "sq.spine_bell.report"
++          ],
++          "road": "iron"
++        },
++        {
++          "text": "Ring it. I'll watch.",
++          "goto": "c"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "The extra ring goes out. On the back stair, two hooded figures start up toward the bell loft.",
++      "options": [
++        {
++          "text": "Cut them off.",
++          "goto": "e",
++          "set": [
++            "quest.sq_spine_bell.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "The extra ring goes out. Two hooded figures start up the back stair. Aldric's men are still a street away.",
++      "options": [
++        {
++          "text": "Don't wait for them.",
++          "goto": "e",
++          "set": [
++            "quest.sq_spine_bell.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "e",
++      "who": "Bell-keeper",
++      "line": "Don't hurt the young one. Please. If one's young."
++    }
++  ],
++  "need": [
++    "sq.spine_bell.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_kit_turn.json b/data/dialogue/qd_sq_spine_kit_turn.json
+new file mode 100644
+index 00000000..0b395d84
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_kit_turn.json
+@@ -0,0 +1,46 @@
++{
++  // [DRAFT - Claude] Act 1, child. Giving the helmet back.
++  "id": "qd_sq_spine_kit_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Guard recruit",
++      "line": "That's it! That's my... how did you even...",
++      "options": [
++        {
++          "text": "It was under the ninety-first step.",
++          "goto": "b",
++          "set": [
++            "quest.sq_spine_kit.finish",
++            "sq.spine_kit.owed"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "You owe me now. You said.",
++          "goto": "c",
++          "set": [
++            "quest.sq_spine_kit.finish",
++            "sq.spine_kit.owed"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Guard recruit",
++      "line": "The ninety-first. I'll remember. I'll remember you, too."
++    },
++    {
++      "id": "c",
++      "who": "Guard recruit",
++      "line": "I did say. And I meant it. Whatever you need, one day. A door. Anything."
++    }
++  ],
++  "need": [
++    "quest.sq_spine_kit.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_kit_work.json b/data/dialogue/qd_sq_spine_kit_work.json
+new file mode 100644
+index 00000000..be46895f
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_kit_work.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 1, child. Finding the recruit's helmet on the Spine stair.
++  "id": "qd_sq_spine_kit_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Two hundred steps. Under the ninety-first, wedged in a crack in the stone: something dented and shiny.",
++      "options": [
++        {
++          "text": "Pull it out.",
++          "goto": "b",
++          "set": [
++            "quest.sq_spine_kit.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "A helmet. Somebody has scratched a name inside it badly. Then scratched it out and done it again."
++    }
++  ],
++  "need": [
++    "sq.spine_kit.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_names_turn.json b/data/dialogue/qd_sq_spine_names_turn.json
+new file mode 100644
+index 00000000..8af1e013
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_names_turn.json
+@@ -0,0 +1,44 @@
++{
++  // [DRAFT - Claude] Any act. The widow's last word; the Epilogue shows the stair as the player left it.
++  "id": "qd_sq_spine_names_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Guard widow",
++      "line": "I come every week. I used to come to cry. Now I come to keep the dust off.",
++      "options": [
++        {
++          "text": "I'll keep the dust off with you.",
++          "goto": "b",
++          "set": [
++            "quest.sq_spine_names.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "The stone doesn't need us.",
++          "goto": "c",
++          "set": [
++            "quest.sq_spine_names.finish"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Guard widow",
++      "line": "Then bring a cloth next time."
++    },
++    {
++      "id": "c",
++      "who": "Guard widow",
++      "line": "No. We need it, though."
++    }
++  ],
++  "need": [
++    "quest.sq_spine_names.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_spine_names_work.json b/data/dialogue/qd_sq_spine_names_work.json
+new file mode 100644
+index 00000000..5d289909
+--- /dev/null
++++ b/data/dialogue/qd_sq_spine_names_work.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Any act. Carving a name of the player's own on the Spine stair.
++  "id": "qd_sq_spine_names_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "The stair wall is covered in small names cut close together. Some are fresh. Some have been worn smooth by hands.",
++      "options": [
++        {
++          "text": "Carve the name of someone you lost.",
++          "goto": "b",
++          "set": [
++            "quest.sq_spine_names.do",
++            "sq.spine_names.own"
++          ]
++        },
++        {
++          "text": "Just read them.",
++          "goto": "c",
++          "set": [
++            "quest.sq_spine_names.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The chisel is cold. The letters come out crooked, the way they always do.",
++      "next": "d"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "So many of them share the same last day.",
++      "next": "d"
++    },
++    {
++      "id": "d",
++      "who": "Guard widow",
++      "line": "Nobody here asks who they were. The stone keeps them either way."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_gate_act4.json b/data/dialogue/qd_sq_vein_gate_act4.json
+new file mode 100644
+index 00000000..28702d17
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_gate_act4.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Act 4. The gate decides whether Veinworks keeps its power for the city.
++  "id": "qd_sq_vein_gate_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Gatekeeper",
++      "line": "Crystal works are still turning behind this gate. If it opens, the city's last power goes with it.",
++      "options": [
++        {
++          "text": "Keep it shut. The city needs the power.",
++          "goto": "b",
++          "set": [
++            "sq.vein_gate.act4.power"
++          ],
++          "road": "iron"
++        },
++        {
++          "text": "Open it for the people outside.",
++          "goto": "c",
++          "set": [
++            "sq.vein_gate.act4.opened"
++          ],
++          "road": "lantern"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Gatekeeper",
++      "line": "Shut it stays. And I'll hear them knock all night."
++    },
++    {
++      "id": "c",
++      "who": "Gatekeeper",
++      "line": "...Then we run the works with whoever comes in. Hands are hands."
++    }
++  ],
++  "need": [
++    "quest.sq_vein_gate.finish",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_gate_turn.json b/data/dialogue/qd_sq_vein_gate_turn.json
+new file mode 100644
+index 00000000..c2120877
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_gate_turn.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 2. After the gate is held (enc_sq_sq_vein_gate).
++  "id": "qd_sq_vein_gate_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Gatekeeper",
++      "line": "Shut. Locked. Whatever's still out there can giggle at the iron.",
++      "options": [
++        {
++          "text": "You fixed it. I just held the drum.",
++          "goto": "b",
++          "set": [
++            "quest.sq_vein_gate.finish",
++            "sq.vein_gate.fixed"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Next time, fix it before the night they come.",
++          "goto": "c",
++          "set": [
++            "quest.sq_vein_gate.finish",
++            "sq.vein_gate.fixed"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Gatekeeper",
++      "line": "Held the drum and the gate. I'll buy the drink. You'll buy the next."
++    },
++    {
++      "id": "c",
++      "who": "Gatekeeper",
++      "line": "Fair. Fair. I'll grease it every week from now on."
++    }
++  ],
++  "need": [
++    "quest.sq_vein_gate.do",
++    "encounter.enc_sq_sq_vein_gate.won|encounter.enc_sq_sq_vein_gate.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_gate_work.json b/data/dialogue/qd_sq_vein_gate_work.json
+new file mode 100644
+index 00000000..cb269e28
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_gate_work.json
+@@ -0,0 +1,47 @@
++{
++  // [DRAFT - Claude] Act 2. Fixing the raid-gate winch before the Beast assault.
++  "id": "qd_sq_vein_gate_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Gatekeeper",
++      "line": "Pin's sheared. New one goes in there. Hold the drum while I hammer. Don't let go, whatever it says.",
++      "options": [
++        {
++          "text": "Hold the drum.",
++          "goto": "b"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The drum shudders. The pin goes in on the fourth blow. The winch turns, sweet as a mill.",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Out past the gate, the night starts giggling.",
++      "options": [
++        {
++          "text": "They're here.",
++          "goto": "d",
++          "set": [
++            "quest.sq_vein_gate.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Gatekeeper",
++      "line": "Then hold the gate till it shuts. The winch is quick now. Not that quick."
++    }
++  ],
++  "need": [
++    "sq.vein_gate.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_shift_turn.json b/data/dialogue/qd_sq_vein_shift_turn.json
+new file mode 100644
+index 00000000..1518036e
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_shift_turn.json
+@@ -0,0 +1,49 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. After the convoy (enc_sq_sq_vein_shift). Leads into the Hulk hunt and the Almoner's Stand.
++  "id": "qd_sq_vein_shift_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Shift foreman",
++      "line": "Their tools. Their names on her list. Where are they?",
++      "options": [
++        {
++          "text": "Out past the wall, in pens. We can still get them out.",
++          "goto": "b",
++          "set": [
++            "quest.sq_vein_shift.finish",
++            "sq.vein_shift.knows",
++            "hunt.almoner.hint"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Stop asking. Arm your shift.",
++          "goto": "c",
++          "set": [
++            "quest.sq_vein_shift.finish",
++            "sq.vein_shift.armed",
++            "hunt.almoner.hint"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Shift foreman",
++      "line": "Then I'm coming. Don't argue. I'm their foreman, I'm coming."
++    },
++    {
++      "id": "c",
++      "who": "Shift foreman",
++      "line": "...Hammers and pry bars. If anyone in brown walks onto my floor, they don't walk off it."
++    }
++  ],
++  "need": [
++    "quest.sq_vein_shift.do",
++    "encounter.enc_sq_sq_vein_shift.won|encounter.enc_sq_sq_vein_shift.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_shift_work.json b/data/dialogue/qd_sq_vein_shift_work.json
+new file mode 100644
+index 00000000..91ed2e10
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_shift_work.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Acts 2 to 3. Following the missing shift: the Almoner's list, then the Shepherd's convoy.
++  "id": "qd_sq_vein_shift_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "At the relief hall, the three names have a neat line through them. At the convoy yard, three sets of tools lie in a cart with a crook chalked on it.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The convoy pulls out at dusk, toward the pens. Its drivers wear brown.",
++      "options": [
++        {
++          "text": "Stop the convoy.",
++          "goto": "c",
++          "set": [
++            "quest.sq_vein_shift.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Something big rides in the last cart, under a tarp that breathes."
++    }
++  ],
++  "need": [
++    "sq.vein_shift.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_whistle_turn.json b/data/dialogue/qd_sq_vein_whistle_turn.json
+new file mode 100644
+index 00000000..10d8e5ab
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_whistle_turn.json
+@@ -0,0 +1,46 @@
++{
++  // [DRAFT - Claude] Act 1, child. The last whistle. Used later in the Volt crane-line fight to warn workers.
++  "id": "qd_sq_vein_whistle_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "High on a crane line a load starts to swing loose. Below it, a worker hasn't seen.",
++      "options": [
++        {
++          "text": "Whistle: look up.",
++          "goto": "b",
++          "set": [
++            "quest.sq_vein_whistle.finish",
++            "sq.vein_whistle.learned"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Whistle: run.",
++          "goto": "c",
++          "set": [
++            "quest.sq_vein_whistle.finish",
++            "sq.vein_whistle.learned"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The worker looks up, sees it, and steps aside with a nod at you, like you're one of the crew."
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "Every worker on the floor runs. The load comes down on nothing. The foreman laughs till he coughs."
++    }
++  ],
++  "need": [
++    "quest.sq_vein_whistle.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_vein_whistle_work.json b/data/dialogue/qd_sq_vein_whistle_work.json
+new file mode 100644
+index 00000000..5bb70fcd
+--- /dev/null
++++ b/data/dialogue/qd_sq_vein_whistle_work.json
+@@ -0,0 +1,30 @@
++{
++  // [DRAFT - Claude] Act 1, child. Learning the crane whistles (Tovik's household child learns all of them).
++  "id": "qd_sq_vein_whistle_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Crane foreman",
++      "line": "Two short, stop. Three short, run. One long, load coming down. Now you.",
++      "options": [
++        {
++          "text": "Whistle them back.",
++          "goto": "b",
++          "set": [
++            "quest.sq_vein_whistle.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Crane foreman",
++      "line": "Not bad. Lips like a crane hand. One more. Long and short and long again means 'look up'."
++    }
++  ],
++  "need": [
++    "sq.vein_whistle.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_bread_act4.json b/data/dialogue/qd_sq_warren_bread_act4.json
+new file mode 100644
+index 00000000..78dcc925
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_bread_act4.json
+@@ -0,0 +1,45 @@
++{
++  // [DRAFT - Claude] Act 4. The hall is a refuge the player keeps open, or the place Binders carry people from.
++  "id": "qd_sq_warren_bread_act4",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Relief hall cook",
++      "line": "We took the hall back. Bread on one side, beds on the other. And at night, the things come to the windows.",
++      "options": [
++        {
++          "text": "Board the windows. I'll keep it open.",
++          "goto": "b",
++          "set": [
++            "sq.warren_bread.act4.refuge"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Empty it. Nobody sleeps where they hunt.",
++          "goto": "c",
++          "set": [
++            "sq.warren_bread.act4.emptied"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Relief hall cook",
++      "line": "Boards and bread. I can do boards and bread."
++    },
++    {
++      "id": "c",
++      "who": "Relief hall cook",
++      "line": "...Then we walk them to the Citadel tonight, all of them."
++    }
++  ],
++  "need": [
++    "quest.sq_warren_bread.finish",
++    "act4.districts_dark"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_bread_turn.json b/data/dialogue/qd_sq_warren_bread_turn.json
+new file mode 100644
+index 00000000..0a33ad0a
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_bread_turn.json
+@@ -0,0 +1,67 @@
++{
++  // [DRAFT - Claude] Acts 1 to 3. After the player gets out of the relief hall (enc_sq_sq_warren_bread), or simply after the hand-out early on.
++  "id": "qd_sq_warren_bread_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Relief hall cook",
++      "line": "What happened in there? They said a fight. In a bread hall.",
++      "options": [
++        {
++          "text": "The names who don't come back are in her ledger.",
++          "goto": "b",
++          "need": [
++            "almoner.ledger.found"
++          ],
++          "set": [
++            "quest.sq_warren_bread.finish",
++            "sq.warren_bread.told"
++          ],
++          "road": "iron"
++        },
++        {
++          "text": "Don't send anyone else to that hall.",
++          "goto": "c",
++          "need": [
++            "almoner.ledger.found"
++          ],
++          "set": [
++            "quest.sq_warren_bread.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Same time tomorrow?",
++          "goto": "d",
++          "need": [
++            "!almoner.ledger.found"
++          ],
++          "set": [
++            "quest.sq_warren_bread.finish"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Relief hall cook",
++      "line": "Benno. The Coyles. ...I handed them their last roll and smiled."
++    },
++    {
++      "id": "c",
++      "who": "Relief hall cook",
++      "line": "Then we feed them here. On the step. Out in the open."
++    },
++    {
++      "id": "d",
++      "who": "Relief hall cook",
++      "line": "Same time. Bring someone."
++    }
++  ],
++  "need": [
++    "quest.sq_warren_bread.do",
++    "encounter.enc_sq_sq_warren_bread.won|encounter.enc_sq_sq_warren_bread.spared|!almoner.ledger.found"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_bread_work.json b/data/dialogue/qd_sq_warren_bread_work.json
+new file mode 100644
+index 00000000..3097ef9e
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_bread_work.json
+@@ -0,0 +1,63 @@
++{
++  // [DRAFT - Claude] Act 1 to 3. Handing out bread; after the Almoner's ledger is found, the player sees who never came back.
++  "id": "qd_sq_warren_bread_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Forty in the line. Two rolls each, three for the little ones. The cook knows every name.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Relief hall cook",
++      "line": "Where's Old Benno? He's never missed. And the Coyle girls. And...",
++      "next": "c"
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "A woman in a grey apron writes in a ledger at the back, and for each missing name she draws a small neat line.",
++      "options": [
++        {
++          "text": "Look at the ledger.",
++          "goto": "d",
++          "need": [
++            "almoner.ledger.found"
++          ],
++          "set": [
++            "quest.sq_warren_bread.do"
++          ]
++        },
++        {
++          "text": "Keep handing out.",
++          "goto": "e",
++          "set": [
++            "quest.sq_warren_bread.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "Every line is a name that owed. Every name has a mark beside it, a little sheaf. The doors bolt behind you.",
++      "next": "d2"
++    },
++    {
++      "id": "d2",
++      "who": "Narration",
++      "line": "Grey-aproned men come out of the kitchen, and they don't have bread."
++    },
++    {
++      "id": "e",
++      "who": "Relief hall cook",
++      "line": "You've got good hands. Come back tomorrow. Bring someone. We're always short."
++    }
++  ],
++  "need": [
++    "sq.warren_bread.on"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_shelter_turn.json b/data/dialogue/qd_sq_warren_shelter_turn.json
+new file mode 100644
+index 00000000..1e8e3266
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_shelter_turn.json
+@@ -0,0 +1,44 @@
++{
++  // [DRAFT - Claude] Act 1, child. Leaving the shelter.
++  "id": "qd_sq_warren_shelter_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Shelter child",
++      "line": "You lost the first one. Good. You can come back.",
++      "options": [
++        {
++          "text": "I won't tell anyone the knock.",
++          "goto": "b",
++          "set": [
++            "quest.sq_warren_shelter.finish"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "What if someone bad learns it?",
++          "goto": "c",
++          "set": [
++            "quest.sq_warren_shelter.finish"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Shelter child",
++      "line": "We know. We'd have changed it already."
++    },
++    {
++      "id": "c",
++      "who": "Shelter child",
++      "line": "Then we change it. We've changed it nine times."
++    }
++  ],
++  "need": [
++    "quest.sq_warren_shelter.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_shelter_work.json b/data/dialogue/qd_sq_warren_shelter_work.json
+new file mode 100644
+index 00000000..bb11f49e
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_shelter_work.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Act 1, child. Inside the debt-shelter.
++  "id": "qd_sq_warren_shelter_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Inside: a long room, low beds, a stove. Six children look up from a game played with bottle caps.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Shelter child",
++      "line": "This is ours. Grown-ups don't know the knock. Some do. The good ones.",
++      "options": [
++        {
++          "text": "Can I play?",
++          "goto": "c",
++          "set": [
++            "quest.sq_warren_shelter.do"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Shelter child",
++      "line": "Only if you lose the first one. That's the rule."
++    }
++  ],
++  "need": [
++    "sq.warren_shelter.known"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_walls_turn.json b/data/dialogue/qd_sq_warren_walls_turn.json
+new file mode 100644
+index 00000000..0844fca2
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_walls_turn.json
+@@ -0,0 +1,52 @@
++{
++  // [DRAFT - Claude] Acts 1 to 2. Back with the neighbour. Keeping quiet opens the Listening Well kindly; reporting brings the dogs.
++  "id": "qd_sq_warren_walls_turn",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Warrenrow neighbour",
++      "line": "Well? Is it rats? Tell me it's rats.",
++      "options": [
++        {
++          "text": "It's rats. Leave them be and they'll leave you be.",
++          "goto": "b",
++          "need": [
++            "!sq.warren_walls.marked"
++          ],
++          "set": [
++            "quest.sq_warren_walls.finish",
++            "rabbit.listening_well.kind"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "It isn't rats. The Guard should look.",
++          "goto": "c",
++          "set": [
++            "quest.sq_warren_walls.finish",
++            "sq.warren_walls.guard"
++          ],
++          "standing": {
++            "guard": 1
++          },
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "b",
++      "who": "Warrenrow neighbour",
++      "line": "Rats. Polite rats. I can live with that."
++    },
++    {
++      "id": "c",
++      "who": "Warrenrow neighbour",
++      "line": "Then the dogs come. ...I almost liked the noise. It meant I wasn't alone in here."
++    }
++  ],
++  "need": [
++    "quest.sq_warren_walls.do"
++  ]
++}
+diff --git a/data/dialogue/qd_sq_warren_walls_work.json b/data/dialogue/qd_sq_warren_walls_work.json
+new file mode 100644
+index 00000000..9faa2058
+--- /dev/null
++++ b/data/dialogue/qd_sq_warren_walls_work.json
+@@ -0,0 +1,51 @@
++{
++  // [DRAFT - Claude] Acts 1 to 2. The three houses with sounds in the walls. Each is a Rabbit Folk listening post.
++  "id": "qd_sq_warren_walls_work",
++  "draft": true,
++  "start": "a",
++  "nodes": [
++    {
++      "id": "a",
++      "who": "Narration",
++      "line": "Ear to the plaster. Something on the other side breathes, then goes very still.",
++      "next": "b"
++    },
++    {
++      "id": "b",
++      "who": "Narration",
++      "line": "The second house: a small hole low in the wall, plugged with moss. The third: the same, and a long ear's shadow inside.",
++      "options": [
++        {
++          "text": "Tap twice, gently.",
++          "goto": "c",
++          "set": [
++            "quest.sq_warren_walls.do"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Mark the holes for the Guard.",
++          "goto": "d",
++          "set": [
++            "quest.sq_warren_walls.do",
++            "sq.warren_walls.marked"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "c",
++      "who": "Narration",
++      "line": "After a moment, two taps come back. Then nothing."
++    },
++    {
++      "id": "d",
++      "who": "Narration",
++      "line": "Chalk crosses on three walls. Somewhere behind them, something hurries away."
++    }
++  ],
++  "need": [
++    "sq.warren_walls.on"
++  ]
++}
+-- 
+2.43.0
+

@@ -1,0 +1,1274 @@
+cue_id,text
+a1_awaken:where,West. The Verdant Crowns. Under the observatory.
+a1_awaken:where,Nowhere. Nothing happened.
+a1_chandler_lamps:lamp_s2,That flame is the wrong colour.
+a1_chandler_lamps:lamp_s2,Who pays for them?
+a1_choke2_moment:line,Hold the stair so the crowd can get out.
+a1_choke2_moment:line,Break the Warden's line and end it fast.
+a1_choke2_moment:line,Push the crowd between you and the Warden.
+a1_door_brin:open,Spend a day with you first.
+a1_door_brin:open,I'll stay. If you'll have me.
+a1_door_brin:open,Not this door.
+a1_door_pell:open,Spend a day with you first.
+a1_door_pell:open,I'll stay. If you'll have me.
+a1_door_pell:open,Not this door.
+a1_door_rook:open,Spend a day with you first.
+a1_door_rook:open,I'll stay. If you'll have me.
+a1_door_rook:open,Not this door.
+a1_door_tovik:open,Spend a day with you first.
+a1_door_tovik:open,I'll stay. If you'll have me.
+a1_door_tovik:open,Not this door.
+a1_frost_bottom:bottom,Set the lantern down.
+a1_frost_bottom:bottom,Walk on.
+a1_frost_guide:ask,Give it here.
+a1_frost_guide:ask,I need both hands.
+a1_job_brin:roofs_s2,Show me.
+a1_job_brin:roofs_s2,I'll take the street.
+a1_job_brin_pay:stall,Pepper.
+a1_job_brin_pay:stall,Save it.
+a1_job_pell:short_s2,Show me the stacks.
+a1_job_pell:short_s2,I'll go round by the steps.
+a1_job_pell_pay:count,Twice.
+a1_job_pell_pay:count,Once. I trusted him.
+a1_job_rook:how_s2,The clever way.
+a1_job_rook:how_s2,The easy way.
+a1_job_rook:how_s2,I won't do it.
+a1_job_rook_pay:pay,Nobody.
+a1_job_rook_pay:pay,A kid on the awning. She didn't say anything.
+a1_job_shrine:shrine_s2,Sit.
+a1_job_tovik:man,Take his arm.
+a1_job_tovik:man,Ask where he was going.
+a1_job_tovik_pay:tovik,What does that one mean?
+a1_named_brin:known,I'll go.
+a1_named_none:known,I'll go.
+a1_named_pell:known,I'll go.
+a1_named_rook:known,I'll go.
+a1_named_tovik:known,I'll go.
+a1_plaza_word:ask_s2,I'll bring it.
+a1_plaza_word:ask_s2,I can't promise that.
+a1_plaza_word_test:offer_s2,It's promised. Get out of my way.
+a1_plaza_word_test:offer_s2,Ten times. Hand it over.
+a1_plaza_word_test:offer_s2,Curfew bells. Leave it on the step and run home.
+a1_saiya_stall:sell,I'll take the cheap one.
+a1_saiya_stall:sell,The expensive one. Don't wrap it.
+a1_saiya_stall:sell,Where are you from?
+a1_varn_hall:bread,Thank you.
+a1_varn_hall:bread,Where does the bread come from?
+a1_varn_hall:thanks,Take the roll.
+a1_varn_hall:thanks,Take the roll.
+a1_varn_hall:source,Take the roll.
+a1_varn_hall:source,Take the roll.
+a2_aqua_mercy_after:after,Watch it sink and rest.
+a2_aqua_mercy_after:after,Walk to the last door.
+a2_choke3_moment:gate,Hold the line and cover the evacuation.
+a2_choke3_moment:gate,Counter-charge into the flock.
+a2_choke3_moment:gate,"Close the gate now, with them still outside."
+a2_handler:talk,Tell me what drew you in.
+a2_handler:talk,Drag him out and break him where people can watch.
+a2_handler:talk,"Break him, then give his sister to the Guard as leverage."
+a2_katrina_rumor:rumor,I saw him there.
+a2_katrina_rumor:rumor,He saved me once.
+a2_katrina_rumor:rumor,I'm sorry.
+a2_listening_well:opening,I remember the hood.
+a2_listening_well:opening,Which one?
+a2_listening_well:pay,Your secret stays with me.
+a2_listening_well:pay,The Guard should know you're down here.
+a2_listening_well:pay,I'll leave it alone. Forget I came.
+a2_listening_well:pay,There are buyers who'd pay for this map.
+a2_mender_sickbed:tend,What was it?
+a2_mender_sickbed:tend,Draw a weapon.
+a2_open_map_warden:statue,Who was it?
+a2_open_map_warden:statue,Then I'll be careful.
+a2_rhen_meet:pull,What's past it?
+a2_rhen_meet:pull,Who are you?
+a2_rhen_meet:join,Ride.
+a2_rhen_meet:join,Another time.
+a2_rhen_test:ask,Share the herd rights with the Clans.
+a2_rhen_test:ask,The city takes them and pays the Clans in credit.
+a2_rhen_test:ask,The city takes them. The Clans get nothing.
+a2_thrum_door:door,Give what it asks.
+a2_thrum_door:door,Keep it and take the long way.
+a2_trophy_fence:fence,Where do the horns come from? I'll pay.
+a2_trophy_fence:fence,"Tell me where, or the Guard hears your name."
+a2_trophy_fence:fence,The Syndicate owes me one. Call it yours.
+a2_volt_rhen_door:door_s2,Come with me.
+a2_volt_rhen_door:door_s2,I'll go alone.
+a2_who_you_house:note,Pay what they ask and bring them home.
+a2_who_you_house:note,Refuse the deal. Go and get them.
+a2_who_you_house:note,Offer the Cult a better lead instead.
+a2_who_you_house:note,Offer them another family's hiding place.
+a2_winter_brin:table,Sit down.
+a2_winter_pell:table_p2,Sit down.
+a2_winter_rook:table,Sit down.
+a2_winter_tovik:table,Sit down.
+a3_bell_push_pre:warn_s2,Ring when I say. Not before.
+a3_bell_push_pre:warn_s2,Stay behind me. I'll take the stair.
+a3_first_king_scrap:read_s2,Why stop?
+a3_first_king_scrap:read_s2,Read it again.
+a3_kaelin_meet:shard,Walk with me and hear the rest.
+a3_kaelin_meet:shard,Another time.
+a3_kaelin_test:ask_s2,Let it play through.
+a3_kaelin_test:ask_s2,Cut it short before it spreads.
+a3_kaelin_test:ask_s2,Sell the shard to the Reader's people.
+a3_lirael_meet:tree,Show me how you keep this place alive.
+a3_lirael_meet:tree,I manage.
+a3_lirael_test:ask_s2,We heal it slowly.
+a3_lirael_test:ask_s2,"Warn them out, then burn it."
+a3_lirael_test:ask_s2,Burn it now.
+a3_oath_kaelin:ask,"Where you fall, I'll come for you."
+a3_oath_kaelin:ask,Not yet.
+a3_oath_lirael:ask,"Where you fall, I'll come for you."
+a3_oath_lirael:ask,Not yet.
+a3_oath_rhen:ask,"Where you fall, I'll come for you."
+a3_oath_rhen:ask,Not yet.
+a3_oath_saiya:ask,"Where you fall, I'll come for you."
+a3_oath_saiya:ask,Not yet.
+a3_old_castle_invite:blink,When?
+a3_old_castle_invite:blink,I'll pass.
+a3_saiya_clock:warn,We go now.
+a3_saiya_clock:warn,Strip the outer halls for supplies first.
+a3_saiya_clock:warn,Sell the monastery's location to the Cult.
+a3_scout_groves:stop,She isn't yours to take.
+a3_scout_groves:stop,Then I'll walk through you.
+a3_scout_veil:stop,It was never yours to watch.
+a3_scout_veil:stop,I'm only passing through.
+a3_six_faces:board,Give me the board.
+a3_stand_kessel:after,Open the pens. Let the lines go slack.
+a3_stand_kessel:after,The pens are a convoy asset now.
+a3_stand_kessel:after,Sell the pens back to the Cult.
+a3_stand_ondrak:after,Cleanse the sludge.
+a3_stand_ondrak:after,Take the formula and lock it away.
+a3_stand_ondrak:after,Take the formula. Field his hybrids.
+a3_stand_ruhl:after,Return the clauses to the archive.
+a3_stand_ruhl:after,Seal them in the Scholars' vault.
+a3_stand_ruhl:after,Keep the clauses. You'll break seals yourself.
+a3_stand_saur:after,Restore the true mains.
+a3_stand_saur:after,Seize the crystal mains.
+a3_stand_saur:after,Keep her rationing. It's useful.
+a3_stand_varn:after,Pay their debts. All of them.
+a3_stand_varn:after,Keep the ledger. These people answer to new hands now.
+a3_stand_varn:after,Keep the ledger and own every name in it.
+a3_vow:bell,"For the people. Keep them safe, even if it costs time."
+a3_vow:bell,For time. Find the priests before the clock runs down.
+a3_wade_thread:ask,"You thanked him. He told me, once."
+a3_wade_thread:ask,I'll find out.
+a3_wade_thread:end_of_thread,He's still in there. I'll bring him back to you.
+a3_wade_thread:end_of_thread,I'll keep his name out of this until it's over.
+a3_wade_thread:end_of_thread,I know the name the Cult holds him with. I'll use it.
+a3_warren_key:key,Take the key.
+a3_warrenkin:judge,Kept. Here is the first half of the Charter.
+a3_warrenkin:judge,Kept.
+a3_warrenkin:judge,I told the Guard.
+a3_warrenkin:judge,I left it alone.
+a3_warrenkin:judge,It was sold.
+a4_between_doors_a:hum,What does it say?
+a4_between_doors_a:say_s2,I'll go.
+a4_between_doors_b:last_s3,I know.
+a4_between_doors_b:last_s3,Then why am I going?
+a4_counter_starts:listen,What are they singing?
+a4_district_price:choose,The poorest one. They've got nothing else.
+a4_district_price:choose,"The key route. If it falls, they all fall."
+a4_district_price:choose,Whoever pays the Guard most for it.
+a4_district_warden:held,I'm here now. Show me the gap.
+a4_district_warden:held,I can't come. Send word to the Guard.
+a4_door_katrina:warn,Then I'll make sure he sees it.
+a4_edge_envoy:offer,Give him a name.
+a4_edge_envoy:offer,Walk away.
+a4_edge_prisoner:beg,No. You'll live through this.
+a4_edge_prisoner:beg,Walk away.
+a4_infected_district:choose,"Cleanse it, house by house."
+a4_infected_district:choose,"Clear the houses, then burn the street."
+a4_infected_district:choose,"Burn it now, with them inside."
+a4_overtime:ride,Ride.
+a4_wade_door:after,Give him your hand. Take him home.
+a4_wade_door:after,Let him walk away.
+a4_wade_door:after,Finish the duel.
+a4_wade_door:after,He yielded. Kill him anyway.
+a4c_rooftop:b_s2,What happened?
+a4c_rooftop:b_s2,I don't care what you were.
+a5_accounts:read,Listen.
+a5_shadow_kin:who_s2,What order?
+a5_shadow_kin:who_s2,Stand aside.
+a5_shadow_kin:who_s2,I didn't come to talk.
+a5_shadow_lamp:feel_s2,Take the light.
+a5_shadow_lamp:feel_s2,Offer it up.
+a5_tomb_rite:rite,Finish it.
+a5_tomb_rite:rite,Take Dawnlight as it is.
+a5_tomb_rite:rite,Take her Remiris for your own Dawnlight.
+a5c_kaelin_eve:ask,Tell me everything.
+a5c_kaelin_eve:ask,Only if it helps.
+a5c_kaelin_eve:ask,Keep it. You've carried enough of other people's voices.
+a5c_kaelin_tomb:why_s3,He was proud.
+a5c_kaelin_tomb:why_s3,He was afraid.
+a5c_kaelin_tomb:why_s3,Is he still listening?
+a5c_kaelin_window:ask,The stair?
+a5c_kaelin_window:ask,The white stone?
+a5c_kaelin_window:ask,That iron ring?
+a5c_kaelin_window:ask,The thing behind the light?
+a5c_kaelin_window:ask,Nothing. Just stay close.
+a5c_lirael_eve:ask,Take the seed.
+a5c_lirael_eve:ask,You hold it. You're the one who knows how.
+a5c_lirael_eve:ask,Seeds won't help up there.
+a5c_lirael_window:ask,The stair?
+a5c_lirael_window:ask,The white stone?
+a5c_lirael_window:ask,That iron ring?
+a5c_lirael_window:ask,The thing behind the light?
+a5c_lirael_window:ask,Nothing. Just stay close.
+a5c_rhen_eve:ask,My family's door.
+a5c_rhen_eve:ask,I'm coming back for it.
+a5c_rhen_eve:ask,Burn it. Nobody should carry what I've done.
+a5c_rhen_window:ask,The stair?
+a5c_rhen_window:ask,The white stone?
+a5c_rhen_window:ask,That iron ring?
+a5c_rhen_window:ask,The thing behind the light?
+a5c_rhen_window:ask,Nothing. Just stay close.
+a5c_saiya_eve:ask_s2,"If it comes to that, it's yours."
+a5c_saiya_eve:ask_s2,No. I'm not trading you for anything.
+a5c_saiya_eve:ask_s2,We'll see who's standing.
+a5c_saiya_window:ask,The stair?
+a5c_saiya_window:ask,The white stone?
+a5c_saiya_window:ask,That iron ring?
+a5c_saiya_window:ask,The thing behind the light?
+a5c_saiya_window:ask,Nothing. Just stay close.
+a5m_cassius_last:b_s2,I'll remember.
+a5m_cassius_last:b_s2,Nobody will know.
+a5m_gate:a_s2,Step through.
+a5m_gate:a_s2,Wait.
+a5m_gate:w,Step through.
+a5m_island:b_s2,Who told you that?
+a5m_island:b_s2,Open it.
+a5m_island:d0,Open it.
+a5m_summit_offering:e,Look away.
+a5m_summit_offering:e,Keep watching.
+as_marro:b,Something sick. It's resting now.
+as_marro:b,Something sick. It's gone.
+as_marro:b,Somebody's been poisoning your pool.
+as_r4_saiya:b_s2,Where was that?
+as_r4_saiya:b_s2,You don't have to tell me.
+as_r4_saiya:b_s2,Then let's clean it.
+at1_after:b,It was warm.
+at1_after:b,It was cold.
+at1_morning_brin:a,I'm going.
+at1_morning_brin:a,What if nothing happens?
+at1_morning_pell:a,I'm going.
+at1_morning_pell:a,What if nothing happens?
+at1_morning_rook:a,I'm going.
+at1_morning_rook:a,What if nothing happens?
+at1_morning_tovik:a,I'm going.
+at1_morning_tovik:a,What if nothing happens?
+at1_queue:b,Then it's only cold.
+at1_queue:b,Want to go before me?
+at1_queue:b,Say nothing.
+board_archivist:ask,"Stop them. If one of them lays the knife down, I will let them walk."
+board_archivist:ask,End them. The Ring has buried enough.
+board_archivist:ask,I will know when I am standing in front of them.
+bs_hunt_almoner_caught:l,End it.
+bs_hunt_almoner_caught:l,Your book is closed. Go and be hungry somewhere else.
+bs_hunt_chandler_caught:l,End it.
+bs_hunt_chandler_caught:l,Go. Balance your own books.
+bs_hunt_mender_caught:l,End it.
+bs_hunt_mender_caught:l,"Go and heal something. Properly, this time."
+bs_hunt_reader_caught:l,End it.
+bs_hunt_reader_caught:l,Go and finish your page somewhere far from here.
+bs_hunt_shepherd_caught:l,End it.
+bs_hunt_shepherd_caught:l,Let them go to someone who'll keep them.
+cb_saiya_test:n1_s2,I'll take the cheap crate. Full price.
+cb_saiya_test:n1_s2,Never mind the crates. Where's the lab?
+cel_last_word:a_s2,Write the last word.
+ch_king_1:a_s2,"Nobody sees the King. Give it here, I'll try."
+ch_king_1:a_s2,Take it to the Council Hall. That's where things get done.
+ch_king_2:a,Then who reads them?
+ch_king_2:a,"Let me in, or I'll find another way."
+ch_king_3:b_s2,Can I see him?
+ch_king_3:b_s2,Then who governs?
+ch_king_4:a,I read it to him myself. Then I asked the Guard to ride out.
+ch_king_4:a,Take it to the Council Hall. I'll come with you.
+ch_king_4:a,He said yes. Pay for the seal and I'll fetch it in writing.
+ch_lender_1:a,"What does he want, then?"
+ch_lender_1:a,Sounds like a kind man.
+ch_lender_2:a_s3,Take the deeds.
+ch_lender_2:a_s3,Copy them and leave everything as it was.
+ch_lender_3:b_s3,Those people built that arcade.
+ch_lender_3:b_s3,What's my share?
+ch_lender_4:a_s2,"Burn the deeds in the arcade fountain, in front of everyone."
+ch_lender_4:a_s2,Take the copies to the Council. Let the hearing sort it.
+ch_lender_4:a_s2,Take your fifth. The stall-keepers will manage.
+ch_stacks_1:a_s2,I'll sit up tonight and watch.
+ch_stacks_1:a_s2,Locked doors don't stop much.
+ch_stacks_2:b_s2,Who is he?
+ch_stacks_2:b_s2,Give me the copies.
+ch_stacks_2:d0,Give me the copies.
+ch_stacks_3:a,Hand him blank pages and follow him.
+ch_stacks_3:a,Hand him the real pages for his marks.
+ch_stacks_3:a,Grab him.
+ch_stacks_4:a,A student in debt. Let me pay it and she'll stop.
+ch_stacks_4:a,Tessaly Moor. She was selling pages to the Cult.
+ch_stacks_4:a,Nobody. It's handled.
+companion_oath:ask,"Give me your hand. Where I go, you go, and where you fall, I will come for you."
+companion_oath:ask,Not yet. An oath like that should cost me something to say.
+companion_recruit:offer,"Walk with me, then."
+companion_recruit:offer,I go alone.
+ct_kaelin_1:ask,What does a memory sound like?
+ct_kaelin_1:ask,Just sit.
+ct_kaelin_2:ask,The First King.
+ct_kaelin_2:ask,Just sit.
+ct_kaelin_3:ask,The Matron.
+ct_kaelin_3:ask,Just sit.
+ct_kaelin_4:ask,The one you never play.
+ct_kaelin_4:ask,Just sit.
+ct_lirael_1:ask,The Verdant Heart.
+ct_lirael_1:ask,Just sit.
+ct_lirael_2:ask,What was Focusing meant to be?
+ct_lirael_2:ask,Just sit.
+ct_lirael_3:ask,Your sick.
+ct_lirael_3:ask,Just sit.
+ct_lirael_4:ask,A grove of our own?
+ct_lirael_4:ask,Just sit.
+ct_rhen_1:ask,The last of your line?
+ct_rhen_1:ask,Just sit.
+ct_rhen_2:ask,The herd rights.
+ct_rhen_2:ask,Just sit.
+ct_rhen_3:ask,The riders past the storm.
+ct_rhen_3:ask,Just sit.
+ct_rhen_4:ask,What would you build?
+ct_rhen_4:ask,Just sit.
+ct_saiya_1:ask,What will you never sell?
+ct_saiya_1:ask,Just sit.
+ct_saiya_2:ask,Tell me about the lab.
+ct_saiya_2:ask,Just sit.
+ct_saiya_3:ask,What did you give up?
+ct_saiya_3:ask,Just sit.
+ct_saiya_4:ask,Why the pin?
+ct_saiya_4:ask,Just sit.
+ct_wade_1:n1,(Sit with him.)
+ct_wade_2:n1,(Sit with him.)
+ct_wade_3:n1,(Sit with him.)
+ct_wade_4:n1,(Sit with him.)
+cw_ask_archive:n1,I'll see what I can give.
+cw_ask_archive:n1,Not today.
+cw_ask_harbour:n2,I'll see what I can give.
+cw_ask_harbour:n2,Not today.
+cw_ask_lamps:n2,I'll see what I can give.
+cw_ask_lamps:n2,Not today.
+cw_ask_market:n2,I'll see what I can give.
+cw_ask_market:n2,Not today.
+cw_ask_mending:n2,I'll see what I can give.
+cw_ask_mending:n2,Not today.
+cw_ask_roads:n2,I'll see what I can give.
+cw_ask_roads:n2,Not today.
+cw_ask_walls:n2,I'll see what I can give.
+cw_ask_walls:n2,Not today.
+cw_ask_wells:n2,I'll see what I can give.
+cw_ask_wells:n2,Not today.
+cw_clerk_intro:n2,Who decides what gets built?
+cw_clerk_intro:n2,I'll look at the ledger.
+dw_elder:a,The whole of it.
+dw_elder:a,Most of it. I left before the end.
+dw_elder:a,She told me about the King.
+dw_r3:a_s2,Which way?
+dw_r3:a_s2,Walk past her.
+dw_r6_together:a,Will you help?
+dw_r6_together:a,Let me try again.
+ep_afterlight:wick,Light it.
+ep_afterlight_late:ask,Take it.
+ep_afterlight_late:ask,I don't deserve it.
+ep_afterlight_unlit:wick,Light it.
+ep_crown_council:stone,Take the trial. I'll wear the crown.
+ep_crown_council:stone,"Refuse, and name someone better."
+ep_crown_council:stone,"No crown. A council, in the Council Hall."
+ep_crown_council:stone,"Take the crown, and keep the Flame's knives for my enemies."
+ep_evening:who,With Saiya.
+ep_evening:who,With Rhen.
+ep_evening:who,With Kaelin.
+ep_evening:who,With Kaelin.
+ep_evening:who,With Lirael.
+ep_evening:who,At home.
+ep_nomad:edge,Bring the outskirts in. Make peace.
+ep_nomad:edge,Go with him for a while.
+ep_saiya_visit:say,Stay.
+ep_saiya_visit:say,Was it worth it?
+ep_saiya_visit:say,Say nothing.
+ep_wade_home:door,Leave them alone.
+ev_band_stone:open,Take the bag.
+ev_band_stone:open,Leave it.
+ev_crown_carriage:open,Escort her.
+ev_crown_carriage:open,Not my problem.
+ev_crown_duel:open,Bet on Solari.
+ev_crown_duel:open,Stop the duel.
+ev_crown_gate:open,Climb it.
+ev_crown_letter:open,Take the letter.
+ev_crown_servant:open,Help him.
+ev_crown_servant:open,Pocket a spoon.
+ev_dark_binder:open,Go after it.
+ev_dark_boats:open,The family with children.
+ev_dark_boats:open,Whoever pays.
+ev_dark_child:open,Take them to the right door.
+ev_dark_halo:open,Light the next lamp.
+ev_dark_looters:open,Stop them.
+ev_dark_looters:open,Grab what you can.
+ev_dark_looters:open,Hand it out to the street.
+ev_dust_cat:open,Sit and wait.
+ev_dust_cells:open,Pay.
+ev_dust_cells:open,Walk on.
+ev_dust_crews:open,Who's missing?
+ev_dust_lamp:open,Take a chit for a stall.
+ev_dust_lamp:open,Take one for yourself.
+ev_dust_pickpocket:open,Hand it back.
+ev_grove_blight:open,Burn a path.
+ev_grove_shard:open,Pick it up.
+ev_ink_copyist:open,Sign for her.
+ev_ink_glyph:open,Read it.
+ev_ink_pages:open,Pick up the pages.
+ev_ink_scholars:open,Listen.
+ev_lumen_glasses:open,Help her look.
+ev_lumen_horn:open,Where's it really from?
+ev_lumen_horn:open,I'll buy it.
+ev_lumen_lamp:open,Who's putting them out?
+ev_lumen_preacher:open,Take the bread.
+ev_lumen_preacher:open,Walk on.
+ev_lumen_race:open,Race.
+ev_lumen_race:open,Not now.
+ev_pens_cold:open,Look closer.
+ev_reach_herd:open,Help.
+ev_reach_rider:open,Help the rider.
+ev_reach_rider:open,Take the beast.
+ev_reach_storm:open,How do you know?
+ev_shore_wreck:open,Help the divers.
+ev_shore_wreck:open,Wait for the Legion.
+ev_shore_wreck:open,Help the Stormcallers bless the dead.
+ev_spine_bell:open,I counted it too.
+ev_spine_bribe:open,Pay him.
+ev_spine_bribe:open,Report him.
+ev_spine_carver:open,Sit with her.
+ev_spine_helmet:open,Catch it.
+ev_veil_spring:open,Fetch it.
+ev_vein_payroll:open,Keep moving.
+ev_vein_payroll:open,Note the route.
+ev_vein_shift:open,Ask about them.
+ev_vein_whistle:open,Dive.
+ev_vein_winch:open,Lend a hand.
+ev_warren_bread:open,Give him your place.
+ev_warren_bread:open,Stay in line.
+ev_warren_debt:open,Pay the debt.
+ev_warren_debt:open,Buy the furniture cheap.
+ev_warren_knock:open,Try the knock.
+ev_warren_wall:open,Put your ear to the wall.
+fh_board_intro:b,I'll take the rats.
+fh_board_intro:b,Later.
+fh_cutters_welcome:b_s2,Voices?
+fh_cutters_welcome:b_s2,I'm going to the Ice Dungeon.
+fh_saiya_book:b_s2,How much?
+fh_saiya_book:b_s2,Why give it to me?
+fh_saiya_join:b,Come with me.
+fh_saiya_join:b,What's the catch?
+fh_saiya_join:b,Not yet.
+fh_saiya_join:catch_s2,Deal.
+fh_saiya_join:catch_s2,Not yet.
+fl_double_agent:open,I'm Guard.
+fl_double_agent:open,I'm Syndicate.
+fl_double_agent:open,Lie to them both.
+fl_flame_surrendered:open,Then the Flame learns to.
+fl_flame_surrendered:open,Then I'll do it.
+fl_grove_shards:open_s2,To the Inkward archive. Everyone hears them.
+fl_grove_shards:open_s2,Keep them hidden in the groves.
+fl_grove_shards:open_s2,Sell them to the Reader.
+fl_guard_door:open_s2,Put my name on it.
+fl_guard_door:open_s2,Not yet.
+fl_guard_fence:open,"Turn him in, ledger and all."
+fl_guard_fence:open,Keep the ledger and pin it on a rival.
+fl_houses_dark:open,Spend the House's credit on the poor districts instead.
+fl_houses_dark:open,Sign.
+fl_houses_door:open,I'll take it.
+fl_houses_door:open,No thanks.
+fl_kin_door:b_s2,I'll bring it.
+fl_kin_door:b_s2,Not today.
+fl_kin_errand:c,I'll carry it.
+fl_kin_errand:c,What do I get?
+fl_kin_oath:d,I'll stand with it.
+fl_kin_oath:d,Not yet.
+fl_kin_test:b_s2,We heal it slowly.
+fl_kin_test:b_s2,"Warn them out, then burn it."
+fl_kin_test:b_s2,Burn it now.
+fl_kin_turn:c,Hold the edge.
+fl_lampthieves_door:open,I'm in.
+fl_lampthieves_door:open,Not this time.
+fl_lampthieves_last:open,Burn the debts. Give the light back to the lower city.
+fl_lampthieves_last:open,Sell it to the Chandler's buyers.
+fl_lampthieves_take:open,Down to Warrenrow and Dustveil.
+fl_lampthieves_take:open,To the Syndicate.
+fl_lampthieves_take:open,To me.
+fl_lampthieves_take:open,Sell it to a rival House.
+fl_scholars_door:open,What does it say?
+fl_scholars_fragment:open,Burn it.
+fl_scholars_fragment:open,I'll keep it.
+fl_sea_wreck:open,It's shared. All three.
+fl_sea_wreck:open,Reefborn salvaged it. It's theirs.
+fl_sea_wreck:open,"The Legion has guns. Let them take it, and the rest."
+fl_syndicate_door:open,What kind of work?
+fl_syndicate_door:open,Give it back.
+fl_tappers_door:open,I'm in.
+fl_tappers_door:open,Not this time.
+fl_tappers_last:open_s2,Burn the debts. Give the light back to the lower city.
+fl_tappers_last:open_s2,Sell it to the Chandler's buyers.
+fl_tappers_take:open,Down to Warrenrow and Dustveil.
+fl_tappers_take:open,To the Syndicate.
+fl_tappers_take:open,To me.
+fl_tappers_take:open,Sell it to a rival House.
+fl_windborne_run:open,Whoever's in more danger. Look at the sky.
+fl_windborne_run:open,The camps.
+fl_windborne_run:open,The farms.
+fl_windborne_run:open,A House will pay for the Clans' route. Sell it.
+gap_fleet_2:l2_s2,Ring the flagship's bell once.
+gap_fleet_2:l2_s2,Take the bell.
+gap_fleet_2:l2_s2,Leave it as it is.
+gap_pass_2:l2_s3,Read the last page.
+gate_flame_door:door,You know me.
+gate_flame_door:door,Nobody. I'm asking.
+gate_flame_door:earn_s2,I'll do it.
+gate_flame_door:earn_s2,Not today.
+gate_flame_pay:offer_s2,250. Done.
+gate_flame_pay:offer_s2,"Keep quiet about this, or I'll make sure they hear your name."
+gate_flame_pay:offer_s2,No.
+gate_flame_reckoning:wait,"I'll swear your silence, and keep it."
+gate_flame_reckoning:wait,Name your price.
+gate_flame_reckoning:wait,Bram was just a door. Leave him be.
+gate_flame_reckoning:wait,Leave the one who helped me to you.
+gate_flame_reckoning:wait,Run.
+gate_reefborn_door:door,You know me.
+gate_reefborn_door:door,Nobody. I'm asking.
+gate_reefborn_door:earn_s2,I'll do it.
+gate_reefborn_door:earn_s2,Not today.
+gate_reefborn_pay:offer,100. Done.
+gate_reefborn_pay:offer,"Keep quiet about this, or I'll make sure they hear your name."
+gate_reefborn_pay:offer,No.
+gate_reefborn_reckoning:wait_s2,"I'll mend what I cut, with my own hands."
+gate_reefborn_reckoning:wait_s2,I'll pay for the nets.
+gate_reefborn_reckoning:wait_s2,Odo only rowed. Don't put him ashore for me.
+gate_reefborn_reckoning:wait_s2,Leave the one who helped me to you.
+gate_reefborn_reckoning:wait_s2,Swim for it.
+gate_vaults_door:door,You know me.
+gate_vaults_door:door,Nobody. I'm asking.
+gate_vaults_door:earn_s2,I'll do it.
+gate_vaults_door:earn_s2,Not today.
+gate_vaults_pay:offer,200. Done.
+gate_vaults_pay:offer,"Keep quiet about this, or I'll make sure they hear your name."
+gate_vaults_pay:offer,No.
+gate_vaults_reckoning:wait_s2,I'll go to the hearing.
+gate_vaults_reckoning:wait_s2,Here's a reason.
+gate_vaults_reckoning:wait_s2,The clerk didn't know what I was after. Charge me.
+gate_vaults_reckoning:wait_s2,Leave the one who helped me to you.
+gate_vaults_reckoning:wait_s2,Run.
+gate_windborne_door:door,You know me.
+gate_windborne_door:door,Nobody. I'm asking.
+gate_windborne_door:earn_s2,I'll do it.
+gate_windborne_door:earn_s2,Not today.
+gate_windborne_pay:offer,150. Done.
+gate_windborne_pay:offer,"Keep quiet about this, or I'll make sure they hear your name."
+gate_windborne_pay:offer,No.
+gate_windborne_reckoning:wait_s2,"Fight me. One rider, one blade."
+gate_windborne_reckoning:wait_s2,I'll pay the death-price.
+gate_windborne_reckoning:wait_s2,Arlo did nothing but take my money. Leave him out of it.
+gate_windborne_reckoning:wait_s2,Leave the one who helped me to you.
+gate_windborne_reckoning:wait_s2,Ride.
+hf_edda:b_s2,"I put it down too, for a while."
+hf_edda:b_s2,It wasn't heavy.
+hf_edda:b_s2,"Go home, Edda."
+hf_r4:a_s2,Take the short way.
+hf_r4:a_s2,Take the long way.
+hf_r4:left_s2,Hang the lantern and go through.
+hf_r4:left_s2,Go back the long way.
+hf_r4:left_s2,Go through.
+hm_city_agent:hello_s2,A place to live.
+hm_city_agent:hello_s2,A business.
+hm_city_agent:hello_s2,Tell me about loans.
+hm_city_agent:hello_s2,Just looking.
+hm_city_agent:loan_s3,And if I can't pay?
+hm_city_agent:loan_s3,Back to the map.
+hm_crowns_quarry_cottage:offer_s3,I'll take it. (600 marks)
+hm_crowns_quarry_cottage:offer_s3,What's the catch?
+hm_crowns_quarry_cottage:offer_s3,Not today.
+hm_crowns_quarry_cottage:catch,I'll take it. (600 marks)
+hm_crowns_quarry_cottage:catch,Not today.
+hm_estate:say_s2,I have one.
+hm_estate:say_s2,I'll be back.
+hm_estate:yes,Draw it up.
+hm_estate:yes,Not yet.
+hm_groves_warden_lodge:offer_s2,I'll take it. (900 marks)
+hm_groves_warden_lodge:offer_s2,What's the catch?
+hm_groves_warden_lodge:offer_s2,Not today.
+hm_groves_warden_lodge:catch,I'll take it. (900 marks)
+hm_groves_warden_lodge:catch,Not today.
+hm_ice_cutters_hut:offer_s2,I'll take it. (400 marks)
+hm_ice_cutters_hut:offer_s2,What's the catch?
+hm_ice_cutters_hut:offer_s2,Not today.
+hm_ice_cutters_hut:catch,I'll take it. (400 marks)
+hm_ice_cutters_hut:catch,Not today.
+hm_outskirts_city_house:offer_s2,I'll take it. (2000 marks)
+hm_outskirts_city_house:offer_s2,Did he come back?
+hm_outskirts_city_house:offer_s2,Not today.
+hm_outskirts_city_house:back,I'll take it. (2000 marks)
+hm_outskirts_city_house:back,Not today.
+hm_reach_clan_tent:offer_s2,I'll take it. (ten bundles of barter goods)
+hm_reach_clan_tent:offer_s2,What's the catch?
+hm_reach_clan_tent:offer_s2,Not today.
+hm_reach_clan_tent:catch,I'll take it. (ten bundles of barter goods)
+hm_reach_clan_tent:catch,Not today.
+hm_seized:say_s2,What kind of problem?
+hm_seized:say_s2,Keep it.
+hm_shallows_stilt_house:offer_s2,I'll take it. (1200 marks)
+hm_shallows_stilt_house:offer_s2,What's the catch?
+hm_shallows_stilt_house:offer_s2,Not today.
+hm_shallows_stilt_house:catch,I'll take it. (1200 marks)
+hm_shallows_stilt_house:catch,Not today.
+hm_veil_canopy_room:offer_s2,I'll take it. (1500 marks)
+hm_veil_canopy_room:offer_s2,What's the catch?
+hm_veil_canopy_room:offer_s2,Not today.
+hm_veil_canopy_room:catch,I'll take it. (1500 marks)
+hm_veil_canopy_room:catch,Not today.
+ic_hesk:b,It gave back everything I gave it.
+ic_hesk:b,I kept everything. It let me.
+ic_hesk:b,A tree that rang too long.
+ic_r3:a_s2,Give it.
+ic_r3:a_s2,Keep it. Take the long way.
+ic_r5:a_s2,Give it.
+ic_r5:a_s2,Keep it. Take the long way.
+ic_r6:a,Give it.
+ic_r6:a,Keep it. Take the long way.
+kf_arden_dais:a_s2,You'll hear it tonight.
+kf_arden_dais:a_s2,Who are you shielding up there?
+kf_fane_knife:a_s2,Take it.
+kf_fane_knife:a_s2,Leave it.
+kf_hesk_jail:a,You're the jailer?
+kf_hesk_jail:a,Let me out.
+kf_hesk_open:a,I'll talk. Open the cells. Let them fight for their streets.
+kf_hesk_open:a,Keep them locked.
+kf_holt_yard:a_s2,Spar with me.
+kf_holt_yard:a_s2,Any work going?
+kf_holt_yard:a_s2,Later.
+kf_mask_eye:a_s2,Tell Orren.
+kf_mask_eye:a_s2,Keep it quiet. Feed the Cult false moves through the ring.
+kf_mask_eye:a_s2,Close the ledger.
+kf_mask_meet:a_s3,Why not?
+kf_mask_meet:a_s3,Nice ring.
+kf_names_stair:a_s2,I saw them die.
+kf_names_stair:a_s2,Who were they?
+kf_sterling_meet:b_s3,What other hand?
+kf_sterling_meet:b_s3,Understood.
+kf_wren_archive:b_s2,Take the page.
+kf_wren_archive:b_s2,What do the plaques say?
+kt_aqua_passed:p,Say nothing.
+kt_aqua_passed:p,You got close.
+kt_aqua_passed:p,Walk past him.
+kt_dawnlight_passed:p_s2,Say nothing.
+kt_dawnlight_passed:p_s2,You got close.
+kt_dawnlight_passed:p_s2,Walk past him.
+kt_draw_passed:p,Say nothing.
+kt_draw_passed:p,You got close.
+kt_draw_passed:p,Walk past him.
+kt_hoarfrost_passed:p_s2,Say nothing.
+kt_hoarfrost_passed:p_s2,You got close.
+kt_hoarfrost_passed:p_s2,Walk past him.
+kt_pyre_passed:p,Say nothing.
+kt_pyre_passed:p,You got close.
+kt_pyre_passed:p,Walk past him.
+kt_thrum_passed:p,Say nothing.
+kt_thrum_passed:p,You got close.
+kt_thrum_passed:p,Walk past him.
+kt_volt_passed:p,Say nothing.
+kt_volt_passed:p,You got close.
+kt_volt_passed:p,Walk past him.
+lf_aqua_own_step:b,"Heal it, even while it's hitting you."
+lf_aqua_own_step:b,Take what it has.
+lf_dawnlight_own_step:b_s2,Wait in the light until it's over.
+lf_dawnlight_own_step:b_s2,Go into the dark and finish them.
+lf_draw_own_step:b,Climb past it and keep going.
+lf_draw_own_step:b,Sit down.
+lf_hoarfrost_own_step:b,"Carry them across in step, and let them go on the far side."
+lf_hoarfrost_own_step:b,Freeze them on the bridge so they can never leave.
+lf_pyre_own_step:b,"Leave it standing, and walk past it."
+lf_pyre_own_step:b,Burn it again.
+lf_thrum_own_step:b,Give it.
+lf_thrum_own_step:b,"Keep it, and break the door down."
+lf_volt_own_step:b,Walk it to the end without stopping.
+lf_volt_own_step:b,Sit down halfway and let it go dark.
+mb_choke3_moment:a,Hold the line. Nobody leaves the wall.
+mb_choke3_moment:a,Open the gate. We go to them.
+morning_errand:ask,Straight there and straight back. You have my word.
+morning_errand:ask,I'll get them there. When I'm back is my business.
+morning_errand:ask,(Say nothing. Take the parcels.)
+ob_yard2_intro:a,Teach us.
+ob_yard2_intro:a,We've had lessons.
+ob_yard2_wall:b,Break the panel.
+ob_yard_intro:a_s2,Teach me.
+ob_yard_intro:a_s2,I've had lessons.
+ob_yard_wall:b_s2,Break the panel.
+pq_kaelin_3:n1,Tell the Matron you know. Together.
+pq_kaelin_3:n1,Keep it. The lie kept you safe.
+pq_lirael_3:n1,Give her the season.
+pq_lirael_3:n1,Ask Ash.
+pq_rhen_3:n1_s2,Take the pole home. Change the song.
+pq_rhen_3:n1_s2,Leave it. They were nearly home here.
+pq_saiya_3:n1_s2,Tell him your name. Then leave.
+pq_saiya_3:n1_s2,Make him tell the Guard everything.
+pq_saiya_3:n1_s2,That's yours to decide.
+pq_wade_3:n0_s2,He's the man who saved the child on the stair.
+pq_wade_3:n0_s2,That's his to show you.
+pro_bell_game:a_s2,Throw.
+pro_bell_game:a_s2,Keep your coin.
+pro_hooded:count,Follow them a few steps.
+pro_hooded:count,Stay and watch the plaza.
+pro_origin_escaped:tally_s2,Count the steps to the shelter again.
+pro_origin_escaped:tally_s2,Add a mark.
+pro_origin_family:door,Before the horn. Promise.
+pro_origin_family:door,Can't I stay for the fireworks?
+pro_origin_orphan:warn_s2,Show me where.
+pro_origin_orphan:warn_s2,Why would the grates shake?
+pro_ring_friend:a,Run.
+pro_ring_friend:a,You go. I'll walk.
+pro_ring_lamp:wick,Light it.
+pro_ring_lamp:wick,Shake your head.
+pro_spare:pinned,"Lift the stall and help them up, where everyone can see."
+pro_spare:pinned,Walk past.
+pro_spare:pinned,Take the satchel off their shoulder.
+pro_stair:wound_s2,Who...
+pro_stair:wound_s2,Thank you.
+pro_stair:wound_s2,Say nothing.
+pro_stall_tag:a,Climb up and chase them.
+pro_stall_tag:a,Not now.
+ps_aqua_door:door_s2,Open it.
+ps_aqua_door:door_s2,Touch it.
+ps_dawnlight_door:door_s2,Open it.
+ps_dawnlight_door:door_s2,Touch it.
+ps_draw_door:door_s2,Open it.
+ps_draw_door:door_s2,Touch it.
+ps_hoarfrost_door:door_s2,Open it.
+ps_hoarfrost_door:door_s2,Touch it.
+ps_pyre_door:door,Open it.
+ps_pyre_door:door,Touch it.
+ps_thrum_door:door_s2,Open it.
+ps_thrum_door:door_s2,Touch it.
+ps_volt_door:door_s2,Open it.
+ps_volt_door:door_s2,Touch it.
+qd_az_behemoth_open:n2,I'll see to it.
+qd_az_behemoth_turn:n1,Goodbye.
+qd_az_reef_warden_open:n3,I'll see to it.
+qd_az_reef_warden_turn:n1,Goodbye.
+qd_az_siren_open:n2,I'll see to it.
+qd_az_siren_turn:n1,It's yours. You paid for it.
+qd_az_siren_turn:n1,Keep it in a closed box. A deep one.
+qd_az_sky_whale_open:n2,I'll see to it.
+qd_az_sky_whale_seen:n1,Goodbye.
+qd_fac_grove_door:a,Clear it.
+qd_fac_grove_errand:a,I'll walk with her.
+qd_fac_grove_oath:b,Then I'm one of you.
+qd_fac_grove_test:b,Hold it till morning.
+qd_fac_grove_test:b,Cover it. Don't listen.
+qd_fac_guard_errand:a,I'll walk with it.
+qd_fac_guard_errand:b,Keep the wagons moving.
+qd_fac_guard_oath:b,Cut it.
+qd_fac_guard_oath:b,I'll serve without the knife.
+qd_fac_guard_turn:b,The lower city. Warrenrow.
+qd_fac_guard_turn:b,"The Veinworks. Without power, the rest fall."
+qd_fac_houses_errand:b,Deliver it as written.
+qd_fac_houses_errand:b,Add a line: the House pays for their wounded too.
+qd_fac_houses_oath:b,I'll stand.
+qd_fac_houses_seal:b,Take it.
+qd_fac_houses_seal:b,"Take it, and ask what it costs."
+qd_fac_scholars_errand:a,I'll bring it out.
+qd_fac_scholars_errand:b,Take the fragment.
+qd_fac_scholars_oath:a,Accept the key to the deep stacks.
+qd_fac_scholars_oath:a,Ask what the deep stacks hold.
+qd_fac_scholars_test:b,Read it aloud.
+qd_fac_sea_door:a,Help the divers.
+qd_fac_sea_door:a,Help the singer bury the dead.
+qd_fac_sea_errand:a,I'll go down with you.
+qd_fac_sea_oath:a,The Reefborn.
+qd_fac_sea_oath:a,The Stormcallers.
+qd_fac_sea_oath:a,The Legion.
+qd_fac_sea_turn:a,Sail.
+qd_fac_synd_errand:a,Open the cloth.
+qd_fac_synd_errand:a,Carry it as it is.
+qd_fac_synd_errand:c,Take the coin back.
+qd_fac_synd_heist:a,Go in.
+qd_fac_synd_heist:b,Fill the bags.
+qd_fac_synd_oath:b,Call me Lark.
+qd_fac_synd_oath:b,Call me Nobody.
+qd_fac_synd_turn:a,Move them free. I'll pay what's owed.
+qd_fac_synd_turn:a,Charge the rich. Carry the poor.
+qd_fac_wind_door:a,Then she carries you. To your camp.
+qd_fac_wind_door:a,Then she carries me. You'll keep.
+qd_fac_wind_errand:a,I'll bring them in.
+qd_fac_wind_oath:a,I'll ride.
+qd_fac_wind_test:a,The clan that needs it.
+qd_fac_wind_test:a,The clan that holds it.
+qd_rf_sq_forgets_open:n2,I'll sit with him.
+qd_rf_sq_forgets_tale:n5,Wait with him.
+qd_rf_sq_forgets_turn:n1,Every word.
+qd_rf_sq_hungry_open:n1,I'll follow the grain.
+qd_rf_sq_hungry_turn:n0,Pack Hunters had it. There's nothing left.
+qd_rf_sq_hungry_turn:n0,Warren children took it. They were starving.
+qd_rf_sq_left_gate:n2,They paid for the stores. Open the gate.
+qd_rf_sq_left_gate:n2,Then they'll come to the city with me.
+qd_rf_sq_left_open:n2,I'll go to the mill.
+qd_rf_sq_snares_open:n2,I'll bring him back.
+qd_rf_sq_snares_turn:n1,Keep him off the low snares.
+qd_rf_sq_stores_open:n3,I'll bring meat.
+qd_rf_sq_stores_turn:n1,Start at the back of the queue.
+qd_rf_sq_stores_turn:n1,"Your Warren, your rules. Share it your way."
+qd_sq_crown_credit_turn:a,Use it to make them pay their lamp debts.
+qd_sq_crown_credit_turn:a,Use it however you like. Pay me.
+qd_sq_crown_credit_work:b,Take the proof to the steward.
+qd_sq_crown_garden_act4:b,Open it. Now.
+qd_sq_crown_garden_act4:b,Buy it open from the steward.
+qd_sq_crown_garden_act4:b,Hold it open with me.
+qd_sq_crown_garden_turn:a,Can we come back?
+qd_sq_crown_garden_turn:a,What if he sees us?
+qd_sq_crown_garden_work:b,Chase her.
+qd_sq_crown_son_turn:a,She'd written you the same letter.
+qd_sq_crown_son_turn:a,It's delivered. That's all I know.
+qd_sq_crown_son_work:a,Hand it over sealed.
+qd_sq_crown_son_work:a,It says he won't marry her. Thought you should know.
+qd_sq_dust_fence_turn:a,He's here. Get him somewhere safe.
+qd_sq_dust_fence_turn:a,Here's his chalk number. You know who did it now.
+qd_sq_dust_fence_work:c,Open the pen.
+qd_sq_dust_lamps_act4:a,Let them stand. Share the credit.
+qd_sq_dust_lamps_act4:a,Guard the junction box. Lights for those who hold the line.
+qd_sq_dust_lamps_turn:a,Keep the stalls lit. Charge them nothing.
+qd_sq_dust_lamps_turn:a,Charge what you like. Just keep them lit.
+qd_sq_dust_lamps_work:b,Then I'll stop them.
+qd_sq_dust_stair_turn:a,Leave it as you found it.
+qd_sq_dust_stair_turn:a,Take the top.
+qd_sq_dust_stair_work:a,Follow it down.
+qd_sq_ink_copyist_turn:b,Then keep my name out of his hearing.
+qd_sq_ink_copyist_turn:b,Then show me the door.
+qd_sq_ink_copyist_work:a,Copy it.
+qd_sq_ink_copyist_work:c,"Copy it, and read it aloud."
+qd_sq_ink_pages_turn:a,"A student. He'll cut blanks now, and tell us who buys."
+qd_sq_ink_pages_turn:a,A student. Here's his name.
+qd_sq_ink_pages_work:b,Who pays you?
+qd_sq_ink_pages_work:b,Give me the blade.
+qd_sq_ink_reading_act4:a,Let them stay. Find blankets.
+qd_sq_ink_reading_act4:a,It can't be held. Send them to the Citadel.
+qd_sq_ink_reading_turn:a,Keep teaching. I'll come by at noon.
+qd_sq_ink_reading_turn:a,Teach somewhere he doesn't know.
+qd_sq_ink_reading_work:a,Ask him what he wants.
+qd_sq_ink_reading_work:a,Follow him when he leaves.
+qd_sq_ink_reading_work:d,Then we stand at the door.
+qd_sq_lumen_arcade_turn:a,"He'll take half the rate, for a year."
+qd_sq_lumen_arcade_turn:a,He sells horn. The buyer marks his crates with a crook.
+qd_sq_lumen_arcade_work:a,They can't pay at this rate. Give them a year.
+qd_sq_lumen_arcade_work:a,What's in your back room?
+qd_sq_lumen_arcade_work:a,Just looking.
+qd_sq_lumen_arcade_work:d,Let them come.
+qd_sq_lumen_halo_act4:b,We'll keep it lit.
+qd_sq_lumen_halo_act4:b,Take the tallow for the gates instead.
+qd_sq_lumen_halo_turn:b,"Light them the old way, with a wick."
+qd_sq_lumen_halo_turn:b,Leave the cold ones. Mark them for the Guard.
+qd_sq_lumen_halo_work:b,Light the next one.
+qd_sq_lumen_halo_work:d,Then let's beat the bells.
+qd_sq_lumen_hours_turn:c,I'll come back tomorrow.
+qd_sq_lumen_hours_turn:c,Can I keep a notch for myself?
+qd_sq_lumen_hours_work:b,The one with the little star.
+qd_sq_lumen_hours_work:b,Between two. I can't tell.
+qd_sq_lumen_hours_work:e,Keep reading.
+qd_sq_spine_bell_turn:b,Take him home. I didn't see this.
+qd_sq_spine_bell_turn:b,He goes to Aldric. You both do.
+qd_sq_spine_bell_work:b,Then I'll see for you.
+qd_sq_spine_bell_work:b,Aldric's men can wait at the back stair.
+qd_sq_spine_bell_work:b,Ring it. I'll watch.
+qd_sq_spine_bell_work:c,Cut them off.
+qd_sq_spine_bell_work:d,Don't wait for them.
+qd_sq_spine_kit_turn:a,It was under the ninety-first step.
+qd_sq_spine_kit_turn:a,You owe me now. You said.
+qd_sq_spine_kit_work:a,Pull it out.
+qd_sq_spine_names_turn:a,I'll keep the dust off with you.
+qd_sq_spine_names_turn:a,The stone doesn't need us.
+qd_sq_spine_names_work:a,Carve the name of someone you lost.
+qd_sq_spine_names_work:a,Just read them.
+qd_sq_vein_gate_act4:a,Keep it shut. The city needs the power.
+qd_sq_vein_gate_act4:a,Open it for the people outside.
+qd_sq_vein_gate_turn:a,You fixed it. I just held the drum.
+qd_sq_vein_gate_turn:a,"Next time, fix it before the night they come."
+qd_sq_vein_gate_work:a,Hold the drum.
+qd_sq_vein_gate_work:c,They're here.
+qd_sq_vein_shift_turn:a,"Out past the wall, in pens. We can still get them out."
+qd_sq_vein_shift_turn:a,Stop asking. Arm your shift.
+qd_sq_vein_shift_work:b,Stop the convoy.
+qd_sq_vein_whistle_turn:a,Whistle: look up.
+qd_sq_vein_whistle_turn:a,Whistle: run.
+qd_sq_vein_whistle_work:a,Whistle them back.
+qd_sq_warren_bread_act4:a,Board the windows. I'll keep it open.
+qd_sq_warren_bread_act4:a,Empty it. Nobody sleeps where they hunt.
+qd_sq_warren_bread_turn:a,The names who don't come back are in her ledger.
+qd_sq_warren_bread_turn:a,Don't send anyone else to that hall.
+qd_sq_warren_bread_turn:a,Same time tomorrow?
+qd_sq_warren_bread_work:c,Look at the ledger.
+qd_sq_warren_bread_work:c,Keep handing out.
+qd_sq_warren_shelter_turn:a,I won't tell anyone the knock.
+qd_sq_warren_shelter_turn:a,What if someone bad learns it?
+qd_sq_warren_shelter_work:b,Can I play?
+qd_sq_warren_walls_turn:a,It's rats. Leave them be and they'll leave you be.
+qd_sq_warren_walls_turn:a,It isn't rats. The Guard should look.
+qd_sq_warren_walls_work:b,"Tap twice, gently."
+qd_sq_warren_walls_work:b,Mark the holes for the Guard.
+rb_choice:a_s2,Be born in a new body.
+rb_choice:a_s2,Keep this body.
+rb_seventh_dais:a_s2,"Hide, as before."
+rb_seventh_dais:a_s2,Walk up the steps.
+rb_seventh_sword:a_s2,Take it.
+rb_seventh_sword:a_s2,Leave it.
+rc_appr_1:l1_s2,I'll talk to him.
+rc_appr_2:l1_s2,It isn't him. Don't answer it.
+rc_appr_2:l1_s2,Answer it once. See what it wants.
+rc_appr_3:a,He rang the low tree this morning.
+rc_appr_3:a,He doesn't ring anything now.
+rc_dam_1:l1_s2,I'll watch the sluices tonight.
+rc_dam_2:l1,Drive them off and close the sluice.
+rc_dam_2:l1,Follow them to their camp.
+rc_dam_3:l1_s2,Take her reward.
+rc_foal_1:l1_s2,Let me see the foal.
+rc_foal_2:l1_s2,Ride her out to Thunder's Crown and set her free.
+rc_foal_2:l1_s2,Keep her. She's yours now.
+rc_foal_2:l1_s2,Sell her to the Tallow Men.
+rc_ford_1:l1_s2,Give me a week. I'll find the Redcaps.
+rc_ford_1:l1_s2,Go. The city will take you.
+rc_ford_2:l1,Then stop burning them.
+rc_ford_2:l1,Fight him.
+rc_ford_3:l1,Corran's band farms the Ford for a share. No more fires.
+rc_ford_3:l1,The Redcaps are gone. All of them.
+rc_ford_3:l1,Pay the Redcaps to burn someone else's ford.
+rc_heal_1:l1_s2,Show me who's sick.
+rc_heal_2:l1_s3,Cut it down and bury it.
+rc_heal_2:l1_s3,Cut it down and keep it.
+rc_lake_1:c,I'll find him.
+rc_lake_1:c,What's under the lake?
+rc_lake_2:b,Seal the shaft. Nobody takes another one.
+rc_lake_2:b,Tell the Scholars. They'll know what these are.
+rc_lake_2:b,The Cult pays for these. So will someone else.
+rc_lake_3:a,And the holes?
+rc_mouth_1:l1_s2,I'll walk the river up.
+rc_mouth_2:l1_s2,Block it and follow the humming.
+rc_mouth_2:l1_s2,Block it and walk away.
+rc_obs_1:l1_s2,I'll look at the ledgers.
+rc_obs_1:l1_s2,What would you pay me?
+rc_obs_2:l1_s3,Take the receipts to the House.
+rc_obs_2:l1_s3,Find the agent first.
+rc_obs_3:l1_s2,"Pay it back, all of it, and I'll keep quiet."
+rc_obs_3:l1_s2,Tell the House. Let them deal with you.
+rc_obs_3:l1_s2,Split it with me and the hill goes to the quarry.
+rc_path_1:l1_s3,I'll find her.
+rc_path_2:l1_s2,Come back and tell them. I'll stand with you.
+rc_path_2:l1_s2,Show me where. We'll mark it ourselves.
+rc_post_1:b_s2,I'll walk it.
+rc_post_1:b_s2,Why not wait for spring?
+rc_post_2:b_s2,Deliver it sealed.
+rc_post_2:b_s2,Read it first. Then deliver it.
+rc_post_2:b_s2,Take it to the Guard for the price.
+rc_shrine_1:l1_s2,It matters to me.
+rc_shrine_2:l1_s2,Shut it down properly.
+rc_shrine_2:l1_s2,Sell the core to the Veinworks.
+rc_shrine_2:l1_s2,Leave it buried and seal the floor.
+rc_storm_1:l1_s2,I'll bring him back.
+rc_storm_2:l1,Pay the ransom.
+rc_storm_2:l1,Fight for him.
+rc_storm_2:l1,Offer to dive for her instead.
+rd_any_refugees:ask,Give them your food and tell them where the hall is.
+rd_any_refugees:ask,Tell them where the hall is.
+rd_azure_last_tithe:ask,Stand on the jetty with the divers.
+rd_azure_last_tithe:ask,Pay their tithe for them.
+rd_azure_last_tithe:ask,Watch from the dunes.
+rd_azure_lowtide_diver:ask,Free the net without cutting it.
+rd_azure_lowtide_diver:ask,Cut it and get her out.
+rd_azure_wreck:ask,Pull them out.
+rd_azure_wreck:ask,Leave them and take the cargo.
+rd_azure_wreck:ask,Pull them out and hand them to the harbour master.
+rd_city_curfew:ask,Give them your name.
+rd_city_curfew:ask,Walk the other way.
+rd_crowns_fog_cart:ask,Walk beside the cart to the bend.
+rd_crowns_fog_cart:ask,Turn and face the wolves.
+rd_crowns_moon_scholars:ask,Look through the glass.
+rd_crowns_moon_scholars:ask,Leave them to it.
+rd_crowns_quarry_slide:ask,Dig him out.
+rd_crowns_quarry_slide:ask,Run for the crew.
+rd_cult_offer:a_s2,Take the robe.
+rd_cult_offer:a_s2,I don't sing for anyone.
+rd_farms_moon_watch:ask,Sit with them.
+rd_farms_moon_watch:ask,Ride on.
+rd_farms_mud_cart:ask,Lift it out with Draw.
+rd_farms_mud_cart:ask,Put your shoulder to it.
+rd_groves_chime_child:ask,Take her hand and walk her out.
+rd_groves_chime_child:ask,Follow her in.
+rd_groves_pilgrims:ask,Walk them there.
+rd_groves_pilgrims:ask,Point the way.
+rd_ice_lost_sled:ask,Get him on the sled and take him to the cutting pond.
+rd_ice_lost_sled:ask,Light a fire here and wait out the storm with him.
+rd_ice_supply_sled:ask,Right the sled and load every crate.
+rd_ice_supply_sled:ask,Right it and pocket a crate.
+rd_ice_supply_sled:ask,Point him to the cutting pond.
+rd_lake_black_otter:ask,Wash it in clean water.
+rd_lake_black_otter:ask,Leave it be.
+rd_lake_fog_jetty:ask,Wait with her until it walks on.
+rd_lake_fog_jetty:ask,Go round by the shore path.
+rd_outskirts_deserter:ask,Find out for him.
+rd_outskirts_deserter:ask,Tell him to ask at the gate himself.
+rd_peaks_small_tracks:ask,Knock on the rock.
+rd_peaks_small_tracks:ask,Follow them back the way they came.
+rd_peaks_snowblind:ask,Lead him down to the ice cutters.
+rd_peaks_snowblind:ask,Leave him food and the way down.
+rd_reach_burned_well:ask,Help her haul.
+rd_reach_burned_well:ask,Ask her how.
+rd_reach_cult_captives:ask,Free them.
+rd_reach_cult_captives:ask,Follow them to their camp.
+rd_reach_herd_crossing:ask,Wait for the last one.
+rd_reach_herd_crossing:ask,Ride round the long way.
+rd_reach_lame_mare:ask,Walk her to camp.
+rd_reach_lame_mare:ask,Point her the short way and ride on.
+rd_reach_storm_pylon:ask,Run and pull him out.
+rd_reach_storm_pylon:ask,Shout a warning from where you are.
+rd_settle_burned:a_s2,Who did this?
+rd_settle_burned:a_s2,I'll find them.
+rd_settle_burned:c0,I'll find them.
+rd_settle_burned:c0,Not today.
+rd_veil_binder:ask,Fight it on the bridge.
+rd_veil_binder:ask,Wait in the dark until it passes.
+rd_veil_moving_trees:ask,Tell her the truth about the night of the Festival.
+rd_veil_moving_trees:ask,Find your own way through.
+rd_veil_stuck_lift:ask,Fix the lift.
+rd_veil_stuck_lift:ask,Shout for the Kin.
+rf_earn:offer,I'll carry what needs carrying.
+rf_earn:offer,Teach me the anchor song.
+rf_earn:offer,Someone here already owes me.
+rf_earn:offer,Not now.
+rf_hay_gone:smell,"I'll bring feed. All of it, before the snow."
+rf_hay_gone:smell,It wasn't me.
+rf_hay_gone:smell,Say nothing.
+rf_hay_lost:smoke,That fire was mine. I'll make it right.
+rf_hay_lost:smoke,It wasn't me.
+rf_hay_lost:smoke,It's only hay.
+rf_home_earned:offer_s2,A door is enough.
+rf_home_earned:offer_s2,Keep it for me.
+rf_home_good:offer_s2,I'll take it.
+rf_home_good:offer_s2,Keep it for me. I'm not done out there.
+rf_read_absolute_evil:no,Then I'll find another way.
+rf_read_absolute_evil:no,Then I'll go through you.
+rf_read_entry:ask_s2,What did you just do?
+rf_read_entry:ask_s2,Who's cheating me?
+rf_reckoning:pell_s2,Hear me out.
+rf_reckoning:pell_s2,It was my doing. Let her go.
+rf_reckoning:pell_s2,She took my money. Do what you like with her.
+rf_reckoning:pell_s2,Draw your weapon.
+rf_reckoning:pell_s2,Run.
+rf_reckoning:sentence_s2,I'll hold them.
+rf_reckoning:sentence_s2,No.
+rf_road_1:l1_s2,Show me.
+rf_road_1:l1_s2,Why tell me at all?
+rf_road_4:l2_s2,Thank you.
+rf_road_4:l2_s2,I came for the labyrinth.
+rf_smuggler:offer_s2,Three hundred. Done.
+rf_smuggler:offer_s2,"Two hundred, and I don't tell them your name."
+rf_smuggler:offer_s2,"You'll take me for nothing, or I tell the Warren what you do."
+rf_smuggler:offer_s2,No.
+ring_dace:hello,What does the Guard know about the labyrinths?
+ring_dace:hello,Anything moving out there tonight?
+ring_dace:hello,"Keep well, Dace."
+ring_marn:hello,I have nothing to pay with today. I will bring it tomorrow.
+ring_marn:hello,Tell me about the stone.
+ring_marn:hello,Not today.
+rm_kaelin_commit:pick,Make one now.
+rm_kaelin_commit:pick,Not yet.
+rm_kaelin_commit:pick,Let's stay as we are.
+rm_kaelin_moon:talk,Then let's make it a good one.
+rm_kaelin_moon:talk,You already have it.
+rm_kaelin_night:talk_s2,What about yours?
+rm_kaelin_night:talk_s2,Take them off.
+rm_kaelin_night:talk_s2,Get some sleep. I'll sit outside.
+rm_kaelin_night:ask_s3,Yes.
+rm_kaelin_night:ask_s3,Not tonight.
+rm_kaelin_night:order,Want help?
+rm_kaelin_night:order,Leave them.
+rm_kaelin_spark:n1,Stay a while.
+rm_kaelin_spark:n1,Goodnight.
+rm_lirael_commit:pick,Plant it with me.
+rm_lirael_commit:pick,Not yet.
+rm_lirael_commit:pick,Let's stay as we are.
+rm_lirael_moon:talk_s2,Stay with it tonight.
+rm_lirael_moon:talk_s2,Stay with me tonight.
+rm_lirael_night:talk_s2,How long does a ring take?
+rm_lirael_night:talk_s2,You've been thinking about this.
+rm_lirael_night:talk_s2,Let's go down. It's cold up here.
+rm_lirael_night:ask,Yes.
+rm_lirael_night:ask,Not tonight.
+rm_lirael_night:leaf,Liar.
+rm_lirael_night:leaf,Keep it.
+rm_lirael_spark:n1,Stay a while.
+rm_lirael_spark:n1,Goodnight.
+rm_rhen_commit:pick,Then don't make peace with it.
+rm_rhen_commit:pick,Not yet.
+rm_rhen_commit:pick,Let's stay as we are.
+rm_rhen_moon:talk,You're coming down.
+rm_rhen_moon:talk,Tell them yourself.
+rm_rhen_night:talk_s2,You're making these up.
+rm_rhen_night:talk_s2,Name one for me.
+rm_rhen_night:talk_s2,Let's ride back. It's late.
+rm_rhen_night:ask_s2,Yes.
+rm_rhen_night:ask_s2,Not tonight.
+rm_rhen_night:star_s2,What's it called?
+rm_rhen_night:star_s2,Keep it to yourself.
+rm_rhen_spark:n1_p2,Stay a while.
+rm_rhen_spark:n1_p2,Goodnight.
+rm_saiya_commit:pick,Then don't sell it.
+rm_saiya_commit:pick,Not yet.
+rm_saiya_commit:pick,Let's stay as we are.
+rm_saiya_moon:talk,Then stop checking.
+rm_saiya_moon:talk,Sit with me.
+rm_saiya_night:made_s2,And tonight?
+rm_saiya_night:made_s2,You picked me.
+rm_saiya_night:made_s2,We don't have to do anything tonight.
+rm_saiya_night:ask_s2,Yes.
+rm_saiya_night:ask_s2,Not tonight.
+rm_saiya_night:log_s2,What did you write on your side?
+rm_saiya_night:log_s2,Come back to bed.
+rm_saiya_spark:n1_p2,Stay a while.
+rm_saiya_spark:n1_p2,Goodnight.
+rm_wade_commit:pick,Take his hand.
+rm_wade_commit:pick,Not yet.
+rm_wade_commit:pick,Let's stay as we are.
+rm_wade_moon:hand,Take it.
+rm_wade_moon:hand,"Take it, and hold on."
+rm_wade_night:strip_s2,Help him with the buckles.
+rm_wade_night:strip_s2,Sit and wait.
+rm_wade_night:strip_s2,Leave him to it and turn in.
+rm_wade_night:ask_s3,Nod.
+rm_wade_night:ask_s3,"Shake your head, gently."
+rm_wade_night:morning_s2,Let him sleep.
+rm_wade_night:morning_s2,Wake him.
+rm_wade_spark:n1,Stay a while.
+rm_wade_spark:n1,Goodnight.
+rq_crowns_1:start_s2,I'll walk the survey line with you.
+rq_crowns_1:start_s2,Who's burning them?
+rq_crowns_1:start_s2,Not now.
+rq_crowns_1:who_s2,I'll come.
+rq_crowns_1:who_s2,Not now.
+rq_crowns_3:n1_s2,Put it out.
+rq_crowns_3:n1_s2,Leave it. Follow the resin.
+rq_crowns_kids:n1,One at a time. Hold on to me.
+rq_crowns_kids:n1,There's a long path. I'll show you.
+rq_crowns_quarry:n1,Stand back.
+rq_crowns_quarry:n1,Give me a pick.
+rq_groves_1:start,I heard it.
+rq_groves_1:start,They all sounded the same to me.
+rq_groves_4:n0_s2,Drive them off.
+rq_groves_4:n0_s2,Let them run. Follow.
+rq_groves_lost:n0_n3,It's a Shard. Come with me.
+rq_groves_lost:n0_n3,"Go and hear it, then. I'll wait."
+rq_ice_1:start,I'll go up.
+rq_ice_1:start,Maybe they moved on.
+rq_ice_1:moved,I'll go up.
+rq_ice_1:moved,Then I'll look later.
+rq_ice_5:start_s2,I'll pay his toll from my own goods.
+rq_ice_5:start_s2,Settle it between yourselves.
+rq_ice_5:start_s2,I'll take the ice to the city and sell it.
+rq_peaks_anchor:n1_s2,Teach me the song.
+rq_peaks_anchor:n1_s2,I'll carry stone.
+rq_peaks_runner:start,Come with me. Keep your hood up.
+rq_peaks_runner:start,Stay here. It's safer.
+rq_peaks_runner:start,People would pay to see you.
+rq_reach_1:start_s2,I'll follow its trail back.
+rq_reach_1:start_s2,Send word to the Clans.
+rq_reach_1:word,Then I'll go.
+rq_reach_1:word,Then they'll have to wait.
+rq_reach_5:n1,Put out the censer. Calm him.
+rq_reach_5:n1,He's too far gone. Bring him down.
+rq_reach_deserter:start_s2,I didn't see anyone.
+rq_reach_deserter:start_s2,I'll have to tell the Guard.
+rq_reach_deserter:start_s2,There's a bounty on your name.
+rq_sea_1:start_s2,Do you believe them?
+rq_sea_1:start_s2,Let's find it.
+rq_sea_1:believe,Then let's find it first.
+rq_sea_1:believe,Find someone else.
+rq_sea_4:start_s2,Take it. Call them home.
+rq_sea_4:start_s2,The Stormcallers will silence it.
+rq_sea_4:start_s2,The Chandler's people pay well for old bells.
+rq_sea_5:n1,Cleanse it.
+rq_sea_5:n1,Drive it off.
+rq_veil_1:start_s2,Show me the way.
+rq_veil_1:start_s2,Where are the grown-ups?
+rq_veil_1:adults,Show me the way.
+rq_veil_1:adults,This forest is too much for me yet.
+sq_card_shark:b_s2,Deal me in against him.
+sq_card_shark:b_s2,Not my business.
+sq_card_shark_won:b_s2,Burn the tally. Every name walks free.
+sq_card_shark_won:b_s2,Hand Dace and the tally to the Guard.
+sq_card_shark_won:b_s2,Keep the tally. Those debts are yours now.
+sq_crown_credit:open_s2,Solari first.
+sq_crown_credit:open_s2,Veyra first.
+sq_crown_credit:open_s2,Thalor first.
+sq_crown_garden:open,Thanks.
+sq_crown_garden:open,Why not?
+sq_crown_son:open,I'll carry it sealed.
+sq_crown_son:open,I'll read it first.
+sq_dust_fence:open,I'll find him.
+sq_dust_fence:open,Sort it yourselves.
+sq_dust_lamps:open,Give the chits to the stalls.
+sq_dust_lamps:open,I'll take my cut.
+sq_dust_stair:open,Sit down and wait.
+sq_dust_stair:open,Chase it.
+sq_fish_order:a_s2,I'll fish the cistern for you.
+sq_fish_order:a_s2,Why does it matter now?
+sq_fish_order:b2,I'll fish the cistern for you.
+sq_fish_order:b2,Not today.
+sq_fish_order_done:a,Give it to her.
+sq_fish_order_done:a,The Crown Terraces cook offered triple for it.
+sq_ink_copyist:open,Show me the first.
+sq_ink_copyist:open,I don't write well.
+sq_ink_pages:open,I'll find the cutter.
+sq_ink_pages:open,Not my problem.
+sq_ink_reading:open,I'll watch the door.
+sq_ink_reading:open,Find out who's watching.
+sq_lumen_arcade:open,I'll talk to him for you.
+sq_lumen_arcade:open,I'll find out what he's hiding.
+sq_lumen_halo:open_s2,Lead the way.
+sq_lumen_halo:open_s2,Some other night.
+sq_lumen_hours:open,I'll read them.
+sq_lumen_hours:open,Not today.
+sq_rabbit_garden:b_s2,I'll grow it.
+sq_rabbit_garden:b_s2,What if it dies?
+sq_rabbit_garden_done:a,Give her the bloom.
+sq_rabbit_garden_done:a,Show her the dead seedling.
+sq_spine_bell:open,Who's the extra ring for?
+sq_spine_bell:open,Aldric should hear about this.
+sq_spine_kit:open,I'll look for it.
+sq_spine_kit:open,No.
+sq_spine_names:open,I'll finish it.
+sq_spine_names:open,Leave it like that.
+sq_vein_gate:open,I'll fix it.
+sq_vein_gate:open,Find someone else.
+sq_vein_shift:open,Where did they go?
+sq_vein_shift:open,Debtors run.
+sq_vein_whistle:open,Teach me.
+sq_vein_whistle:open,I just got lucky.
+sq_warren_bread:open,I'll hand out.
+sq_warren_bread:open,I'll get in it.
+sq_warren_shelter:open,"One long, two short, one long."
+sq_warren_walls:open,I'll listen with you.
+sq_warren_walls:open,Call the Guard. They have dogs.
+sv_bree:b,All of it.
+sv_bree:b,I had to start over a few times.
+sv_bree:b,Ask me again tomorrow.
+sv_r3:a_s2,Read the plate first.
+sv_r3:a_s2,Try the switches.
+vf_back_door:b_s2,Why don't you take it yourselves?
+vf_back_door:b_s2,Where is it?
+vf_back_door:d_s2,I'll bring it.
+vf_back_door:d_s2,And if I don't?
+vf_back_door:e2,I'll bring it.
+vf_back_door:e2,Not for you.
+vf_oath:c_s2,Kneel.
+vf_oath:c_s2,Walk out.
+vf_test_passed:a,Hand her the book.
+vf_test_passed:a,"Hand her the book, pages missing."
+vf_tithe_book:a_s2,Take the whole book to the Flame.
+vf_tithe_book:a_s2,Tear out the families who only came for soup. Take the rest.
+vf_tithe_book:a_s2,Read it first.
+vf_tithe_book:read_s2,Take the whole book to the Flame.
+vf_tithe_book:read_s2,Tear out the families who only came for soup. Take the rest.

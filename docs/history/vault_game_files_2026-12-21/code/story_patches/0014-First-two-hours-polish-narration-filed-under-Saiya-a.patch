@@ -1,0 +1,70 @@
+From 6b98e342eb88ffc38a062f018487e1de45b59868 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:03:01 +0000
+Subject: [PATCH] First two hours polish: narration filed under Saiya and the
+ nervous youth goes to Narration; Saiya's pin line split from her answer;
+ Tovik named in his whistle line [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/dialogue/a1_job_tovik_pay.json |  2 +-
+ data/dialogue/a1_saiya_stall.json   | 10 ++++++++--
+ data/dialogue/at1_after.json        |  2 +-
+ 3 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/data/dialogue/a1_job_tovik_pay.json b/data/dialogue/a1_job_tovik_pay.json
+index dcd88eb1..f9eb7a70 100644
+--- a/data/dialogue/a1_job_tovik_pay.json
++++ b/data/dialogue/a1_job_tovik_pay.json
+@@ -19,7 +19,7 @@
+     {
+       "id": "tovik",
+       "who": "Narration",
+-      "line": "He whistles twice, which means yes, and once more, which you've never heard before.",
++      "line": "Tovik whistles twice, which means yes, and once more, which you've never heard before.",
+       "options": [
+         {
+           "text": "What does that one mean?",
+diff --git a/data/dialogue/a1_saiya_stall.json b/data/dialogue/a1_saiya_stall.json
+index 54f8fdaa..e4b33c43 100644
+--- a/data/dialogue/a1_saiya_stall.json
++++ b/data/dialogue/a1_saiya_stall.json
+@@ -55,13 +55,19 @@
+     },
+     {
+       "id": "dear_n2",
+-      "who": "Saiya",
++      "who": "Narration",
+       "line": "The next morning it's on your doorstep, every coin."
+     },
+     {
+       "id": "from",
+       "who": "Saiya",
+-      "line": "Somewhere with fewer questions. Her fingers turn the crescent pin at her collar."
++      "line": "Somewhere with fewer questions.",
++      "next": "from_n2"
++    },
++    {
++      "id": "from_n2",
++      "who": "Narration",
++      "line": "Her fingers turn the crescent pin at her collar."
+     }
+   ]
+ }
+diff --git a/data/dialogue/at1_after.json b/data/dialogue/at1_after.json
+index 41cea807..cf458347 100644
+--- a/data/dialogue/at1_after.json
++++ b/data/dialogue/at1_after.json
+@@ -36,7 +36,7 @@
+     },
+     {
+       "id": "cold",
+-      "who": "Nervous youth",
++      "who": "Narration",
+       "line": "They don't believe you either. You can see it.",
+       "next": "c"
+     },
+-- 
+2.43.0
+

@@ -1,0 +1,4452 @@
+From 65b89dad52e641a5cb72fe4cace6cb9eb1a7f13a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 04:40:20 +0000
+Subject: [PATCH 24/25] Companion pass: play camp talks, personal quests,
+ romance and pair conversations
+
+Audit found the companion talk files were written but nothing played them.
+CompanionTalks (data/companions/talk_rules.json, tools/gen_companion_talks.py)
+hands camp talks out at a rest by bond tier, opens each personal quest at a
+rest, plays its place scene on arrival (PlaceWatch) and its close after the
+fight, plays the romance spark/commit/night (adult only, fade-to-black) and
+the 20 trust-gated pair conversations on the road. Imports the five q_comp_*
+quests (acts widened to 3-5, Wade 4-5), their fight talks and the cb_ files;
+adds Wade's gesture camp cards, two map places (riders' camp, menders' lab),
+party.with.* and payoff30/60 flags (nothing set them), and the ws place
+that at: quest steps read (they could not finish before). Also the Rabbit
+Folk talk files and RoadEvents art hooks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/companions/talk_rules.json              | 1452 ++++++++++++++++++
+ data/dialogue/cb_kaelin_lirael_1.json        |   31 +
+ data/dialogue/cb_kaelin_lirael_2.json        |   32 +
+ data/dialogue/cb_kaelin_wade_1.json          |   25 +
+ data/dialogue/cb_kaelin_wade_2.json          |   26 +
+ data/dialogue/cb_lirael_wade_1.json          |   37 +
+ data/dialogue/cb_lirael_wade_2.json          |   32 +
+ data/dialogue/cb_rhen_kaelin_1.json          |   37 +
+ data/dialogue/cb_rhen_kaelin_2.json          |   32 +
+ data/dialogue/cb_rhen_lirael_1.json          |   37 +
+ data/dialogue/cb_rhen_lirael_2.json          |   32 +
+ data/dialogue/cb_rhen_wade_1.json            |   31 +
+ data/dialogue/cb_rhen_wade_2.json            |   26 +
+ data/dialogue/cb_saiya_kaelin_1.json         |   37 +
+ data/dialogue/cb_saiya_kaelin_2.json         |   32 +
+ data/dialogue/cb_saiya_lirael_1.json         |   37 +
+ data/dialogue/cb_saiya_lirael_2.json         |   32 +
+ data/dialogue/cb_saiya_rhen_1.json           |   37 +
+ data/dialogue/cb_saiya_rhen_2.json           |   38 +
+ data/dialogue/cb_saiya_wade_1.json           |   31 +
+ data/dialogue/cb_saiya_wade_2.json           |   26 +
+ data/dialogue/ct_wade_1.json                 |   33 +
+ data/dialogue/ct_wade_2.json                 |   33 +
+ data/dialogue/ct_wade_3.json                 |   33 +
+ data/dialogue/ct_wade_4.json                 |   33 +
+ data/dialogue/qd_enc_pq_lirael_after.json    |   16 +
+ data/dialogue/qd_enc_pq_lirael_in.json       |   19 +
+ data/dialogue/qd_enc_pq_rhen_after.json      |   16 +
+ data/dialogue/qd_enc_pq_rhen_in.json         |   19 +
+ data/dialogue/qd_enc_pq_saiya_after.json     |   16 +
+ data/dialogue/qd_enc_pq_saiya_in.json        |   19 +
+ data/dialogue/qd_enc_rf_sq_hungry_after.json |   16 +
+ data/dialogue/qd_enc_rf_sq_hungry_in.json    |   19 +
+ data/dialogue/qd_enc_rf_sq_left_after.json   |   16 +
+ data/dialogue/qd_enc_rf_sq_left_in.json      |   19 +
+ data/dialogue/qd_enc_rf_sq_snares_after.json |   16 +
+ data/dialogue/qd_enc_rf_sq_snares_in.json    |   19 +
+ data/dialogue/qd_rf_sq_forgets_open.json     |   42 +
+ data/dialogue/qd_rf_sq_forgets_tale.json     |   60 +
+ data/dialogue/qd_rf_sq_forgets_turn.json     |   36 +
+ data/dialogue/qd_rf_sq_hungry_open.json      |   36 +
+ data/dialogue/qd_rf_sq_hungry_turn.json      |   58 +
+ data/dialogue/qd_rf_sq_left_gate.json        |   65 +
+ data/dialogue/qd_rf_sq_left_open.json        |   42 +
+ data/dialogue/qd_rf_sq_snares_open.json      |   42 +
+ data/dialogue/qd_rf_sq_snares_turn.json      |   37 +
+ data/dialogue/qd_rf_sq_stores_open.json      |   48 +
+ data/dialogue/qd_rf_sq_stores_turn.json      |   64 +
+ data/quests/q_comp_kaelin_mothers_day.json   |   56 +
+ data/quests/q_comp_lirael_four.json          |   65 +
+ data/quests/q_comp_rhen_riders_road.json     |   65 +
+ data/quests/q_comp_saiya_hummer.json         |   65 +
+ data/quests/q_comp_wade_name_spared.json     |   55 +
+ data/quests/q_rf_sq_forgets.json             |    6 +-
+ data/quests/q_rf_sq_hungry.json              |    7 +-
+ data/quests/q_rf_sq_left.json                |    7 +-
+ data/quests/q_rf_sq_snares.json              |    7 +-
+ data/quests/q_rf_sq_stores.json              |    9 +-
+ data/text/world_codex.json                   |   28 +-
+ data/world/map.json                          |   20 +
+ scripts/Remiris/Systems/CompanionTalks.cs    |  225 +++
+ scripts/Remiris/Systems/RoadEvents.cs        |   18 +
+ scripts/Remiris/Systems/SystemsBoot.cs       |    2 +
+ scripts/Remiris/Systems/SystemsData.cs       |    1 +
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |   49 +
+ tools/gen_companion_talks.py                 |  103 ++
+ tools/gen_map.py                             |    5 +
+ tools/gen_rabbit_quests.py                   |    8 +-
+ 68 files changed, 3762 insertions(+), 11 deletions(-)
+ create mode 100644 data/companions/talk_rules.json
+ create mode 100644 data/dialogue/cb_kaelin_lirael_1.json
+ create mode 100644 data/dialogue/cb_kaelin_lirael_2.json
+ create mode 100644 data/dialogue/cb_kaelin_wade_1.json
+ create mode 100644 data/dialogue/cb_kaelin_wade_2.json
+ create mode 100644 data/dialogue/cb_lirael_wade_1.json
+ create mode 100644 data/dialogue/cb_lirael_wade_2.json
+ create mode 100644 data/dialogue/cb_rhen_kaelin_1.json
+ create mode 100644 data/dialogue/cb_rhen_kaelin_2.json
+ create mode 100644 data/dialogue/cb_rhen_lirael_1.json
+ create mode 100644 data/dialogue/cb_rhen_lirael_2.json
+ create mode 100644 data/dialogue/cb_rhen_wade_1.json
+ create mode 100644 data/dialogue/cb_rhen_wade_2.json
+ create mode 100644 data/dialogue/cb_saiya_kaelin_1.json
+ create mode 100644 data/dialogue/cb_saiya_kaelin_2.json
+ create mode 100644 data/dialogue/cb_saiya_lirael_1.json
+ create mode 100644 data/dialogue/cb_saiya_lirael_2.json
+ create mode 100644 data/dialogue/cb_saiya_rhen_1.json
+ create mode 100644 data/dialogue/cb_saiya_rhen_2.json
+ create mode 100644 data/dialogue/cb_saiya_wade_1.json
+ create mode 100644 data/dialogue/cb_saiya_wade_2.json
+ create mode 100644 data/dialogue/ct_wade_1.json
+ create mode 100644 data/dialogue/ct_wade_2.json
+ create mode 100644 data/dialogue/ct_wade_3.json
+ create mode 100644 data/dialogue/ct_wade_4.json
+ create mode 100644 data/dialogue/qd_enc_pq_lirael_after.json
+ create mode 100644 data/dialogue/qd_enc_pq_lirael_in.json
+ create mode 100644 data/dialogue/qd_enc_pq_rhen_after.json
+ create mode 100644 data/dialogue/qd_enc_pq_rhen_in.json
+ create mode 100644 data/dialogue/qd_enc_pq_saiya_after.json
+ create mode 100644 data/dialogue/qd_enc_pq_saiya_in.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_hungry_after.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_hungry_in.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_left_after.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_left_in.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_snares_after.json
+ create mode 100644 data/dialogue/qd_enc_rf_sq_snares_in.json
+ create mode 100644 data/dialogue/qd_rf_sq_forgets_open.json
+ create mode 100644 data/dialogue/qd_rf_sq_forgets_tale.json
+ create mode 100644 data/dialogue/qd_rf_sq_forgets_turn.json
+ create mode 100644 data/dialogue/qd_rf_sq_hungry_open.json
+ create mode 100644 data/dialogue/qd_rf_sq_hungry_turn.json
+ create mode 100644 data/dialogue/qd_rf_sq_left_gate.json
+ create mode 100644 data/dialogue/qd_rf_sq_left_open.json
+ create mode 100644 data/dialogue/qd_rf_sq_snares_open.json
+ create mode 100644 data/dialogue/qd_rf_sq_snares_turn.json
+ create mode 100644 data/dialogue/qd_rf_sq_stores_open.json
+ create mode 100644 data/dialogue/qd_rf_sq_stores_turn.json
+ create mode 100644 data/quests/q_comp_kaelin_mothers_day.json
+ create mode 100644 data/quests/q_comp_lirael_four.json
+ create mode 100644 data/quests/q_comp_rhen_riders_road.json
+ create mode 100644 data/quests/q_comp_saiya_hummer.json
+ create mode 100644 data/quests/q_comp_wade_name_spared.json
+ create mode 100644 scripts/Remiris/Systems/CompanionTalks.cs
+ create mode 100644 tools/gen_companion_talks.py
+
+diff --git a/data/companions/talk_rules.json b/data/companions/talk_rules.json
+new file mode 100644
+index 00000000..52948d40
+--- /dev/null
++++ b/data/companions/talk_rules.json
+@@ -0,0 +1,1452 @@
++{
++ "_comment": "[DRAFT - Claude] generated by tools/gen_companion_talks.py (quests thread 12/04). Edit the tool.",
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "rules": {
++  "tiers": {
++   "Wary": 1,
++   "Steady": 2,
++   "Close": 3,
++   "Sworn": 4
++  },
++  "walkSeconds": 20,
++  "walkGapSeconds": 240,
++  "placeReach": 60,
++  "oneRestTalk": true,
++  "priority": "fw, rm, rx (queued), pq, ct, cb"
++ },
++ "talks": [
++  {
++   "id": "ct_saiya_1",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "!scene.ct_saiya_1"
++   ],
++   "tier": 1,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_saiya_2",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "!scene.ct_saiya_2",
++    "scene.ct_saiya_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_saiya_3",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "!scene.ct_saiya_3",
++    "scene.ct_saiya_2"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_saiya_4",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "!scene.ct_saiya_4",
++    "scene.ct_saiya_3",
++    "companion.saiya.oath"
++   ],
++   "tier": 4,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "pq_saiya_1",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "!scene.pq_saiya_1",
++    "scene.ct_saiya_2",
++    "companion.saiya.test"
++   ],
++   "tier": 0,
++   "acts": [
++    3,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_saiya_2",
++   "when": "at",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "scene.pq_saiya_1",
++    "!scene.pq_saiya_2"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "inkward",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_saiya_3",
++   "when": "after",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "scene.pq_saiya_2",
++    "!scene.pq_saiya_3"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "enc_pq_saiya",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "rm_saiya_spark",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "companion.saiya.test",
++    "!romance.saiya.spark",
++    "!romance.saiya.closed"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_saiya_commit",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "companion.saiya.oath",
++    "scene.ct_saiya_4",
++    "romance.saiya.spark",
++    "!romance.saiya",
++    "!romance.saiya.closed"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_saiya_night",
++   "when": "rest",
++   "who": [
++    "saiya"
++   ],
++   "need": [
++    "romance.saiya",
++    "!romance.saiya.night"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    4
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "ct_rhen_1",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "!scene.ct_rhen_1"
++   ],
++   "tier": 1,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_rhen_2",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "!scene.ct_rhen_2",
++    "scene.ct_rhen_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_rhen_3",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "!scene.ct_rhen_3",
++    "scene.ct_rhen_2"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_rhen_4",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "!scene.ct_rhen_4",
++    "scene.ct_rhen_3",
++    "companion.rhen.oath"
++   ],
++   "tier": 4,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "pq_rhen_1",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "!scene.pq_rhen_1",
++    "scene.ct_rhen_3"
++   ],
++   "tier": 0,
++   "acts": [
++    3,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_rhen_2",
++   "when": "at",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "scene.pq_rhen_1",
++    "!scene.pq_rhen_2"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "w_riders_camp",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_rhen_3",
++   "when": "after",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "scene.pq_rhen_2",
++    "!scene.pq_rhen_3"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "enc_pq_rhen",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "rm_rhen_spark",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "companion.rhen.test",
++    "!romance.rhen.spark",
++    "!romance.rhen.closed"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_rhen_commit",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "companion.rhen.oath",
++    "scene.ct_rhen_4",
++    "romance.rhen.spark",
++    "!romance.rhen",
++    "!romance.rhen.closed"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_rhen_night",
++   "when": "rest",
++   "who": [
++    "rhen"
++   ],
++   "need": [
++    "romance.rhen",
++    "!romance.rhen.night"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    4
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "ct_kaelin_1",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "!scene.ct_kaelin_1"
++   ],
++   "tier": 1,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_kaelin_2",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "!scene.ct_kaelin_2",
++    "scene.ct_kaelin_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_kaelin_3",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "!scene.ct_kaelin_3",
++    "scene.ct_kaelin_2"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_kaelin_4",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "!scene.ct_kaelin_4",
++    "scene.ct_kaelin_3",
++    "companion.kaelin.oath"
++   ],
++   "tier": 4,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "pq_kaelin_1",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "!scene.pq_kaelin_1",
++    "scene.ct_kaelin_4",
++    "companion.kaelin.oath"
++   ],
++   "tier": 0,
++   "acts": [
++    3,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_kaelin_2",
++   "when": "at",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "scene.pq_kaelin_1",
++    "!scene.pq_kaelin_2"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "gr_post",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_kaelin_3",
++   "when": "after",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "scene.pq_kaelin_2",
++    "!scene.pq_kaelin_3"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "pq_kaelin_2",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "rm_kaelin_spark",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "companion.kaelin.test",
++    "!romance.kaelin.spark",
++    "!romance.kaelin.closed"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_kaelin_commit",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "companion.kaelin.oath",
++    "scene.ct_kaelin_4",
++    "romance.kaelin.spark",
++    "!romance.kaelin",
++    "!romance.kaelin.closed"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_kaelin_night",
++   "when": "rest",
++   "who": [
++    "kaelin"
++   ],
++   "need": [
++    "romance.kaelin",
++    "!romance.kaelin.night"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    4
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "ct_lirael_1",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "!scene.ct_lirael_1"
++   ],
++   "tier": 1,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_lirael_2",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "!scene.ct_lirael_2",
++    "scene.ct_lirael_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_lirael_3",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "!scene.ct_lirael_3",
++    "scene.ct_lirael_2"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_lirael_4",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "!scene.ct_lirael_4",
++    "scene.ct_lirael_3",
++    "companion.lirael.oath"
++   ],
++   "tier": 4,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "pq_lirael_1",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "!scene.pq_lirael_1",
++    "scene.ct_lirael_3"
++   ],
++   "tier": 0,
++   "acts": [
++    3,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_lirael_2",
++   "when": "at",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "scene.pq_lirael_1",
++    "!scene.pq_lirael_2"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "w_menders_lab",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_lirael_3",
++   "when": "after",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "scene.pq_lirael_2",
++    "!scene.pq_lirael_3"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "enc_pq_lirael",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "rm_lirael_spark",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "companion.lirael.test",
++    "!romance.lirael.spark",
++    "!romance.lirael.closed"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_lirael_commit",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "companion.lirael.oath",
++    "scene.ct_lirael_4",
++    "romance.lirael.spark",
++    "!romance.lirael",
++    "!romance.lirael.closed"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_lirael_night",
++   "when": "rest",
++   "who": [
++    "lirael"
++   ],
++   "need": [
++    "romance.lirael",
++    "!romance.lirael.night"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    4
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "ct_wade_1",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "!scene.ct_wade_1"
++   ],
++   "tier": 1,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_wade_2",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "!scene.ct_wade_2",
++    "scene.ct_wade_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_wade_3",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "!scene.ct_wade_3",
++    "scene.ct_wade_2"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "ct_wade_4",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "!scene.ct_wade_4",
++    "scene.ct_wade_3",
++    "companion.wade.oath"
++   ],
++   "tier": 4,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 4
++  },
++  {
++   "id": "pq_wade_1",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "!scene.pq_wade_1",
++    "companion.wade.oath"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_wade_2",
++   "when": "at",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "scene.pq_wade_1",
++    "!scene.pq_wade_2"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "w_old_castle",
++   "after": "",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "pq_wade_3",
++   "when": "after",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "scene.pq_wade_2",
++    "!scene.pq_wade_3"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "pq_wade_2",
++   "romance": false,
++   "prio": 3
++  },
++  {
++   "id": "rm_wade_spark",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "companion.wade.test",
++    "!romance.wade.spark",
++    "!romance.wade.closed"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_wade_commit",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "companion.wade.oath",
++    "scene.pq_wade_3",
++    "romance.wade.spark",
++    "!romance.wade",
++    "!romance.wade.closed"
++   ],
++   "tier": 0,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "rm_wade_night",
++   "when": "rest",
++   "who": [
++    "wade"
++   ],
++   "need": [
++    "romance.wade",
++    "!romance.wade.night"
++   ],
++   "tier": 0,
++   "acts": [
++    4,
++    4
++   ],
++   "at": "",
++   "after": "",
++   "romance": true,
++   "prio": 1
++  },
++  {
++   "id": "cb_saiya_rhen_1",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "rhen"
++   ],
++   "need": [
++    "!scene.cb_saiya_rhen_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_rhen_2",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "rhen"
++   ],
++   "need": [
++    "!scene.cb_saiya_rhen_2",
++    "scene.cb_saiya_rhen_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_kaelin_1",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "kaelin"
++   ],
++   "need": [
++    "!scene.cb_saiya_kaelin_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_kaelin_2",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "kaelin"
++   ],
++   "need": [
++    "!scene.cb_saiya_kaelin_2",
++    "scene.cb_saiya_kaelin_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_lirael_1",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_saiya_lirael_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_lirael_2",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_saiya_lirael_2",
++    "scene.cb_saiya_lirael_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_wade_1",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_saiya_wade_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_saiya_wade_2",
++   "when": "walk",
++   "who": [
++    "saiya",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_saiya_wade_2",
++    "scene.cb_saiya_wade_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_kaelin_1",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "kaelin"
++   ],
++   "need": [
++    "!scene.cb_rhen_kaelin_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_kaelin_2",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "kaelin"
++   ],
++   "need": [
++    "!scene.cb_rhen_kaelin_2",
++    "scene.cb_rhen_kaelin_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_lirael_1",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_rhen_lirael_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_lirael_2",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_rhen_lirael_2",
++    "scene.cb_rhen_lirael_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_wade_1",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_rhen_wade_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_rhen_wade_2",
++   "when": "walk",
++   "who": [
++    "rhen",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_rhen_wade_2",
++    "scene.cb_rhen_wade_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_kaelin_lirael_1",
++   "when": "walk",
++   "who": [
++    "kaelin",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_kaelin_lirael_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_kaelin_lirael_2",
++   "when": "walk",
++   "who": [
++    "kaelin",
++    "lirael"
++   ],
++   "need": [
++    "!scene.cb_kaelin_lirael_2",
++    "scene.cb_kaelin_lirael_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_kaelin_wade_1",
++   "when": "walk",
++   "who": [
++    "kaelin",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_kaelin_wade_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_kaelin_wade_2",
++   "when": "walk",
++   "who": [
++    "kaelin",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_kaelin_wade_2",
++    "scene.cb_kaelin_wade_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_lirael_wade_1",
++   "when": "walk",
++   "who": [
++    "lirael",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_lirael_wade_1"
++   ],
++   "tier": 2,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  },
++  {
++   "id": "cb_lirael_wade_2",
++   "when": "walk",
++   "who": [
++    "lirael",
++    "wade"
++   ],
++   "need": [
++    "!scene.cb_lirael_wade_2",
++    "scene.cb_lirael_wade_1"
++   ],
++   "tier": 3,
++   "acts": [
++    1,
++    5
++   ],
++   "at": "",
++   "after": "",
++   "romance": false,
++   "prio": 5
++  }
++ ]
++}
+diff --git a/data/dialogue/cb_kaelin_lirael_1.json b/data/dialogue/cb_kaelin_lirael_1.json
+new file mode 100644
+index 00000000..7ffc7b93
+--- /dev/null
++++ b/data/dialogue/cb_kaelin_lirael_1.json
+@@ -0,0 +1,31 @@
++{
++  // [DRAFT - Claude] Banter, Kaelin and Lirael Mossvein, tier 1 (both trust 30+).
++  "id": "cb_kaelin_lirael_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Kaelin",
++      "line": "Your forest sounds like a cathedral.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Lirael Mossvein",
++      "line": "It is one. A very old one. It's coughing now.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Kaelin",
++      "line": "I heard that too. I didn't want to say."
++    }
++  ],
++  "need": [
++    "party.with.kaelin",
++    "party.with.lirael",
++    "companion.kaelin.payoff30",
++    "companion.lirael.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_kaelin_lirael_2.json b/data/dialogue/cb_kaelin_lirael_2.json
+new file mode 100644
+index 00000000..0236b7d7
+--- /dev/null
++++ b/data/dialogue/cb_kaelin_lirael_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Kaelin and Lirael Mossvein, tier 2 (both trust 60+).
++  "id": "cb_kaelin_lirael_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Lirael Mossvein",
++      "line": "Your mother. You never say her name.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Kaelin",
++      "line": "If I say it, I'll hear her. In the shards. Every time.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Lirael Mossvein",
++      "line": "Then say it once, with me here. I'll hold your hand while you hear her."
++    }
++  ],
++  "need": [
++    "party.with.kaelin",
++    "party.with.lirael",
++    "companion.kaelin.payoff60",
++    "companion.lirael.payoff60",
++    "scene.cb_kaelin_lirael_1"
++  ]
++}
+diff --git a/data/dialogue/cb_kaelin_wade_1.json b/data/dialogue/cb_kaelin_wade_1.json
+new file mode 100644
+index 00000000..1e94b961
+--- /dev/null
++++ b/data/dialogue/cb_kaelin_wade_1.json
+@@ -0,0 +1,25 @@
++{
++  // [DRAFT - Claude] Banter, Kaelin and Wade, tier 1 (both trust 30+).
++  "id": "cb_kaelin_wade_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Kaelin",
++      "line": "You're very loud inside. Did you know?",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Wade looks at her for a long time, then looks away."
++    }
++  ],
++  "need": [
++    "party.with.kaelin",
++    "party.with.wade",
++    "companion.kaelin.payoff30",
++    "companion.wade.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_kaelin_wade_2.json b/data/dialogue/cb_kaelin_wade_2.json
+new file mode 100644
+index 00000000..56647c17
+--- /dev/null
++++ b/data/dialogue/cb_kaelin_wade_2.json
+@@ -0,0 +1,26 @@
++{
++  // [DRAFT - Claude] Banter, Kaelin and Wade, tier 2 (both trust 60+).
++  "id": "cb_kaelin_wade_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Kaelin",
++      "line": "It's quieter in you today.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Wade nods once, and walks a little closer to her for the rest of the road."
++    }
++  ],
++  "need": [
++    "party.with.kaelin",
++    "party.with.wade",
++    "companion.kaelin.payoff60",
++    "companion.wade.payoff60",
++    "scene.cb_kaelin_wade_1"
++  ]
++}
+diff --git a/data/dialogue/cb_lirael_wade_1.json b/data/dialogue/cb_lirael_wade_1.json
+new file mode 100644
+index 00000000..144b5f74
+--- /dev/null
++++ b/data/dialogue/cb_lirael_wade_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Lirael Mossvein and Wade, tier 1 (both trust 30+).
++  "id": "cb_lirael_wade_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Lirael Mossvein",
++      "line": "Let me see that shoulder.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Wade turns away.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Lirael Mossvein",
++      "line": "Then I'll see it while you sleep. I'm very patient.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Narration",
++      "line": "Wade sighs and sits down."
++    }
++  ],
++  "need": [
++    "party.with.lirael",
++    "party.with.wade",
++    "companion.lirael.payoff30",
++    "companion.wade.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_lirael_wade_2.json b/data/dialogue/cb_lirael_wade_2.json
+new file mode 100644
+index 00000000..3be0ca33
+--- /dev/null
++++ b/data/dialogue/cb_lirael_wade_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Lirael Mossvein and Wade, tier 2 (both trust 60+).
++  "id": "cb_lirael_wade_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Wade sets a smooth sea-stone in Lirael's hand.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Lirael Mossvein",
++      "line": "For Ash? ...She'll love it. She'll ask where it came from.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Narration",
++      "line": "Wade points down the hill, toward the sea."
++    }
++  ],
++  "need": [
++    "party.with.lirael",
++    "party.with.wade",
++    "companion.lirael.payoff60",
++    "companion.wade.payoff60",
++    "scene.cb_lirael_wade_1"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_kaelin_1.json b/data/dialogue/cb_rhen_kaelin_1.json
+new file mode 100644
+index 00000000..a554a5c8
+--- /dev/null
++++ b/data/dialogue/cb_rhen_kaelin_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Kaelin, tier 1 (both trust 30+).
++  "id": "cb_rhen_kaelin_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Rhen Windmane",
++      "line": "You stand very still when you listen.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Kaelin",
++      "line": "You never stand still at all.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Rhen Windmane",
++      "line": "The Clans say a still rider is a dead rider.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Kaelin",
++      "line": "The Groves say a loud one is."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.kaelin",
++    "companion.rhen.payoff30",
++    "companion.kaelin.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_kaelin_2.json b/data/dialogue/cb_rhen_kaelin_2.json
+new file mode 100644
+index 00000000..be336fce
+--- /dev/null
++++ b/data/dialogue/cb_rhen_kaelin_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Kaelin, tier 2 (both trust 60+).
++  "id": "cb_rhen_kaelin_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Kaelin",
++      "line": "The storm on the Reach. I heard it from the Groves last night. It sounded like hooves.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Rhen Windmane",
++      "line": "My great-great-grandmother's herd, maybe. Still riding.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Kaelin",
++      "line": "Then they sounded happy."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.kaelin",
++    "companion.rhen.payoff60",
++    "companion.kaelin.payoff60",
++    "scene.cb_rhen_kaelin_1"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_lirael_1.json b/data/dialogue/cb_rhen_lirael_1.json
+new file mode 100644
+index 00000000..3c3a980c
+--- /dev/null
++++ b/data/dialogue/cb_rhen_lirael_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Lirael Mossvein, tier 1 (both trust 30+).
++  "id": "cb_rhen_lirael_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Lirael Mossvein",
++      "line": "You ride with a cracked rib.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Rhen Windmane",
++      "line": "Every rider rides with a cracked rib.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Lirael Mossvein",
++      "line": "Not in my company. Sit down.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Rhen Windmane",
++      "line": "...Yes, healer."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.lirael",
++    "companion.rhen.payoff30",
++    "companion.lirael.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_lirael_2.json b/data/dialogue/cb_rhen_lirael_2.json
+new file mode 100644
+index 00000000..40fc7895
+--- /dev/null
++++ b/data/dialogue/cb_rhen_lirael_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Lirael Mossvein, tier 2 (both trust 60+).
++  "id": "cb_rhen_lirael_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Rhen Windmane",
++      "line": "When Ash sees the sea, bring her to the Reach after. I'll put her on a horse.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Lirael Mossvein",
++      "line": "She'll fall off.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Rhen Windmane",
++      "line": "Everyone falls off. That's how you learn to get back on."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.lirael",
++    "companion.rhen.payoff60",
++    "companion.lirael.payoff60",
++    "scene.cb_rhen_lirael_1"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_wade_1.json b/data/dialogue/cb_rhen_wade_1.json
+new file mode 100644
+index 00000000..a2c56226
+--- /dev/null
++++ b/data/dialogue/cb_rhen_wade_1.json
+@@ -0,0 +1,31 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Wade, tier 1 (both trust 30+).
++  "id": "cb_rhen_wade_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Rhen Windmane",
++      "line": "You'd make a fine rider. You've the build for it.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Wade looks at Rhen's horse. The horse looks back. Neither blinks.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Rhen Windmane",
++      "line": "...Or not."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.wade",
++    "companion.rhen.payoff30",
++    "companion.wade.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_rhen_wade_2.json b/data/dialogue/cb_rhen_wade_2.json
+new file mode 100644
+index 00000000..b7992078
+--- /dev/null
++++ b/data/dialogue/cb_rhen_wade_2.json
+@@ -0,0 +1,26 @@
++{
++  // [DRAFT - Claude] Banter, Rhen Windmane and Wade, tier 2 (both trust 60+).
++  "id": "cb_rhen_wade_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Wade ties a rider's knot in a strip of leather. Badly. He hands it to Rhen.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Rhen Windmane",
++      "line": "Wrong way round. ...I'll wear it anyway."
++    }
++  ],
++  "need": [
++    "party.with.rhen",
++    "party.with.wade",
++    "companion.rhen.payoff60",
++    "companion.wade.payoff60",
++    "scene.cb_rhen_wade_1"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_kaelin_1.json b/data/dialogue/cb_saiya_kaelin_1.json
+new file mode 100644
+index 00000000..60d50fc5
+--- /dev/null
++++ b/data/dialogue/cb_saiya_kaelin_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Kaelin, tier 1 (both trust 30+).
++  "id": "cb_saiya_kaelin_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Kaelin",
++      "line": "You hum when you count money.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Saiya",
++      "line": "I do not.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Kaelin",
++      "line": "A little tune. Three notes over and over.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Narration",
++      "line": "Saiya goes quiet, and doesn't count again for the rest of the walk."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.kaelin",
++    "companion.saiya.payoff30",
++    "companion.kaelin.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_kaelin_2.json b/data/dialogue/cb_saiya_kaelin_2.json
+new file mode 100644
+index 00000000..fa3d9e4c
+--- /dev/null
++++ b/data/dialogue/cb_saiya_kaelin_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Kaelin, tier 2 (both trust 60+).
++  "id": "cb_saiya_kaelin_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "That tune. The three notes. A man used to hum it, where I was kept.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Kaelin",
++      "line": "I'm sorry. I won't mention it again.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Saiya",
++      "line": "No. Mention it. I want to hear it from someone who isn't him."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.kaelin",
++    "companion.saiya.payoff60",
++    "companion.kaelin.payoff60",
++    "scene.cb_saiya_kaelin_1"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_lirael_1.json b/data/dialogue/cb_saiya_lirael_1.json
+new file mode 100644
+index 00000000..950dedc2
+--- /dev/null
++++ b/data/dialogue/cb_saiya_lirael_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Lirael Mossvein, tier 1 (both trust 30+).
++  "id": "cb_saiya_lirael_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Lirael Mossvein",
++      "line": "Your hands are cut. Let me see.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Saiya",
++      "line": "Knife work. They heal.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Lirael Mossvein",
++      "line": "They heal crooked. Hold still. I won't charge you.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Saiya",
++      "line": "That's the most frightening thing anyone's said to me all week."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.lirael",
++    "companion.saiya.payoff30",
++    "companion.lirael.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_lirael_2.json b/data/dialogue/cb_saiya_lirael_2.json
+new file mode 100644
+index 00000000..2028d319
+--- /dev/null
++++ b/data/dialogue/cb_saiya_lirael_2.json
+@@ -0,0 +1,32 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Lirael Mossvein, tier 2 (both trust 60+).
++  "id": "cb_saiya_lirael_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "Your four. The children. I've a crate of salt pork and a crate of honey in the cart.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Lirael Mossvein",
++      "line": "I can't pay for that.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Saiya",
++      "line": "Good. It's not for sale."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.lirael",
++    "companion.saiya.payoff60",
++    "companion.lirael.payoff60",
++    "scene.cb_saiya_lirael_1"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_rhen_1.json b/data/dialogue/cb_saiya_rhen_1.json
+new file mode 100644
+index 00000000..538ff52b
+--- /dev/null
++++ b/data/dialogue/cb_saiya_rhen_1.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Rhen Windmane, tier 1 (both trust 30+).
++  "id": "cb_saiya_rhen_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Rhen Windmane",
++      "line": "You sell things to people who need them, at prices they can't pay.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Saiya",
++      "line": "I sell things to people who want them. Need costs extra.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Rhen Windmane",
++      "line": "The Clans would call that theft.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Saiya",
++      "line": "The Clans would call it Tuesday. I've traded with them."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.rhen",
++    "companion.saiya.payoff30",
++    "companion.rhen.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_rhen_2.json b/data/dialogue/cb_saiya_rhen_2.json
+new file mode 100644
+index 00000000..fff579bf
+--- /dev/null
++++ b/data/dialogue/cb_saiya_rhen_2.json
+@@ -0,0 +1,38 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Rhen Windmane, tier 2 (both trust 60+).
++  "id": "cb_saiya_rhen_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "Your horse bit me.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Rhen Windmane",
++      "line": "She bites people she likes.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Saiya",
++      "line": "Then she'll be pleased to hear I've stopped charging you for oats.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Rhen Windmane",
++      "line": "...She'll be pleased. So am I."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.rhen",
++    "companion.saiya.payoff60",
++    "companion.rhen.payoff60",
++    "scene.cb_saiya_rhen_1"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_wade_1.json b/data/dialogue/cb_saiya_wade_1.json
+new file mode 100644
+index 00000000..831d6851
+--- /dev/null
++++ b/data/dialogue/cb_saiya_wade_1.json
+@@ -0,0 +1,31 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Wade, tier 1 (both trust 30+).
++  "id": "cb_saiya_wade_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "You never say anything. Do you know how restful that is?",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "Wade shrugs.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Saiya",
++      "line": "Exactly. Perfect. Do it again."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.wade",
++    "companion.saiya.payoff30",
++    "companion.wade.payoff30"
++  ]
++}
+diff --git a/data/dialogue/cb_saiya_wade_2.json b/data/dialogue/cb_saiya_wade_2.json
+new file mode 100644
+index 00000000..3732fdd9
+--- /dev/null
++++ b/data/dialogue/cb_saiya_wade_2.json
+@@ -0,0 +1,26 @@
++{
++  // [DRAFT - Claude] Banter, Saiya and Wade, tier 2 (both trust 60+).
++  "id": "cb_saiya_wade_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Wade sets a carved wooden coin on the edge of Saiya's cart and walks on.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Saiya",
++      "line": "...It's a fake. Badly made. Lovely. I'm keeping it."
++    }
++  ],
++  "need": [
++    "party.with.saiya",
++    "party.with.wade",
++    "companion.saiya.payoff60",
++    "companion.wade.payoff60",
++    "scene.cb_saiya_wade_1"
++  ]
++}
+diff --git a/data/dialogue/ct_wade_1.json b/data/dialogue/ct_wade_1.json
+new file mode 100644
+index 00000000..6d59cf2f
+--- /dev/null
++++ b/data/dialogue/ct_wade_1.json
+@@ -0,0 +1,33 @@
++{
++  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 1 with Wade, a gesture card. He does not speak. The story thread owns the wording.
++  "id": "ct_wade_1",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Wade sits with his back to the fire, facing the dark. Every so often he turns his head toward a sound you didn't hear.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "When you sit down beside him he shifts over to give you the warm side. Then he goes back to watching.",
++      "options": [
++        {
++          "text": "(Sit with him.)",
++          "goto": "end",
++          "set": [
++            "ct.wade.1"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "end",
++      "who": "Narration",
++      "line": "The fire settles."
++    }
++  ]
++}
+diff --git a/data/dialogue/ct_wade_2.json b/data/dialogue/ct_wade_2.json
+new file mode 100644
+index 00000000..9ef663c6
+--- /dev/null
++++ b/data/dialogue/ct_wade_2.json
+@@ -0,0 +1,33 @@
++{
++  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 2 with Wade, a gesture card. The story thread owns the wording.
++  "id": "ct_wade_2",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "He's oiling the whole length of the sword, slowly. The edge has old nicks he doesn't grind out.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "He catches you looking and turns the blade so you can see one notch. Then he points at the scar on his own forearm that matches it.",
++      "options": [
++        {
++          "text": "(Sit with him.)",
++          "goto": "end",
++          "set": [
++            "ct.wade.2"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "end",
++      "who": "Narration",
++      "line": "The fire settles."
++    }
++  ]
++}
+diff --git a/data/dialogue/ct_wade_3.json b/data/dialogue/ct_wade_3.json
+new file mode 100644
+index 00000000..acef438b
+--- /dev/null
++++ b/data/dialogue/ct_wade_3.json
+@@ -0,0 +1,33 @@
++{
++  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 3 with Wade, a gesture card. The story thread owns the wording.
++  "id": "ct_wade_3",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "He has a scrap of cloth with a woman's name stitched into the hem. He folds it and unfolds it.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "He holds it out to you for a moment, then takes it back before you can read the name, and puts it inside his coat over his heart.",
++      "options": [
++        {
++          "text": "(Sit with him.)",
++          "goto": "end",
++          "set": [
++            "ct.wade.3"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "end",
++      "who": "Narration",
++      "line": "The fire settles."
++    }
++  ]
++}
+diff --git a/data/dialogue/ct_wade_4.json b/data/dialogue/ct_wade_4.json
+new file mode 100644
+index 00000000..4521b285
+--- /dev/null
++++ b/data/dialogue/ct_wade_4.json
+@@ -0,0 +1,33 @@
++{
++  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 4 with Wade, after his oath, a gesture card. The story thread owns the wording.
++  "id": "ct_wade_4",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "He's standing at the edge of the light, sword point down in the earth, the way the old guards stood over the gates. He nods once when he sees you're awake.",
++      "options": [
++        {
++          "text": "(Sit with him.)",
++          "goto": "end",
++          "set": [
++            "ct.wade.4"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "end",
++      "who": "Narration",
++      "line": "The fire settles."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_lirael_after.json b/data/dialogue/qd_enc_pq_lirael_after.json
+new file mode 100644
+index 00000000..04e92996
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_lirael_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_lirael_four (enc_pq_lirael).
++  "id": "qd_enc_pq_lirael_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Lirael Mossvein",
++      "line": "The jars are whole. Four children, four jars. Let's go before I start crying in his room."
++    }
++  ],
++  "need": [
++    "encounter.enc_pq_lirael.won|encounter.enc_pq_lirael.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_lirael_in.json b/data/dialogue/qd_enc_pq_lirael_in.json
+new file mode 100644
+index 00000000..f194ab17
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_lirael_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_lirael_four (enc_pq_lirael).
++  "id": "qd_enc_pq_lirael_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The cache is a cold room of shelves and glass. Something wet and many-legged has nested in the black sludge on the floor.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Lirael Mossvein",
++      "line": "The cure's on the top shelf. Don't let it touch the jars. Don't let it touch you."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_rhen_after.json b/data/dialogue/qd_enc_pq_rhen_after.json
+new file mode 100644
+index 00000000..93c336ef
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_rhen_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_rhen_riders_road (enc_pq_rhen).
++  "id": "qd_enc_pq_rhen_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Rhen Windmane",
++      "line": "Gone. They were in her camp, nosing at the poles. ...Help me look at the names."
++    }
++  ],
++  "need": [
++    "encounter.enc_pq_rhen.won|encounter.enc_pq_rhen.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_rhen_in.json b/data/dialogue/qd_enc_pq_rhen_in.json
+new file mode 100644
+index 00000000..144c5279
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_rhen_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_rhen_riders_road (enc_pq_rhen).
++  "id": "qd_enc_pq_rhen_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Pack Hunters nose through the old tent poles, giggling at the bones under the snow.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Rhen Windmane",
++      "line": "Not here. They don't get to sit at this fire. Ride them off!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_saiya_after.json b/data/dialogue/qd_enc_pq_saiya_after.json
+new file mode 100644
+index 00000000..18acd018
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_saiya_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_saiya_hummer (enc_pq_saiya).
++  "id": "qd_enc_pq_saiya_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "He's alive. He's shaking. ...Good. Let him shake. I want him awake for this."
++    }
++  ],
++  "need": [
++    "encounter.enc_pq_saiya.won|encounter.enc_pq_saiya.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_pq_saiya_in.json b/data/dialogue/qd_enc_pq_saiya_in.json
+new file mode 100644
+index 00000000..91214462
+--- /dev/null
++++ b/data/dialogue/qd_enc_pq_saiya_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Fight line for q_comp_saiya_hummer (enc_pq_saiya).
++  "id": "qd_enc_pq_saiya_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Saiya",
++      "line": "Boots on the stair. They know he talked to me. They'll shut him up the way they shut everyone up.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Saiya",
++      "line": "Keep him breathing. I haven't decided what I want from him yet."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_hungry_after.json b/data/dialogue/qd_enc_rf_sq_hungry_after.json
+new file mode 100644
+index 00000000..db886366
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_hungry_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] After enc_rf_sq_hungry.
++  "id": "qd_enc_rf_sq_hungry_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Young Warrenkin",
++      "line": "They're gone? ...You're not going to drag us back, are you? We were hungry. Everybody's hungry."
++    }
++  ],
++  "need": [
++    "encounter.enc_rf_sq_hungry.won|encounter.enc_rf_sq_hungry.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_hungry_in.json b/data/dialogue/qd_enc_rf_sq_hungry_in.json
+new file mode 100644
+index 00000000..89829788
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_hungry_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_rf_sq_hungry (a gully off the highway).
++  "id": "qd_enc_rf_sq_hungry_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The grain trail ends in a gully. Young Warrenkin crouch on the stolen sacks, ears up. Above them the Pack Hunters spread out, giggling.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Young Warrenkin",
++      "line": "Don't let them have us! Please! We'll give the grain back!"
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_left_after.json b/data/dialogue/qd_enc_rf_sq_left_after.json
+new file mode 100644
+index 00000000..13912c38
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_left_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] After enc_rf_sq_left.
++  "id": "qd_enc_rf_sq_left_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The overseer is down. One by one the hoods come off. Long ears, scarred and folded flat from months of hiding them."
++    }
++  ],
++  "need": [
++    "encounter.enc_rf_sq_left.won|encounter.enc_rf_sq_left.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_left_in.json b/data/dialogue/qd_enc_rf_sq_left_in.json
+new file mode 100644
+index 00000000..6114650e
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_left_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_rf_sq_left (the burned mill on the Herds' Highway).
++  "id": "qd_enc_rf_sq_left_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The mill is a black shell. In the yard, pens of split rail, and hooded figures behind them who don't look up.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Cult overseer",
++      "line": "More hands for the rite. Put that one in with the rest."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_snares_after.json b/data/dialogue/qd_enc_rf_sq_snares_after.json
+new file mode 100644
+index 00000000..0f79a98f
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_snares_after.json
+@@ -0,0 +1,16 @@
++{
++  // [DRAFT - Claude] After enc_rf_sq_snares.
++  "id": "qd_enc_rf_sq_snares_after",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The camp is quiet. The boy watches you work the cage open as if he isn't sure which kind of human you are."
++    }
++  ],
++  "need": [
++    "encounter.enc_rf_sq_snares.won|encounter.enc_rf_sq_snares.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_enc_rf_sq_snares_in.json b/data/dialogue/qd_enc_rf_sq_snares_in.json
+new file mode 100644
+index 00000000..94352277
+--- /dev/null
++++ b/data/dialogue/qd_enc_rf_sq_snares_in.json
+@@ -0,0 +1,19 @@
++{
++  // [DRAFT - Claude] Lead-in for enc_rf_sq_snares (the snare-men's camp in the storm gap).
++  "id": "qd_enc_rf_sq_snares_in",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "Cages stacked under a tarp. Price tags on string. The boy is in the bottom cage with his ears tied flat.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Snare-man",
++      "line": "Look at that. Another one walked in on its own. Grab it."
++    }
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_forgets_open.json b/data/dialogue/qd_rf_sq_forgets_open.json
+new file mode 100644
+index 00000000..264dd017
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_forgets_open.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] Tamsin's granddaughter, Wren.
++  "id": "qd_rf_sq_forgets_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Wren",
++      "line": "Grandfather's losing words. He lost 'mother' last winter. 'Snow' the winter before. He calls it the white now.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Wren",
++      "line": "He remembers how the Warren was made. He's the last who heard it from someone who was there.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Wren",
++      "line": "Nobody here wants to hear it. Will you? Before it goes?",
++      "options": [
++        {
++          "text": "I'll sit with him.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_forgets.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Wren",
++      "line": "Be patient. When he stops, wait. Sometimes it comes back."
++    }
++  ],
++  "need": [
++    "labyrinth.rabbit_way"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_forgets_tale.json b/data/dialogue/qd_rf_sq_forgets_tale.json
+new file mode 100644
+index 00000000..01405a32
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_forgets_tale.json
+@@ -0,0 +1,60 @@
++{
++  // [DRAFT - Claude] Tamsin tells how the Warren was made (sets quest.rf_sq_forgets.heard).
++  "id": "qd_rf_sq_forgets_tale",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Tamsin",
++      "line": "We were people. Farmers. Smiths. My grandmother's grandmother baked bread in the city.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Tamsin",
++      "line": "Then the war came, the first one. The King had too few soldiers. He was... the word. Frightened. He was frightened.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Tamsin",
++      "line": "He took the ones who couldn't say no. He made us quick. He made us hear the ground. He didn't ask what it would cost.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Tamsin",
++      "line": "Some of us came out nearly the same. Some lost more. Faces. Words. ...The ones who lost less stand at the front now.",
++      "next": "n4"
++    },
++    {
++      "id": "n4",
++      "who": "Tamsin",
++      "line": "That's the shame of it. We learned it from him.",
++      "next": "n5"
++    },
++    {
++      "id": "n5",
++      "who": "Narration",
++      "line": "He stops. His mouth moves round a word that isn't there. After a long time he pats your hand.",
++      "options": [
++        {
++          "text": "Wait with him.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_forgets.heard"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Tamsin",
++      "line": "The white is coming. It's all right. Somebody heard."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_forgets.met"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_forgets_turn.json b/data/dialogue/qd_rf_sq_forgets_turn.json
+new file mode 100644
+index 00000000..5004832f
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_forgets_turn.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] Turn-in with Wren.
++  "id": "qd_rf_sq_forgets_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Wren",
++      "line": "He told you? All of it? ...He never gets past the bread when he tells me.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Wren",
++      "line": "Will you remember it? Somebody has to remember it right.",
++      "options": [
++        {
++          "text": "Every word.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_forgets.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Wren",
++      "line": "Then he can forget. It's safe now."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_forgets.heard"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_hungry_open.json b/data/dialogue/qd_rf_sq_hungry_open.json
+new file mode 100644
+index 00000000..c68038d8
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_hungry_open.json
+@@ -0,0 +1,36 @@
++{
++  // [DRAFT - Claude] The drover on the highway.
++  "id": "qd_rf_sq_hungry_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Drover",
++      "line": "Thieves. Hooded, quick as hares. They had my grain wagon off the road before I'd got my boots on.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Drover",
++      "line": "Then the howling started out that way. I'm not going after it. You look like you might.",
++      "options": [
++        {
++          "text": "I'll follow the grain.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_hungry.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Drover",
++      "line": "Follow the spill. They weren't careful with the sacks."
++    }
++  ],
++  "need": [
++    "labyrinth.rabbit_way"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_hungry_turn.json b/data/dialogue/qd_rf_sq_hungry_turn.json
+new file mode 100644
+index 00000000..3d197c93
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_hungry_turn.json
+@@ -0,0 +1,58 @@
++{
++  // [DRAFT - Claude] Turn-in: what the player tells the drover.
++  "id": "qd_rf_sq_hungry_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Drover",
++      "line": "Well? Did you find my wagon? My grain?",
++      "options": [
++        {
++          "text": "Pack Hunters had it. There's nothing left.",
++          "goto": "lie",
++          "set": [
++            "quest.rf_sq_hungry.told",
++            "rf.hungry.lied"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Warren children took it. They were starving.",
++          "goto": "truth",
++          "set": [
++            "quest.rf_sq_hungry.told",
++            "rf.hungry.truth"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "lie",
++      "who": "Drover",
++      "line": "Animals. Well. Can't hang a Pack Hunter. Thanks for looking."
++    },
++    {
++      "id": "truth",
++      "who": "Drover",
++      "line": "Rabbit brats. ...Starving, you said.",
++      "next": "truth1"
++    },
++    {
++      "id": "truth1",
++      "who": "Narration",
++      "line": "He looks up at the mountain a long time.",
++      "next": "truth2"
++    },
++    {
++      "id": "truth2",
++      "who": "Drover",
++      "line": "Next time they can ask."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_hungry.met",
++    "encounter.enc_rf_sq_hungry.won|encounter.enc_rf_sq_hungry.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_left_gate.json b/data/dialogue/qd_rf_sq_left_gate.json
+new file mode 100644
+index 00000000..ad2a0c50
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_left_gate.json
+@@ -0,0 +1,65 @@
++{
++  // [DRAFT - Claude] At the Warren gate with the freed workers: does it open?
++  "id": "qd_rf_sq_left_gate",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The gate is shut. Behind you, the ones from the mill wait with their hoods in their hands.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warren gatekeeper",
++      "line": "The Elders haven't changed their minds. They want to know why these get back in when they chose to go.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Freed Warrenkin",
++      "line": "We went down so the stores would last. Every mark we earned came back up this mountain.",
++      "options": [
++        {
++          "text": "They paid for the stores. Open the gate.",
++          "goto": "open",
++          "set": [
++            "quest.rf_sq_left.told",
++            "rf.left.let_in"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Then they'll come to the city with me.",
++          "goto": "city",
++          "set": [
++            "quest.rf_sq_left.told",
++            "rf.left.to_city"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "open",
++      "who": "Narration",
++      "line": "A long silence. Then the bar scrapes back. The gatekeeper doesn't look at the Elders' window as they go in."
++    },
++    {
++      "id": "city",
++      "who": "Freed Warrenkin",
++      "line": "The city. With our hoods down?",
++      "next": "city1"
++    },
++    {
++      "id": "city1",
++      "who": "Narration",
++      "line": "The gatekeeper watches them follow you down the path and says nothing at all."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_left.met",
++    "encounter.enc_rf_sq_left.won|encounter.enc_rf_sq_left.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_left_open.json b/data/dialogue/qd_rf_sq_left_open.json
+new file mode 100644
+index 00000000..103dbd36
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_left_open.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] A Warren gatekeeper, about the ones who went down.
++  "id": "qd_rf_sq_left_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Warren gatekeeper",
++      "line": "Some of ours went down to the villages. Hoods up, ears flat, working for human pay.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warren gatekeeper",
++      "line": "Word came back a Cult crew took them. Penned at the burned mill on the Herds' Highway.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Warren gatekeeper",
++      "line": "The Elders say they chose to leave. That the gate stays shut for them. ...I'm only the gatekeeper.",
++      "options": [
++        {
++          "text": "I'll go to the mill.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_left.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Warren gatekeeper",
++      "line": "If you bring them back, I'll be here. That's all I can promise."
++    }
++  ],
++  "need": [
++    "labyrinth.rabbit_way"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_snares_open.json b/data/dialogue/qd_rf_sq_snares_open.json
+new file mode 100644
+index 00000000..4a8dbc97
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_snares_open.json
+@@ -0,0 +1,42 @@
++{
++  // [DRAFT - Claude] The mother at the frozen falls.
++  "id": "qd_rf_sq_snares_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Warrenkin mother",
++      "line": "He went to check our snares this morning. These aren't ours. Look at the wire. City wire.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warrenkin mother",
++      "line": "There are men who sell us down the mountain. Ears for the trophy market. Whole ones for worse.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Warrenkin mother",
++      "line": "I can't go into their camp. They'd just have two of us.",
++      "options": [
++        {
++          "text": "I'll bring him back.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_snares.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Warrenkin mother",
++      "line": "Follow the wire. It goes down the storm gap."
++    }
++  ],
++  "need": [
++    "labyrinth.rabbit_way"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_snares_turn.json b/data/dialogue/qd_rf_sq_snares_turn.json
+new file mode 100644
+index 00000000..1829f016
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_snares_turn.json
+@@ -0,0 +1,37 @@
++{
++  // [DRAFT - Claude] Turn-in at the falls.
++  "id": "qd_rf_sq_snares_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "The boy runs the last stretch across the ice. His mother catches him and doesn't let go.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Warrenkin mother",
++      "line": "You're human. I keep forgetting that. ...I'll try to keep forgetting it.",
++      "options": [
++        {
++          "text": "Keep him off the low snares.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_snares.told"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Warrenkin mother",
++      "line": "We'll set our own wire further up. Thank you."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_snares.met",
++    "encounter.enc_rf_sq_snares.won|encounter.enc_rf_sq_snares.spared"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_stores_open.json b/data/dialogue/qd_rf_sq_stores_open.json
+new file mode 100644
+index 00000000..3f5880d4
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_stores_open.json
+@@ -0,0 +1,48 @@
++{
++  // [DRAFT - Claude] Hobb at the Warren's storehouse.
++  "id": "qd_rf_sq_stores_open",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Narration",
++      "line": "A long queue in the cold. At the front a storekeeper weighs out grain, and the scoops get smaller the further down the queue he looks.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Hobb",
++      "line": "Don't look at me like that. I know what I'm doing. Straighter backs get fuller scoops. Those are the rules.",
++      "next": "n2"
++    },
++    {
++      "id": "n2",
++      "who": "Hobb",
++      "line": "I didn't make them. I hate them. And there isn't enough to go round whichever way I scoop.",
++      "next": "n3"
++    },
++    {
++      "id": "n3",
++      "who": "Hobb",
++      "line": "Bring meat up the mountain and I'll have something to argue with.",
++      "options": [
++        {
++          "text": "I'll bring meat.",
++          "goto": "a",
++          "set": [
++            "quest.rf_sq_stores.met"
++          ]
++        }
++      ]
++    },
++    {
++      "id": "a",
++      "who": "Hobb",
++      "line": "Good. Then we'll see who it goes to."
++    }
++  ],
++  "need": [
++    "labyrinth.rabbit_way"
++  ]
++}
+diff --git a/data/dialogue/qd_rf_sq_stores_turn.json b/data/dialogue/qd_rf_sq_stores_turn.json
+new file mode 100644
+index 00000000..2c4a21a7
+--- /dev/null
++++ b/data/dialogue/qd_rf_sq_stores_turn.json
+@@ -0,0 +1,64 @@
++{
++  // [DRAFT - Claude] Turn-in: the player decides how the meat is shared.
++  "id": "qd_rf_sq_stores_turn",
++  "draft": true,
++  "start": "n0",
++  "nodes": [
++    {
++      "id": "n0",
++      "who": "Hobb",
++      "line": "Meat. Real meat. ...Now the hard part. The rules say it goes to the front of the queue.",
++      "next": "n1"
++    },
++    {
++      "id": "n1",
++      "who": "Narration",
++      "line": "At the back of the queue a woman with a hare's face and a child's hand in hers looks at the floor.",
++      "options": [
++        {
++          "text": "Start at the back of the queue.",
++          "goto": "back",
++          "set": [
++            "quest.rf_sq_stores.told",
++            "rf.stores.back_first"
++          ],
++          "road": "lantern"
++        },
++        {
++          "text": "Your Warren, your rules. Share it your way.",
++          "goto": "front",
++          "set": [
++            "quest.rf_sq_stores.told",
++            "rf.stores.rules_kept"
++          ],
++          "road": "iron"
++        }
++      ]
++    },
++    {
++      "id": "back",
++      "who": "Hobb",
++      "line": "The back. Huh. They'll talk about it for a month.",
++      "next": "back1"
++    },
++    {
++      "id": "back1",
++      "who": "Narration",
++      "line": "The woman at the back holds out her bowl. Her hands are shaking."
++    },
++    {
++      "id": "front",
++      "who": "Hobb",
++      "line": "Rules it is. At least there's more to go round now.",
++      "next": "front1"
++    },
++    {
++      "id": "front1",
++      "who": "Narration",
++      "line": "The queue shuffles forward. The back of it doesn't move much."
++    }
++  ],
++  "need": [
++    "quest.rf_sq_stores.met"
++  ]
++}
+diff --git a/data/quests/q_comp_kaelin_mothers_day.json b/data/quests/q_comp_kaelin_mothers_day.json
+new file mode 100644
+index 00000000..93c9c093
+--- /dev/null
++++ b/data/quests/q_comp_kaelin_mothers_day.json
+@@ -0,0 +1,56 @@
++// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
++{
++  "id": "q_comp_kaelin_mothers_day",
++  "draft": true,
++  "kind": "companion",
++  "title": "Her Mother's Last Day",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "giver": "Kaelin",
++  "heard": [],
++  "start": [
++    "companion.kaelin.recruited",
++    "scene:pq_kaelin_1"
++  ],
++  "talk": [
++    "pq_kaelin_1",
++    "pq_kaelin_2",
++    "pq_kaelin_3"
++  ],
++  "steps": [
++    {
++      "id": "shard",
++      "goal": "Read the Shard with Kaelin.",
++      "done": [
++        "scene:pq_kaelin_1"
++      ]
++    },
++    {
++      "id": "matron",
++      "goal": "Find out what the Matron hid.",
++      "done": [
++        "scene:pq_kaelin_2"
++      ]
++    },
++    {
++      "id": "choose",
++      "goal": "Decide it with Kaelin.",
++      "done": [
++        "scene:pq_kaelin_3"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.comp_kaelin_mothers_day.done"
++  ],
++  "reward": {
++    "xp": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_comp_lirael_four.json b/data/quests/q_comp_lirael_four.json
+new file mode 100644
+index 00000000..734bb838
+--- /dev/null
++++ b/data/quests/q_comp_lirael_four.json
+@@ -0,0 +1,65 @@
++// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
++{
++  "id": "q_comp_lirael_four",
++  "draft": true,
++  "kind": "companion",
++  "title": "The Four I Can't Help",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "giver": "Lirael",
++  "heard": [],
++  "start": [
++    "companion.lirael.recruited",
++    "scene:pq_lirael_1"
++  ],
++  "talk": [
++    "pq_lirael_1",
++    "pq_lirael_2",
++    "pq_lirael_3",
++    "qd_enc_pq_lirael_in",
++    "qd_enc_pq_lirael_after"
++  ],
++  "steps": [
++    {
++      "id": "notebook",
++      "goal": "Find the cure in the Mender's notebook.",
++      "done": [
++        "scene:pq_lirael_1"
++      ]
++    },
++    {
++      "id": "cache",
++      "goal": "Take the Mender's cache for Lirael.",
++      "done": [
++        "scene:pq_lirael_2"
++      ]
++    },
++    {
++      "id": "fight",
++      "goal": "Take the Mender's cache from what guards it.",
++      "done": [
++        "fight:enc_pq_lirael"
++      ]
++    },
++    {
++      "id": "choose",
++      "goal": "Decide it with Lirael.",
++      "done": [
++        "scene:pq_lirael_3"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.comp_lirael_four.done"
++  ],
++  "reward": {
++    "xp": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_comp_rhen_riders_road.json b/data/quests/q_comp_rhen_riders_road.json
+new file mode 100644
+index 00000000..9826c7dc
+--- /dev/null
++++ b/data/quests/q_comp_rhen_riders_road.json
+@@ -0,0 +1,65 @@
++// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
++{
++  "id": "q_comp_rhen_riders_road",
++  "draft": true,
++  "kind": "companion",
++  "title": "The Riders' Road",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "giver": "Rhen Windmane",
++  "heard": [],
++  "start": [
++    "companion.rhen.recruited",
++    "scene:pq_rhen_1"
++  ],
++  "talk": [
++    "pq_rhen_1",
++    "pq_rhen_2",
++    "pq_rhen_3",
++    "qd_enc_pq_rhen_in",
++    "qd_enc_pq_rhen_after"
++  ],
++  "steps": [
++    {
++      "id": "knot",
++      "goal": "Follow the rider's knot with Rhen.",
++      "done": [
++        "scene:pq_rhen_1"
++      ]
++    },
++    {
++      "id": "camp",
++      "goal": "Reach the riders' last camp at the Hem.",
++      "done": [
++        "scene:pq_rhen_2"
++      ]
++    },
++    {
++      "id": "fight",
++      "goal": "Drive the pack off the riders' camp.",
++      "done": [
++        "fight:enc_pq_rhen"
++      ]
++    },
++    {
++      "id": "choose",
++      "goal": "Decide it with Rhen.",
++      "done": [
++        "scene:pq_rhen_3"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.comp_rhen_riders_road.done"
++  ],
++  "reward": {
++    "xp": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_comp_saiya_hummer.json b/data/quests/q_comp_saiya_hummer.json
+new file mode 100644
+index 00000000..4d772682
+--- /dev/null
++++ b/data/quests/q_comp_saiya_hummer.json
+@@ -0,0 +1,65 @@
++// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
++{
++  "id": "q_comp_saiya_hummer",
++  "draft": true,
++  "kind": "companion",
++  "title": "The Hummer",
++  "acts": [
++    "3",
++    "4",
++    "5"
++  ],
++  "giver": "Saiya",
++  "heard": [],
++  "start": [
++    "companion.saiya.recruited",
++    "scene:pq_saiya_1"
++  ],
++  "talk": [
++    "pq_saiya_1",
++    "pq_saiya_2",
++    "pq_saiya_3",
++    "qd_enc_pq_saiya_in",
++    "qd_enc_pq_saiya_after"
++  ],
++  "steps": [
++    {
++      "id": "find",
++      "goal": "Find the man who hummed, with Saiya.",
++      "done": [
++        "scene:pq_saiya_1"
++      ]
++    },
++    {
++      "id": "look",
++      "goal": "Let Saiya look at him.",
++      "done": [
++        "scene:pq_saiya_2"
++      ]
++    },
++    {
++      "id": "fight",
++      "goal": "Keep the tank-keeper alive.",
++      "done": [
++        "fight:enc_pq_saiya"
++      ]
++    },
++    {
++      "id": "choose",
++      "goal": "Decide it with Saiya.",
++      "done": [
++        "scene:pq_saiya_3"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.comp_saiya_hummer.done"
++  ],
++  "reward": {
++    "xp": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_comp_wade_name_spared.json b/data/quests/q_comp_wade_name_spared.json
+new file mode 100644
+index 00000000..f10b961c
+--- /dev/null
++++ b/data/quests/q_comp_wade_name_spared.json
+@@ -0,0 +1,55 @@
++// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
++{
++  "id": "q_comp_wade_name_spared",
++  "draft": true,
++  "kind": "companion",
++  "title": "The Name Spared",
++  "acts": [
++    "4",
++    "5"
++  ],
++  "giver": "Wade",
++  "heard": [],
++  "start": [
++    "companion.wade.oath",
++    "scene:pq_wade_1"
++  ],
++  "talk": [
++    "pq_wade_1",
++    "pq_wade_2",
++    "pq_wade_3"
++  ],
++  "steps": [
++    {
++      "id": "door",
++      "goal": "Walk with Wade to Katrina's door.",
++      "done": [
++        "scene:pq_wade_1"
++      ]
++    },
++    {
++      "id": "speak",
++      "goal": "Stand with him at the door.",
++      "done": [
++        "scene:pq_wade_2"
++      ]
++    },
++    {
++      "id": "choose",
++      "goal": "Decide it with Wade.",
++      "done": [
++        "scene:pq_wade_3"
++      ]
++    }
++  ],
++  "done_sets": [
++    "quest.comp_wade_name_spared.done"
++  ],
++  "reward": {
++    "xp": "M"
++  },
++  "bot": {
++    "main": "do",
++    "evil": "do"
++  }
++}
+diff --git a/data/quests/q_rf_sq_forgets.json b/data/quests/q_rf_sq_forgets.json
+index b0e5fbdb..75def0e7 100644
+--- a/data/quests/q_rf_sq_forgets.json
++++ b/data/quests/q_rf_sq_forgets.json
+@@ -14,7 +14,11 @@
+   "start": [
+     "labyrinth.rabbit_way"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_rf_sq_forgets_open",
++    "qd_rf_sq_forgets_tale",
++    "qd_rf_sq_forgets_turn"
++  ],
+   "steps": [
+     {
+       "id": "met",
+diff --git a/data/quests/q_rf_sq_hungry.json b/data/quests/q_rf_sq_hungry.json
+index f42913f0..b267d291 100644
+--- a/data/quests/q_rf_sq_hungry.json
++++ b/data/quests/q_rf_sq_hungry.json
+@@ -14,7 +14,12 @@
+   "start": [
+     "labyrinth.rabbit_way"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_rf_sq_hungry_open",
++    "qd_enc_rf_sq_hungry_in",
++    "qd_enc_rf_sq_hungry_after",
++    "qd_rf_sq_hungry_turn"
++  ],
+   "steps": [
+     {
+       "id": "met",
+diff --git a/data/quests/q_rf_sq_left.json b/data/quests/q_rf_sq_left.json
+index 740b2aa6..d8c06a72 100644
+--- a/data/quests/q_rf_sq_left.json
++++ b/data/quests/q_rf_sq_left.json
+@@ -13,7 +13,12 @@
+   "start": [
+     "labyrinth.rabbit_way"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_rf_sq_left_open",
++    "qd_enc_rf_sq_left_in",
++    "qd_enc_rf_sq_left_after",
++    "qd_rf_sq_left_gate"
++  ],
+   "steps": [
+     {
+       "id": "met",
+diff --git a/data/quests/q_rf_sq_snares.json b/data/quests/q_rf_sq_snares.json
+index 5344b4d0..eb41db36 100644
+--- a/data/quests/q_rf_sq_snares.json
++++ b/data/quests/q_rf_sq_snares.json
+@@ -14,7 +14,12 @@
+   "start": [
+     "labyrinth.rabbit_way"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_rf_sq_snares_open",
++    "qd_enc_rf_sq_snares_in",
++    "qd_enc_rf_sq_snares_after",
++    "qd_rf_sq_snares_turn"
++  ],
+   "steps": [
+     {
+       "id": "met",
+diff --git a/data/quests/q_rf_sq_stores.json b/data/quests/q_rf_sq_stores.json
+index 04315126..9ac445e5 100644
+--- a/data/quests/q_rf_sq_stores.json
++++ b/data/quests/q_rf_sq_stores.json
+@@ -14,11 +14,14 @@
+   "start": [
+     "labyrinth.rabbit_way"
+   ],
+-  "talk": [],
++  "talk": [
++    "qd_rf_sq_stores_open",
++    "qd_rf_sq_stores_turn"
++  ],
+   "steps": [
+     {
+       "id": "met",
+-      "goal": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
++      "goal": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+       "done": [
+         "quest.rf_sq_stores.met"
+       ]
+@@ -32,7 +35,7 @@
+     },
+     {
+       "id": "told",
+-      "goal": "Give Brannoch the meat, and see who it goes to.",
++      "goal": "Give Hobb the meat, and see who it goes to.",
+       "done": [
+         "quest.rf_sq_stores.told"
+       ]
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index 7cacd400..617629c0 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -796,6 +796,32 @@
+    "gates": {
+     "codex": "map.w_lab_draw>=seen"
+    }
++  },
++  {
++   "id": "w_riders_camp",
++   "name": "The riders' last camp",
++   "kind": "site",
++   "region": "endless_reach",
++   "codex": "Tent poles still standing at the edge of the storm, rope frayed to threads. The riders who went out before the barrier fell got this far.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_riders_camp=heard",
++    "codex": "map.w_riders_camp>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
++  },
++  {
++   "id": "w_menders_lab",
++   "name": "The Mender's lab under the digs",
++   "kind": "site",
++   "region": "frostshatter_peaks",
++   "codex": "Glass tanks under the old digs, most of them cracked. Somebody kept notes here in a careful hand, and kept people in the tanks.",
++   "rumour": null,
++   "gates": {
++    "rumour": "map.w_menders_lab=heard",
++    "codex": "map.w_menders_lab>=visited"
++   },
++   "draft": "quests thread 12/04; the story thread owns the wording"
+   }
+  ],
+  "waystones": [
+@@ -874,4 +900,4 @@
+    "Drawn by sailors. Accurate, mostly. The sea monsters are decoration."
+   ]
+  }
+-}
+\ No newline at end of file
++}
+diff --git a/data/world/map.json b/data/world/map.json
+index 303cfbbc..6649c3e8 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -581,6 +581,26 @@
+     2000
+    ],
+    "region": "frostshatter_peaks"
++  },
++  {
++   "id": "w_riders_camp",
++   "name": "The riders' last camp",
++   "kind": "site",
++   "at": [
++    3000,
++    -2650
++   ],
++   "region": "endless_reach"
++  },
++  {
++   "id": "w_menders_lab",
++   "name": "The Mender's lab under the digs",
++   "kind": "site",
++   "at": [
++    3250,
++    2250
++   ],
++   "region": "frostshatter_peaks"
+   }
+  ],
+  "districts": [
+diff --git a/scripts/Remiris/Systems/CompanionTalks.cs b/scripts/Remiris/Systems/CompanionTalks.cs
+new file mode 100644
+index 00000000..0cdbd53a
+--- /dev/null
++++ b/scripts/Remiris/Systems/CompanionTalks.cs
+@@ -0,0 +1,225 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04, companion quest pass: plays the companion talks nothing played before
++/// (data/companions/talk_rules.json, tools/gen_companion_talks.py). Camp talks by bond tier, the personal quests' opener,
++/// place scene and close, the romance track (spark, commit, one night that cuts to black), and the 20 trust-gated pair
++/// conversations on the road. The queued reactions and farewells (<see cref="CompanionRules.AtRest"/>) go first at a rest.
++///   rest  a "rest.*" flag is set (a bed, a camp, a shelter); one talk per rest, highest priority first
++///   walk  both in the party, <see cref="WalkSeconds"/> on the road with no fight; one per <see cref="WalkGapSeconds"/>
++///   at    a player reaches the rule's map place or district (<see cref="PlaceWatch"/> sets ws.place)
++///   after a fight is won (or a talk ends) with that id
++/// The game plays a talk through <see cref="Play"/> (glue: the level's Talk.Start); until then talks wait in <see cref="Pending"/>.</summary>
++public static class CompanionTalks
++{
++    public const string DataPath = "res://data/companions/talk_rules.json";
++    public sealed record Rule(string Id, string When, string[] Who, string[] Need, int Tier, int ActFrom, int ActTo, string At, string After, bool Romance, int Prio);
++    public static readonly List<Rule> Rules = new();
++    public static float WalkSeconds = 20f, WalkGapSeconds = 240f;
++    /// <summary>Plays a talk now; true if it started. Null: the talk waits in <see cref="Pending"/> for the game to take.</summary>
++    public static Func<string, bool> Play;
++    public static readonly List<string> Pending = new();
++    /// <summary>Every talk handed out, in order (tests, playtest log).</summary>
++    public static readonly List<string> Handed = new();
++    /// <summary>Is a fight on near the players (walk banter waits). Default: nothing hostile within 30 m.</summary>
++    public static Func<bool> InFight = DefaultInFight;
++    static bool _loaded, _installed;
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[companion talks] " + e); }
++
++    public static List<string> Load(string path = DataPath)
++    {
++        var errs = new List<string>();
++        _loaded = true; Rules.Clear();
++        if (!Godot.FileAccess.FileExists(path)) { errs.Add("companion talks: " + path + " not found"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
++            var r = doc.RootElement;
++            var ru = r.GetProperty("rules");
++            WalkSeconds = ru.GetProperty("walkSeconds").GetSingle(); WalkGapSeconds = ru.GetProperty("walkGapSeconds").GetSingle();
++            PlaceWatch.Reach = ru.GetProperty("placeReach").GetSingle();
++            static string[] A(JsonElement e, string k) => e.GetProperty(k).EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
++            foreach (var t in r.GetProperty("talks").EnumerateArray())
++            {
++                var acts = t.GetProperty("acts");
++                Rules.Add(new Rule(t.GetProperty("id").GetString() ?? "", t.GetProperty("when").GetString() ?? "", A(t, "who"), A(t, "need"),
++                    t.GetProperty("tier").GetInt32(), acts[0].GetInt32(), acts[1].GetInt32(), t.GetProperty("at").GetString() ?? "",
++                    t.GetProperty("after").GetString() ?? "", t.GetProperty("romance").GetBoolean(), t.GetProperty("prio").GetInt32()));
++            }
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("companion talks: " + ex.Message); }
++        return errs;
++    }
++
++    public static int Act => Bounties.Act;
++    /// <summary>Bond tier 1-4 from the trust word (Wary, Steady, Close, Sworn).</summary>
++    public static int Tier(string id) => Array.IndexOf(CompanionRules.Words, CompanionRules.Word(id)) + 1;
++    static string Played(string id) => "scene." + id;
++
++    /// <summary>Could this rule's talk play now (party, tier, act, its needs and the file's own need)?</summary>
++    public static bool Open(Rule r, int? act = null)
++    {
++        int a = act ?? Act;
++        if (a < r.ActFrom || a > r.ActTo || StoryFlags.Has(Played(r.Id))) return false;
++        if (!r.Who.All(CompanionRules.InParty) || r.Who.Any(w => Tier(w) < r.Tier)) return false;
++        if (r.Romance && !AgeStage.RomanceAllowed()) return false;
++        return r.Need.All(QuestCheck.Holds) && Dialogue.Playable(r.Id);
++    }
++
++    /// <summary>The talk to play for a trigger, or null. Rest: the queued reactions first, then the highest rule.</summary>
++    public static string Pick(string when, string key = "", int? act = null)
++    {
++        Ensure();
++        var open = Rules.Where(r => r.When == when && (when != "at" || r.At == key) && (when != "after" || r.After == key) && Open(r, act))
++            .OrderBy(r => r.Prio).ThenBy(r => r.Id).ToList();
++        return open.FirstOrDefault()?.Id;
++    }
++
++    /// <summary>Hand a talk to the game (or keep it pending). True if handed.</summary>
++    public static bool Hand(string id)
++    {
++        if (string.IsNullOrEmpty(id)) return false;
++        Handed.Add(id);
++        if (Play != null && Play(id)) return true;
++        if (!Pending.Contains(id)) Pending.Add(id);
++        return true;
++    }
++
++    /// <summary>A rest: the queued reactions and farewells (all of them, they are short), then at most one rule talk.</summary>
++    public static List<string> OnRest(int? act = null)
++    {
++        var got = new List<string>();
++        foreach (var t in CompanionRules.AtRest()) { Hand(t); got.Add(t); }
++        if (Pick("rest", "", act) is { } pick) { Hand(pick); got.Add(pick); }
++        return got;
++    }
++
++    /// <summary>The flags the story files and combat read but nothing set (audit 12/04): party.with.&lt;id&gt; while a companion
++    /// travels with you, and companion.&lt;id&gt;.payoff30 / payoff60 once their trust has reached 30 / 60 (kept after).</summary>
++    public static void SyncFlags()
++    {
++        foreach (var id in CompanionRules.Ids)
++        {
++            string with = "party.with." + id;
++            bool inParty = CompanionRules.InParty(id);
++            if (inParty && !StoryFlags.Has(with)) StoryFlags.Set(with);
++            else if (!inParty && StoryFlags.Has(with)) StoryFlags.Clear(with);
++            float t = CompanionRules.Trust(id);
++            if (t >= 30f && !StoryFlags.Has($"companion.{id}.payoff30")) StoryFlags.Set($"companion.{id}.payoff30");
++            if (t >= 60f && !StoryFlags.Has($"companion.{id}.payoff60")) StoryFlags.Set($"companion.{id}.payoff60");
++        }
++    }
++
++    public static string OnPlace(string place) { var t = Pick("at", place); if (t != null) Hand(t); return t; }
++    public static string OnAfter(string what) { var t = Pick("after", what); if (t != null) Hand(t); return t; }
++    public static string OnWalk() { SyncFlags(); var t = Pick("walk"); if (t != null) Hand(t); return t; }
++
++    /// <summary>The game took a pending talk (or it ended).</summary>
++    public static void Took(string id) => Pending.Remove(id);
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Ensure();
++        StoryFlags.FlagSet += f => { if (f.StartsWith("rest.")) { SyncFlags(); OnRest(); } };
++        CompanionRules.TrackChanged += (_, _, _, _) => SyncFlags();
++        WorldState.Hook();
++        WorldState.Changed += (key, _) => { if (key.StartsWith("party.slot")) SyncFlags(); };
++        Encounters.Ended += (enc, outcome) => { if (outcome is "won" or "spared") OnAfter(enc); };
++        Dialogue.Ended += id =>
++        {
++            Took(id);
++            if (Rules.Any(r => r.Id == id)) StoryFlags.Set(Played(id));   // heard, whoever played it
++            OnAfter(id);
++        };
++        PlaceWatch.Arrived += p => OnPlace(p);
++    }
++
++    static bool DefaultInFight()
++    {
++        if (Engine.GetMainLoop() is not SceneTree tree) return false;
++        var players = tree.GetNodesInGroup("player").OfType<Node3D>().ToList();
++        return tree.GetNodesInGroup("enemy").OfType<Remiris.AI.EnemyAI>().Any(e => GodotObject.IsInstanceValid(e) && e.Health != null && !e.Health.IsDead
++            && players.Any(p => p.GlobalPosition.DistanceTo(e.GlobalPosition) < 30f));
++    }
++
++    /// <summary>The companion arcs: every companion has each beat, every rule's talk exists, the night cuts to black.</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        var ids = new HashSet<string>(Dialogue.Ids());
++        foreach (var r in Rules)
++        {
++            if (!ids.Contains(r.Id)) errs.Add($"companion talks: {r.Id} has no talk file");
++            if (r.When is not ("rest" or "walk" or "at" or "after")) errs.Add($"companion talks: {r.Id} when {r.When}");
++            foreach (var w in r.Who) if (!CompanionRules.Ids.Contains(w)) errs.Add($"companion talks: {r.Id} names unknown companion {w}");
++            if (r.When == "at" && WorldMap.Places.All(p => p.Id != r.At) && WorldMap.Districts.All(d => d.Id != r.At)) errs.Add($"companion talks: {r.Id} plays at unknown place {r.At}");
++            foreach (var c in r.Need) if (QuestCheck.Problem(c) is string why) errs.Add($"companion talks: {r.Id} need {c}: {why}");
++        }
++        foreach (var c in CompanionRules.Ids)
++        {
++            // the arc: camp talks, the personal quest, the romance, and an ending payoff
++            foreach (var beat in new[] { $"ct_{c}_1", $"ct_{c}_2", $"ct_{c}_3", $"ct_{c}_4", $"pq_{c}_1", $"pq_{c}_2", $"pq_{c}_3", $"rm_{c}_spark", $"rm_{c}_commit", $"rm_{c}_night" })
++                if (!Rules.Any(r => r.Id == beat)) errs.Add($"companion talks: {c} has no rule for {beat}");
++            foreach (var t in new[] { "dying", "taken", "claimed", "leave" }) if (!ids.Contains($"fw_{c}_{t}")) errs.Add($"companion talks: {c} has no fw_{c}_{t}");
++            if (!QuestLog.Loaded || !QuestLog.All.Values.Any(q => q.Id.StartsWith("q_comp_" + c))) errs.Add($"companion talks: {c} has no personal quest file");
++            if (c != "wade" && !ids.Contains($"ep_vessel_{c}")) errs.Add($"companion talks: {c} has no Parting vessel epilogue");
++            var night = Dialogue.Load($"rm_{c}_night", new List<string>());
++            if (night != null && !night.Nodes.ContainsKey("fade")) errs.Add($"companion talks: rm_{c}_night has no 'fade' node (romance cuts to black)");
++        }
++        int pairs = Rules.Count(r => r.Id.StartsWith("cb_"));
++        if (pairs != 20) errs.Add($"companion talks: {pairs} pair conversations, wanted 20");
++        return errs;
++    }
++}
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: sets ws.place to the map place or district a player reaches (within
++/// <see cref="Reach"/> m), so "at:" quest steps and place talks happen. Sticky: it stays until the next place.</summary>
++public partial class PlaceWatch : Node
++{
++    public static float Reach = 60f;
++    public static event Action<string> Arrived;
++    double _t, _walk, _sinceWalk = 9999;
++
++    /// <summary>The place at a map point ("" = none).</summary>
++    public static string PlaceAt(float x, float z)
++    {
++        string best = ""; float bd = Reach * Reach;
++        foreach (var p in WorldMap.Places) { float d = (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z); if (d <= bd) { bd = d; best = p.Id; } }
++        foreach (var p in WorldMap.Districts) { float d = (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z); if (d <= bd) { bd = d; best = p.Id; } }
++        return best;
++    }
++
++    /// <summary>Note a place reached (tests call it). True when it changed.</summary>
++    public static bool Reached(string place)
++    {
++        if (string.IsNullOrEmpty(place) || WorldState.Get("place") == place) return false;
++        WorldState.Set("place", place);
++        Arrived?.Invoke(place);
++        QuestCampaign.Poke();
++        return true;
++    }
++
++    public override void _Process(double delta)
++    {
++        _sinceWalk += delta;
++        _t += delta;
++        if (_t < 1.0) return;
++        double step = _t; _t = 0;
++        if (WorldMap.PlayerAt?.Invoke() is { } at) Reached(PlaceAt(at.x, at.z));
++        // walk banter: 20 s with no fight, one per gap
++        if (CompanionRules.Party.Length < 2 || (CompanionTalks.InFight?.Invoke() ?? false)) { _walk = 0; return; }
++        _walk += step;
++        if (_walk >= CompanionTalks.WalkSeconds && _sinceWalk >= CompanionTalks.WalkGapSeconds && CompanionTalks.OnWalk() != null) { _sinceWalk = 0; _walk = 0; }
++    }
++}
+diff --git a/scripts/Remiris/Systems/RoadEvents.cs b/scripts/Remiris/Systems/RoadEvents.cs
+index 82320f32..d965f0ae 100644
+--- a/scripts/Remiris/Systems/RoadEvents.cs
++++ b/scripts/Remiris/Systems/RoadEvents.cs
+@@ -56,6 +56,21 @@ public static class RoadEvents
+     /// <summary>The combat thread's stage; null = the plain <see cref="BountyStage"/>.</summary>
+     public static Func<Node, string, Vector3, Node3D, object> Stage;
+     public static event Action<string, string> Ended;   // (event id, "won" | "helped" | "lost" | "lapsed")
++    /// <summary>12/04 art (verge-art 0001): the event's road scene (glue: ProxyProps.RoadScene(parent, id, at, yawDeg)); null = none.</summary>
++    public static Func<Node, string, Vector3, float, Node> Scene;
++    /// <summary>Sets the scene's look word as the event ends (glue: ProxyProps.SetAll(scene, word)).</summary>
++    public static Action<Node, string> Look;
++    public static Node LiveScene { get; private set; }
++    /// <summary>The look word an event's scene takes as it ends, by outcome ("" = leave it).</summary>
++    public static string LookFor(string id, string outcome) => (id, outcome) switch
++    {
++        ("storm_fire" or "dry_grassfire", "helped") => "doused",
++        ("storm_fire" or "dry_grassfire", _) => "burnt",
++        ("caravan_axle", "helped") => "fixed",
++        ("cult_prisoners", "won") => "freed",
++        ("cult_heralds", "won") => "ringing",
++        _ => "",
++    };
+ 
+     /// <summary>The live event ("" = none), where it is, how long a player has helped.</summary>
+     public static string Live { get; private set; } = "";
+@@ -226,6 +241,7 @@ public static class RoadEvents
+         Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f; Asked = false;
+         WorldState.Set(Prefix + id + ".day", day);
+         WorldState.Add(Prefix + "started");
++        LiveScene = root != null && Scene != null ? Scene(root, id, at, player != null ? Mathf.RadToDeg(player.GlobalRotation.Y) + 90f : 0f) : null;
+         player?.Post(e.Line + (!e.Fight && e.Hint.Length > 0 ? "\n" + e.Hint : ""));
+         if (!e.Fight) return null;
+         var enc = EncounterDef(id, act);
+@@ -260,6 +276,8 @@ public static class RoadEvents
+         var e = Get(Live);
+         string id = Live;
+         Live = ""; SinceLast = 0f; Helped = 0f;
++        if (LiveScene != null && GodotObject.IsInstanceValid(LiveScene) && LookFor(id, outcome) is { Length: > 0 } word) Look?.Invoke(LiveScene, word);
++        LiveScene = null;
+         if (e == null) return;
+         p ??= Player();
+         if (outcome is "won" or "helped")
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index b0f53682..6afde7b2 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -32,5 +32,7 @@ public partial class SystemsBoot : Node
+         AddChild(new FaunaWatch { Name = "FaunaWatch" });
+         RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
+         AddChild(new RoadWatch { Name = "RoadWatch" });
++        CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
++        AddChild(new PlaceWatch { Name = "PlaceWatch" });
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 83da1a9f..b6164534 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -39,6 +39,7 @@ public static class SystemsData
+         errs.AddRange(SmithWork.Validate());
+         errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
+         errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
++        errs.AddRange(CompanionTalks.Validate());   // 12/04: every companion arc has its beats and a way to play them
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 9c67d84a..0b1c650e 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -248,6 +248,7 @@ public partial class CoreLoopTest
+         SeaFaunaQuestTests();
+         RoadEventTests();
+         VergeTests();
++        CompanionTalkTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -859,6 +860,54 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+     }
+ 
++    void CompanionTalkTests()
++    {
++        // ---- 12/04 companion pass: camp talks by bond tier, the personal quest's opener, place scene and close, the romance
++        // spark, the trust-gated pair conversations on the road, and the flags those files read
++        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act; var play0 = CompanionTalks.Play; var age0 = AgeStage.Current;
++        var errs = CompanionTalks.Validate();
++        CompanionTalks.Install();
++        var played = new List<string>();
++        CompanionTalks.Play = id => { played.Add(id); return true; };
++        StoryFlags.ClearPrefix("companion."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "companion."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "party.");
++        StoryFlags.ClearPrefix("romance."); StoryFlags.ClearPrefix("party.with.");
++        foreach (var id in new[] { "ct_rhen_1", "ct_rhen_2", "ct_rhen_3", "pq_rhen_1", "pq_rhen_2", "pq_rhen_3", "rm_rhen_spark", "cb_rhen_kaelin_1" }) StoryFlags.Clear("scene." + id);
++        AgeStage.Set(Age.Teen);
++        StoryFlags.Set("companion.rhen.recruited"); StoryFlags.Set("companion.kaelin.recruited");
++        CompanionRules.Join("rhen", 3);
++        var r1 = CompanionTalks.OnRest(3);
++        bool camp = r1.Contains("ct_rhen_1") && StoryFlags.Has("party.with.rhen");
++        StoryFlags.Set("scene.ct_rhen_1");
++        camp &= CompanionTalks.OnRest(3).Count == 0;   // tier 2 not reached yet
++        CompanionRules.AddTrack("rhen", "lantern", 20); CompanionRules.AddTrack("rhen", "iron", 20);   // 40: Steady
++        camp &= CompanionTalks.OnRest(3).Contains("ct_rhen_2") && StoryFlags.Has("companion.rhen.payoff30");
++        // the personal quest: opener at a rest, the scene at the riders' camp, the close after the fight
++        StoryFlags.Set("scene.ct_rhen_2"); StoryFlags.Set("scene.ct_rhen_3");
++        bool pq = CompanionTalks.OnRest(4).Contains("pq_rhen_1") && QuestLog.All.TryGetValue("q_comp_rhen_riders_road", out var rq) && rq.Acts.Contains("4");
++        StoryFlags.Set("scene.pq_rhen_1");
++        played.Clear();
++        pq &= PlaceWatch.Reached("w_riders_camp") && played.Contains("pq_rhen_2") && QuestCheck.Holds("at:w_riders_camp");
++        StoryFlags.Set("scene.pq_rhen_2");
++        Encounters.Report("enc_pq_rhen", "won");
++        pq &= played.Contains("pq_rhen_3");
++        // romance: only for an adult, after the Test, at Steady
++        StoryFlags.Set("companion.rhen.test");
++        bool romance = !CompanionTalks.OnRest(4).Contains("rm_rhen_spark");
++        AgeStage.Set(Age.Adult);
++        romance &= CompanionTalks.OnRest(4).FirstOrDefault(t => t.StartsWith("rm_")) == "rm_rhen_spark";
++        // a pair conversation on the road: both in the party, both trusting 30+
++        CompanionRules.Join("kaelin", 4);
++        CompanionRules.AddTrack("kaelin", "lantern", 20); CompanionRules.AddTrack("kaelin", "iron", 20);
++        string walk = CompanionTalks.OnWalk();
++        bool pair = walk == "cb_rhen_kaelin_1" && StoryFlags.Has("party.with.kaelin") && StoryFlags.Has("companion.kaelin.payoff30");
++        CompanionRules.Leave("rhen"); CompanionRules.Leave("kaelin");
++        CompanionTalks.Play = play0; CompanionTalks.Pending.Clear(); AgeStage.Set(age0); QuestLog.Act = act0;
++        StoryFlags.Load(flags0);
++        Check(errs.Count == 0 && camp && pq && romance && pair,
++            "companions: camp talks play at a rest by bond tier, the personal quest opens at a rest and plays at its place and after its fight (Act 3 to 5), the romance spark waits for an adult and the Test, and the 20 pair conversations play on the road once both trust you",
++            $"errs=[{string.Join("; ", errs)}] camp={camp} pq={pq} romance={romance} pair={pair} ({walk}) played=[{string.Join(",", played)}]", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/tools/gen_companion_talks.py b/tools/gen_companion_talks.py
+new file mode 100644
+index 00000000..0abd1ca0
+--- /dev/null
++++ b/tools/gen_companion_talks.py
+@@ -0,0 +1,103 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04, companion quest pass. Writes data/companions/talk_rules.json: when each
++companion talk plays (Systems/CompanionTalks.cs reads it), and imports the story thread's companion files the game did
++not have yet: the five personal quests (q_comp_*), their fight talks (qd_enc_pq_*) and the 20 trust-gated pair
++conversations for camp and road (cb_<a>_<b>_1/2).
++
++The audit found (vault Claude/systems/Companion_quest_pass_v1_OPTION.md): camp talks, personal-quest openers, the
++romance track and the pair conversations were written but nothing played them; the queued reactions (CompanionRules)
++were never handed out at a rest; the personal quests' place scenes had no trigger; and the personal quests were Act 3
++only, so a late opener (Kaelin's needs her oath) fell outside its act. Rules here, from the story thread's PLAY_WHEN:
++
++  rest   at a rest ("rest.*" flag) with the companion in the party; one talk a rest, in the priority order below
++  walk   on the road, both in the party, 20 s with no fight; one a walk gap
++  at     the player reaches a map place or district while the quest step is current
++  after  straight after a fight is won (or a talk ends)
++Bond tier = the trust word (Wary 1, Steady 2, Close 3, Sworn 4). Romance talks also need AgeStage.RomanceAllowed and
++never gate anything; the night cuts to black (fade-to-black, Oriid 12/02). Run: python3 tools/gen_companion_talks.py
++"""
++import json, os, re, shutil
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++STORY = "/mnt/project-files/v9-plan/scripts"
++COMPS = ["saiya", "rhen", "kaelin", "lirael", "wade"]
++PAIRS = [("saiya", "rhen"), ("saiya", "kaelin"), ("saiya", "lirael"), ("saiya", "wade"), ("rhen", "kaelin"), ("rhen", "lirael"),
++         ("rhen", "wade"), ("kaelin", "lirael"), ("kaelin", "wade"), ("lirael", "wade")]
++PQ = {"saiya": "q_comp_saiya_hummer", "rhen": "q_comp_rhen_riders_road", "kaelin": "q_comp_kaelin_mothers_day",
++      "lirael": "q_comp_lirael_four", "wade": "q_comp_wade_name_spared"}
++# where each personal quest's second scene plays (a map place or district); two places added to the map for it
++PQ_PLACE = {"saiya": "inkward", "rhen": "w_riders_camp", "kaelin": "gr_post", "lirael": "w_menders_lab", "wade": "w_old_castle"}
++# what opens each personal quest (PLAY_WHEN): the camp talk heard, plus the Test or the oath
++PQ_OPEN = {"saiya": ["scene.ct_saiya_2", "companion.saiya.test"], "rhen": ["scene.ct_rhen_3"], "kaelin": ["scene.ct_kaelin_4", "companion.kaelin.oath"],
++           "lirael": ["scene.ct_lirael_3"], "wade": ["companion.wade.oath"]}
++PQ_FIGHT = {"saiya": "enc_pq_saiya", "rhen": "enc_pq_rhen", "lirael": "enc_pq_lirael"}
++PQ_ACTS = {"saiya": ["3", "4", "5"], "rhen": ["3", "4", "5"], "kaelin": ["3", "4", "5"], "lirael": ["3", "4", "5"], "wade": ["4", "5"]}
++
++PRIORITY = {"fw": 0, "rm": 1, "rx": 2, "pq": 3, "ct": 4, "cb": 5}
++
++
++def R(id, when, who, need=(), tier=0, acts=(1, 5), at="", after="", romance=False, prio=None):
++    return {"id": id, "when": when, "who": list(who), "need": list(need), "tier": tier, "acts": list(acts), "at": at, "after": after,
++            "romance": romance, "prio": PRIORITY[id.split("_")[0]] if prio is None else prio}
++
++
++def rules():
++    out = []
++    for c in COMPS:
++        # camp talks: one tier at a time, each after the last; the fourth after the oath
++        for n in range(1, 5):
++            need = [f"!scene.ct_{c}_{n}"] + ([f"scene.ct_{c}_{n - 1}"] if n > 1 else []) + ([f"companion.{c}.oath"] if n == 4 else [])
++            out.append(R(f"ct_{c}_{n}", "rest", [c], need, tier=n))
++        # the personal quest: opener at rest, the place scene, the close after the fight (or after the place scene)
++        out.append(R(f"pq_{c}_1", "rest", [c], ["!scene.pq_%s_1" % c] + PQ_OPEN[c], acts=(int(PQ_ACTS[c][0]), 5)))
++        out.append(R(f"pq_{c}_2", "at", [c], [f"scene.pq_{c}_1", f"!scene.pq_{c}_2"], at=PQ_PLACE[c]))
++        after = PQ_FIGHT.get(c, f"pq_{c}_2")
++        out.append(R(f"pq_{c}_3", "after", [c], [f"scene.pq_{c}_2", f"!scene.pq_{c}_3"], after=after))
++        # romance: spark after the Test at Steady, commit after the oath and the fourth camp talk, one night in Act 4
++        out.append(R(f"rm_{c}_spark", "rest", [c], [f"companion.{c}.test", f"!romance.{c}.spark", f"!romance.{c}.closed"], tier=2, romance=True))
++        out.append(R(f"rm_{c}_commit", "rest", [c], [f"companion.{c}.oath", f"scene.ct_{c}_4" if c != "wade" else f"scene.pq_{c}_3",
++                                                     f"romance.{c}.spark", f"!romance.{c}", f"!romance.{c}.closed"], romance=True))
++        out.append(R(f"rm_{c}_night", "rest", [c], [f"romance.{c}", f"!romance.{c}.night"], acts=(4, 4), romance=True))
++    for a, b in PAIRS:
++        for n, tier in ((1, 2), (2, 3)):
++            out.append(R(f"cb_{a}_{b}_{n}", "walk", [a, b], [f"!scene.cb_{a}_{b}_{n}"] + ([f"scene.cb_{a}_{b}_1"] if n == 2 else []), tier=tier))
++    return out
++
++
++def load(p):
++    s = open(p, encoding="utf-8").read()
++    return json.loads(re.sub(r"^\s*//.*$", "", s, flags=re.M))
++
++
++def main():
++    dlg = os.path.join(ROOT, "data/dialogue")
++    # imports from the story thread (its files win; the acts are widened here: a late opener must still find its quest)
++    for c, qid in PQ.items():
++        src = os.path.join(STORY, "quests", qid + ".json")
++        q = load(src)
++        q["acts"] = PQ_ACTS[c]
++        with open(os.path.join(ROOT, "data/quests", qid + ".json"), "w", encoding="utf-8") as fh:
++            fh.write("// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).\n")
++            fh.write(json.dumps(q, indent=2, ensure_ascii=False) + "\n")
++        for t in q.get("talk", []):
++            for folder in ("quest_talk", "companions"):
++                p = os.path.join(STORY, folder, t + ".json")
++                if os.path.exists(p) and not os.path.exists(os.path.join(dlg, t + ".json")): shutil.copy(p, dlg)
++    for a, b in PAIRS:
++        for n in (1, 2):
++            shutil.copy(os.path.join(STORY, "companion_banter2", f"cb_{a}_{b}_{n}.json"), dlg)
++    rs = rules()
++    missing = [r["id"] for r in rs if not os.path.exists(os.path.join(dlg, r["id"] + ".json"))]
++    assert not missing, missing
++    data = {"_comment": "[DRAFT - Claude] generated by tools/gen_companion_talks.py (quests thread 12/04). Edit the tool.",
++            "schemaVersion": 1, "status": "DRAFT",
++            "rules": {"tiers": {"Wary": 1, "Steady": 2, "Close": 3, "Sworn": 4}, "walkSeconds": 20, "walkGapSeconds": 240, "placeReach": 60,
++                      "oneRestTalk": True, "priority": "fw, rm, rx (queued), pq, ct, cb"},
++            "talks": rs}
++    with open(os.path.join(ROOT, "data/companions/talk_rules.json"), "w", encoding="utf-8") as fh:
++        json.dump(data, fh, indent=1); fh.write("\n")
++    print(f"{len(rs)} companion talk rules; imported {len(PQ)} personal quests and {len(PAIRS) * 2} pair conversations")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index 36bc76ff..f588428a 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -49,6 +49,8 @@ REGION_AT = {
+ SITE_REGION = {"w_lab_hoarfrost": "ice_range", "w_ws_ice": "ice_range", "w_lab_draw": "frostshatter_peaks", "w_warren_falls": "frostshatter_peaks",
+                "rc_road": "frostshatter_peaks", "w_ring_tower": "old_castle", "rc_shrine": "verdant_crowns",
+                "w_dam": "twin_mirrors", "rc_dam": "twin_mirrors", "w_camp_tallow_men": "twin_mirrors"}
++EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless_reach"),     # Rhen's personal quest, at the Hem
++                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks")]   # Lirael's, rq_rf_5
+ HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
+ 
+ DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),
+@@ -102,6 +104,9 @@ def main():
+             continue
+         if s["id"] == "w_city": continue
+         places.append({"id": s["id"], "name": clean(s["name"]), "kind": k, "at": [x, z], "region": reg})
++    # 12/04 quests thread (companion pass): quest sites with no block-out yet, so their scenes have a place to play
++    for pid, name, x, z, reg in EXTRA_PLACES:
++        places.append({"id": pid, "name": name, "kind": "site", "at": [x, z], "region": reg})
+ 
+     districts = []
+     for did, name, ang, r in DISTRICTS:
+diff --git a/tools/gen_rabbit_quests.py b/tools/gen_rabbit_quests.py
+index 7c31239a..191b4701 100644
+--- a/tools/gen_rabbit_quests.py
++++ b/tools/gen_rabbit_quests.py
+@@ -24,6 +24,8 @@ import json, os
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ HEAD = "// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.\n"
+ GATE = "labyrinth.rabbit_way"
++# 12/04 story thread talk (vault a2afad3, quest_talk/index_batch6_rabbit.json); files ship in data/dialogue/.
++TALK = {"q_rf_sq_stores": ["qd_rf_sq_stores_open", "qd_rf_sq_stores_turn"], "q_rf_sq_snares": ["qd_rf_sq_snares_open", "qd_enc_rf_sq_snares_in", "qd_enc_rf_sq_snares_after", "qd_rf_sq_snares_turn"], "q_rf_sq_forgets": ["qd_rf_sq_forgets_open", "qd_rf_sq_forgets_tale", "qd_rf_sq_forgets_turn"], "q_rf_sq_left": ["qd_rf_sq_left_open", "qd_enc_rf_sq_left_in", "qd_enc_rf_sq_left_after", "qd_rf_sq_left_gate"], "q_rf_sq_hungry": ["qd_rf_sq_hungry_open", "qd_enc_rf_sq_hungry_in", "qd_enc_rf_sq_hungry_after", "qd_rf_sq_hungry_turn"]}
+ 
+ 
+ def F(kind, n=1, boss=False, note=None):
+@@ -33,9 +35,9 @@ def F(kind, n=1, boss=False, note=None):
+ QUESTS = [
+     {
+         "id": "q_rf_sq_stores", "title": "Winter Stores", "acts": ["3", "4", "5"],
+-        "met": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
++        "met": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+         "steps": [("s1", "Bring meat up to the Warren. Whatever you can carry.", ["has:meat"])],
+-        "told": "Give Brannoch the meat, and see who it goes to.",
++        "told": "Give Hobb the meat, and see who it goes to.",
+         "reward": {"xp": "S", "marks": "S"},
+     },
+     {
+@@ -96,7 +98,7 @@ def main():
+         steps += [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]]
+         steps += [{"id": "told", "goal": q["told"], "done": [f"quest.{key}.told"]}]
+         d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "frostshatter_peaks",
+-             "heard": [], "start": [GATE], "talk": [], "steps": steps, "done_sets": [f"quest.{key}.done"], "reward": q["reward"],
++             "heard": [], "start": [GATE], "talk": TALK.get(q["id"], []), "steps": steps, "done_sets": [f"quest.{key}.done"], "reward": q["reward"],
+              "bot": {"main": "do", "evil": "do"}}
+         with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
+         if "fight" in q:
+-- 
+2.43.0
+

@@ -1,0 +1,680 @@
+From 369d804efa18c199e609e7d2a8a8ebeb06d47255 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 03:39:37 +0000
+Subject: [PATCH] v9: loot art hooks - pack page, armour per seat dressed on
+ the body, icon hooks, Keeper weapons in hand [DRAFT]
+
+- Growth: seat 2 wears its own body armour (gear.worn.body.p2), guard per seat, WornChanged
+  event and a Dress hook called on wear and on Apply (art glue binds it to ArmourLook.Wear/Strip).
+- ItemArt.Icon hook (art glue binds UiKit.IconRect) with grade rims: smith grade for gear,
+  relic for labyrinth and captain uniques. Merchant, smith and the new pack page show icons.
+- PackPage (Pause > PACK): armour, weapons, trinkets, foe parts; wear / take off armour,
+  take a Keeper's weapon into the hands' kit (ItemDatabase twin, same id).
+- Worn armour cannot be sold out from under you. Co-op partner gets Growth.Apply on join.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ scripts/Remiris/Coop/CoopSession.cs          |   1 +
+ scripts/Remiris/Items/ItemDatabase.cs        |  28 ++++
+ scripts/Remiris/Systems/Growth.cs            |  33 +++-
+ scripts/Remiris/Systems/ItemArt.cs           |  33 ++++
+ scripts/Remiris/Systems/Items.cs             |   9 +-
+ scripts/Remiris/Systems/Loot.cs              |   2 +-
+ scripts/Remiris/Systems/Merchants.cs         |   1 +
+ scripts/Remiris/Systems/NgPlus.cs            |   2 +-
+ scripts/Remiris/Systems/PackGear.cs          |  40 +++++
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  48 ++++++
+ scripts/Remiris/UI/MerchantPage.cs           |  26 +++-
+ scripts/Remiris/UI/PackPage.cs               | 156 +++++++++++++++++++
+ scripts/Remiris/UI/PauseMenu.cs              |  12 +-
+ scripts/Remiris/UI/SmithPage.cs              |   9 +-
+ 14 files changed, 382 insertions(+), 18 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/ItemArt.cs
+ create mode 100644 scripts/Remiris/Systems/PackGear.cs
+ create mode 100644 scripts/Remiris/UI/PackPage.cs
+
+diff --git a/scripts/Remiris/Coop/CoopSession.cs b/scripts/Remiris/Coop/CoopSession.cs
+index f6eb0fe..136985b 100644
+--- a/scripts/Remiris/Coop/CoopSession.cs
++++ b/scripts/Remiris/Coop/CoopSession.cs
+@@ -192,6 +192,7 @@ public partial class CoopSession : Node
+         P1.GetParent().AddChild(p2);
+         p2.GlobalPosition = Beside();
+         P2 = p2;
++        Remiris.Systems.Growth.Apply(p2);   // 12/04 loot art: the partner's own body armour, its guard and its look
+         p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post(CoopText.PartnerDown(CoopText.P2)); return true; };
+         P1.DeathOverride = () =>
+         {
+diff --git a/scripts/Remiris/Items/ItemDatabase.cs b/scripts/Remiris/Items/ItemDatabase.cs
+index 324a446..99ee545 100644
+--- a/scripts/Remiris/Items/ItemDatabase.cs
++++ b/scripts/Remiris/Items/ItemDatabase.cs
+@@ -1,3 +1,4 @@
++using Godot;
+ using System.Collections.Generic;
+ using Remiris.Shared;
+ 
+@@ -173,6 +174,7 @@ public static class ItemDatabase
+             EffectAmount = Constants.HealCommitAmount
+         });
+         AddV55();
++        AddLootWeapons();
+     }
+ 
+     static void AddV55()
+@@ -203,4 +205,30 @@ public static class ItemDatabase
+     }
+ 
+     static void Add(ItemDefinition d) { d.Name = Remiris.Systems.ItemText.Name(d.Id, d.Name); _defs[d.Id] = d; }
++    public static bool Has(string id) { Initialize(); return id != null && _defs.ContainsKey(id); }
++
++    /// <summary>[DRAFT - Claude] quests thread 12/04: the loot weapons (labyrinth Keepers' weapons, Ysgar's cleaver) get a twin
++    /// here with the same id, so the pack can put one in hand and the smith grades it under that id. A Keeper's weapon hits a
++    /// quarter harder than the shop weapon of its family (one-handed, even the blunt ones); a heavy one swings slower.</summary>
++    static void AddLootWeapons()
++    {
++        foreach (var d in Remiris.Systems.Items.Defs.Values)
++        {
++            if (!d.FromLoot || d.Kind != "weapon" || _defs.ContainsKey(d.Id)) continue;
++            var (cls, dmg, size) = d.Family switch
++            {
++                "pierce" => (WeaponClass.Pierce, 21f, new Vector2I(1, 4)),
++                "jab" => (WeaponClass.Jab, 15f, new Vector2I(1, 2)),
++                "blunt" => (WeaponClass.Blunt, 30f, new Vector2I(1, 3)),
++                _ => (WeaponClass.Slash, 25f, new Vector2I(1, 3)),
++            };
++            bool heavy = d.Weight >= 4f;
++            Add(new()
++            {
++                Id = d.Id, Name = d.Name, Short = d.Name.Split(' ')[^1], Category = ItemCategory.Weapon, Class = cls, Size = size,
++                Weight = d.Weight, Damage = heavy ? dmg * 1.2f : dmg, SwingTimeMult = heavy ? 1.2f : 1f, ReachMult = d.Family == "pierce" ? 1.2f : 1f,
++                Magnetic = d.Family != "blunt",
++            });
++        }
++    }
+ }
+diff --git a/scripts/Remiris/Systems/Growth.cs b/scripts/Remiris/Systems/Growth.cs
+index 8dc2842..3513c1a 100644
+--- a/scripts/Remiris/Systems/Growth.cs
++++ b/scripts/Remiris/Systems/Growth.cs
+@@ -113,7 +113,7 @@ public static class Growth
+         WeaponMovesets.Extend = ExtendString;
+         Smith.GradeCap = (id, line) => line == Smith.Line.Weapon ? QualityCaps.GetValueOrDefault(Quality(id), Smith.MaxGrade(line)) : Smith.MaxGrade(line);
+         Smith.PriceMult = () => 1f - PresenceDiscount;
+-        if (!_installed) { CompanionRules.TrackChanged += OnTrack; _installed = true; }
++        if (!_installed) { CompanionRules.TrackChanged += OnTrack; WorldState.Changed += OnWorldChanged; _installed = true; }
+     }
+ 
+     // ---------------------------------------------------------------- soul level and attribute points
+@@ -221,20 +221,41 @@ public static class Growth
+     }
+ 
+     // ---------------------------------------------------------------- armour
+-    public static string Worn => WorldState.Get(WornKey);
+-    public static void Wear(string itemId) => WorldState.Set(WornKey, itemId ?? "");
++    /// <summary>12/04 loot art: seat 2 (the co-op partner) wears its own body armour, kept in the host's world like the seat 2 purse.</summary>
++    public const string WornKeyP2 = "gear.worn.body.p2";
++    public static string WornKeyOf(int seat) => seat == 1 ? WornKeyP2 : WornKey;
++    public static string Worn => WornOf(0);
++    public static string WornOf(int seat) => WorldState.Get(WornKeyOf(seat));
++    public static void Wear(string itemId, int seat = 0) => WorldState.Set(WornKeyOf(seat), itemId ?? "");
++    /// <summary>Raised when a seat's body armour changes (a wear, a strip, a load): (seat, item id or "").</summary>
++    public static event Action<int, string> WornChanged;
++    /// <summary>Puts the worn armour's look on a body ("" = strip it). Empty here; the art glue binds it to ArmourLook.Wear/Strip.</summary>
++    public static Action<Godot.Node3D, string> Dress;
+     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
+-    public static float Guard { get { Ensure(); var w = Worn; return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); } }
++    public static float Guard => GuardOf(0);
++    public static float GuardOf(int seat) { Ensure(); var w = WornOf(seat); return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); }
++
++    static void OnWorldChanged(string key, string value)
++    {
++        int seat = key == WornKey ? 0 : key == WornKeyP2 ? 1 : -1;
++        if (seat < 0) return;
++        WornChanged?.Invoke(seat, value ?? "");
++        if (Dress == null || Godot.Engine.GetMainLoop() is not Godot.SceneTree tree) return;
++        foreach (var n in tree.GetNodesInGroup("player"))
++            if (n is Remiris.Player.PlayerController p && p.Seat == seat && Godot.GodotObject.IsInstanceValid(p)) Dress(p, value ?? "");
++    }
+ 
+     /// <summary>Wraps the player's damage and incoming multipliers once (like Story/Upgrades). Safe to call again.</summary>
+     public static void Apply(Remiris.Player.PlayerController p)
+     {
+         Install();
+-        if (p == null || !Godot.GodotObject.IsInstanceValid(p) || p.Health == null || p.Combat == null || !_applied.Add(p.GetInstanceId())) return;
++        if (p == null || !Godot.GodotObject.IsInstanceValid(p)) return;
++        Dress?.Invoke(p, WornOf(p.Seat));   // the armour's look, every time (a wear, a load, a seat joining)
++        if (p.Health == null || p.Combat == null || !_applied.Add(p.GetInstanceId())) return;
+         var dmg = p.Combat.ExtraDamageMult;
+         p.Combat.ExtraDamageMult = () => (dmg?.Invoke() ?? 1f) * StatDamageMult(p.Combat.Weapon);
+         var inc = p.Health.IncomingMultiplier;
+-        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - Guard);
++        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - GuardOf(p.Seat));
+     }
+ 
+     // ---------------------------------------------------------------- trust payoffs
+diff --git a/scripts/Remiris/Systems/ItemArt.cs b/scripts/Remiris/Systems/ItemArt.cs
+new file mode 100644
+index 0000000..c93986f
+--- /dev/null
++++ b/scripts/Remiris/Systems/ItemArt.cs
+@@ -0,0 +1,33 @@
++using System;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: the hook the pages use to show an item's icon, so the pack, the merchant's
++/// counter and the smith can show the art thread's icons (UiKit.IconRect, with the grade's rim) without this code needing
++/// that patch. Empty until the art glue binds <see cref="Icon"/>; with nothing bound the pages show text only.
++/// Grades: the smith's grade names in lower case (plain .. storied) for weapons and armour, "relic" for the labyrinth and
++/// captain uniques, none for everything else.</summary>
++public static class ItemArt
++{
++    /// <summary>(item id, size in px, grade or null) -> an icon control. Glue: UiKit.IconRect("item:" + id, size, grade).</summary>
++    public static Func<string, float, string, Godot.Control> Icon;
++
++    public static bool Graded(Items.Def d) => d != null && (d.Kind is "weapon" or "armour" || d.Slot == "body");
++
++    public static string GradeOf(string id)
++    {
++        var d = Items.Get(id);
++        if (d == null)   // a hands' grid item (weapon_street_cleaver, plate_vest): graded by the smith under its own id
++            return Remiris.Items.ItemDatabase.Has(id) && Smith.Upgradable(Remiris.Items.ItemDatabase.Get(id)) ? Smith.GradeName(Smith.Grade(id)).ToLowerInvariant() : null;
++        Loot.Ensure();
++        if (d.Source.StartsWith("labyrinth") || Loot.Captains.ContainsValue(id)) return "relic";
++        return Graded(d) ? Smith.GradeName(Smith.Grade(id)).ToLowerInvariant() : null;
++    }
++
++    /// <summary>The icon for an item, or null when no art is bound or the item is unknown.</summary>
++    public static Godot.Control Make(string id, float size)
++    {
++        if (Icon == null || string.IsNullOrEmpty(id)) return null;
++        try { return Icon(id, size, GradeOf(id)); } catch (Exception) { return null; }
++    }
++}
+diff --git a/scripts/Remiris/Systems/Items.cs b/scripts/Remiris/Systems/Items.cs
+index 386b770..2efd329 100644
+--- a/scripts/Remiris/Systems/Items.cs
++++ b/scripts/Remiris/Systems/Items.cs
+@@ -30,6 +30,9 @@ public static class Items
+         /// <summary>12/04 loot (data/items/loot_items.json): worn slot ("body", "trinket"), body armour's guard, the act it
+         /// is meant for, what it does, where it comes from, and whether only a fence will buy it.</summary>
+         public string Slot = "", Does = "", Source = "";
++        /// <summary>A weapon's family (slash, pierce, jab, blunt); FromLoot = read from loot_items.json (its weapons get a grid twin, see ItemDatabase).</summary>
++        public string Family = "";
++        public bool FromLoot;
+         public float Guard;
+         public int Act;
+         public bool FenceOnly;
+@@ -52,11 +55,11 @@ public static class Items
+         _defs = new();
+         if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing (items work, but every id is unknown)"); return errs; }
+         ReadFile(DataPath, errs);
+-        foreach (var x in ExtraPaths) if (FileAccess.FileExists(x)) ReadFile(x, errs);
++        foreach (var x in ExtraPaths) if (FileAccess.FileExists(x)) ReadFile(x, errs, loot: true);
+         return errs;
+     }
+ 
+-    static void ReadFile(string DataPath, List<string> errs)
++    static void ReadFile(string DataPath, List<string> errs, bool loot = false)
+     {
+         var v = Json.ParseString(string.Join("\n", FileAccess.GetFileAsString(DataPath).Split('\n').Where(l => !l.TrimStart().StartsWith("//"))));
+         if (v.VariantType != Variant.Type.Dictionary || !v.AsGodotDictionary().ContainsKey("items")) { errs.Add($"{DataPath}: no items list"); return; }
+@@ -76,7 +79,7 @@ public static class Items
+                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
+                 NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
+                 NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
+-                Slot = S("slot"), Does = S("does"), Source = S("source"),
++                Slot = S("slot"), Does = S("does"), Source = S("source"), Family = S("family"), FromLoot = loot,
+                 Guard = o.ContainsKey("guard") && o["guard"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["guard"].AsDouble() : 0f,
+                 Act = o.ContainsKey("act") && o["act"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["act"].AsDouble() : 0,
+                 FenceOnly = o.ContainsKey("fenceOnly") && o["fenceOnly"].AsBool(),
+diff --git a/scripts/Remiris/Systems/Loot.cs b/scripts/Remiris/Systems/Loot.cs
+index e25f07a..9ad4dc4 100644
+--- a/scripts/Remiris/Systems/Loot.cs
++++ b/scripts/Remiris/Systems/Loot.cs
+@@ -36,7 +36,7 @@ public static class Loot
+     public static Drop Last { get; private set; }
+     static bool _loaded, _installed;
+ 
+-    static void Ensure() { if (!_loaded) Load(); }
++    internal static void Ensure() { if (!_loaded) Load(); }
+ 
+     public static List<string> Load(string path = DataPath)
+     {
+diff --git a/scripts/Remiris/Systems/Merchants.cs b/scripts/Remiris/Systems/Merchants.cs
+index 99e1ce7..dabeeb7 100644
+--- a/scripts/Remiris/Systems/Merchants.cs
++++ b/scripts/Remiris/Systems/Merchants.cs
+@@ -140,6 +140,7 @@ public static class Merchants
+         var d = Of(district); var it = Items.Get(item);
+         if (d == null || it == null || it.Unsellable || it.Price <= 0) return 0;
+         if (it.FenceOnly && !d.Fence) return 0;
++        if (PackGear.HeldByWear(item)) return 0;   // the armour on your back is not for sale
+         if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate));
+         return Purse.SellPrice(it.Price, fence: d.Fence);
+     }
+diff --git a/scripts/Remiris/Systems/NgPlus.cs b/scripts/Remiris/Systems/NgPlus.cs
+index 95ad0c3..bc1a454 100644
+--- a/scripts/Remiris/Systems/NgPlus.cs
++++ b/scripts/Remiris/Systems/NgPlus.cs
+@@ -140,7 +140,7 @@ public static class NgPlus
+     }
+ 
+     // ---------------------------------------------------------------- carry
+-    static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey };
++    static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey, Growth.WornKeyP2 };
+     sealed class CarryData
+     {
+         public Dictionary<string, string> Values { get; set; } = new();
+diff --git a/scripts/Remiris/Systems/PackGear.cs b/scripts/Remiris/Systems/PackGear.cs
+new file mode 100644
+index 0000000..bba418d
+--- /dev/null
++++ b/scripts/Remiris/Systems/PackGear.cs
+@@ -0,0 +1,40 @@
++using System.Collections.Generic;
++using System.Linq;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: what the pack page does with gear. Body armour from the pack is worn
++/// (one body slot a seat; it stays in the pack, it can't be sold while worn); a loot weapon goes from the pack into the
++/// hands' grid (its twin in ItemDatabase, same id) so it can be wielded and taken to the smith.</summary>
++public static class PackGear
++{
++    public static bool IsBody(string id) => Items.Get(id) is { Slot: "body" };
++    public static bool IsLootWeapon(string id) => Items.Get(id) is { Kind: "weapon", FromLoot: true } && Remiris.Items.ItemDatabase.Has(id);
++
++    /// <summary>"" on success, else why not.</summary>
++    public static string Wear(string id, int seat = 0)
++    {
++        if (!IsBody(id)) return "That isn't worn on the body.";
++        if (!Items.Has(id)) return "You don't carry it.";
++        if (Growth.WornOf(seat) == id) { Growth.Wear("", seat); return ""; }   // wearing it already: take it off
++        Growth.Wear(id, seat);
++        return "";
++    }
++
++    /// <summary>Seats wearing this armour now.</summary>
++    public static IEnumerable<int> WornBy(string id) => new[] { 0, 1 }.Where(s => !string.IsNullOrEmpty(id) && Growth.WornOf(s) == id);
++
++    /// <summary>True when selling one would leave a worn armour with no body under it.</summary>
++    public static bool HeldByWear(string id) => WornBy(id).Count() >= Items.Count(id);
++
++    /// <summary>Move a loot weapon from the pack to the hands' grid. "" on success, else why not.</summary>
++    public static string TakeInHand(Remiris.Inventory.InventoryComponent inv, string id)
++    {
++        if (inv == null) return "No hands to hold it.";
++        if (!IsLootWeapon(id)) return "That isn't held.";
++        if (!Items.Take(id, 1)) return "You don't carry it.";
++        if (inv.TryAdd(Remiris.Items.ItemDatabase.Create(id))) return "";
++        Items.Give(id, 1);
++        return "No room in your hands' kit.";
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 49ec7d9..624ded9 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -243,6 +243,7 @@ public partial class CoreLoopTest
+         await LabyrinthPlanTests(origin);
+         await RunStatsTests(origin);
+         await LootTests(origin);
++        await LootArtHookTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -647,6 +648,53 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] keys={keys} rolls={rolls} captain={captain} death={death} ({Loot.Last?.Key}) lab={lab} luxury={luxury} ({price}) guard={guard} ({Growth.Guard}) sells={sells} page={pageOk} scale={scale}", "levels");
+     }
+ 
++    async Task LootArtHookTests()
++    {
++        // ---- 12/04 loot art hooks: icons with grade rims on the counter, the pack page, armour worn per seat and dressed on the body
++        var flags0 = StoryFlags.All.ToList(); var icon0 = ItemArt.Icon; var dress0 = Growth.Dress;
++        Growth.Install();
++        var dressed = new List<(Node3D Body, string Item)>();
++        ItemArt.Icon = (id, size, grade) => new ColorRect { Name = "icon_" + (grade ?? "none"), CustomMinimumSize = new Vector2(size, size) };
++        Growth.Dress = (b, it) => dressed.Add((b, it));
++        var seen = new List<(int, string)>(); System.Action<int, string> onWorn = (s, it) => seen.Add((s, it)); Growth.WornChanged += onWorn;
++        bool grades = ItemArt.GradeOf("cinder_brand") == "relic" && ItemArt.GradeOf("ysgar_cleaver") == "relic" && ItemArt.GradeOf("hulk_plate") == null
++                      && ItemArt.GradeOf("scale_hauberk") == Smith.GradeName(Smith.Grade("scale_hauberk")).ToLowerInvariant();
++        bool twin = Remiris.Items.ItemDatabase.Has("cinder_brand") && Remiris.Items.ItemDatabase.Get("cinder_brand").Damage > Remiris.Shared.Constants.BaseWeaponDamage
++                    && Remiris.Items.ItemDatabase.Get("ysgar_cleaver").SwingTimeMult > 1f && !Remiris.Items.ItemDatabase.Has("hulk_plate");
++        var page = new Remiris.UI.MerchantPage(); AddChild(page); await Frames(1);
++        Remiris.Systems.Items.Give("hulk_plate", 1);
++        page.Open(null, "veinworks"); await Frames(1);
++        bool counterIcons = page.FindChildren("icon_*", "", true, false).Count > 0;
++        page.Close(); page.QueueFree();
++        // seat 2 wears its own armour; the guard reads per seat; worn armour can't be sold out from under you
++        Remiris.Systems.Items.Give("scale_hauberk", 1);
++        string w0 = Growth.WornOf(0);
++        bool seat2 = PackGear.Wear("scale_hauberk", 1) == "" && Growth.WornOf(1) == "scale_hauberk" && Growth.WornOf(0) == w0
++                     && seen.Contains((1, "scale_hauberk")) && Growth.GuardOf(1) > 0f
++                     && Merchants.OfferFor("outskirts", "scale_hauberk") == 0 && Merchants.Sell("outskirts", "scale_hauberk") == 0;
++        bool off = PackGear.Wear("scale_hauberk", 1) == "" && Growth.WornOf(1) == "" && Merchants.OfferFor("outskirts", "scale_hauberk") > 0;
++        // the pack page on the player's seat: wear dresses the body, a Keeper's weapon goes into the hands' kit
++        Remiris.Systems.Items.Give("cinder_brand", 1);
++        var pack = new Remiris.UI.PackPage(); AddChild(pack); await Frames(1);
++        pack.Open(P); await Frames(1);
++        bool rows = pack.Rows.Contains(("wear", "scale_hauberk")) && pack.Rows.Contains(("hand", "cinder_brand")) && pack.Rows.Any(r => r.Id == "hulk_plate")
++                    && pack.FindChildren("icon_*", "", true, false).Count >= 3;
++        dressed.Clear();
++        bool wore = pack.Act("wear", "scale_hauberk") && Growth.WornOf(P.Seat) == "scale_hauberk" && dressed.Any(d => d.Body == P && d.Item == "scale_hauberk");
++        int brands = Remiris.Systems.Items.Count("cinder_brand");
++        bool handed = pack.Act("hand", "cinder_brand");
++        bool hand = handed ? Remiris.Systems.Items.Count("cinder_brand") == brands - 1 && P.Inventory.TakeOne("cinder_brand")
++                           : Remiris.Systems.Items.Count("cinder_brand") == brands && pack.LastSay.Length > 0;
++        pack.Close(); pack.QueueFree();
++        Growth.WornChanged -= onWorn; ItemArt.Icon = icon0;
++        StoryFlags.Load(flags0);
++        Growth.Dress = dress0;
++        Growth.Apply(P);
++        Check(grades && twin && counterIcons && seat2 && off && rows && wore && hand,
++            "loot art hooks: icons with grade rims (relic for Keeper and captain uniques) on the counter and in the pack, Keeper weapons have a hands' twin, seat 2 wears its own armour and guard, worn armour can't be sold, wearing dresses the body, a Keeper weapon goes into the hands' kit",
++            $"grades={grades} twin={twin} counterIcons={counterIcons} seat2={seat2} off={off} rows={rows} wore={wore} hand={hand} (handed={handed} say={pack.LastSay})", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/UI/MerchantPage.cs b/scripts/Remiris/UI/MerchantPage.cs
+index 8a9bfc5..2264bd5 100644
+--- a/scripts/Remiris/UI/MerchantPage.cs
++++ b/scripts/Remiris/UI/MerchantPage.cs
+@@ -96,7 +96,7 @@ public partial class MerchantPage : CanvasLayer
+                 foreach (var (id, n) in mine) Row($"{Inv.Get(id).Name} ×{n}  ·  {Merchants.OfferFor(District, id):N0} marks each", "sell", id);
+             }
+         }
+-        Callable.From(() => { foreach (var c in _list.GetChildren()) if (c is Button b0 && IsInstanceValid(b0)) { b0.GrabFocus(); break; } }).CallDeferred();
++        Callable.From(() => { if (FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
+         _say.Text = LastSay;
+     }
+ 
+@@ -108,10 +108,32 @@ public partial class MerchantPage : CanvasLayer
+         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
+         b.Pressed += () => Act(kind, id);
+-        _list.AddChild(b);
++        _list.AddChild(WithIcon(b, id, 40));
+         Rows.Add((kind, id));
+     }
+ 
++    /// <summary>12/04 loot art: the item's icon (with its grade rim) left of the row, when the art is bound (<see cref="ItemArt"/>).</summary>
++    public static Control WithIcon(Button b, string id, float size)
++    {
++        if (ItemArt.Make(id, size) is not { } icon) return b;
++        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
++        row.AddThemeConstantOverride("separation", 10);
++        icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
++        b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
++        row.AddChild(icon); row.AddChild(b);
++        return row;
++    }
++
++    public static Button FirstButton(Node n)
++    {
++        foreach (var c in n.GetChildren())
++        {
++            if (c is Button b && IsInstanceValid(b)) return b;
++            if (c is HBoxContainer && FirstButton(c) is { } inner) return inner;
++        }
++        return null;
++    }
++
+     /// <summary>Buy or sell one. Tests call it.</summary>
+     public bool Act(string kind, string id)
+     {
+diff --git a/scripts/Remiris/UI/PackPage.cs b/scripts/Remiris/UI/PackPage.cs
+new file mode 100644
+index 0000000..bd3597b
+--- /dev/null
++++ b/scripts/Remiris/UI/PackPage.cs
+@@ -0,0 +1,156 @@
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Systems;
++using Inv = Remiris.Systems.Items;
++
++namespace Remiris.UI;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: the pack. Everything carried that isn't in the hands' grid (foe parts,
++/// armour, trinkets, keepsakes, trade goods), each with its icon and grade rim once the art is bound (<see cref="ItemArt"/>).
++/// Body armour is worn from here (press again to take it off) and shows on the body; a Keeper's weapon is taken into the
++/// hands' kit. Same ledger look as the merchant page. Opened from Pause > PACK.</summary>
++public partial class PackPage : CanvasLayer
++{
++    public bool IsOpen => _root != null && _root.Visible;
++    public readonly List<(string Kind, string Id)> Rows = new();
++    public string LastSay { get; private set; } = "";
++    public int Seat => _p != null && IsInstanceValid(_p) ? _p.Seat : 0;
++    Control _root;
++    VBoxContainer _list;
++    Label _head, _worn, _say;
++    Remiris.Player.PlayerController _p;
++    public event System.Action Back;
++
++    static readonly (string Head, System.Func<Inv.Def, bool> Is)[] Groups =
++    {
++        ("Armour", d => d.Slot == "body"),
++        ("Weapons", d => d.Kind == "weapon"),
++        ("Trinkets and keepsakes", d => d.Slot == "trinket" || d.Kind == "vanity"),
++        ("Foe parts and materials", d => d.Kind == "material"),
++        ("Everything else", d => true),
++    };
++
++    public override void _Ready()
++    {
++        Layer = 42;
++        _root = new Control { Visible = false };
++        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        AddChild(_root);
++        var shade = new ColorRect { Color = new Color(0.03f, 0.025f, 0.02f, 0.72f), MouseFilter = Control.MouseFilterEnum.Ignore };
++        shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        _root.AddChild(shade);
++        var page = new PanelContainer();
++        var sb = new StyleBoxFlat { BgColor = new Color("#E9DFC8"), BorderColor = new Color("#967848") };
++        sb.SetBorderWidthAll(0); sb.BorderWidthTop = 6; sb.SetContentMarginAll(28); sb.SetCornerRadiusAll(2);
++        page.AddThemeStyleboxOverride("panel", sb);
++        page.SetAnchorsPreset(Control.LayoutPreset.Center);
++        page.OffsetLeft = -520; page.OffsetRight = 520; page.OffsetTop = -330; page.OffsetBottom = 330;
++        _root.AddChild(page);
++        var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 10); page.AddChild(col);
++        _head = Ink(26, "#3A2A1A"); _head.Text = "Pack"; col.AddChild(_head);
++        _worn = Ink(16, "#6A5236"); col.AddChild(_worn);
++        col.AddChild(new HSeparator());
++        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 430), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
++        col.AddChild(scroll);
++        _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
++        _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
++        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to wear or take in hand   B / Esc to close"; col.AddChild(hint);
++    }
++
++    static Label Ink(int size, string hex)
++    {
++        var l = new Label();
++        l.AddThemeFontSizeOverride("font_size", size);
++        l.AddThemeColorOverride("font_color", new Color(hex));
++        return l;
++    }
++
++    public void Open(Remiris.Player.PlayerController p)
++    {
++        _p = p;
++        LastSay = "";
++        Fill();
++        _root.Visible = true;
++        if (p != null) p.CutsceneLock = true;
++    }
++
++    public void Close()
++    {
++        _root.Visible = false;
++        if (_p != null && IsInstanceValid(_p)) _p.CutsceneLock = false;
++        Back?.Invoke();
++    }
++
++    void Fill()
++    {
++        string worn = Growth.WornOf(Seat);
++        _worn.Text = worn.Length == 0 ? $"No armour on.  ·  {Inv.CarriedWeight():0.#} kg carried"
++            : $"Wearing {Inv.Get(worn)?.Name ?? worn}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(Seat) * 100)}%  ·  {Inv.CarriedWeight():0.#} kg carried";
++        foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
++        Rows.Clear();
++        var all = Inv.All().Select(x => (x.Id, x.Count, Def: Inv.Get(x.Id))).Where(x => x.Def != null).ToList();
++        var done = new HashSet<string>();
++        foreach (var (head, isIt) in Groups)
++        {
++            var mine = all.Where(x => !done.Contains(x.Id) && isIt(x.Def)).OrderBy(x => x.Def.Name).ToList();
++            if (mine.Count == 0) continue;
++            var h = Ink(15, "#6A5236"); h.Text = head; _list.AddChild(h);
++            foreach (var (id, n, d) in mine)
++            {
++                done.Add(id);
++                string grade = ItemArt.GradeOf(id) is { } g && g != "plain" ? $"  ·  {char.ToUpper(g[0])}{g[1..]}" : "";
++                string count = n > 1 ? $" ×{n}" : "";
++                string does = d.Does.Length > 0 ? "\n    " + d.Does : d.Guard > 0f ? $"\n    Takes {d.Guard:P0} off every blow" : "";
++                string kind = PackGear.IsBody(id) ? "wear" : PackGear.IsLootWeapon(id) ? "hand" : "look";
++                string verb = kind == "wear" ? (worn == id ? "  ·  worn (press to take off)" : "  ·  wear") : kind == "hand" ? "  ·  take in hand" : "";
++                Row($"{d.Name}{count}{grade}{verb}{does}", kind, id);
++            }
++        }
++        if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing in the pack."; _list.AddChild(none); }
++        Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
++        _say.Text = LastSay;
++    }
++
++    void Row(string text, string kind, string id)
++    {
++        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All, AutowrapMode = TextServer.AutowrapMode.WordSmart };
++        b.AddThemeFontSizeOverride("font_size", 16);
++        b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
++        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
++        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
++        b.Pressed += () => Act(kind, id);
++        _list.AddChild(MerchantPage.WithIcon(b, id, 40));
++        Rows.Add((kind, id));
++    }
++
++    /// <summary>Wear (or take off) an armour, or take a weapon in hand. Tests call it.</summary>
++    public bool Act(string kind, string id)
++    {
++        string why;
++        if (kind == "wear")
++        {
++            bool off = Growth.WornOf(Seat) == id;
++            why = PackGear.Wear(id, Seat);
++            if (why == "" && _p != null && IsInstanceValid(_p)) Growth.Apply(_p);
++            LastSay = why != "" ? why : off ? $"Took off the {Inv.Get(id)?.Name}." : $"Wearing the {Inv.Get(id)?.Name}.";
++        }
++        else if (kind == "hand")
++        {
++            why = PackGear.TakeInHand(_p?.Inventory, id);
++            LastSay = why != "" ? why : $"{Inv.Get(id)?.Name}: in your hands' kit (Tab).";
++        }
++        else return false;
++        if (why == "") Remiris.Audio.AudioHooks.Play("ui_confirm");
++        Fill();
++        return why == "";
++    }
++
++    public override void _Input(InputEvent e)
++    {
++        if (!IsOpen) return;
++        bool back = e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }
++                    || e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B };
++        if (back) { Close(); GetViewport().SetInputAsHandled(); }
++    }
++}
+diff --git a/scripts/Remiris/UI/PauseMenu.cs b/scripts/Remiris/UI/PauseMenu.cs
+index 09411ee..3e6969f 100644
+--- a/scripts/Remiris/UI/PauseMenu.cs
++++ b/scripts/Remiris/UI/PauseMenu.cs
+@@ -15,10 +15,11 @@ public partial class PauseMenu : CanvasLayer
+     public int DesktopQuits { get; private set; }
+     public SaveSlotsScreen Slots { get; private set; }
+     public SkillsPage SkillsUi { get; private set; }
+-    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton;
++    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton;
+     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
+     public WorkBoardPage BoardUi { get; private set; }
+     public MerchantPage MerchantUi { get; private set; }
++    public PackPage PackUi { get; private set; }
+     public MapPage MapUi { get; private set; }
+     public FieldBookPage NotebookUi { get; private set; }
+     public Label TipLine { get; private set; }
+@@ -52,6 +53,7 @@ public partial class PauseMenu : CanvasLayer
+         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
+         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
+         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
++        PackButton = Add("PACK", OpenPack);   // 12/04: foe parts, armour to wear, trinkets
+         MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
+         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
+         Settings = Add("SETTINGS", () => SettingsUi?.Open());
+@@ -99,6 +101,8 @@ public partial class PauseMenu : CanvasLayer
+         AddChild(BoardUi);
+         MerchantUi = new MerchantPage { Name = "Merchant" };
+         AddChild(MerchantUi);
++        PackUi = new PackPage { Name = "Pack" };
++        AddChild(PackUi);
+         var args = OS.GetCmdlineUserArgs();
+         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
+             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
+@@ -137,6 +141,12 @@ public partial class PauseMenu : CanvasLayer
+         BoardUi?.Open(GetParent() as Remiris.Player.PlayerController);
+     }
+ 
++    public void OpenPack()
++    {
++        Close();
++        PackUi?.Open(GetParent() as Remiris.Player.PlayerController);
++    }
++
+     public void OpenMerchant()
+     {
+         Close();
+diff --git a/scripts/Remiris/UI/SmithPage.cs b/scripts/Remiris/UI/SmithPage.cs
+index 68ec851..943b1a3 100644
+--- a/scripts/Remiris/UI/SmithPage.cs
++++ b/scripts/Remiris/UI/SmithPage.cs
+@@ -104,7 +104,7 @@ public partial class SmithPage : CanvasLayer
+             b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
+             int idx = i;
+             b.Pressed += () => Upgrade(idx);
+-            _list.AddChild(b);
++            _list.AddChild(MerchantPage.WithIcon(b, id, 36));   // 12/04 loot art: the icon with its grade rim, when bound
+         }
+         // v9 progression (12/04): reforge raises a weapon's quality (its grade ceiling); armour can be worn from here
+         ExtraRows.Clear();
+@@ -116,13 +116,14 @@ public partial class SmithPage : CanvasLayer
+                 AddExtra($"Reforge {name}: {QualityName(Growth.Quality(id))} to {QualityName(r.To)}  ·  {r.Marks} marks{(mats.Length > 0 ? ", " + mats : "")}", "reforge", id);
+             }
+             if (ln == SmithLine.Armor)
+-                AddExtra(Growth.Worn == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.Guard * 100)}%" : $"Wear {name}", "wear", id);
++                AddExtra(Growth.WornOf(SeatNow) == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(SeatNow) * 100)}%" : $"Wear {name}", "wear", id);
+         }
+         if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
+-        else Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
++        else Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
+     }
+ 
+     public readonly List<(string Kind, string Id)> ExtraRows = new();
++    int SeatNow => _p != null && IsInstanceValid(_p) ? _p.Seat : 0;
+ 
+     public static string QualityName(string q) => q switch { "fine" => "Fine", "master" => "Master-made", "relic" => "Relic", _ => "Common" };
+ 
+@@ -152,7 +153,7 @@ public partial class SmithPage : CanvasLayer
+     public bool WearArmor(string id)
+     {
+         if (!Rows.Any(r => r.Id == id && r.Line == SmithLine.Armor)) return false;
+-        Growth.Wear(id);
++        Growth.Wear(id, SeatNow);
+         if (_p != null && IsInstanceValid(_p)) Growth.Apply(_p);
+         LastSay = $"\"Sits right on you.\" [DRAFT - Claude]";
+         Fill(); _say.Text = LastSay;
+-- 
+2.43.0
+

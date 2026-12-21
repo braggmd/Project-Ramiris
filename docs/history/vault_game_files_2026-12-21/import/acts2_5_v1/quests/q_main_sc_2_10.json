@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] sc_2_10, Play, Under the Warrenrow digs. From the Act scene breakdown. Pacing check (Acts 1 and 2): the lab has one fight, enc_mender_lab in scripts/encounters/pacing_encounters_v1.json, same on the Open and Closed routes.
+  "id": "q_main_sc_2_10",
+  "draft": true,
+  "kind": "main",
+  "title": "The Mender's lab",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_mender_sickbed",
+    "mb_mender_face",
+    "mb_mender_tank"
+  ],
+  "steps": [
+    {
+      "id": "fight_2_10",
+      "goal": "Win the fight: The Mender's lab.",
+      "done": [
+        "fight:enc_2_10"
+      ]
+    },
+    {
+      "id": "scene",
+      "goal": "Baltasar Ondrák's hybrid lab under the King's made people. Open: the Rabbit Folk lead the player down.",
+      "done": [
+        "scene:a2_mender_sickbed",
+        "scene:mb_mender_face",
+        "scene:mb_mender_tank"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.mender_lab",
+    "quest.main_sc_2_10.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

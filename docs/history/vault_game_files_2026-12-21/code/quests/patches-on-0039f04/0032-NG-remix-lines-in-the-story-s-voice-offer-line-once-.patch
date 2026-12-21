@@ -1,0 +1,1333 @@
+From c0c319af876c12d9c701f4761d67ba119fbeb4fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 19:39:45 +0000
+Subject: [PATCH] NG+ remix lines in the story's voice: offer line once when a
+ remixed quest is first heard, the ambush step's goal, the missable warning
+
+Wires the story thread's data/text/quest_remix_lines.json: QuestRemix.OnState shows one offer line
+(remix.told.<quest>) through QuestRemix.Tell (glue: the player's post line); gen_quest_remix.py uses
+its ambushGoal for the 43 remix fights; Completion's last warning uses its lastWarning wording.
+Validate checks every kind has offer lines and the warning has its slots. Tests: levels 68,
+campaign 28, json 10, devtools 15, hud 28; data OK.
+
+[DRAFT - Claude, quests thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/enc_ngp_az_behemoth.json      |  4 +-
+ data/encounters/enc_ngp_az_reef_warden.json   |  4 +-
+ data/encounters/enc_ngp_az_siren.json         |  4 +-
+ data/encounters/enc_ngp_az_sky_whale.json     |  4 +-
+ data/encounters/enc_ngp_rc_appr.json          |  4 +-
+ data/encounters/enc_ngp_rc_dam.json           |  4 +-
+ data/encounters/enc_ngp_rc_foal.json          |  4 +-
+ data/encounters/enc_ngp_rc_ford.json          |  4 +-
+ data/encounters/enc_ngp_rc_heal.json          |  4 +-
+ data/encounters/enc_ngp_rc_lake.json          |  4 +-
+ data/encounters/enc_ngp_rc_mouth.json         |  4 +-
+ data/encounters/enc_ngp_rc_obs.json           |  4 +-
+ data/encounters/enc_ngp_rc_path.json          |  4 +-
+ data/encounters/enc_ngp_rc_post.json          |  4 +-
+ data/encounters/enc_ngp_rc_road.json          |  4 +-
+ data/encounters/enc_ngp_rc_shrine.json        |  4 +-
+ data/encounters/enc_ngp_rc_storm.json         |  4 +-
+ data/encounters/enc_ngp_rf_sq_forgets.json    |  4 +-
+ data/encounters/enc_ngp_rf_sq_hungry.json     |  4 +-
+ data/encounters/enc_ngp_rf_sq_left.json       |  4 +-
+ data/encounters/enc_ngp_rf_sq_snares.json     |  4 +-
+ data/encounters/enc_ngp_rf_sq_stores.json     |  4 +-
+ data/encounters/enc_ngp_sq_crown_credit.json  |  4 +-
+ data/encounters/enc_ngp_sq_crown_garden.json  |  4 +-
+ data/encounters/enc_ngp_sq_crown_son.json     |  4 +-
+ data/encounters/enc_ngp_sq_dust_fence.json    |  4 +-
+ data/encounters/enc_ngp_sq_dust_lamps.json    |  4 +-
+ data/encounters/enc_ngp_sq_dust_stair.json    |  4 +-
+ data/encounters/enc_ngp_sq_ink_copyist.json   |  4 +-
+ data/encounters/enc_ngp_sq_ink_pages.json     |  4 +-
+ data/encounters/enc_ngp_sq_ink_reading.json   |  4 +-
+ data/encounters/enc_ngp_sq_lumen_arcade.json  |  4 +-
+ data/encounters/enc_ngp_sq_lumen_halo.json    |  4 +-
+ data/encounters/enc_ngp_sq_lumen_hours.json   |  4 +-
+ data/encounters/enc_ngp_sq_spine_bell.json    |  4 +-
+ data/encounters/enc_ngp_sq_spine_kit.json     |  4 +-
+ data/encounters/enc_ngp_sq_spine_names.json   |  4 +-
+ data/encounters/enc_ngp_sq_vein_gate.json     |  4 +-
+ data/encounters/enc_ngp_sq_vein_shift.json    |  4 +-
+ data/encounters/enc_ngp_sq_vein_whistle.json  |  4 +-
+ data/encounters/enc_ngp_sq_warren_bread.json  |  4 +-
+ .../encounters/enc_ngp_sq_warren_shelter.json |  4 +-
+ data/encounters/enc_ngp_sq_warren_walls.json  |  4 +-
+ data/progression/quest_remix.json             | 86 +++++++++----------
+ data/story/flags.json                         |  6 ++
+ data/text/quest_remix_lines.json              | 23 +++++
+ scripts/Remiris/Systems/Completion.cs         |  6 +-
+ scripts/Remiris/Systems/QuestRemix.cs         | 54 +++++++++++-
+ scripts/Remiris/Systems/SystemsBoot.cs        |  3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  | 13 ++-
+ tools/gen_quest_remix.py                      |  3 +
+ 51 files changed, 230 insertions(+), 136 deletions(-)
+ create mode 100644 data/text/quest_remix_lines.json
+
+diff --git a/data/encounters/enc_ngp_az_behemoth.json b/data/encounters/enc_ngp_az_behemoth.json
+index b0a3b90c..d9c0b6ba 100644
+--- a/data/encounters/enc_ngp_az_behemoth.json
++++ b/data/encounters/enc_ngp_az_behemoth.json
+@@ -6,9 +6,9 @@
+   "act": "4",
+   "quest": "q_az_behemoth",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_az_reef_warden.json b/data/encounters/enc_ngp_az_reef_warden.json
+index 24973fe4..f58242c0 100644
+--- a/data/encounters/enc_ngp_az_reef_warden.json
++++ b/data/encounters/enc_ngp_az_reef_warden.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_az_reef_warden",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_az_siren.json b/data/encounters/enc_ngp_az_siren.json
+index 8a1921d3..a1095fcc 100644
+--- a/data/encounters/enc_ngp_az_siren.json
++++ b/data/encounters/enc_ngp_az_siren.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_az_siren",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_az_sky_whale.json b/data/encounters/enc_ngp_az_sky_whale.json
+index f0e63f24..291b7274 100644
+--- a/data/encounters/enc_ngp_az_sky_whale.json
++++ b/data/encounters/enc_ngp_az_sky_whale.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_az_sky_whale",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_appr.json b/data/encounters/enc_ngp_rc_appr.json
+index a883673b..e57b0200 100644
+--- a/data/encounters/enc_ngp_rc_appr.json
++++ b/data/encounters/enc_ngp_rc_appr.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_appr",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_dam.json b/data/encounters/enc_ngp_rc_dam.json
+index 1ea52a56..bfc0a3d6 100644
+--- a/data/encounters/enc_ngp_rc_dam.json
++++ b/data/encounters/enc_ngp_rc_dam.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_dam",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_foal.json b/data/encounters/enc_ngp_rc_foal.json
+index 93f225de..a153f1ec 100644
+--- a/data/encounters/enc_ngp_rc_foal.json
++++ b/data/encounters/enc_ngp_rc_foal.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_foal",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_ford.json b/data/encounters/enc_ngp_rc_ford.json
+index b5c3c4d7..296d106a 100644
+--- a/data/encounters/enc_ngp_rc_ford.json
++++ b/data/encounters/enc_ngp_rc_ford.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_ford",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_heal.json b/data/encounters/enc_ngp_rc_heal.json
+index 66f2b739..58e5228e 100644
+--- a/data/encounters/enc_ngp_rc_heal.json
++++ b/data/encounters/enc_ngp_rc_heal.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_heal",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_lake.json b/data/encounters/enc_ngp_rc_lake.json
+index 193fcd3d..effa75c4 100644
+--- a/data/encounters/enc_ngp_rc_lake.json
++++ b/data/encounters/enc_ngp_rc_lake.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_lake",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_mouth.json b/data/encounters/enc_ngp_rc_mouth.json
+index fb5f4d25..ea730b64 100644
+--- a/data/encounters/enc_ngp_rc_mouth.json
++++ b/data/encounters/enc_ngp_rc_mouth.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_mouth",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_obs.json b/data/encounters/enc_ngp_rc_obs.json
+index a4ee2375..5408510d 100644
+--- a/data/encounters/enc_ngp_rc_obs.json
++++ b/data/encounters/enc_ngp_rc_obs.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_obs",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_path.json b/data/encounters/enc_ngp_rc_path.json
+index b8b0cd6f..2a5e914f 100644
+--- a/data/encounters/enc_ngp_rc_path.json
++++ b/data/encounters/enc_ngp_rc_path.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_path",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_post.json b/data/encounters/enc_ngp_rc_post.json
+index 49183a24..92ebac31 100644
+--- a/data/encounters/enc_ngp_rc_post.json
++++ b/data/encounters/enc_ngp_rc_post.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_post",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_road.json b/data/encounters/enc_ngp_rc_road.json
+index 0ec5b540..8e2b120e 100644
+--- a/data/encounters/enc_ngp_rc_road.json
++++ b/data/encounters/enc_ngp_rc_road.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_rc_road",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_shrine.json b/data/encounters/enc_ngp_rc_shrine.json
+index e7b1aa4c..e0266e76 100644
+--- a/data/encounters/enc_ngp_rc_shrine.json
++++ b/data/encounters/enc_ngp_rc_shrine.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_shrine",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rc_storm.json b/data/encounters/enc_ngp_rc_storm.json
+index 88f90378..4990cf37 100644
+--- a/data/encounters/enc_ngp_rc_storm.json
++++ b/data/encounters/enc_ngp_rc_storm.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_rc_storm",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rf_sq_forgets.json b/data/encounters/enc_ngp_rf_sq_forgets.json
+index 4e95a3d7..abc09351 100644
+--- a/data/encounters/enc_ngp_rf_sq_forgets.json
++++ b/data/encounters/enc_ngp_rf_sq_forgets.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_rf_sq_forgets",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rf_sq_hungry.json b/data/encounters/enc_ngp_rf_sq_hungry.json
+index 75cfe72b..37d60f27 100644
+--- a/data/encounters/enc_ngp_rf_sq_hungry.json
++++ b/data/encounters/enc_ngp_rf_sq_hungry.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_rf_sq_hungry",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rf_sq_left.json b/data/encounters/enc_ngp_rf_sq_left.json
+index 4da8e5e8..baa8f688 100644
+--- a/data/encounters/enc_ngp_rf_sq_left.json
++++ b/data/encounters/enc_ngp_rf_sq_left.json
+@@ -6,9 +6,9 @@
+   "act": "4",
+   "quest": "q_rf_sq_left",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rf_sq_snares.json b/data/encounters/enc_ngp_rf_sq_snares.json
+index aecfed24..9e6dadfc 100644
+--- a/data/encounters/enc_ngp_rf_sq_snares.json
++++ b/data/encounters/enc_ngp_rf_sq_snares.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_rf_sq_snares",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_rf_sq_stores.json b/data/encounters/enc_ngp_rf_sq_stores.json
+index dee35428..f89579fd 100644
+--- a/data/encounters/enc_ngp_rf_sq_stores.json
++++ b/data/encounters/enc_ngp_rf_sq_stores.json
+@@ -6,9 +6,9 @@
+   "act": "3",
+   "quest": "q_rf_sq_stores",
+   "order": "before",
+-  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_crown_credit.json b/data/encounters/enc_ngp_sq_crown_credit.json
+index 0fedbb3b..66bed623 100644
+--- a/data/encounters/enc_ngp_sq_crown_credit.json
++++ b/data/encounters/enc_ngp_sq_crown_credit.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_crown_credit",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_crown_garden.json b/data/encounters/enc_ngp_sq_crown_garden.json
+index cdec2069..f88a525c 100644
+--- a/data/encounters/enc_ngp_sq_crown_garden.json
++++ b/data/encounters/enc_ngp_sq_crown_garden.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_crown_garden",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_crown_son.json b/data/encounters/enc_ngp_sq_crown_son.json
+index bc281f81..8ea6fbc8 100644
+--- a/data/encounters/enc_ngp_sq_crown_son.json
++++ b/data/encounters/enc_ngp_sq_crown_son.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_crown_son",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_dust_fence.json b/data/encounters/enc_ngp_sq_dust_fence.json
+index fa2c7b0b..c3e2f183 100644
+--- a/data/encounters/enc_ngp_sq_dust_fence.json
++++ b/data/encounters/enc_ngp_sq_dust_fence.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_dust_fence",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_dust_lamps.json b/data/encounters/enc_ngp_sq_dust_lamps.json
+index e34fc188..86ce3c53 100644
+--- a/data/encounters/enc_ngp_sq_dust_lamps.json
++++ b/data/encounters/enc_ngp_sq_dust_lamps.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_dust_lamps",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_dust_stair.json b/data/encounters/enc_ngp_sq_dust_stair.json
+index 8aafd3ad..2336e900 100644
+--- a/data/encounters/enc_ngp_sq_dust_stair.json
++++ b/data/encounters/enc_ngp_sq_dust_stair.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_dust_stair",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_ink_copyist.json b/data/encounters/enc_ngp_sq_ink_copyist.json
+index 3a2a103b..b294c2dd 100644
+--- a/data/encounters/enc_ngp_sq_ink_copyist.json
++++ b/data/encounters/enc_ngp_sq_ink_copyist.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_ink_copyist",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_ink_pages.json b/data/encounters/enc_ngp_sq_ink_pages.json
+index 02905293..3290da75 100644
+--- a/data/encounters/enc_ngp_sq_ink_pages.json
++++ b/data/encounters/enc_ngp_sq_ink_pages.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_ink_pages",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_ink_reading.json b/data/encounters/enc_ngp_sq_ink_reading.json
+index adb180c2..79a984d7 100644
+--- a/data/encounters/enc_ngp_sq_ink_reading.json
++++ b/data/encounters/enc_ngp_sq_ink_reading.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_ink_reading",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_lumen_arcade.json b/data/encounters/enc_ngp_sq_lumen_arcade.json
+index 12f1e7c0..386ee611 100644
+--- a/data/encounters/enc_ngp_sq_lumen_arcade.json
++++ b/data/encounters/enc_ngp_sq_lumen_arcade.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_lumen_arcade",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_lumen_halo.json b/data/encounters/enc_ngp_sq_lumen_halo.json
+index 339db472..a4bbc11b 100644
+--- a/data/encounters/enc_ngp_sq_lumen_halo.json
++++ b/data/encounters/enc_ngp_sq_lumen_halo.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_lumen_halo",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_lumen_hours.json b/data/encounters/enc_ngp_sq_lumen_hours.json
+index edc4a802..703692a7 100644
+--- a/data/encounters/enc_ngp_sq_lumen_hours.json
++++ b/data/encounters/enc_ngp_sq_lumen_hours.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_lumen_hours",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_spine_bell.json b/data/encounters/enc_ngp_sq_spine_bell.json
+index 520b97c7..74089b0d 100644
+--- a/data/encounters/enc_ngp_sq_spine_bell.json
++++ b/data/encounters/enc_ngp_sq_spine_bell.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_spine_bell",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_spine_kit.json b/data/encounters/enc_ngp_sq_spine_kit.json
+index 9224a8d3..749f7af2 100644
+--- a/data/encounters/enc_ngp_sq_spine_kit.json
++++ b/data/encounters/enc_ngp_sq_spine_kit.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_spine_kit",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_spine_names.json b/data/encounters/enc_ngp_sq_spine_names.json
+index c9bc98d6..5cf248e4 100644
+--- a/data/encounters/enc_ngp_sq_spine_names.json
++++ b/data/encounters/enc_ngp_sq_spine_names.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_spine_names",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_vein_gate.json b/data/encounters/enc_ngp_sq_vein_gate.json
+index 21616f06..81c1098b 100644
+--- a/data/encounters/enc_ngp_sq_vein_gate.json
++++ b/data/encounters/enc_ngp_sq_vein_gate.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_vein_gate",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_vein_shift.json b/data/encounters/enc_ngp_sq_vein_shift.json
+index 8805fafb..12b5090a 100644
+--- a/data/encounters/enc_ngp_sq_vein_shift.json
++++ b/data/encounters/enc_ngp_sq_vein_shift.json
+@@ -6,9 +6,9 @@
+   "act": "2",
+   "quest": "q_sq_vein_shift",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_vein_whistle.json b/data/encounters/enc_ngp_sq_vein_whistle.json
+index cdca316a..1c21ba83 100644
+--- a/data/encounters/enc_ngp_sq_vein_whistle.json
++++ b/data/encounters/enc_ngp_sq_vein_whistle.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_vein_whistle",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_warren_bread.json b/data/encounters/enc_ngp_sq_warren_bread.json
+index f379d8b6..d32766bb 100644
+--- a/data/encounters/enc_ngp_sq_warren_bread.json
++++ b/data/encounters/enc_ngp_sq_warren_bread.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_warren_bread",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_warren_shelter.json b/data/encounters/enc_ngp_sq_warren_shelter.json
+index 50e7a6c1..dcdd85e4 100644
+--- a/data/encounters/enc_ngp_sq_warren_shelter.json
++++ b/data/encounters/enc_ngp_sq_warren_shelter.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_warren_shelter",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/encounters/enc_ngp_sq_warren_walls.json b/data/encounters/enc_ngp_sq_warren_walls.json
+index 2d588901..66ac916c 100644
+--- a/data/encounters/enc_ngp_sq_warren_walls.json
++++ b/data/encounters/enc_ngp_sq_warren_walls.json
+@@ -6,9 +6,9 @@
+   "act": "1",
+   "quest": "q_sq_warren_walls",
+   "order": "before",
+-  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "goal": "This time something is waiting before you can finish. Drive it off.",
+   "win": "all_down",
+-  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "ends_on": "This time something is waiting before you can finish. Drive it off.",
+   "waves": [
+     {
+       "foes": [
+diff --git a/data/progression/quest_remix.json b/data/progression/quest_remix.json
+index 95442711..effe95de 100644
+--- a/data/progression/quest_remix.json
++++ b/data/progression/quest_remix.json
+@@ -13,301 +13,301 @@
+   {
+    "quest": "q_az_behemoth",
+    "ambush": "enc_ngp_az_behemoth",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "3",
+    "richer": ""
+   },
+   {
+    "quest": "q_az_reef_warden",
+    "ambush": "enc_ngp_az_reef_warden",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_az_siren",
+    "ambush": "enc_ngp_az_siren",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "L"
+   },
+   {
+    "quest": "q_az_sky_whale",
+    "ambush": "enc_ngp_az_sky_whale",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "M"
+   },
+   {
+    "quest": "q_rc_appr",
+    "ambush": "enc_ngp_rc_appr",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_dam",
+    "ambush": "enc_ngp_rc_dam",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_foal",
+    "ambush": "enc_ngp_rc_foal",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_ford",
+    "ambush": "enc_ngp_rc_ford",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_heal",
+    "ambush": "enc_ngp_rc_heal",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_lake",
+    "ambush": "enc_ngp_rc_lake",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_mouth",
+    "ambush": "enc_ngp_rc_mouth",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_obs",
+    "ambush": "enc_ngp_rc_obs",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_path",
+    "ambush": "enc_ngp_rc_path",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_post",
+    "ambush": "enc_ngp_rc_post",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_road",
+    "ambush": "enc_ngp_rc_road",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_shrine",
+    "ambush": "enc_ngp_rc_shrine",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rc_storm",
+    "ambush": "enc_ngp_rc_storm",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rf_sq_forgets",
+    "ambush": "enc_ngp_rf_sq_forgets",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "M"
+   },
+   {
+    "quest": "q_rf_sq_hungry",
+    "ambush": "enc_ngp_rf_sq_hungry",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rf_sq_left",
+    "ambush": "enc_ngp_rf_sq_left",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "3",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rf_sq_snares",
+    "ambush": "enc_ngp_rf_sq_snares",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "L"
+   },
+   {
+    "quest": "q_rf_sq_stores",
+    "ambush": "enc_ngp_rf_sq_stores",
+-   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "2",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_crown_credit",
+    "ambush": "enc_ngp_sq_crown_credit",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_crown_garden",
+    "ambush": "enc_ngp_sq_crown_garden",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_crown_son",
+    "ambush": "enc_ngp_sq_crown_son",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_dust_fence",
+    "ambush": "enc_ngp_sq_dust_fence",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_dust_lamps",
+    "ambush": "enc_ngp_sq_dust_lamps",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_dust_stair",
+    "ambush": "enc_ngp_sq_dust_stair",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_ink_copyist",
+    "ambush": "enc_ngp_sq_ink_copyist",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_ink_pages",
+    "ambush": "enc_ngp_sq_ink_pages",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_ink_reading",
+    "ambush": "enc_ngp_sq_ink_reading",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_lumen_arcade",
+    "ambush": "enc_ngp_sq_lumen_arcade",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_lumen_halo",
+    "ambush": "enc_ngp_sq_lumen_halo",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_lumen_hours",
+    "ambush": "enc_ngp_sq_lumen_hours",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_spine_bell",
+    "ambush": "enc_ngp_sq_spine_bell",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_spine_kit",
+    "ambush": "enc_ngp_sq_spine_kit",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_spine_names",
+    "ambush": "enc_ngp_sq_spine_names",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_vein_gate",
+    "ambush": "enc_ngp_sq_vein_gate",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_vein_shift",
+    "ambush": "enc_ngp_sq_vein_shift",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "1",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_vein_whistle",
+    "ambush": "enc_ngp_sq_vein_whistle",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_warren_bread",
+    "ambush": "enc_ngp_sq_warren_bread",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "L"
+   },
+   {
+    "quest": "q_sq_warren_shelter",
+    "ambush": "enc_ngp_sq_warren_shelter",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "M"
+   },
+   {
+    "quest": "q_sq_warren_walls",
+    "ambush": "enc_ngp_sq_warren_walls",
+-   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+    "early": "",
+    "richer": "L"
+   }
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 488ffd3d..a1603748 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -6,6 +6,12 @@
+  "versionFlag": "save.v",
+  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
+  "prefixes": [
++  {
++   "prefix": "remix.told.",
++   "type": "flag",
++   "setBy": "Systems/QuestRemix.cs (OnState)",
++   "note": "12/04 v10: a remixed quest's offer line was shown this life"
++  },
+   {
+    "prefix": "roadmeet.",
+    "type": "flag",
+diff --git a/data/text/quest_remix_lines.json b/data/text/quest_remix_lines.json
+new file mode 100644
+index 00000000..77923a0d
+--- /dev/null
++++ b/data/text/quest_remix_lines.json
+@@ -0,0 +1,23 @@
++{
++ "draft": true,
++ "about": "NG+ remix lines [DRAFT - Claude story thread 2026-12-04]. offer.<kind>: one line (pick at random) shown once when a remixed quest is first offered or its journal entry opens, keyed on ws.remix.<quest>. ambushGoal: the goal text for the ambush step (replaces the plain one). lastWarning.one / .many: Completion.LastWarning in the story's voice; {title}, {count} and {titles} are filled by the code. Only the player remembers a past life: no line has anyone else remember.",
++ "offer": {
++  "ambush": [
++   "You remember this road. You don't remember anyone waiting on it.",
++   "It went quietly last time. Your hand finds your blade anyway."
++  ],
++  "early": [
++   "This came later, last life. It's here already.",
++   "Sooner than you remember. The world is in a hurry this time."
++  ],
++  "richer": [
++   "The pay is better than you remember. Someone's more desperate this time.",
++   "More coin on the table than last life. Ask yourself why."
++  ]
++ },
++ "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
++ "lastWarning": {
++  "one": "Once this is done, the story moves on. \"{title}\" will be out of reach for the rest of this life.",
++  "many": "Once this is done, the story moves on. {count} unfinished quests will be out of reach for the rest of this life: {titles}."
++ }
++}
+\ No newline at end of file
+diff --git a/scripts/Remiris/Systems/Completion.cs b/scripts/Remiris/Systems/Completion.cs
+index 922edfc2..78faac3d 100644
+--- a/scripts/Remiris/Systems/Completion.cs
++++ b/scripts/Remiris/Systems/Completion.cs
+@@ -137,9 +137,11 @@ public static class Completion
+         if (closing.Count == 0) return "";
+         StoryFlags.Set(WarnedPrefix + act);
+         var titles = closing.Select(q => q.Title).ToList();
++        QuestRemix.LoadLinesOnce();   // the story thread's wording (quest_remix_lines.json lastWarning), else the plain one
+         LastWarning = closing.Count == 1
+-            ? $"When this is done the story moves on, and \"{titles[0]}\" will close for this life."
+-            : $"When this is done the story moves on, and {closing.Count} unfinished quests will close for this life: {string.Join("; ", titles)}.";
++            ? (QuestRemix.WarnOne.Length > 0 ? QuestRemix.WarnOne.Replace("{title}", titles[0]) : $"When this is done the story moves on, and \"{titles[0]}\" will close for this life.")
++            : (QuestRemix.WarnMany.Length > 0 ? QuestRemix.WarnMany.Replace("{count}", closing.Count.ToString()).Replace("{titles}", string.Join("; ", titles))
++                : $"When this is done the story moves on, and {closing.Count} unfinished quests will close for this life: {string.Join("; ", titles)}.");
+         Warn?.Invoke(act, titles);
+         return LastWarning;
+     }
+diff --git a/scripts/Remiris/Systems/QuestRemix.cs b/scripts/Remiris/Systems/QuestRemix.cs
+index 1b1e9e86..e253a990 100644
+--- a/scripts/Remiris/Systems/QuestRemix.cs
++++ b/scripts/Remiris/Systems/QuestRemix.cs
+@@ -24,6 +24,13 @@ public static class QuestRemix
+     public static float Share = 0.5f;
+     public static string[] Kinds = { "ambush", "early", "richer" };
+     public static Func<int> RunNow = () => Math.Max(1, WorldState.GetInt("ngplus.run", 1));
++    // ---- the story thread's lines (data/text/quest_remix_lines.json, 12/04): only the player remembers a past life
++    public const string LinesPath = "res://data/text/quest_remix_lines.json", ToldPrefix = "remix.told.";
++    public static readonly Dictionary<string, string[]> Offer = new();
++    public static string WarnOne = "", WarnMany = "";
++    /// <summary>Shows a remix's offer line (glue: the HUD's post line). Null: the line is only kept in <see cref="LastOffer"/>.</summary>
++    public static Action<string> Tell;
++    public static string LastOffer { get; private set; } = "";
+     static bool _loaded, _installed, _busy;
+ 
+     public static List<string> Load()
+@@ -46,7 +53,47 @@ public static class QuestRemix
+         return errs;
+     }
+ 
+-    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[quest remix] " + e); }
++    static void Ensure() { if (!_loaded) { foreach (var e in Load()) GD.PushWarning("[quest remix] " + e); foreach (var e in LoadLines()) GD.PushWarning("[quest remix] " + e); } }
++
++    static bool _linesLoaded;
++    public static void LoadLinesOnce() { if (_linesLoaded) return; _linesLoaded = true; foreach (var e in LoadLines()) GD.PushWarning("[quest remix] " + e); }
++
++    public static List<string> LoadLines(string path = LinesPath)
++    {
++        var errs = new List<string>();
++        _linesLoaded = true; Offer.Clear(); WarnOne = WarnMany = "";
++        if (!Godot.FileAccess.FileExists(path)) { errs.Add("quest remix lines: " + path + " not found"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++            var r = doc.RootElement;
++            foreach (var k in r.GetProperty("offer").EnumerateObject()) Offer[k.Name] = k.Value.EnumerateArray().Select(x => x.GetString()).ToArray();
++            if (r.TryGetProperty("lastWarning", out var w)) { WarnOne = w.GetProperty("one").GetString(); WarnMany = w.GetProperty("many").GetString(); }
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("quest remix lines: " + ex.Message); }
++        return errs;
++    }
++
++    /// <summary>The offer line for a remixed quest (fixed per quest and run), or "".</summary>
++    public static string OfferLine(string quest)
++    {
++        Ensure();
++        string k = WorldState.Get("remix." + quest);
++        if (k.Length == 0 || !Offer.TryGetValue(k, out var l) || l.Length == 0) return "";
++        return l[Hash(quest + "@" + RunNow()) % (uint)l.Length];
++    }
++
++    /// <summary>A remixed quest is first heard or taken: its offer line, once a life. Returns the line or "".</summary>
++    public static string OnState(string quest, string state)
++    {
++        if (state is not ("heard" or "active") || StoryFlags.Has(ToldPrefix + quest)) return "";
++        string line = OfferLine(quest);
++        if (line.Length == 0) return "";
++        StoryFlags.Set(ToldPrefix + quest);
++        LastOffer = line;
++        Tell?.Invoke(line);
++        return line;
++    }
+ 
+     static uint Hash(string s) { uint h = 2166136261; foreach (char c in s) { h ^= c; h *= 16777619; } return h; }
+ 
+@@ -110,6 +157,7 @@ public static class QuestRemix
+         if (_installed) return;
+         _installed = true;
+         QuestLog.AfterLoad += () => Apply();
++        QuestLog.StateChanged += (q, st) => OnState(q, st);
+         Remiris.Levels.Rebirth.Applied += _ => Reapply();
+         SaveV2.FlagsLoaded += Reapply;   // the run and the quests' states come with the save
+         if (QuestLog.Loaded && RunNow() >= FromRun) Reapply();
+@@ -118,6 +166,10 @@ public static class QuestRemix
+     public static List<string> Validate()
+     {
+         var errs = Load();
++        errs.AddRange(LoadLines());
++        foreach (var k in Kinds) if (!Offer.TryGetValue(k, out var l) || l.Length == 0) errs.Add($"quest remix lines: no offer line for {k}");
++        foreach (var l in Offer.Values.SelectMany(x => x)) StoryLint.Line(errs, "quest remix offer", l);
++        if (!WarnOne.Contains("{title}") || !WarnMany.Contains("{count}") || !WarnMany.Contains("{titles}")) errs.Add("quest remix lines: lastWarning needs {title}, {count} and {titles}");
+         var encs = new HashSet<string>(Encounters.Ids());
+         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+         foreach (var e in Entries)
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 57067784..35e5619e 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -27,6 +27,7 @@ public partial class SystemsBoot : Node
+         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
+         CityWorks.Look = (p, id, st, word) => Remiris.Art.ProxyProps.Work(p, id, st, word);   // quests 0025 + works art glue
+         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
++        QuestRemix.Tell = line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);   // 12/04 v10: a remixed quest's offer line (only the player remembers)
+         // combat glue (v9-combat/on-eb4c310 README): smith works, boss arena art, captain duels, co-op combo feedback
+         Remiris.Combat.SmithHooks.Value = SmithWork.Value;
+         Remiris.Combat.SmithHooks.Worn = SmithWork.WornValue;
+@@ -62,7 +63,7 @@ public partial class SystemsBoot : Node
+         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
+         CityWorks.Install();
+         Completion.Install();
+-        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
++        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+         TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index ae92ccbf..ca23c96e 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -987,13 +987,20 @@ public partial class CoreLoopTest
+         bool ambush = amb.Length > 0 && QuestLog.All[amb].Steps[^2].Done[0] == "fight:enc_ngp_" + amb[2..] && QuestLog.All[amb].Steps[^2].Id == QuestRemix.AmbushStep;
+         var early = r2.FirstOrDefault(kv => kv.Value == "early").Key ?? "";
+         bool earlier = early.Length > 0 && QuestLog.All[early].Acts.Length == QuestData.Load(early, new List<string>(), new HashSet<string>(Dialogue.Ids())).Acts.Length + 1;
++        // the story's lines: a remixed quest's offer line shows once when it is first heard; the ambush step reads in the story's voice
++        StoryFlags.ClearPrefix(QuestRemix.ToldPrefix);
++        var told = new List<string>(); var tell0 = QuestRemix.Tell; QuestRemix.Tell = told.Add;
++        string o1 = QuestRemix.OnState(amb, "heard"), o2 = QuestRemix.OnState(amb, "active"), o0 = QuestRemix.OnState(r1.Keys.FirstOrDefault() ?? "q_main_sc_1_01", "heard");
++        bool offer = amb.Length > 0 && o1.Length > 0 && QuestRemix.Offer["ambush"].Contains(o1) && o2 == "" && o0 == "" && told.Count == 1
++                     && QuestLog.All[amb].Steps[^2].Goal == "This time something is waiting before you can finish. Drive it off.";
++        QuestRemix.Tell = tell0;
+         var r2again = At(2); var r3 = At(3);
+         bool lives = r1.Count == 0 && r2.Count >= QuestRemix.Entries.Count / 4 && r2.Count <= QuestRemix.Entries.Count * 3 / 4
+                      && r2again.OrderBy(k => k.Key).SequenceEqual(r2.OrderBy(k => k.Key)) && !r3.Keys.ToHashSet().SetEquals(r2.Keys);
+         QuestRemix.RunNow = run0; StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
+-        Check(errs.Count == 0 && ambush && earlier && lives,
++        Check(errs.Count == 0 && ambush && earlier && lives && offer,
+             "NG+ quest remixes: from the second life about half the side quests change (an ambush before the hand-in, opening an act early, or richer pay); a reload keeps the same set, the next life picks another, the first life none, and story quests never remix",
+-            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count})", "levels");
++            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count}) offer={offer} ({o1})", "levels");
+     }
+ 
+     void CompletionTests()
+@@ -1023,7 +1030,7 @@ public partial class CoreLoopTest
+         var closing = QuestLog.All.Values.FirstOrDefault(x => x.Kind != "main" && x.Acts.Length > 0 && x.Acts.Last() == "3");
+         if (closing != null) WorldState.Set(QuestLog.Key(closing.Id), "heard");
+         string line = Completion.CheckAct(last3), again = Completion.CheckAct(last3);
+-        bool missable = route.Length > 0 && closing != null && (line.Length > 0 && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
++        bool missable = route.Length > 0 && closing != null && (line.StartsWith("Once this is done, the story moves on.") && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
+         // the remembered dead count as met when their page opens; boss trophies are given on the win
+         Codex.Hook(); StoryFlags.Set("king_finger.names_heard");
+         bool people = StoryFlags.Has(Codex.MetPrefix + "horne") && StoryFlags.Has(Codex.MetPrefix + "arden");
+diff --git a/tools/gen_quest_remix.py b/tools/gen_quest_remix.py
+index a1d1b66d..fe7b8c1c 100644
+--- a/tools/gen_quest_remix.py
++++ b/tools/gen_quest_remix.py
+@@ -30,6 +30,9 @@ def act_num(a):
+ 
+ 
+ def main():
++    lines = os.path.join(ROOT, "data/text/quest_remix_lines.json")   # the story thread's voice for the ambush step (12/04)
++    if os.path.exists(lines) and load(lines).get("ambushGoal"):
++        GOAL["city"] = GOAL["wild"] = load(lines)["ambushGoal"]
+     m = load(os.path.join(ROOT, "data/world/map.json"))
+     region_of = {p["id"]: p["region"] for p in m["places"]} | {d["id"]: "lucendra" for d in m["districts"]} | {r["id"]: r["id"] for r in m["regions"]}
+     region_of.update({k: region_of.get(v, v) for k, v in m["where"].items()})
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a5_moon:end,P2 main story,Act 5 and Epilogue,sc_5_05,The window,Take as long as you need. It has waited this long.,natural and conversational; a real person at a real distance,matter-of-fact,3,4.8,7,Rhen Windmane: And that ring is where Cassius knelt. It's still warm.,a5_moon:end,1/1,,"On entering the prison's last room, after Cassius falls and the two memory rooms (a5m_summit_hall, a5m_summit_offering)",

@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Local quest in Verdant Crowns.
+  "id": "q_rq_crowns_kids",
+  "draft": true,
+  "kind": "district",
+  "title": "Past the Wolves",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_crowns_kids",
+    "qd_enc_sq_rq_crowns_kids_in",
+    "qd_enc_sq_rq_crowns_kids_after"
+  ],
+  "steps": [
+    {
+      "id": "fight_sq_rq_crowns_kids",
+      "goal": "Get the children down past the wolves.",
+      "done": [
+        "fight:enc_sq_rq_crowns_kids"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Scholar children are stuck up at the observatory. Bring them down.",
+      "done": [
+        "scene:rq_crowns_kids"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_crowns_kids.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

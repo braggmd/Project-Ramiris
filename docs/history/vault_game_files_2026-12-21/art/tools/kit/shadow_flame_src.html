@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Path and Veiled Flame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Shadow path and Veiled Flame v1 · DRAFT</div><h1>Shadow Path and Veiled Flame</h1>
+<p class="lede">Two dark threads in one page. The Shadow path is the evil run's offering: at the Open Hand the player gives up Dawnlight, and what fills the gap is Shadow, true black with a thin violet rim. The Veiled Flame is the King's hidden hand in the Old Castle: grey knights with a flame behind a veil, Flechette knives and the blink. Looks follow the Shadow look v1 rules and the story thread's Shadow-path and Veiled Flame scenes.</p></header>
+<nav><a href="#a0">The offering</a><a href="#a1">The wielder</a><a href="#a2">Halls on the Shadow path</a><a href="#b0">The Veiled Flame</a><a href="#b1">The oath</a><a href="#b2">The blink and the dark job</a></nav>
+<div id="list"></div>
+<footer>2D stand-ins. Sources: Claude/story/Cult_and_the_Shadow_v2_OPTION.md (the Open Hand, the offering, Saiya leaves), Claude/systems/Shadow_power_sheet_v1_OPTION.md (losses, travel, the cold seventh socket), Claude/scripts/shadow_flame/ (sh_ and vf_ scenes and their lines), Claude/story/Seats_of_power_v1_OPTION.md and Kings_hands_v1_OPTION.md (the Old Castle, the left hand: Ysra Vale, Orren Mask, Callum Wren, Hesk, Nell Fane), Claude/art/Shadow_and_romance_companions_art_v1_OPTION.md (true black, violet rim, the wrong shadow), False Moon Halls Kit.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*BOSS*/
+</script>
+<script>
+/*COMP*/
+</script>
+<script>
+/*MOON*/
+</script>
+<script>
+/*SHF*/
+</script>
+<script>
+/*UIM*/
+</script>
+<script>
+const W=2300;const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+function scr(id,title,tg,draw,notes){sec(id,title,tg,1294,c=>{c.save();c.scale(W/1920,W/1920);draw(c);c.restore()},notes)}
+function tg(c,t,x,y){c.font='600 22px "Source Sans 3",sans-serif';const w=c.measureText(t).width+20;c.fillStyle='rgba(14,14,20,.82)';c.fillRect(x-10,y-24,w,34);c.fillStyle='#fff';c.textAlign='left';c.fillText(t,x,y)}
+function lab(c,t,x,y,o={}){c.font=(o.f||'600 20px "Source Sans 3",sans-serif');c.fillStyle=o.col||'rgba(255,250,240,.9)';c.textAlign=o.al||'left';c.fillText(t,x,y)}
+function tomb(c,x0,w,dark){const g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#2a2418');g.addColorStop(1,'#4a3e2a');c.fillStyle=g;c.fillRect(x0,0,w,1080);c.fillStyle='#5a4e38';c.fillRect(x0,880,w,200);for(let i=0;i<4;i++){c.fillStyle='#3a3224';c.fillRect(x0+w*(.1+i*.27),120,w*.08,760)}if(dark>0){c.fillStyle=`rgba(5,3,7,${dark})`;c.fillRect(x0,0,w,1080)}}
+
+scr('a0','The offering at the Open Hand','evil run only: hold, darken, commit',c=>{
+ const P=[['1. The Echo holds out the light',0,1,0],['2. Held: the room darkens over four seconds',.45,.5,1],['3. The commit: the light-mark is a hole',.78,0,2]];
+ P.forEach((p,i)=>{const x0=i*640;c.save();c.beginPath();c.rect(x0+4,0,632,1080);c.clip();tomb(c,x0,640,p[1]);
+  sfEcho(c,x0+400,890,230,p[2]);
+  player(c,x0+170,900,180,{pose:p[3]?'cast':'idle'});
+  if(p[3]===1){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=sfA(SF.dawn,.7);c.lineWidth=5;c.beginPath();c.moveTo(x0+260,660);c.quadraticCurveTo(x0+380,620,x0+500,650);c.stroke();c.restore();sfDark(c,x0+320,500,500,.35)}
+  if(p[3]===2){sfVoid(c,x0+170,900-180*1.79*.62,12);sfWisps(c,x0+260,700,180);sfShadow(c,x0+170,900,260,1)}else sfShadow(c,x0+170,900,200,-1,'rgba(0,0,0,.35)');
+  c.restore();tg(c,p[0],x0+30,60)});
+ tg(c,'Shadow under the player now falls toward the light',1300,1040);
+},'The Shadow opens only on the evil run, at the Open Hand in the First King\'s tomb, with no menu: the player holds a Dawnlight cast into the Echo\'s open palm instead of taking it. The room darkens over about four seconds and the player can let go at any point. The commit is the moment the palm goes black: the player\'s light-mark becomes a black hole with a violet rim, dark wisps hang from the hand, and the player\'s shadow swings round to fall toward the light, the giveaway the Shadow look set.');
+
+scr('a1','The Shadow wielder and the company','Act 5 after the tomb: who stays, and where',c=>{const g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#141224');g.addColorStop(1,'#3a3048');c.fillStyle=g;c.fillRect(0,0,1920,1080);uMoons(c,1600,160,40,1720,250);
+ uSkyline(c,780,1920,41,'#241e30',true,200);c.fillStyle='#2a2430';c.fillRect(0,780,1920,300);
+ // camp fire left
+ const fx=560,fy=900;sfGlow(c,fx,fy-40,320,'#ff9a40',.5);c.fillStyle='#ffb050';c.beginPath();c.moveTo(fx-30,fy);c.quadraticCurveTo(fx,fy-90,fx+30,fy);c.fill();
+ // the player stands out of the firelight; shadow toward the fire
+ player(c,960,920,170,{pose:'idle'});sfVoid(c,960,920-170*1.79*.62,10);sfWisps(c,1030,760,170);sfShadow(c,960,920,330,-1);
+ // Wade to the player's other side, where he can see the hands
+ comp(c,'wade',1140,930,175,{swordA:.3});
+ // Rhen by the fire, keeping her distance; a horse shies
+ comp(c,'rhen',460,930,165);
+ // Saiya walking away into the dark
+ c.save();c.globalAlpha=.75;comp(c,'saiya',1650,920,150);c.restore();
+ tg(c,'Wade moves round to where he can see your hands',900,700);tg(c,'Rhen stays by the fire: "Don\'t make me sorry for it"',260,640);tg(c,'Saiya has left (her romance ends)',1480,540);tg(c,'Your shadow leans to the fire, not away',780,1040);
+},'After the tomb the company reads the change in how they stand. Wade, silent, moves round to the player\'s other side where he can see their hands, and stays there (sh_wade). Rhen keeps to the fire; the horses won\'t come near (sh_rhen). Saiya has left at the Open Hand (a5_shadow_saiya). The player stands where the firelight thins, with the void mark, the wisps and the shadow that leans toward the fire.');
+
+scr('a2','The moon halls on the Shadow path','the same rooms answer the dark',c=>{
+ c.save();c.beginPath();c.rect(0,0,956,1080);c.clip();c.fillStyle='#050508';c.fillRect(0,0,960,1080);
+ // the cold door: the held Shadow makes the wall stop being there
+ mhColdDoor(c,200,180,560,680,0,0);{const hole=c.createRadialGradient(480,560,0,480,560,300);hole.addColorStop(0,'rgba(2,1,3,1)');hole.addColorStop(.75,'rgba(2,1,3,.97)');hole.addColorStop(1,'rgba(2,1,3,0)');c.fillStyle=hole;c.fillRect(180,260,600,600)}
+ c.strokeStyle=sfA(SF.rimL,.8);c.lineWidth=3;c.beginPath();c.ellipse(480,560,230,280,0,0,7);c.stroke();c.fillStyle=MH.pale3;c.globalAlpha=.35;c.fillRect(400,520,160,340);c.globalAlpha=1;
+ player(c,420,1040,150,{pose:'cast'});sfVoid(c,420,1040-150*1.79*.62,9);sfWisps(c,500,880,150);
+ tg(c,'Room 2: Shadow held 3 s and the stone stops being there',30,60);c.restore();
+ // window room: the two light places stay dark as you pass
+ c.save();c.beginPath();c.rect(964,0,956,1080);c.clip();c.fillStyle='#0c0a14';c.fillRect(960,0,960,1080);
+ const wg=c.createLinearGradient(0,0,0,600);wg.addColorStop(0,'#1a1022');wg.addColorStop(1,'#3a2a3a');c.fillStyle=wg;c.fillRect(1000,60,880,560);c.fillStyle='#1a1a12';c.beginPath();c.arc(1440,760,420,Math.PI,0);c.fill();c.fillStyle='#2a3a1a';c.beginPath();c.arc(1440,420,30,0,7);c.fill();
+ c.strokeStyle='#14141e';c.lineWidth=20;for(let i=0;i<5;i++){c.beginPath();c.moveTo(1000+i*220,60);c.lineTo(1000+i*220,620);c.stroke()}
+ c.fillStyle='#1e1e28';c.fillRect(960,620,960,460);
+ // stair of seven: sockets cold
+ for(let i=0;i<7;i++){c.fillStyle='#2a2a36';c.fillRect(1380-i*0+0,960-i*40,120,40);c.fillStyle=i<6?PW7[i]:'#3a3a44';c.globalAlpha=i===6?1:.25;c.beginPath();c.arc(1440,948-i*40,8,0,7);c.fill();c.globalAlpha=1}
+ // seal stone dark, black seam visible edges
+ c.fillStyle='#3a3a44';c.fillRect(1720,860,90,120);c.strokeStyle=sfA(SF.rimL,.9);c.lineWidth=3;c.beginPath();c.moveTo(1080,1060);c.lineTo(1120,880);c.stroke();sfGlow(c,1100,970,80,SF.rim,.4);
+ player(c,1250,1060,120,{pose:'idle'});sfShadow(c,1250,1060,200,1);
+ tg(c,'Window room: the stair\'s top socket stays cold',1000,60);tg(c,'Only you see the black seam\'s edges',990,1040);c.restore();
+},'In the false moon\'s halls the Shadow wielder uses the same rooms another way (sh_ scenes). In the cold door\'s room the held dark doesn\'t light a seam: the wall simply stops being there, leaving a hole rimmed in violet. In the window room the two places made for light stay dark as the player passes: the Stair of Seven\'s top socket stays cold, and the seal stone does not answer. The black seam is the reverse: a Shadow wielder is the one player who can see its edges, lit faint violet, which is the Redemption road back.');
+
+sec('b0','The Veiled Flame','the left hand: grey knights, a flame behind a veil',1200,c=>{const g=c.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#1a1a20');g.addColorStop(1,'#2a2a32');c.fillStyle=g;c.fillRect(0,0,W,1200);
+ const gy=860,k=230,L=[['ysra','Dame Ysra Vale','Head of the Flame. Flechette and Hoarfrost'],['orren','Orren Mask','Hunter of Cult cells. Flechette and smoke. The signet ring is an eye'],['knight','A knight of the Flame','Grey coat and hood, the veil, three knives'],['wren','Brother Callum Wren','Archivist: the First King\'s real letters'],['hesk','Hesk','Keeper of the jail island: chain and keys'],['nell','Nell Fane','Novice in plain clothes. One knife. Dies in the Prologue']];
+ L.forEach((l,i)=>{const x=200+i*380;sfKnight(c,x,gy,k,l[0]);if(l[0]==='hesk'){c.strokeStyle='#8a8a92';c.lineWidth=5;c.beginPath();c.arc(x+60,gy-200,30,0,Math.PI);c.stroke()}if(l[0]==='nell')sfKnife(c,x+55,gy-210,70,1.4);
+  lab(c,l[1],x,gy+60,{al:'center',f:'700 24px "Source Sans 3",sans-serif'});c.font='400 17px "Source Sans 3",sans-serif';const words=l[2].split(' ');let line='',yy=gy+90;words.forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width>320&&line){lab(c,line,x,yy,{al:'center',f:'400 17px "Source Sans 3",sans-serif',col:'rgba(255,250,240,.7)'});yy+=22;line=w}else line=t});lab(c,line,x,yy,{al:'center',f:'400 17px "Source Sans 3",sans-serif',col:'rgba(255,250,240,.7)'})});
+ // emblem and knife detail
+ sfEmblem(c,180,170,90);lab(c,'The emblem: a flame behind a veil',290,150,{f:'700 24px "Source Sans 3",sans-serif'});lab(c,'Stitched grey on grey at the breast; gold only on the King\'s own seal.',290,182,{col:'rgba(255,250,240,.7)'});
+ sfEmblem(c,1080,170,50,SF.greyL,SF.grey2);lab(c,'as stitched',1050,250,{col:'rgba(255,250,240,.6)'});
+ sfKnife(c,1350,170,260,0,0);sfKnife(c,1350,250,260,0,1);lab(c,'King\'s Guard Flechette',1700,160,{f:'700 24px "Source Sans 3",sans-serif'});lab(c,'unmarked / marked: the pommel ring',1700,192,{col:'rgba(255,250,240,.7)'});lab(c,'glows frost-blue as a blink target',1700,218,{col:'rgba(255,250,240,.7)'});
+},'The Veiled Flame is the King\'s left hand (King\'s hands v1), so it dresses as the Guard\'s shadow: the same coat cut in greys, with a hood and a grey veil over the lower face, the emblem stitched grey on grey, and three Flechette knives across the chest. Faces stay human. Ysra carries a frost-blue glow at the off hand (a rare Hoarfrost wielder). Orren\'s grandfather\'s signet ring shows a faint violet glint only the player can learn to read: it is one of Cassius\'s eyes. Nell, the novice, wears plain clothes. Grey is my call, matching vf_oath\'s "a dozen knights in grey".');
+
+scr('b1','The oath: the Old Castle at midnight','vf_oath: kneel, or walk out the back door',c=>{c.fillStyle='#16141a';c.fillRect(0,0,1920,1080);
+ // great hall: shutters closed, cold hearth
+ c.fillStyle='#2a2630';c.fillRect(0,0,1920,760);for(let i=0;i<6;i++){const x=120+i*300;c.fillStyle='#3a3440';c.fillRect(x,160,120,280);c.fillStyle='#1e1a22';c.fillRect(x+10,170,48,260);c.fillRect(x+62,170,48,260);c.fillStyle='#4a4250';c.fillRect(x+56,170,8,260)}
+ c.fillStyle='#3a3238';c.fillRect(760,420,400,340);c.fillStyle='#0e0c10';c.fillRect(820,500,280,260);c.fillStyle='#2a2228';c.fillRect(860,720,200,20);
+ sfEmblem(c,960,320,70,SF.greyL,SF.grey2);
+ c.fillStyle='#24202a';c.fillRect(0,760,1920,320);
+ // a single candle by Ysra, the only light
+ sfGlow(c,1080,760,380,'#ffd27a',.35);c.fillStyle='#e8dcc4';c.fillRect(1074,700,12,40);c.fillStyle='#ffd27a';c.beginPath();c.ellipse(1080,692,5,10,0,0,7);c.fill();
+ // knights round the walls
+ [[140,800],[330,790],[520,785],[1400,785],[1590,790],[1780,800]].forEach((p,i)=>sfKnight(c,p[0],p[1],120,'knight'));
+ sfKnight(c,700,800,130,'orren');
+ sfKnight(c,980,880,180,'ysra');
+ player(c,1240,1060,180,{pose:'idle'});
+ // the back door, ajar
+ c.fillStyle='#4a3e30';c.fillRect(1740,520,120,240);c.fillStyle='#8a8a9a';c.fillRect(1745,525,16,230);
+ tg(c,'Every shutter closed, nobody has lit the fire',60,60);tg(c,'Ysra: "Kneel, if you\'re staying."',880,600);tg(c,'The back door, if you\'re not',1600,480);tg(c,'Orren',640,560);
+},'vf_oath plays in the Old Castle\'s great hall at midnight: every shutter closed, the hearth cold, a dozen knights in grey round the walls. A single candle by Ysra is the only light, so the room reads as hers. The player stands in the middle with two ways out on screen: kneel to Ysra, or walk out the back door, which stands ajar in the far corner. Orren watches from the wall.');
+
+scr('b2','The blink and the dark job','Flechette blink, and the courier over the Spine roofs',c=>{const g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0e1222');g.addColorStop(1,'#2a2a3e');c.fillStyle=g;c.fillRect(0,0,1920,1080);uMoons(c,1650,140,38,1760,230);
+ // roofs with wet slates
+ const r=sfR(9);for(let i=0;i<5;i++){const x=i*400-40,y=700+(i%2)*60;c.fillStyle='#2a2a36';c.beginPath();c.moveTo(x,y);c.lineTo(x+200,y-120);c.lineTo(x+420,y);c.lineTo(x+420,1080);c.lineTo(x,1080);c.fill();c.strokeStyle='rgba(150,180,220,.18)';c.lineWidth=2;for(let j=0;j<8;j++){c.beginPath();c.moveTo(x+20+j*20,y-10-j*12);c.lineTo(x+400-j*20,y-10-j*12);c.stroke()}c.fillStyle='#1e1e28';c.fillRect(x+300,y-170,30,90)}
+ // the blink sequence: throw, mark, arrive
+ sfKnight(c,280,690,150,'knight',{fig:{pose:'ready'}});sfKnife(c,760,560,90,-.25,1);c.strokeStyle=sfA(SF.hoar,.35);c.lineWidth=2;c.setLineDash([8,10]);c.beginPath();c.moveTo(360,560);c.quadraticCurveTo(560,500,740,560);c.stroke();c.setLineDash([]);
+ sfBlink(c,280,690,150,.6,3);sfBlink(c,800,660,150,.2,4);sfKnight(c,860,640,150,'knight',{fig:{pose:'ready'}});
+ // the courier with a satchel, and a bell tower
+ c.fillStyle='#1e1e28';c.fillRect(1500,260,90,440);c.beginPath();c.moveTo(1490,260);c.lineTo(1545,180);c.lineTo(1600,260);c.fill();c.fillStyle='#b8903a';c.beginPath();c.arc(1545,300,18,0,7);c.fill();
+ drawPerson(c,1300,720,140,{pose:'ready',body:'A',garment:'coat',c1:'#4a3a2e',c2:'#2a2420',hair:'short',hairC:'#2e2018',skin:'#c08a68',satchel:'#6a4a30'});
+ tg(c,'Throw a marked knife, then blink to it',200,420);tg(c,'Grey smoke and frost-blue sparks; nothing else shows',560,820);tg(c,'The courier over the Spine roofs at the second bell',1100,520);tg(c,'Wet slates: lightning carries',60,1040);
+},'The Flechette blink: a knight throws a knife whose pommel ring glows frost-blue, then comes apart as grey smoke and a few frost-blue sparks and gathers again at the knife. It is short and marked, never a free teleport (Cassius keeps the only true one). This is also what the child glimpses on the Old Castle roof in the Prologue. The dark job (vf_dark_job) is set on the Spine roofs at the second bell: wet slates, a bell tower, and the courier with the bag of names. The wet roofs carry lightning, as the lines warn.');
+
+const L=document.getElementById('list');
+function build(){SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});window.__ready=true}
+Promise.race([document.fonts.load('600 20px "Source Sans 3"'),new Promise(r=>setTimeout(r,1200))]).then(build,build);
+</script>
+</body></html>

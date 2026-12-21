@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+rb_echo_thrall_down:l2,P3 side and world,New Game+ rebirth,any,Echo-thrall,...Tired.,controlled calm; a real pause at the dots,matter-of-fact,3,0.8,2,Narrator: It doesn't look unhappy.,rb_echo_thrall_down:l2,1/1,,Defeating an Echo-thrall,

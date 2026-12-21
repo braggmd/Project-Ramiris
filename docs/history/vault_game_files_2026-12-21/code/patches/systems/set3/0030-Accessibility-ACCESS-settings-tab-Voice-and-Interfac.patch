@@ -1,0 +1,585 @@
+From 889859efaf4a177e1ac5f24798496447df5ec3a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 23:05:45 +0000
+Subject: [PATCH 30/30] Accessibility: ACCESS settings tab, Voice and Interface
+ buses, pad trigger rebinding, toggle sprint/aim/crouch, --access-test
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Audio/AudioCatalog.cs         | 20 ++--
+ scripts/Remiris/Core/GameOptions.cs           |  4 +-
+ scripts/Remiris/Core/HoldToggle.cs            | 48 ++++++++++
+ scripts/Remiris/Core/InputBindings.cs         | 42 +++++++++
+ scripts/Remiris/Debug/DevTools.cs             |  2 +
+ scripts/Remiris/Player/PlayerController.cs    |  3 +-
+ scripts/Remiris/Player/PlayerControllerV57.cs | 14 ++-
+ scripts/Remiris/Systems/SystemsData.cs        |  2 +
+ scripts/Remiris/Tests/AccessibilityTest.cs    | 93 +++++++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV56.cs      |  2 +-
+ scripts/Remiris/Tests/CoreLoopTestV74.cs      |  4 +-
+ .../Remiris/Tests/ScreenshotDirectorRoom.cs   |  2 +-
+ scripts/Remiris/UI/SettingsMenu.cs            | 82 +++++++++++++---
+ 13 files changed, 287 insertions(+), 31 deletions(-)
+ create mode 100644 scripts/Remiris/Core/HoldToggle.cs
+ create mode 100644 scripts/Remiris/Tests/AccessibilityTest.cs
+
+diff --git a/scripts/Remiris/Audio/AudioCatalog.cs b/scripts/Remiris/Audio/AudioCatalog.cs
+index a1b67c0d..305dfcb7 100644
+--- a/scripts/Remiris/Audio/AudioCatalog.cs
++++ b/scripts/Remiris/Audio/AudioCatalog.cs
+@@ -44,12 +44,12 @@ public static class AudioCatalog
+         ["overload_critical"] = new(Wave.Square, 880, 820, 0.14f, -16f, Decay: 10f),
+         ["overload_exploding"] = new(Wave.Noise, 0, 0, 0.6f, -6f, 0.0f, 4f),
+         // UI / inventory
+-        ["ui_open"] = new(Wave.Sine, 520, 700, 0.07f, -22f, Decay: 20f),
+-        ["ui_close"] = new(Wave.Sine, 700, 520, 0.07f, -22f, Decay: 20f),
++        ["ui_open"] = new(Wave.Sine, 520, 700, 0.07f, -22f, Decay: 20f, Bus: "Interface"),
++        ["ui_close"] = new(Wave.Sine, 700, 520, 0.07f, -22f, Decay: 20f, Bus: "Interface"),
+         ["equip"] = new(Wave.Square, 300, 300, 0.06f, -22f, Decay: 25f, NoiseMix: 0.3f),
+         ["consume"] = new(Wave.Sine, 400, 800, 0.18f, -20f, Decay: 8f),
+         ["polarity_select"] = new(Wave.Sine, 880, 880, 0.04f, -24f, Decay: 30f),
+-        ["toggle"] = new(Wave.Sine, 600, 600, 0.05f, -22f, Decay: 25f),
++        ["toggle"] = new(Wave.Sine, 600, 600, 0.05f, -22f, Decay: 25f, Bus: "Interface"),
+         // ---- v5.5 Festival run (all PROTOTYPE synthesized placeholders)
+         ["spotted_sting"] = new(Wave.Saw, 220, 880, 0.45f, -10f, 0.01f, 4f, NoiseMix: 0.15f, Note: "a Thrall spotted the kid"),
+         ["heartbeat"] = new(Wave.Sine, 62, 42, 0.2f, -8f, 0.005f, 14f, Note: "speeds up as the pursuer closes / at low hits"),
+@@ -85,19 +85,19 @@ public static class AudioCatalog
+         ["festival_tune"] = new(Wave.Sine, 392, 523, 1.2f, -24f, 0.05f, 2f, Note: "festival music placeholder", Bus: "Music"),
+         ["equinox_chime"] = new(Wave.Sine, 1320, 1318, 1.0f, -20f, 0.0f, 3f, Positional: true, Note: "chime-seller's chimes"),
+         ["lamp_flicker"] = new(Wave.Noise, 0, 0, 0.25f, -18f, 0.0f, 12f, Note: "lamps flicker - the attack starts"),
+-        ["ui_move"] = new(Wave.Sine, 880, 880, 0.04f, -24f, 0.0f, 30f, Note: "menu move"),
+-        ["ui_confirm"] = new(Wave.Sine, 660, 990, 0.09f, -20f, 0.0f, 18f, Note: "menu confirm"),
+-        ["ui_back"] = new(Wave.Sine, 660, 440, 0.08f, -22f, 0.0f, 18f, Note: "menu back"),
+-        ["save_done"] = new(Wave.Sine, 523, 784, 0.25f, -18f, 0.01f, 8f, Note: "game saved"),
++        ["ui_move"] = new(Wave.Sine, 880, 880, 0.04f, -24f, 0.0f, 30f, Note: "menu move", Bus: "Interface"),
++        ["ui_confirm"] = new(Wave.Sine, 660, 990, 0.09f, -20f, 0.0f, 18f, Note: "menu confirm", Bus: "Interface"),
++        ["ui_back"] = new(Wave.Sine, 660, 440, 0.08f, -22f, 0.0f, 18f, Note: "menu back", Bus: "Interface"),
++        ["save_done"] = new(Wave.Sine, 523, 784, 0.25f, -18f, 0.01f, 8f, Note: "game saved", Bus: "Interface"),
+         ["spell_block"] = new(Wave.Sine, 520, 300, 0.2f, -12f, Decay: 10f, NoiseMix: 0.3f, Positional: true, Note: "Warden negates a quick cast"),
+         // claude/festival-spare-polish: campaign and combat-feel hooks (PROTOTYPE tones)
+         ["lockdown_horn"] = new(Wave.Saw, 110, 104, 1.6f, -14f, 0.15f, 1.2f, NoiseMix: 0.1f, Note: "Lockdown, Day 1: the horn"),
+         ["nomad_whistle"] = new(Wave.Sine, 1700, 2100, 0.35f, -20f, 0.02f, 6f, Positional: true, Note: "Tovik's night whistle"),
+         ["enemy_tell"] = new(Wave.Square, 330, 660, 0.12f, -18f, 0.0f, 16f, Positional: true, Note: "an enemy winds up to attack"),
+         ["boss_phase"] = new(Wave.Saw, 90, 45, 0.7f, -10f, 0.02f, 4f, NoiseMix: 0.4f, Note: "a boss enters its next phase"),
+-        ["objective_done"] = new(Wave.Sine, 523, 1046, 0.35f, -16f, 0.01f, 6f, Note: "objective complete"),
+-        ["story_card"] = new(Wave.Sine, 392, 392, 0.3f, -24f, 0.05f, 6f, Note: "a story card opens"),
+-        ["upgrade"] = new(Wave.Sine, 660, 1320, 0.5f, -16f, 0.02f, 5f, Note: "an upgrade is chosen"),
++        ["objective_done"] = new(Wave.Sine, 523, 1046, 0.35f, -16f, 0.01f, 6f, Note: "objective complete", Bus: "Interface"),
++        ["story_card"] = new(Wave.Sine, 392, 392, 0.3f, -24f, 0.05f, 6f, Note: "a story card opens", Bus: "Interface"),
++        ["upgrade"] = new(Wave.Sine, 660, 1320, 0.5f, -16f, 0.02f, 5f, Note: "an upgrade is chosen", Bus: "Interface"),
+     };
+ 
+     public static string CastId(Remiris.Shared.Polarity p) => "cast_" + p.ToString().ToLowerInvariant();
+diff --git a/scripts/Remiris/Core/GameOptions.cs b/scripts/Remiris/Core/GameOptions.cs
+index ee08e68c..34ad104e 100644
+--- a/scripts/Remiris/Core/GameOptions.cs
++++ b/scripts/Remiris/Core/GameOptions.cs
+@@ -32,7 +32,7 @@ public static class GameOptions
+     public static bool InvertYMouse, InvertYPad;
+     // ---- Audio (0..1 linear)
+     public static float VolMaster = 0.8f, VolMusic = 0.7f, VolEffects = 0.8f, VolAmbience = 0.75f;
+-    public static readonly string[] Buses = { "Music", "Effects", "Ambience" };
++    public static readonly string[] Buses = { "Music", "Effects", "Ambience", "Voice", "Interface" };   // Voice / Interface: systems 12/02 (AccessOptions.VolVoice / VolInterface)
+     // ---- Display
+     public static readonly string[] WindowModes = { "Windowed", "Borderless", "Fullscreen" };
+     public static int WindowMode = 1;   // v6.2.4 Oriid: default borderless fullscreen
+@@ -232,6 +232,8 @@ public static class GameOptions
+         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Music"), Db(VolMusic));
+         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Db(VolEffects));
+         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Ambience"), Db(VolAmbience));
++        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Voice"), Db(AccessOptions.VolVoice));
++        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Interface"), Db(AccessOptions.VolInterface));
+         if (DisplayServer.GetName() != "headless")
+         {
+             var size = TargetSize();
+diff --git a/scripts/Remiris/Core/HoldToggle.cs b/scripts/Remiris/Core/HoldToggle.cs
+new file mode 100644
+index 00000000..826f3683
+--- /dev/null
++++ b/scripts/Remiris/Core/HoldToggle.cs
+@@ -0,0 +1,48 @@
++using System.Collections.Generic;
++using Godot;
++
++namespace Remiris.Core;
++
++/// <summary>
++/// Hold-or-toggle for accessibility (systems thread 12/02; AccessOptions.ToggleSprint / ToggleAim / ToggleCrouch). With the
++/// option off it returns the held state unchanged, so today's game plays exactly as before. With it on, a press flips the
++/// state and it stays until the next press or a stop (sprint: the stick lets go; aim: the throw is cancelled). Safe to call
++/// more than once a frame: a press flips the state only once per process frame.
++/// </summary>
++public static class HoldToggle
++{
++    static readonly Dictionary<string, bool> _on = new();
++    static readonly Dictionary<string, ulong> _flippedAt = new();
++
++    public static bool On(string key) => _on.TryGetValue(key, out var v) && v;
++    public static void Clear(string key) => _on[key] = false;
++    public static void ClearAll() { _on.Clear(); _flippedAt.Clear(); }
++
++    public static bool Resolve(string key, bool toggleMode, bool pressed, bool held, bool stop = false) =>
++        Resolve(key, toggleMode, pressed, held, stop, Engine.GetProcessFrames());
++
++    public static bool Resolve(string key, bool toggleMode, bool pressed, bool held, bool stop, ulong frame)
++    {
++        if (!toggleMode) { _on[key] = false; return held; }
++        if (pressed && !(_flippedAt.TryGetValue(key, out var f) && f == frame)) { _on[key] = !On(key); _flippedAt[key] = frame; }
++        else if (stop && !pressed) _on[key] = false;
++        return On(key);
++    }
++
++    /// <summary>Self-test with explicit frames (no engine loop needed).</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        const string k = "_selftest";
++        Clear(k);
++        if (Resolve(k, false, true, true, false, 1) != true || Resolve(k, false, false, false, false, 2) != false) errs.Add("hold-toggle self-test: hold mode does not follow the button");
++        if (!Resolve(k, true, true, true, false, 3)) errs.Add("hold-toggle self-test: a press did not turn the toggle on");
++        if (!Resolve(k, true, false, false, false, 4)) errs.Add("hold-toggle self-test: the toggle dropped when the button was let go");
++        if (!Resolve(k, true, true, true, false, 3)) errs.Add("hold-toggle self-test: a second read in the same frame flipped it twice");
++        if (Resolve(k, true, true, true, false, 5)) errs.Add("hold-toggle self-test: a second press did not turn it off");
++        Resolve(k, true, true, true, false, 6);
++        if (Resolve(k, true, false, false, true, 7)) errs.Add("hold-toggle self-test: a stop did not end the toggle");
++        Clear(k); _flippedAt.Remove(k); _on.Remove(k);
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Core/InputBindings.cs b/scripts/Remiris/Core/InputBindings.cs
+index 2d0bf968..44f6945d 100644
+--- a/scripts/Remiris/Core/InputBindings.cs
++++ b/scripts/Remiris/Core/InputBindings.cs
+@@ -69,6 +69,48 @@ public static class InputBindings
+         Notice = "";
+     }
+ 
++    /// <summary>Accessibility (systems 12/02): turns a captured event into the binding to store, or null to keep waiting.
++    /// Keys, mouse buttons and pad buttons as before; pad triggers and sticks bind when pushed past <paramref name="deadzone"/>
++    /// (a trigger as the axis pressed, a stick as that axis and direction). Escape is never bound (it cancels).</summary>
++    public static InputEvent FromCapture(InputEvent e, float deadzone = 0.6f) => e switch
++    {
++        InputEventKey k when k.Pressed && !k.Echo && k.PhysicalKeycode != Key.Escape => new InputEventKey { PhysicalKeycode = k.PhysicalKeycode, Location = k.Location },
++        InputEventMouseButton mb when mb.Pressed => new InputEventMouseButton { ButtonIndex = mb.ButtonIndex },
++        InputEventJoypadButton jb when jb.Pressed => new InputEventJoypadButton { ButtonIndex = jb.ButtonIndex },
++        InputEventJoypadMotion jm when Mathf.Abs(jm.AxisValue) >= deadzone =>
++            new InputEventJoypadMotion { Axis = jm.Axis, AxisValue = IsTrigger(jm.Axis) ? 1f : Mathf.Sign(jm.AxisValue) },
++        _ => null,
++    };
++    public static bool IsTrigger(JoyAxis a) => a == JoyAxis.TriggerLeft || a == JoyAxis.TriggerRight;
++
++    /// <summary>Self-test: a trigger and a stick push become motion bindings, small pushes and Escape do not, and a trigger
++    /// rebind replaces only the pad binding. Restores the action.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        var trig = FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = 0.8f }) as InputEventJoypadMotion;
++        if (trig == null || trig.Axis != JoyAxis.TriggerRight || trig.AxisValue != 1f) errs.Add("bindings self-test: a right trigger pull did not bind");
++        var stick = FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.LeftY, AxisValue = -0.9f }) as InputEventJoypadMotion;
++        if (stick == null || stick.AxisValue != -1f) errs.Add("bindings self-test: a stick push did not keep its direction");
++        if (FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.TriggerLeft, AxisValue = 0.2f }) != null) errs.Add("bindings self-test: a light trigger touch bound");
++        if (FromCapture(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true }) != null) errs.Add("bindings self-test: Escape bound");
++        string act = InputActions.Sprint;
++        if (!InputMap.HasAction(act)) return errs;
++        var before = InputMap.ActionGetEvents(act).ToList();
++        try
++        {
++            InputMap.ActionEraseEvents(act);
++            InputMap.ActionAddEvent(act, new InputEventKey { PhysicalKeycode = Key.Shift });
++            InputMap.ActionAddEvent(act, new InputEventJoypadButton { ButtonIndex = JoyButton.LeftStick });
++            Rebind(act, trig ?? new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = 1f });
++            var now = InputMap.ActionGetEvents(act);
++            if (!now.Any(e => e is InputEventKey) || now.Any(e => e is InputEventJoypadButton) || !now.Any(e => e is InputEventJoypadMotion m && m.Axis == JoyAxis.TriggerRight))
++                errs.Add("bindings self-test: a trigger rebind did not replace only the pad binding");
++        }
++        finally { InputMap.ActionEraseEvents(act); foreach (var e in before) InputMap.ActionAddEvent(act, e); }
++        return errs;
++    }
++
+     /// <summary>Remove one device family. Pause / back cannot be left with no control.</summary>
+     public static bool TryUnbindDevice(string action, bool joy)
+     {
+diff --git a/scripts/Remiris/Debug/DevTools.cs b/scripts/Remiris/Debug/DevTools.cs
+index 6c0a7153..fee20606 100644
+--- a/scripts/Remiris/Debug/DevTools.cs
++++ b/scripts/Remiris/Debug/DevTools.cs
+@@ -25,6 +25,7 @@ namespace Remiris.Debugging;
+ ///   --labyrinth-gating     a power cannot be cast until its labyrinth (King's Trial) is cleared
+ ///   --wards                trial: Cult casters wear a power ward; a clean parry gives a free cast
+ ///   --director             turns on the street director trial and its overlay on the Ring (Act 3 board)
++///   --access-test          systems 12/02: the ACCESS settings tab, Voice / Interface buses, trigger rebinding, toggles; quits 0 or 1
+ ///   --validate-data        check every cutscene and story override file, print the problems, quit with 0 or 1
+ ///   --stay                 with --shot or --dump-state: do not quit afterwards
+ /// All of them go after "--" on the godot command line, next to --chapter=, --trial= and --lockdown.
+@@ -56,6 +57,7 @@ public static class DevTools
+             if (a == "--campaign-bot") Bot = true;
+             if (a == "--stay") Stay = true;
+             if (a == "--validate-data") _validate = true;
++            if (a == "--access-test") Remiris.Tests.AccessibilityTest.Start(tree);
+             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
+             if (a == "--director") StreetDirector.Enabled = true;
+             if (a == "--law") Law.Enabled = true;
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 51896f7e..3293514b 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -789,7 +789,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
+             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
+             JumpHeld = Held(InputActions.Jump) && !blocked,
+-            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL,
++            Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
++                         stop: blocked || stag || Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack) == Vector2.Zero) && !_ateL3 && !completeL,
+             Walk = false,
+             Duck = _crouchLatched,
+             Prone = _prone,
+diff --git a/scripts/Remiris/Player/PlayerControllerV57.cs b/scripts/Remiris/Player/PlayerControllerV57.cs
+index c4061cad..dfb6beaa 100644
+--- a/scripts/Remiris/Player/PlayerControllerV57.cs
++++ b/scripts/Remiris/Player/PlayerControllerV57.cs
+@@ -221,6 +221,17 @@ public partial class PlayerController
+ 
+     void CrouchTick(float d, bool menu)
+     {
++        if (AccessOptions.ToggleCrouch)
++        {   // systems 12/02 accessibility: no holds; each tap steps stand -> crouch -> prone -> stand
++            if (Pressed(InputActions.Duck) && !menu)
++            {
++                if (!_crouchLatched) _crouchLatched = true;
++                else if (!_prone) GoProne();
++                else { _crouchLatched = false; _prone = false; }
++            }
++            _duckHold = -1f;
++            return;
++        }
+         bool held = Held(InputActions.Duck) && !menu;
+         if (Pressed(InputActions.Duck) && !menu)
+         {
+@@ -272,7 +283,7 @@ public partial class PlayerController
+         if (_lightOwner is Hand own && (CurrentGrip == Grip.Tight || !HandHasWeapon(own)))
+             _lightOwner = null;
+         // context while aiming = cancel the throw
+-        if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
++        if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; HoldToggle.Clear("aim." + (int)_aimHand); ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
+         foreach (var h in new[] { Hand.Left, Hand.Right })
+         {
+             bool pressed = (h == Hand.Left ? pressL : pressR) && !blocked;
+@@ -334,6 +345,7 @@ public partial class PlayerController
+     void RockHand(Hand h, bool pressed, bool held)
+     {
+         int i = (int)h;
++        held = HoldToggle.Resolve("aim." + i, AccessOptions.ToggleAim, pressed, held);   // systems 12/02: toggle aim = tap to aim, tap again to throw
+         if (held && !_aimCancelled[i])
+         {
+             Aiming = true; _aimHand = h;
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 1c63781c..4ca0fb39 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -18,6 +18,8 @@ public static class SystemsData
+         errs.AddRange(DifficultyRows.Validate());
+         errs.AddRange(SoulSave.Validate());
+         errs.AddRange(Remiris.Core.AccessOptions.Validate());
++        errs.AddRange(Remiris.Core.HoldToggle.Validate());
++        errs.AddRange(Remiris.Core.InputBindings.Validate());
+         errs.AddRange(SaveSafety.Validate());
+         errs.AddRange(EmbodimentSurge.Validate());
+         errs.AddRange(QuestCampaign.Validate());
+diff --git a/scripts/Remiris/Tests/AccessibilityTest.cs b/scripts/Remiris/Tests/AccessibilityTest.cs
+new file mode 100644
+index 00000000..1e70e8b9
+--- /dev/null
++++ b/scripts/Remiris/Tests/AccessibilityTest.cs
+@@ -0,0 +1,93 @@
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Core;
++using Remiris.UI;
++
++namespace Remiris.Tests;
++
++/// <summary>
++/// Systems 12/02: the ACCESS tab end to end, headless. Run: godot --headless --path . -- --access-test
++/// Builds a Settings menu, flips the ACCESS rows through their widgets, checks the Voice and Interface buses move,
++/// menu tones go to Interface, a pad trigger rebinds through the real capture path, and the toggle modes hold.
++/// Restores options and bindings, prints "[access] OK" or the problems, and quits 0 or 1.
++/// </summary>
++public partial class AccessibilityTest : Node
++{
++    public static void Start(SceneTree tree) => tree.Root.CallDeferred(Node.MethodName.AddChild, new AccessibilityTest { Name = "AccessibilityTest" });
++
++    public override async void _Ready()
++    {
++        var errs = new List<string>();
++        var liveCfg = new ConfigFile(); GameOptions.Write(liveCfg);
++        string act = InputActions.Sprint;
++        var liveBinds = InputMap.HasAction(act) ? InputMap.ActionGetEvents(act).ToList() : new List<InputEvent>();
++        var sm = new SettingsMenu();
++        AddChild(sm);
++        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
++        try
++        {
++            int idx = System.Array.IndexOf(SettingsMenu.TabNames, "ACCESS");
++            if (idx < 0) errs.Add("no ACCESS tab");
++            if (SettingsMenu.TabNames[^1] != "DEBUG") errs.Add("DEBUG is no longer the last tab");
++            sm.Open(); sm.ShowTab(idx);
++            if (sm.Tab != "ACCESS") errs.Add("ShowTab did not open ACCESS");
++            foreach (var id in new[] { "acc_colour_mode", "acc_text_size", "acc_subtitle_size", "vol_voice", "vol_interface", "acc_toggle_sprint", "acc_toggle_aim", "acc_toggle_crouch", "acc_quest_pin" })
++                if (!sm.Widgets.ContainsKey(id)) errs.Add("ACCESS tab has no row " + id);
++
++            // toggles and selectors write AccessOptions
++            if (sm.Widgets.TryGetValue("acc_toggle_sprint", out var ts) && ts is UiToggle t) { t.Set(true, true); if (!AccessOptions.ToggleSprint) errs.Add("the Toggle sprint row did not set the option"); }
++            if (sm.Widgets.TryGetValue("acc_colour_mode", out var cm) && cm is UiSelector cs) { cs.Step(1); if (AccessOptions.ColourMode != 1) errs.Add($"the colour filter row did not step ({AccessOptions.ColourMode})"); }
++
++            // Voice / Interface buses
++            if (AudioServer.GetBusIndex("Voice") < 0 || AudioServer.GetBusIndex("Interface") < 0) errs.Add("the Voice or Interface bus is missing");
++            if (sm.Widgets.TryGetValue("vol_voice", out var vv) && vv is UiSlider vs)
++            {
++                vs.SetValue(0.25f, true);
++                if (Mathf.Abs(GameOptions.BusDb("Voice") - Mathf.LinearToDb(0.25f)) > 0.1f) errs.Add($"the Voice slider did not move the bus ({GameOptions.BusDb("Voice"):0.0} dB)");
++            }
++            if (sm.Widgets.TryGetValue("vol_interface", out var vi) && vi is UiSlider isl)
++            {
++                isl.SetValue(0f, true);
++                if (GameOptions.BusDb("Interface") > -79f) errs.Add("Interface at 0 is not silent");
++            }
++            Remiris.Audio.AudioHooks.Play("ui_confirm");
++            if (Remiris.Audio.AudioHooks.LastBus != "Interface") errs.Add($"menu tones play on {Remiris.Audio.AudioHooks.LastBus}, not Interface");
++            Remiris.Audio.AudioHooks.Play("swing");
++            if (Remiris.Audio.AudioHooks.LastBus != "Effects") errs.Add("a swing left the Effects bus");
++
++            // trigger rebinding through the menu's capture path
++            sm.BeginRebind(act);
++            bool light = sm.CaptureRebind(new InputEventJoypadMotion { Axis = JoyAxis.TriggerLeft, AxisValue = 0.2f });
++            bool bound = sm.CaptureRebind(new InputEventJoypadMotion { Axis = JoyAxis.TriggerLeft, AxisValue = 0.9f });
++            if (light) errs.Add("a light trigger touch was taken as a binding");
++            if (!bound || !InputMap.ActionGetEvents(act).Any(e => e is InputEventJoypadMotion m && m.Axis == JoyAxis.TriggerLeft)) errs.Add("pulling the left trigger did not rebind Sprint");
++            if (!InputMap.ActionGetEvents(act).Any(e => e is InputEventKey)) errs.Add("a trigger rebind dropped the keyboard key");
++            if (!sm.RebindButtons[act].Text.Contains("Trigger") && !sm.RebindButtons[act].Text.Contains("Axis")) errs.Add($"the rebind row reads '{sm.RebindButtons[act].Text}'");
++
++            // toggle mode over frames: press, release, still on; stop ends it
++            HoldToggle.ClearAll();
++            bool a1 = HoldToggle.Resolve("t", true, true, true);
++            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
++            bool a2 = HoldToggle.Resolve("t", true, false, false);
++            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
++            bool a3 = HoldToggle.Resolve("t", true, false, false, stop: true);
++            if (!a1 || !a2 || a3) errs.Add($"toggle over frames: {a1} {a2} {a3}");
++
++            // reset row
++            sm.Widgets.TryGetValue("acc_toggle_sprint", out _);
++            GameOptions.Set(() => AccessOptions.ResetDefaults());
++            if (AccessOptions.ToggleSprint || AccessOptions.ColourMode != 0 || (sm.Widgets["acc_toggle_sprint"] as UiToggle).On) errs.Add("reset did not clear the ACCESS rows");
++        }
++        catch (System.Exception ex) { errs.Add("exception: " + ex.Message); }
++        finally
++        {
++            GameOptions.Set(() => GameOptions.Read(liveCfg));
++            if (InputMap.HasAction(act)) { InputMap.ActionEraseEvents(act); foreach (var e in liveBinds) InputMap.ActionAddEvent(act, e); InputBindings.Save(); }
++            HoldToggle.ClearAll();
++        }
++        foreach (var e in errs) GD.PrintErr("[access] " + e);
++        GD.Print(errs.Count == 0 ? "[access] OK" : $"[access] {errs.Count} problem(s)");
++        GetTree().Quit(errs.Count == 0 ? 0 : 1);
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV56.cs b/scripts/Remiris/Tests/CoreLoopTestV56.cs
+index 32819daa..339372ea 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV56.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV56.cs
+@@ -87,7 +87,7 @@ public partial class CoreLoopTest
+         // ================================================================ settings
+         var sm = P.SettingsUi;
+         sm.Open(); await Frames(2);
+-        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" }) && sm.Tab == "CONTROLS";
++        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "DEBUG" }) && sm.Tab == "CONTROLS";
+         var fov = sm.Widgets.TryGetValue("fov", out var fw) ? fw as UiSlider : null;
+         bool fovOk = fov != null && Near(fov.Min, 60f, 0.01f) && Near(fov.Max, 90f, 0.01f) && Near(GameOptions.Fov, 72f, 0.01f);
+         GameOptions.Set(() => GameOptions.Fov = 84f); await Frames(3);
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV74.cs b/scripts/Remiris/Tests/CoreLoopTestV74.cs
+index 5a2ad5a8..3622dfb9 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV74.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV74.cs
+@@ -273,7 +273,7 @@ public partial class CoreLoopTest
+             $"floor={floorOrigin} ring={ringOk} top={ringTop:0.00} spawn={spawn} at={at} pink={pink} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
+         P.ToggleSettings();
+         await Frames(1);
+-        P.SettingsUi.ShowTab(5);
++        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
+         await Frames(1);
+         bool tab = P.SettingsOpen && P.SettingsUi.Tab == "DEBUG";
+         if (P.SettingsOpen) P.ToggleSettings();
+@@ -1787,7 +1787,7 @@ public partial class CoreLoopTest
+         if (P.SettingsOpen) P.ToggleSettings();
+         P.ToggleSettings();
+         await Frames(1);
+-        P.SettingsUi.ShowTab(5);
++        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
+         await Frames(1);
+         var dbg = P.SettingsUi.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).Select(b => b.Text).ToList();
+         int god = dbg.IndexOf("Debug Godmode");
+diff --git a/scripts/Remiris/Tests/ScreenshotDirectorRoom.cs b/scripts/Remiris/Tests/ScreenshotDirectorRoom.cs
+index d145e1cc..06df4dbb 100644
+--- a/scripts/Remiris/Tests/ScreenshotDirectorRoom.cs
++++ b/scripts/Remiris/Tests/ScreenshotDirectorRoom.cs
+@@ -470,7 +470,7 @@ public partial class ScreenshotDirector
+         room?.Panel?.Close();
+         P.ToggleSettings();
+         await Frames(2);
+-        P.SettingsUi.ShowTab(5);
++        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
+         await Frames(2);
+         SaveShot("v74_debug_tab.png");
+         if (P.SettingsOpen) P.ToggleSettings();
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 11711f11..58a4bd11 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -16,11 +16,12 @@ namespace Remiris.UI;
+ ///   AUDIO     master / music / effects / ambience &amp; crowd
+ ///   DISPLAY   window mode, resolution (only when windowed), V-Sync, brightness
+ ///   SAVES     checkpoint auto save on/off, open the save slots
++///   ACCESS    accessibility (systems 12/02): seeing, hearing, moving and timing, thinking and reading (AccessOptions)
+ /// Q / E or LB / RB switch tab; Esc / Circle / B (or Start) goes back. Cross / A confirms.
+ /// </summary>
+ public partial class SettingsMenu : CanvasLayer
+ {
+-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" };
++    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "DEBUG" };
+     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
+     Control _root;
+     Label _help;
+@@ -75,7 +76,7 @@ public partial class SettingsMenu : CanvasLayer
+             sc.AddChild(list);
+             body.AddChild(sc); _pages.Add(sc);
+         }
+-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildDebug(Page(5));
++        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildAccess(Page(5)); BuildDebug(Page(6));
+         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
+         vb.AddChild(_help);
+         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
+@@ -88,11 +89,12 @@ public partial class SettingsMenu : CanvasLayer
+         foot.AddChild(CloseButton);
+         GameSettings.Changed += Refresh;
+         GameOptions.Changed += Refresh;
++        AccessOptions.Changed += Refresh;
+         ShowTab(0);
+         Refresh();
+     }
+ 
+-    public override void _ExitTree() { GameSettings.Changed -= Refresh; GameOptions.Changed -= Refresh; }
++    public override void _ExitTree() { GameSettings.Changed -= Refresh; GameOptions.Changed -= Refresh; AccessOptions.Changed -= Refresh; }
+ 
+     VBoxContainer Page(int i) => (VBoxContainer)_pages[i].GetChild(0);
+ 
+@@ -251,6 +253,54 @@ public partial class SettingsMenu : CanvasLayer
+         Widgets["open_slots"] = open;
+     }
+ 
++    UiSelector Choice(VBoxContainer page, string id, string label, string help, string[] options, System.Func<int> get, System.Action<int> set)
++    {
++        var s = UiSelector.Make(options, get());
++        s.Changed += i => GameOptions.Set(() => set(i));
++        Row(page, label, help, s);
++        Widgets[id] = s;
++        return s;
++    }
++
++    /// <summary>Systems 12/02: the ACCESS tab, grouped as the Difficulty and accessibility doc groups them. Every row writes
++    /// AccessOptions (user://settings.cfg, section "access"); defaults keep today's game exactly as it plays.</summary>
++    void BuildAccess(VBoxContainer p)
++    {
++        string Pct(float v) => $"{v * 100f:0}";
++        Header(p, "SEEING");
++        Choice(p, "acc_colour_mode", "Colour filter", "Shifts element and ward colours for colour blindness. Shapes stay on top.", AccessOptions.ColourModes, () => AccessOptions.ColourMode, i => AccessOptions.ColourMode = i);
++        Toggle_(p, "acc_high_contrast", "High-contrast tells", "Outlines attacks and wards in a strong edge.", () => AccessOptions.HighContrastTells, v => AccessOptions.HighContrastTells = v);
++        Toggle_(p, "acc_element_shapes", "Element shapes", "Shapes as well as colours (Volt jagged, Draw spiral). On by default.", () => AccessOptions.ElementShapes, v => AccessOptions.ElementShapes = v);
++        Choice(p, "acc_text_size", "Text size", "Menus, HUD and notes.", AccessOptions.TextSizes, () => AccessOptions.TextSize, i => AccessOptions.TextSize = i);
++        Header(p, "HEARING");
++        Choice(p, "acc_subtitle_size", "Subtitle size", "Subtitles on or off is on the CAMERA tab.", AccessOptions.SubtitleSizes, () => AccessOptions.SubtitleSize, i => AccessOptions.SubtitleSize = i);
++        Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
++        Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
++        Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
++        Toggle_(p, "acc_sound_marks", "Sound direction marks", "Marks at the screen edge for off-screen attacks and alarms.", () => AccessOptions.SoundDirectionMarks, v => AccessOptions.SoundDirectionMarks = v);
++        Toggle_(p, "acc_beat_ring", "Visual beat ring", "Shows a rhythm as a ring (the Bellwright's fight).", () => AccessOptions.VisualBeatRing, v => AccessOptions.VisualBeatRing = v);
++        Slider(p, "vol_voice", "Voice volume", "Spoken lines and barks.", 0f, 1f, 0.05f, () => AccessOptions.VolVoice, v => AccessOptions.VolVoice = v, Pct);
++        Slider(p, "vol_interface", "Interface volume", "Menu moves, confirms, saves and quest stings.", 0f, 1f, 0.05f, () => AccessOptions.VolInterface, v => AccessOptions.VolInterface = v, Pct);
++        Header(p, "MOVING AND TIMING");
++        Toggle_(p, "acc_toggle_sprint", "Toggle sprint", "Press once to sprint; it stops when you stop moving or press again.", () => AccessOptions.ToggleSprint, v => { AccessOptions.ToggleSprint = v; HoldToggle.ClearAll(); });
++        Toggle_(p, "acc_toggle_aim", "Toggle aim", "Press once to aim a throw, press again to throw. The context button still cancels.", () => AccessOptions.ToggleAim, v => { AccessOptions.ToggleAim = v; HoldToggle.ClearAll(); });
++        Toggle_(p, "acc_toggle_crouch", "Toggle crouch (no holds)", "Each tap steps stand, crouch, prone, stand. No hold for prone.", () => AccessOptions.ToggleCrouch, v => AccessOptions.ToggleCrouch = v);
++        Toggle_(p, "acc_slow_parry", "Slow on perfect parry", "A short slow-down after a clean parry.", () => AccessOptions.SlowOnPerfectParry, v => AccessOptions.SlowOnPerfectParry = v);
++        Toggle_(p, "acc_aim_help", "Aim help", "Throws and casts bend a little toward the target.", () => AccessOptions.AimHelp, v => AccessOptions.AimHelp = v);
++        Toggle_(p, "acc_auto_pickup", "Auto pick-up", "Walk over loot to take it.", () => AccessOptions.AutoPickUp, v => AccessOptions.AutoPickUp = v);
++        Toggle_(p, "acc_puzzle_timing", "Puzzle timing assist", "Timing rooms run slower. Same answer.", () => AccessOptions.PuzzleTimingAssist, v => AccessOptions.PuzzleTimingAssist = v);
++        Toggle_(p, "acc_one_hand", "One-hand layout", "A preset on top of your bindings.", () => AccessOptions.OneHandLayout, v => AccessOptions.OneHandLayout = v);
++        Toggle_(p, "acc_card_timers_off", "No timers in card and dice games", "Tavern games wait for you.", () => AccessOptions.CardDiceTimersOff, v => AccessOptions.CardDiceTimersOff = v);
++        Toggle_(p, "acc_fishing_hold", "Fishing: hold only", "No button mashing when reeling.", () => AccessOptions.FishingHoldOnly, v => AccessOptions.FishingHoldOnly = v);
++        p.AddChild(UiKit.Text("Pad triggers can be rebound on the CONTROLS tab: select an action, then pull the trigger.", 16, UiKit.Muted));
++        Header(p, "THINKING AND READING");
++        Toggle_(p, "acc_puzzle_outlines", "Puzzle outlines", "Outlines the parts of a puzzle you can use.", () => AccessOptions.PuzzleOutlines, v => AccessOptions.PuzzleOutlines = v);
++        Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
++        var reset = UiKit.MenuButton("RESET ACCESSIBILITY", new Vector2(340, 52), 18);
++        reset.Pressed += () => GameOptions.Set(() => { AccessOptions.ResetDefaults(); HoldToggle.ClearAll(); });
++        Row(p, "", "Back to the defaults (today's game).", reset);
++    }
++
+     void BuildDebug(VBoxContainer p)
+     {
+         Header(p, "Testing");
+@@ -282,7 +332,7 @@ public partial class SettingsMenu : CanvasLayer
+     {
+         TabIndex = (i + TabNames.Length) % TabNames.Length;
+         for (int k = 0; k < _pages.Count; k++) { _pages[k].Visible = k == TabIndex; _tabs[k].SetPressedNoSignal(k == TabIndex); }
+-        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
++        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", 5 => "Accessibility: nothing here changes a ward rule, a puzzle answer or an ending.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
+         if (IsOpen) FocusFirst();
+     }
+ 
+@@ -304,20 +354,15 @@ public partial class SettingsMenu : CanvasLayer
+     static void AudioHookPlay(string id) => Remiris.Audio.AudioHooks.Play(id);
+ 
+     // ---- rebinding
+-    public void BeginRebind(string action) { Rebinding = action; if (RebindButtons.TryGetValue(action, out var b)) b.Text = "press a key / button...  (Esc cancels)"; }
++    public void BeginRebind(string action) { Rebinding = action; if (RebindButtons.TryGetValue(action, out var b)) b.Text = "press a key, button or trigger...  (Esc cancels)"; }
+     /// <summary>Apply one captured event to the action waiting for it (keyboard, mouse button, pad button). True if bound.</summary>
+     public bool CaptureRebind(InputEvent e)
+     {
+         if (Rebinding == null) return false;
+-        if (e is InputEventKey k && k.Pressed && !k.Echo)
+-        {
+-            if (k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
+-            var ev = new InputEventKey { PhysicalKeycode = k.PhysicalKeycode, Location = k.Location };
+-            InputBindings.Rebind(Rebinding, ev);
+-        }
+-        else if (e is InputEventMouseButton mb && mb.Pressed) InputBindings.Rebind(Rebinding, new InputEventMouseButton { ButtonIndex = mb.ButtonIndex });
+-        else if (e is InputEventJoypadButton jb && jb.Pressed) InputBindings.Rebind(Rebinding, new InputEventJoypadButton { ButtonIndex = jb.ButtonIndex });
+-        else return false;
++        if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
++        var ev = InputBindings.FromCapture(e);   // keys, mouse, pad buttons, and (systems 12/02) pad triggers and sticks
++        if (ev == null) return false;
++        InputBindings.Rebind(Rebinding, ev);
+         InputBindings.Save();
+         Rebinds++;
+         Rebinding = null; Refresh();
+@@ -377,6 +422,15 @@ public partial class SettingsMenu : CanvasLayer
+         S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens); S("shake_amount", GameOptions.ShakeAmount);
+         S("vol_master", GameOptions.VolMaster); S("vol_music", GameOptions.VolMusic); S("vol_effects", GameOptions.VolEffects); S("vol_ambience", GameOptions.VolAmbience);
+         S("brightness", GameOptions.Brightness);
++        S("vol_voice", AccessOptions.VolVoice); S("vol_interface", AccessOptions.VolInterface); S("acc_subtitle_bg", AccessOptions.SubtitleBackground);
++        foreach (var (id, v) in new[] { ("acc_high_contrast", AccessOptions.HighContrastTells), ("acc_element_shapes", AccessOptions.ElementShapes), ("acc_speaker_names", AccessOptions.SpeakerNames),
++            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_sound_marks", AccessOptions.SoundDirectionMarks), ("acc_beat_ring", AccessOptions.VisualBeatRing),
++            ("acc_toggle_sprint", AccessOptions.ToggleSprint), ("acc_toggle_aim", AccessOptions.ToggleAim), ("acc_toggle_crouch", AccessOptions.ToggleCrouch),
++            ("acc_slow_parry", AccessOptions.SlowOnPerfectParry), ("acc_aim_help", AccessOptions.AimHelp), ("acc_auto_pickup", AccessOptions.AutoPickUp),
++            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_one_hand", AccessOptions.OneHandLayout), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
++            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_puzzle_outlines", AccessOptions.PuzzleOutlines), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
++        void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
++        C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
+         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
+         T("motion_blur", GameOptions.MotionBlur);
+         T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
+-- 
+2.43.0
+

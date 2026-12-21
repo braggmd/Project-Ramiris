@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] sc_2_14, Boss, The Spine gate. From the Act scene breakdown.
+  "id": "q_main_sc_2_14",
+  "draft": true,
+  "kind": "main",
+  "title": "Choke 3: the Spine gate (Q18)",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_choke3_moment",
+    "mb_choke3_assault",
+    "mb_choke3_moment",
+    "mb_choke3_warden",
+    "mb_choke3_hulk",
+    "mb_choke3_rhen",
+    "mh_spine_after"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Radomir Kessel walks behind a Beast assault. Moment 3: hold the line or counter-charge.",
+      "done": [
+        "scene:a2_choke3_moment",
+        "scene:mb_choke3_assault",
+        "scene:mb_choke3_moment",
+        "scene:mb_choke3_warden",
+        "scene:mb_choke3_hulk",
+        "scene:mb_choke3_rhen",
+        "scene:mh_spine_after"
+      ]
+    },
+    {
+      "id": "fight_2_14",
+      "goal": "Hold the Spine gate.",
+      "done": [
+        "fight:enc_2_14"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_2_14.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 9,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

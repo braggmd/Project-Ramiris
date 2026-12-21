@@ -1,0 +1,77 @@
+from lib import *
+# (id, district, when, giver, opening, [(option text, reply, set, extra)], comment)
+Q_=[
+("sq_lumen_hours","Lumen Ring","Act 1, child, day: the old keeper by the pillar","Pillar keeper","I've lost my glasses and the pillar's hours with them. Read the shadow marks for me?",
+ [("I'll read them.","Thank you. Every mark from the shadow to the step. Call them out as they come.",["sq.lumen_hours.on"],{"promise":("lumen_hours","read the pillar's hours for the keeper today")}),
+  ("Not today.","Then the city goes without its hours. It's managed before.",[],{})]),
+("sq_lumen_arcade","Lumen Ring","Acts 2 to 3, at the arcade stalls","Arcade stall-keeper","Three of us owe the same lender. He's patient. That's what scares me.",
+ [("I'll talk to him for you.","He'll laugh. Talk anyway.",["sq.lumen_arcade.on","sq.lumen_arcade.talk"],{"road":"lantern"}),
+  ("I'll find out what he's hiding.","He keeps a back room. Nobody's been in it.",["sq.lumen_arcade.on","sq.lumen_arcade.dig"],{"road":"iron"})]),
+("sq_lumen_halo","Lumen Ring","Act 1 onward, at the foot of the halo viaduct; the Act 4 version once the halo is the last light","Lamplighter","The round up top is forty lamps long. My knees are older than the viaduct. Walk it with me?",
+ [("Lead the way.","Mind the edge. Light them left to right, never the other way.",["sq.lumen_halo.on"],{}),
+  ("Some other night.","Another night, then. The lamps will keep.",[],{})]),
+("sq_spine_kit","Citadel Spine","Act 1, child, the Spine stair","Guard recruit","Have you seen a helmet? Dented. Mine. The sergeant will skin me.",
+ [("I'll look for it.","You will? I'll owe you. I don't forget owing.",["sq.spine_kit.on"],{}),
+  ("No.","He goes on looking, under every step.",[],{})]),
+("sq_spine_bell","Citadel Spine","Acts 2 to 3, hearing the bell ring once too often","Bell-keeper","You counted too? Then keep counting, and keep it to yourself.",
+ [("Who's the extra ring for?","He goes grey. My son. He's with them. I'm telling him where the patrols are.",["sq.spine_bell.on","sq.spine_bell.asked"],{"road":"lantern"}),
+  ("Aldric should hear about this.","Then I'll ask you for one day before you tell him.",["sq.spine_bell.on","sq.spine_bell.report"],{"road":"iron","standing":{"guard":1}})]),
+("sq_spine_names","Citadel Spine","Any act, at the names on the Spine stair","Guard widow","I can't finish his name. My hand won't do the last letter.",
+ [("I'll finish it.","She holds the lamp while you carve. Thank you.",["sq.spine_names.carved"],{}),
+  ("Leave it like that.","Maybe that's right. He never finished anything either.",[],{})]),
+("sq_crown_son","Crown Terraces","Act 2, teen, when a noble's son presses a letter on the player","House son","Take this to the Veyra gate. Don't read it.",
+ [("I'll carry it sealed.","He breathes out. You're a better courier than mine.",["sq.crown_son.on"],{"promise":("son_letter","carry the House son's letter sealed")}),
+  ("I'll read it first.","He goes white, then shrugs. Fine. Read it. Then carry it.",["sq.crown_son.on","sq.crown_son.read"],{})]),
+("sq_crown_credit","Crown Terraces","Acts 2 to 3, at a House steward's desk","House steward","Each House says the others are broke. One of them is right. Find out which, and our House pays.",
+ [("Solari first.","Start in the counting rooms. Be polite. Be quick.",["sq.crown_credit.on","sq.crown_credit.solari"],{"standing":{"court":1}}),
+  ("Veyra first.","Veyra's servants talk. Their masters don't.",["sq.crown_credit.on","sq.crown_credit.veyra"],{"standing":{"court":1}}),
+  ("Thalor first.","Thalor keeps two sets of books. Find the second.",["sq.crown_credit.on","sq.crown_credit.thalor"],{"standing":{"court":1}})]),
+("sq_crown_garden","Crown Terraces","Acts 1 to 3 at the garden gate; the Act 4 version when the gate is shut on refugees","Gardener","I don't see children on that gate. I never have.",
+ [("Thanks.","For what? I didn't see you either.",["sq.crown_garden.on"],{}),
+  ("Why not?","I climbed it too, once. Go on.",["sq.crown_garden.on"],{})]),
+("sq_ink_pages","Inkward","Act 2, a Scholar complaining in the archive","Scholar","Someone's cutting pages out of the old books. Clean cuts. A trained hand.",
+ [("I'll find the cutter.","Quietly, please. Scholars panic loudly.",["sq.ink_pages.on"],{"standing":{"court":1}}),
+  ("Not my problem.","It will be, when the pages are gone.",[],{})]),
+("sq_ink_copyist","Inkward","Acts 2 to 3, the old copyist's desk","Old copyist","I can't hold the pen. Three fragments left to copy. Will you be my hand?",
+ [("Show me the first.","Slowly. Slower than that. Good.",["sq.ink_copyist.on"],{"promise":("copyist","copy the old copyist's three fragments")}),
+  ("I don't write well.","Nobody does at first.",[],{})]),
+("sq_ink_reading","Inkward","Acts 2 to 4, the reading room; the Act 4 version as a shelter or a ruin","Reading teacher","Twelve children, one primer, and the Reader's people watching the door.",
+ [("I'll watch the door.","Then I'll teach faster.",["sq.ink_reading.on"],{"road":"lantern"}),
+  ("Find out who's watching.","A thin man with ink on his cuffs. He's always there at noon.",["sq.ink_reading.on","sq.ink_reading.watcher"],{"road":"iron"})]),
+("sq_warren_shelter","Warrenrow","Act 1, child, at the debt-shelter door (the Escaped slave origin's goal)","Shelter child","Knock it right or it doesn't open. One long, two short, one long.",
+ [("One long, two short, one long.","The door opens a crack. Quick, in.",["sq.warren_shelter.known"],{"standing":{"shelter":1}})]),
+("sq_warren_walls","Warrenrow","Acts 1 to 2, a neighbour hearing scratching in her wall","Warrenrow neighbour","There's something in my wall. It stops when I stop.",
+ [("I'll listen with you.","You hear it too? Then I'm not mad.",["sq.warren_walls.on"],{"road":"lantern"}),
+  ("Call the Guard. They have dogs.","Dogs. Yes. That'll settle it.",["sq.warren_walls.on","sq.warren_walls.guard"],{"road":"iron","standing":{"guard":1}})]),
+("sq_warren_bread","Warrenrow","Acts 1 to 3 at the relief hall; the Act 4 version as a refuge or a Binder pickup","Relief hall cook","Line's long tonight. Help me hand out, or get in it.",
+ [("I'll hand out.","Two rolls each. Three for the little ones.",["sq.warren_bread.on"],{"standing":{"shelter":1}}),
+  ("I'll get in it.","Then you're the forty-first. Wait your turn.",[],{})]),
+("sq_dust_stair","Dustveil","Act 1, child, the cat behind the rope stall (the Orphan origin's goal)","Narration","The cat watches you. Its tail twitches once.",
+ [("Sit down and wait.","After a while it walks over, sniffs your hand, and leads you to a gap behind the stall.",["sq.dust_stair.known"],{}),
+  ("Chase it.","It's gone. So is the gap, for today.",[],{})]),
+("sq_dust_fence","Dustveil","Acts 2 to 3, night, two crews arguing","Syndicate crew boss","Our fence is missing and they say we did it. Find him and we'll owe you.",
+ [("I'll find him.","Start with who he owed. That's everyone.",["sq.dust_fence.on"],{"standing":{"undercroft":1}}),
+  ("Sort it yourselves.","We will. With knives.",[],{})]),
+("sq_dust_lamps","Dustveil","Acts 2 to 4, a Tapper with stolen power-credit; the Act 4 version when Dustveil is the first to go dark","Tapper","The Chandler cut our power first. Want a cut of the light we're taking back?",
+ [("Give the chits to the stalls.","Ha. Generous thief. All right.",["sq.dust_lamps.on","sq.dust_lamps.gave"],{"standing":{"shelter":1}}),
+  ("I'll take my cut.","Here. Spend it somewhere dark.",["sq.dust_lamps.on","sq.dust_lamps.kept"],{"standing":{"undercroft":1}})]),
+("sq_vein_whistle","Veinworks","Act 1 onward, a crane crew","Crane foreman","You heard that whistle and moved. Most kids don't. Want to learn the rest?",
+ [("Teach me.","Two short is stop. Three short is run.",["sq.vein_whistle.on"],{}),
+  ("I just got lucky.","Luck's a whistle you didn't hear.",[],{})]),
+("sq_vein_shift","Veinworks","Acts 2 to 3, at the shift roll","Shift foreman","Three names didn't answer. Same three names that owed the Almoner.",
+ [("Where did they go?","Last seen at the relief hall. That was a week ago.",["sq.vein_shift.on"],{}),
+  ("Debtors run.","Not these. They had children.",["sq.vein_shift.on"],{})]),
+("sq_vein_gate","Veinworks","Act 2 before the Beast assault; the Act 4 version when the gate decides Veinworks' power","Gatekeeper","Winch is jammed. If they come tonight, this gate closes like a tired man.",
+ [("I'll fix it.","A new pin and a lot of swearing. Go on.",["sq.vein_gate.on"],{}),
+  ("Find someone else.","There isn't anyone else.",[],{})]),
+]
+for id,dist,when,who,line,opts,*_ in Q_:
+    nodes=[]
+    oo=[]
+    for i,(t,r,s,x) in enumerate(opts):
+        nid=f"r{i+1}"
+        oo.append(O(t,nid,set=s or None,standing=x.get("standing"),promise=x.get("promise"),road=x.get("road")))
+        nodes.append(N(nid,who,r))
+    nodes.insert(0,N("open",who,line,options=oo))
+    conv(id,f"District side quest, {dist}. Opens the quest. Side quests never move the Heart.","open",nodes,dist,when,who)
+write(["/mnt/project-files/v9-plan/scripts/side_quests","/home/user/oriid-s-obsidian-library/Claude/scripts/side_quests"],"District side quests: when each conversation plays","PLAY_WHEN.md")

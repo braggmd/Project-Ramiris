@@ -1,0 +1,96 @@
+{
+ "draft": true,
+ "about": "Quest id -> the dialogue files that carry its steps (work beat, turn-in, Act 4 version). quests.py adds these to the quest's talk list.",
+ "quests": {
+  "q_sq_lumen_hours": [
+   "qd_sq_lumen_hours_work",
+   "qd_sq_lumen_hours_turn"
+  ],
+  "q_sq_lumen_arcade": [
+   "qd_sq_lumen_arcade_work",
+   "qd_sq_lumen_arcade_turn"
+  ],
+  "q_sq_lumen_halo": [
+   "qd_sq_lumen_halo_work",
+   "qd_sq_lumen_halo_turn",
+   "qd_sq_lumen_halo_act4"
+  ],
+  "q_sq_spine_kit": [
+   "qd_sq_spine_kit_work",
+   "qd_sq_spine_kit_turn"
+  ],
+  "q_sq_spine_bell": [
+   "qd_sq_spine_bell_work",
+   "qd_sq_spine_bell_turn"
+  ],
+  "q_sq_spine_names": [
+   "qd_sq_spine_names_work",
+   "qd_sq_spine_names_turn"
+  ],
+  "q_sq_crown_son": [
+   "qd_sq_crown_son_work",
+   "qd_sq_crown_son_turn"
+  ],
+  "q_sq_crown_credit": [
+   "qd_sq_crown_credit_work",
+   "qd_sq_crown_credit_turn"
+  ],
+  "q_sq_crown_garden": [
+   "qd_sq_crown_garden_work",
+   "qd_sq_crown_garden_turn",
+   "qd_sq_crown_garden_act4"
+  ],
+  "q_sq_ink_pages": [
+   "qd_sq_ink_pages_work",
+   "qd_sq_ink_pages_turn"
+  ],
+  "q_sq_ink_copyist": [
+   "qd_sq_ink_copyist_work",
+   "qd_sq_ink_copyist_turn"
+  ],
+  "q_sq_ink_reading": [
+   "qd_sq_ink_reading_work",
+   "qd_sq_ink_reading_turn",
+   "qd_sq_ink_reading_act4"
+  ],
+  "q_sq_warren_shelter": [
+   "qd_sq_warren_shelter_work",
+   "qd_sq_warren_shelter_turn"
+  ],
+  "q_sq_warren_walls": [
+   "qd_sq_warren_walls_work",
+   "qd_sq_warren_walls_turn"
+  ],
+  "q_sq_warren_bread": [
+   "qd_sq_warren_bread_work",
+   "qd_sq_warren_bread_turn",
+   "qd_sq_warren_bread_act4"
+  ],
+  "q_sq_dust_stair": [
+   "qd_sq_dust_stair_work",
+   "qd_sq_dust_stair_turn"
+  ],
+  "q_sq_dust_fence": [
+   "qd_sq_dust_fence_work",
+   "qd_sq_dust_fence_turn"
+  ],
+  "q_sq_dust_lamps": [
+   "qd_sq_dust_lamps_work",
+   "qd_sq_dust_lamps_turn",
+   "qd_sq_dust_lamps_act4"
+  ],
+  "q_sq_vein_whistle": [
+   "qd_sq_vein_whistle_work",
+   "qd_sq_vein_whistle_turn"
+  ],
+  "q_sq_vein_shift": [
+   "qd_sq_vein_shift_work",
+   "qd_sq_vein_shift_turn"
+  ],
+  "q_sq_vein_gate": [
+   "qd_sq_vein_gate_work",
+   "qd_sq_vein_gate_turn",
+   "qd_sq_vein_gate_act4"
+  ]
+ }
+}

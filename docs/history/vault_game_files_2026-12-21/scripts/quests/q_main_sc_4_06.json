@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] sc_4_06, Boss, The plaza door. From the Act scene breakdown.
+  "id": "q_main_sc_4_06",
+  "draft": true,
+  "kind": "main",
+  "title": "Choke 4: Seal Break",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "gf_wade_open",
+    "gf_wade_guard",
+    "gf_wade_ring",
+    "gf_wade_rows",
+    "gf_wade_well",
+    "gf_wade_charge",
+    "gf_wade_helm",
+    "gf_wade_last",
+    "a4_door_katrina",
+    "a4_wade_door",
+    "lh_ka_split_moon",
+    "lh_after_seal"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Good Wade fights beside the player. Bad Wade is the duel.",
+      "done": [
+        "scene:gf_wade_open",
+        "scene:gf_wade_guard",
+        "scene:gf_wade_ring",
+        "scene:gf_wade_rows",
+        "scene:gf_wade_well",
+        "scene:gf_wade_charge",
+        "scene:gf_wade_helm",
+        "scene:gf_wade_last",
+        "scene:a4_door_katrina",
+        "scene:a4_wade_door",
+        "scene:lh_ka_split_moon",
+        "scene:lh_after_seal"
+      ]
+    },
+    {
+      "id": "fight_4_06",
+      "goal": "Hold the plaza line.",
+      "done": [
+        "fight:enc_4_06"
+      ]
+    }
+  ],
+  "done_sets": [
+    "wade.branch",
+    "quest.main_sc_4_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 31,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

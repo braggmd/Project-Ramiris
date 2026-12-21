@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_scholars",
+  "draft": true,
+  "kind": "faction",
+  "title": "Scholars of Inkward",
+  "acts": [
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_scholars_door",
+    "fl_scholars_fragment",
+    "qd_fac_scholars_errand",
+    "qd_fac_scholars_test",
+    "qd_fac_scholars_oath"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "A Scholar complains of cut pages. The player can read a glyph nobody else can",
+      "done": [
+        "quest.faction_scholars.door|fl_scholars.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Recover a fragment from a vault",
+      "done": [
+        "quest.faction_scholars.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Read the First King Scrap aloud in the archive",
+      "done": [
+        "quest.faction_scholars.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn as a Reader. Access to the deep stacks",
+      "done": [
+        "quest.faction_scholars.oath"
+      ]
+    },
+    {
+      "id": "fight_sq_faction_scholars",
+      "goal": "Bring the fragment out of the vault.",
+      "done": [
+        "fight:enc_sq_faction_scholars"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "Decide what becomes of the Scholars' seal fragment: burn it, or keep it.",
+      "done": [
+        "quest.faction_scholars.turn|fl_scholars.fragment_burned|fl_scholars.fragment_kept"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_scholars.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 23,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

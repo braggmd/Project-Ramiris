@@ -1,0 +1,48 @@
+diff --git a/Claude/scripts/quests.py b/Claude/scripts/quests.py
+index a80f0d4..5d2100c 100644
+--- a/Claude/scripts/quests.py
++++ b/Claude/scripts/quests.py
+@@ -300,6 +300,43 @@ quest("q_fh_collectors_book","side","The Collector's book",["1"],[step("book","S
+ quest("q_fh_saiya_joins","companion","Carry the light end",["2"],[step("join","Saiya asks to walk outside the wall with the player",["companion.saiya.joined"],hint="She waits at the outer gate")],
+       talk=["fh_saiya_join"],giver="Saiya",start=["quest.main_sc_2_01.done"],done_sets=["quest.fh_saiya_joins.done"],reward="S",
+       where="The outer gate",comment="First hours: Saiya joins as the first companion (minor call, story thread 12/03).",bot={"main":"do","evil":"do"})
++# ---------- companion personal quests (quest structure thread 12/04, Companion_arcs_v2 pq_<id>_1..3) ----------
++# Oriid 12/04: about 3 in 5 side and companion quests carry a fight. Saiya, Rhen and Lirael's quests get one
++# (enc_pq_<id> in the game's data/encounters); Kaelin's and Wade's stay quiet on purpose. The last talk is the choice
++# and sets companion.<id>.loyal. The quest pays the companion's trust (Systems/QuestRewards, companion kind).
++PQ=[("saiya","q_comp_saiya_hummer","The Hummer",["3"],"Saiya","companion.saiya.recruited",
++     [("find","Find the man who hummed, with Saiya.","pq_saiya_1"),("look","Let Saiya look at him.","pq_saiya_2")],"pq_saiya_3",True,"Saiya's camp talk 2 opens it"),
++    ("rhen","q_comp_rhen_riders_road","The Riders' Road",["3"],"Rhen Windmane","companion.rhen.recruited",
++     [("knot","Follow the rider's knot with Rhen.","pq_rhen_1"),("camp","Reach the riders' last camp at the Hem.","pq_rhen_2")],"pq_rhen_3",True,"Rhen's camp talk 3 opens it"),
++    ("kaelin","q_comp_kaelin_mothers_day","Her Mother's Last Day",["3"],"Kaelin","companion.kaelin.recruited",
++     [("shard","Read the Shard with Kaelin.","pq_kaelin_1"),("matron","Find out what the Matron hid.","pq_kaelin_2")],"pq_kaelin_3",False,"Kaelin's camp talk 4 opens it. Quiet on purpose"),
++    ("lirael","q_comp_lirael_four","The Four I Can't Help",["3"],"Lirael","companion.lirael.recruited",
++     [("notebook","Find the cure in the Mender's notebook.","pq_lirael_1"),("cache","Take the Mender's cache for Lirael.","pq_lirael_2")],"pq_lirael_3",True,"Lirael's camp talk 3 opens it"),
++    ("wade","q_comp_wade_name_spared","The Name Spared",["4"],"Wade","companion.wade.oath",
++     [("door","Walk with Wade to Katrina's door.","pq_wade_1"),("speak","Stand with him at the door.","pq_wade_2")],"pq_wade_3",False,"The Act 4 oath (Good branch) opens it. Quiet on purpose")]
++for cid,qid,title,acts,giver,need,mid,last,fights,note in PQ:
++    st=[step(sid,goal,[f"scene:{t}"]) for sid,goal,t in mid]
++    if fights: st.append(step("fight","", [f"fight:enc_pq_{cid}"]))   # goal filled from the encounter index below
++    st.append(step("choose",f"Decide it with {giver.split()[0]}.",[f"scene:{last}"]))
++    quest(qid,"companion",title,acts,st,talk=[t for _,_,t in mid]+[last],giver=giver,start=[need,f"scene:{mid[0][2]}"],
++          done_sets=[f"quest.{qid[2:]}.done"],reward="M",comment=f"Personal quest. {note}.")
++# ---------- fight steps from the encounter index (quest structure thread 12/04) ----------
++# Claude/code/quests/encounters_index.json is built by the quest thread's gen_encounters.py from the four fight passes.
++# order "before": the fight goes before the quest's last step; "after": it becomes the last step.
++EIX=ROOT+"/code/quests/encounters_index.json"
++if os.path.exists(EIX):
++    byq={id:q for id,_,q in Q}
++    for e in json.load(open(EIX))["encounters"]:
++        q=byq.get(e["quest"])
++        if not q: continue
++        have=[s for s in q["steps"] if f"fight:{e['id']}" in s["done"]]
++        if have:
++            for s in have:
++                if not s["goal"]: s["goal"]=e["goal"]
++            continue
++        s=step("fight_"+e["id"][4:],e["goal"],[f"fight:{e['id']}"])
++        if e["order"]=="after" or len(q["steps"])<1: q["steps"].append(s)
++        else: q["steps"].insert(len(q["steps"])-1,s)
+ # ---------- write quests ----------
+ for d in OUTS:
+     if os.path.isdir(d):

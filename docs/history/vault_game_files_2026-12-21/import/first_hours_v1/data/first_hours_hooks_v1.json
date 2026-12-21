@@ -1,0 +1,155 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "When the repeatable world content (world_content_v1.json) turns on in the first hours after the Pyre slice. Each row: after a flag, these become eligible. The director still spawns them by its own rules; this only opens the pool. Clock is the pacing guess (plan/pacing_beats_acts_1_2_v1.csv) plus side time.",
+ "hooks": [
+  {
+   "after": "quest.main_sc_1_08.done",
+   "clock": "about 1:50",
+   "talk": "fh_board_intro",
+   "notice": [
+    "wb_city_canal_rats"
+   ],
+   "road": [],
+   "rumour": [],
+   "lead": [],
+   "note": "The city boards open with one hand-picked notice. Others follow at dawn from the act 1 pool"
+  },
+  {
+   "after": "work.first_paid",
+   "clock": "about 2:00",
+   "talk": "fh_board_first_paid",
+   "notice": [
+    "wb_city_debt_ferro",
+    "wb_city_missing_bell",
+    "wb_farms_ditch"
+   ],
+   "road": [
+    "rd_farms_mud_cart"
+   ],
+   "rumour": [],
+   "lead": [],
+   "note": "The act 1 city and farm pool. One new notice per board per dawn"
+  },
+  {
+   "after": "labyrinth.hoarfrost.known",
+   "clock": "about 2:00",
+   "talk": "fh_road_west, fh_cutters_welcome",
+   "notice": [
+    "wb_ice_cutters_bridge",
+    "wb_crowns_quarry_wolves",
+    "wb_crowns_survey_cistern"
+   ],
+   "road": [
+    "rd_ice_lost_sled",
+    "rd_crowns_fog_cart"
+   ],
+   "rumour": [],
+   "lead": [
+    "lead.ws_06"
+   ],
+   "note": "The first road encounters appear on the west road. The first Lead is heard (tier 1) before the player owns the book; it is written in when the book arrives"
+  },
+  {
+   "after": "labyrinth.hoarfrost.cleared",
+   "clock": "about 2:45",
+   "talk": "fh_tavern_first",
+   "notice": [],
+   "road": [],
+   "rumour": [
+    "rm_heart_good",
+    "rm_heart_evil",
+    "rm_heart_neutral",
+    "rm_legend_fish",
+    "rm_pits_champion"
+   ],
+   "lead": [
+    "lead.fish_dam_legend"
+   ],
+   "note": "Taverns start their three rumours a day. The Heart-band rumours give the first outside view of the player"
+  },
+  {
+   "after": "companion.saiya.met",
+   "clock": "about 2:50",
+   "talk": "fh_saiya_book",
+   "notice": [],
+   "road": [],
+   "rumour": [],
+   "lead": [
+    "lead.card_seven_hands"
+   ],
+   "note": "The Collector's book with its Leads tab. Leads already heard are written in at once"
+  },
+  {
+   "after": "quest.main_sc_1_12.done",
+   "clock": "about 3:05",
+   "talk": "",
+   "notice": [
+    "wb_groves_relief_moss",
+    "wb_city_drain_hunter"
+   ],
+   "road": [
+    "rd_groves_chime_child"
+   ],
+   "rumour": [
+    "rm_warrant"
+   ],
+   "lead": [
+    "lead.ws_02",
+    "lead.seed_moonbell"
+   ],
+   "note": "After the Second Cascade the Groves and the drains open on the boards"
+  },
+  {
+   "after": "quest.main_sc_2_02.done",
+   "clock": "about 3:20",
+   "talk": "fh_saiya_join; Saiya's first-hours lines",
+   "notice": [
+    "wb_reach_escort_twowells",
+    "wb_reach_windpump",
+    "wb_lake_winch",
+    "wb_azure_stolen_charm",
+    "wb_azure_wanted_stormcaller",
+    "wb_groves_sludge_chime"
+   ],
+   "road": [
+    "rd_reach_lame_mare",
+    "rd_reach_herd_crossing",
+    "rd_reach_storm_pylon",
+    "rd_lake_fog_jetty",
+    "rd_azure_lowtide_diver",
+    "rd_azure_wreck",
+    "rd_outskirts_deserter"
+   ],
+   "rumour": [
+    "rm_settle_watched",
+    "rm_settle_burned",
+    "rm_settle_safe",
+    "rm_storm_coming",
+    "rm_relief_short",
+    "rm_sludge_spread"
+   ],
+   "lead": [
+    "lead.ws_09",
+    "lead.fk_03",
+    "lead.fk_05"
+   ],
+   "note": "The open map. The raider cycle starts (Ash Hounds and Grey Choir live), so settlement rumours begin. Saiya joins"
+  },
+  {
+   "after": "ws.settle.any.state=watched",
+   "clock": "from about 3:40",
+   "talk": "fh_sy_watched",
+   "notice": [
+    "wb_reach_ash_hounds"
+   ],
+   "road": [
+    "rd_reach_cult_captives"
+   ],
+   "rumour": [],
+   "lead": [],
+   "note": "Straggler notices follow the first watched settlement"
+  }
+ ]
+}

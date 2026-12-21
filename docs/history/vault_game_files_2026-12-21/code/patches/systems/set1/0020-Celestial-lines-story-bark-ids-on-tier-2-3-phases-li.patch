@@ -1,0 +1,115 @@
+From d46890caf5bd1aaed856a0d43051356963186e67 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:36:31 +0000
+Subject: [PATCH] Celestial lines: story bark ids on tier 2-3 phases, lines
+ block, celestial.last_word flag (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/celestial.json | 34 ++++++++++++++++++++++++++++++++++
+ data/story/flags.json      |  7 +++++++
+ 2 files changed, 41 insertions(+)
+
+diff --git a/data/bosses/celestial.json b/data/bosses/celestial.json
+index 4db9ab1..6234ed9 100644
+--- a/data/bosses/celestial.json
++++ b/data/bosses/celestial.json
+@@ -298,6 +298,7 @@
+         "trigger": "start",
+         "ward": "none",
+         "addMove": "sky_tear",
++        "bark": "cel_t2_sky_tear",
+         "also": [
+           "sin_orbs"
+         ],
+@@ -308,6 +309,7 @@
+         "trigger": "health_0.66",
+         "ward": "none",
+         "addMove": "horizon_fold",
++        "bark": "cel_t2_horizon_fold",
+         "also": [
+           "mirror_flight"
+         ],
+@@ -318,6 +320,7 @@
+         "trigger": "health_0.33",
+         "ward": "none",
+         "addMove": "pull_down",
++        "bark": "cel_t2_pull_down",
+         "note": "pull_down fires when health reaches 0"
+       }
+     ],
+@@ -401,6 +404,7 @@
+         "trigger": "start",
+         "ward": "none",
+         "addMove": "paper_ground",
++        "bark": "cel_t3_paper_ground",
+         "also": [
+           "grasp"
+         ],
+@@ -411,6 +415,7 @@
+         "trigger": "health_0.5",
+         "ward": "none",
+         "addMove": "sin_storm",
++        "bark": "cel_t3_sin_storm",
+         "also": [
+           "its_edge"
+         ],
+@@ -419,6 +424,35 @@
+       }
+     ],
+     "tier1Fix": "anchor_held uses the tether line (lamp motifs dropped 12/02): startsOn 'anchor_held (tether_line)', pressureByPlace key tether_line",
++    "lines": {
++      "_from": "story thread Claude/scripts/celestial/ (commit 7318c1c); spoken or captions per Oriid's pending card",
++      "tier1End": "cel_notice",
++      "tier2Start": "cel_tear",
++      "firstStepThrough": "cel_t2_step_through",
++      "caught": {
++        "id": "cel_t2_caught",
++        "variants": 3,
++        "when": "the player is hit by a tier 2 move"
++      },
++      "summit": {
++        "id": "cel_t2_summit",
++        "at": "tier 2 health 0.5",
++        "needs": "moon.summit_watched"
++      },
++      "sinBark": {
++        "id": "cel_sin_<sin>",
++        "when": "a move tied to that sin fires (sin_orbs mote, sin_storm sector); game sin ids incl. desire"
++      },
++      "tier3Start": "cel_crash",
++      "firstFrozenPass": "cel_t3_frozen",
++      "stalemate": "cel_stalemate",
++      "lastWord": {
++        "id": "cel_last_word",
++        "after": "a5_ramiris_<shape>",
++        "needs": "ending.best_ready",
++        "sets": "celestial.last_word"
++      }
++    },
+     "coop": "Tier 2: both players fly; horizon_fold needs both on perches. Tier 3: the stalemate locks both players' bars"
+   },
+   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
+diff --git a/data/story/flags.json b/data/story/flags.json
+index eb8462d..ccdae5b 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -11109,6 +11109,13 @@
+       "from": [
+         "systems boss fights 12/02"
+       ]
++    },
++    {
++      "name": "celestial.last_word",
++      "type": "bool",
++      "set_by": "cel_last_word (story, Claude/scripts/celestial/)",
++      "read_by": "endings / NG+ (none yet)",
++      "from": "story thread 12/02, commit 7318c1c"
+     }
+   ]
+ }
+\ No newline at end of file
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a5_stair_climb:top,P2 main story,Act 5 and Epilogue,sc_5_05,The Celestial,"There is no voice. There is a weight, asking for two of the seven.",natural and conversational; a real person at a real distance,matter-of-fact,3,6.0,9,"(opens the scene) At the top of the lit stair, if the player climbs",a5_stair_climb:top,1/1,,"At the top of the lit stair, if the player climbs",

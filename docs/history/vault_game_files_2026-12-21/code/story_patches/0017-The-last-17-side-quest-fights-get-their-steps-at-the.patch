@@ -1,0 +1,458 @@
+From e7d3be7a9175c5945d8739d8bc148a4739248f91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:31:54 +0000
+Subject: [PATCH] The last 17 side quest fights get their steps at the quests
+ thread's places (the Windborne gate reckoning is staged by GateFights); codex
+ wording checked [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/quests/q_faction_sea_groups.json       |  8 ++++++++
+ data/quests/q_faction_verdant_kin.json      |  8 ++++++++
+ data/quests/q_faction_windborne.json        |  8 ++++++++
+ data/quests/q_gate_windborne_reckoning.json |  7 +++++++
+ data/quests/q_rc_appr.json                  |  8 ++++++++
+ data/quests/q_rc_dam.json                   |  8 ++++++++
+ data/quests/q_rc_lake.json                  |  8 ++++++++
+ data/quests/q_rc_post.json                  |  8 ++++++++
+ data/quests/q_region_reach.json             |  8 ++++++++
+ data/quests/q_region_veil.json              |  8 ++++++++
+ data/quests/q_rf_earn.json                  |  8 ++++++++
+ data/quests/q_rq_crowns_kids.json           |  8 ++++++++
+ data/quests/q_rq_crowns_quarry.json         |  8 ++++++++
+ data/quests/q_rq_peaks_anchor.json          |  8 ++++++++
+ data/quests/q_rq_peaks_runner.json          |  8 ++++++++
+ data/quests/q_rq_reach_birds.json           |  8 ++++++++
+ data/quests/q_rq_reach_deserter.json        |  8 ++++++++
+ data/text/world_codex.json                  | 22 ++++++++++-----------
+ 18 files changed, 146 insertions(+), 11 deletions(-)
+
+diff --git a/data/quests/q_faction_sea_groups.json b/data/quests/q_faction_sea_groups.json
+index 8f9c08af..509ee53d 100644
+--- a/data/quests/q_faction_sea_groups.json
++++ b/data/quests/q_faction_sea_groups.json
+@@ -45,6 +45,14 @@
+       ],
+       "where": "w_saltmouth"
+     },
++    {
++      "id": "fight_sq_faction_sea_groups",
++      "goal": "Clear the sludge-fed things from the sunken vault.",
++      "done": [
++        "fight:enc_sq_faction_sea_groups"
++      ],
++      "where": "az_sunken_vault"
++    },
+     {
+       "id": "turn",
+       "goal": "The sea route to the tomb (Factions note: an Act 5 option route). With a truce, all three sail; with one group, one ship",
+diff --git a/data/quests/q_faction_verdant_kin.json b/data/quests/q_faction_verdant_kin.json
+index 777a3b67..0a249d27 100644
+--- a/data/quests/q_faction_verdant_kin.json
++++ b/data/quests/q_faction_verdant_kin.json
+@@ -45,6 +45,14 @@
+       ],
+       "where": "w_lab_thrum"
+     },
++    {
++      "id": "fight_sq_faction_verdant_kin",
++      "goal": "Get the seed and medicine to the village.",
++      "done": [
++        "fight:enc_sq_faction_verdant_kin"
++      ],
++      "where": "vv_band_village"
++    },
+     {
+       "id": "turn",
+       "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick (no Heart tag: the choice is in row 12)",
+diff --git a/data/quests/q_faction_windborne.json b/data/quests/q_faction_windborne.json
+index a3cb5701..ee1190bc 100644
+--- a/data/quests/q_faction_windborne.json
++++ b/data/quests/q_faction_windborne.json
+@@ -44,6 +44,14 @@
+       ],
+       "where": "citadel_spine"
+     },
++    {
++      "id": "fight_sq_faction_windborne",
++      "goal": "Drive the Pack Hunters off the herd.",
++      "done": [
++        "fight:enc_sq_faction_windborne"
++      ],
++      "where": "er_scattered_herd"
++    },
+     {
+       "id": "turn",
+       "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, and only one of them.",
+diff --git a/data/quests/q_gate_windborne_reckoning.json b/data/quests/q_gate_windborne_reckoning.json
+index a60d087c..c0baf3b1 100644
+--- a/data/quests/q_gate_windborne_reckoning.json
++++ b/data/quests/q_gate_windborne_reckoning.json
+@@ -25,6 +25,13 @@
+       "done": [
+         "scene:gate_windborne_reckoning"
+       ]
++    },
++    {
++      "id": "fight_sq_gate_windborne_reckoning",
++      "goal": "Ride out past the riders.",
++      "done": [
++        "fight:enc_sq_gate_windborne_reckoning|ws.gate.windborne=sentenced|ws.gate.windborne=paid_off"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_rc_appr.json b/data/quests/q_rc_appr.json
+index a4de0b82..452a82f4 100644
+--- a/data/quests/q_rc_appr.json
++++ b/data/quests/q_rc_appr.json
+@@ -37,6 +37,14 @@
+         "scene:rc_appr_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_appr",
++      "goal": "Clear the pools for the apprentice.",
++      "done": [
++        "fight:enc_sq_rc_appr"
++      ],
++      "where": "gr_pools"
++    },
+     {
+       "id": "s3",
+       "goal": "Groves chain: The Warden's Apprentice, step 3.",
+diff --git a/data/quests/q_rc_dam.json b/data/quests/q_rc_dam.json
+index 7995961e..c2739d94 100644
+--- a/data/quests/q_rc_dam.json
++++ b/data/quests/q_rc_dam.json
+@@ -37,6 +37,14 @@
+         "scene:rc_dam_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_dam",
++      "goal": "Hold the dam while the keepers close it.",
++      "done": [
++        "fight:enc_sq_rc_dam"
++      ],
++      "where": "rc_dam"
++    },
+     {
+       "id": "s3",
+       "goal": "Groves chain: The Dam Keepers, step 3.",
+diff --git a/data/quests/q_rc_lake.json b/data/quests/q_rc_lake.json
+index 2323b92f..3f3c616c 100644
+--- a/data/quests/q_rc_lake.json
++++ b/data/quests/q_rc_lake.json
+@@ -36,6 +36,14 @@
+         "scene:rc_lake_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_lake",
++      "goal": "Get to the lake under the lake.",
++      "done": [
++        "fight:enc_sq_rc_lake"
++      ],
++      "where": "ic_under_lake"
++    },
+     {
+       "id": "s3",
+       "goal": "Ice Range chain: The Lake Under the Lake, step 3.",
+diff --git a/data/quests/q_rc_post.json b/data/quests/q_rc_post.json
+index 71c55f74..0b00f14a 100644
+--- a/data/quests/q_rc_post.json
++++ b/data/quests/q_rc_post.json
+@@ -36,6 +36,14 @@
+         "scene:rc_post_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_post",
++      "goal": "Get the courier through the pass.",
++      "done": [
++        "fight:enc_sq_rc_post"
++      ],
++      "where": "ic_courier_pass"
++    },
+     {
+       "id": "s3",
+       "goal": "Ice Range chain: The Snow Courier, step 3.",
+diff --git a/data/quests/q_region_reach.json b/data/quests/q_region_reach.json
+index 7495e2f5..fa4ab23c 100644
+--- a/data/quests/q_region_reach.json
++++ b/data/quests/q_region_reach.json
+@@ -54,6 +54,14 @@
+         "scene:rq_reach_5"
+       ]
+     },
++    {
++      "id": "fight_sq_region_reach",
++      "goal": "Find what scattered the caravan.",
++      "done": [
++        "fight:enc_sq_region_reach"
++      ],
++      "where": "er_wrecked_caravan"
++    },
+     {
+       "id": "s6",
+       "goal": "Climb the Crown in a storm. The whole Reach fills the map, and the pylon ring of Stormheart's gate shows below",
+diff --git a/data/quests/q_region_veil.json b/data/quests/q_region_veil.json
+index 6d2f6c4d..6cc795a7 100644
+--- a/data/quests/q_region_veil.json
++++ b/data/quests/q_region_veil.json
+@@ -46,6 +46,14 @@
+         "scene:rq_veil_4"
+       ]
+     },
++    {
++      "id": "fight_sq_region_veil",
++      "goal": "Clear the swarm from the Kin's camp.",
++      "done": [
++        "fight:enc_sq_region_veil"
++      ],
++      "where": "vv_kin_camp"
++    },
+     {
+       "id": "s5",
+       "goal": "The Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player",
+diff --git a/data/quests/q_rf_earn.json b/data/quests/q_rf_earn.json
+index eec29b20..28505ed3 100644
+--- a/data/quests/q_rf_earn.json
++++ b/data/quests/q_rf_earn.json
+@@ -25,6 +25,14 @@
+         "rf.earn.carry|rf.earn.song|rf.earn.sponsor"
+       ]
+     },
++    {
++      "id": "fight_sq_rf_earn",
++      "goal": "Do the Warren's errand.",
++      "done": [
++        "fight:enc_sq_rf_earn"
++      ],
++      "where": "w_warren_falls"
++    },
+     {
+       "id": "done",
+       "goal": "Finish it.",
+diff --git a/data/quests/q_rq_crowns_kids.json b/data/quests/q_rq_crowns_kids.json
+index 4ea2865b..18984f4a 100644
+--- a/data/quests/q_rq_crowns_kids.json
++++ b/data/quests/q_rq_crowns_kids.json
+@@ -14,6 +14,14 @@
+     "rq_crowns_kids"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_crowns_kids",
++      "goal": "Get the children down past the wolves.",
++      "done": [
++        "fight:enc_sq_rq_crowns_kids"
++      ],
++      "where": "cr_dome_path"
++    },
+     {
+       "id": "do",
+       "goal": "Scholar children have climbed to the observatory to see the moon close up and cannot get down. Bring them down one at a time, or show them the long path.",
+diff --git a/data/quests/q_rq_crowns_quarry.json b/data/quests/q_rq_crowns_quarry.json
+index 6debdada..741c40e0 100644
+--- a/data/quests/q_rq_crowns_quarry.json
++++ b/data/quests/q_rq_crowns_quarry.json
+@@ -14,6 +14,14 @@
+     "rq_crowns_quarry"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_crowns_quarry",
++      "goal": "Reach the trapped man.",
++      "done": [
++        "fight:enc_sq_rq_crowns_quarry"
++      ],
++      "where": "rc_obs"
++    },
+     {
+       "id": "do",
+       "goal": "A quarry crew's foreman lost a man in a rockfall. He is alive under it.",
+diff --git a/data/quests/q_rq_peaks_anchor.json b/data/quests/q_rq_peaks_anchor.json
+index fc604ea6..276aa689 100644
+--- a/data/quests/q_rq_peaks_anchor.json
++++ b/data/quests/q_rq_peaks_anchor.json
+@@ -16,6 +16,14 @@
+     "rq_peaks_anchor"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_peaks_anchor",
++      "goal": "Hold the anchor stone while it is mended.",
++      "done": [
++        "fight:enc_sq_rq_peaks_anchor"
++      ],
++      "where": "fp_anchor_stone"
++    },
+     {
+       "id": "do",
+       "goal": "An anchor stone of the edge storm, cracked. The Warrenkin keep it sealed with an old song.",
+diff --git a/data/quests/q_rq_peaks_runner.json b/data/quests/q_rq_peaks_runner.json
+index 540e9d87..e50cdda8 100644
+--- a/data/quests/q_rq_peaks_runner.json
++++ b/data/quests/q_rq_peaks_runner.json
+@@ -16,6 +16,14 @@
+     "rq_peaks_runner"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_peaks_runner",
++      "goal": "Keep the Warrenkin youth safe on the road.",
++      "done": [
++        "fight:enc_sq_rq_peaks_runner"
++      ],
++      "where": "rc_road"
++    },
+     {
+       "id": "do",
+       "goal": "A Warrenkin youth wants to see the city. Take him and keep him hidden (good), leave him (neither), or show him in the Daymarket for coin (evil).",
+diff --git a/data/quests/q_rq_reach_birds.json b/data/quests/q_rq_reach_birds.json
+index 75b6e510..e3c824be 100644
+--- a/data/quests/q_rq_reach_birds.json
++++ b/data/quests/q_rq_reach_birds.json
+@@ -14,6 +14,14 @@
+     "rq_reach_birds"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_reach_birds",
++      "goal": "Keep the Skirlers off the nest.",
++      "done": [
++        "fight:enc_sq_rq_reach_birds"
++      ],
++      "where": "er_lightning_tree"
++    },
+     {
+       "id": "do",
+       "goal": "A Thunderbird nest on a lightning tree. Keep the Skirlers off it through one storm.",
+diff --git a/data/quests/q_rq_reach_deserter.json b/data/quests/q_rq_reach_deserter.json
+index 8391ab49..fe042ca8 100644
+--- a/data/quests/q_rq_reach_deserter.json
++++ b/data/quests/q_rq_reach_deserter.json
+@@ -14,6 +14,14 @@
+     "rq_reach_deserter"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_reach_deserter",
++      "goal": "Turn the bounty men away from the farm.",
++      "done": [
++        "fight:enc_sq_rq_reach_deserter"
++      ],
++      "where": "w_hollin_farm"
++    },
+     {
+       "id": "do",
+       "goal": "A city Guard deserter living with a Clan family. He asks the player not to say.",
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index fd212ffc..8dbe8b68 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -873,7 +873,7 @@
+     "rumour": "map.az_sunken_vault=heard",
+     "codex": "map.az_sunken_vault>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "vv_band_village",
+@@ -886,7 +886,7 @@
+     "rumour": "map.vv_band_village=heard",
+     "codex": "map.vv_band_village>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "er_scattered_herd",
+@@ -899,7 +899,7 @@
+     "rumour": "map.er_scattered_herd=heard",
+     "codex": "map.er_scattered_herd>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "gr_pools",
+@@ -912,7 +912,7 @@
+     "rumour": "map.gr_pools=heard",
+     "codex": "map.gr_pools>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "ic_under_lake",
+@@ -925,7 +925,7 @@
+     "rumour": "map.ic_under_lake=heard",
+     "codex": "map.ic_under_lake>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "ic_courier_pass",
+@@ -938,7 +938,7 @@
+     "rumour": "map.ic_courier_pass=heard",
+     "codex": "map.ic_courier_pass>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "er_wrecked_caravan",
+@@ -951,7 +951,7 @@
+     "rumour": "map.er_wrecked_caravan=heard",
+     "codex": "map.er_wrecked_caravan>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "vv_kin_camp",
+@@ -964,7 +964,7 @@
+     "rumour": "map.vv_kin_camp=heard",
+     "codex": "map.vv_kin_camp>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "cr_dome_path",
+@@ -977,7 +977,7 @@
+     "rumour": "map.cr_dome_path=heard",
+     "codex": "map.cr_dome_path>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "fp_anchor_stone",
+@@ -990,7 +990,7 @@
+     "rumour": "map.fp_anchor_stone=heard",
+     "codex": "map.fp_anchor_stone>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "er_lightning_tree",
+@@ -1003,7 +1003,7 @@
+     "rumour": "map.er_lightning_tree=heard",
+     "codex": "map.er_lightning_tree>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   }
+  ],
+  "waystones": [
+-- 
+2.43.0
+

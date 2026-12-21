@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+rd_settle_rebuilding:a,P3 side and world,Raiders,Endless Reach settlements,Carpenter,New roof by the solstice. If they leave us alone that long.,natural and conversational; a real person at a real distance,grieving,3,5.2,8,(opens the scene) Passing a settlement in the rebuilding state,rd_settle_rebuilding:a,1/1,,Passing a settlement in the rebuilding state,

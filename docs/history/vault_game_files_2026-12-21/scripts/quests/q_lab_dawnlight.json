@@ -1,0 +1,101 @@
+{
+  // [DRAFT - Claude] First pass. Tests Patience. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_dawnlight",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The First King's tomb",
+  "acts": [
+    "5"
+  ],
+  "where": "kings_tomb",
+  "heard": [
+    "labyrinth.dawnlight.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_dawn_echo",
+    "lab_dawn_end",
+    "lab_dawn_keeper",
+    "bf_kings_shadow_intro",
+    "ft_door",
+    "ft_door_saiya",
+    "ft_exit",
+    "ft_floor",
+    "ft_r1",
+    "ft_r1_glyph",
+    "ft_r1_push",
+    "ft_r2",
+    "ft_r2_fidget",
+    "ft_r2_lirael",
+    "ft_r2_open",
+    "ft_r3",
+    "ft_r3_full",
+    "ft_r3_glyph",
+    "ft_r4",
+    "ft_r4_cut",
+    "ft_r4_flare",
+    "ft_r4_pool",
+    "ft_r5",
+    "ft_r5_aqua",
+    "ft_r5_done",
+    "ft_r5_draw",
+    "ft_r5_hoarfrost",
+    "ft_r5_pyre",
+    "ft_r5_thrum",
+    "ft_r5_volt",
+    "ft_r6",
+    "ft_r6_rush",
+    "ft_r6_wade",
+    "ft_saiya_after",
+    "ft_shadow_blade",
+    "ft_shadow_dark",
+    "ft_shadow_kit",
+    "ft_shadow_light",
+    "ft_shadow_look",
+    "ft_shadow_parry",
+    "ft_shadow_saiya",
+    "ft_shadow_wait",
+    "ft_shroud"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The First King's tomb.",
+      "done": [
+        "labyrinth.dawnlight.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.dawnlight.echo"
+      ]
+    },
+    {
+      "id": "fight_5_01",
+      "goal": "Win the fight: The temple stair.",
+      "done": [
+        "fight:enc_5_01"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.dawnlight.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.dawnlight.cleared",
+    "power.dawnlight"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

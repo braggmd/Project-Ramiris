@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_cutters_hamlet_day_1:b,P4 barks,Ambient chatter,Ambient chatter,Cutter's girl,You can see the fish in it. They look surprised.,"light and quick, close to the mic",matter-of-fact,3,4.4,7,Cutter: Good ice this year. Clear right through.,amb_cutters_hamlet_day_1:b,1/1,,Passing two idle NPCs in cutters_hamlet at day,

@@ -1,0 +1,85 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_mender",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Baltasar Ondrák, the Mender",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_ondrak",
+    "gf_mender_arena",
+    "gf_mender_flock",
+    "gf_mender_regrow",
+    "gf_mender_stitch",
+    "gf_mender_withdraw",
+    "bs_hunt_mender_caught",
+    "bs_hunt_mender_pre",
+    "bs_hunt_mender_pre_evil",
+    "bs_hunt_mender_pre_good",
+    "bs_hunt_mender_regrow_warden",
+    "bs_hunt_mender_skirler_flock",
+    "bs_hunt_mender_sludge_spray",
+    "bs_hunt_mender_stitch",
+    "bs_hunt_mender_ward"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "Black sludge in the Azure Shallows tide",
+      "done": [
+        "ws.hunt.mender.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "Follow the digs under Warrenrow.",
+      "done": [
+        "ws.hunt.mender.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "Find the outer room of the lab.",
+      "done": [
+        "ws.hunt.mender.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The lab under the Warrenrow digs. A Skirler flock and a regenerating Warden.",
+      "done": [
+        "ws.hunt.mender.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through flooded tunnels as the lab drains. Let go: he keeps making lines, and Act 4 has more hybrids",
+      "done": [
+        "campaign.priest.dead.mender|campaign.priest.spared.mender"
+      ]
+    },
+    {
+      "id": "fight_3_08_mender",
+      "goal": "Win the fight: The Mender's Stand.",
+      "done": [
+        "fight:enc_3_08_mender"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_mender.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 17,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

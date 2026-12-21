@@ -1,0 +1,122 @@
+From bf8df1ad2aca78f8d5498c06cab03daeea765991 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 23:18:47 +0000
+Subject: [PATCH] New Game+ text: rebirth items into text/items.json, six NG+
+ foes into the codex (story's rebirth_lore.json)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/lore/lore_texts.json | 50 ++++++++++++++++++++++++++++++++++++++-
+ data/text/items.json      | 34 +++++++++++++++++++++++++-
+ 2 files changed, 82 insertions(+), 2 deletions(-)
+
+diff --git a/data/lore/lore_texts.json b/data/lore/lore_texts.json
+index 1e7e7636..53f9c23f 100644
+--- a/data/lore/lore_texts.json
++++ b/data/lore/lore_texts.json
+@@ -289,6 +289,54 @@
+    "found": "Act 5, after the tomb",
+    "teaches": "The player finishes the sentence",
+    "text": "[Blank, except for one word in the First King's hand at the top. The rest of the page is waiting.]"
++  },
++  {
++   "id": "cx_ng_lamp_eater",
++   "kind": "codex",
++   "title": "The Lamp-eater",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "A hybrid of the Cult's making that hunts lit streets. It drinks flame as a thirsty animal drinks, and what it leaves behind is wet dark. Light drives it back. Pyre and Dawnlight relight what it ruins."
++  },
++  {
++   "id": "cx_ng_echo_thrall",
++   "kind": "codex",
++   "title": "Echo-thrall",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "A grey copy of someone's last body, left behind by the regression. It fights the way its model fought and tires the way it tired. It is not cruel. It does not know what it is."
++  },
++  {
++   "id": "cx_ng_thunderhoof_bull_2",
++   "kind": "codex",
++   "title": "The second Thunderhoof bull",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "The Reach's herds keep to themselves. This one keeps to itself harder. It wears the same ward as the first, and calms the same way: patiently, over hours, with no hurry."
++  },
++  {
++   "id": "cx_ng_cinder_king",
++   "kind": "codex",
++   "title": "The Cinder King",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "A roaming Keeper that walks one district on the first day of each season. It carries Pyre's old ward and a very orderly idea of ruin. Every fire it leaves can be put out by a person with a bucket and the nerve."
++  },
++  {
++   "id": "cx_ng_celestial_shard",
++   "kind": "codex",
++   "title": "Celestial shard",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "A fragment of the prisoner on the moon, wandering the regions. It copies one of the Celestial's games for half a minute and then loses interest. It dies to any power that has walked a King's Trial."
++  },
++  {
++   "id": "cx_ng_kings_shadow_roaming",
++   "kind": "codex",
++   "title": "The King's Shadow, roaming",
++   "found": "New Game+ (first meeting)",
++   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
++   "text": "The First King's wrath, loosed at dusk outside his tomb. It knows what you are angry about. A player who carries the Shadow meets it with no ward between them."
+   }
+  ]
+-}
+\ No newline at end of file
++}
+diff --git a/data/text/items.json b/data/text/items.json
+index 58e33d91..e2f860f6 100644
+--- a/data/text/items.json
++++ b/data/text/items.json
+@@ -484,6 +484,38 @@
+   "barter_bundle": {
+    "name": "Barter Bundle",
+    "desc": "Goods tied up for trade: salt, cloth, needles, tea. Worth more far from the city than in it."
++  },
++  "regressors_locket": {
++   "name": "Regressor's Locket",
++   "desc": "Shows last life's death places on the map, and the cause on hover."
++  },
++  "second_life_lantern": {
++   "name": "Second-life Lantern",
++   "desc": "A hand lantern in the colours of the powers you carry. Counts as daylight for Dawnlight."
++  },
++  "brides_ring": {
++   "name": "The Bride's Ring",
++   "desc": "A ring of blue ice. Hoarfrost freezes a spared target without harm."
++  },
++  "tide_reader_charm": {
++   "name": "Tide-reader charm",
++   "desc": "Shows wet ground and dark water through walls, and strengthens Aqua's healing."
++  },
++  "warden_hide_coat": {
++   "name": "Warden-hide coat",
++   "desc": "Heavy chest armour. Fire hurts less, and Wet lasts longer on the wearer."
++  },
++  "shard_glass_blade": {
++   "name": "Shard-glass blade",
++   "desc": "A one-hand blade that cracks a ward layer on every third strike."
++  },
++  "first_kings_spare_pin": {
++   "name": "The First King's spare pin",
++   "desc": "Crystal shrines heal fully and clear more of your recent habits each day."
++  },
++  "childs_wooden_sword": {
++   "name": "A child's wooden sword",
++   "desc": "Painted to look like steel. The child body can use it, and it hits like a knight's sword."
+   }
+  }
+-}
+\ No newline at end of file
++}
+-- 
+2.43.0
+

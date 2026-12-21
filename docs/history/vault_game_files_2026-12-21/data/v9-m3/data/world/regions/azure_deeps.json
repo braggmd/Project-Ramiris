@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "azure_deeps",
+  "band": "rotting_edge",
+  "danger": 6,
+  "healthMult": 1.2,
+  "reachable": [
+    3,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "deeps_legion",
+      "weight": 3,
+      "units": [
+        {
+          "def": "drowned_legionnaire",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "wardPool": [
+        "Kinetic"
+      ]
+    },
+    {
+      "id": "deeps_hulk",
+      "weight": 1,
+      "units": [
+        {
+          "def": "thrall_hulk",
+          "count": 1
+        },
+        {
+          "def": "drowned_legionnaire",
+          "count": 1
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "wardPool": [
+        "Kinetic",
+        "Aqua"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The arena with Saiya.
+  "id": "ft_shadow_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "He's using your moves. So use the ones you haven't shown him yet."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

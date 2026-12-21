@@ -1,0 +1,574 @@
+From c8b7d5ced1a4c170356becb42f96fe24993da45c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:15:18 +0000
+Subject: [PATCH] Side quest fights get their quest steps: 29 quests now have a
+ step that ends on their written fight (enc_sq_*), placed before the last step
+ as the vault's quests.py has it; 20 region-only quests wait for a map place
+ [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/quests/q_faction_grove_wardens.json   | 8 ++++++++
+ data/quests/q_faction_guard.json           | 7 +++++++
+ data/quests/q_faction_houses.json          | 7 +++++++
+ data/quests/q_faction_scholars.json        | 7 +++++++
+ data/quests/q_faction_syndicates.json      | 7 +++++++
+ data/quests/q_faction_veiled_flame.json    | 7 +++++++
+ data/quests/q_gate_flame_reckoning.json    | 7 +++++++
+ data/quests/q_gate_reefborn_reckoning.json | 7 +++++++
+ data/quests/q_gate_vaults_reckoning.json   | 7 +++++++
+ data/quests/q_rc_foal.json                 | 8 ++++++++
+ data/quests/q_rc_ford.json                 | 8 ++++++++
+ data/quests/q_rc_mouth.json                | 7 +++++++
+ data/quests/q_rc_obs.json                  | 8 ++++++++
+ data/quests/q_rc_road.json                 | 8 ++++++++
+ data/quests/q_rc_shrine.json               | 8 ++++++++
+ data/quests/q_rc_storm.json                | 7 +++++++
+ data/quests/q_region_sea.json              | 7 +++++++
+ data/quests/q_rq_groves_blight.json        | 8 ++++++++
+ data/quests/q_rq_sea_whale.json            | 7 +++++++
+ data/quests/q_sq_crown_credit.json         | 7 +++++++
+ data/quests/q_sq_dust_fence.json           | 7 +++++++
+ data/quests/q_sq_dust_lamps.json           | 7 +++++++
+ data/quests/q_sq_ink_reading.json          | 7 +++++++
+ data/quests/q_sq_lumen_arcade.json         | 7 +++++++
+ data/quests/q_sq_lumen_halo.json           | 7 +++++++
+ data/quests/q_sq_spine_bell.json           | 7 +++++++
+ data/quests/q_sq_vein_gate.json            | 7 +++++++
+ data/quests/q_sq_vein_shift.json           | 7 +++++++
+ data/quests/q_sq_warren_bread.json         | 7 +++++++
+ 29 files changed, 210 insertions(+)
+
+diff --git a/data/quests/q_faction_grove_wardens.json b/data/quests/q_faction_grove_wardens.json
+index fa5bd58e..e456f692 100644
+--- a/data/quests/q_faction_grove_wardens.json
++++ b/data/quests/q_faction_grove_wardens.json
+@@ -44,6 +44,14 @@
+         "quest.faction_grove_wardens.oath"
+       ]
+     },
++    {
++      "id": "fight_sq_faction_grove_wardens",
++      "goal": "Get the Shard-carrier past the Reader's thieves.",
++      "done": [
++        "fight:enc_sq_faction_grove_wardens"
++      ],
++      "where": "inkward"
++    },
+     {
+       "id": "turn",
+       "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
+diff --git a/data/quests/q_faction_guard.json b/data/quests/q_faction_guard.json
+index 8d819463..3a07e86b 100644
+--- a/data/quests/q_faction_guard.json
++++ b/data/quests/q_faction_guard.json
+@@ -46,6 +46,13 @@
+         "quest.faction_guard.oath"
+       ]
+     },
++    {
++      "id": "fight_sq_faction_guard",
++      "goal": "Keep the caravan moving through the attack.",
++      "done": [
++        "fight:enc_sq_faction_guard"
++      ]
++    },
+     {
+       "id": "turn",
+       "goal": "The Guard holds the districts during the Clock. A Warden player commands one district's defense",
+diff --git a/data/quests/q_faction_houses.json b/data/quests/q_faction_houses.json
+index a02dc9e4..0e95d01b 100644
+--- a/data/quests/q_faction_houses.json
++++ b/data/quests/q_faction_houses.json
+@@ -46,6 +46,13 @@
+         "quest.faction_houses.oath"
+       ]
+     },
++    {
++      "id": "fight_sq_faction_houses",
++      "goal": "Stand for the House in the yard duel.",
++      "done": [
++        "fight:enc_sq_faction_houses"
++      ]
++    },
+     {
+       "id": "turn",
+       "goal": "When the districts go dark, the House offers to keep its own districts lit and let the poor ones fail. Accept (evil) or spend the House's credit on the poor districts and lose the seal (good)",
+diff --git a/data/quests/q_faction_scholars.json b/data/quests/q_faction_scholars.json
+index d9c17109..996bf6a6 100644
+--- a/data/quests/q_faction_scholars.json
++++ b/data/quests/q_faction_scholars.json
+@@ -44,6 +44,13 @@
+         "quest.faction_scholars.oath"
+       ]
+     },
++    {
++      "id": "fight_sq_faction_scholars",
++      "goal": "Bring the fragment out of the vault.",
++      "done": [
++        "fight:enc_sq_faction_scholars"
++      ]
++    },
+     {
+       "id": "turn",
+       "goal": "The Scholars hold a fragment that would let anyone finish a seal. Burn it so nobody can (good), or keep it for the player (evil, and on an evil run it makes the Iron Seal cheaper)",
+diff --git a/data/quests/q_faction_syndicates.json b/data/quests/q_faction_syndicates.json
+index 65570003..b9704adb 100644
+--- a/data/quests/q_faction_syndicates.json
++++ b/data/quests/q_faction_syndicates.json
+@@ -52,6 +52,13 @@
+       ],
+       "where": "dustveil"
+     },
++    {
++      "id": "fight_sq_faction_syndicates",
++      "goal": "Get out with the take.",
++      "done": [
++        "fight:enc_sq_faction_syndicates"
++      ]
++    },
+     {
+       "id": "turn",
+       "goal": "The Syndicate moves people out through the smugglers' routes while the districts go dark",
+diff --git a/data/quests/q_faction_veiled_flame.json b/data/quests/q_faction_veiled_flame.json
+index 87548e45..c508c839 100644
+--- a/data/quests/q_faction_veiled_flame.json
++++ b/data/quests/q_faction_veiled_flame.json
+@@ -43,6 +43,13 @@
+         "quest.faction_veiled_flame.oath"
+       ]
+     },
++    {
++      "id": "fight_sq_faction_veiled_flame",
++      "goal": "Find the cultist the Flame named.",
++      "done": [
++        "fight:enc_sq_faction_veiled_flame"
++      ]
++    },
+     {
+       "id": "turn",
+       "goal": "On the Crown path the crowned player inherits the Flame",
+diff --git a/data/quests/q_gate_flame_reckoning.json b/data/quests/q_gate_flame_reckoning.json
+index 2fd46844..4e2d0bc2 100644
+--- a/data/quests/q_gate_flame_reckoning.json
++++ b/data/quests/q_gate_flame_reckoning.json
+@@ -25,6 +25,13 @@
+       "done": [
+         "scene:gate_flame_reckoning"
+       ]
++    },
++    {
++      "id": "fight_sq_gate_flame_reckoning",
++      "goal": "Get out past the knights.",
++      "done": [
++        "fight:enc_sq_gate_flame_reckoning|ws.gate.flame=sentenced|ws.gate.flame=paid_off"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_gate_reefborn_reckoning.json b/data/quests/q_gate_reefborn_reckoning.json
+index 616abf59..9b6da377 100644
+--- a/data/quests/q_gate_reefborn_reckoning.json
++++ b/data/quests/q_gate_reefborn_reckoning.json
+@@ -25,6 +25,13 @@
+       "done": [
+         "scene:gate_reefborn_reckoning"
+       ]
++    },
++    {
++      "id": "fight_sq_gate_reefborn_reckoning",
++      "goal": "Get off the stilts in one piece.",
++      "done": [
++        "fight:enc_sq_gate_reefborn_reckoning|ws.gate.reefborn=sentenced|ws.gate.reefborn=paid_off"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_gate_vaults_reckoning.json b/data/quests/q_gate_vaults_reckoning.json
+index 7a03f879..f13d97b0 100644
+--- a/data/quests/q_gate_vaults_reckoning.json
++++ b/data/quests/q_gate_vaults_reckoning.json
+@@ -25,6 +25,13 @@
+       "done": [
+         "scene:gate_vaults_reckoning"
+       ]
++    },
++    {
++      "id": "fight_sq_gate_vaults_reckoning",
++      "goal": "Get out of the Council Hall vaults.",
++      "done": [
++        "fight:enc_sq_gate_vaults_reckoning|ws.gate.vaults=sentenced|ws.gate.vaults=paid_off"
++      ]
+     }
+   ],
+   "done_sets": [
+diff --git a/data/quests/q_rc_foal.json b/data/quests/q_rc_foal.json
+index 5f1b61b7..3c0e5e10 100644
+--- a/data/quests/q_rc_foal.json
++++ b/data/quests/q_rc_foal.json
+@@ -28,6 +28,14 @@
+         "scene:rc_foal_1"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_foal",
++      "goal": "Keep the Hollowhorns off the foal.",
++      "done": [
++        "fight:enc_sq_rc_foal"
++      ],
++      "where": "rc_foal"
++    },
+     {
+       "id": "s2",
+       "goal": "Reach chain: The Thunder Foal, step 2.",
+diff --git a/data/quests/q_rc_ford.json b/data/quests/q_rc_ford.json
+index 4a1c7660..319a714a 100644
+--- a/data/quests/q_rc_ford.json
++++ b/data/quests/q_rc_ford.json
+@@ -37,6 +37,14 @@
+         "scene:rc_ford_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_ford",
++      "goal": "Take the ford back.",
++      "done": [
++        "fight:enc_sq_rc_ford"
++      ],
++      "where": "rc_ford"
++    },
+     {
+       "id": "s3",
+       "goal": "Reach chain: The Ford That Burned, step 3.",
+diff --git a/data/quests/q_rc_mouth.json b/data/quests/q_rc_mouth.json
+index 3b157d7f..bad44751 100644
+--- a/data/quests/q_rc_mouth.json
++++ b/data/quests/q_rc_mouth.json
+@@ -36,6 +36,13 @@
+         "scene:rc_mouth_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_mouth",
++      "goal": "Clear the river mouth.",
++      "done": [
++        "fight:enc_sq_rc_mouth"
++      ]
++    },
+     {
+       "id": "s3",
+       "goal": "Azure chain: The River Mouth, step 3.",
+diff --git a/data/quests/q_rc_obs.json b/data/quests/q_rc_obs.json
+index 7392c112..60a1de3b 100644
+--- a/data/quests/q_rc_obs.json
++++ b/data/quests/q_rc_obs.json
+@@ -37,6 +37,14 @@
+         "scene:rc_obs_2"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_obs",
++      "goal": "Deal with the men who came to collect.",
++      "done": [
++        "fight:enc_sq_rc_obs"
++      ],
++      "where": "rc_obs"
++    },
+     {
+       "id": "s3",
+       "goal": "Crowns chain: The Observatory's Debt, step 3.",
+diff --git a/data/quests/q_rc_road.json b/data/quests/q_rc_road.json
+index a7512bf9..de179432 100644
+--- a/data/quests/q_rc_road.json
++++ b/data/quests/q_rc_road.json
+@@ -42,6 +42,14 @@
+         "scene:rf_road_3"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_road",
++      "goal": "Walk the road to its end.",
++      "done": [
++        "fight:enc_sq_rc_road"
++      ],
++      "where": "rc_road"
++    },
+     {
+       "id": "s4",
+       "goal": "The Unmarked Road, step 4.",
+diff --git a/data/quests/q_rc_shrine.json b/data/quests/q_rc_shrine.json
+index d14be66c..5874cff0 100644
+--- a/data/quests/q_rc_shrine.json
++++ b/data/quests/q_rc_shrine.json
+@@ -28,6 +28,14 @@
+         "scene:rc_shrine_1"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_shrine",
++      "goal": "Take the shrine back.",
++      "done": [
++        "fight:enc_sq_rc_shrine"
++      ],
++      "where": "rc_shrine"
++    },
+     {
+       "id": "s2",
+       "goal": "Crowns chain: The Hill Shrine, step 2.",
+diff --git a/data/quests/q_rc_storm.json b/data/quests/q_rc_storm.json
+index 57415c3b..bb2fa473 100644
+--- a/data/quests/q_rc_storm.json
++++ b/data/quests/q_rc_storm.json
+@@ -28,6 +28,13 @@
+         "scene:rc_storm_1"
+       ]
+     },
++    {
++      "id": "fight_sq_rc_storm",
++      "goal": "Get the Stormcaller back.",
++      "done": [
++        "fight:enc_sq_rc_storm"
++      ]
++    },
+     {
+       "id": "s2",
+       "goal": "Azure chain: The Stormcaller's Ransom, step 2.",
+diff --git a/data/quests/q_region_sea.json b/data/quests/q_region_sea.json
+index 1957af7d..518f8c26 100644
+--- a/data/quests/q_region_sea.json
++++ b/data/quests/q_region_sea.json
+@@ -46,6 +46,13 @@
+         "scene:rq_sea_4"
+       ]
+     },
++    {
++      "id": "fight_sq_region_sea",
++      "goal": "Get to the bell before the tide.",
++      "done": [
++        "fight:enc_sq_region_sea"
++      ]
++    },
+     {
+       "id": "s5",
+       "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
+diff --git a/data/quests/q_rq_groves_blight.json b/data/quests/q_rq_groves_blight.json
+index 170ed6dc..2fc81ad8 100644
+--- a/data/quests/q_rq_groves_blight.json
++++ b/data/quests/q_rq_groves_blight.json
+@@ -16,6 +16,14 @@
+     "rq_groves_blight"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_groves_blight",
++      "goal": "Dig up the censer.",
++      "done": [
++        "fight:enc_sq_rq_groves_blight"
++      ],
++      "where": "gr_blight"
++    },
+     {
+       "id": "do",
+       "goal": "A ring of grey trees spreading from a buried Cult censer. Dig it up and the ring stops.",
+diff --git a/data/quests/q_rq_sea_whale.json b/data/quests/q_rq_sea_whale.json
+index 9b9151b8..4b196fea 100644
+--- a/data/quests/q_rq_sea_whale.json
++++ b/data/quests/q_rq_sea_whale.json
+@@ -14,6 +14,13 @@
+     "rq_sea_whale"
+   ],
+   "steps": [
++    {
++      "id": "fight_sq_rq_sea_whale",
++      "goal": "Keep the Brinejaws off the whale until the tide.",
++      "done": [
++        "fight:enc_sq_rq_sea_whale"
++      ]
++    },
+     {
+       "id": "do",
+       "goal": "A Sky-Whale beached on a sandbar. Aqua or the tide floats it back; the Stormcallers bless the player either way.",
+diff --git a/data/quests/q_sq_crown_credit.json b/data/quests/q_sq_crown_credit.json
+index a349aaa6..3717a023 100644
+--- a/data/quests/q_sq_crown_credit.json
++++ b/data/quests/q_sq_crown_credit.json
+@@ -31,6 +31,13 @@
+         "quest.sq_crown_credit.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_crown_credit",
++      "goal": "Finish the House's job.",
++      "done": [
++        "fight:enc_sq_sq_crown_credit"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test (Faction story lines)",
+diff --git a/data/quests/q_sq_dust_fence.json b/data/quests/q_sq_dust_fence.json
+index f2754b9e..f520c3fc 100644
+--- a/data/quests/q_sq_dust_fence.json
++++ b/data/quests/q_sq_dust_fence.json
+@@ -31,6 +31,13 @@
+         "quest.sq_dust_fence.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_dust_fence",
++      "goal": "Get the fence out of the Shepherd's pens.",
++      "done": [
++        "fight:enc_sq_sq_dust_fence"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Find him in the Shepherd's pens as stock for the rite. Bring him out, or bring the crews the proof and let them deal with it.",
+diff --git a/data/quests/q_sq_dust_lamps.json b/data/quests/q_sq_dust_lamps.json
+index a4772eb6..1025c4b8 100644
+--- a/data/quests/q_sq_dust_lamps.json
++++ b/data/quests/q_sq_dust_lamps.json
+@@ -31,6 +31,13 @@
+         "quest.sq_dust_lamps.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_dust_lamps",
++      "goal": "Stop the men cutting Dustveil's lamps.",
++      "done": [
++        "fight:enc_sq_sq_dust_lamps"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "The Tappers offer the player a cut of the lamp-credit they steal. In Act 4 Dustveil is dark unless the player kept its lamps going",
+diff --git a/data/quests/q_sq_ink_reading.json b/data/quests/q_sq_ink_reading.json
+index 20634fdd..2faee5da 100644
+--- a/data/quests/q_sq_ink_reading.json
++++ b/data/quests/q_sq_ink_reading.json
+@@ -31,6 +31,13 @@
+         "quest.sq_ink_reading.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_ink_reading",
++      "goal": "Keep the fire off the reading room.",
++      "done": [
++        "fight:enc_sq_sq_ink_reading"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "The Reader's people burn it in Act 3 if the player has not found the cutter. In Act 4 it becomes a shelter or stays a ruin",
+diff --git a/data/quests/q_sq_lumen_arcade.json b/data/quests/q_sq_lumen_arcade.json
+index da4b691b..1c0a2e76 100644
+--- a/data/quests/q_sq_lumen_arcade.json
++++ b/data/quests/q_sq_lumen_arcade.json
+@@ -31,6 +31,13 @@
+         "quest.sq_lumen_arcade.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_lumen_arcade",
++      "goal": "Deal with the lender's men.",
++      "done": [
++        "fight:enc_sq_sq_lumen_arcade"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Lantern: talk the lender into a new deal. Iron: find what the lender hides (he fences Thrall horns for the Shepherd).",
+diff --git a/data/quests/q_sq_lumen_halo.json b/data/quests/q_sq_lumen_halo.json
+index ef00228a..fa72e64e 100644
+--- a/data/quests/q_sq_lumen_halo.json
++++ b/data/quests/q_sq_lumen_halo.json
+@@ -31,6 +31,13 @@
+         "quest.sq_lumen_halo.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_lumen_halo",
++      "goal": "Walk the Halo round past the flock.",
++      "done": [
++        "fight:enc_sq_sq_lumen_halo"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "After the Chandler's lamps go false (Act 3), the same round is guarded by Skirlers. In Act 4 the halo is the last light in the centre; keep it lit for one night",
+diff --git a/data/quests/q_sq_spine_bell.json b/data/quests/q_sq_spine_bell.json
+index 80d4ed1f..66fa4288 100644
+--- a/data/quests/q_sq_spine_bell.json
++++ b/data/quests/q_sq_spine_bell.json
+@@ -31,6 +31,13 @@
+         "quest.sq_spine_bell.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_spine_bell",
++      "goal": "Catch who takes the bell-keeper's messages.",
++      "done": [
++        "fight:enc_sq_sq_spine_bell"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "He is passing messages to someone. Lantern: learn it is his son in the Cult and help bring him out.",
+diff --git a/data/quests/q_sq_vein_gate.json b/data/quests/q_sq_vein_gate.json
+index f9549a69..b2f751c8 100644
+--- a/data/quests/q_sq_vein_gate.json
++++ b/data/quests/q_sq_vein_gate.json
+@@ -31,6 +31,13 @@
+         "quest.sq_vein_gate.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_vein_gate",
++      "goal": "Hold the raid-gate until the winch turns.",
++      "done": [
++        "fight:enc_sq_sq_vein_gate"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Before it, help the gatekeeper fix the winch (the gate closes faster in the assault). In Act 4, the gate decides whether Veinworks keeps its power for the city",
+diff --git a/data/quests/q_sq_vein_shift.json b/data/quests/q_sq_vein_shift.json
+index f250c8f6..40c5e86f 100644
+--- a/data/quests/q_sq_vein_shift.json
++++ b/data/quests/q_sq_vein_shift.json
+@@ -31,6 +31,13 @@
+         "quest.sq_vein_shift.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_vein_shift",
++      "goal": "Find out where the shift went.",
++      "done": [
++        "fight:enc_sq_sq_vein_shift"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Their names are on the Almoner's list, and their tools turn up in the Shepherd's convoy. Leads into the Hulk hunt and the Almoner's Stand",
+diff --git a/data/quests/q_sq_warren_bread.json b/data/quests/q_sq_warren_bread.json
+index 2ac17dd0..9815b4f4 100644
+--- a/data/quests/q_sq_warren_bread.json
++++ b/data/quests/q_sq_warren_bread.json
+@@ -31,6 +31,13 @@
+         "quest.sq_warren_bread.do"
+       ]
+     },
++    {
++      "id": "fight_sq_sq_warren_bread",
++      "goal": "Get out of the relief hall.",
++      "done": [
++        "fight:enc_sq_sq_warren_bread"
++      ]
++    },
+     {
+       "id": "finish",
+       "goal": "Early it is plain kindness. After her ledger is found (Act 2 to 3) the player sees who never came back.",
+-- 
+2.43.0
+

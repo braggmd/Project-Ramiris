@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+lb_house_retainer_l2_1:b,P4 barks,Law barks,Law barks,House retainer,"This is House ground. The House answers first, and the House doesn't use batons.",natural and conversational; a real person at a real distance,matter-of-fact,3,6.0,9,(opens the scene) A crime on a House estate,lb_house_retainer_l2_1:b,1/1,,A crime on a House estate,

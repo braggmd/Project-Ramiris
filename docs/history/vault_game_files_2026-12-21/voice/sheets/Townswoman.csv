@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_old_castle_town_night_1:a,P4 barks,Ambient chatter,Ambient chatter,Townswoman,Lights in the castle again. Up in the high rooms.,natural and conversational; a real person at a real distance,matter-of-fact,3,4.4,7,(opens the scene) Passing two idle NPCs in old_castle_town at night,amb_old_castle_town_night_1:a,1/1,,Passing two idle NPCs in old_castle_town at night,

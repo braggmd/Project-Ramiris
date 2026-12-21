@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ring Tower Moon Gate</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// The Old Castle's island and its ring tower: the real moon gate where the final climb starts (Oriid 17:21). Spire options, the climb, Act 4 infection veins, and the Guard's hidden teleport (DRAFT).
+scene.background=new THREE.Color(0x4a4a6a);scene.fog=new THREE.Fog(0x5a5068,150,700);sun.intensity=.85;hemi.intensity=.5;cam.far=2000;cam.updateProjectionMatrix();
+Object.assign(sun.shadow.camera,{left:-200,right:200,top:200,bottom:-200,near:1,far:900});
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+function label(g,txt,x,y,z,s=1){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(20,18,26,.8)';c.fillRect(0,0,512,96);c.fillStyle='#f3e6c8';c.font='bold 40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(60*s,11*s,1);sp.position.set(x,y,z);sp.renderOrder=9;g.add(sp);return sp}
+const LITE=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+const GROUPS={},FOG={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=3000;scene.add(g);GROUPS[k]=g;fn(g)}
+const OLD=mk('#9a8a74',.9),OLD2=mk('#86786a',.9),PALE=mk('#e4e0d6',.6),SLATE=mk('#3a3a4a',.8),WATER=mk('#3a6a8a',.3),GRASS=mk('#6a7a4a',.95),GOLD=mk('#c8a050',.35,.8);
+const COLS=[0xff7a2e,0x96c4ff,0xc77dff,0x245cdc,0x3fe0b0,0x6b4fa8,0xffe296];
+function tower(g,x,z,r,h,m=OLD,cap=SLATE){const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,h,16),m);t.position.set(x,h/2,z);t.castShadow=true;g.add(t);if(cap){const c=new THREE.Mesh(new THREE.ConeGeometry(r*1.25,r*2.2,16),cap);c.position.set(x,h+r*1.1,z);g.add(c)}return t}
+function wallLoop(g,pts,h=8,th=2.4,m=OLD2){for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);const w=new THREE.Mesh(new THREE.BoxGeometry(L,h,th),m);w.position.set((a[0]+b[0])/2,h/2,(a[1]+b[1])/2);w.rotation.y=-Math.atan2(dz,dx);w.castShadow=true;g.add(w);tower(g,a[0],a[1],3,h+5,m,SLATE)}}
+function house(g,x,z,w,d,h,ry,wall=OLD,roof=mk('#5a4a3a')){const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=ry;g.add(t);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);b.position.y=h/2;b.castShadow=true;t.add(b);const r=new THREE.Mesh(new THREE.CylinderGeometry(0,Math.max(w,d)*.72,h*.5,4,1),roof);r.rotation.y=Math.PI/4;r.position.y=h*1.25;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));t.add(r);return t}
+// The ring tower, option A (recommended): a round tower whose crown is a standing stone ring, 30 m across, with seven empty sockets. At the final climb the sockets fill and the ring fills with light.
+function ringTowerA(g,x,z,s=1,lit=false){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(9,11,52,20),OLD);base.position.y=26;base.castShadow=true;t.add(base);
+ for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(3,40,6),OLD2);const a=i/4*Math.PI*2+Math.PI/4;b.position.set(Math.cos(a)*10,20,Math.sin(a)*10);b.rotation.y=-a;t.add(b)}
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(5,8,10,16),OLD2);neck.position.y=57;t.add(neck);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(15,2.4,14,64),PALE);ring.position.y=77;t.add(ring);
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const sm=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,4.9),glow(0xeef2ff));sm.material.emissiveIntensity=lit?.9:.25;sm.position.set(Math.cos(a)*15,77+Math.sin(a)*15,0);sm.rotation.z=a;t.add(sm)}
+ for(let i=0;i<7;i++){const a=Math.PI/2+i/7*Math.PI*2;const so=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),lit?glow(COLS[i]):mk('#2a2630',.5));so.position.set(Math.cos(a)*15,77+Math.sin(a)*15,2.4);t.add(so)}
+ if(lit){const disc=new THREE.Mesh(new THREE.CircleGeometry(12.5,48),LITE(0xf4f6ff,.7));disc.position.y=77;t.add(disc);const L=new THREE.PointLight(0xeef2ff,1.2,120,2);L.position.set(0,77,8);t.add(L)}
+ else{const disc=new THREE.Mesh(new THREE.CircleGeometry(12.5,48),LITE(0x1a1622,.15));disc.position.y=77;t.add(disc)}
+ return t}
+// option B: a hollow ring-shaped keep (a drum with an open well), crowned with a thin spire of nested rings
+function ringTowerB(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const drum=new THREE.Mesh(new THREE.CylinderGeometry(16,17,34,32,1,true),OLD);drum.material.side=THREE.DoubleSide;drum.position.y=17;t.add(drum);const top=new THREE.Mesh(new THREE.RingGeometry(11,17,32),OLD2);top.rotation.x=-Math.PI/2;top.position.y=34;t.add(top);
+ for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(8-i*1.4,.7,8,32),PALE);r.rotation.x=Math.PI/2;r.position.y=40+i*9;t.add(r)}const nd=new THREE.Mesh(new THREE.CylinderGeometry(.5,1,48,8),PALE);nd.position.y=58;t.add(nd);
+ const well=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,1,32),LITE(0xeef2ff,.35));well.position.y=2;t.add(well);return t}
+// option C: a slender spire threaded through seven stacked rings, one per labyrinth
+function ringTowerC(g,x,z,s=1){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);
+ const sp=new THREE.Mesh(new THREE.CylinderGeometry(2,7,86,12),OLD);sp.position.y=43;t.add(sp);
+ for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(10-i*.9,.9,8,40),PALE);r.position.y=20+i*9;r.rotation.x=Math.PI/2+(i%2?.25:-.25);t.add(r);const j=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),mk('#2a2630',.5));j.position.set(10-i*.9,20+i*9,0);t.add(j)}
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(2,10,12),SLATE);tip.position.y=91;t.add(tip);return t}
+// 1 the Old Castle's island: walled island at the north end with the ring tower, the castle block south, Old Castle Town's long walls east, the pond monument NE
+G('island',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(700,64),GRASS);fl.rotation.x=-Math.PI/2;g.add(fl);
+ const lake=new THREE.Mesh(new THREE.CircleGeometry(150,48),WATER);lake.rotation.x=-Math.PI/2;lake.position.set(0,.3,-40);lake.scale.set(1,1.3,1);g.add(lake);
+ const isl=new THREE.Mesh(new THREE.CylinderGeometry(90,96,6,32),mk('#8a7a5a',.95));isl.position.set(0,3,-40);isl.scale.set(1,1,1.25);g.add(isl);
+ const pts=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;pts.push([Math.cos(a)*82,-40+Math.sin(a)*100])}const w=new THREE.Group();w.position.y=6;g.add(w);wallLoop(w,pts,10,3);
+ const rt=ringTowerA(g,0,-110,1);rt.position.y=6;
+ for(let i=0;i<14;i++){house(w,(rnd()-.5)*110,-40+(rnd()-.5)*80,10,8,8+rnd()*5,rnd()*3,OLD,SLATE)}
+ // castle block south of the island, on its plateau, with the bridge
+ const pl=new THREE.Mesh(new THREE.CylinderGeometry(60,70,40,20),mk('#8a7a68',.95));pl.position.set(10,20,170);g.add(pl);const k=new THREE.Mesh(new THREE.BoxGeometry(40,24,30),OLD);k.position.set(10,52,170);g.add(k);[[-12,-12],[32,-12],[-12,26],[32,26]].forEach(([a,b])=>{const tw=tower(g,a,170+b-7,5,36,OLD,SLATE);tw.position.y+=40;g.children[g.children.length-1].position.y+=40});
+ const br=new THREE.Mesh(new THREE.BoxGeometry(8,4,70),OLD2);br.position.set(5,24,92);g.add(br);
+ // Old Castle Town: long parallel walls to the east
+ for(const s of[-1,1]){const lw=new THREE.Mesh(new THREE.BoxGeometry(220,9,3),OLD2);lw.position.set(260,4.5,90+s*40);g.add(lw)}for(let i=0;i<20;i++)house(g,160+rnd()*200,60+rnd()*60,8,7,6+rnd()*3,rnd()*3,mk('#a89a88'),mk('#6a4a3a'));
+ // the Guard's teleport: a small old monument by a pond NE
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(20,24),WATER);pond.rotation.x=-Math.PI/2;pond.position.set(180,.4,-60);g.add(pond);const mon=new THREE.Mesh(new THREE.BoxGeometry(5,9,5),PALE);mon.position.set(196,4.5,-62);g.add(mon);
+ label(g,'Ring tower: the moon gate',0,150,-110,1.4);label(g,'Walled island',-60,40,-10,1);label(g,'Old Castle',10,105,170,1.1);label(g,'Old Castle Town',260,40,90,1.1);label(g,'Guard teleport (pond)',196,40,-62,1);FOG.island=[800,2400]});
+// 2 spire options side by side
+G('spires',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(300,48),GRASS);fl.rotation.x=-Math.PI/2;g.add(fl);ringTowerA(g,-70,0,1);ringTowerB(g,0,0,1);ringTowerC(g,70,0,1);label(g,'A  Standing ring (recommended)',-70,112,0,.45);label(g,'B  Hollow ring keep',0,112,0,.45);label(g,'C  Spire of seven rings',70,112,0,.45);FOG.spires=[400,1200]});
+// 3 the final climb starts: night of Act 4, the split moon above, Dawnlight's beam reaching the tower, the ring lit
+G('climb',g=>{scene;const fl=new THREE.Mesh(new THREE.CircleGeometry(400,48),mk('#3a3a40',.95));fl.rotation.x=-Math.PI/2;g.add(fl);ringTowerA(g,0,0,1,true);
+ // a spiral stair winding up the outside of the tower to the ring
+ for(let i=0;i<90;i++){const a=i/90*Math.PI*5,y=i*.6;const st=new THREE.Mesh(new THREE.BoxGeometry(5,.6,2.2),OLD2);st.position.set(Math.cos(a)*12.5,y,Math.sin(a)*12.5);st.rotation.y=-a;g.add(st)}
+ // Dawnlight's beam arriving from the tomb (NW)
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,400,8),LITE(0xffd890,.5));beam.position.set(-150,60,-150);beam.rotation.z=Math.PI/2.2;beam.rotation.y=-Math.PI/4;g.add(beam);
+ // the two moons: the real one pale and larger, the false one smaller, yellow-gold and cracked
+ const m1=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshBasicMaterial({color:0xb8b0a4,fog:false}));m1.position.set(-260,260,-600);g.add(m1);const m2=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:0xe8d39c,fog:false}));m2.position.set(80,180,-600);g.add(m2);const crack=new THREE.Mesh(new THREE.BoxGeometry(40,1.5,1),new THREE.MeshBasicMaterial({color:0x1a1020,fog:false}));crack.position.set(80,180,-581);crack.rotation.z=.6;g.add(crack);
+ const h=finish(figure({cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',belt:'#5b4231',hair:'short',hairC:'#3b2a1e',handGlow:0xfff0b0}));h.scale.setScalar(1);h.position.set(11,0,16);h.rotation.y=Math.PI*.9;g.add(h);
+ FOG.climb=[300,1500];LIGHT_climb=1});
+var LIGHT_climb;
+// 4 Act 4 infection: the moon window's black sludge in thin veins over street stone, faint light where it splits
+G('veins',g=>{const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,60),mk('#a89a84',.9));fl.rotation.x=-Math.PI/2;g.add(fl);for(const s of[-1,1])for(let i=0;i<6;i++)house(g,s*14,-24+i*10,8,9,9+rnd()*4,0,mk('#b8a890'),mk('#6a4a3a'));
+ const SL=mk('#120c16',.25);function vein(x,z,a,len,w,depth){if(depth>5||len<.6)return;const x2=x+Math.cos(a)*len,z2=z+Math.sin(a)*len;const v=new THREE.Mesh(new THREE.BoxGeometry(len,.06,w),SL);v.position.set((x+x2)/2,.04,(z+z2)/2);v.rotation.y=-a;g.add(v);if(depth>0&&depth<3&&rnd()<.6){const sp=new THREE.Mesh(new THREE.SphereGeometry(w*.9,8,6),glow(0xfff0c8));sp.material.emissiveIntensity=.5;sp.position.set(x,.06,z);sp.scale.y=.3;g.add(sp)}
+  const n=1+(rnd()<.6?1:0);for(let k=0;k<n;k++)vein(x2,z2,a+(rnd()-.5)*1.2,len*.75,w*.75,depth+1)}
+ for(let i=0;i<5;i++)vein(-3+i*1.5,-10,Math.PI/2+(rnd()-.5)*.8,3.5,.22,0);
+ // veins climbing a wall
+ for(let i=0;i<8;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(.25,2+rnd()*3,.06),SL);v.position.set(-9.95,1.5+rnd()*3,-4+i*1.2);v.rotation.set(0,Math.PI/2,(rnd()-.5)*.8);g.add(v)}
+ const f=finish(figure({cloth:'#6a5a48',cloth2:'#4a3e34',hair:'bun',hairC:'#6a5444'}));f.position.set(3,0,4);f.rotation.y=Math.PI*.8;g.add(f);FOG.veins=[60,200]});
+// 5 the King's Guard teleport, hidden in plain sight: an old garden monument by the pond
+G('teleport',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(40,40),GRASS);fl.rotation.x=-Math.PI/2;g.add(fl);const pond=new THREE.Mesh(new THREE.CircleGeometry(8,32),WATER);pond.rotation.x=-Math.PI/2;pond.position.set(-6,.1,-4);g.add(pond);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(3,3.4,.6,8),PALE);plinth.position.set(4,.3,0);g.add(plinth);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const st=new THREE.Mesh(new THREE.BoxGeometry(.5,2.4,.5),PALE);st.position.set(4+Math.cos(a)*2.6,1.8,Math.sin(a)*2.6);g.add(st)}
+ const lint=new THREE.Mesh(new THREE.TorusGeometry(2.6,.25,6,8),PALE);lint.rotation.x=Math.PI/2;lint.position.set(4,3.1,0);g.add(lint);const seam=new THREE.Mesh(new THREE.RingGeometry(1.6,1.75,32),glow(0xeef2ff));seam.material.emissiveIntensity=.35;seam.rotation.x=-Math.PI/2;seam.position.set(4,.62,0);g.add(seam);
+ for(let i=0;i<12;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.6+rnd()*.5,8,6),mk('#5a7a3a'));b.position.set((rnd()-.5)*24,.4,(rnd()-.5)*24);if(Math.hypot(b.position.x-4,b.position.z)>4.5)g.add(b)}
+ const gd=finish(figure({cloth:'#5a6470',cloth2:'#3a3e46',tabard:'#2a4a7a',belt:'#5b4231',hair:'short',hairC:'#4a3a2e'}));gd.position.set(4,.6,0);g.add(gd);FOG.teleport=[60,200]});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ island:['The Old Castle\'s island','From your pins: the walled island in the lake at the north end of the Old Castle, with the ring tower (the spire) on it. The castle block stands on its plateau to the south, Old Castle Town\'s long parallel walls run east, and the King\'s Guard teleport hides by the pond to the north-east. Per your 17:21 ruling, the ring tower is the real gate to the moon.',[260,260,420],[40,30,-20],0x8a8aa8,[.85,.5]],
+ spires:['The spire: three options','Your pin said the spire needs a real design. A: a standing stone ring 30 m across on a round tower, with seven empty sockets and faint white seams like the false moon\'s. B: a hollow ring-shaped keep with an open well, under a needle of nested rings. C: a slender spire threaded through seven stacked rings. I recommend A: it reads as a gate from anywhere in the city and quietly rhymes with the false moon.',[0,70,230],[0,50,0],0x8a8aa8,[.85,.5]],
+ climb:['The final climb starts','Act 4, night. The false moon is cracked. Dawnlight\'s beam reaches the ring from the tomb in the north-west, the seven sockets light, and the ring fills with cold white light. The stair winds up the outside of the tower to the ring. The player climbs through it like any labyrinth gate, and doesn\'t know it leads to the moon.',[90,30,170],[0,52,0],0x1a1828,[.15,.25]],
+ veins:['Act 4 infection','The story thread\'s call: the moon window\'s black sludge spreading in thin veins over street stone and up walls, with faint light where they split. No gore, matching the wound-light rule.',[6,6,14],[0,0,-4],0x6a6070,[.6,.45]],
+ teleport:['The Guard\'s hidden teleport','Your pin: not a portal, something hidden in plain sight. An old garden folly by the pond: eight stone posts and a ring lintel on a plinth, with a faint white seam in the floor that only shows when a Guard steps in. Divine-age tech dressed as ordinary.',[10,5,12],[4,1.5,0],0x8a8aa8,[.85,.5]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();scene.background=new THREE.Color(v[4]);scene.fog.color.set(v[4]);const f=FOG[k]||[150,700];scene.fog.near=f[0];scene.fog.far=f[1];sun.intensity=v[5][0];hemi.intensity=v[5][1];sun.position.set(o.x-200,200,150);sun.target.position.set(o.x,0,0);scene.add(sun.target);desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('The ','').split(':')[0];b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('island');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

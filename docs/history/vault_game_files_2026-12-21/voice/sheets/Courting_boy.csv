@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_parkside_night_1:b,P4 barks,Ambient chatter,Ambient chatter,Courting boy,They're up there. I'm getting to it.,"light and quick, close to the mic",matter-of-fact,3,3.2,5,Courting girl: You said you'd show me the stars.,amb_parkside_night_1:b,1/1,,Passing two idle NPCs in parkside at night,

@@ -1,0 +1,679 @@
+From e5e85a5858eb4722f9d169dadf16486540964705 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 01:42:46 +0000
+Subject: [PATCH] v9: endings tracker and NG+ remix and carry [DRAFT]
+
+- Systems/EndingTracker.cs: the nine endings' gates (heart from the Moments,
+  Best ready, Field Grammar, oaths, Saiya's rite, Shadow, seven seen) with what
+  is missing, a QA report, and a spoiler-safe ROADS notebook tab (seen endings
+  only, the Final King never hinted). Validate checks it agrees with
+  Virtues.EndingOpen across seeded states.
+- Systems/NgPlus.cs + data/encounters/_ngplus.json: per-run rules (wards on
+  tier 2 from run 1, tier 1 Cult from run 3, extra patterns and phases from
+  runs 4-7), a deterministic encounter remix (Hulk hand rotation, Herald first,
+  fresh foes joining) that never touches story beats, Moments or priest Stands.
+- Rebirth carries smith grades, weapon quality and worn armour; remembered
+  regions come back as map outlines.
+- Encounters.Foe gains Ward; Encounters.Remix hook.
+- Keepsake item text; ice range centre moved for the weather bands.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/_ngplus.json             |  43 ++++
+ data/text/items.json                     |  20 ++
+ data/world/map.json                      |   4 +-
+ scripts/Remiris/Levels/Rebirth.cs        |   4 +
+ scripts/Remiris/Story/Encounters.cs      |  10 +-
+ scripts/Remiris/Systems/EndingTracker.cs | 155 ++++++++++++++
+ scripts/Remiris/Systems/NgPlus.cs        | 255 +++++++++++++++++++++++
+ scripts/Remiris/Systems/SystemsBoot.cs   |   2 +
+ scripts/Remiris/Systems/SystemsData.cs   |   2 +
+ scripts/Remiris/UI/FieldBookPage.cs      |   4 +-
+ tools/gen_map.py                         |   2 +-
+ 11 files changed, 494 insertions(+), 7 deletions(-)
+ create mode 100644 data/encounters/_ngplus.json
+ create mode 100644 scripts/Remiris/Systems/EndingTracker.cs
+ create mode 100644 scripts/Remiris/Systems/NgPlus.cs
+
+diff --git a/data/encounters/_ngplus.json b/data/encounters/_ngplus.json
+new file mode 100644
+index 0000000..8e62722
+--- /dev/null
++++ b/data/encounters/_ngplus.json
+@@ -0,0 +1,43 @@
++{
++  // [DRAFT - Claude] endings and NG+ thread 12/04. How New Game+ remixes the staged fights (Story/Encounters.Plan).
++  // Oriid: "a little harder each run" and "one or two new things each run, so it never goes stale" (World_after_and_New_Game_plus_v1).
++  // Health and damage scaling stay in data/progression/ngplus.json (DifficultyRows); this file only changes what is staged.
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  // codex tiers (data/text/foe_codex.json) for the encounter kinds; a kind not listed is tier 1
++  "tiers": {
++    "thrall_pack": 1, "thrall_warden": 1, "thrall": 1, "skirler": 1, "cultist": 1, "raider": 1, "retainer": 1, "herald": 1, "paviser": 1,
++    "binder": 2, "thrall_hulk": 2, "thrall_hulk_claw": 2, "thrall_hulk_shield": 2, "cult_adept": 2, "beast_rimeback": 2,
++    "beast_hollowhorn": 1, "beast_stiltwing": 1, "beast_brinejaw": 1
++  },
++  // the Cult kinds (run 3's "tier 1 Cult foes warded")
++  "cult": ["thrall_pack", "thrall_warden", "thrall", "skirler", "cultist", "binder", "herald", "paviser", "thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept"],
++  // ngplus.json's per-run rules as switches other code reads (NgPlus.Rule); "from" is the first run they hold
++  "rules": [
++    { "id": "ward_tier2", "from": 1, "ward": 1, "tiers": [2], "note": "Regressor tier: tier 2 foes get an adapting ward with 1 re-form" },
++    { "id": "reform_tier3", "from": 1, "note": "tier 3 get reformMax +1 (bosses; boss code reads the rule)" },
++    { "id": "keeper_ward_last_power", "from": 1, "note": "Keepers start warded against the last finishing power (boss code)" },
++    { "id": "ward_tier1_cult", "from": 3, "ward": 1, "tiers": [1], "cultOnly": true, "note": "tier 1 Cult foes warded" },
++    { "id": "stand_extra_pattern", "from": 4, "note": "priests start their Stands with one extra pattern (boss code)" },
++    { "id": "keeper_extra_phase", "from": 5, "note": "Keepers gain one extra phase move (boss code)" },
++    { "id": "cassius_all_patterns", "from": 6, "note": "Cassius starts with every priest pattern (boss code)" },
++    { "id": "celestial_all_games", "from": 7, "note": "the Celestial's tier 1 plays every game at once (boss code)" },
++    { "id": "carried_powers_ward", "carriedAtLeast": 4, "ward": 1, "tiers": [1], "cultOnly": true, "note": "ending_cycle.json: four or more carried powers ward tier 1 Cult foes" }
++  ],
++  // remixes: deterministic per run and encounter (a hash), so a run is the same on reload and different next run
++  "remix": {
++    "skipWin": ["spar", "protect", "reach"],
++    "skipIfMoment": true,
++    "skipPriestStands": true,
++    // run 2 on: the left hands rotate (Oriid's three Hulk variants): a plain or claw Hulk may come with the shield, and so on
++    "hulkRotate": { "from": 2, "share": 0.5, "kinds": ["thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield"] },
++    // run 2 on: a wave with a herald plays it first, so its horn calls the rest early
++    "heraldFirst": { "from": 2, "share": 0.5 },
++    // each run's fresh foe (ngplus.json freshPerRun) joins some fights as a last wave, from its act on
++    "freshJoins": [
++      { "run": 2, "kind": "echo_thrall", "count": 2, "fromAct": 2, "share": 0.25, "joinsWith": ["thrall_pack", "thrall_warden", "skirler", "cultist"] },
++      { "run": 3, "kind": "thunderhoof_bull_2", "count": 1, "fromAct": 2, "share": 0.5, "joinsWith": ["beast_hollowhorn"] },
++      { "run": 5, "kind": "celestial_shard", "count": 1, "fromAct": 1, "share": 0.15, "joinsWith": ["beast_rimeback", "beast_hollowhorn", "beast_stiltwing", "beast_brinejaw", "raider"] }
++    ]
++  }
++}
+diff --git a/data/text/items.json b/data/text/items.json
+index 778ec67..8193229 100644
+--- a/data/text/items.json
++++ b/data/text/items.json
+@@ -674,6 +674,26 @@
+   "childs_wooden_sword": {
+    "name": "A Child's Wooden Sword",
+    "desc": "Your old toy sword from the bedroom. It hits far harder than it should. Nobody here will laugh."
++  },
++  "keepsake_saiya_coin": {
++   "name": "The Overcharged Coin",
++   "desc": "The first coin she ever overcharged you, with a notch cut in it. She calls it a receipt."
++  },
++  "keepsake_rhen_bead": {
++   "name": "Storm-glass Bead",
++   "desc": "One bead from Rhen's braid. Riders give these only to riders."
++  },
++  "keepsake_kaelin_shard": {
++   "name": "A Quiet Shard",
++   "desc": "A Whisper Shard with nothing in it yet. She says it will keep whatever you give it."
++  },
++  "keepsake_lirael_seed": {
++   "name": "Mossvein Seed",
++   "desc": "A seed in a twist of moss. Keep one green thing alive for her. This is it."
++  },
++  "keepsake_wade_whetstone": {
++   "name": "Wade's Whetstone",
++   "desc": "Worn to a curve. He set it beside your kit and said nothing."
+   }
+  },
+  "grades": {
+diff --git a/data/world/map.json b/data/world/map.json
+index 48249a9..e9eb4d7 100644
+--- a/data/world/map.json
++++ b/data/world/map.json
+@@ -54,10 +54,10 @@
+    "id": "ice_range",
+    "name": "The ice range",
+    "at": [
+-    -2150,
++    -1600,
+     1000
+    ],
+-   "radius": 650,
++   "radius": 680,
+    "climate": "IceRange",
+    "offMap": false,
+    "labyrinths": [
+diff --git a/scripts/Remiris/Levels/Rebirth.cs b/scripts/Remiris/Levels/Rebirth.cs
+index 6351599..23a7450 100644
+--- a/scripts/Remiris/Levels/Rebirth.cs
++++ b/scripts/Remiris/Levels/Rebirth.cs
+@@ -55,6 +55,8 @@ public static class Rebirth
+         public List<string> Grammar = new();
+         /// <summary>Foe Codex and People codex flags (codex.seen/known.&lt;id&gt;, people.met.&lt;id&gt;): both carry.</summary>
+         public List<string> Codex = new();
++        /// <summary>Gear and map memory from GearCarry (Systems/NgPlus: smith grades, weapon quality, worn armour, regions seen).</summary>
++        public string Gear = "";
+     }
+ 
+     public static readonly string[] Sexes = { "male", "female" };
+@@ -89,6 +91,7 @@ public static class Rebirth
+             LastEnding = string.IsNullOrEmpty(endingId) ? Remiris.Story.EndingRun.Cycle : endingId,
+             Body = body?.Copy() ?? last?.Body?.Copy() ?? CurrentBody(),
+             Marks = Mathf.Min(MarksCap, WorldState.GetInt(Remiris.Systems.Purse.MoneyKey)),
++            Gear = GearCarry?.Invoke() ?? "",
+         };
+         foreach (var (id, st) in SkillBook.State) { c.SkillXp[id] = st.Xp; if (st.Learned) c.Learned.Add(id); }
+         c.StoryUnlocked.AddRange(SkillBook.StoryUnlocked);
+@@ -168,6 +171,7 @@ public static class Rebirth
+         foreach (var f in c.Codex ?? new()) StoryFlags.Set(f);
+         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
+         WorldState.Set("ngplus.run", c.Run);
++        GearRestore?.Invoke(c.Gear ?? "");
+         WakeFlags(c);
+         WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
+         WorldState.Set("body.build", c.Body.Build);
+diff --git a/scripts/Remiris/Story/Encounters.cs b/scripts/Remiris/Story/Encounters.cs
+index 08578dc..9befdef 100644
+--- a/scripts/Remiris/Story/Encounters.cs
++++ b/scripts/Remiris/Story/Encounters.cs
+@@ -22,7 +22,8 @@ public static class Encounters
+     /// neither list is an error. beast_* and wl_* name the animal rigs in art/models/anim.</summary>
+     public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner", "retainer" };
+ 
+-    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note);
++    /// <summary>Ward: re-forms of an adapting ward NG+ puts on this foe (0 = none; Systems/NgPlus).</summary>
++    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note, int Ward = 0);
+     public sealed record Wave(List<Foe> Foes, string When, string Note);
+     public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
+     public sealed class Def
+@@ -163,9 +164,14 @@ public static class Encounters
+         if (d == null) return new();
+         var v = VariantNow(d);
+         var waves = v != null && v.Waves.Count > 0 ? v.Waves : d.Waves;
+-        return waves.Where(w => w.When.Length == 0 || IsCue(w.When) || QuestCheck.Holds(w.When)).ToList();
++        var plan = waves.Where(w => w.When.Length == 0 || IsCue(w.When) || QuestCheck.Holds(w.When)).ToList();
++        return Remix != null ? Remix(d, plan) ?? plan : plan;
+     }
+ 
++    /// <summary>v9 NG+ (Systems/NgPlus): remixes the staged waves on a New Game+ run (wards, rotated Hulks, fresh foes).
++    /// Null = waves as written.</summary>
++    public static Func<Def, List<Wave>, List<Wave>> Remix;
++
+     public static bool IsCue(string when) => !(when.Contains(':') || when.Contains('.') || when.Contains('=') || when.StartsWith('!'));
+ 
+     /// <summary>Whether the captain is on the field for this run (a captain with "if" sits out when it fails, e.g. Korrund dead).</summary>
+diff --git a/scripts/Remiris/Systems/EndingTracker.cs b/scripts/Remiris/Systems/EndingTracker.cs
+new file mode 100644
+index 0000000..c5a4140
+--- /dev/null
++++ b/scripts/Remiris/Systems/EndingTracker.cs
+@@ -0,0 +1,155 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] endings thread 12/04. One read of the nine endings: for each, the gates it needs (from the
++/// quests, the Moments' heart picks, the trials, the Field Grammar and the profile's seen endings) and which are met now.
++/// The gates themselves stay in <see cref="Virtues.EndingOpen"/>; this only explains them (validate checks the two agree).
++/// Canon: there is no ending menu and the player is never told about the Final King, so the player-facing text
++/// (<see cref="Roads"/>) lists only endings this profile has already seen. <see cref="Report"/> is for QA and the debug page.</summary>
++public static class EndingTracker
++{
++    public record Need(string Label, bool Met);
++    public record Ending(string Id, string Name, string Power, string Virtue, string Heart);
++
++    public static readonly Ending[] All =
++    {
++        new("ascension", "Ascension", "dawnlight", "Patience", "good"),
++        new("saiyas_ascension", "Saiya's Ascension", "aqua", "Kindness", "good"),
++        new("the_watch", "The Watch", "volt", "Diligence", "good"),
++        new("the_parting", "The Parting", "hoarfrost", "Chastity", "good"),
++        new("redemption", "Redemption", "draw", "Humility", "evil"),
++        new("iron_seal", "The Iron Seal", "thrum", "Charity", "evil"),
++        new("damnation", "Damnation", "pyre", "Temperance", "evil"),
++        new("the_final_king", "The Final King", "", "", "good"),
++        new("the_unmaking", "The Unmaking", "", "", "any"),
++    };
++
++    public static Ending Get(string id) => All.FirstOrDefault(e => e.Id == id);
++    public static bool Seen(string id) => StoryFlags.Has("ngplus.seen." + id) || StoryFlags.Has("ending.cycle." + id);
++    public static int SeenCount => All.Count(e => Seen(e.Id));
++
++    static bool Shadow => StoryFlags.Has(Virtues.FlagShadow) || StoryFlags.Has(Virtues.FlagDawnSacrificed);
++    static bool AnyOath => StoryFlags.All.Any(f => f.StartsWith("companion.") && f.EndsWith(".oath"));
++
++    /// <summary>What an ending needs, in the order a run meets them. Same logic as Virtues.EndingOpen.</summary>
++    public static List<Need> Needs(string id)
++    {
++        var (score, good, evil, turned) = Virtues.Gate();
++        bool isEvil = Virtues.EvilRun, best = StoryFlags.Has(Virtues.FlagBestReady);
++        int fg = Virtues.GrammarPct();
++        string heart = $"heart {score:+0;-0;0} ({good} kind, {evil} cruel Moments, {turned} turned)";
++        var goodHeart = new Need("a kind heart: " + heart, !isEvil);
++        var noShadow = new Need("Dawnlight kept (no Shadow)", !Shadow);
++        var bestNeed = new Need($"Best ready: seven Trials ({Labyrinths.TrialCount}/7), Field Grammar 100 ({fg}), own steps ({Labyrinths.OwnStepCount}/{Labyrinths.BestOwnStepsNeeded})", best);
++        var notBest = new Need("Best not ready", !best);
++        var fg60 = new Need($"Field Grammar 60+ ({fg})", fg >= 60);
++        switch (id)
++        {
++            case "ascension": return new() { noShadow, goodHeart, bestNeed };
++            case "saiyas_ascension": return new() { noShadow, goodHeart, bestNeed, new("Saiya sworn (oath)", StoryFlags.Has("companion.saiya.oath")), new("Saiya mastered (her rite at the tomb)", StoryFlags.Has("saiya.mastered")) };
++            case "the_watch": return new() { noShadow, goodHeart, notBest, fg60 };
++            case "the_parting": return new() { noShadow, goodHeart, notBest, fg60, new("a companion sworn (oath)", AnyOath) };
++            case "redemption":
++            case "iron_seal":
++            case "damnation": return new() { new("a cruel heart, or the Shadow taken: " + heart, isEvil || Shadow) };
++            case "the_final_king":
++                return new() { noShadow, goodHeart, bestNeed, new($"all seven real endings seen ({All.Take(7).Count(e => Seen(e.Id))}/7)", Virtues.SevenSeen()) };
++            case "the_unmaking": return new() { noShadow, goodHeart, notBest, new($"Field Grammar under 60 ({fg})", fg < 60) };
++            default: return new();
++        }
++    }
++
++    public static bool Open(string id) => Needs(id) is { Count: > 0 } n && n.All(x => x.Met);
++
++    /// <summary>What a run is heading for: the open endings, plus the old four-way path (best/good/temp/bad by priests).</summary>
++    public static string Heading()
++    {
++        var open = All.Where(e => Virtues.EndingOpen(e.Id)).Select(e => e.Name).ToList();
++        string path = Campaign.EndingFor(Campaign.PriestsDown(), Labyrinths.TrialCount, Virtues.GrammarPct());
++        return $"path {path} (priests down {Campaign.PriestsDown()}/{Campaign.PriestCount}); open: " + (open.Count == 0 ? "none" : string.Join(", ", open));
++    }
++
++    /// <summary>QA text: every ending, open or not, with what is missing.</summary>
++    public static string Report()
++    {
++        var sb = new StringBuilder();
++        sb.Append(Heading()).Append('\n');
++        foreach (var e in All)
++        {
++            var n = Needs(e.Id);
++            sb.Append(Open(e.Id) ? "[open] " : "[shut] ").Append(e.Name).Append(Seen(e.Id) ? " (seen)" : "");
++            var miss = n.Where(x => !x.Met).Select(x => x.Label).ToList();
++            if (miss.Count > 0) sb.Append(" - missing: ").Append(string.Join("; ", miss));
++            sb.Append('\n');
++        }
++        return sb.ToString();
++    }
++
++    /// <summary>Player-facing ROADS text (notebook tab): only endings already seen on this profile, with the power each
++    /// left in your hands. Unseen roads are blank lines, never named; the Final King is not counted or hinted.</summary>
++    public static (string count, string body) Roads()
++    {
++        var sb = new StringBuilder();
++        var real = All.Take(7).ToList();
++        foreach (var e in real)
++        {
++            if (Seen(e.Id)) sb.Append("[b]").Append(e.Name).Append("[/b]  ").Append($"You carried {Cap(e.Power)} out of it. {e.Virtue}.").Append('\n');
++            else sb.Append("[color=#777066]— a road not walked —[/color]\n");
++        }
++        if (Seen("the_unmaking")) sb.Append("\n[b]The Unmaking[/b]  The window stayed dark.\n");
++        if (Seen("the_final_king")) sb.Append("\n[b]The Final King[/b]  The sentence is finished.\n");
++        int n = real.Count(e => Seen(e.Id));
++        return (n == 0 ? "No road walked yet" : $"{n} of 7 roads walked", sb.ToString());
++    }
++
++    static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
++
++    /// <summary>Validate: the tracker and Virtues.EndingOpen agree on a spread of seeded states, and Roads never names an unseen ending.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        var flags = StoryFlags.All.ToList();
++        var grammar = Virtues.GrammarPct;
++        try
++        {
++            void Check(string label)
++            {
++                foreach (var e in All)
++                    if (Open(e.Id) != Virtues.EndingOpen(e.Id)) errs.Add($"endings: tracker and gates disagree on {e.Id} ({label})");
++            }
++            void Reset() => StoryFlags.ClearPrefix("");
++            int[] fgs = { 0, 59, 60, 100 };
++            foreach (int fg in fgs)
++            {
++                Virtues.GrammarPct = () => fg;
++                Reset(); Check($"new, fg {fg}");
++                StoryFlags.Set(Virtues.FlagBestReady); Check($"best, fg {fg}");
++                StoryFlags.Set("companion.saiya.oath"); StoryFlags.Set("saiya.mastered"); Check($"best+saiya, fg {fg}");
++                StoryFlags.Clear(Virtues.FlagBestReady); Check($"oath, fg {fg}");
++                StoryFlags.Set(Virtues.FlagDawnSacrificed); Check($"shadow, fg {fg}");
++                Reset(); foreach (var e in All.Take(7)) StoryFlags.Set("ngplus.seen." + e.Id); StoryFlags.Set(Virtues.FlagBestReady); Check($"seven seen, fg {fg}");
++            }
++            Reset();
++            var (c0, b0) = Roads();
++            if (b0.Contains("Ascension") || b0.Contains("Final King") || b0.Contains("Unmaking")) errs.Add("endings: ROADS names an unseen ending");
++            StoryFlags.Set("ngplus.seen.the_watch");
++            var (c1, b1) = Roads();
++            if (!b1.Contains("The Watch") || !b1.Contains("Volt") || b1.Contains("Ascension") || c1 != "1 of 7 roads walked") errs.Add("endings: ROADS should show the Watch only");
++            if (!Report().Contains("missing:")) errs.Add("endings: the QA report lists nothing missing on a fresh run");
++        }
++        catch (Exception ex) { errs.Add("endings: " + ex.Message); }
++        finally
++        {
++            Virtues.GrammarPct = grammar;
++            StoryFlags.Load(flags);
++        }
++        return errs;
++    }
++
++}
+diff --git a/scripts/Remiris/Systems/NgPlus.cs b/scripts/Remiris/Systems/NgPlus.cs
+new file mode 100644
+index 0000000..d549e04
+--- /dev/null
++++ b/scripts/Remiris/Systems/NgPlus.cs
+@@ -0,0 +1,255 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>v9 New Game+ (OPTION, endings and NG+ thread 12/04). Three jobs the rebirth (Levels/Rebirth) left open:
++/// <list type="bullet">
++/// <item><b>Rules.</b> ngplus.json's per-run foe rules as switches (Rule(id)) that boss and AI code read: the Regressor
++/// wards, Stands with an extra pattern, Keepers with an extra phase, and so on. Health and damage scaling stay in
++/// DifficultyRows.</item>
++/// <item><b>Remix.</b> Encounters.Plan stages a remixed fight on a NG+ run (data/encounters/_ngplus.json): wards on the
++/// tiers the rules name, the Hulks' left hands rotate, a herald may lead, and each run's fresh foe joins some fights. It is
++/// deterministic per run and encounter, so a reload stages the same fight and the next life a different one. Story beats
++/// (spars, protect and reach fights, Moments, the priests' Stands) are never remixed.</item>
++/// <item><b>Carry.</b> What the soul file keeps beyond the soul: the smith's grades and weapon qualities, the worn
++/// armour, and the map's remembered outlines (regions seen or charted come back as rumours). Hooked into
++/// Rebirth.GearCarry / GearRestore.</item>
++/// </list></summary>
++public static class NgPlus
++{
++    public const string Path = "res://data/encounters/_ngplus.json";
++    public sealed record RuleDef(string Id, int From, int CarriedAtLeast, int Ward, int[] Tiers, bool CultOnly, string Note);
++    public sealed record Join(int Run, string Kind, int Count, int FromAct, float Share, string[] With);
++
++    public static readonly Dictionary<string, int> Tiers = new();
++    public static readonly HashSet<string> Cult = new();
++    public static readonly List<RuleDef> Rules = new();
++    public static readonly HashSet<string> SkipWin = new();
++    public static bool SkipMoment = true, SkipStands = true;
++    public static int HulkFrom = 2, HeraldFrom = 2;
++    public static float HulkShare = 0.5f, HeraldShare = 0.5f;
++    public static string[] HulkKinds = Array.Empty<string>();
++    public static readonly List<Join> Joins = new();
++    static bool _loaded;
++
++    /// <summary>The run number (0 = first life). Tests can override it.</summary>
++    public static Func<int> RunNow = () => DifficultyRows.Run;
++    public static int CarriedPowers => StoryFlags.All.Count(f => f.StartsWith("carried."));
++
++    static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
++    static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
++    static int I(JsonElement e, string k, int d = 0) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : d;
++    static float Fl(JsonElement e, string k, float d = 0f) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? (float)v.GetDouble() : d;
++    static string[] Arr(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.ToString()).ToArray() : Array.Empty<string>();
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true;
++        Tiers.Clear(); Cult.Clear(); Rules.Clear(); SkipWin.Clear(); Joins.Clear();
++        if (!Godot.FileAccess.FileExists(Path)) { errs.Add("ng+: data/encounters/_ngplus.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path), Opts);
++            var r = doc.RootElement;
++            foreach (var kv in r.GetProperty("tiers").EnumerateObject()) Tiers[kv.Name] = kv.Value.GetInt32();
++            foreach (var x in Arr(r, "cult")) Cult.Add(x);
++            foreach (var x in r.GetProperty("rules").EnumerateArray())
++                Rules.Add(new RuleDef(S(x, "id"), I(x, "from", 99), I(x, "carriedAtLeast", 0), I(x, "ward"), Arr(x, "tiers").Select(int.Parse).ToArray(),
++                    x.TryGetProperty("cultOnly", out var co) && co.GetBoolean(), S(x, "note")));
++            var m = r.GetProperty("remix");
++            foreach (var x in Arr(m, "skipWin")) SkipWin.Add(x);
++            SkipMoment = !m.TryGetProperty("skipIfMoment", out var sm) || sm.GetBoolean();
++            SkipStands = !m.TryGetProperty("skipPriestStands", out var ss) || ss.GetBoolean();
++            var h = m.GetProperty("hulkRotate"); HulkFrom = I(h, "from", 2); HulkShare = Fl(h, "share", 0.5f); HulkKinds = Arr(h, "kinds");
++            var he = m.GetProperty("heraldFirst"); HeraldFrom = I(he, "from", 2); HeraldShare = Fl(he, "share", 0.5f);
++            foreach (var x in m.GetProperty("freshJoins").EnumerateArray())
++                Joins.Add(new Join(I(x, "run"), S(x, "kind"), I(x, "count", 1), I(x, "fromAct", 1), Fl(x, "share"), Arr(x, "joinsWith")));
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or KeyNotFoundException) { errs.Add("ng+: " + ex.Message); }
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) Godot.GD.PushWarning("[ng+] " + e); }
++
++    /// <summary>Hooks the remix into Encounters and the carry into Rebirth. Safe to call again.</summary>
++    public static void Install()
++    {
++        Ensure();
++        Encounters.Remix = RemixPlan;
++        Remiris.Levels.Rebirth.GearCarry = GatherCarry;
++        Remiris.Levels.Rebirth.GearRestore = RestoreCarry;
++    }
++
++    // ---------------------------------------------------------------- rules
++    static bool Holds(RuleDef r, int run) => r.CarriedAtLeast > 0 ? CarriedPowers >= r.CarriedAtLeast : run >= r.From;
++    /// <summary>Is this per-run rule in force now? (Boss and AI code ask by id: stand_extra_pattern, keeper_extra_phase...)</summary>
++    public static bool Rule(string id) { Ensure(); int run = RunNow(); return Rules.Any(r => r.Id == id && Holds(r, run)); }
++    public static int TierOf(string kind) { Ensure(); return Tiers.GetValueOrDefault(kind, 1); }
++
++    /// <summary>Ward re-forms a foe of this kind starts with on this run (the highest rule that names its tier).</summary>
++    public static int WardFor(string kind, bool boss, int run)
++    {
++        if (boss) return 0;   // bosses read reform_tier3 and keeper rules themselves
++        int t = TierOf(kind), w = 0;
++        foreach (var r in Rules.Where(r => r.Ward > 0 && Holds(r, run) && r.Tiers.Contains(t) && (!r.CultOnly || Cult.Contains(kind)))) w = Math.Max(w, r.Ward);
++        return w;
++    }
++
++    // ---------------------------------------------------------------- remix
++    static uint Hash(string s, int run, string salt)
++    {
++        uint h = 2166136261;
++        foreach (char c in s + "|" + run + "|" + salt) { h ^= c; h *= 16777619; }
++        return h;
++    }
++    static bool Roll(string id, int run, string salt, float share) => share > 0f && (Hash(id, run, salt) % 1000) < share * 1000f;
++
++    public static bool Remixable(Encounters.Def d) =>
++        !SkipWin.Contains(d.Win) && !(SkipMoment && d.Moment > 0) && !(SkipStands && d.Priest.Length > 0) && !d.Id.StartsWith("enc_pq_");
++
++    /// <summary>The Encounters.Remix hook: the staged waves for this run.</summary>
++    public static List<Encounters.Wave> RemixPlan(Encounters.Def d, List<Encounters.Wave> plan) => RemixFor(d, plan, RunNow());
++
++    public static List<Encounters.Wave> RemixFor(Encounters.Def d, List<Encounters.Wave> plan, int run)
++    {
++        Ensure();
++        if (run <= 0 && CarriedPowers < 4 || plan == null || plan.Count == 0) return plan;
++        bool remix = Remixable(d);
++        var waves = plan.Select(w => w with { Foes = w.Foes.Select(f => f with { Ward = WardFor(f.Kind, f.Boss, run) }).ToList() }).ToList();
++        if (!remix) return waves;
++        if (run >= HulkFrom && HulkKinds.Length > 1 && Roll(d.Id, run, "hulk", HulkShare))
++            for (int i = 0; i < waves.Count; i++)
++                waves[i] = waves[i] with { Foes = waves[i].Foes.Select(f => Array.IndexOf(HulkKinds, f.Kind) is int k && k >= 0 && !f.Boss
++                    ? f with { Kind = HulkKinds[(k + 1 + (int)(Hash(d.Id, run, "hand") % (uint)(HulkKinds.Length - 1))) % HulkKinds.Length] } : f).ToList() };
++        if (run >= HeraldFrom && Roll(d.Id, run, "herald", HeraldShare))
++        {
++            int hw = waves.FindIndex(w => w.Foes.Any(f => f.Kind == "herald"));
++            if (hw > 0) { var w = waves[hw]; waves.RemoveAt(hw); waves.Insert(0, w); }
++        }
++        int act = int.TryParse(d.Act, out int a) ? a : 1;
++        foreach (var j in Joins.Where(j => run >= j.Run && act >= j.FromAct))
++            if (waves.Any(w => w.Foes.Any(f => j.With.Contains(f.Kind))) && Roll(d.Id, run, j.Kind, j.Share))
++                waves.Add(new Encounters.Wave(new List<Encounters.Foe> { new(j.Kind, j.Count, false, "", "NG+ fresh foe (run " + j.Run + ")", WardFor(j.Kind, false, run)) }, "", "ng+ join"));
++        return waves;
++    }
++
++    // ---------------------------------------------------------------- carry
++    static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey };
++    sealed class CarryData { public Dictionary<string, string> Values { get; set; } = new(); public List<string> Remembered { get; set; } = new(); }
++
++    /// <summary>Rebirth.GearCarry: the smith's grades, the weapon qualities, the worn armour, and the regions this life saw.</summary>
++    public static string GatherCarry()
++    {
++        var c = new CarryData();
++        string vp = WorldState.ValuePrefix;
++        foreach (var f in StoryFlags.All)
++        {
++            if (!f.StartsWith(vp)) continue;
++            int eq = f.IndexOf('=');
++            if (eq < 0) continue;
++            string key = f[vp.Length..eq];
++            if (CarryValues.Any(p => key.StartsWith(p)) && key != Smith.FreeKey) c.Values[key] = f[(eq + 1)..];
++        }
++        foreach (var f in StoryFlags.All)
++            foreach (var p in new[] { WorldMap.SeenPrefix, WorldMap.ChartedPrefix })
++                if (f.StartsWith(p) && !c.Remembered.Contains(f[p.Length..])) c.Remembered.Add(f[p.Length..]);
++        c.Remembered.Sort();
++        return JsonSerializer.Serialize(c);
++    }
++
++    /// <summary>Rebirth.GearRestore: put the carried grades back; remembered regions come back as rumours (their outlines),
++    /// so the map knows the shape of the world but the fog is new.</summary>
++    public static void RestoreCarry(string json)
++    {
++        if (string.IsNullOrEmpty(json)) return;
++        CarryData c;
++        try { c = JsonSerializer.Deserialize<CarryData>(json); } catch (JsonException) { return; }
++        if (c == null) return;
++        foreach (var (k, v) in c.Values) WorldState.Set(k, v);
++        foreach (var r in c.Remembered) if (r != "lucendra") StoryFlags.Set(WorldMap.HeardPrefix + r);
++        WorldMap.Reload();
++    }
++
++    // ---------------------------------------------------------------- validate
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        foreach (var k in Tiers.Keys.Concat(Cult)) if (!Encounters.KnownKind(k)) errs.Add($"ng+: kind {k} is not an encounter kind");
++        foreach (var k in HulkKinds) if (!Encounters.KnownKind(k)) errs.Add($"ng+: hulkRotate kind {k} is unknown");
++        foreach (var j in Joins) foreach (var k in j.With) if (!Encounters.KnownKind(k)) errs.Add($"ng+: {j.Kind} joins unknown kind {k}");
++        foreach (var r in Rules) if (r.Id.Length == 0 || (r.From == 99 && r.CarriedAtLeast == 0)) errs.Add($"ng+: rule {r.Id} needs \"from\" or \"carriedAtLeast\"");
++        if (errs.Count > 0) return errs;
++
++        var snap = StoryFlags.All.ToList();
++        var run0 = RunNow; var remix0 = Encounters.Remix; var gc = Remiris.Levels.Rebirth.GearCarry; var gr = Remiris.Levels.Rebirth.GearRestore;
++        try
++        {
++            Install();
++            StoryFlags.ClearPrefix("carried.");
++            RunNow = () => 0;
++            var hulkFight = Encounters.Ids().Select(Encounters.Get).FirstOrDefault(d => d != null && Remixable(d) && Encounters.Plan(d.Id) is var pl
++                && pl.Any(w => w.Foes.Any(f => HulkKinds.Contains(f.Kind) && !f.Boss)) && pl.Any(w => w.Foes.Any(f => TierOf(f.Kind) == 1 && Cult.Contains(f.Kind) && !f.Boss)));
++            if (hulkFight == null) errs.Add("ng+: no remixable fight with a Hulk to test on");
++            else
++            {
++                RunNow = () => 0;
++                var first = Encounters.Plan(hulkFight.Id);
++                if (first.Any(w => w.Foes.Any(f => f.Ward > 0))) errs.Add("ng+: a first life staged a warded foe");
++                RunNow = () => 1;
++                var one = Encounters.Plan(hulkFight.Id);
++                if (!one.Any(w => w.Foes.Any(f => TierOf(f.Kind) == 2 && f.Ward == 1)) || one.Any(w => w.Foes.Any(f => TierOf(f.Kind) == 1 && f.Ward > 0)))
++                    errs.Add($"ng+: run 1 should ward tier 2 foes only ({hulkFight.Id})");
++                if (one.Sum(w => w.Foes.Count) != first.Sum(w => w.Foes.Count) || one.Count != first.Count) errs.Add("ng+: run 1 should not remix the waves yet");
++                RunNow = () => 3;
++                if (!Encounters.Plan(hulkFight.Id).Any(w => w.Foes.Any(f => TierOf(f.Kind) == 1 && Cult.Contains(f.Kind) && !f.Boss && f.Ward == 1)))
++                    errs.Add($"ng+: run 3 should ward tier 1 Cult foes ({hulkFight.Id})");
++                // over many fights and runs, the remix does change some fights, and the same run stages the same fight twice
++                int changed = 0, same = 0, total = 0;
++                foreach (var d in Encounters.Ids().Select(Encounters.Get).Where(d => d != null && Remixable(d)))
++                    for (int run = 2; run <= 5; run++)
++                    {
++                        RunNow = () => run;
++                        var a = Encounters.Plan(d.Id); var b = Encounters.Plan(d.Id);
++                        total++;
++                        if (Sig(a) == Sig(b)) same++;
++                        RunNow = () => 0;
++                        if (Sig(a) != Sig(Encounters.Plan(d.Id))) changed++;
++                    }
++                if (same != total) errs.Add("ng+: the remix is not the same on a reload");
++                if (changed == 0) errs.Add("ng+: no fight changed on runs 2-5");
++                var stand = Encounters.Ids().Select(Encounters.Get).FirstOrDefault(d => d != null && d.Priest.Length > 0);
++                RunNow = () => 5;
++                if (stand != null && Encounters.Plan(stand.Id).Count != Encounters.Get(stand.Id).Waves.Count(w => w.When.Length == 0 || Encounters.IsCue(w.When))) errs.Add("ng+: a priest's Stand was remixed");
++                RunNow = () => 6;
++                if (!Rule("cassius_all_patterns") || !Rule("stand_extra_pattern")) errs.Add("ng+: run 6 rules are not in force");
++                RunNow = () => 0;
++                if (Rule("ward_tier2")) errs.Add("ng+: a first life has the Regressor rule");
++            }
++            // carry: grades, quality, worn armour and remembered regions go round the soul file
++            WorldState.Set(Smith.GradeKey + "knights_sword", 3); WorldState.Set(Growth.QualityKey + "knights_sword", "master"); Growth.Wear("plate_vest");
++            WorldState.Set(Smith.FreeKey, 2);
++            StoryFlags.Set(WorldMap.SeenPrefix + "endless_reach"); StoryFlags.Set(WorldMap.ChartedPrefix + "ice_range");
++            string carry = Remiris.Levels.Rebirth.GearCarry();
++            StoryFlags.Clear();
++            Remiris.Levels.Rebirth.GearRestore(carry);
++            if (Smith.Grade("knights_sword") != 3 || Growth.Quality("knights_sword") != "master" || Growth.Worn != "plate_vest") errs.Add("ng+: the smith's grades, quality or worn armour did not carry");
++            if (Smith.FreeGrades != 0) errs.Add("ng+: owed free grades carried (they belong to this life's trust)");
++            if (WorldMap.StateOf("endless_reach") != WorldMap.Known.Rumoured || WorldMap.StateOf("ice_range") != WorldMap.Known.Rumoured) errs.Add("ng+: remembered regions did not come back as outlines");
++        }
++        finally
++        {
++            StoryFlags.Load(snap); WorldMap.Reload();
++            RunNow = run0; Encounters.Remix = remix0; Remiris.Levels.Rebirth.GearCarry = gc; Remiris.Levels.Rebirth.GearRestore = gr;
++        }
++        return errs;
++    }
++
++    static string Sig(List<Encounters.Wave> ws) => string.Join(";", ws.Select((w, i) => "w" + i + ":" + string.Join(",", w.Foes.Select(f => f.Kind + "x" + f.Count))));
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 15e54a2..e59b6fd 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -11,5 +11,7 @@ public partial class SystemsBoot : Node
+         HeartBands.Hook();
+         Virtues.Hook();
+         Shelter.AutoBuild();
++        Growth.Install();   // v9 progression: level table, string growth, smith caps, trust payoffs
++        NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index d166c04..09746aa 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -29,6 +29,8 @@ public static class SystemsData
+         errs.AddRange(QuestFightLint.Validate());
+         errs.AddRange(Growth.Validate());
+         errs.AddRange(WorldMap.Validate());
++        errs.AddRange(NgPlus.Validate());
++        errs.AddRange(EndingTracker.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+         errs.AddRange(EcologySpawner.Validate());
+diff --git a/scripts/Remiris/UI/FieldBookPage.cs b/scripts/Remiris/UI/FieldBookPage.cs
+index adba25b..26f6e8e 100644
+--- a/scripts/Remiris/UI/FieldBookPage.cs
++++ b/scripts/Remiris/UI/FieldBookPage.cs
+@@ -13,7 +13,7 @@ namespace Remiris.UI;
+ /// off the list until found. Read-only; it changes no flag.</summary>
+ public partial class FieldBookPage : Control
+ {
+-    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE" };
++    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "ROADS" };
+     public event System.Action Back;
+     public int TabIndex { get; private set; }
+     public string Body => _body?.Text ?? "";
+@@ -60,7 +60,7 @@ public partial class FieldBookPage : Control
+     {
+         TabIndex = Mathf.PosMod(i, TabNames.Length);
+         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
+-        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), _ => People() };
++        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), _ => EndingTracker.Roads() };
+         if (_count != null) _count.Text = count;
+         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }
+     }
+diff --git a/tools/gen_map.py b/tools/gen_map.py
+index d21f053..d125a87 100644
+--- a/tools/gen_map.py
++++ b/tools/gen_map.py
+@@ -37,7 +37,7 @@ REGIONS = {
+ }
+ # the built world wins where overworld.json's sketch and the block-out disagree (the block-out is what the player walks)
+ REGION_AT = {
+-    "ice_range": ((-2150, 1000), 650),          # block-out: the Hoarfrost door and the ice waystone
++    "ice_range": ((-1600, 1000), 680),          # block-out: the snow hills (x -1650/-1370), the Hoarfrost door, the ice waystone; inside the weather IceRange band
+     "twin_mirrors": ((50, -1500), 650),         # the lake from the dam (z -925) up the long ellipse
+     "azure_expanse": ((250, 2600), 1100),       # block-out: Saltmouth, the Shallows door, the reef
+     "frostshatter_peaks": ((3500, 2400), 700),  # block-out: the warren falls and the Draw door (past the edge)
+-- 
+2.43.0
+

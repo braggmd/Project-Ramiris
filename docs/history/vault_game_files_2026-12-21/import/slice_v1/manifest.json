@@ -1,0 +1,1100 @@
+{
+ "draft": true,
+ "set": "slice_v1",
+ "title": "Playable slice import set: Prologue to Pyre cleared",
+ "about": "Prologue (sc_p_01 to sc_p_07) and Act 1 up to the Pyre labyrinth cleared (sc_1_01 to sc_1_07), per plan/Vertical_slice_Festival_to_Pyre_v1_OPTION.md. Demo defaults from that plan: Loving family origin, Brin household.",
+ "files": [
+  {
+   "n": 1,
+   "scene": "sc_p_01",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_01.json",
+   "note": "Origin night"
+  },
+  {
+   "n": 2,
+   "scene": "sc_p_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_origin_family.json",
+   "note": "New game, Loving family origin, at the front door before the Festival"
+  },
+  {
+   "n": 3,
+   "scene": "sc_p_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_origin_orphan.json",
+   "note": "New game, Orphan origin, in the shelter yard"
+  },
+  {
+   "n": 4,
+   "scene": "sc_p_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_origin_escaped.json",
+   "note": "New game, Escaped slave origin, in the hiding room"
+  },
+  {
+   "n": 5,
+   "scene": "sc_p_02",
+   "kind": "level",
+   "file": "levels/festival_blockout.json",
+   "note": "block-out"
+  },
+  {
+   "n": 6,
+   "scene": "sc_p_02",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_02.json",
+   "note": "Equinox in the Ring"
+  },
+  {
+   "n": 7,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_ring_friend.json",
+   "note": "Entering the plaza from the west spoke street"
+  },
+  {
+   "n": 8,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_ring_lamp.json",
+   "note": "Talking to the lamp-tender by the halo stair, before the speech"
+  },
+  {
+   "n": 9,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_stall_tag.json",
+   "note": "At the stall rows, when the tag children call over"
+  },
+  {
+   "n": 10,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_bell_game.json",
+   "note": "At the bell post by the stall rows"
+  },
+  {
+   "n": 11,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_ring_guard.json",
+   "note": "Walking near the Dais before the speech"
+  },
+  {
+   "n": 12,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_ring_stall.json",
+   "note": "Looking at the moon near the stalls"
+  },
+  {
+   "n": 13,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_bell_miss.json",
+   "note": "Bell game, after the third miss"
+  },
+  {
+   "n": 14,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/kings_fingers/kf_rook_dais.json",
+   "note": "Walking near the Dais steps before the speech"
+  },
+  {
+   "n": 15,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/kings_fingers/kf_arden_dais.json",
+   "note": "Talking to the young runner at the foot of the Dais"
+  },
+  {
+   "n": 16,
+   "scene": "sc_p_02",
+   "kind": "talk",
+   "file": "talk/kings_fingers/kf_fane_dais.json",
+   "note": "Pushing towards the rope line before the speech"
+  },
+  {
+   "n": 17,
+   "scene": "sc_p_03",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_03.json",
+   "note": "The speech"
+  },
+  {
+   "n": 18,
+   "scene": "sc_p_03",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_speech.json",
+   "note": "The speech cutscene, triggered by entering the crawl-gap under the Dais; sets fest.heard_speech"
+  },
+  {
+   "n": 19,
+   "scene": "sc_p_04",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_04.json",
+   "note": "The Cascade"
+  },
+  {
+   "n": 20,
+   "scene": "sc_p_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_cascade.json",
+   "note": "As the grates open and the crowd breaks"
+  },
+  {
+   "n": 21,
+   "scene": "sc_p_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_run_crowd.json",
+   "note": "Cascade run, 2 s after control returns"
+  },
+  {
+   "n": 22,
+   "scene": "sc_p_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_run_east.json",
+   "note": "Cascade run, 4 s after control returns, from the Guard at the west spoke mouth"
+  },
+  {
+   "n": 23,
+   "scene": "sc_p_04",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_p_cascade.json",
+   "note": "Prologue, straight after festival_speech ends and the horn sounds"
+  },
+  {
+   "n": 24,
+   "scene": "sc_p_05",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_05.json",
+   "note": "The hooded child"
+  },
+  {
+   "n": 25,
+   "scene": "sc_p_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_hooded.json",
+   "note": "Right after the Cascade starts, when the player hides near the stalls"
+  },
+  {
+   "n": 26,
+   "scene": "sc_p_05",
+   "kind": "talk",
+   "file": "talk/kings_fingers/kf_fane_knife.json",
+   "note": "Passing the Dais stone after the Cult's attack"
+  },
+  {
+   "n": 27,
+   "scene": "sc_p_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_lamp_row.json",
+   "note": "Entering the west spoke street as the south lamps go out"
+  },
+  {
+   "n": 28,
+   "scene": "sc_p_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_bell_alley.json",
+   "note": "Entering the bell alley"
+  },
+  {
+   "n": 29,
+   "scene": "sc_p_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_spine_call.json",
+   "note": "Entering the Spine street"
+  },
+  {
+   "n": 30,
+   "scene": "sc_p_06",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_06.json",
+   "note": "The one spare"
+  },
+  {
+   "n": 31,
+   "scene": "sc_p_06",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_spare.json",
+   "note": "Passing the collapsed stall on the way to the Citadel approach"
+  },
+  {
+   "n": 32,
+   "scene": "sc_p_06",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_spare_wait.json",
+   "note": "Near the runner for 12 s with no action, once"
+  },
+  {
+   "n": 33,
+   "scene": "sc_p_06",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_spare_lift.json",
+   "note": "At 1 s of the lift hold"
+  },
+  {
+   "n": 34,
+   "scene": "sc_p_07",
+   "kind": "quest",
+   "file": "quests/q_main_sc_p_07.json",
+   "note": "The Citadel stair"
+  },
+  {
+   "n": 35,
+   "scene": "sc_p_07",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_lockdown_gate.json",
+   "note": "The Lockdown gate room, after the Citadel stair cutscene"
+  },
+  {
+   "n": 36,
+   "scene": "sc_p_07",
+   "kind": "talk",
+   "file": "talk/prologue_act1/pro_stair.json",
+   "note": "The cutscene at the Citadel approach after the Pack Hunter bite"
+  },
+  {
+   "n": 37,
+   "scene": "sc_p_07",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_p_citadel_stair.json",
+   "note": "Prologue, when the player child reaches the Spine stair with Katrina"
+  },
+  {
+   "n": 38,
+   "scene": "sc_1_01",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_01.json",
+   "note": "Lockdown Day 1 (Q01 to Q05)"
+  },
+  {
+   "n": 39,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_door_brin.json",
+   "note": "Lockdown Day 1, at Brin Calder's door"
+  },
+  {
+   "n": 40,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_door_pell.json",
+   "note": "Lockdown Day 1, at Esen Pell's door"
+  },
+  {
+   "n": 41,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_door_rook.json",
+   "note": "Lockdown Day 1, at Rook Vane's door"
+  },
+  {
+   "n": 42,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_door_tovik.json",
+   "note": "Lockdown Day 1, at Tovik Reed's door (night only; the hidden fourth door)"
+  },
+  {
+   "n": 43,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_origin_family.json",
+   "note": "Lockdown Day 1 at the overflow shelter, once, if origin.family"
+  },
+  {
+   "n": 44,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_origin_orphan.json",
+   "note": "Lockdown Day 1 at the overflow shelter, once, if origin.orphan"
+  },
+  {
+   "n": 45,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_origin_escaped_marked.json",
+   "note": "Lockdown Day 1 at the overflow shelter, once, if origin.tally_marked"
+  },
+  {
+   "n": 46,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_origin_escaped_counted.json",
+   "note": "Lockdown Day 1 at the overflow shelter, once, if origin.escaped and not origin.tally_marked"
+  },
+  {
+   "n": 47,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_word_sold.json",
+   "note": "Lockdown week, on a Ring street, once, if word.plaza_sold"
+  },
+  {
+   "n": 48,
+   "scene": "sc_1_01",
+   "kind": "talk",
+   "file": "talk/echoes/ec_word_dropped.json",
+   "note": "Lockdown week at the overflow shelter, once, if word.plaza_dropped"
+  },
+  {
+   "n": 49,
+   "scene": "sc_1_02",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_02.json",
+   "note": "Household midday"
+  },
+  {
+   "n": 50,
+   "scene": "sc_1_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_plaza_word.json",
+   "note": "Lockdown, Day 1 or 2, at the plaza edge"
+  },
+  {
+   "n": 51,
+   "scene": "sc_1_02",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_plaza_word_test.json",
+   "note": "Carrying the medicine through the plaza, only if the promise medicine_neighbor is open"
+  },
+  {
+   "n": 52,
+   "scene": "sc_1_02",
+   "kind": "talk",
+   "file": "talk/echoes/ec_winter_crowd_shield.json",
+   "note": "Household Winter, at the shelter, once, if choke2.crowd_shield"
+  },
+  {
+   "n": 53,
+   "scene": "sc_1_03",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_03.json",
+   "note": "The Almoner's hall"
+  },
+  {
+   "n": 54,
+   "scene": "sc_1_03",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_varn_hall.json",
+   "note": "Lockdown, visiting the relief hall in Warrenrow"
+  },
+  {
+   "n": 55,
+   "scene": "sc_1_03",
+   "kind": "talk",
+   "file": "talk/echoes/ec_varn_mercy_public.json",
+   "note": "After a1_varn_hall's first beat, if fest.mercy.public"
+  },
+  {
+   "n": 56,
+   "scene": "sc_1_03",
+   "kind": "talk",
+   "file": "talk/echoes/ec_varn_mercy_left.json",
+   "note": "After a1_varn_hall's first beat, if fest.mercy.left"
+  },
+  {
+   "n": 57,
+   "scene": "sc_1_03",
+   "kind": "talk",
+   "file": "talk/echoes/ec_word_kept.json",
+   "note": "After a1_varn_hall's first beat, if word.plaza_kept"
+  },
+  {
+   "n": 58,
+   "scene": "sc_1_04",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_04.json",
+   "note": "The time skip"
+  },
+  {
+   "n": 59,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_skip_brin.json",
+   "note": "The time skip, if household.brin"
+  },
+  {
+   "n": 60,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_skip_pell.json",
+   "note": "The time skip, if household.pell"
+  },
+  {
+   "n": 61,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_skip_rook.json",
+   "note": "The time skip, if household.rook"
+  },
+  {
+   "n": 62,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_skip_tovik.json",
+   "note": "The time skip, if household.tovik"
+  },
+  {
+   "n": 63,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/echoes/ec_house_tasted_brin.json",
+   "note": "In the years after the time skip, once, when the player meets this household's head in the street"
+  },
+  {
+   "n": 64,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/echoes/ec_house_tasted_pell.json",
+   "note": "In the years after the time skip, once, when the player meets this household's head in the street"
+  },
+  {
+   "n": 65,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/echoes/ec_house_tasted_rook.json",
+   "note": "In the years after the time skip, once, when the player meets this household's head in the street"
+  },
+  {
+   "n": 66,
+   "scene": "sc_1_04",
+   "kind": "talk",
+   "file": "talk/echoes/ec_house_tasted_tovik.json",
+   "note": "In the years after the time skip, once, when the player meets this household's head in the street"
+  },
+  {
+   "n": 67,
+   "scene": "sc_1_04",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_1_time_skip.json",
+   "note": "The time skip that closes the Prologue, after the household line's last child scene"
+  },
+  {
+   "n": 68,
+   "scene": "sc_1_05",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_05.json",
+   "note": "Teen job"
+  },
+  {
+   "n": 69,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_brin.json",
+   "note": "Teen job start, Brin's household, at the Muster Stair; the runner child line plays at the first crowd"
+  },
+  {
+   "n": 70,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_brin_pay.json",
+   "note": "Back at the north post with the message delivered"
+  },
+  {
+   "n": 71,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_pell.json",
+   "note": "Teen job start, if household.pell, at Pell's door; the clerk's boy line plays at the Inkward foot"
+  },
+  {
+   "n": 72,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_pell_pay.json",
+   "note": "Back at Pell's door with the ledger delivered"
+  },
+  {
+   "n": 73,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_rook.json",
+   "note": "Teen job start, if household.rook, in Rook's back room; refusing switches to the fish run (same wage step)"
+  },
+  {
+   "n": 74,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_rook_pay.json",
+   "note": "Back in Rook's back room with the parcel (or the fish money)"
+  },
+  {
+   "n": 75,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_tovik.json",
+   "note": "Teen job start, if household.tovik, at the night door after curfew. Patrols are out: walk him through the shadows, shrine to shrine"
+  },
+  {
+   "n": 76,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_tovik_pay.json",
+   "note": "At the green door with the old man home"
+  },
+  {
+   "n": 77,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_warned.json",
+   "note": "The first warrant 1 during the teen job"
+  },
+  {
+   "n": 78,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_job_shrine.json",
+   "note": "The first crystal shrine the teen reaches (its keeper is the Festival's lamp-tender, grown older)"
+  },
+  {
+   "n": 79,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/echoes/ec_job_tam_raced.json",
+   "note": "On a break during the teen job, once, if fest.raced"
+  },
+  {
+   "n": 80,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/echoes/ec_job_bell_rung.json",
+   "note": "Passing a Ring stall during the teen job, once, if fest.bell_rung"
+  },
+  {
+   "n": 81,
+   "scene": "sc_1_05",
+   "kind": "talk",
+   "file": "talk/echoes/ec_job_played_tag.json",
+   "note": "Passing the stalls during the teen job, once, if fest.played_tag"
+  },
+  {
+   "n": 82,
+   "scene": "sc_1_06",
+   "kind": "quest",
+   "file": "quests/q_main_sc_1_06.json",
+   "note": "The Awakening"
+  },
+  {
+   "n": 83,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/prologue_act1/a1_awaken.json",
+   "note": "The Awakening at the temple, after the teen job"
+  },
+  {
+   "n": 84,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_intro.json",
+   "note": "Either seat passes the Guard yard gate after act1.temple.called, two players in"
+  },
+  {
+   "n": 85,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_string.json",
+   "note": "First swing in the yard with ob.yard.on, two players in"
+  },
+  {
+   "n": 86,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_parry.json",
+   "note": "After the first full string, two players in"
+  },
+  {
+   "n": 87,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_break.json",
+   "note": "After the first parry in the yard, two players in"
+  },
+  {
+   "n": 88,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_finish.json",
+   "note": "The first time the sparring knight is broken, two players in"
+  },
+  {
+   "n": 89,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_wall.json",
+   "note": "After the finisher lesson, two players in"
+  },
+  {
+   "n": 90,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/coop_talk/ob_yard2_after.json",
+   "note": "Passing the yard after a1_awaken, two players in"
+  },
+  {
+   "n": 91,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_opening.json",
+   "note": "First thing in Act 1, straight after cs_1_time_skip"
+  },
+  {
+   "n": 92,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_morning_brin.json",
+   "note": "The household's morning, after at1_opening, if household.brin"
+  },
+  {
+   "n": 93,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_morning_pell.json",
+   "note": "The household's morning, after at1_opening, if household.pell"
+  },
+  {
+   "n": 94,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_morning_rook.json",
+   "note": "The household's morning, after at1_opening, if household.rook"
+  },
+  {
+   "n": 95,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_morning_tovik.json",
+   "note": "The household's morning, after at1_opening, if household.tovik"
+  },
+  {
+   "n": 96,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_road_pilgrim.json",
+   "note": "On the temple road after act1.temple.called, once"
+  },
+  {
+   "n": 97,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_road_view.json",
+   "note": "The first switchback on the temple road, once"
+  },
+  {
+   "n": 98,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_road_vendor.json",
+   "note": "Near the temple gate on Stone Day"
+  },
+  {
+   "n": 99,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_queue.json",
+   "note": "At the temple porch, after act1.temple.called; leads into a1_awaken"
+  },
+  {
+   "n": 100,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_after.json",
+   "note": "Right after a1_awaken, on the temple steps"
+  },
+  {
+   "n": 101,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_home_brin.json",
+   "note": "Back at the household after a1_awaken, if household.brin"
+  },
+  {
+   "n": 102,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_home_pell.json",
+   "note": "Back at the household after a1_awaken, if household.pell"
+  },
+  {
+   "n": 103,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_home_rook.json",
+   "note": "Back at the household after a1_awaken, if household.rook"
+  },
+  {
+   "n": 104,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/act1_temple/at1_home_tovik.json",
+   "note": "Back at the household after a1_awaken, if household.tovik"
+  },
+  {
+   "n": 105,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_intro.json",
+   "note": "Passing the Guard yard gate on the temple road after act1.temple.called"
+  },
+  {
+   "n": 106,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_string.json",
+   "note": "First swing in the yard with ob.yard.on"
+  },
+  {
+   "n": 107,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_parry.json",
+   "note": "After the first full string, with ob.yard.on"
+  },
+  {
+   "n": 108,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_break.json",
+   "note": "After the first parry in the yard"
+  },
+  {
+   "n": 109,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_finish.json",
+   "note": "The first time the sparring knight is broken"
+  },
+  {
+   "n": 110,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_wall.json",
+   "note": "After the finisher lesson"
+  },
+  {
+   "n": 111,
+   "scene": "sc_1_06",
+   "kind": "talk",
+   "file": "talk/onboarding/ob_yard_after.json",
+   "note": "Passing the yard after a1_awaken"
+  },
+  {
+   "n": 112,
+   "scene": "sc_1_06",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_1_awakening.json",
+   "note": "Act 1 opens here: when the youth, come of age, puts a hand on the stone in the First King's temple"
+  },
+  {
+   "n": 113,
+   "scene": "sc_1_07",
+   "kind": "level",
+   "file": "levels/pyre_blockout.json",
+   "note": "block-out"
+  },
+  {
+   "n": 114,
+   "scene": "sc_1_07",
+   "kind": "quest",
+   "file": "quests/q_lab_pyre.json",
+   "note": "The Lamp Cellars"
+  },
+  {
+   "n": 115,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinths/lab_pyre_echo.json",
+   "note": "Echo room, after Walk room 6"
+  },
+  {
+   "n": 116,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinths/lab_pyre_echo_burned.json",
+   "note": "In room 6, if pyre_store_burned"
+  },
+  {
+   "n": 117,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinths/lab_pyre_keeper.json",
+   "note": "Keeper fight start"
+  },
+  {
+   "n": 118,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_fights/bf_cinder_warden_intro.json",
+   "note": "Entering the Pyre Keeper's arena, first time only"
+  },
+  {
+   "n": 119,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/echoes/ec_awakening_told.json",
+   "note": "On the road north after the Awakening, once, if record.awakening.told"
+  },
+  {
+   "n": 120,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/echoes/ec_awakening_kept.json",
+   "note": "On the road north after the Awakening, once, if record.awakening.kept"
+  },
+  {
+   "n": 121,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinth_finals/lf_pyre_first_hand.json",
+   "note": "Room 1, on entry"
+  },
+  {
+   "n": 122,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinth_finals/lf_pyre_hints.json",
+   "note": "One line per room as the player enters rooms 2, 4 and 6"
+  },
+  {
+   "n": 123,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinth_finals/lf_pyre_keeper_arrive.json",
+   "note": "On entering the Keeper's cellar, before bs_keeper_cinder_warden_pre_*"
+  },
+  {
+   "n": 124,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_pre_good.json",
+   "note": "Before the fight on ws.heart.band=good"
+  },
+  {
+   "n": 125,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_pre_evil.json",
+   "note": "Before the fight on ws.heart.band=evil"
+  },
+  {
+   "n": 126,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_ward.json",
+   "note": "Each ward re-form (stg_ward_turn), at most once per phase"
+  },
+  {
+   "n": 127,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/embodiment/emb_first_surge.json",
+   "note": "Cinder Warden phase 2 start, or player health under 30%; sets emb.first and emb.pyre.known"
+  },
+  {
+   "n": 128,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_lamp_slam.json",
+   "note": "The first time lamp_slam is used (phase 0)"
+  },
+  {
+   "n": 129,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_cinder_rush.json",
+   "note": "The first time cinder_rush is used (phase 3)"
+  },
+  {
+   "n": 130,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_drink_fire.json",
+   "note": "The first time drink_fire is used (phase 1)"
+  },
+  {
+   "n": 131,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_brazier_relight.json",
+   "note": "The first time brazier_relight is used (phase 2)"
+  },
+  {
+   "n": 132,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/boss_talk/bs_keeper_cinder_warden_defeat.json",
+   "note": "On defeat (for the Drowned Mercy, either way of winning; for the Last Listener, the end of the story)"
+  },
+  {
+   "n": 133,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/embodiment/emb_first_after.json",
+   "note": "After bs_keeper_cinder_warden_defeat, if emb.first; before lf_pyre_keeper_after"
+  },
+  {
+   "n": 134,
+   "scene": "sc_1_07",
+   "kind": "talk",
+   "file": "talk/labyrinth_finals/lf_pyre_keeper_after.json",
+   "note": "After the Cinder Warden falls"
+  },
+  {
+   "n": 135,
+   "scene": "sc_1_07",
+   "kind": "cutscene",
+   "file": "talk/cutscenes/cs_1_pyre_gate.json",
+   "note": "Act 1, the first time the iron oven door under the observatory opens"
+  },
+  {
+   "n": 136,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/ui.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 137,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/front_end.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 138,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/coaching.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 139,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/hints.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 140,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/items.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 141,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/powers.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 142,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/skills.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 143,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/bosses.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 144,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/barks.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 145,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/signs.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 146,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/shops.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 147,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/prompts.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 148,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/journal.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 149,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/help.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 150,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/codex_help.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 151,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/map_tooltips.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 152,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/codex_hover.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 153,
+   "scene": "all",
+   "kind": "text",
+   "file": "text/options_menu.json",
+   "note": "in-game text tables (whole files)"
+  },
+  {
+   "n": 154,
+   "scene": "all",
+   "kind": "flags",
+   "file": "flags.json",
+   "note": "68 registry flags"
+  },
+  {
+   "n": 155,
+   "scene": "all",
+   "kind": "route",
+   "file": "routes/route_slice_v1.json",
+   "note": "2 choice points, 14 quests"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "ng_wake",
+   "why": "NG+ only (plays on a reborn run)"
+  }
+ ],
+ "missing": []
+}

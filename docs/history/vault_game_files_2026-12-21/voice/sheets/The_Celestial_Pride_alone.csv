@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+cel_sin_pride:l1,P2 main story,The Celestial fight,celestial_sky / celestial_crater,"The Celestial (Pride, alone)",...Kneel.,natural and conversational; a real person at a real distance; a real pause at the dots,matter-of-fact,3,0.8,2,(opens the scene) When a pride move fires; once per fight,cel_sin_pride:l1,1/1,,When a pride move fires; once per fight,

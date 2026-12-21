@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_lumen_ring_day_1:b,P4 barks,Ambient chatter,Ambient chatter,Other kid,Nothing's older than the city. That's what a city is.,"light and quick, close to the mic",matter-of-fact,3,4.4,7,Arcade kid: My mum says the pillars are older than the city.,amb_lumen_ring_day_1:b,1/1,,Passing two idle NPCs in lumen_ring at day,

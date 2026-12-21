@@ -1,0 +1,683 @@
+From 2d31cf5694a674f8b8b449f4105019c45d2c853b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 03:10:56 +0000
+Subject: [PATCH] v9: fight record, completion and new feats; RECORD and FEATS
+ notebook tabs [DRAFT]
+
+- Systems/RunStats: this life's fight record in ws.stats.* (rides in every save):
+  deflects, perilous blows cleared, finishers, weave arts, guard and ward breaks,
+  foes down by family, Hulks by left hand (bare, claw, shield via the "hulk_hand"
+  meta), Wardens, captain duels won and lost, fights won, bounties paid, falls.
+  Listens to Achievements.Noted, HealthComponent.AnyDeath, Encounters.Ended and
+  Bounties.Paid; no combat code rewired. StanceCombat notes finisher_landed.
+- Completion by part: foe codex, people, Field Grammar, map (regions seen,
+  waystones lit, places known), labyrinth steps, quests, feats; overall %.
+- Ten new achievements (108): A Hundred Turned Aside, Closing Words, Honour
+  Answered, Every Hand Read, Paid Work, Proven, Seven Times Proven, Three Roads,
+  What the Body Remembers, Third Life. gen_achievements.py EXTRA list.
+- Notebook: RECORD (completion + fight record) and FEATS (locked hidden feats show
+  only "Hidden") tabs before ROADS, which is unchanged and stays last.
+- BountyStage tags clawed and shielded Hulks with their hand.
+- Test RunStatsTests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/platform/achievements.json               | 184 +++++++++++++++++-
+ scripts/Remiris/Combat/StanceCombat.cs        |   2 +-
+ scripts/Remiris/Platform/StoreAchievements.cs |   4 +-
+ scripts/Remiris/Systems/BountyStage.cs        |   1 +
+ scripts/Remiris/Systems/RunStats.cs           | 159 +++++++++++++++
+ scripts/Remiris/Systems/SystemsBoot.cs        |   1 +
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |  50 +++++
+ scripts/Remiris/UI/FieldBookPage.cs           |  47 ++++-
+ tools/gen_achievements.py                     |  41 +++-
+ 9 files changed, 480 insertions(+), 9 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/RunStats.cs
+
+diff --git a/data/platform/achievements.json b/data/platform/achievements.json
+index f225709..9a3d2ae 100644
+--- a/data/platform/achievements.json
++++ b/data/platform/achievements.json
+@@ -3,7 +3,7 @@
+  "status": "DRAFT",
+  "source": "tools/gen_achievements.py from story Claude/scripts/text/achievements.json",
+  "note": "Steam API names ACH_<ID>; icons are placeholders (256x256 jpg, locked = grey), uploaded in Steamworks, never committed",
+- "count": 98,
++ "count": 108,
+  "achievements": [
+   {
+    "id": "st_equinox",
+@@ -1691,6 +1691,188 @@
+    },
+    "icon": "achievements/wd_thunderhoof.jpg",
+    "iconLocked": "achievements/wd_thunderhoof_locked.jpg"
++  },
++  {
++   "id": "cb_parry_hundred",
++   "api": "ACH_CB_PARRY_HUNDRED",
++   "group": "Combat",
++   "name": "A Hundred Turned Aside",
++   "desc": "Deflect a hundred blows in one life.",
++   "hidden": false,
++   "when": "stats.deflects >= 100",
++   "rule": {
++    "any": [
++     "achievement.parry_100"
++    ]
++   },
++   "icon": "achievements/cb_parry_hundred.jpg",
++   "iconLocked": "achievements/cb_parry_hundred_locked.jpg"
++  },
++  {
++   "id": "cb_finisher_fifty",
++   "api": "ACH_CB_FINISHER_FIFTY",
++   "group": "Combat",
++   "name": "Closing Words",
++   "desc": "Land fifty finishers in one life.",
++   "hidden": false,
++   "when": "stats.finishers >= 50",
++   "rule": {
++    "any": [
++     "achievement.finisher_50"
++    ]
++   },
++   "icon": "achievements/cb_finisher_fifty.jpg",
++   "iconLocked": "achievements/cb_finisher_fifty_locked.jpg"
++  },
++  {
++   "id": "cb_duel",
++   "api": "ACH_CB_DUEL",
++   "group": "Combat",
++   "name": "Honour Answered",
++   "desc": "Win a duel against a Warden captain.",
++   "hidden": false,
++   "when": "a captain duel won",
++   "rule": {
++    "any": [
++     "achievement.duel_won"
++    ]
++   },
++   "icon": "achievements/cb_duel.jpg",
++   "iconLocked": "achievements/cb_duel_locked.jpg"
++  },
++  {
++   "id": "cb_hulk_hands",
++   "api": "ACH_CB_HULK_HANDS",
++   "group": "Combat",
++   "name": "Every Hand Read",
++   "desc": "Bring down a bare-handed, a clawed and a shielded Hulk.",
++   "hidden": false,
++   "when": "each Hulk hand down",
++   "rule": {
++    "all": [
++     "achievement.hulk.empty",
++     "achievement.hulk.claw",
++     "achievement.hulk.shield"
++    ]
++   },
++   "progress": [
++    "achievement.hulk.empty",
++    "achievement.hulk.claw",
++    "achievement.hulk.shield"
++   ],
++   "icon": "achievements/cb_hulk_hands.jpg",
++   "iconLocked": "achievements/cb_hulk_hands_locked.jpg"
++  },
++  {
++   "id": "cb_bounty",
++   "api": "ACH_CB_BOUNTY",
++   "group": "Combat",
++   "name": "Paid Work",
++   "desc": "Collect a bounty from the work board.",
++   "hidden": false,
++   "when": "work.first_paid",
++   "rule": {
++    "any": [
++     "work.first_paid"
++    ]
++   },
++   "icon": "achievements/cb_bounty.jpg",
++   "iconLocked": "achievements/cb_bounty_locked.jpg"
++  },
++  {
++   "id": "lb_proving",
++   "api": "ACH_LB_PROVING",
++   "group": "Labyrinths",
++   "name": "Proven",
++   "desc": "Win a Proving in a cleared labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.*.proving",
++   "rule": {
++    "any": [
++     "labyrinth.*.proving"
++    ]
++   },
++   "icon": "achievements/lb_proving.jpg",
++   "iconLocked": "achievements/lb_proving_locked.jpg"
++  },
++  {
++   "id": "lb_proving_all",
++   "api": "ACH_LB_PROVING_ALL",
++   "group": "Labyrinths",
++   "name": "Seven Times Proven",
++   "desc": "Win the Proving in all seven labyrinths.",
++   "hidden": true,
++   "when": "every labyrinth.<id>.proving",
++   "rule": {
++    "all": [
++     "labyrinth.pyre.proving",
++     "labyrinth.hoarfrost.proving",
++     "labyrinth.volt.proving",
++     "labyrinth.aqua.proving",
++     "labyrinth.thrum.proving",
++     "labyrinth.draw.proving",
++     "labyrinth.dawnlight.proving"
++    ]
++   },
++   "progress": [
++    "labyrinth.pyre.proving",
++    "labyrinth.hoarfrost.proving",
++    "labyrinth.volt.proving",
++    "labyrinth.aqua.proving",
++    "labyrinth.thrum.proving",
++    "labyrinth.draw.proving",
++    "labyrinth.dawnlight.proving"
++   ],
++   "icon": "achievements/lb_proving_all.jpg",
++   "iconLocked": "achievements/lb_proving_all_locked.jpg"
++  },
++  {
++   "id": "en_three",
++   "api": "ACH_EN_THREE",
++   "group": "Endings",
++   "name": "Three Roads",
++   "desc": "See three different endings.",
++   "hidden": true,
++   "when": "three endings seen",
++   "rule": {
++    "any": [
++     "achievement.endings_three"
++    ]
++   },
++   "icon": "achievements/en_three.jpg",
++   "iconLocked": "achievements/en_three_locked.jpg"
++  },
++  {
++   "id": "ng_carry",
++   "api": "ACH_NG_CARRY",
++   "group": "Endings",
++   "name": "What the Body Remembers",
++   "desc": "Begin a new life carrying a power from the last.",
++   "hidden": true,
++   "when": "carried.* after a rebirth",
++   "rule": {
++    "any": [
++     "carried.*"
++    ]
++   },
++   "icon": "achievements/ng_carry.jpg",
++   "iconLocked": "achievements/ng_carry_locked.jpg"
++  },
++  {
++   "id": "ng_third",
++   "api": "ACH_NG_THIRD",
++   "group": "Endings",
++   "name": "Third Life",
++   "desc": "Begin a third life (New Game+ twice).",
++   "hidden": true,
++   "when": "ngplus.run >= 2",
++   "rule": {
++    "any": [
++     "achievement.ng_third_life"
++    ]
++   },
++   "icon": "achievements/ng_third.jpg",
++   "iconLocked": "achievements/ng_third_locked.jpg"
+   }
+  ]
+ }
+diff --git a/scripts/Remiris/Combat/StanceCombat.cs b/scripts/Remiris/Combat/StanceCombat.cs
+index 8eedc91..912a5ad 100644
+--- a/scripts/Remiris/Combat/StanceCombat.cs
++++ b/scripts/Remiris/Combat/StanceCombat.cs
+@@ -273,7 +273,7 @@ public partial class StanceCombat : Node
+             float applied = hp.Damage(dmg, _owner);
+             LastHitBackstab = back; if (back) Backstabs++;
+             LastHitWasFinisher = CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
+-            if (CurrentStep.Finisher) FinishersLanded++;
++            if (CurrentStep.Finisher) { FinishersLanded++; if (_owner is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("finisher_landed"); }   // 12/04 fight record (RunStats)
+             if (broken > 1f) BrokenHits++;
+             LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f);
+             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);
+diff --git a/scripts/Remiris/Platform/StoreAchievements.cs b/scripts/Remiris/Platform/StoreAchievements.cs
+index 152adc6..c3f4d5a 100644
+--- a/scripts/Remiris/Platform/StoreAchievements.cs
++++ b/scripts/Remiris/Platform/StoreAchievements.cs
+@@ -7,7 +7,7 @@ using Remiris.Core;
+ namespace Remiris.Platform;
+ 
+ /// <summary>
+-/// The 98 achievements (data/platform/achievements.json, built by tools/gen_achievements.py from the story thread's list) and their
++/// The achievements (98 from the story list plus the 12/04 run-record, Proving and NG+ feats; data/platform/achievements.json, built by tools/gen_achievements.py from the story thread's list) and their
+ /// rules. A rule is {"any": [...]} or {"all": [...]} of terms, or {"achievements": [...]} (other unlocks; the store keeps
+ /// those across New Game+). A term is a flag, a flag with one "*" standing for one id part ("labyrinth.*.trial"),
+ /// "talk:&lt;id&gt;" (a talk that ended), or a nested rule. Value flags match as "key=value". No rule names a virtue or the
+@@ -135,7 +135,7 @@ public static class StoreAchievements
+         var errs = new List<string>();
+         Reload();
+         if (!Godot.FileAccess.FileExists(FilePath)) return errs;
+-        if (All.Count != 98) errs.Add($"store achievements: {All.Count} rows, the story's list has 98");
++        if (All.Count < 98) errs.Add($"store achievements: {All.Count} rows, the story's list alone has 98");   // 12/04: + the run-record, Proving and NG+ feats
+         foreach (var g in All.GroupBy(d => d.Id).Where(g => g.Count() > 1)) errs.Add("store achievements: id twice: " + g.Key);
+         foreach (var g in All.GroupBy(d => d.Api).Where(g => g.Count() > 1)) errs.Add("store achievements: Steam API name twice: " + g.Key);
+         foreach (var d in All)
+diff --git a/scripts/Remiris/Systems/BountyStage.cs b/scripts/Remiris/Systems/BountyStage.cs
+index 58e8d58..171320b 100644
+--- a/scripts/Remiris/Systems/BountyStage.cs
++++ b/scripts/Remiris/Systems/BountyStage.cs
+@@ -53,6 +53,7 @@ public partial class BountyStage : Node
+                 var feet = At + new Vector3(Mathf.Cos(a) * r, 0.5f, Mathf.Sin(a) * r);
+                 var e = EnemyAI.Spawn(GetParent(), DefFor(f.Kind), feet, a + Mathf.Pi, tag: "bounty");
+                 if (e == null) continue;
++                if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);   // the fight record reads the left hand
+                 if (f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol)) EnemyWard.Attach(e, pol, 2);
+                 Live.Add(e);
+             }
+diff --git a/scripts/Remiris/Systems/RunStats.cs b/scripts/Remiris/Systems/RunStats.cs
+new file mode 100644
+index 0000000..260a65b
+--- /dev/null
++++ b/scripts/Remiris/Systems/RunStats.cs
+@@ -0,0 +1,159 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.AI;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] quests thread 12/04: the run's fight record and its completion.
++/// The fight record counts this life's deeds in the world state (ws.stats.*, so it rides in every save): blows deflected,
++/// perilous blows cleared, finishers, weave arts, wards broken, guards broken, foes brought down by family, Hulks by their
++/// left hand (bare, claw, shield), Wardens, duels with Warden captains won and lost, fights won, bounties paid, falls.
++/// It listens to what the game already raises (<see cref="Achievements.Noted"/>, <see cref="Remiris.Characters.HealthComponent.AnyDeath"/>,
++/// <see cref="Encounters.Ended"/>, <see cref="Bounties.Paid"/>), so no combat code changes. Thresholds set achievement.*
++/// flags (achievement.parry_100, finisher_50, duel_won, hulk.&lt;hand&gt;, endings_three, ng_third_life) for the store layer.
++/// A Hulk's hand is the "hulk_hand" meta on its body ("claw" or "shield"; none = bare). New Game+ starts a fresh record.</summary>
++public static class RunStats
++{
++    public const string Prefix = "stats.";
++    public const int ParryFeat = 100, FinisherFeat = 50, EndingsFeat = 3, LivesFeat = 2;
++    public static readonly string[] HulkHands = { "empty", "claw", "shield" };
++
++    /// <summary>The record's rows in the order the notebook shows them: (key, label).</summary>
++    public static readonly (string Key, string Label)[] Rows =
++    {
++        ("deflects", "Blows deflected"), ("perilous", "Perilous blows cleared"), ("finishers", "Finishers landed"),
++        ("weaves", "Weave arts landed"), ("guard_breaks", "Guards broken"), ("wards_answered", "Wards broken by their answer"),
++        ("wards_broken", "Wards worn down or parried away"), ("foes_down", "Foes brought down"), ("thralls_down", "Thralls"),
++        ("hulks_down", "Hulks"), ("hulk.empty", "  bare-handed"), ("hulk.claw", "  clawed"), ("hulk.shield", "  shielded"),
++        ("wardens_down", "Wardens"), ("binders_down", "Binders"), ("beasts_down", "Beasts"), ("cult_down", "Cultists"),
++        ("duels_won", "Duels with Warden captains won"), ("duels_lost", "Duels lost (and spared)"), ("fights_won", "Fights won"),
++        ("bounties", "Bounties paid"), ("falls", "Times fallen"),
++    };
++
++    static bool _installed;
++    public static int Get(string key) => WorldState.GetInt(Prefix + key);
++    public static int Bump(string key, int by = 1) => WorldState.Add(Prefix + key, by);
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Achievements.Noted += OnNoted;
++        Remiris.Characters.HealthComponent.AnyDeath += (h, src) => OnDeath(h?.GetParent());
++        Encounters.Ended += OnFight;
++        Bounties.Paid += (_, _) => Bump("bounties");
++        StoryFlags.FlagSet += f => { if (f != null && (f.StartsWith("ngplus.seen.") || f.StartsWith("campaign.ending."))) CheckFeats(); };
++        WorldState.Changed += (k, _) => { if (k == DifficultyRows.RunKey) CheckFeats(); };
++        CheckFeats();
++    }
++
++    static void OnNoted(string evt, string detail)
++    {
++        switch (evt)
++        {
++            case "deflect": if (Bump("deflects") >= ParryFeat) Achievements.Note("parry_100"); break;
++            case "perilous": Bump("perilous"); break;
++            case "finisher_landed": if (Bump("finishers") >= FinisherFeat) Achievements.Note("finisher_50"); break;   // every finisher step the player lands
++            case "guard_break": Bump("guard_breaks"); break;
++            case "ward_answered": Bump("wards_answered"); break;
++            case "ward_broken": Bump("wards_broken"); break;
++            default: if (evt != null && evt.StartsWith("weave.")) Bump("weaves"); break;
++        }
++    }
++
++    /// <summary>The family a foe's body counts under.</summary>
++    public static string Family(string defId) => defId switch
++    {
++        null or "" => "",
++        "thrall_hulk" => "hulks_down",
++        "thrall_warden" => "wardens_down",
++        "binder" or "skirler" => "binders_down",
++        _ when defId.StartsWith("beast") || defId.StartsWith("wl_") => "beasts_down",
++        _ when defId.StartsWith("thrall") => "thralls_down",
++        _ when defId.StartsWith("cult") || defId is "handler" or "herald" or "raider" or "retainer" => "cult_down",
++        _ => "",
++    };
++
++    public static string HandOf(Godot.Node body) => body != null && body.HasMeta("hulk_hand") ? body.GetMeta("hulk_hand").AsString() : "empty";
++
++    static void OnDeath(Godot.Node body)
++    {
++        if (body is Remiris.Player.PlayerController) { Bump("falls"); return; }
++        if (body is not EnemyAI e || e.Def == null) return;
++        Note(e.Def.Id, HandOf(e));
++    }
++
++    /// <summary>Count one foe down (the death hook calls it; tests call it with a def id).</summary>
++    public static void Note(string defId, string hand = "empty")
++    {
++        Bump("foes_down");
++        string fam = Family(defId);
++        if (fam.Length > 0) Bump(fam);
++        if (fam == "hulks_down")
++        {
++            if (!HulkHands.Contains(hand)) hand = "empty";
++            Bump("hulk." + hand);
++            Achievements.Note("hulk." + hand);
++        }
++    }
++
++    static void OnFight(string id, string outcome)
++    {
++        var d = Encounters.Get(id);
++        if (outcome == "won") Bump("fights_won");
++        if (d?.CaptainRole != "duel") return;
++        if (outcome == "won") { Bump("duels_won"); Achievements.Note("duel_won"); }
++        else if (outcome == "spared") Bump("duels_lost");
++    }
++
++    /// <summary>Endings seen on this profile (by key, from the run and from past lives), never named here.</summary>
++    public static int EndingsSeen => StoryFlags.All.Where(f => f.StartsWith("ngplus.seen.") || f.StartsWith("campaign.ending."))
++        .Select(f => f[(f.StartsWith("ngplus.seen.") ? "ngplus.seen.".Length : "campaign.ending.".Length)..]).Distinct().Count();
++
++    public static void CheckFeats()
++    {
++        if (EndingsSeen >= EndingsFeat) Achievements.Note("endings_three");
++        if (DifficultyRows.Run >= LivesFeat) Achievements.Note("ng_third_life");
++    }
++
++    // ---------------------------------------------------------------- completion
++    public readonly record struct Part(string Label, int Got, int Total)
++    {
++        public float Share => Total <= 0 ? 0f : Math.Clamp(Got / (float)Total, 0f, 1f);
++        public int Percent => (int)MathF.Floor(Share * 100f);
++    }
++
++    /// <summary>Codex, people, Field Grammar, map, labyrinths, quests and feats. The overall line averages all but quests
++    /// (some quests close others, so a full quest log is not reachable in one life).</summary>
++    public static List<Part> Completion()
++    {
++        var flags = StoryFlags.All.ToHashSet();
++        var parts = new List<Part>();
++        Codex.Load();
++        parts.Add(new Part("Foe codex", Codex.Foes.Keys.Count(id => flags.Contains(Codex.SeenPrefix + id)), Codex.Foes.Count));
++        parts.Add(new Part("People met", Codex.People.Count(id => flags.Contains(Codex.MetPrefix + id)), Codex.People.Count));
++        parts.Add(new Part("Field Grammar", GrammarNotebook.Found, GrammarNotebook.Total));
++        WorldMap.RegionById("lucendra");   // loads the map
++        var regions = WorldMap.Regions.Where(r => !r.OffMap).ToList();
++        var places = WorldMap.Places.Where(p => regions.Any(r => r.Id == p.Region)).ToList();
++        int mapGot = regions.Count(r => WorldMap.StateOf(r.Id) >= WorldMap.Known.Seen) + WorldMap.Waystones.Count(WorldMap.Lit) + places.Count(WorldMap.PlaceKnown);
++        parts.Add(new Part("Map", mapGot, regions.Count + WorldMap.Waystones.Count + places.Count));
++        var steps = new[] { "walk", "keeper", "cleared", "proving", "trial", "own_step" };
++        parts.Add(new Part("Labyrinths", Labyrinths.All.Sum(l => steps.Count(s => flags.Contains(Labyrinths.Prefix + l.Id + "." + s))), Labyrinths.All.Length * steps.Length));
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        parts.Add(new Part("Quests finished", QuestLog.All.Keys.Count(q => QuestLog.State(q) == "done"), QuestLog.All.Count));
++        var achs = Remiris.Platform.StoreAchievements.All;
++        parts.Add(new Part("Feats", achs.Count(a => Remiris.Platform.PlatformHub.Backend.IsUnlocked(a.Api)), achs.Count));
++        return parts;
++    }
++
++    public static int Overall(List<Part> parts = null)
++    {
++        parts ??= Completion();
++        var counted = parts.Where(p => p.Label != "Quests finished" && p.Total > 0).ToList();
++        return counted.Count == 0 ? 0 : (int)MathF.Floor(counted.Average(p => p.Share) * 100f);
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index c4169b0..1e7e95e 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -17,5 +17,6 @@ public partial class SystemsBoot : Node
+         Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size
+         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
+         LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
++        RunStats.Install();   // 12/04: the fight record (ws.stats.*) and its feats
+     }
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index ab8a6ba..045e24a 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -241,6 +241,7 @@ public partial class CoreLoopTest
+         await FrontEndTests(origin);
+         await BountyTests(origin);
+         await LabyrinthPlanTests(origin);
++        await RunStatsTests(origin);
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -533,6 +534,55 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] seven={seven} unknown={unknown} lesson={lesson} shut={shut} cleared={cleared} began={began} warded={warded} once={once} paid={paid} practice={practice} mastered={mastered} marks0={m0}", "levels");
+     }
+ 
++    async Task RunStatsTests(Vector3 origin)
++    {
++        // ---- 12/04 the fight record, completion and the feats (RECORD and FEATS notebook tabs)
++        RunStats.Install();
++        var flags0 = StoryFlags.All.ToList();
++        StoryFlags.ClearPrefix(WorldState.ValuePrefix + RunStats.Prefix);
++        StoryFlags.ClearPrefix("achievement."); StoryFlags.ClearPrefix("ngplus.seen."); StoryFlags.ClearPrefix("campaign.ending.");
++        for (int i = 0; i < RunStats.ParryFeat - 1; i++) Achievements.Note("deflect");
++        bool notYet = RunStats.Get("deflects") == RunStats.ParryFeat - 1 && !StoryFlags.Has("achievement.parry_100");
++        Achievements.Note("deflect"); Achievements.Note("finisher_landed"); Achievements.Note("weave.volt");
++        bool parries = StoryFlags.Has("achievement.parry_100") && RunStats.Get("finishers") == 1 && RunStats.Get("weaves") == 1;
++        // a real death: a shielded Hulk
++        var hulk = Remiris.AI.EnemyAI.Spawn(this, "thrall_hulk", origin + new Vector3(0, 1, 60), 0f);
++        hulk.SetMeta("hulk_hand", "shield");
++        await Frames(1);
++        hulk.Health.Damage(999999f);
++        await Frames(2);
++        bool shield = RunStats.Get("hulk.shield") == 1 && RunStats.Get("hulks_down") == 1 && RunStats.Get("foes_down") == 1 && StoryFlags.Has("achievement.hulk.shield");
++        RunStats.Note("thrall_hulk", "empty"); RunStats.Note("thrall_hulk", "claw"); RunStats.Note("thrall_warden");
++        var hands = Remiris.Platform.StoreAchievements.Get("cb_hulk_hands");
++        bool allHands = hands != null && Remiris.Platform.StoreAchievements.Holds(hands.Rule, new Remiris.Platform.StoreAchievements.Facts()) && RunStats.Get("wardens_down") == 1;
++        // a captain duel
++        Encounters.Report("enc_3_10", "won");
++        bool duel = RunStats.Get("duels_won") == 1 && StoryFlags.Has("achievement.duel_won");
++        // endings and lives
++        StoryFlags.Set("ngplus.seen.road_a"); StoryFlags.Set("campaign.ending.road_b");
++        bool two = !StoryFlags.Has("achievement.endings_three");
++        StoryFlags.Set("ngplus.seen.road_c");
++        bool three = two && StoryFlags.Has("achievement.endings_three");
++        WorldState.Set(DifficultyRows.RunKey, 2);
++        bool lives = StoryFlags.Has("achievement.ng_third_life");
++        // completion and the notebook
++        var parts = RunStats.Completion();
++        int overall = RunStats.Overall(parts);
++        bool completion = parts.Count == 7 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
++        var (rc, rb) = Remiris.UI.FieldBookPage.Record();
++        var (fc, fb) = Remiris.UI.FieldBookPage.Feats();
++        var hiddenLocked = Remiris.Platform.StoreAchievements.All.Where(d => d.Hidden && !Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api)).ToList();
++        bool spoilerFree = rc.EndsWith("% complete") && rb.Contains("Blows deflected: 100") && rb.Contains("shielded: 1")
++                           && hiddenLocked.Count > 0 && hiddenLocked.All(d => !fb.Contains(d.Name)) && fc.Contains("of " + Remiris.Platform.StoreAchievements.All.Count)
++                           && !rb.Contains("Ascension") && !rb.Contains("Final King");
++        bool tabs = Remiris.UI.FieldBookPage.TabNames.SequenceEqual(new[] { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS" });
++        var errs = Remiris.Platform.StoreAchievements.Validate();
++        StoryFlags.Load(flags0); Encounters.Load(new List<string>());
++        Check(notYet && parries && shield && allHands && duel && three && lives && completion && spoilerFree && tabs && errs.Count == 0,
++            "fight record: deflects, finishers and weaves count, a Hulk's death counts under its hand, a captain duel won counts, the hundredth deflect, every Hulk hand, three endings and a third life set their feats; the RECORD tab shows completion by part and the record, FEATS hides every locked hidden feat, ROADS stays last",
++            $"notYet={notYet} parries={parries} shield={shield} allHands={allHands} duel={duel} three={three} lives={lives} completion={completion} ({overall}%) spoilerFree={spoilerFree} tabs={tabs} errs=[{string.Join("; ", errs)}]", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/UI/FieldBookPage.cs b/scripts/Remiris/UI/FieldBookPage.cs
+index 26f6e8e..77cc940 100644
+--- a/scripts/Remiris/UI/FieldBookPage.cs
++++ b/scripts/Remiris/UI/FieldBookPage.cs
+@@ -13,7 +13,7 @@ namespace Remiris.UI;
+ /// off the list until found. Read-only; it changes no flag.</summary>
+ public partial class FieldBookPage : Control
+ {
+-    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "ROADS" };
++    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS" };
+     public event System.Action Back;
+     public int TabIndex { get; private set; }
+     public string Body => _body?.Text ?? "";
+@@ -60,7 +60,7 @@ public partial class FieldBookPage : Control
+     {
+         TabIndex = Mathf.PosMod(i, TabNames.Length);
+         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
+-        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), _ => EndingTracker.Roads() };
++        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => Record(), 4 => Feats(), _ => EndingTracker.Roads() };
+         if (_count != null) _count.Text = count;
+         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }
+     }
+@@ -110,6 +110,49 @@ public partial class FieldBookPage : Control
+         return ($"{seen} foes recorded", sb.ToString());
+     }
+ 
++    /// <summary>12/04 RECORD tab: how far this life has come (completion by part, then overall) and the fight record.
++    /// Counts only: it names no ending, no hidden place and no hidden foe.</summary>
++    public static (string count, string body) Record()
++    {
++        var parts = RunStats.Completion();
++        int overall = RunStats.Overall(parts);
++        var sb = new System.Text.StringBuilder();
++        sb.Append("[b][color=#c9a24a]How far this life has come[/color][/b]\n");
++        foreach (var p in parts) sb.Append(Esc(p.Label)).Append(": ").Append(p.Got).Append(" of ").Append(p.Total).Append("  (").Append(p.Percent).Append("%)\n");
++        sb.Append("\n[b][color=#c9a24a]The fight record[/color][/b]\n");
++        foreach (var (key, label) in RunStats.Rows)
++        {
++            int n = RunStats.Get(key);
++            if (key.StartsWith("hulk.") && RunStats.Get("hulks_down") == 0) continue;
++            sb.Append(Esc(label)).Append(": ").Append(n.ToString("N0")).Append('\n');
++        }
++        return ($"{overall}% complete", sb.ToString());
++    }
++
++    /// <summary>12/04 FEATS tab: every achievement, unlocked first. A hidden one shows only "A hidden feat" until it is
++    /// earned, so the list spoils nothing (the ROADS tab keeps the endings).</summary>
++    public static (string count, string body) Feats()
++    {
++        var all = Remiris.Platform.StoreAchievements.All;
++        bool Has(Remiris.Platform.StoreAchievements.Def d) => Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api);
++        var sb = new System.Text.StringBuilder();
++        int got = 0;
++        foreach (var g in all.GroupBy(d => d.Group))
++        {
++            sb.Append("[b][color=#c9a24a]").Append(Esc(g.Key)).Append("[/color][/b]\n");
++            foreach (var d in g.OrderBy(d => Has(d) ? 0 : 1))
++            {
++                bool on = Has(d);
++                if (on) got++;
++                var (name, desc) = Remiris.Platform.StoreAchievements.Shown(d, on);
++                if (on) sb.Append("[b]").Append(Esc(name)).Append("[/b]  ").Append(Esc(desc)).Append('\n');
++                else sb.Append("[color=#777066]").Append(Esc(name)).Append("  ").Append(Esc(desc)).Append("[/color]\n");
++            }
++            sb.Append('\n');
++        }
++        return ($"{got} of {all.Count} feats", sb.ToString());
++    }
++
+     /// <summary>The People tab: everyone met, with each stage line reached.</summary>
+     public static (string count, string body) People()
+     {
+diff --git a/tools/gen_achievements.py b/tools/gen_achievements.py
+index 0375613..a876a8c 100644
+--- a/tools/gen_achievements.py
++++ b/tools/gen_achievements.py
+@@ -1,13 +1,13 @@
+ #!/usr/bin/env python3
+ """Rebuild data/platform/achievements.json from the story thread's list (vault Claude/scripts/text/achievements.json).
+ 
+-Usage: python3 tools/gen_achievements.py <vault achievements.json>
++Usage: python3 tools/gen_achievements.py <vault achievements.json>   (or data/text/achievements.json, its copy)
+ 
+ Rows already in the platform file keep their rule, api and icons; new rows take their rule from NEW_RULES below
+ (the story list's "when" is prose). Combat and elements events unlock through achievement.<name> flags that the
+ owning code sets. Also copies the story list to data/text/achievements.json.
+ """
+-import json, re, sys, shutil
++import json, os, re, sys, shutil
+ 
+ POWERS = ["pyre", "hoarfrost", "volt", "aqua", "thrum", "draw", "dawnlight"]
+ NEW_RULES = {
+@@ -44,6 +44,33 @@ NEW_RULES = {
+     "wd_thunderhoof": {"any": ["found.trophy_thunderhoof"]},
+ }
+ 
++# [DRAFT - Claude] quests thread 12/04: feats from the run's fight record (Systems/RunStats sets the flags), the
++# Provings, and New Game+. Not in the story list; appended after it. Names say nothing of which ending is which.
++EXTRA = [
++    {"id": "cb_parry_hundred", "group": "Combat", "name": "A Hundred Turned Aside", "desc": "Deflect a hundred blows in one life.",
++     "when": "stats.deflects >= 100", "rule": {"any": ["achievement.parry_100"]}},
++    {"id": "cb_finisher_fifty", "group": "Combat", "name": "Closing Words", "desc": "Land fifty finishers in one life.",
++     "when": "stats.finishers >= 50", "rule": {"any": ["achievement.finisher_50"]}},
++    {"id": "cb_duel", "group": "Combat", "name": "Honour Answered", "desc": "Win a duel against a Warden captain.",
++     "when": "a captain duel won", "rule": {"any": ["achievement.duel_won"]}},
++    {"id": "cb_hulk_hands", "group": "Combat", "name": "Every Hand Read", "desc": "Bring down a bare-handed, a clawed and a shielded Hulk.",
++     "when": "each Hulk hand down", "rule": {"all": ["achievement.hulk.empty", "achievement.hulk.claw", "achievement.hulk.shield"]},
++     "progress": ["achievement.hulk.empty", "achievement.hulk.claw", "achievement.hulk.shield"]},
++    {"id": "cb_bounty", "group": "Combat", "name": "Paid Work", "desc": "Collect a bounty from the work board.",
++     "when": "work.first_paid", "rule": {"any": ["work.first_paid"]}},
++    {"id": "lb_proving", "group": "Labyrinths", "name": "Proven", "desc": "Win a Proving in a cleared labyrinth.",
++     "when": "labyrinth.*.proving", "rule": {"any": ["labyrinth.*.proving"]}},
++    {"id": "lb_proving_all", "group": "Labyrinths", "name": "Seven Times Proven", "desc": "Win the Proving in all seven labyrinths.", "hidden": True,
++     "when": "every labyrinth.<id>.proving", "rule": {"all": [f"labyrinth.{p}.proving" for p in POWERS]},
++     "progress": [f"labyrinth.{p}.proving" for p in POWERS]},
++    {"id": "en_three", "group": "Endings", "name": "Three Roads", "desc": "See three different endings.", "hidden": True,
++     "when": "three endings seen", "rule": {"any": ["achievement.endings_three"]}},
++    {"id": "ng_carry", "group": "Endings", "name": "What the Body Remembers", "desc": "Begin a new life carrying a power from the last.", "hidden": True,
++     "when": "carried.* after a rebirth", "rule": {"any": ["carried.*"]}},
++    {"id": "ng_third", "group": "Endings", "name": "Third Life", "desc": "Begin a third life (New Game+ twice).", "hidden": True,
++     "when": "ngplus.run >= 2", "rule": {"any": ["achievement.ng_third_life"]}},
++]
++
+ 
+ def load(path):
+     t = open(path, encoding="utf-8").read()
+@@ -76,6 +103,13 @@ def main():
+         row["icon"] = f"achievements/{a['id']}.jpg"
+         row["iconLocked"] = f"achievements/{a['id']}_locked.jpg"
+         out.append(row)
++    for a in EXTRA:
++        row = {k: a[k] for k in ("id", "group", "name", "desc", "when")}
++        row = {"id": a["id"], "api": "ACH_" + a["id"].upper(), **{k: row[k] for k in ("group", "name", "desc")}, "hidden": a.get("hidden", False), "when": a["when"], "rule": a["rule"]}
++        if "progress" in a: row["progress"] = a["progress"]
++        row["icon"] = f"achievements/{a['id']}.jpg"
++        row["iconLocked"] = f"achievements/{a['id']}_locked.jpg"
++        out.append(row)
+     if missing:
+         sys.exit("no rule for: " + ", ".join(missing))
+     plat["count"] = len(out)
+@@ -83,7 +117,8 @@ def main():
+     plat["achievements"] = out
+     with open(plat_path, "w", encoding="utf-8") as f:
+         json.dump(plat, f, indent=1, ensure_ascii=False); f.write("\n")
+-    shutil.copyfile(src, "data/text/achievements.json")
++    if os.path.abspath(src) != os.path.abspath("data/text/achievements.json"):
++        shutil.copyfile(src, "data/text/achievements.json")
+     print(f"{len(out)} achievements ({len(out) - len(have)} new)")
+ 
+ 
+-- 
+2.43.0
+

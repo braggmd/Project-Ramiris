@@ -1,0 +1,152 @@
+From c279325a6097a8e61edf4065f08828bda8645cc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 17:40:03 +0000
+Subject: [PATCH] Story 0021: first two hours spoiler and canon pass
+
+Spoilers: a Festival cult soldier no longer shouts 'For the Unknown', the
+Act 1 codex page is titled 'The Cult', the Act 1 journal no longer says the
+moon hasn't moved, and the knightly forms skill no longer names the Veiled
+Flame. Canon: weekdays use the city's calendar (no Tuesday, Thursday or
+Friday), Katrina got the child up the stair rather than carrying her, and the
+Council Hall loses its bridge to the Citadel on the west hill.
+---
+ data/dialogue/cb_saiya_rhen_1.json     | 2 +-
+ data/dialogue/cw_clerk_first_gift.json | 2 +-
+ data/dialogue/ec_road2_iron.json       | 2 +-
+ data/lore/lore_texts.json              | 2 +-
+ data/text/combat_barks.json            | 4 ++--
+ data/text/journal.json                 | 2 +-
+ data/text/map_tooltips.json            | 2 +-
+ data/text/people_codex.json            | 2 +-
+ data/text/skills.json                  | 2 +-
+ 9 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/data/dialogue/cb_saiya_rhen_1.json b/data/dialogue/cb_saiya_rhen_1.json
+index 538ff52b..4203ddd8 100644
+--- a/data/dialogue/cb_saiya_rhen_1.json
++++ b/data/dialogue/cb_saiya_rhen_1.json
+@@ -25,7 +25,7 @@
+     {
+       "id": "n3",
+       "who": "Saiya",
+-      "line": "The Clans would call it Tuesday. I've traded with them."
++      "line": "The Clans would call it Tideday. I've traded with them."
+     }
+   ],
+   "need": [
+diff --git a/data/dialogue/cw_clerk_first_gift.json b/data/dialogue/cw_clerk_first_gift.json
+index b618aab4..059a27b0 100644
+--- a/data/dialogue/cw_clerk_first_gift.json
++++ b/data/dialogue/cw_clerk_first_gift.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Odile Pask",
+-      "line": "Your name's in the book. In ink. The Council will pretend it was their idea by Thursday.",
++      "line": "Your name's in the book. In ink. The Council will pretend it was their idea by Bellday.",
+       "next": "n1"
+     },
+     {
+diff --git a/data/dialogue/ec_road2_iron.json b/data/dialogue/ec_road2_iron.json
+index d5f82a0b..17daffb9 100644
+--- a/data/dialogue/ec_road2_iron.json
++++ b/data/dialogue/ec_road2_iron.json
+@@ -7,7 +7,7 @@
+     {
+       "id": "n0",
+       "who": "Aldric Sterling",
+-      "line": "The handler's route will be gone by Friday if somebody delivers it.",
++      "line": "The handler's route will be gone by Voltday if somebody delivers it.",
+       "next": "n0_s2"
+     },
+     {
+diff --git a/data/lore/lore_texts.json b/data/lore/lore_texts.json
+index 05126d35..53ea6d6b 100644
+--- a/data/lore/lore_texts.json
++++ b/data/lore/lore_texts.json
+@@ -53,7 +53,7 @@
+   {
+    "id": "cx_cult",
+    "kind": "codex",
+-   "title": "The Cult of the Unknown",
++   "title": "The Cult",
+    "found": "Act 1, after the Festival",
+    "teaches": "The Cult is old and patient",
+    "text": "A faith of the grey robe. It has been crushed in every reign and has come back in every reign. Its prayers are about waiting."
+diff --git a/data/text/combat_barks.json b/data/text/combat_barks.json
+index 463f71ca..e45ae089 100644
+--- a/data/text/combat_barks.json
++++ b/data/text/combat_barks.json
+@@ -32,7 +32,7 @@
+     ],
+     "crushing_blow": [
+      "Wake...",
+-     "For the Unknown."
++     "The wait is over."
+     ],
+     "foe_deflect": [
+      "Too slow, city.",
+@@ -197,7 +197,7 @@
+      "Tell my sergeant I tried."
+     ],
+     "foe_deflect": [
+-     "We train on Tuesdays, friend."
++     "We train every Frostday, friend."
+     ],
+     "foe_finishes_string": [
+      "That's enough. On the ground."
+diff --git a/data/text/journal.json b/data/text/journal.json
+index e6b90dbc..56670247 100644
+--- a/data/text/journal.json
++++ b/data/text/journal.json
+@@ -130,7 +130,7 @@
+    "title": "Time passes",
+    "goal": "Grow up.",
+    "start": "Winter. The lamps come on one cell at a time.",
+-   "done": "The moon hasn't moved. I have. They stopped asking for my story.",
++   "done": "The city hasn't changed. I have. They stopped asking for my story.",
+    "extra": []
+   },
+   "q_main_sc_1_05": {
+diff --git a/data/text/map_tooltips.json b/data/text/map_tooltips.json
+index fc672871..d3e09f2c 100644
+--- a/data/text/map_tooltips.json
++++ b/data/text/map_tooltips.json
+@@ -118,7 +118,7 @@
+    "tip_when": "map.civic_heart>=seen",
+    "rumour": "The Hall does the city's real business. The Citadel only rings the bell.",
+    "rumour_when": "map.civic_heart=heard",
+-   "lore": "The Council sits here: hearings, permits and city politics, with a covered bridge across to the Citadel.",
++   "lore": "The Council sits here: hearings, permits and city politics.",
+    "lore_when": "map.civic_heart>=visited"
+   },
+   {
+diff --git a/data/text/people_codex.json b/data/text/people_codex.json
+index 6f7b18e3..28480944 100644
+--- a/data/text/people_codex.json
++++ b/data/text/people_codex.json
+@@ -259,7 +259,7 @@
+    "stages": [
+     {
+      "gate": "people.met.katrina",
+-     "text": "The Guard clerk who carried you up the Citadel stair on Festival night."
++     "text": "The Guard clerk who got you up the Citadel stair on Festival night."
+     },
+     {
+      "gate": "wade.thread",
+diff --git a/data/text/skills.json b/data/text/skills.json
+index 1b9d0631..09d7f650 100644
+--- a/data/text/skills.json
++++ b/data/text/skills.json
+@@ -383,7 +383,7 @@
+   "knightly_forms": {
+    "name": "Knightly forms",
+    "tree": "keeper",
+-   "desc": "The Veiled Flame's sword forms."
++   "desc": "Sword forms from an old knightly order."
+   },
+   "hunt_the_cult": {
+    "name": "Hunt the Cult",
+-- 
+2.43.0
+

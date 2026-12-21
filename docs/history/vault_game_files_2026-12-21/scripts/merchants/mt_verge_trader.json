@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] An outskirts trader beyond the wall, first meeting. City gold is good here, at a worse rate (Oriid 12/04; 'the verge' is a GUESS for the lands outside the wall).
+  "id": "mt_verge_trader",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Outskirts trader",
+      "line": "City gold. Yes, I'll take it. Everyone takes it. But out here it's a long walk to anywhere that wants it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Outskirts trader",
+      "line": "So I give you two-thirds of what it'd buy inside the wall. Or bring me goods. Goods I can eat.",
+      "options": [
+        {
+          "text": "That's robbery.",
+          "goto": "c"
+        },
+        {
+          "text": "What goods do you want?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Outskirts trader",
+      "line": "It's distance. Robbery's what the Pack Hunters do to the carts."
+    },
+    {
+      "id": "d",
+      "who": "Outskirts trader",
+      "line": "Whatever the weather's short of. Hides before winter, salt before the rains. Ask me again next week, it'll be different."
+    }
+  ]
+}

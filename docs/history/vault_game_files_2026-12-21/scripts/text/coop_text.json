@@ -1,0 +1,704 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "state": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Co-op text. Tandems are keyed to Coop/TandemArts.cs (id = the two Polarity names as TandemArts.Key builds them; twin:<Polarity> for echoes). 'name' is the name to show; 'buildName' is the name in the code today (three renames proposed). Prompts show once per save to both players, never solo, with the player's own control glyph beside 'Use' and 'hold'. Callouts are floating talk over the speaking player plus a grunt from their voice set, at most one per player per 6 s, never during story talk.",
+ "source": "Claude/scripts/coop_text.py; tandem list from the co-op thread (TandemArts.cs, v9-coop-int patch 0011)",
+ "tandems": [
+  {
+   "id": "Thermal+Kinetic",
+   "powers": [
+    "Pyre",
+    "Hoarfrost"
+   ],
+   "arts": [
+    "Flame arc",
+    "Shatter slam"
+   ],
+   "buildName": "Thermal crack",
+   "name": "Steam crack",
+   "codex": "Heat on frozen flesh does what neither could alone.",
+   "does": "A burst of steam round the foe and a deep crack in its guard.",
+   "banner": "Tandem: Steam crack",
+   "art_fx": "KT_fx_tandem_py_ho"
+  },
+  {
+   "id": "Thermal+Electrostatic",
+   "powers": [
+    "Pyre",
+    "Volt"
+   ],
+   "arts": [
+    "Flame arc",
+    "Lightning lunge"
+   ],
+   "buildName": "Arc bloom",
+   "name": "Arc bloom",
+   "codex": "The spark finds the flame and the flame opens like a flower.",
+   "does": "Every foe close by is thrown back and set alight.",
+   "banner": "Tandem: Arc bloom",
+   "art_fx": "KT_fx_tandem_py_vo"
+  },
+  {
+   "id": "Thermal+Aqua",
+   "powers": [
+    "Pyre",
+    "Aqua"
+   ],
+   "arts": [
+    "Flame arc",
+    "Undertow"
+   ],
+   "buildName": "Scald veil",
+   "name": "Scald veil",
+   "codex": "Water thrown on fire, on purpose this time.",
+   "does": "A cloud of steam that soaks foes nearby and blinds them for a moment.",
+   "banner": "Tandem: Scald veil",
+   "art_fx": "KT_fx_tandem_py_aq"
+  },
+  {
+   "id": "Thermal+Resonant",
+   "powers": [
+    "Pyre",
+    "Thrum"
+   ],
+   "arts": [
+    "Flame arc",
+    "Ringing blow"
+   ],
+   "buildName": "Bellows",
+   "name": "Bellows",
+   "codex": "The ring breathes on the fire, and the fire answers.",
+   "does": "Fire runs out round the foe and it reels.",
+   "banner": "Tandem: Bellows",
+   "art_fx": "KT_fx_tandem_py_th"
+  },
+  {
+   "id": "Thermal+Gravitational",
+   "powers": [
+    "Pyre",
+    "Draw"
+   ],
+   "arts": [
+    "Flame arc",
+    "Reeling hook"
+   ],
+   "buildName": "Ember tether",
+   "name": "Ember tether",
+   "codex": "Whatever burns gets company.",
+   "does": "The burning foe drags every foe near it into one blaze.",
+   "banner": "Tandem: Ember tether",
+   "art_fx": "KT_fx_tandem_py_dr"
+  },
+  {
+   "id": "Thermal+Luminous",
+   "powers": [
+    "Pyre",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Flame arc",
+    "Dawn cut"
+   ],
+   "buildName": "Sunfire",
+   "name": "Sunfire",
+   "codex": "Dawn and flame from two hands make one noon.",
+   "does": "Foes nearby are dazzled and catch fire.",
+   "banner": "Tandem: Sunfire",
+   "art_fx": "KT_fx_tandem_py_da"
+  },
+  {
+   "id": "Kinetic+Electrostatic",
+   "powers": [
+    "Hoarfrost",
+    "Volt"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Lightning lunge"
+   ],
+   "buildName": "Glass shock",
+   "name": "Glass shock",
+   "codex": "Frozen through, then struck. Glass is honest about what it is.",
+   "does": "The foe goes rigid and its guard shatters.",
+   "banner": "Tandem: Glass shock",
+   "art_fx": "KT_fx_tandem_ho_vo"
+  },
+  {
+   "id": "Kinetic+Aqua",
+   "powers": [
+    "Hoarfrost",
+    "Aqua"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Undertow"
+   ],
+   "buildName": "Deep freeze",
+   "name": "Deep freeze",
+   "codex": "Soaked to the bone, then the cold arrives all at once.",
+   "does": "The foe freezes solid and the ground round it ices over.",
+   "banner": "Tandem: Deep freeze",
+   "art_fx": "KT_fx_tandem_ho_aq"
+  },
+  {
+   "id": "Kinetic+Resonant",
+   "powers": [
+    "Hoarfrost",
+    "Thrum"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Ringing blow"
+   ],
+   "buildName": "Shatterbell",
+   "name": "Shatterbell",
+   "codex": "Every frost has a note it can't survive.",
+   "does": "The foe's guard breaks outright.",
+   "banner": "Tandem: Shatterbell",
+   "art_fx": "KT_fx_tandem_ho_th"
+  },
+  {
+   "id": "Kinetic+Gravitational",
+   "powers": [
+    "Hoarfrost",
+    "Draw"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Reeling hook"
+   ],
+   "buildName": "Ice anchor",
+   "name": "Ice anchor",
+   "codex": "Frozen, then held. It goes nowhere.",
+   "does": "The frozen foe is pinned to the ground.",
+   "banner": "Tandem: Ice anchor",
+   "art_fx": "KT_fx_tandem_ho_dr"
+  },
+  {
+   "id": "Kinetic+Luminous",
+   "powers": [
+    "Hoarfrost",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Dawn cut"
+   ],
+   "buildName": "Frost prism",
+   "name": "Frost prism",
+   "codex": "Light through ice goes everywhere at once.",
+   "does": "Every foe nearby is dazzled.",
+   "banner": "Tandem: Frost prism",
+   "art_fx": "KT_fx_tandem_ho_da"
+  },
+  {
+   "id": "Electrostatic+Aqua",
+   "powers": [
+    "Volt",
+    "Aqua"
+   ],
+   "arts": [
+    "Lightning lunge",
+    "Undertow"
+   ],
+   "buildName": "Live tide",
+   "name": "Live tide",
+   "codex": "Wet ground was always a bad place to stand.",
+   "does": "Everyone standing near is shocked still and left charged.",
+   "banner": "Tandem: Live tide",
+   "art_fx": "KT_fx_tandem_vo_aq"
+  },
+  {
+   "id": "Electrostatic+Resonant",
+   "powers": [
+    "Volt",
+    "Thrum"
+   ],
+   "arts": [
+    "Lightning lunge",
+    "Ringing blow"
+   ],
+   "buildName": "Thunderclap",
+   "name": "Thunderclap",
+   "codex": "Charge and note go off together. The yard dogs hear it streets away.",
+   "does": "A clap that throws every foe nearby.",
+   "banner": "Tandem: Thunderclap",
+   "art_fx": "KT_fx_tandem_vo_th"
+  },
+  {
+   "id": "Electrostatic+Gravitational",
+   "powers": [
+    "Volt",
+    "Draw"
+   ],
+   "arts": [
+    "Lightning lunge",
+    "Reeling hook"
+   ],
+   "buildName": "Lightning reel",
+   "name": "Lightning reel",
+   "codex": "The hook runs down the charge and brings back everything on the line.",
+   "does": "Every foe nearby is reeled in and stunned for a breath.",
+   "banner": "Tandem: Lightning reel",
+   "art_fx": "KT_fx_tandem_vo_dr"
+  },
+  {
+   "id": "Electrostatic+Luminous",
+   "powers": [
+    "Volt",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Lightning lunge",
+    "Dawn cut"
+   ],
+   "buildName": "Sunbolt",
+   "name": "Sunbolt",
+   "codex": "A white bolt with nowhere to hide from it.",
+   "does": "Foes nearby are stunned and shown, even through walls.",
+   "banner": "Tandem: Sunbolt",
+   "art_fx": "KT_fx_tandem_vo_da"
+  },
+  {
+   "id": "Aqua+Resonant",
+   "powers": [
+    "Aqua",
+    "Thrum"
+   ],
+   "arts": [
+    "Undertow",
+    "Ringing blow"
+   ],
+   "buildName": "Riptide ring",
+   "name": "Riptide ring",
+   "codex": "The note rolls the water outward like a stone in a pond.",
+   "does": "Foes nearby are soaked and knocked back.",
+   "banner": "Tandem: Riptide ring",
+   "art_fx": "KT_fx_tandem_aq_th"
+  },
+  {
+   "id": "Aqua+Gravitational",
+   "powers": [
+    "Aqua",
+    "Draw"
+   ],
+   "arts": [
+    "Undertow",
+    "Reeling hook"
+   ],
+   "buildName": "Undertow pull",
+   "name": "Drowning knot",
+   "codex": "The current and the hook pull the same way.",
+   "does": "Every foe nearby is soaked and dragged into a knot.",
+   "banner": "Tandem: Drowning knot",
+   "art_fx": "KT_fx_tandem_aq_dr"
+  },
+  {
+   "id": "Aqua+Luminous",
+   "powers": [
+    "Aqua",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Undertow",
+    "Dawn cut"
+   ],
+   "buildName": "Dawn spring",
+   "name": "Dawn spring",
+   "codex": "Clean water and morning light. Old remedies.",
+   "does": "Both of you are healed, and foes nearby are shown.",
+   "banner": "Tandem: Dawn spring",
+   "art_fx": "KT_fx_tandem_aq_da"
+  },
+  {
+   "id": "Resonant+Gravitational",
+   "powers": [
+    "Thrum",
+    "Draw"
+   ],
+   "arts": [
+    "Ringing blow",
+    "Reeling hook"
+   ],
+   "buildName": "Hammer and anvil",
+   "name": "Hammer and anvil",
+   "codex": "One pulls them in. The other is waiting.",
+   "does": "The foe is pulled onto the blow and its guard takes a huge hit.",
+   "banner": "Tandem: Hammer and anvil",
+   "art_fx": "KT_fx_tandem_th_dr"
+  },
+  {
+   "id": "Resonant+Luminous",
+   "powers": [
+    "Thrum",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Ringing blow",
+    "Dawn cut"
+   ],
+   "buildName": "Clarion",
+   "name": "Clarion",
+   "codex": "A ringing light that carries.",
+   "does": "Every foe nearby is shown and rattled.",
+   "banner": "Tandem: Clarion",
+   "art_fx": "KT_fx_tandem_th_da"
+  },
+  {
+   "id": "Gravitational+Luminous",
+   "powers": [
+    "Draw",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Reeling hook",
+    "Dawn cut"
+   ],
+   "buildName": "Eclipse hook",
+   "name": "Blinding hook",
+   "codex": "Dazzled, then dragged. They never see the second hand.",
+   "does": "The dazzled foe is dragged out of its stance.",
+   "banner": "Tandem: Blinding hook",
+   "art_fx": "KT_fx_tandem_dr_da"
+  },
+  {
+   "id": "twin:Thermal",
+   "powers": [
+    "Pyre",
+    "Pyre"
+   ],
+   "arts": [
+    "Flame arc",
+    "Flame arc"
+   ],
+   "buildName": "Twin flame arc",
+   "name": "Twin flame arc",
+   "codex": "Two fires make one, and it is bigger than both.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin flame arc",
+   "art_fx": "KT_fx_tandem_twin_py"
+  },
+  {
+   "id": "twin:Kinetic",
+   "powers": [
+    "Hoarfrost",
+    "Hoarfrost"
+   ],
+   "arts": [
+    "Shatter slam",
+    "Shatter slam"
+   ],
+   "buildName": "Twin shatter slam",
+   "name": "Twin shatter slam",
+   "codex": "Two frosts meet and the ground forgets it was ever warm.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin shatter slam",
+   "art_fx": "KT_fx_tandem_twin_ho"
+  },
+  {
+   "id": "twin:Electrostatic",
+   "powers": [
+    "Volt",
+    "Volt"
+   ],
+   "arts": [
+    "Lightning lunge",
+    "Lightning lunge"
+   ],
+   "buildName": "Twin lightning lunge",
+   "name": "Twin lightning lunge",
+   "codex": "Two flashes from two sides, close enough to be one.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin lightning lunge",
+   "art_fx": "KT_fx_tandem_twin_vo"
+  },
+  {
+   "id": "twin:Aqua",
+   "powers": [
+    "Aqua",
+    "Aqua"
+   ],
+   "arts": [
+    "Undertow",
+    "Undertow"
+   ],
+   "buildName": "Twin undertow",
+   "name": "Twin undertow",
+   "codex": "Two currents, one undertow.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin undertow",
+   "art_fx": "KT_fx_tandem_twin_aq"
+  },
+  {
+   "id": "twin:Resonant",
+   "powers": [
+    "Thrum",
+    "Thrum"
+   ],
+   "arts": [
+    "Ringing blow",
+    "Ringing blow"
+   ],
+   "buildName": "Twin ringing blow",
+   "name": "Twin ringing blow",
+   "codex": "Two notes in tune. The guard can't hold either.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin ringing blow",
+   "art_fx": "KT_fx_tandem_twin_th"
+  },
+  {
+   "id": "twin:Gravitational",
+   "powers": [
+    "Draw",
+    "Draw"
+   ],
+   "arts": [
+    "Reeling hook",
+    "Reeling hook"
+   ],
+   "buildName": "Twin reeling hook",
+   "name": "Twin reeling hook",
+   "codex": "Two hooks, one catch.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin reeling hook",
+   "art_fx": "KT_fx_tandem_twin_dr"
+  },
+  {
+   "id": "twin:Luminous",
+   "powers": [
+    "Dawnlight",
+    "Dawnlight"
+   ],
+   "arts": [
+    "Dawn cut",
+    "Dawn cut"
+   ],
+   "buildName": "Twin dawn cut",
+   "name": "Twin dawn cut",
+   "codex": "Two dawns at once. Nothing in the arc is hidden.",
+   "does": "The same art from both of you at once lands twice as hard on the foe's guard.",
+   "banner": "Tandem: Twin dawn cut",
+   "art_fx": "KT_fx_tandem_twin_da"
+  }
+ ],
+ "renames": {
+  "Thermal crack": "Steam crack",
+  "Undertow pull": "Drowning knot",
+  "Eclipse hook": "Blinding hook"
+ },
+ "codexPage": {
+  "title": "Tandems",
+  "intro": "When two of you land weave arts on the same foe, close together in time, the two arts meet. Every pair of powers makes its own tandem. The same art from both of you makes a twin.",
+  "locked": "Not yet seen. Land this pair together to fill the page.",
+  "count": "{seen} of 28 seen"
+ },
+ "prompts": [
+  {
+   "id": "cp_join",
+   "trigger": "a second player is joining",
+   "text": "Joining at the next quiet moment.",
+   "teaches": "joining"
+  },
+  {
+   "id": "cp_split",
+   "trigger": "the two players first walk apart",
+   "text": "Walk apart and the screen splits. Walk back and it joins again.",
+   "teaches": "split screen"
+  },
+  {
+   "id": "cp_steady",
+   "trigger": "a partner is staggered, stunned or grabbed",
+   "text": "Stay beside your partner and hold Use to steady them.",
+   "teaches": "steady"
+  },
+  {
+   "id": "cp_revive",
+   "trigger": "a partner goes down",
+   "text": "Your partner is down. Stay beside them and hold Use to get them up.",
+   "teaches": "revive"
+  },
+  {
+   "id": "cp_tether",
+   "trigger": "a partner falls far behind",
+   "text": "Too far apart. Hold to pull your partner to you.",
+   "teaches": "tether pull"
+  },
+  {
+   "id": "cp_mark",
+   "trigger": "the first weave art lands in a two-player fight",
+   "text": "Your art marks the foe for a moment. If your partner weaves into it now, the two meet.",
+   "teaches": "the tandem mark"
+  },
+  {
+   "id": "cp_tandem",
+   "trigger": "the first tandem goes off",
+   "text": "A tandem. Each pair of powers makes its own. Find them all in the codex.",
+   "teaches": "tandems"
+  },
+  {
+   "id": "cp_twin",
+   "trigger": "the first twin goes off",
+   "text": "The same art from both of you makes a twin. It hits the guard twice as hard.",
+   "teaches": "twins"
+  },
+  {
+   "id": "cp_cooldown",
+   "trigger": "a third weave art lands on a foe that just took a tandem",
+   "text": "A foe that just took a tandem needs a breath before it can take another.",
+   "teaches": "tandem cooldown"
+  },
+  {
+   "id": "cp_keeper",
+   "trigger": "the first Keeper fight with two players",
+   "text": "A Keeper turns to whoever is nearer. Take turns being nearer.",
+   "teaches": "Keepers in co-op"
+  },
+  {
+   "id": "cp_leave",
+   "trigger": "either player leaves",
+   "text": "Leaving at the next quiet moment. Everything you earned goes with you.",
+   "teaches": "leaving"
+  }
+ ],
+ "yardPrompts": [
+  {
+   "id": "yp_two_blades",
+   "where": "Holm's yard, two players",
+   "text": "Each of you has a practice blade. Hits here are soft.",
+   "teaches": "the yard for two"
+  },
+  {
+   "id": "yp_either",
+   "where": "Holm's yard, two players",
+   "text": "Either of you can finish a lesson. You don't both need to.",
+   "teaches": "shared lessons"
+  },
+  {
+   "id": "yp_steady",
+   "where": "Holm's yard, a player knocked down",
+   "text": "Knocked down? Your partner can stay beside you and hold Use to get you up faster.",
+   "teaches": "steady"
+  },
+  {
+   "id": "yp_flank",
+   "where": "Holm's yard, break lesson",
+   "text": "Get round the side while your partner holds the knight's attention.",
+   "teaches": "flanking"
+  }
+ ],
+ "callouts": {
+  "partner_joins": [
+   "About time.",
+   "There you are.",
+   "Room for one more."
+  ],
+  "partner_down": [
+   "{name}!",
+   "No. Get up.",
+   "Hold on, I'm coming."
+  ],
+  "revive_done": [
+   "Up you get.",
+   "On your feet.",
+   "Not today."
+  ],
+  "got_revived": [
+   "Owe you one.",
+   "Thanks. Again.",
+   "Back in it."
+  ],
+  "steady_given": [
+   "I've got you.",
+   "Shake it off.",
+   "Breathe. Go."
+  ],
+  "tether_pulled": [
+   "Keep up.",
+   "This way.",
+   "Stay close."
+  ],
+  "mark_set": [
+   "Now! With me!",
+   "Hit it now!",
+   "It's open!"
+  ],
+  "tandem_fired": [
+   "That worked.",
+   "Again sometime.",
+   "Did you see that?",
+   "Ha!"
+  ],
+  "twin_fired": [
+   "Same thought.",
+   "Great minds.",
+   "Together!"
+  ],
+  "partner_break": [
+   "It's reeling. Finish it!",
+   "Guard's gone!",
+   "Yours!"
+  ],
+  "partner_finisher": [
+   "Nice.",
+   "Clean.",
+   "That's how it's done."
+  ],
+  "partner_parry": [
+   "Good catch.",
+   "Saw that coming?",
+   "Lovely."
+  ],
+  "perilous_on_partner": [
+   "Watch out!",
+   "Behind you!",
+   "Move!"
+  ],
+  "low_health": [
+   "I need a moment.",
+   "I'm hurt.",
+   "Cover me."
+  ],
+  "split_far": [
+   "Where are you?",
+   "Come find me.",
+   "I'll wait."
+  ],
+  "keeper_turns": [
+   "It's on you now!",
+   "Your turn!",
+   "It wants you!"
+  ],
+  "loot_shared": [
+   "Found something.",
+   "Over here.",
+   "Split it later."
+  ],
+  "partner_leaves": [
+   "See you soon.",
+   "Go safe.",
+   "Next time."
+  ]
+ },
+ "status": {
+  "p2_joined": "{p2} joined.",
+  "p2_left": "{p2} left. Everything they earned is saved.",
+  "p2_pad_left": "{p2}'s controller is gone. They leave at the next quiet moment.",
+  "waiting": "Co-op waiting: {why}.",
+  "partner_down": "{name} is down. Stay beside them and hold Use.",
+  "partner_up": "{name} is back up.",
+  "you_revived": "You got {name} back up.",
+  "revived_you": "{name} got you back up.",
+  "pulled_back": "Pulled back to {name}.",
+  "you_down": "You went down. Back in a moment.",
+  "tandem": "Tandem: {tandem}",
+  "why": {
+   "combat": "a fight is on",
+   "scene": "a scene is playing",
+   "child": "this part is played alone",
+   "down": "the first player is down",
+   "menu": "a menu is open"
+  }
+ },
+ "buildAsk": "Set story flag coop.two while a second player is in (clear it when they leave), so Holm's yard plays the ob_yard2_* files instead of ob_yard_*."
+}

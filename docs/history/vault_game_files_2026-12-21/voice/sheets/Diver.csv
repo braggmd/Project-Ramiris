@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_reefborn_village_day_1:b,P4 barks,Ambient chatter,Ambient chatter,Diver,Everything's down. Except the Legion. They're up.,natural and conversational; a real person at a real distance,matter-of-fact,3,3.2,5,Net-mender: Koi count's down.,amb_reefborn_village_day_1:b,1/1,,Passing two idle NPCs in reefborn_village at day,

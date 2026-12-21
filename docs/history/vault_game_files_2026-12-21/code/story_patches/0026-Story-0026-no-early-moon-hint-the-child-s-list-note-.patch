@@ -1,0 +1,102 @@
+From 9a4802ef323c60035e619c92665e34764f69d6b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 20:18:08 +0000
+Subject: [PATCH] Story 0026: no early moon hint: the child's list note is cut,
+ the stall keeper, the night chatter and the time skip no longer say the moon
+ watches [DRAFT - Claude, story thread]
+
+---
+ data/cutscenes/cs_1_time_skip.json        | 2 +-
+ data/cutscenes/direction/direction.json   | 4 ++--
+ data/dialogue/amb_lumen_ring_night_1.json | 2 +-
+ data/dialogue/pro_ring_stall.json         | 4 ++--
+ data/lore/documents.json                  | 9 ---------
+ 5 files changed, 6 insertions(+), 15 deletions(-)
+
+diff --git a/data/cutscenes/cs_1_time_skip.json b/data/cutscenes/cs_1_time_skip.json
+index 7fd2e7cb..929b727a 100644
+--- a/data/cutscenes/cs_1_time_skip.json
++++ b/data/cutscenes/cs_1_time_skip.json
+@@ -111,7 +111,7 @@
+         -3
+       ],
+       "look_actor": "teen",
+-      "line": "The moon has not moved. You have."
++      "line": "The streets are the same. You are not."
+     }
+   ]
+ }
+diff --git a/data/cutscenes/direction/direction.json b/data/cutscenes/direction/direction.json
+index 673e2802..6918f9e7 100644
+--- a/data/cutscenes/direction/direction.json
++++ b/data/cutscenes/direction/direction.json
+@@ -310,11 +310,11 @@
+     {
+      "n": 4,
+      "seconds": 6,
+-     "caption": "The moon has not moved. You have.",
++     "caption": "The streets are the same. You are not.",
+      "who": null,
+      "camera": "normal 45 deg, eye level, slow drift 1.0 m over 6 s, on teen",
+      "light": "Teen in lamplight, a hint of the observatory ridge behind",
+-     "block": "The teen looks up at the moon and does not look away",
++     "block": "The teen looks down the lamp row, the same streets, and walks on",
+      "sfx": "Quiet room tone; the flute line resolves a step flat"
+     }
+    ]
+diff --git a/data/dialogue/amb_lumen_ring_night_1.json b/data/dialogue/amb_lumen_ring_night_1.json
+index 6079b9b6..4f3404e4 100644
+--- a/data/dialogue/amb_lumen_ring_night_1.json
++++ b/data/dialogue/amb_lumen_ring_night_1.json
+@@ -13,7 +13,7 @@
+     {
+       "id": "b",
+       "who": "Old woman",
+-      "line": "Don't look at it. My gran said it looks back."
++      "line": "Bright enough to read by. My gran used to say that."
+     }
+   ]
+ }
+diff --git a/data/dialogue/pro_ring_stall.json b/data/dialogue/pro_ring_stall.json
+index 42ed9b04..3b22ea38 100644
+--- a/data/dialogue/pro_ring_stall.json
++++ b/data/dialogue/pro_ring_stall.json
+@@ -1,5 +1,5 @@
+ {
+-  // [DRAFT - Claude] FINAL DRAFT. Equinox bark. A stall keeper on the moon.
++  // [DRAFT - Claude] FINAL DRAFT. Equinox bark. A stall keeper on the second moon (no hint that it watches: Oriid card 12/05).
+   "id": "pro_ring_stall",
+   "draft": true,
+   "start": "bark",
+@@ -7,7 +7,7 @@
+     {
+       "id": "bark",
+       "who": "Stall keeper",
+-      "line": "Second moon's close tonight. My gran said when it comes that close, it's listening."
++      "line": "Second moon's close tonight. Folk stay out late to look at it. Good for trade."
+     }
+   ]
+ }
+diff --git a/data/lore/documents.json b/data/lore/documents.json
+index 386db710..8a6c31cb 100644
+--- a/data/lore/documents.json
++++ b/data/lore/documents.json
+@@ -427,15 +427,6 @@
+    "found": "Act 1, Inkward, a bookstall",
+    "text": "Lucendra is nine hundred years old and has never been conquered, burned or flooded. Visitors are reminded that this is because of the King, and that the King's Guard would very much like it to stay that way."
+   },
+-  {
+-   "id": "doc.city.5",
+-   "group": "city",
+-   "kind": "note",
+-   "title": "A child's list",
+-   "author": "Unknown",
+-   "found": "Act 1, Warrenrow, under a bed in the relief hall",
+-   "text": "things i miss: mum. the stall. sweets. the Festival before. the moon before it looked at me."
+-  },
+   {
+    "id": "doc.city.6",
+    "group": "city",
+-- 
+2.43.0
+

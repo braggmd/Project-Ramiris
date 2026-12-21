@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Local quest in Frostshatter Peaks and the Rabbit Folk.
+  "id": "q_rq_peaks_anchor",
+  "draft": true,
+  "kind": "district",
+  "title": "Hold the Anchor",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_peaks_anchor",
+    "qd_enc_sq_rq_peaks_anchor_in",
+    "qd_enc_sq_rq_peaks_anchor_after"
+  ],
+  "steps": [
+    {
+      "id": "fight_sq_rq_peaks_anchor",
+      "goal": "Hold the anchor stone while it is mended.",
+      "done": [
+        "fight:enc_sq_rq_peaks_anchor"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "An anchor stone of the edge storm, cracked. The Warrenkin keep it sealed with an old song.",
+      "done": [
+        "scene:rq_peaks_anchor"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_peaks_anchor.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

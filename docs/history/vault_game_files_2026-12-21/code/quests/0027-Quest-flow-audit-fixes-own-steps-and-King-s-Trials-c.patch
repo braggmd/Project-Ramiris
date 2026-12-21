@@ -1,0 +1,901 @@
+From c49ed468ad2daa53ab6dc9761516fe6fdf99e82d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 05:12:43 +0000
+Subject: [PATCH] Quest-flow audit fixes: own steps and King's Trials could
+ never open; pins follow the step
+
+Audit of Acts 1-5 on eb4c310 (tools/audit_quest_flow.py):
+- The seven own steps (q_own_*) start on tree.<power>.tier5, which nothing
+  set, so the own steps, their Ascension forks and the full Awakening (Final
+  King road) could not open in play. ElementTrees sets tree.<power>.tier<n>
+  from the power's skill level (tier 5 = level 5, full potency) and from a
+  power carried into New Game+.
+- The seven King's Trials were heard on campaign.late_key, which nothing
+  set; the late key's quest sets key.late. Trials now hear key.late.
+- Map pins: QuestTracker.Pin follows the current step (its own where, else
+  the place an at: step waits on), then the quest's where. Steps take an
+  optional "where". Pins written for the five personal quests, seven
+  faction quests and four priest hunts that had none (tools/gen_quest_pins.py).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/quests/q_comp_kaelin_mothers_day.json   |   3 +-
+ data/quests/q_comp_lirael_four.json          |   3 +-
+ data/quests/q_comp_rhen_riders_road.json     |   3 +-
+ data/quests/q_comp_saiya_hummer.json         |   3 +-
+ data/quests/q_comp_wade_name_spared.json     |   3 +-
+ data/quests/q_faction_grove_wardens.json     |   8 +-
+ data/quests/q_faction_guard.json             |   5 +-
+ data/quests/q_faction_houses.json            |   5 +-
+ data/quests/q_faction_scholars.json          |   5 +-
+ data/quests/q_faction_sea_groups.json        |   8 +-
+ data/quests/q_faction_veiled_flame.json      |   8 +-
+ data/quests/q_faction_windborne.json         |   8 +-
+ data/quests/q_hunt_almoner.json              |   5 +-
+ data/quests/q_hunt_mender.json               |   8 +-
+ data/quests/q_hunt_reader.json               |   5 +-
+ data/quests/q_hunt_shepherd.json             |   8 +-
+ data/quests/q_trial_aqua.json                |   2 +-
+ data/quests/q_trial_dawnlight.json           |   2 +-
+ data/quests/q_trial_draw.json                |   2 +-
+ data/quests/q_trial_hoarfrost.json           |   2 +-
+ data/quests/q_trial_pyre.json                |   2 +-
+ data/quests/q_trial_thrum.json               |   2 +-
+ data/quests/q_trial_volt.json                |   2 +-
+ scripts/Remiris/Story/QuestLog.cs            |   8 +-
+ scripts/Remiris/Systems/ElementTrees.cs      |  57 ++++++++
+ scripts/Remiris/Systems/QuestTracker.cs      |  21 ++-
+ scripts/Remiris/Systems/SystemsBoot.cs       |   1 +
+ scripts/Remiris/Systems/WorldMap.cs          |   2 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  36 +++++
+ tools/audit_quest_flow.py                    | 145 +++++++++++++++++++
+ tools/gen_companion_talks.py                 |   1 +
+ tools/gen_quest_pins.py                      |  50 +++++++
+ 32 files changed, 378 insertions(+), 45 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/ElementTrees.cs
+ create mode 100644 tools/audit_quest_flow.py
+ create mode 100644 tools/gen_quest_pins.py
+
+diff --git a/data/quests/q_comp_kaelin_mothers_day.json b/data/quests/q_comp_kaelin_mothers_day.json
+index 93c9c093..9612e7c9 100644
+--- a/data/quests/q_comp_kaelin_mothers_day.json
++++ b/data/quests/q_comp_kaelin_mothers_day.json
+@@ -52,5 +52,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "gr_post"
+ }
+diff --git a/data/quests/q_comp_lirael_four.json b/data/quests/q_comp_lirael_four.json
+index 734bb838..c53e6a16 100644
+--- a/data/quests/q_comp_lirael_four.json
++++ b/data/quests/q_comp_lirael_four.json
+@@ -61,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_menders_lab"
+ }
+diff --git a/data/quests/q_comp_rhen_riders_road.json b/data/quests/q_comp_rhen_riders_road.json
+index 9826c7dc..88402f7e 100644
+--- a/data/quests/q_comp_rhen_riders_road.json
++++ b/data/quests/q_comp_rhen_riders_road.json
+@@ -61,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_riders_camp"
+ }
+diff --git a/data/quests/q_comp_saiya_hummer.json b/data/quests/q_comp_saiya_hummer.json
+index 4d772682..35baa7b5 100644
+--- a/data/quests/q_comp_saiya_hummer.json
++++ b/data/quests/q_comp_saiya_hummer.json
+@@ -61,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "inkward"
+ }
+diff --git a/data/quests/q_comp_wade_name_spared.json b/data/quests/q_comp_wade_name_spared.json
+index f10b961c..548cb626 100644
+--- a/data/quests/q_comp_wade_name_spared.json
++++ b/data/quests/q_comp_wade_name_spared.json
+@@ -51,5 +51,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_old_castle"
+ }
+diff --git a/data/quests/q_faction_grove_wardens.json b/data/quests/q_faction_grove_wardens.json
+index 6e871681..1287439a 100644
+--- a/data/quests/q_faction_grove_wardens.json
++++ b/data/quests/q_faction_grove_wardens.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_grove_wardens",
+   "draft": true,
+   "kind": "faction",
+@@ -20,7 +20,8 @@
+       "goal": "A grove road blocked by blight. Clear it, and a Warden thanks you with a seed",
+       "done": [
+         "quest.faction_grove_wardens.door"
+-      ]
++      ],
++      "where": "gr_blight"
+     },
+     {
+       "id": "errand",
+@@ -61,5 +62,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "whispering_groves"
+ }
+diff --git a/data/quests/q_faction_guard.json b/data/quests/q_faction_guard.json
+index 4abe6738..9559f809 100644
+--- a/data/quests/q_faction_guard.json
++++ b/data/quests/q_faction_guard.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_guard",
+   "draft": true,
+   "kind": "faction",
+@@ -63,5 +63,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "lumen_ring"
+ }
+diff --git a/data/quests/q_faction_houses.json b/data/quests/q_faction_houses.json
+index df2dc801..53a735ce 100644
+--- a/data/quests/q_faction_houses.json
++++ b/data/quests/q_faction_houses.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_houses",
+   "draft": true,
+   "kind": "faction",
+@@ -63,5 +63,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "civic_heart"
+ }
+diff --git a/data/quests/q_faction_scholars.json b/data/quests/q_faction_scholars.json
+index 2561429d..d9c17109 100644
+--- a/data/quests/q_faction_scholars.json
++++ b/data/quests/q_faction_scholars.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_scholars",
+   "draft": true,
+   "kind": "faction",
+@@ -62,5 +62,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "inkward"
+ }
+diff --git a/data/quests/q_faction_sea_groups.json b/data/quests/q_faction_sea_groups.json
+index 08c3d8ea..b9ea419f 100644
+--- a/data/quests/q_faction_sea_groups.json
++++ b/data/quests/q_faction_sea_groups.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_sea_groups",
+   "draft": true,
+   "kind": "faction",
+@@ -21,7 +21,8 @@
+       "goal": "A wreck on the shore. Reefborn salvage it, Legion raid it, Stormcallers bless the dead.",
+       "done": [
+         "quest.faction_sea_groups.door"
+-      ]
++      ],
++      "where": "w_saltmouth"
+     },
+     {
+       "id": "errand",
+@@ -62,5 +63,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "azure_expanse"
+ }
+diff --git a/data/quests/q_faction_veiled_flame.json b/data/quests/q_faction_veiled_flame.json
+index 7d3bfaca..87548e45 100644
+--- a/data/quests/q_faction_veiled_flame.json
++++ b/data/quests/q_faction_veiled_flame.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_veiled_flame",
+   "draft": true,
+   "kind": "faction",
+@@ -26,7 +26,8 @@
+       "goal": "Lift the Almoner's Tithe Book from her Warrenrow hall, a job the Flame cannot do from inside (the Flame's Test, scripts/veiled_flame/)",
+       "done": [
+         "quest.faction_veiled_flame.errand"
+-      ]
++      ],
++      "where": "warrenrow"
+     },
+     {
+       "id": "test",
+@@ -60,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_old_castle"
+ }
+diff --git a/data/quests/q_faction_windborne.json b/data/quests/q_faction_windborne.json
+index a3a88c60..946ff3cd 100644
+--- a/data/quests/q_faction_windborne.json
++++ b/data/quests/q_faction_windborne.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+ {
+-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+   "id": "q_faction_windborne",
+   "draft": true,
+   "kind": "faction",
+@@ -27,7 +27,8 @@
+       "goal": "Recover a herd scattered by a Pack Hunter run. The Clans pay in a riding beast",
+       "done": [
+         "quest.faction_windborne.errand"
+-      ]
++      ],
++      "where": "w_riders_camp"
+     },
+     {
+       "id": "test",
+@@ -61,5 +62,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "endless_reach"
+ }
+diff --git a/data/quests/q_hunt_almoner.json b/data/quests/q_hunt_almoner.json
+index 5e1a0b36..1b60f569 100644
+--- a/data/quests/q_hunt_almoner.json
++++ b/data/quests/q_hunt_almoner.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+ {
+-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+   "id": "q_hunt_almoner",
+   "draft": true,
+   "kind": "priest_hunt",
+@@ -61,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "warrenrow"
+ }
+diff --git a/data/quests/q_hunt_mender.json b/data/quests/q_hunt_mender.json
+index 628ce4bd..69271a9e 100644
+--- a/data/quests/q_hunt_mender.json
++++ b/data/quests/q_hunt_mender.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+ {
+-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+   "id": "q_hunt_mender",
+   "draft": true,
+   "kind": "priest_hunt",
+@@ -19,7 +19,8 @@
+       "goal": "Black sludge in the Azure Shallows tide",
+       "done": [
+         "ws.hunt.mender.step=seed"
+-      ]
++      ],
++      "where": "w_lab_aqua"
+     },
+     {
+       "id": "trail",
+@@ -60,5 +61,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "w_menders_lab"
+ }
+diff --git a/data/quests/q_hunt_reader.json b/data/quests/q_hunt_reader.json
+index b5d5bff6..a531349d 100644
+--- a/data/quests/q_hunt_reader.json
++++ b/data/quests/q_hunt_reader.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+ {
+-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+   "id": "q_hunt_reader",
+   "draft": true,
+   "kind": "priest_hunt",
+@@ -60,5 +60,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "inkward"
+ }
+diff --git a/data/quests/q_hunt_shepherd.json b/data/quests/q_hunt_shepherd.json
+index 3b00e6a2..92baec0e 100644
+--- a/data/quests/q_hunt_shepherd.json
++++ b/data/quests/q_hunt_shepherd.json
+@@ -1,5 +1,5 @@
++// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+ {
+-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+   "id": "q_hunt_shepherd",
+   "draft": true,
+   "kind": "priest_hunt",
+@@ -20,7 +20,8 @@
+       "goal": "Sightings of Thrall pens beyond the wall. A teen-job errand finds a feed cart with no animals to feed",
+       "done": [
+         "ws.hunt.shepherd.step=seed"
+-      ]
++      ],
++      "where": "endless_reach"
+     },
+     {
+       "id": "trail",
+@@ -61,5 +62,6 @@
+   "bot": {
+     "main": "do",
+     "evil": "do"
+-  }
++  },
++  "where": "citadel_spine"
+ }
+diff --git a/data/quests/q_trial_aqua.json b/data/quests/q_trial_aqua.json
+index 89c98192..697f5886 100644
+--- a/data/quests/q_trial_aqua.json
++++ b/data/quests/q_trial_aqua.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "azure_shallows",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.aqua.cleared"
+diff --git a/data/quests/q_trial_dawnlight.json b/data/quests/q_trial_dawnlight.json
+index e644db30..a5a52606 100644
+--- a/data/quests/q_trial_dawnlight.json
++++ b/data/quests/q_trial_dawnlight.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "kings_tomb",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.dawnlight.cleared"
+diff --git a/data/quests/q_trial_draw.json b/data/quests/q_trial_draw.json
+index c471582a..2061811c 100644
+--- a/data/quests/q_trial_draw.json
++++ b/data/quests/q_trial_draw.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "frostshatter_peaks",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.draw.cleared"
+diff --git a/data/quests/q_trial_hoarfrost.json b/data/quests/q_trial_hoarfrost.json
+index b17c4ba3..3f34fbd3 100644
+--- a/data/quests/q_trial_hoarfrost.json
++++ b/data/quests/q_trial_hoarfrost.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "ice_range",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.hoarfrost.cleared"
+diff --git a/data/quests/q_trial_pyre.json b/data/quests/q_trial_pyre.json
+index 172d8d10..7b2afdad 100644
+--- a/data/quests/q_trial_pyre.json
++++ b/data/quests/q_trial_pyre.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "verdant_crowns",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.pyre.cleared"
+diff --git a/data/quests/q_trial_thrum.json b/data/quests/q_trial_thrum.json
+index 6ba62e44..729e9145 100644
+--- a/data/quests/q_trial_thrum.json
++++ b/data/quests/q_trial_thrum.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "verdant_veil",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.thrum.cleared"
+diff --git a/data/quests/q_trial_volt.json b/data/quests/q_trial_volt.json
+index cbc61216..5e2868fc 100644
+--- a/data/quests/q_trial_volt.json
++++ b/data/quests/q_trial_volt.json
+@@ -10,7 +10,7 @@
+   ],
+   "where": "endless_reach",
+   "heard": [
+-    "campaign.late_key"
++    "key.late"
+   ],
+   "start": [
+     "labyrinth.volt.cleared"
+diff --git a/scripts/Remiris/Story/QuestLog.cs b/scripts/Remiris/Story/QuestLog.cs
+index c69bc9d7..ff080bf3 100644
+--- a/scripts/Remiris/Story/QuestLog.cs
++++ b/scripts/Remiris/Story/QuestLog.cs
+@@ -17,7 +17,11 @@ public sealed class QuestData
+     public const string RouteFolder = "res://data/tests/routes/";
+     public static readonly string[] Kinds = { "main", "labyrinth", "priest_hunt", "faction", "companion", "district", "skill", "street_event", "work_order" };
+     public static readonly string[] ActNames = { "prologue", "1", "2", "3", "4", "5", "epilogue" };
+-    public sealed record Step(string Id, string Goal, string[] Done, string Hint);
++    public sealed record Step(string Id, string Goal, string[] Done, string Hint)
++    {
++        /// <summary>12/04: where this step happens (a map place, district, waystone or region), for the pin. Optional.</summary>
++        public string Where { get; init; } = "";
++    }
+ 
+     public string Id = "", Kind = "", Title = "", Where = "", Giver = "";
+     public string[] Acts = Array.Empty<string>(), Heard = Array.Empty<string>(), Start = Array.Empty<string>(), Talk = Array.Empty<string>(),
+@@ -59,7 +63,7 @@ public sealed class QuestData
+             if (r.TryGetProperty("bot", out var bot) && bot.ValueKind == JsonValueKind.Object)
+                 foreach (var kv in bot.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.String) q.Bot[kv.Name] = kv.Value.GetString();
+             if (r.TryGetProperty("steps", out var steps) && steps.ValueKind == JsonValueKind.Array)
+-                foreach (var s in steps.EnumerateArray()) q.Steps.Add(new Step(Str(s, "id"), Str(s, "goal"), Strings(s, "done"), Str(s, "hint")));
++                foreach (var s in steps.EnumerateArray()) q.Steps.Add(new Step(Str(s, "id"), Str(s, "goal"), Strings(s, "done"), Str(s, "hint")) { Where = Str(s, "where") });
+ 
+             if (q.Id != id) errors.Add($"quest {id}: \"id\" says \"{q.Id}\" but the file is named {id}.json");
+             if (!id.StartsWith("q_")) errors.Add($"quest {id}: the id must start with q_");
+diff --git a/scripts/Remiris/Systems/ElementTrees.cs b/scripts/Remiris/Systems/ElementTrees.cs
+new file mode 100644
+index 00000000..8598d40c
+--- /dev/null
++++ b/scripts/Remiris/Systems/ElementTrees.cs
+@@ -0,0 +1,57 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Shared;
++using Remiris.Skills;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// [DRAFT - Claude] quests thread 12/04 quest-flow audit. Each element's tree tier as story flags tree.&lt;power&gt;.tier&lt;n&gt;.
++/// The personal steps behind every King's Trial (q_own_*, data/lore/personal_steps.json: "opens once that element's tree
++/// is at tier 5") start on tree.&lt;power&gt;.tier5, and nothing set it: the seven own steps, their Ascension forks and the
++/// full Awakening (every own step is a seed, Systems/Ascension) could never open in play. The tree is the power's own
++/// skill (ignite, frost, shock, douse, repel, well, mend; levels 1-10, full from 5), so tier n = that skill at level n.
++/// Flags stay set (a respec never closes a door already opened). A power carried into New Game+ (carried.&lt;power&gt;)
++/// counts as tier 5, as the personal-steps note says.
++/// </summary>
++public static class ElementTrees
++{
++    public static readonly (string Power, Polarity Pol)[] Powers =
++    {
++        ("pyre", Polarity.Thermal), ("hoarfrost", Polarity.Kinetic), ("volt", Polarity.Electrostatic), ("aqua", Polarity.Aqua),
++        ("thrum", Polarity.Resonant), ("draw", Polarity.Gravitational), ("dawnlight", Polarity.Luminous),
++    };
++    public const int OwnStepTier = 5;
++    static bool _installed;
++
++    public static string PowerOfSkill(string skill) => Powers.FirstOrDefault(p => Remiris.Skills.Skills.SkillForPower(p.Pol) == skill).Power ?? "";
++    public static int TierOf(string power) { var p = Powers.FirstOrDefault(x => x.Power == power); return p.Power == null ? 0 : Remiris.Skills.Skills.Level(Remiris.Skills.Skills.SkillForPower(p.Pol)); }
++    public static string Flag(string power, int tier) => $"tree.{power}.tier{tier}";
++
++    public static void Note(string power, int level)
++    {
++        if (power.Length == 0) return;
++        for (int n = 1; n <= Math.Min(level, 10); n++) if (!StoryFlags.Has(Flag(power, n))) StoryFlags.Set(Flag(power, n));
++    }
++
++    /// <summary>Set every tier flag the current skills (and NG+ carried powers) reach. Safe to call any time (on load).</summary>
++    public static void Sync()
++    {
++        foreach (var (power, _) in Powers)
++        {
++            Note(power, TierOf(power));
++            if (StoryFlags.Has("carried." + power)) Note(power, OwnStepTier);
++        }
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        Remiris.Skills.Skills.LevelUp += (skill, level) => Note(PowerOfSkill(skill), level);
++        StoryFlags.FlagSet += f => { if (f.StartsWith("carried.")) Note(f[8..], OwnStepTier); };
++        Sync();
++    }
++}
+diff --git a/scripts/Remiris/Systems/QuestTracker.cs b/scripts/Remiris/Systems/QuestTracker.cs
+index c443e453..13feb065 100644
+--- a/scripts/Remiris/Systems/QuestTracker.cs
++++ b/scripts/Remiris/Systems/QuestTracker.cs
+@@ -65,8 +65,25 @@ public static class QuestTracker
+         return goal;
+     }
+ 
+-    /// <summary>Where the held-button pin points: the tracked quest's place, or "" (no pin).</summary>
+-    public static string Pin() => QuestLog.All.TryGetValue(Tracked, out var q) ? q.Where : "";
++    /// <summary>Where the held-button pin points: the tracked quest's place, or "" (no pin).
++    /// 12/04 audit: the current step leads. Its own "where", else the place an at: step waits on, else the quest's where.
++    /// Before this, a step that sends you to a place pinned only the quest's region (or nothing, for quests with no where).</summary>
++    public static string Pin()
++    {
++        if (!QuestLog.All.TryGetValue(Tracked, out var q)) return "";
++        var s = QuestLog.Current(Tracked);
++        if (s != null)
++        {
++            if (s.Where.Length > 0) return s.Where;
++            foreach (var c in s.Done)
++                foreach (var side in c.Split('|'))
++                {
++                    string t = side.Trim();
++                    if (t.StartsWith("at:") && WorldMap.Resolve(t[3..]) != null) return t[3..];
++                }
++        }
++        return q.Where;
++    }
+ 
+     /// <summary>The encounter the tracked quest's current step waits on, or "" (the stage code opens it on arrival).</summary>
+     public static string NextFight()
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index ea9e3241..3aec988e 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -32,6 +32,7 @@ public partial class SystemsBoot : Node
+         AddChild(new FaunaWatch { Name = "FaunaWatch" });
+         RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
+         AddChild(new RoadWatch { Name = "RoadWatch" });
++        ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
+         CityWorks.Install();   // 12/04: the city's works, the big gold sink (Oriid's card)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+diff --git a/scripts/Remiris/Systems/WorldMap.cs b/scripts/Remiris/Systems/WorldMap.cs
+index 09b80119..6b80a1d0 100644
+--- a/scripts/Remiris/Systems/WorldMap.cs
++++ b/scripts/Remiris/Systems/WorldMap.cs
+@@ -170,7 +170,7 @@ public static class WorldMap
+         {
+             var st = QuestLog.State(q.Id);
+             if (st is not ("heard" or "active")) continue;
+-            var t = Resolve(q.Where);
++            var t = Resolve(QuestTracker.Pin());   // 12/04: the current step's place first
+             if (t is { } tt && tt.region.Length > 0) set.Add(tt.region);
+         }
+         return set;
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index e705f799..38f23db2 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -250,6 +250,7 @@ public partial class CoreLoopTest
+         VergeTests();
+         CompanionTalkTests();
+         await CityWorksTests();
++        QuestFlowTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -861,6 +862,41 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+     }
+ 
++    void QuestFlowTests()
++    {
++        // ---- 12/04 quest-flow audit (Acts 1-5 on eb4c310): the dead ends it found, and the pins
++        var flags0 = StoryFlags.All.ToList(); float shock0 = Remiris.Skills.Skills.Of("shock").Xp; string act0 = QuestLog.Act;
++        // the seven own steps start on tree.<power>.tier5, which nothing set; the power's skill at level 5 sets it now
++        StoryFlags.ClearPrefix("tree.");
++        ElementTrees.Install();
++        Remiris.Skills.Skills.Of("shock").Xp = Remiris.Shared.Constants.SkillLevelXp[5]; ElementTrees.Sync();
++        StoryFlags.Set("carried.pyre");
++        bool trees = StoryFlags.Has("tree.volt.tier5") && !StoryFlags.Has("tree.volt.tier6") && StoryFlags.Has("tree.pyre.tier5") && !StoryFlags.Has("tree.aqua.tier5")
++                     && QuestLog.All["q_own_volt"].Start.All(QuestCheck.Holds);
++        // the King's Trials were heard on campaign.late_key, which nothing set; the late key's quest sets key.late
++        StoryFlags.Set("key.late");
++        bool trials = new[] { "aqua", "dawnlight", "draw", "hoarfrost", "pyre", "thrum", "volt" }.All(p => QuestLog.All["q_trial_" + p].Heard.All(QuestCheck.Holds))
++                      && QuestLog.All["q_main_sc_4_08"].DoneSets.Contains("key.late");
++        // pins: the current step's place leads (an at: step, or the step's own where), else the quest's
++        WorldState.Set(QuestLog.Key("q_rf_sq_snares"), "active"); StoryFlags.Set("quest.rf_sq_snares.met"); StoryFlags.Clear("encounter.enc_rf_sq_snares.won");
++        WorldState.Set("place", "");
++        { var rq = QuestLog.All["q_rf_sq_snares"]; StoryFlags.Set($"quest.{rq.Id}.step.{rq.Steps[0].Id}"); }
++        QuestTracker.Track("q_rf_sq_snares");
++        string pin1 = QuestTracker.Pin();
++        WorldState.Set(QuestLog.Key("q_hunt_mender"), "active"); WorldState.Set("hunt.mender.step", "");
++        QuestTracker.Track("q_hunt_mender");
++        string pin2 = QuestTracker.Pin();
++        var mk = WorldMap.QuestMarker();
++        bool pins = pin1 == "rc_road" && pin2 == "w_lab_aqua" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
++        var bad = QuestLog.All.Values.SelectMany(q => q.Steps.Where(s => s.Where.Length > 0).Select(s => (q.Id, s.Where)).Append((q.Id, q.Where)))
++            .Where(x => x.Item2.Length > 0 && WorldMap.Resolve(x.Item2) == null).Select(x => $"{x.Item1}:{x.Item2}").ToList();
++        Remiris.Skills.Skills.Of("shock").Xp = shock0; QuestTracker.Track(""); QuestLog.Act = act0;
++        StoryFlags.Load(flags0);
++        Check(trees && trials && pins && bad.Count == 0,
++            "quest flow: the own steps open when the power's tree reaches tier 5 (or it was carried into New Game+), the seven King's Trials are heard on the late key, and the map pin follows the current step (its place, or the place it sends you)",
++            $"trees={trees} trials={trials} pins={pins} ({pin1}/{pin2}/{mk?.Label}) unresolved=[{string.Join(",", bad)}]", "levels");
++    }
++
+     async Task CityWorksTests()
+     {
+         // ---- 12/04 Oriid's gold sink: fund the city's works at the Council Hall (100,000 in all, counted as standing)
+diff --git a/tools/audit_quest_flow.py b/tools/audit_quest_flow.py
+new file mode 100644
+index 00000000..b482889f
+--- /dev/null
++++ b/tools/audit_quest_flow.py
+@@ -0,0 +1,145 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04: quest-flow audit. Dead start/step flags (set by nothing in data or code), at:
++places not on the map, scene:/fight: targets missing, quests with no map pin, act windows. Run: python3 tools/audit_quest_flow.py ."""
++import json, os, re, sys, glob, collections
++ROOT = sys.argv[1]
++def load(p):
++    s = open(p, encoding="utf-8").read()
++    s = re.sub(r"^\s*//.*$", "", s, flags=re.M)
++    try: return json.loads(s)
++    except Exception as e: return None
++Q = {}
++for p in glob.glob(f"{ROOT}/data/quests/*.json"):
++    d = load(p)
++    if isinstance(d, dict) and d.get("id", "").startswith("q_"): Q[d["id"]] = d
++# ---- setters
++exact, prefixes = set(), set()
++def add_flag(f):
++    if not isinstance(f, str) or not f: return
++    f = f.lstrip("!")
++    if f.startswith("ws.") or ":" in f: return
++    if "{" in f or "<" in f: prefixes.add(re.split(r"[{<]", f)[0])
++    else: exact.add(f)
++def walk(o, key=""):
++    if isinstance(o, dict):
++        for k, v in o.items(): walk(v, k)
++    elif isinstance(o, list):
++        for v in o: walk(v, key)
++    elif isinstance(o, str):
++        kl = key.lower()
++        if any(t in kl for t in ("set", "flag", "grant", "unlock", "sets", "gives_flag", "onwin", "on_win", "done")) and "need" not in kl and "goal" not in kl:
++            if re.fullmatch(r"[a-z0-9_.!]+", o) and "." in o: add_flag(o)
++for p in glob.glob(f"{ROOT}/data/**/*.json", recursive=True):
++    if "/quests/" in p: continue
++    d = load(p)
++    if d is not None: walk(d)
++exact_nonquest = set(exact)
++for q in Q.values():
++    for f in q.get("done_sets", []): add_flag(f)
++cs = ""
++for p in glob.glob(f"{ROOT}/scripts/Remiris/**/*.cs", recursive=True):
++    if "/Tests/" in p: continue
++    cs += open(p, encoding="utf-8").read() + "\n"
++for m in re.finditer(r'(?:StoryFlags\.Set|Flags\.Set|SetFlag|\.Set)\(\s*\$?"([a-z0-9_.{}<>A-Za-z\[\]]+)"', cs):
++    add_flag(m.group(1))
++for m in re.finditer(r'(?:StoryFlags\.Set|SetFlag)\(\s*"([a-z0-9_.]+)"\s*\+', cs): prefixes.add(m.group(1))
++for m in re.finditer(r'"([a-z0-9_]+\.[a-z0-9_.]*\.)"\s*\+', cs): prefixes.add(m.group(1))   # "quest." + key + ...
++exact_nonquest |= exact
++prefixes_code = set(prefixes)
++# runtime-made flags
++prefixes |= {"scene.", "encounter.", "item.", "quest.", "labyrinth.", "companion.", "found.", "met.", "romance.", "pq.", "party.with.", "rest.", "works.", "home.", "purse.", "raid.", "settle.", "virtue.", "ending."}
++talks = {os.path.basename(p)[:-5] for p in glob.glob(f"{ROOT}/data/dialogue/*.json")}
++encs = {os.path.basename(p)[:-5] for p in glob.glob(f"{ROOT}/data/encounters/*.json")}
++mp = load(f"{ROOT}/data/world/map.json")
++places = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]} | {r["id"] for r in mp["regions"]} | set(mp.get("where", {}).keys())
++pointplaces = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]}
++# scene.x is set by any dialogue end (QuestCampaign) -> talk must exist
++def set_somewhere(f):
++    if f in exact: return True
++    return any(f.startswith(p) for p in prefixes if len(p) > 3)
++issues = collections.defaultdict(list)
++ACTN = {"prologue": 0, "epilogue": 6}
++for qid, q in sorted(Q.items()):
++    acts = [ACTN.get(a, int(a) if a.isdigit() else -1) for a in q.get("acts", [])]
++    for f in q.get("start", []) + q.get("heard", []):
++        for part in str(f).split("|"):
++            part = part.strip().lstrip("!")
++            if ":" in part or part.startswith("ws."): continue
++            if not set_somewhere(part): issues["dead start flag"].append(f"{qid}: {part}")
++    steps = q.get("steps", [])
++    for st in steps:
++        for c in st.get("done", []):
++            for part in str(c).split("|"):
++                neg = part.startswith("!"); part = part.lstrip("!")
++                if part.startswith("at:"):
++                    pl = part[3:]
++                    if pl not in pointplaces: issues["at: place unknown"].append(f"{qid}/{st['id']}: {pl}")
++                elif part.startswith("scene:") or part.startswith("talked:"):
++                    t = part.split(":", 1)[1]
++                    if t not in talks: issues["scene: talk missing"].append(f"{qid}/{st['id']}: {t}")
++                    elif t not in set(q.get("talk", [])) and not any(t in (qq.get("talk") or []) for qq in Q.values()):
++                        issues["scene: talk not attached to any quest"].append(f"{qid}/{st['id']}: {t}")
++                elif part.startswith("fight:"):
++                    e = part[6:]
++                    if e not in encs: issues["fight: encounter missing"].append(f"{qid}/{st['id']}: {e}")
++                elif part.startswith("quest:"):
++                    if part[6:] not in Q: issues["quest: unknown"].append(f"{qid}/{st['id']}: {part}")
++                elif part.startswith(("has:", "time:", "ws.")): pass
++                elif not neg and not set_somewhere(part):
++                    issues["dead step flag"].append(f"{qid}/{st['id']}: {part}")
++        # marker: a step that needs a trip somewhere but the quest only names a region or nothing
++    w = q.get("where", "")
++    if not w: issues["no where (no marker)"].append(qid)
++    elif w not in places: issues["where unknown (no marker)"].append(f"{qid}: {w}")
++    for t in q.get("talk", []):
++        if t not in talks: issues["talk file missing"].append(f"{qid}: {t}")
++    if not acts or -1 in acts: issues["bad acts"].append(qid)
++    # chained quests: quest:X in start of a quest whose acts end before X's acts begin
++    for f in q.get("start", []):
++        if str(f).startswith("quest:") and f[6:] in Q:
++            pa = [ACTN.get(a, int(a) if a.isdigit() else -1) for a in Q[f[6:]].get("acts", [])]
++            if pa and acts and min(pa) > max(acts): issues["act window: prerequisite opens after this quest closes"].append(f"{qid} needs {f[6:]}")
++# circular: a step waits on a flag only its own quest's done_sets give (and nothing else sets)
++own_only = collections.Counter()
++for qid, q in Q.items():
++    for f in q.get("done_sets", []): own_only[f] += 1
++for qid, q in Q.items():
++    ds = set(q.get("done_sets", []))
++    for st in q.get("steps", []):
++        for c in st.get("done", []):
++            for part in str(c).split("|"):
++                if part in ds and own_only[part] == 1:
++                    # set elsewhere in code/data?
++                    exact_wo = part in exact_nonquest or any(part.startswith(p) for p in prefixes_code if len(p) > 3)
++                    if not exact_wo: issues["circular: step waits on its own done_sets"].append(f"{qid}/{st['id']}: {part}")
++# talks a quest lists whose file-level need can never hold
++for qid, q in Q.items():
++    for t in q.get("talk", []):
++        p = f"{ROOT}/data/dialogue/{t}.json"
++        if not os.path.exists(p): continue
++        d = load(p) or {}
++        for n in d.get("need", []) or []:
++            for part in str(n).split("|"):
++                part = part.strip()
++                if part.startswith("!") or ":" in part or part.startswith("ws.") or "=" in part or ">" in part: continue
++                if not set_somewhere(part): issues["talk need never set"].append(f"{qid}: {t} needs {part}")
++for k, v in issues.items():
++    print(f"== {k}: {len(v)}")
++    for x in v[:400]: print("   ", x)
++print("quests", len(Q))
++# act windows via quest-set flags
++ACT = lambda q: [ACTN.get(a, int(a) if a.isdigit() else -1) for a in q.get("acts", [])]
++setter = collections.defaultdict(list)
++for qid, q in Q.items():
++    for f in q.get("done_sets", []): setter[f].append(qid)
++win = []
++for qid, q in Q.items():
++    for f in q.get("heard", []) + q.get("start", []):
++        for part in str(f).split("|"):
++            part = part.strip()
++            if part.startswith("quest:"): srcs = [part[6:]]
++            elif part in setter and part not in exact_nonquest and not any(part.startswith(p) for p in prefixes_code if len(p) > 3): srcs = setter[part]
++            else: continue
++            sa = [min(ACT(Q[s])) for s in srcs if s in Q and ACT(Q[s])]
++            if sa and ACT(q) and min(sa) > max(ACT(q)): win.append(f"{qid} (acts {q['acts']}) waits on {part}, first set in act {min(sa)}")
++print("== act window dead:", len(win)); [print("   ", w) for w in win]
+diff --git a/tools/gen_companion_talks.py b/tools/gen_companion_talks.py
+index 0abd1ca0..a667c85d 100644
+--- a/tools/gen_companion_talks.py
++++ b/tools/gen_companion_talks.py
+@@ -76,6 +76,7 @@ def main():
+         src = os.path.join(STORY, "quests", qid + ".json")
+         q = load(src)
+         q["acts"] = PQ_ACTS[c]
++        q["where"] = PQ_PLACE[c]   # 12/04 audit: the personal quests had no where, so no map pin
+         with open(os.path.join(ROOT, "data/quests", qid + ".json"), "w", encoding="utf-8") as fh:
+             fh.write("// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).\n")
+             fh.write(json.dumps(q, indent=2, ensure_ascii=False) + "\n")
+diff --git a/tools/gen_quest_pins.py b/tools/gen_quest_pins.py
+new file mode 100644
+index 00000000..3fbbda63
+--- /dev/null
++++ b/tools/gen_quest_pins.py
+@@ -0,0 +1,50 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04 quest-flow audit. Writes the map pin ("where") into quests that had none, and
++per-step "where" for steps that happen somewhere other than the quest's home. QuestTracker.Pin reads the current step's
++where first, then the place an at: step waits on, then the quest's where. Only places, districts, waystones or regions
++on data/world/map.json. Quests not listed here still have no pin: the main story's (story thread to place), Hessa's
++reprisal, the Syndicates, the Verdant Kin and the Chandler (asked of the story thread).
++Run: python3 tools/gen_quest_pins.py
++"""
++import json, os, re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++# quest id: (quest where, {step id: step where})
++PINS = {
++    "q_faction_grove_wardens": ("whispering_groves", {"door": "gr_blight"}),
++    "q_faction_guard": ("lumen_ring", {}),
++    "q_faction_houses": ("civic_heart", {}),
++    "q_faction_scholars": ("inkward", {}),
++    "q_faction_sea_groups": ("azure_expanse", {"door": "w_saltmouth"}),
++    "q_faction_veiled_flame": ("w_old_castle", {"errand": "warrenrow"}),
++    "q_faction_windborne": ("endless_reach", {"errand": "w_riders_camp"}),
++    "q_hunt_almoner": ("warrenrow", {}),
++    "q_hunt_reader": ("inkward", {}),
++    "q_hunt_mender": ("w_menders_lab", {"seed": "w_lab_aqua"}),
++    "q_hunt_shepherd": ("citadel_spine", {"seed": "endless_reach"}),
++}
++
++
++def main():
++    m = json.load(open(os.path.join(ROOT, "data/world/map.json"), encoding="utf-8"))
++    known = {p["id"] for p in m["places"]} | {d["id"] for d in m["districts"]} | {w["id"] for w in m["waystones"]} | {r["id"] for r in m["regions"]} | set(m["where"])
++    n = 0
++    for qid, (where, steps) in PINS.items():
++        p = os.path.join(ROOT, "data/quests", qid + ".json")
++        raw = open(p, encoding="utf-8").read()
++        head = "".join(l.strip() + "\n" for l in raw.splitlines() if l.lstrip().startswith("//"))   # keep every comment, above the object
++        q = json.loads(re.sub(r"^\s*//.*$", "", raw, flags=re.M))
++        assert where in known, (qid, where)
++        q["where"] = where
++        for s in q["steps"]:
++            if s["id"] in steps:
++                assert steps[s["id"]] in known, (qid, s["id"])
++                s["where"] = steps[s["id"]]
++        assert all(any(s["id"] == k for s in q["steps"]) for k in steps), qid
++        with open(p, "w", encoding="utf-8") as fh: fh.write(head + json.dumps(q, indent=2, ensure_ascii=False) + "\n")
++        n += 1
++    print(f"pins written into {n} quests")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

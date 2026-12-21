@@ -1,0 +1,1455 @@
+From 89012d2702f890b0dc32d44b7baebe8ac1cc282b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 18:05:22 +0000
+Subject: [PATCH] Story 0024: quest titles and objectives match what the player
+ sees
+
+The HUD and journal show a quest's title, and the current step's goal when the
+quest has no journal entry. 71 step goals were designer notes ('System: ...
+Faction: ...', 'the player', (good)/(evil)); each is now a short objective.
+Titles lose scene numbers (Q10, Q11), virtue names on the priest hunts and
+one-word labels on the region quests. 'Chime Groves' is the Whispering Groves.
+---
+ data/lore/documents.json                 |  2 +-
+ data/quests/q_faction_grove_wardens.json |  4 ++--
+ data/quests/q_faction_houses.json        |  2 +-
+ data/quests/q_faction_scholars.json      |  2 +-
+ data/quests/q_faction_sea_groups.json    |  2 +-
+ data/quests/q_faction_syndicates.json    |  2 +-
+ data/quests/q_faction_veiled_flame.json  |  2 +-
+ data/quests/q_faction_verdant_kin.json   |  2 +-
+ data/quests/q_faction_windborne.json     |  2 +-
+ data/quests/q_fh_collectors_book.json    |  2 +-
+ data/quests/q_fh_saiya_joins.json        |  2 +-
+ data/quests/q_hunt_almoner.json          | 10 +++++-----
+ data/quests/q_hunt_chandler.json         |  6 +++---
+ data/quests/q_hunt_mender.json           |  6 +++---
+ data/quests/q_hunt_reader.json           |  8 ++++----
+ data/quests/q_hunt_shepherd.json         |  8 ++++----
+ data/quests/q_main_sc_1_09.json          |  4 ++--
+ data/quests/q_main_sc_1_12.json          |  4 ++--
+ data/quests/q_main_sc_2_01.json          |  2 +-
+ data/quests/q_main_sc_2_06.json          |  2 +-
+ data/quests/q_main_sc_2_08.json          |  2 +-
+ data/quests/q_main_sc_2_11.json          |  2 +-
+ data/quests/q_main_sc_2_12.json          |  2 +-
+ data/quests/q_main_sc_2_14.json          |  2 +-
+ data/quests/q_main_sc_3_01.json          |  2 +-
+ data/quests/q_main_sc_3_09.json          |  2 +-
+ data/quests/q_main_sc_3_13.json          |  2 +-
+ data/quests/q_main_sc_4_01.json          |  2 +-
+ data/quests/q_main_sc_4_02.json          |  2 +-
+ data/quests/q_main_sc_4_03.json          |  2 +-
+ data/quests/q_main_sc_4_04.json          |  2 +-
+ data/quests/q_main_sc_4_06.json          |  2 +-
+ data/quests/q_main_sc_5_02.json          |  2 +-
+ data/quests/q_main_sc_5_03.json          |  2 +-
+ data/quests/q_main_sc_5_05.json          |  2 +-
+ data/quests/q_main_sc_e_01.json          |  4 ++--
+ data/quests/q_main_sc_e_02.json          |  2 +-
+ data/quests/q_main_sc_e_03.json          |  4 ++--
+ data/quests/q_main_sc_e_05.json          |  2 +-
+ data/quests/q_main_sc_e_06.json          |  2 +-
+ data/quests/q_region_crowns.json         |  2 +-
+ data/quests/q_region_groves.json         |  6 +++---
+ data/quests/q_region_ice.json            |  2 +-
+ data/quests/q_region_reach.json          |  2 +-
+ data/quests/q_region_rf.json             | 14 +++++++-------
+ data/quests/q_region_sea.json            |  6 +++---
+ data/quests/q_region_veil.json           |  6 +++---
+ data/quests/q_rf_sq_forgets.json         |  2 +-
+ data/quests/q_rf_sq_left.json            |  2 +-
+ data/quests/q_rf_sq_stores.json          |  2 +-
+ data/quests/q_rq_crowns_kids.json        |  4 ++--
+ data/quests/q_rq_crowns_quarry.json      |  2 +-
+ data/quests/q_rq_groves_blight.json      |  2 +-
+ data/quests/q_rq_groves_lost.json        |  4 ++--
+ data/quests/q_rq_ice_springs.json        |  2 +-
+ data/quests/q_rq_ice_statue.json         |  4 ++--
+ data/quests/q_rq_peaks_anchor.json       |  2 +-
+ data/quests/q_rq_peaks_runner.json       |  4 ++--
+ data/quests/q_rq_reach_birds.json        |  2 +-
+ data/quests/q_rq_reach_deserter.json     |  4 ++--
+ data/quests/q_rq_sea_koi.json            |  2 +-
+ data/quests/q_rq_sea_whale.json          |  4 ++--
+ data/quests/q_rq_veil_seed.json          |  2 +-
+ data/quests/q_rq_veil_stone.json         |  4 ++--
+ data/quests/q_sq_crown_credit.json       |  2 +-
+ data/quests/q_sq_crown_garden.json       |  2 +-
+ data/quests/q_sq_dust_fence.json         |  2 +-
+ data/quests/q_sq_dust_lamps.json         |  2 +-
+ data/quests/q_sq_ink_copyist.json        |  2 +-
+ data/quests/q_sq_ink_reading.json        |  2 +-
+ data/quests/q_sq_lumen_halo.json         |  2 +-
+ data/quests/q_sq_lumen_hours.json        |  2 +-
+ data/quests/q_sq_spine_names.json        |  2 +-
+ data/quests/q_sq_vein_gate.json          |  2 +-
+ data/quests/q_sq_vein_shift.json         |  2 +-
+ data/quests/q_sq_vein_whistle.json       |  2 +-
+ data/quests/q_sq_warren_bread.json       |  2 +-
+ data/text/front_end.json                 |  2 +-
+ data/text/loading_tips.json              |  2 +-
+ 79 files changed, 117 insertions(+), 117 deletions(-)
+
+diff --git a/data/lore/documents.json b/data/lore/documents.json
+index eecddbc2..386db710 100644
+--- a/data/lore/documents.json
++++ b/data/lore/documents.json
+@@ -455,7 +455,7 @@
+   "Outside the walls, the dead turn to white stone. Inside, they stay people.",
+   "The Rabbit Folk say they chose their shape. Ask them what it cost.",
+   "The Windborne move camp at noon, because noon says so.",
+-  "Wardens of the Chime Groves never answer a voice that calls their name.",
++  "Wardens of the Whispering Groves never answer a voice that calls their name.",
+   "The Verdant Veil's trees move at night. The Kin read the bark to find the path again.",
+   "Reefborn divers say the bell under the sea rings for the old fleet.",
+   "The edge storm doesn't move, and nobody has ever come back out of it.",
+diff --git a/data/quests/q_faction_grove_wardens.json b/data/quests/q_faction_grove_wardens.json
+index 55763f05..e3cc888a 100644
+--- a/data/quests/q_faction_grove_wardens.json
++++ b/data/quests/q_faction_grove_wardens.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "test",
+-      "goal": "Kaelin's shard test. Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays",
++      "goal": "Keep a Whisper Shard safe overnight while it plays.",
+       "done": [
+         "quest.faction_grove_wardens.test"
+       ]
+@@ -54,7 +54,7 @@
+     },
+     {
+       "id": "turn",
+-      "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
++      "goal": "Decide what happens to the Shards: the Inkward archive, or the Reader's buyers.",
+       "done": [
+         "quest.faction_grove_wardens.turn"
+       ],
+diff --git a/data/quests/q_faction_houses.json b/data/quests/q_faction_houses.json
+index 0e95d01b..dfc5544c 100644
+--- a/data/quests/q_faction_houses.json
++++ b/data/quests/q_faction_houses.json
+@@ -55,7 +55,7 @@
+     },
+     {
+       "id": "turn",
+-      "goal": "When the districts go dark, the House offers to keep its own districts lit and let the poor ones fail. Accept (evil) or spend the House's credit on the poor districts and lose the seal (good)",
++      "goal": "The districts are going dark. Decide what the House's credit buys.",
+       "done": [
+         "quest.faction_houses.turn"
+       ]
+diff --git a/data/quests/q_faction_scholars.json b/data/quests/q_faction_scholars.json
+index 996bf6a6..45c59940 100644
+--- a/data/quests/q_faction_scholars.json
++++ b/data/quests/q_faction_scholars.json
+@@ -53,7 +53,7 @@
+     },
+     {
+       "id": "turn",
+-      "goal": "The Scholars hold a fragment that would let anyone finish a seal. Burn it so nobody can (good), or keep it for the player (evil, and on an evil run it makes the Iron Seal cheaper)",
++      "goal": "Decide what becomes of the Scholars' seal fragment: burn it, or keep it.",
+       "done": [
+         "quest.faction_scholars.turn"
+       ]
+diff --git a/data/quests/q_faction_sea_groups.json b/data/quests/q_faction_sea_groups.json
+index 32091e0b..813186d6 100644
+--- a/data/quests/q_faction_sea_groups.json
++++ b/data/quests/q_faction_sea_groups.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "test",
+-      "goal": "The three groups meet over one wreck. Broker a truce that shares it (good), or sell the other two to the Legion's guns (evil).",
++      "goal": "Settle the wreck between the three sea groups, one way or another.",
+       "done": [
+         "quest.faction_sea_groups.test"
+       ]
+diff --git a/data/quests/q_faction_syndicates.json b/data/quests/q_faction_syndicates.json
+index 6a8b716d..1339f702 100644
+--- a/data/quests/q_faction_syndicates.json
++++ b/data/quests/q_faction_syndicates.json
+@@ -22,7 +22,7 @@
+   "steps": [
+     {
+       "id": "door",
+-      "goal": "Rook's household, or a Notorious name. A pickpocket tries the player and then offers a job instead",
++      "goal": "A pickpocket tried you, then offered you a job. Hear the offer.",
+       "done": [
+         "quest.faction_syndicates.door"
+       ],
+diff --git a/data/quests/q_faction_veiled_flame.json b/data/quests/q_faction_veiled_flame.json
+index 56bf116d..ab738e29 100644
+--- a/data/quests/q_faction_veiled_flame.json
++++ b/data/quests/q_faction_veiled_flame.json
+@@ -31,7 +31,7 @@
+     },
+     {
+       "id": "test",
+-      "goal": "The Flame asks the player to kill a cultist who has surrendered and knows nothing. Refuse (good) or do it (evil)",
++      "goal": "The Flame wants a surrendered cultist dead. Decide.",
+       "done": [
+         "quest.faction_veiled_flame.test"
+       ]
+diff --git a/data/quests/q_faction_verdant_kin.json b/data/quests/q_faction_verdant_kin.json
+index d96256e4..8df1ab3d 100644
+--- a/data/quests/q_faction_verdant_kin.json
++++ b/data/quests/q_faction_verdant_kin.json
+@@ -39,7 +39,7 @@
+     },
+     {
+       "id": "oath",
+-      "goal": "The Verdant Heart. The Kin show what Focusing was meant to be",
++      "goal": "Let the Kin show you what Focusing was meant to be.",
+       "done": [
+         "quest.faction_verdant_kin.oath"
+       ],
+diff --git a/data/quests/q_faction_windborne.json b/data/quests/q_faction_windborne.json
+index c96c4d64..b811292b 100644
+--- a/data/quests/q_faction_windborne.json
++++ b/data/quests/q_faction_windborne.json
+@@ -54,7 +54,7 @@
+     },
+     {
+       "id": "turn",
+-      "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, and only one of them.",
++      "goal": "The outskirts are running. Help Khaness choose: the Clan camps or the outer farms.",
+       "done": [
+         "quest.faction_windborne.turn"
+       ]
+diff --git a/data/quests/q_fh_collectors_book.json b/data/quests/q_fh_collectors_book.json
+index 60f1c0b5..6e4b5aba 100644
+--- a/data/quests/q_fh_collectors_book.json
++++ b/data/quests/q_fh_collectors_book.json
+@@ -19,7 +19,7 @@
+   "steps": [
+     {
+       "id": "book",
+-      "goal": "Saiya gives the player a blank collector's book",
++      "goal": "Saiya has given you a blank collector's book. Start filling it.",
+       "done": [
+         "item.collectors_book"
+       ]
+diff --git a/data/quests/q_fh_saiya_joins.json b/data/quests/q_fh_saiya_joins.json
+index 56c4cb49..47b47df2 100644
+--- a/data/quests/q_fh_saiya_joins.json
++++ b/data/quests/q_fh_saiya_joins.json
+@@ -19,7 +19,7 @@
+   "steps": [
+     {
+       "id": "join",
+-      "goal": "Saiya asks to walk outside the wall with the player",
++      "goal": "Saiya wants to walk outside the wall with you.",
+       "done": [
+         "companion.saiya.joined"
+       ],
+diff --git a/data/quests/q_hunt_almoner.json b/data/quests/q_hunt_almoner.json
+index d4dcdfa0..341b2fdb 100644
+--- a/data/quests/q_hunt_almoner.json
++++ b/data/quests/q_hunt_almoner.json
+@@ -3,7 +3,7 @@
+   "id": "q_hunt_almoner",
+   "draft": true,
+   "kind": "priest_hunt",
+-  "title": "Ysolde Varn, the Almoner (Charity)",
++  "title": "Ysolde Varn, the Almoner",
+   "acts": [
+     "1",
+     "2",
+@@ -17,21 +17,21 @@
+   "steps": [
+     {
+       "id": "seed",
+-      "goal": "Her relief hall feeds the Lockdown shelter. She remembers the player's name years later",
++      "goal": "The relief hall feeds the shelter. Its keeper remembers every name.",
+       "done": [
+         "ws.hunt.almoner.step=seed"
+       ]
+     },
+     {
+       "id": "trail",
+-      "goal": "System: Standing and letters. Faction: City Guard.",
++      "goal": "Follow the letters. The City Guard may help.",
+       "done": [
+         "ws.hunt.almoner.step=trail"
+       ]
+     },
+     {
+       "id": "first_face",
+-      "goal": "The player brings proof to her hall. She does not deny it.",
++      "goal": "Bring your proof to her hall.",
+       "done": [
+         "ws.hunt.almoner.step=first_face"
+       ]
+@@ -46,7 +46,7 @@
+     },
+     {
+       "id": "ending",
+-      "goal": "Chase: through the bread lines into the Dustveil cells, where her own people step aside or don't, depending on Compass. Let go: she writes to the player each act, asking them to understand",
++      "goal": "Catch her in the bread lines, or let her go.",
+       "done": [
+         "campaign.priest.dead.almoner|campaign.priest.spared.almoner"
+       ],
+diff --git a/data/quests/q_hunt_chandler.json b/data/quests/q_hunt_chandler.json
+index 1e97792a..1bbcc6f6 100644
+--- a/data/quests/q_hunt_chandler.json
++++ b/data/quests/q_hunt_chandler.json
+@@ -3,7 +3,7 @@
+   "id": "q_hunt_chandler",
+   "draft": true,
+   "kind": "priest_hunt",
+-  "title": "Mathilde Saur, the Chandler (Temperance)",
++  "title": "Mathilde Saur, the Chandler",
+   "acts": [
+     "1",
+     "3"
+@@ -24,7 +24,7 @@
+     },
+     {
+       "id": "trail",
+-      "goal": "System: ledgers and House credit. Faction: the Great Houses.",
++      "goal": "Follow the ledgers and the House credit.",
+       "done": [
+         "ws.hunt.chandler.step=trail"
+       ],
+@@ -48,7 +48,7 @@
+     },
+     {
+       "id": "ending",
+-      "goal": "Chase: across rooftops along the tether lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
++      "goal": "Chase her across the rooftops, or let her go.",
+       "done": [
+         "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
+       ],
+diff --git a/data/quests/q_hunt_mender.json b/data/quests/q_hunt_mender.json
+index 78054302..dcc151bb 100644
+--- a/data/quests/q_hunt_mender.json
++++ b/data/quests/q_hunt_mender.json
+@@ -3,7 +3,7 @@
+   "id": "q_hunt_mender",
+   "draft": true,
+   "kind": "priest_hunt",
+-  "title": "Baltasar Ondrák, the Mender (Kindness)",
++  "title": "Baltasar Ondrák, the Mender",
+   "acts": [
+     "2",
+     "3"
+@@ -24,14 +24,14 @@
+     },
+     {
+       "id": "trail",
+-      "goal": "System: the Warrenrow digs. Faction: the Rabbit Folk.",
++      "goal": "Follow the digs under Warrenrow.",
+       "done": [
+         "ws.hunt.mender.step=trail"
+       ]
+     },
+     {
+       "id": "first_face",
+-      "goal": "The lab's outer room, found with the Rabbit Folk if Open or alone if Closed. He is gentle at a sickbed full of half-made hybrids.",
++      "goal": "Find the outer room of the lab.",
+       "done": [
+         "ws.hunt.mender.step=first_face"
+       ]
+diff --git a/data/quests/q_hunt_reader.json b/data/quests/q_hunt_reader.json
+index a531349d..62c218e2 100644
+--- a/data/quests/q_hunt_reader.json
++++ b/data/quests/q_hunt_reader.json
+@@ -3,7 +3,7 @@
+   "id": "q_hunt_reader",
+   "draft": true,
+   "kind": "priest_hunt",
+-  "title": "Konstantin Ruhl, the Reader (Diligence)",
++  "title": "Konstantin Ruhl, the Reader",
+   "acts": [
+     "2",
+     "3"
+@@ -23,7 +23,7 @@
+     },
+     {
+       "id": "trail",
+-      "goal": "System: Inkward fragments. Faction: the Scholars.",
++      "goal": "Follow the cut fragments through Inkward.",
+       "done": [
+         "ws.hunt.reader.step=trail"
+       ]
+@@ -37,14 +37,14 @@
+     },
+     {
+       "id": "stand",
+-      "goal": "The deep stacks under Inkward, where the Scholars' fragments are kept. A puzzle boss: he casts with stolen clauses, and the player must read them back to break them",
++      "goal": "Go down into the deep stacks under Inkward. Read his clauses back to him.",
+       "done": [
+         "ws.hunt.reader.step=stand"
+       ]
+     },
+     {
+       "id": "ending",
+-      "goal": "Chase: through shelves that rearrange as he writes. Let go: he finishes his clause, and the seal-break in Act 4 starts one step further along",
++      "goal": "Chase him through the moving shelves, or let him go.",
+       "done": [
+         "campaign.priest.dead.reader|campaign.priest.spared.reader"
+       ]
+diff --git a/data/quests/q_hunt_shepherd.json b/data/quests/q_hunt_shepherd.json
+index 0ab4e5cf..253ce7d1 100644
+--- a/data/quests/q_hunt_shepherd.json
++++ b/data/quests/q_hunt_shepherd.json
+@@ -3,7 +3,7 @@
+   "id": "q_hunt_shepherd",
+   "draft": true,
+   "kind": "priest_hunt",
+-  "title": "Radomir Kessel, the Shepherd (Humility)",
++  "title": "Radomir Kessel, the Shepherd",
+   "acts": [
+     "1",
+     "2",
+@@ -24,7 +24,7 @@
+     },
+     {
+       "id": "trail",
+-      "goal": "System: the trophy market and the Lattice. Faction: the Syndicates.",
++      "goal": "Follow the trophy market through the Lattice.",
+       "done": [
+         "ws.hunt.shepherd.step=trail"
+       ]
+@@ -39,14 +39,14 @@
+     },
+     {
+       "id": "stand",
+-      "goal": "The pens on the Reach edge, near the Veinworks raid-gate. He fights with a crook that binds, a Warden and a chained Hulk.",
++      "goal": "Find his pens on the Reach edge, near the Veinworks raid-gate.",
+       "done": [
+         "ws.hunt.shepherd.step=stand"
+       ]
+     },
+     {
+       "id": "ending",
+-      "goal": "Chase: on foot through the pens while the freed or broken Thralls scatter. Let go: he keeps the Rabbit Folk hunt alive, and the Warrenkin pay for it in Act 4",
++      "goal": "Chase him through the pens, or let him go.",
+       "done": [
+         "campaign.priest.dead.shepherd|campaign.priest.spared.shepherd"
+       ]
+diff --git a/data/quests/q_main_sc_1_09.json b/data/quests/q_main_sc_1_09.json
+index d271fb06..8e10fb58 100644
+--- a/data/quests/q_main_sc_1_09.json
++++ b/data/quests/q_main_sc_1_09.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_1_09",
+   "draft": true,
+   "kind": "main",
+-  "title": "Named after Lockdown",
++  "title": "A door in the ice",
+   "acts": [
+     "1"
+   ],
+@@ -19,7 +19,7 @@
+   "steps": [
+     {
+       "id": "scene",
+-      "goal": "Someone the player trusts names the Ice Dungeon",
++      "goal": "Someone you trust knows where the ice door is.",
+       "done": [
+         "scene:a1_named_brin",
+         "scene:a1_named_pell",
+diff --git a/data/quests/q_main_sc_1_12.json b/data/quests/q_main_sc_1_12.json
+index 6417a030..d645bfd2 100644
+--- a/data/quests/q_main_sc_1_12.json
++++ b/data/quests/q_main_sc_1_12.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_1_12",
+   "draft": true,
+   "kind": "main",
+-  "title": "Choke 2: The Second Cascade (Q10, Q11)",
++  "title": "The Second Cascade",
+   "acts": [
+     "1"
+   ],
+@@ -20,7 +20,7 @@
+   "steps": [
+     {
+       "id": "scene",
+-      "goal": "A Warden drives a bigger wave. The household stands with the player.",
++      "goal": "The grates are lifting again. Stand with your household.",
+       "done": [
+         "scene:a1_choke2_brin",
+         "scene:a1_choke2_pell",
+diff --git a/data/quests/q_main_sc_2_01.json b/data/quests/q_main_sc_2_01.json
+index ca74f0aa..e0dd26ee 100644
+--- a/data/quests/q_main_sc_2_01.json
++++ b/data/quests/q_main_sc_2_01.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_01",
+   "draft": true,
+   "kind": "main",
+-  "title": "Household Winter (Q12)",
++  "title": "Household Winter",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_2_06.json b/data/quests/q_main_sc_2_06.json
+index f334d5b7..7d916599 100644
+--- a/data/quests/q_main_sc_2_06.json
++++ b/data/quests/q_main_sc_2_06.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_06",
+   "draft": true,
+   "kind": "main",
+-  "title": "Missing caravans (Q13, Q14)",
++  "title": "Missing caravans",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_2_08.json b/data/quests/q_main_sc_2_08.json
+index 9e7e2897..b5dd61a7 100644
+--- a/data/quests/q_main_sc_2_08.json
++++ b/data/quests/q_main_sc_2_08.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_08",
+   "draft": true,
+   "kind": "main",
+-  "title": "Handler in Idealism (Q15)",
++  "title": "Handler in Idealism",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_2_11.json b/data/quests/q_main_sc_2_11.json
+index 532bc7e0..061812f1 100644
+--- a/data/quests/q_main_sc_2_11.json
++++ b/data/quests/q_main_sc_2_11.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_11",
+   "draft": true,
+   "kind": "main",
+-  "title": "Who You House (Q16)",
++  "title": "Who You House",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_2_12.json b/data/quests/q_main_sc_2_12.json
+index 4246a314..8256dcfb 100644
+--- a/data/quests/q_main_sc_2_12.json
++++ b/data/quests/q_main_sc_2_12.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_12",
+   "draft": true,
+   "kind": "main",
+-  "title": "Preview Chamber (Q17)",
++  "title": "Preview Chamber",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_2_14.json b/data/quests/q_main_sc_2_14.json
+index 2eb4f4a5..753779d6 100644
+--- a/data/quests/q_main_sc_2_14.json
++++ b/data/quests/q_main_sc_2_14.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_2_14",
+   "draft": true,
+   "kind": "main",
+-  "title": "Choke 3: the Spine gate (Q18)",
++  "title": "Choke 3: the Spine gate",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_main_sc_3_01.json b/data/quests/q_main_sc_3_01.json
+index 55ee8cf7..904bd392 100644
+--- a/data/quests/q_main_sc_3_01.json
++++ b/data/quests/q_main_sc_3_01.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_3_01",
+   "draft": true,
+   "kind": "main",
+-  "title": "Open Cells and the Warren Key (Q19, Q20)",
++  "title": "Open Cells and the Warren Key",
+   "acts": [
+     "3"
+   ],
+diff --git a/data/quests/q_main_sc_3_09.json b/data/quests/q_main_sc_3_09.json
+index aadbad50..ecd801fc 100644
+--- a/data/quests/q_main_sc_3_09.json
++++ b/data/quests/q_main_sc_3_09.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_3_09",
+   "draft": true,
+   "kind": "main",
+-  "title": "The truth in pieces (Q29, Q30)",
++  "title": "The truth in pieces",
+   "acts": [
+     "3"
+   ],
+diff --git a/data/quests/q_main_sc_3_13.json b/data/quests/q_main_sc_3_13.json
+index f317a39f..ad8ca363 100644
+--- a/data/quests/q_main_sc_3_13.json
++++ b/data/quests/q_main_sc_3_13.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_3_13",
+   "draft": true,
+   "kind": "main",
+-  "title": "Pull the Lever (Q35)",
++  "title": "Pull the Lever",
+   "acts": [
+     "3"
+   ],
+diff --git a/data/quests/q_main_sc_4_01.json b/data/quests/q_main_sc_4_01.json
+index abb8c8a6..6856e752 100644
+--- a/data/quests/q_main_sc_4_01.json
++++ b/data/quests/q_main_sc_4_01.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_4_01",
+   "draft": true,
+   "kind": "main",
+-  "title": "The Counter Starts (Q36)",
++  "title": "The Counter Starts",
+   "acts": [
+     "4"
+   ],
+diff --git a/data/quests/q_main_sc_4_02.json b/data/quests/q_main_sc_4_02.json
+index 985df20d..21d007bb 100644
+--- a/data/quests/q_main_sc_4_02.json
++++ b/data/quests/q_main_sc_4_02.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_4_02",
+   "draft": true,
+   "kind": "main",
+-  "title": "District Price (Q37)",
++  "title": "District Price",
+   "acts": [
+     "4"
+   ],
+diff --git a/data/quests/q_main_sc_4_03.json b/data/quests/q_main_sc_4_03.json
+index 45f477d2..f72e8450 100644
+--- a/data/quests/q_main_sc_4_03.json
++++ b/data/quests/q_main_sc_4_03.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_4_03",
+   "draft": true,
+   "kind": "main",
+-  "title": "Leader hunts (Q38, Q39)",
++  "title": "Leader hunts",
+   "acts": [
+     "4"
+   ],
+diff --git a/data/quests/q_main_sc_4_04.json b/data/quests/q_main_sc_4_04.json
+index 1fe23c9d..7610e018 100644
+--- a/data/quests/q_main_sc_4_04.json
++++ b/data/quests/q_main_sc_4_04.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_4_04",
+   "draft": true,
+   "kind": "main",
+-  "title": "Unknown Pressure (Q40)",
++  "title": "Unknown Pressure",
+   "acts": [
+     "4"
+   ],
+diff --git a/data/quests/q_main_sc_4_06.json b/data/quests/q_main_sc_4_06.json
+index 95de7b34..b1ee2f9f 100644
+--- a/data/quests/q_main_sc_4_06.json
++++ b/data/quests/q_main_sc_4_06.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_4_06",
+   "draft": true,
+   "kind": "main",
+-  "title": "Choke 4: Seal Break (Q41)",
++  "title": "Choke 4: Seal Break",
+   "acts": [
+     "4"
+   ],
+diff --git a/data/quests/q_main_sc_5_02.json b/data/quests/q_main_sc_5_02.json
+index bfbc4bcd..b3a408e5 100644
+--- a/data/quests/q_main_sc_5_02.json
++++ b/data/quests/q_main_sc_5_02.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_5_02",
+   "draft": true,
+   "kind": "main",
+-  "title": "The door (Q42)",
++  "title": "The door",
+   "acts": [
+     "5"
+   ],
+diff --git a/data/quests/q_main_sc_5_03.json b/data/quests/q_main_sc_5_03.json
+index 895c23e1..d9508ee1 100644
+--- a/data/quests/q_main_sc_5_03.json
++++ b/data/quests/q_main_sc_5_03.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_5_03",
+   "draft": true,
+   "kind": "main",
+-  "title": "The accounts (Q43, Q44)",
++  "title": "The accounts",
+   "acts": [
+     "5"
+   ],
+diff --git a/data/quests/q_main_sc_5_05.json b/data/quests/q_main_sc_5_05.json
+index 64087543..493470a6 100644
+--- a/data/quests/q_main_sc_5_05.json
++++ b/data/quests/q_main_sc_5_05.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_5_05",
+   "draft": true,
+   "kind": "main",
+-  "title": "Ascend or Bind (Q45)",
++  "title": "Ascend or Bind",
+   "acts": [
+     "5"
+   ],
+diff --git a/data/quests/q_main_sc_e_01.json b/data/quests/q_main_sc_e_01.json
+index aff3a36e..1faaabe5 100644
+--- a/data/quests/q_main_sc_e_01.json
++++ b/data/quests/q_main_sc_e_01.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_e_01",
+   "draft": true,
+   "kind": "main",
+-  "title": "Afterlight (Q46)",
++  "title": "Afterlight",
+   "acts": [
+     "epilogue"
+   ],
+@@ -17,7 +17,7 @@
+   "steps": [
+     {
+       "id": "scene",
+-      "goal": "Relight the Ring with the people the player chose",
++      "goal": "Relight the Ring with the people you chose.",
+       "done": [
+         "scene:ep_afterlight",
+         "scene:ep_afterlight_cold",
+diff --git a/data/quests/q_main_sc_e_02.json b/data/quests/q_main_sc_e_02.json
+index b5ecc4c4..363d5915 100644
+--- a/data/quests/q_main_sc_e_02.json
++++ b/data/quests/q_main_sc_e_02.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_e_02",
+   "draft": true,
+   "kind": "main",
+-  "title": "Crown or Council (Q47)",
++  "title": "Crown or Council",
+   "acts": [
+     "epilogue"
+   ],
+diff --git a/data/quests/q_main_sc_e_03.json b/data/quests/q_main_sc_e_03.json
+index 1075780f..580264df 100644
+--- a/data/quests/q_main_sc_e_03.json
++++ b/data/quests/q_main_sc_e_03.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_e_03",
+   "draft": true,
+   "kind": "main",
+-  "title": "Loose ends (Q48, Q50)",
++  "title": "Loose ends",
+   "acts": [
+     "epilogue"
+   ],
+@@ -22,7 +22,7 @@
+   "steps": [
+     {
+       "id": "scene",
+-      "goal": "Those closest to the player: the household and Katrina with Wade. Then Saiya and the bond the player chose",
++      "goal": "See the people closest to you, one last evening.",
+       "done": [
+         "scene:ep_wade_home",
+         "scene:ep_evening",
+diff --git a/data/quests/q_main_sc_e_05.json b/data/quests/q_main_sc_e_05.json
+index f982231f..1ed0f675 100644
+--- a/data/quests/q_main_sc_e_05.json
++++ b/data/quests/q_main_sc_e_05.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_e_05",
+   "draft": true,
+   "kind": "main",
+-  "title": "The nomad (Q51)",
++  "title": "The nomad",
+   "acts": [
+     "epilogue"
+   ],
+diff --git a/data/quests/q_main_sc_e_06.json b/data/quests/q_main_sc_e_06.json
+index f91590d1..ecc9f31e 100644
+--- a/data/quests/q_main_sc_e_06.json
++++ b/data/quests/q_main_sc_e_06.json
+@@ -3,7 +3,7 @@
+   "id": "q_main_sc_e_06",
+   "draft": true,
+   "kind": "main",
+-  "title": "Rebuild the Ring (Q49)",
++  "title": "Rebuild the Ring",
+   "acts": [
+     "epilogue"
+   ],
+diff --git a/data/quests/q_region_crowns.json b/data/quests/q_region_crowns.json
+index 4b00cd8b..0264ae13 100644
+--- a/data/quests/q_region_crowns.json
++++ b/data/quests/q_region_crowns.json
+@@ -20,7 +20,7 @@
+   "steps": [
+     {
+       "id": "s1",
+-      "goal": "Mattis asks the player to walk the survey line with him. He counts the lights from the road; there are seven, and the map says none",
++      "goal": "Walk the survey line with Mattis and count the lights.",
+       "done": [
+         "scene:rq_crowns_1"
+       ]
+diff --git a/data/quests/q_region_groves.json b/data/quests/q_region_groves.json
+index 9dbbe614..d06c8124 100644
+--- a/data/quests/q_region_groves.json
++++ b/data/quests/q_region_groves.json
+@@ -22,7 +22,7 @@
+   "steps": [
+     {
+       "id": "s1",
+-      "goal": "A Warden called Sorrel tracks the wrong chime. She asks the player to stand in the next storm and point where it comes from",
++      "goal": "Stand in the next Chime Storm and point where the wrong chime comes from.",
+       "done": [
+         "scene:rq_groves_1"
+       ]
+@@ -36,14 +36,14 @@
+     },
+     {
+       "id": "s3",
+-      "goal": "A First War post: a shaft cut by the Warren Corps. A Shard here plays a Listener's voice warning of an attack from below.",
++      "goal": "Find the old shaft and hear the Shard inside it.",
+       "done": [
+         "scene:rq_groves_3"
+       ]
+     },
+     {
+       "id": "s4",
+-      "goal": "Inkward thieves (the Reader's people) are digging Shards out with Cult tools that crack them. Drive them off, or follow them to the Reader's buyer",
++      "goal": "Thieves are digging Shards out with tools that crack them. Drive them off, or follow them.",
+       "done": [
+         "scene:rq_groves_4"
+       ]
+diff --git a/data/quests/q_region_ice.json b/data/quests/q_region_ice.json
+index 6a5200b9..37e92ed9 100644
+--- a/data/quests/q_region_ice.json
++++ b/data/quests/q_region_ice.json
+@@ -56,7 +56,7 @@
+     },
+     {
+       "id": "s5",
+-      "goal": "The old debt. Pay Brannoch's toll from your own goods (good), let the cutters argue it out (neither), or take the cutters' ice and sell it in the city (evil)",
++      "goal": "Settle Brannoch's old debt one way or another.",
+       "done": [
+         "scene:rq_ice_5"
+       ]
+diff --git a/data/quests/q_region_reach.json b/data/quests/q_region_reach.json
+index fa4ab23c..16ca9e2e 100644
+--- a/data/quests/q_region_reach.json
++++ b/data/quests/q_region_reach.json
+@@ -28,7 +28,7 @@
+     },
+     {
+       "id": "s2",
+-      "goal": "Old war craters full of rainwater. During a Thunderstep storm they charge; Volt or the storm itself powers a dead pylon that opens a ruin door.",
++      "goal": "Wait for a Thunderstep storm and power the dead pylon to open the ruin door.",
+       "done": [
+         "scene:rq_reach_2"
+       ]
+diff --git a/data/quests/q_region_rf.json b/data/quests/q_region_rf.json
+index b47dbd51..508a8d88 100644
+--- a/data/quests/q_region_rf.json
++++ b/data/quests/q_region_rf.json
+@@ -29,14 +29,14 @@
+   "steps": [
+     {
+       "id": "s1",
+-      "goal": "A hooded child pulls the player into a crawl-gap before the Thralls arrive. No face",
++      "goal": "Someone small pulled you into a crawl-gap. Stay still.",
+       "done": [
+         "scene:pro_hooded"
+       ]
+     },
+     {
+       "id": "s2",
+-      "goal": "Small slips for a sharp player: a stall-keeper who hears a coin drop from two streets away, doors with too many exits. Hesper at the Well",
++      "goal": "Watch for small slips: sharp ears, doors with too many exits.",
+       "done": [
+         "quest.rq_rf_2.done"
+       ]
+@@ -50,21 +50,21 @@
+     },
+     {
+       "id": "s4",
+-      "goal": "Open: Elder Irena Havel's people lead the player down to the Aurora Warren hub. Closed: the stair is barred and the player finds a Scholar's way round in Act 3",
++      "goal": "Find the way down to the Aurora Warren.",
+       "done": [
+         "quest.rq_rf_4.done"
+       ]
+     },
+     {
+       "id": "s5",
+-      "goal": "The Cult's made monsters under the King's made people. Open: Listeners guide the player through the dark.",
++      "goal": "Cross the dark under the Warren.",
+       "done": [
+         "quest.rq_rf_5.done"
+       ]
+     },
+     {
+       "id": "s6",
+-      "goal": "The Peaks are the hardest climb in the game. A blizzard hides the player from Pack Hunters the Shepherd sent after them.",
++      "goal": "Climb the Peaks. Let the blizzard hide you.",
+       "done": [
+         "quest.rq_rf_6.done"
+       ]
+@@ -85,7 +85,7 @@
+     },
+     {
+       "id": "s9",
+-      "goal": "The Cult moves toward the core through the Corps' tunnels. Open: the Rabbit Folk hold them and the plot-action counter slows.",
++      "goal": "Hold the old tunnels against the Cult.",
+       "done": [
+         "quest.rq_rf_9.done"
+       ]
+@@ -99,7 +99,7 @@
+     },
+     {
+       "id": "s11",
+-      "goal": "Their change is permanent; only an Ascension wielder understands it. On Best, the ascender explains the King's work to the elders",
++      "goal": "Hear what the elders have to say about the change.",
+       "done": [
+         "quest.rq_rf_11.done"
+       ]
+diff --git a/data/quests/q_region_sea.json b/data/quests/q_region_sea.json
+index 518f8c26..ae1bb1f4 100644
+--- a/data/quests/q_region_sea.json
++++ b/data/quests/q_region_sea.json
+@@ -20,7 +20,7 @@
+   "steps": [
+     {
+       "id": "s1",
+-      "goal": "A Reefborn diver, Maren Shoal, wants to find the bell before the Legion does. She has the skiff; the player has the nerve",
++      "goal": "Help Maren Shoal find the bell before the Legion does.",
+       "done": [
+         "scene:rq_sea_1"
+       ]
+@@ -41,7 +41,7 @@
+     },
+     {
+       "id": "s4",
+-      "goal": "The Legion wants the bell to call their dead. Give it to them (good), give it to the Stormcallers to silence it (neither), or sell it to the Chandler's buyers, who want old bells for lamps (evil)",
++      "goal": "Decide who gets the bell.",
+       "done": [
+         "scene:rq_sea_4"
+       ]
+@@ -55,7 +55,7 @@
+     },
+     {
+       "id": "s5",
+-      "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
++      "goal": "A sick Azure Drake follows the bell. Cleanse it, or drive it off.",
+       "done": [
+         "scene:rq_sea_5"
+       ]
+diff --git a/data/quests/q_region_veil.json b/data/quests/q_region_veil.json
+index 764263cd..50a9def2 100644
+--- a/data/quests/q_region_veil.json
++++ b/data/quests/q_region_veil.json
+@@ -20,14 +20,14 @@
+   "steps": [
+     {
+       "id": "s1",
+-      "goal": "Bryn leads the player in. Every Veil Storm moves the trees and the path changes.",
++      "goal": "Follow Bryn in. The path changes with every storm.",
+       "done": [
+         "scene:rq_veil_1"
+       ]
+     },
+     {
+       "id": "s2",
+-      "goal": "Re-tie the cut ropes high in the canopy. Hoarfrost freezes a swinging line, Volt runs a dead lift",
++      "goal": "Re-tie the cut ropes high in the canopy.",
+       "done": [
+         "scene:rq_veil_2"
+       ]
+@@ -56,7 +56,7 @@
+     },
+     {
+       "id": "s5",
+-      "goal": "The Wound stops growing for a while. Lirael's test is here if she is with the player",
++      "goal": "The Wound has stopped growing, for now.",
+       "done": [
+         "scene:rq_veil_5"
+       ]
+diff --git a/data/quests/q_rf_sq_forgets.json b/data/quests/q_rf_sq_forgets.json
+index 75def0e7..3ce3dd26 100644
+--- a/data/quests/q_rf_sq_forgets.json
++++ b/data/quests/q_rf_sq_forgets.json
+@@ -22,7 +22,7 @@
+   "steps": [
+     {
+       "id": "met",
+-      "goal": "Old Tamsin lost the word for 'mother' last winter and the word for 'snow' the one before. His granddaughter wants his story heard while he can still tell it.",
++      "goal": "Old Tamsin is losing his words. Hear his story while he can tell it.",
+       "done": [
+         "quest.rf_sq_forgets.met"
+       ]
+diff --git a/data/quests/q_rf_sq_left.json b/data/quests/q_rf_sq_left.json
+index d8c06a72..d2c22699 100644
+--- a/data/quests/q_rf_sq_left.json
++++ b/data/quests/q_rf_sq_left.json
+@@ -22,7 +22,7 @@
+   "steps": [
+     {
+       "id": "met",
+-      "goal": "Some Warrenkin went down to the human villages for work, hoods up. Word came back that a Cult crew took them. The Warren says they chose to leave.",
++      "goal": "Some Warrenkin who went to the villages never came back. Find out why.",
+       "done": [
+         "quest.rf_sq_left.met"
+       ]
+diff --git a/data/quests/q_rf_sq_stores.json b/data/quests/q_rf_sq_stores.json
+index 9ac445e5..12341143 100644
+--- a/data/quests/q_rf_sq_stores.json
++++ b/data/quests/q_rf_sq_stores.json
+@@ -21,7 +21,7 @@
+   "steps": [
+     {
+       "id": "met",
+-      "goal": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
++      "goal": "The winter stores are short, and Hobb shares them unfairly. Help.",
+       "done": [
+         "quest.rf_sq_stores.met"
+       ]
+diff --git a/data/quests/q_rq_crowns_kids.json b/data/quests/q_rq_crowns_kids.json
+index 18984f4a..b387a36b 100644
+--- a/data/quests/q_rq_crowns_kids.json
++++ b/data/quests/q_rq_crowns_kids.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_crowns_kids",
+   "draft": true,
+   "kind": "district",
+-  "title": "Kids",
++  "title": "Past the Wolves",
+   "acts": [
+     "1"
+   ],
+@@ -24,7 +24,7 @@
+     },
+     {
+       "id": "do",
+-      "goal": "Scholar children have climbed to the observatory to see the moon close up and cannot get down. Bring them down one at a time, or show them the long path.",
++      "goal": "Scholar children are stuck up at the observatory. Bring them down.",
+       "done": [
+         "scene:rq_crowns_kids"
+       ]
+diff --git a/data/quests/q_rq_crowns_quarry.json b/data/quests/q_rq_crowns_quarry.json
+index 741c40e0..2f5474b1 100644
+--- a/data/quests/q_rq_crowns_quarry.json
++++ b/data/quests/q_rq_crowns_quarry.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_crowns_quarry",
+   "draft": true,
+   "kind": "district",
+-  "title": "Quarry",
++  "title": "The Trapped Quarryman",
+   "acts": [
+     "1"
+   ],
+diff --git a/data/quests/q_rq_groves_blight.json b/data/quests/q_rq_groves_blight.json
+index 2fc81ad8..bce518b7 100644
+--- a/data/quests/q_rq_groves_blight.json
++++ b/data/quests/q_rq_groves_blight.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_groves_blight",
+   "draft": true,
+   "kind": "district",
+-  "title": "Blight",
++  "title": "The Buried Censer",
+   "acts": [
+     "1",
+     "2",
+diff --git a/data/quests/q_rq_groves_lost.json b/data/quests/q_rq_groves_lost.json
+index d8d08b9d..b505667e 100644
+--- a/data/quests/q_rq_groves_lost.json
++++ b/data/quests/q_rq_groves_lost.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_groves_lost",
+   "draft": true,
+   "kind": "district",
+-  "title": "Lost",
++  "title": "A Sister's Voice",
+   "acts": [
+     "1",
+     "2",
+@@ -18,7 +18,7 @@
+   "steps": [
+     {
+       "id": "do",
+-      "goal": "A pilgrim is lost in a Chime Storm, following a Shard's voice that sounds like her dead sister. Lead her out, or let her hear it to the end.",
++      "goal": "A pilgrim is lost in a Chime Storm. Lead her out, or let her listen.",
+       "done": [
+         "scene:rq_groves_lost"
+       ]
+diff --git a/data/quests/q_rq_ice_springs.json b/data/quests/q_rq_ice_springs.json
+index 54fe014a..dd05a97f 100644
+--- a/data/quests/q_rq_ice_springs.json
++++ b/data/quests/q_rq_ice_springs.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_ice_springs",
+   "draft": true,
+   "kind": "district",
+-  "title": "Springs",
++  "title": "The Thawing Path",
+   "acts": [
+     "1"
+   ],
+diff --git a/data/quests/q_rq_ice_statue.json b/data/quests/q_rq_ice_statue.json
+index 474fed11..5fbd94e2 100644
+--- a/data/quests/q_rq_ice_statue.json
++++ b/data/quests/q_rq_ice_statue.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_ice_statue",
+   "draft": true,
+   "kind": "district",
+-  "title": "Statue",
++  "title": "The Climber's Last Words",
+   "acts": [
+     "1"
+   ],
+@@ -16,7 +16,7 @@
+   "steps": [
+     {
+       "id": "do",
+-      "goal": "A calcified climber halfway up a face, white stone. His family wants his last words, which the Scholars can read from a Shard in his pack.",
++      "goal": "A climber turned to stone. Bring his family his last words.",
+       "done": [
+         "scene:rq_ice_statue"
+       ]
+diff --git a/data/quests/q_rq_peaks_anchor.json b/data/quests/q_rq_peaks_anchor.json
+index 276aa689..5313d541 100644
+--- a/data/quests/q_rq_peaks_anchor.json
++++ b/data/quests/q_rq_peaks_anchor.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_peaks_anchor",
+   "draft": true,
+   "kind": "district",
+-  "title": "Anchor",
++  "title": "Hold the Anchor",
+   "acts": [
+     "3",
+     "4",
+diff --git a/data/quests/q_rq_peaks_runner.json b/data/quests/q_rq_peaks_runner.json
+index e50cdda8..9072c7fc 100644
+--- a/data/quests/q_rq_peaks_runner.json
++++ b/data/quests/q_rq_peaks_runner.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_peaks_runner",
+   "draft": true,
+   "kind": "district",
+-  "title": "Runner",
++  "title": "The Young Runner",
+   "acts": [
+     "3",
+     "4",
+@@ -26,7 +26,7 @@
+     },
+     {
+       "id": "do",
+-      "goal": "A Warrenkin youth wants to see the city. Take him and keep him hidden (good), leave him (neither), or show him in the Daymarket for coin (evil).",
++      "goal": "A Warrenkin youth wants to see the city. Decide what to do with him.",
+       "done": [
+         "scene:rq_peaks_runner"
+       ]
+diff --git a/data/quests/q_rq_reach_birds.json b/data/quests/q_rq_reach_birds.json
+index e3c824be..09f89683 100644
+--- a/data/quests/q_rq_reach_birds.json
++++ b/data/quests/q_rq_reach_birds.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_reach_birds",
+   "draft": true,
+   "kind": "district",
+-  "title": "Birds",
++  "title": "The Nest",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_rq_reach_deserter.json b/data/quests/q_rq_reach_deserter.json
+index fe042ca8..0082ac55 100644
+--- a/data/quests/q_rq_reach_deserter.json
++++ b/data/quests/q_rq_reach_deserter.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_reach_deserter",
+   "draft": true,
+   "kind": "district",
+-  "title": "Deserter",
++  "title": "The Deserter's Farm",
+   "acts": [
+     "2"
+   ],
+@@ -24,7 +24,7 @@
+     },
+     {
+       "id": "do",
+-      "goal": "A city Guard deserter living with a Clan family. He asks the player not to say.",
++      "goal": "A Guard deserter lives with a Clan family. He asks you not to tell.",
+       "done": [
+         "scene:rq_reach_deserter"
+       ]
+diff --git a/data/quests/q_rq_sea_koi.json b/data/quests/q_rq_sea_koi.json
+index 5184ed39..0d347727 100644
+--- a/data/quests/q_rq_sea_koi.json
++++ b/data/quests/q_rq_sea_koi.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_sea_koi",
+   "draft": true,
+   "kind": "district",
+-  "title": "Koi",
++  "title": "Counting the Koi",
+   "acts": [
+     "2"
+   ],
+diff --git a/data/quests/q_rq_sea_whale.json b/data/quests/q_rq_sea_whale.json
+index 4b196fea..d54fdcde 100644
+--- a/data/quests/q_rq_sea_whale.json
++++ b/data/quests/q_rq_sea_whale.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_sea_whale",
+   "draft": true,
+   "kind": "district",
+-  "title": "Whale",
++  "title": "Until the Tide",
+   "acts": [
+     "2"
+   ],
+@@ -23,7 +23,7 @@
+     },
+     {
+       "id": "do",
+-      "goal": "A Sky-Whale beached on a sandbar. Aqua or the tide floats it back; the Stormcallers bless the player either way.",
++      "goal": "A sky whale is beached on a sandbar. Float it back.",
+       "done": [
+         "scene:rq_sea_whale"
+       ]
+diff --git a/data/quests/q_rq_veil_seed.json b/data/quests/q_rq_veil_seed.json
+index 8193ba61..4ce393b4 100644
+--- a/data/quests/q_rq_veil_seed.json
++++ b/data/quests/q_rq_veil_seed.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_veil_seed",
+   "draft": true,
+   "kind": "district",
+-  "title": "Seed",
++  "title": "The Last Seed",
+   "acts": [
+     "3"
+   ],
+diff --git a/data/quests/q_rq_veil_stone.json b/data/quests/q_rq_veil_stone.json
+index 7f0c9bd7..cfb2f8ad 100644
+--- a/data/quests/q_rq_veil_stone.json
++++ b/data/quests/q_rq_veil_stone.json
+@@ -3,7 +3,7 @@
+   "id": "q_rq_veil_stone",
+   "draft": true,
+   "kind": "district",
+-  "title": "Stone",
++  "title": "Carry Him Home",
+   "acts": [
+     "3"
+   ],
+@@ -16,7 +16,7 @@
+   "steps": [
+     {
+       "id": "do",
+-      "goal": "A calcified Kin scout. The Kin want the player to carry the stone home, which is heavy and slow.",
++      "goal": "A Kin scout turned to stone. Carry the stone home.",
+       "done": [
+         "scene:rq_veil_stone"
+       ]
+diff --git a/data/quests/q_sq_crown_credit.json b/data/quests/q_sq_crown_credit.json
+index b2623f0d..fa64de01 100644
+--- a/data/quests/q_sq_crown_credit.json
++++ b/data/quests/q_sq_crown_credit.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test",
++      "goal": "Do one job for each House. The one you help most will remember.",
+       "done": [
+         "quest.sq_crown_credit.finish"
+       ]
+diff --git a/data/quests/q_sq_crown_garden.json b/data/quests/q_sq_crown_garden.json
+index 2706c714..4e6a7bf8 100644
+--- a/data/quests/q_sq_crown_garden.json
++++ b/data/quests/q_sq_crown_garden.json
+@@ -33,7 +33,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Early, a game of tag and a gardener who looks away. In Act 4, the House closes the gate on people fleeing the dark districts.",
++      "goal": "Watch the garden gate.",
+       "done": [
+         "quest.sq_crown_garden.finish"
+       ]
+diff --git a/data/quests/q_sq_dust_fence.json b/data/quests/q_sq_dust_fence.json
+index f520c3fc..4a0ef861 100644
+--- a/data/quests/q_sq_dust_fence.json
++++ b/data/quests/q_sq_dust_fence.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Find him in the Shepherd's pens as stock for the rite. Bring him out, or bring the crews the proof and let them deal with it.",
++      "goal": "Find the fence in the Shepherd's pens.",
+       "done": [
+         "quest.sq_dust_fence.finish"
+       ]
+diff --git a/data/quests/q_sq_dust_lamps.json b/data/quests/q_sq_dust_lamps.json
+index 1025c4b8..67bb5659 100644
+--- a/data/quests/q_sq_dust_lamps.json
++++ b/data/quests/q_sq_dust_lamps.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "The Tappers offer the player a cut of the lamp-credit they steal. In Act 4 Dustveil is dark unless the player kept its lamps going",
++      "goal": "The Tappers offer you a cut of their lamp-credit. Keep Dustveil lit.",
+       "done": [
+         "quest.sq_dust_lamps.finish"
+       ]
+diff --git a/data/quests/q_sq_ink_copyist.json b/data/quests/q_sq_ink_copyist.json
+index d86459d8..577b3877 100644
+--- a/data/quests/q_sq_ink_copyist.json
++++ b/data/quests/q_sq_ink_copyist.json
+@@ -33,7 +33,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "The player copies three fragments for her, one per visit. The third is in the First King's script, and the player can read it.",
++      "goal": "Copy three fragments for her, one per visit.",
+       "done": [
+         "quest.sq_ink_copyist.finish"
+       ]
+diff --git a/data/quests/q_sq_ink_reading.json b/data/quests/q_sq_ink_reading.json
+index 2faee5da..985c4011 100644
+--- a/data/quests/q_sq_ink_reading.json
++++ b/data/quests/q_sq_ink_reading.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "The Reader's people burn it in Act 3 if the player has not found the cutter. In Act 4 it becomes a shelter or stays a ruin",
++      "goal": "Find who is cutting the pages before the reading room burns.",
+       "done": [
+         "quest.sq_ink_reading.finish"
+       ]
+diff --git a/data/quests/q_sq_lumen_halo.json b/data/quests/q_sq_lumen_halo.json
+index a705dee3..27bfa0ba 100644
+--- a/data/quests/q_sq_lumen_halo.json
++++ b/data/quests/q_sq_lumen_halo.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "After the Chandler's lamps go false, the same round is guarded by Skirlers. In Act 4 the halo is the last light in the centre; keep it lit for one night",
++      "goal": "Walk the halo round and keep its lamps lit.",
+       "done": [
+         "quest.sq_lumen_halo.finish"
+       ]
+diff --git a/data/quests/q_sq_lumen_hours.json b/data/quests/q_sq_lumen_hours.json
+index 6e87b7da..3ec0ed8a 100644
+--- a/data/quests/q_sq_lumen_hours.json
++++ b/data/quests/q_sq_lumen_hours.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Read the shadow marks for her for a day. She teaches the child the hour-marks, which later tells the player when the halo lights change",
++      "goal": "Read the shadow marks for her for a day.",
+       "done": [
+         "quest.sq_lumen_hours.finish"
+       ]
+diff --git a/data/quests/q_sq_spine_names.json b/data/quests/q_sq_spine_names.json
+index a2caf35b..7efbbb7a 100644
+--- a/data/quests/q_sq_spine_names.json
++++ b/data/quests/q_sq_spine_names.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "The player can add names they lost. Wade's name is not there; Katrina asks the player in Act 3 whether to carve it.",
++      "goal": "Add the names you lost to the stair.",
+       "done": [
+         "quest.sq_spine_names.finish"
+       ]
+diff --git a/data/quests/q_sq_vein_gate.json b/data/quests/q_sq_vein_gate.json
+index b2f751c8..f8cdbe2f 100644
+--- a/data/quests/q_sq_vein_gate.json
++++ b/data/quests/q_sq_vein_gate.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Before it, help the gatekeeper fix the winch (the gate closes faster in the assault). In Act 4, the gate decides whether Veinworks keeps its power for the city",
++      "goal": "Help the gatekeeper fix the winch.",
+       "done": [
+         "quest.sq_vein_gate.finish"
+       ]
+diff --git a/data/quests/q_sq_vein_shift.json b/data/quests/q_sq_vein_shift.json
+index 40c5e86f..1aaf4943 100644
+--- a/data/quests/q_sq_vein_shift.json
++++ b/data/quests/q_sq_vein_shift.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Their names are on the Almoner's list, and their tools turn up in the Shepherd's convoy. Leads into the Hulk hunt and the Almoner's Stand",
++      "goal": "Find out where the missing shift went.",
+       "done": [
+         "quest.sq_vein_shift.finish"
+       ]
+diff --git a/data/quests/q_sq_vein_whistle.json b/data/quests/q_sq_vein_whistle.json
+index f9edd70a..e5708a99 100644
+--- a/data/quests/q_sq_vein_whistle.json
++++ b/data/quests/q_sq_vein_whistle.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Tovik's household child can learn them; anyone else learns three. Used later in the Volt crane-line fight to warn workers",
++      "goal": "Learn the crane whistles.",
+       "done": [
+         "quest.sq_vein_whistle.finish"
+       ]
+diff --git a/data/quests/q_sq_warren_bread.json b/data/quests/q_sq_warren_bread.json
+index cee51d19..a2a1aada 100644
+--- a/data/quests/q_sq_warren_bread.json
++++ b/data/quests/q_sq_warren_bread.json
+@@ -40,7 +40,7 @@
+     },
+     {
+       "id": "finish",
+-      "goal": "Early it is plain kindness. After her ledger is found the player sees who never came back.",
++      "goal": "Carry the bread, and see who comes back for it.",
+       "done": [
+         "quest.sq_warren_bread.finish"
+       ]
+diff --git a/data/text/front_end.json b/data/text/front_end.json
+index 3be6b97f..f29bfebf 100644
+--- a/data/text/front_end.json
++++ b/data/text/front_end.json
+@@ -113,7 +113,7 @@
+   "Field Grammar is the language the First King used to seal the dark. Its third page was left unfinished.",
+   "Powers are rare. Most people who fight carry steel.",
+   "The Windborne move camp at noon. Ask them why and they'll tell you noon said so.",
+-  "Wardens of the Chime Groves can name every tree by its note.",
++  "Wardens of the Whispering Groves can name every tree by its note.",
+   "Seven Kings, seven eras. This one is the Era of Greed.",
+   "Every district of the city has its own bell. You'll learn them."
+  ]
+diff --git a/data/text/loading_tips.json b/data/text/loading_tips.json
+index 09d94a63..ef18722b 100644
+--- a/data/text/loading_tips.json
++++ b/data/text/loading_tips.json
+@@ -514,7 +514,7 @@
+   {
+    "id": "lt_070",
+    "cat": "world",
+-   "text": "Wardens of the Chime Groves can name every tree by its note.",
++   "text": "Wardens of the Whispering Groves can name every tree by its note.",
+    "act": 2
+   },
+   {
+-- 
+2.43.0
+

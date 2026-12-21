@@ -1,0 +1,40 @@
+From 1487db3d2ae5ffdea4701fcb1a44936d05e879eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:12:26 +0000
+Subject: [PATCH] v9 data (OPTION): guest xp 0.5 on both modes; co-op health
+ 1.6 and suggested co-op ward re-form in difficulty.json
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/difficulty/difficulty.json | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/data/difficulty/difficulty.json b/data/difficulty/difficulty.json
+index cead160..ecd09b4 100644
+--- a/data/difficulty/difficulty.json
++++ b/data/difficulty/difficulty.json
+@@ -12,7 +12,7 @@
+       "bossStaggerSeconds": 4,
+       "bladeWardWear": 1.0,
+       "retryHintAfterDeaths": 2,
+-      "guestXp": 0.4
++      "guestXp": 0.5
+     },
+     "Easier": {
+       "parryWindow": 0.3,
+@@ -70,5 +70,10 @@
+       "last_listener_text_or_summary",
+       "quest_pin_on"
+     ]
++  },
++  "coopHealthMult": 1.6,
++  "coopWardReformSeconds": {
++    "note": "suggested 5 s while two players are in (Balance pass v1); not read by code yet",
++    "value": 5
+   }
+ }
+\ No newline at end of file
+-- 
+2.43.0
+

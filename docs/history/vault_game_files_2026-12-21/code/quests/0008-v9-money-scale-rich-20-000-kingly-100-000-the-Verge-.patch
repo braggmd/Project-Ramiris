@@ -1,0 +1,776 @@
+From 0b7eab9db4b098ac8352a519ec0def13bad395af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 01:52:34 +0000
+Subject: [PATCH] v9: money scale (rich 20,000, kingly 100,000), the Verge
+ mark, hit growth "a lot" [DRAFT]
+
+- Oriid 12/03: 20,000 is rich, the king about 100,000, the aim for a
+  money-minded player; one city coin everywhere, worth less in the Verge.
+- prices.json: wealth tiers with purse.comfortable/wealthy/rich/kingly flags;
+  verge markWorth 0.667, trader rate, carts for trade runs; loan caps raised.
+- property.json: estate 20,000; workshop and tavern pay more; new trading
+  house (12,000), shipping charter (30,000) and counting house (50,000).
+- Systems/Wealth.cs: net worth, tiers, flags, Verge price factor (Purse.PlaceMult),
+  trader sale price; validate.
+- gen_progression.py: merchant model (keen +8 days an act ends near 19,000,
+  devoted +20 near 76,000); damagePerPoint 0.018 (Oriid's card: a lot).
+- flags.json: purse. prefix and four story-thread quest-talk flags.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/prices.json               |  75 ++++++++++++-
+ data/home/property.json                |  71 ++++++++++--
+ data/progression/growth.json           | 126 ++++++++++++++++++++-
+ data/story/flags.json                  |  54 +++++++++
+ scripts/Remiris/Systems/Growth.cs      |   2 +-
+ scripts/Remiris/Systems/Property.cs    |   5 +-
+ scripts/Remiris/Systems/Purse.cs       |   6 +-
+ scripts/Remiris/Systems/SystemsBoot.cs |   1 +
+ scripts/Remiris/Systems/SystemsData.cs |   1 +
+ scripts/Remiris/Systems/Wealth.cs      | 150 +++++++++++++++++++++++++
+ tools/gen_progression.py               |  39 ++++++-
+ 11 files changed, 510 insertions(+), 20 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/Wealth.cs
+
+diff --git a/data/economy/prices.json b/data/economy/prices.json
+index ad360d5..eeb5d1f 100644
+--- a/data/economy/prices.json
++++ b/data/economy/prices.json
+@@ -73,9 +73,9 @@
+   "loans": {
+     "capByAct": [
+       500,
+-      500,
+-      1500,
+-      4000
++      1000,
++      5000,
++      15000
+     ],
+     "weeklyInterest": 0.1
+   },
+@@ -83,5 +83,72 @@
+     "bundleWorth": 60,
+     "chargedCrystalWorth": 25
+   },
+-  "deathCost": 0
++  "deathCost": 0,
++  "wealth": {
++    "source": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge",
++    "tiers": [
++      {
++        "id": "poor",
++        "from": 0
++      },
++      {
++        "id": "getting_by",
++        "from": 500
++      },
++      {
++        "id": "comfortable",
++        "from": 3000,
++        "flag": "purse.comfortable"
++      },
++      {
++        "id": "wealthy",
++        "from": 8000,
++        "flag": "purse.wealthy"
++      },
++      {
++        "id": "rich",
++        "from": 20000,
++        "flag": "purse.rich"
++      },
++      {
++        "id": "kingly",
++        "from": 100000,
++        "flag": "purse.kingly"
++      }
++    ],
++    "netWorth": "marks + owned property at its sell value (60%) - debts",
++    "flagsNote": "each flag is set the first time net worth crosses its tier and stays set (the story thread's merchant text reads them)"
++  },
++  "verge": {
++    "source": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge",
++    "markWorth": 0.667,
++    "what": "Outside the city (the Verge) a city mark buys less: sellers there ask price / markWorth, and pay price / markWorth for what you sell. Same coin everywhere.",
++    "traderBuyRate": 0.85,
++    "traderKinds": [
++      "trade_good"
++    ],
++    "carts": [
++      {
++        "id": "pack",
++        "price": 0,
++        "carries": 300
++      },
++      {
++        "id": "mule",
++        "price": 400,
++        "carries": 1500
++      },
++      {
++        "id": "cart",
++        "price": 2500,
++        "carries": 6000
++      },
++      {
++        "id": "caravan",
++        "price": 10000,
++        "carries": 20000
++      }
++    ],
++    "tradeRun": "Carry city goods (food, crystal, metal, cloth, medicine) to a Verge trader: they pay traderBuyRate x price / markWorth x their supply mult, so short or scarce goods there are the profit (model about 25% a run net of risk)."
++  }
+ }
+diff --git a/data/home/property.json b/data/home/property.json
+index 20b8c24..58214ab 100644
+--- a/data/home/property.json
++++ b/data/home/property.json
+@@ -316,7 +316,7 @@
+     {
+       "id": "estate",
+       "kind": "home",
+-      "price": 10000,
++      "price": 20000,
+       "usuallyLoan": true,
+       "gives": [
+         "house_standing",
+@@ -326,7 +326,7 @@
+       "districts": [
+         "crown_terraces"
+       ],
+-      "upkeepWeek": 100
++      "upkeepWeek": 200
+     }
+   ],
+   "businesses": [
+@@ -353,8 +353,8 @@
+       "kind": "business",
+       "price": 2500,
+       "incomeWeek": [
+-        80,
+-        150
++        150,
++        250
+       ],
+       "dependsOn": {
+         "supply": "metal",
+@@ -371,8 +371,8 @@
+       "kind": "business",
+       "price": 5000,
+       "incomeWeek": [
+-        120,
+-        200
++        300,
++        500
+       ],
+       "dependsOn": {
+         "calmStreets": true,
+@@ -386,6 +386,62 @@
+         "old_castle_town"
+       ],
+       "upkeepWeek": 50
++    },
++    {
++      "id": "trading_house",
++      "kind": "business",
++      "price": 12000,
++      "incomeWeek": [
++        800,
++        1200
++      ],
++      "dependsOn": {
++        "supply": "cloth",
++        "raidsCut": 0.3
++      },
++      "districts": [
++        "inkward",
++        "civic_heart"
++      ],
++      "upkeepWeek": 100,
++      "note": "buys and sells for the Verge; its caravans need the roads"
++    },
++    {
++      "id": "shipping_charter",
++      "kind": "business",
++      "price": 30000,
++      "incomeWeek": [
++        2000,
++        3000
++      ],
++      "dependsOn": {
++        "supply": "crystal",
++        "raidsCut": 0.5
++      },
++      "districts": [
++        "veinworks",
++        "old_castle_town"
++      ],
++      "upkeepWeek": 250,
++      "note": "a share in the Saltmouth boats; raids and storms cut it"
++    },
++    {
++      "id": "counting_house",
++      "kind": "business",
++      "price": 50000,
++      "incomeWeek": [
++        3000,
++        4000
++      ],
++      "dependsOn": {
++        "act4Cut": 0.5
++      },
++      "districts": [
++        "civic_heart",
++        "crown_terraces"
++      ],
++      "upkeepWeek": 400,
++      "note": "lends to the city's houses; the king's own bankers sit here"
+     }
+   ],
+   "incomeScale": {
+@@ -411,5 +467,6 @@
+     "owned": "home.owned.<id>.<district>",
+     "debt": "ws.debt.<house>",
+     "income": "ws.home.income_week"
+-  }
++  },
++  "economyScale": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge. Estate 20,000 (rich). Business tiers run to the counting house at 50,000, so a money player can reach the king's 100,000 (model: tools/gen_progression.py merchant())."
+ }
+diff --git a/data/progression/growth.json b/data/progression/growth.json
+index 78f3d22..29360c0 100644
+--- a/data/progression/growth.json
++++ b/data/progression/growth.json
+@@ -80,7 +80,7 @@
+     "respecsPerAct": 1
+   },
+   "attributes": {
+-    "damagePerPoint": 0.007,
++    "damagePerPoint": 0.018,
+     "weaponStat": {
+       "Slash": "Might",
+       "Blunt": "Might",
+@@ -285,6 +285,128 @@
+         "secondWeaponGrade": 4,
+         "home": "townhouse"
+       }
+-    ]
++    ],
++    "wealthScale": "rich 20,000, kingly 100,000 [Oriid Direct - 20:44 - 12/03/2026]",
++    "merchant": {
++      "keen (+8 days an act)": [
++        {
++          "act": "1",
++          "days": 5,
++          "bank": 386,
++          "netWorth": 386,
++          "businesses": [],
++          "cart": "pack"
++        },
++        {
++          "act": "2",
++          "days": 16,
++          "bank": 2605,
++          "netWorth": 2965,
++          "businesses": [
++            "market_stall"
++          ],
++          "cart": "mule"
++        },
++        {
++          "act": "3",
++          "days": 18,
++          "bank": 2359,
++          "netWorth": 7219,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern"
++          ],
++          "cart": "cart"
++        },
++        {
++          "act": "4",
++          "days": 15,
++          "bank": 8074,
++          "netWorth": 12934,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern"
++          ],
++          "cart": "caravan"
++        },
++        {
++          "act": "5",
++          "days": 6,
++          "bank": 7095,
++          "netWorth": 19155,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern",
++            "trading_house"
++          ],
++          "cart": "caravan"
++        }
++      ],
++      "devoted (+20 days an act)": [
++        {
++          "act": "1",
++          "days": 5,
++          "bank": 386,
++          "netWorth": 386,
++          "businesses": [],
++          "cart": "pack"
++        },
++        {
++          "act": "2",
++          "days": 28,
++          "bank": 3448,
++          "netWorth": 5308,
++          "businesses": [
++            "market_stall",
++            "workshop"
++          ],
++          "cart": "mule"
++        },
++        {
++          "act": "3",
++          "days": 30,
++          "bank": 11925,
++          "netWorth": 16785,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern"
++          ],
++          "cart": "caravan"
++        },
++        {
++          "act": "4",
++          "days": 27,
++          "bank": 28310,
++          "netWorth": 58370,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern",
++            "trading_house",
++            "shipping_charter"
++          ],
++          "cart": "caravan"
++        },
++        {
++          "act": "5",
++          "days": 10,
++          "bank": 15695,
++          "netWorth": 75755,
++          "businesses": [
++            "market_stall",
++            "workshop",
++            "tavern",
++            "trading_house",
++            "shipping_charter",
++            "counting_house"
++          ],
++          "cart": "caravan"
++        }
++      ]
++    }
+   }
+ }
+diff --git a/data/story/flags.json b/data/story/flags.json
+index fcb8376..53a73f4 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -568,6 +568,12 @@
+    "type": "value",
+    "setBy": "Systems/WorldMap.cs",
+    "note": "map.fog: the revealed fog cells, a base64 bitset (world map thread 12/04)"
++  },
++  {
++   "prefix": "purse.",
++   "type": "flag",
++   "setBy": "Systems/Wealth.cs (Note)",
++   "note": "purse.comfortable / wealthy / rich / kingly: net worth first crossed 3,000 / 8,000 / 20,000 / 100,000 (Oriid 12/03)"
+   }
+  ],
+  "renames": [
+@@ -593,6 +599,54 @@
+   }
+  ],
+  "flags": [
++  {
++   "name": "act4.districts_dark",
++   "type": "flag",
++   "set_by": [
++    "quest_talk"
++   ],
++   "read_by": [],
++   "from": [
++    "story"
++   ],
++   "note": "Act 4 District Price: the Ring districts have gone dark (story thread quest talk)"
++  },
++  {
++   "name": "almoner.ledger.found",
++   "type": "flag",
++   "set_by": [
++    "quest_talk"
++   ],
++   "read_by": [],
++   "from": [
++    "story"
++   ],
++   "note": "the Almoner's ledger found (story thread quest talk)"
++  },
++  {
++   "name": "companion.rhen.herd_rights",
++   "type": "flag",
++   "set_by": [
++    "quest_talk"
++   ],
++   "read_by": [],
++   "from": [
++    "story"
++   ],
++   "note": "Rhen's companion test: herd rights (story thread quest talk)"
++  },
++  {
++   "name": "companion.kaelin.shard_test",
++   "type": "flag",
++   "set_by": [
++    "quest_talk"
++   ],
++   "read_by": [],
++   "from": [
++    "story"
++   ],
++   "note": "Kaelin's companion test: the shard (story thread quest talk)"
++  },
+   {
+    "name": "aging.adult",
+    "type": "flag",
+diff --git a/scripts/Remiris/Systems/Growth.cs b/scripts/Remiris/Systems/Growth.cs
+index 9db690a..f267db5 100644
+--- a/scripts/Remiris/Systems/Growth.cs
++++ b/scripts/Remiris/Systems/Growth.cs
+@@ -34,7 +34,7 @@ public static class Growth
+     public static int[] Levels = Array.Empty<int>();
+     public static int PointsPerLevel = 2, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
+     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
+-    public static float DamagePerPoint = 0.007f, PresencePer = 0.002f, PresenceCap = 0.15f;
++    public static float DamagePerPoint = 0.018f, PresencePer = 0.002f, PresenceCap = 0.15f;
+     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
+     { [WeaponClass.Slash] = Attr.Might, [WeaponClass.Blunt] = Attr.Might, [WeaponClass.Pierce] = Attr.Precision, [WeaponClass.Jab] = Attr.Agility, [WeaponClass.None] = Attr.Might };
+     public static int ExtraHitAt = 2, LinkAt = 4;
+diff --git a/scripts/Remiris/Systems/Property.cs b/scripts/Remiris/Systems/Property.cs
+index 5893744..cf4f198 100644
+--- a/scripts/Remiris/Systems/Property.cs
++++ b/scripts/Remiris/Systems/Property.cs
+@@ -309,14 +309,15 @@ public static class Property
+             WorldState.Set("act", 2);
+             if (!Buy("flat", "parkside") || !Owns("flat", "parkside") || Purse.Marks != 19200) errs.Add("property self-test: buying a flat outright failed");
+             if (Buy("flat", "dustveil")) errs.Add("property self-test: a flat sold where flats are not sold");
+-            if (!Buy("estate", "crown_terraces", loan: true) || Debt("estate", "crown_terraces") != 8000 || Purse.Marks != 17200) errs.Add("property self-test: an estate on a loan did not take a fifth down");
++            int est = Get("estate").Price, down = est / 5, loanWk = (int)MathF.Ceiling((est - down) / (float)LoanWeeks);
++            if (!Buy("estate", "crown_terraces", loan: true) || Debt("estate", "crown_terraces") != est - down || Purse.Marks != 19200 - down) errs.Add("property self-test: an estate on a loan did not take a fifth down");
+             if (!Buy("tavern", "dustveil") || !Buy("rented_room", "lumen_ring")) errs.Add("property self-test: tavern or room purchase failed");
+             // a week with money
+             var l = Week(8, _ => "normal", raidsThisWeek: 1, rng: new Random(2));
+             var tav = Get("tavern");
+             if (l.Income < tav.IncomeMin / 2 || l.Income > tav.IncomeMax / 2 + 1) errs.Add($"property self-test: a raided tavern earned {l.Income}, wanted half of {tav.IncomeMin}-{tav.IncomeMax}");
+             if (l.Upkeep != Get("flat").UpkeepWeek + Get("estate").UpkeepWeek + tav.UpkeepWeek || l.Rent != 50) errs.Add("property self-test: upkeep or rent is off");
+-            if (l.LoanPaid != 800 || Debt("estate", "crown_terraces") != 8000) errs.Add($"property self-test: a loan week paid {l.LoanPaid}, owed {Debt("estate", "crown_terraces")} (wanted 800 / 8000)");
++            if (l.LoanPaid != loanWk || Debt("estate", "crown_terraces") != (int)MathF.Ceiling((est - down) * (1f + WeeklyInterest)) - loanWk) errs.Add($"property self-test: a loan week paid {l.LoanPaid}, owed {Debt("estate", "crown_terraces")} (wanted {loanWk})");
+             // broke: rent lapses, three missed payments seize the estate, never the shelter
+             Purse.Pay(Purse.Marks, "test");
+             for (int w = 0; w < 3; w++) l = Week(15 + 7 * w, _ => "cut_off");
+diff --git a/scripts/Remiris/Systems/Purse.cs b/scripts/Remiris/Systems/Purse.cs
+index e298d1b..1dd834f 100644
+--- a/scripts/Remiris/Systems/Purse.cs
++++ b/scripts/Remiris/Systems/Purse.cs
+@@ -25,6 +25,8 @@ public static class Purse
+     static bool _loaded;
+ 
+     public static event Action<int> Changed;
++    /// <summary>Where-you-are price factor (Systems/Wealth: the Verge's devalued mark). Null or 1 in the city.</summary>
++    public static Func<float> PlaceMult;
+ 
+     public static List<string> Load()
+     {
+@@ -101,7 +103,7 @@ public static class Purse
+         if (!StandingMult.TryGetValue(standing ?? "neutral", out var sm)) sm = 1f;
+         if (sm == null) return null;
+         float su = SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
+-        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value));
++        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value * (PlaceMult?.Invoke() ?? 1f)));
+     }
+ 
+     /// <summary>What a shop (or a fence) pays. Bought back the same day loses a further 10%. Never below the floor.</summary>
+@@ -112,7 +114,7 @@ public static class Purse
+         float r = fence ? FenceBuyRate : ShopBuyRate;
+         if (sameDay) r -= SameDayResaleDrop;
+         r = Math.Max(r, ResaleFloor);
+-        return Math.Max(1, Mathf.RoundToInt(basePrice * r));
++        return Math.Max(1, Mathf.RoundToInt(basePrice * r * (PlaceMult?.Invoke() ?? 1f)));
+     }
+ 
+     /// <summary>Buys an item: pays and gives it. False (nothing changes) if the price can't be paid or the stack is full.</summary>
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index e59b6fd..42be61e 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -13,5 +13,6 @@ public partial class SystemsBoot : Node
+         Shelter.AutoBuild();
+         Growth.Install();   // v9 progression: level table, string growth, smith caps, trust payoffs
+         NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
++        Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
+     }
+ }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 09746aa..1246be6 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -31,6 +31,7 @@ public static class SystemsData
+         errs.AddRange(WorldMap.Validate());
+         errs.AddRange(NgPlus.Validate());
+         errs.AddRange(EndingTracker.Validate());
++        errs.AddRange(Wealth.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+         errs.AddRange(EcologySpawner.Validate());
+diff --git a/scripts/Remiris/Systems/Wealth.cs b/scripts/Remiris/Systems/Wealth.cs
+new file mode 100644
+index 0000000..97408a1
+--- /dev/null
++++ b/scripts/Remiris/Systems/Wealth.cs
+@@ -0,0 +1,150 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>[DRAFT - Claude] progression and loot thread 12/04. Oriid's money scale ([Oriid Direct - 20:44 - 12/03/2026]):
++/// 20,000 is rich, the king is about 100,000, and 100,000 is what a money-minded player aspires to. The city's mark is
++/// the one coin everywhere, worth less in the Verge (outside the city). Reads data/economy/prices.json "wealth" and "verge".
++/// <list type="bullet">
++/// <item><see cref="NetWorth"/>: marks + owned property at sell value - debts. <see cref="Tier"/> names the band; crossing
++/// a tier sets its purse.* flag once (for people's reactions and the story).</item>
++/// <item>In the Verge, prices in marks are price / markWorth (<see cref="Purse.PlaceMult"/>), both ways.</item>
++/// <item><see cref="TradeSale"/>: what a Verge trader pays for city goods (trade runs).</item>
++/// </list></summary>
++public static class Wealth
++{
++    public const string Path = "res://data/economy/prices.json";
++    public record Tier_(string Id, int From, string Flag);
++    public record Cart(string Id, int Price, int Carries);
++    public static readonly List<Tier_> Tiers = new();
++    public static readonly List<Cart> Carts = new();
++    public static readonly HashSet<string> TraderKinds = new();
++    public static float MarkWorth = 0.75f, TraderBuyRate = 0.85f;
++        static readonly HashSet<string> CityRegions = new() { "lucendra", "old_castle" };
++    /// <summary>True when the player stands in the Verge. Default: outside the city regions on the world map.</summary>
++    public static Func<bool> InVerge = DefaultInVerge;
++    static bool _loaded, _installed;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true; Tiers.Clear(); Carts.Clear(); TraderKinds.Clear();
++        if (!Godot.FileAccess.FileExists(Path)) { errs.Add("wealth: prices.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path));
++            var r = doc.RootElement;
++            var w = r.GetProperty("wealth");
++            foreach (var t in w.GetProperty("tiers").EnumerateArray()) Tiers.Add(new(t.GetProperty("id").GetString(), t.GetProperty("from").GetInt32(), t.TryGetProperty("flag", out var fl) ? fl.GetString() : ""));
++            var v = r.GetProperty("verge");
++            MarkWorth = v.GetProperty("markWorth").GetSingle(); TraderBuyRate = v.GetProperty("traderBuyRate").GetSingle();
++            foreach (var k in v.GetProperty("traderKinds").EnumerateArray()) TraderKinds.Add(k.GetString());
++            foreach (var c in v.GetProperty("carts").EnumerateArray()) Carts.Add(new(c.GetProperty("id").GetString(), c.GetProperty("price").GetInt32(), c.GetProperty("carries").GetInt32()));
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { errs.Add("wealth: " + ex.Message); }
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) Godot.GD.PushWarning("[wealth] " + e); }
++
++    /// <summary>Hooks the Verge price factor into the purse and watches for the rich and king thresholds.</summary>
++    public static void Install()
++    {
++        Ensure();
++        Purse.PlaceMult = PlaceMult;
++        if (_installed) return;
++        _installed = true;
++        Purse.Changed += _ => Note();
++    }
++
++    static bool DefaultInVerge()
++    {
++        if (WorldMap.PlayerAt?.Invoke() is not { } p) return false;
++        var reg = WorldMap.RegionAt(p.x, p.z);
++        return reg != null && !CityRegions.Contains(reg.Id);
++    }
++
++    public static float PlaceMult() { Ensure(); return InVerge?.Invoke() == true && MarkWorth > 0 ? 1f / MarkWorth : 1f; }
++
++    public static int NetWorth()
++    {
++        int worth = Purse.Marks;
++        foreach (var (id, place) in Property.Owned())
++        {
++            var d = Property.Get(id);
++            if (d == null || d.Gift || d.RentWeek > 0) continue;
++            worth += (int)(d.Price * 0.6f) - Property.Debt(id, place);
++        }
++        return worth;
++    }
++
++    public static string Tier(int? worth = null)
++    {
++        Ensure();
++        int w = worth ?? NetWorth();
++        string t = Tiers.Count > 0 ? Tiers[0].Id : "poor";
++        foreach (var x in Tiers.OrderBy(x => x.From)) if (w >= x.From) t = x.Id;
++        return t;
++    }
++
++    public static int From(string tier) { Ensure(); return Tiers.FirstOrDefault(x => x.Id == tier)?.From ?? int.MaxValue; }
++
++    /// <summary>Sets each tier's flag (purse.comfortable, purse.wealthy, purse.rich, purse.kingly) the first time net worth
++    /// crosses it. They stay set.</summary>
++    public static void Note()
++    {
++        Ensure();
++        int w = NetWorth();
++        foreach (var t in Tiers) if (t.Flag.Length > 0 && w >= t.From && !StoryFlags.Has(t.Flag)) StoryFlags.Set(t.Flag);
++    }
++
++    static string FlagOf(string tier) => Tiers.FirstOrDefault(x => x.Id == tier)?.Flag ?? "";
++
++    /// <summary>What a Verge trader pays for n of an item: trader rate x price / markWorth x their supply factor.
++    /// Zero for kinds traders don't buy, or in the city (city shops use Purse.SellPrice).</summary>
++    public static int TradeSale(string itemId, int n = 1, string supply = "normal")
++    {
++        Ensure();
++        var d = Items.Get(itemId);
++        if (d == null || !TraderKinds.Contains(d.Kind) || InVerge?.Invoke() != true) return 0;
++        float su = Purse.SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
++        return (int)MathF.Round(d.Price * n * TraderBuyRate / MarkWorth * su);
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (errs.Count > 0) return errs;
++        if (Tiers.Count == 0 || From("rich") != 20000 || From("kingly") != 100000) errs.Add("wealth: rich should be 20,000 and the king's purse 100,000 (Oriid 12/03)");
++        if (MarkWorth <= 0 || MarkWorth > 1) errs.Add("wealth: the Verge's markWorth should be in (0, 1]");
++        var saved = StoryFlags.All.ToList(); var verge = InVerge; var pm = Purse.PlaceMult;
++        try
++        {
++            Install();
++            StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "debt."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Purse.MoneyKey + "=");
++            StoryFlags.ClearPrefix("purse.");
++            InVerge = () => false;
++            int city = Purse.BuyPrice(100) ?? 0;
++            InVerge = () => true;
++            int verge2 = Purse.BuyPrice(100) ?? 0;
++            if (city != 100 || verge2 != (int)MathF.Round(100 / MarkWorth)) errs.Add($"wealth: a 100-mark price should be 100 in the city and {100 / MarkWorth:0} in the Verge (got {city} / {verge2})");
++            InVerge = () => false;
++            Purse.Earn(19000, "test");
++            if (StoryFlags.Has(FlagOf("rich")) || Tier() != "wealthy" || !StoryFlags.Has(FlagOf("comfortable"))) errs.Add("wealth: 19,000 marks should be wealthy, not rich");
++            WorldState.Set("act", 2);
++            Property.Grant("tavern", "dustveil");
++            if (NetWorth() != 19000 + (int)(Property.Get("tavern").Price * 0.6f) || !StoryFlags.Has(FlagOf("rich"))) { Note(); if (!StoryFlags.Has(FlagOf("rich"))) errs.Add("wealth: owning a tavern on 19,000 should make you rich"); }
++            Purse.Earn(100000, "test");
++            if (!StoryFlags.Has(FlagOf("kingly")) || Tier() != "kingly") errs.Add("wealth: 100,000 should be kingly");
++            if (Property.Get("estate")?.Price != From("rich")) errs.Add("wealth: an estate should cost what rich means (20,000)");
++        }
++        catch (Exception ex) { errs.Add("wealth: " + ex.Message); }
++        finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; }
++        return errs;
++    }
++}
+diff --git a/tools/gen_progression.py b/tools/gen_progression.py
+index 91f55ce..60c6d67 100644
+--- a/tools/gen_progression.py
++++ b/tools/gen_progression.py
+@@ -164,6 +164,37 @@ def money(q_marks):
+     return rows
+ 
+ 
++MERCHANT_DAYS = {"keen (+8 days an act)": [0, 8, 8, 8, 4], "devoted (+20 days an act)": [0, 20, 20, 20, 8]}
++PROP = load(os.path.join(ROOT, "data/home/property.json"))
++PRICES = load(os.path.join(ROOT, "data/economy/prices.json"))
++
++
++def merchant(median_rows, extra_days):
++    """Oriid's scale (12/03 8:44 PM ET): rich 20,000, the king about 100,000. A money-minded player on top of the median run:
++    keeps 60% of the median's income, runs city goods to the Verge every second day from Act 2 (about 25% a run net of risk,
++    capped by the cart), buys carts and businesses when the bank is 1.3x the price, and plays extra_days[a] more days per act.
++    Returns (act, days, bank, net worth, businesses, cart) rows. Net worth counts property at its 60% sell value."""
++    bus = [(b["id"], b["price"], sum(b["incomeWeek"]) / 2, b.get("upkeepWeek", 0)) for b in PROP["businesses"]]
++    carts = [(c["price"], c["carries"]) for c in PRICES["verge"]["carts"]]
++    margin = 0.25
++    bank, owned, cart, day, rows = 50.0, [], 0, 0, []
++    for a in range(5):
++        days = DAYS[a] + extra_days[a]
++        per_day = median_rows[a]["income"] / DAYS[a] * 0.6 - LIVING
++        for d in range(days):
++            day += 1
++            bank += per_day
++            if a >= 1 and d % 2 == 1: bank += min(bank * 0.8, carts[cart][1]) * margin
++            if day % 7 == 0: bank += sum(inc - up for i, p, inc, up in bus if i in owned)
++            if a >= 1:
++                while cart + 1 < len(carts) and bank > carts[cart + 1][0] * 1.5: bank -= carts[cart + 1][0]; cart += 1
++                for i, p, inc, up in bus:
++                    if i not in owned and bank > p * 1.3 and (i != "counting_house" or a >= 3): bank -= p; owned.append(i)
++        worth = bank + sum(p * 0.6 for i, p, inc, up in bus if i in owned)
++        rows.append({"act": ACTS[a], "days": days, "bank": int(bank), "netWorth": int(worth), "businesses": list(owned), "cart": PRICES["verge"]["carts"][cart]["id"]})
++    return rows
++
++
+ def main():
+     q_xp, q_marks = quest_income()
+     share, table, at_end, qshare = fit_curve(q_xp)
+@@ -180,9 +211,9 @@ def main():
+             "respecFeeByAct": RESPEC_FEE,
+             "respecsPerAct": 1,
+         },
+-        # Oriid's card (12/04) sets damagePerPoint: "a little" 0.007 (about +30% at L45, half the points in the weapon's stat), "barely" 0, "a lot" 0.018.
++        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): damagePerPoint 0.018, about +80% at L45. Other options were 0.007 and 0.
+         "attributes": {
+-            "damagePerPoint": 0.007,
++            "damagePerPoint": 0.018,
+             "weaponStat": {"Slash": "Might", "Blunt": "Might", "Pierce": "Precision", "Jab": "Agility", "None": "Might"},
+             "presenceDiscountPerPoint": 0.002, "presenceDiscountCap": 0.15,
+         },
+@@ -214,6 +245,8 @@ def main():
+             "hoursByAct": HOURS, "hitsPerHour": HITS_PER_HOUR, "questXpByAct": [round(x) for x in q_xp],
+             "questMarksByAct": [round(x) for x in q_marks], "soulAtActEnd": [{"xp": int(x), "level": l} for x, l in at_end],
+             "questShareOfSoul": round(qshare, 2), "money": rows,
++            "wealthScale": "rich 20,000, kingly 100,000 [Oriid Direct - 20:44 - 12/03/2026]",
++            "merchant": {k: merchant(rows, v) for k, v in MERCHANT_DAYS.items()},
+         },
+     }
+     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+@@ -222,6 +255,8 @@ def main():
+         print(f"use share {share}  quest share of soul {qshare:.0%}")
+         for a, (x, l) in enumerate(at_end): print(f"  act {ACTS[a]}: soul xp {int(x):6d}  level {l:2d} (target {LEVEL_TARGET[a + 1]})")
+         for r in rows: print("  ", r)
++        for k, v in MERCHANT_DAYS.items():
++            print(f"  merchant {k}:", [(r['act'], r['netWorth']) for r in merchant(rows, v)])
+ 
+ 
+ if __name__ == "__main__":
+-- 
+2.43.0
+

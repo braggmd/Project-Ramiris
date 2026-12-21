@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Co-op Tandem Moves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Co-op tandem moves v1 · DRAFT</div><h1>Co-op Tandem Moves</h1>
+<p class="lede">What happens when two players' weave arts land on the same foe. One player's art marks the foe; if the other player's art lands on it within the window, the two powers fuse into a tandem. Seven arts make 28 pairings, each drawn here, with key frames for six. Names and effects follow the co-op thread's tandem list (Coop/TandemArts.cs); the names are still placeholders.</p></header>
+<nav><a href="#read">How a tandem reads</a><a href="#grid">All 28 pairings</a><a href="#keys">Six key tandems</a><a href="#cards">Every tandem</a><a href="#ids">Ids and budget</a></nav>
+
+<h2 id="read">How a tandem reads</h2>
+<div class="card"><div class="spec">
+<div><b>1. The mark</b>Player 1's weave art lands. The foe gets a dashed ring at its feet in that player's seat colour (gold P1, teal P2, as on the split-screen HUD) with a thin ring of the power colour inside. It lasts the tandem window: 0.8 s, and only a different player's art counts. Each foe then has a 4 s cooldown.</div>
+<div><b>2. The answer</b>Player 2 weaves an art into the marked foe. A faint white thread joins the two players for 0.3 s so both know it took, on both halves of the screen.</div>
+<div><b>3. The tandem</b>The two powers fuse into one shape that owns the frame for about 0.6 s, then the statuses it leaves stay on the foes. Either order works; the pair, not the order, picks the tandem. Both players see the banner "Tandem: &lt;name&gt;" and the sting_chase cue plays. The same art from both players makes a Twin, a doubled posture hit.</div>
+<div><b>Readable split-screen</b>Each tandem has one big shape (a ring, a lane, a cloud, a sheet, a column, a tether). Seat colours appear only on the mark and the medals, never in the effect, so the power colours stay true.</div>
+</div><p class="note">No gore: struck foes show fire, frost, water, light or sparks, never blood. Shadow has no weave yet, so it has no tandems.</p></div>
+
+<h2 id="grid">All 28 pairings</h2>
+<div class="card"><canvas id="grid_cv" width="2300" height="1570"></canvas></div>
+
+<h2 id="keys">Six key tandems, three beats each</h2>
+<div id="keys_list"></div>
+
+<h2 id="cards">Every tandem</h2>
+<div id="cards_list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px"></div>
+
+<h2 id="ids">Ids and budget</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Ids</th><th>Rule</th></tr>
+<tr><td>Tandem mark</td><td><code>KT_fx_tandem_mark_p1</code>, <code>KT_fx_tandem_mark_p2</code></td><td>Ground decal ring in the seat colour (P1 #e8b850, P2 #3fb8b0) plus an inner ring tinted to the power. Fades over the window.</td></tr>
+<tr><td>Tandem thread</td><td><code>KT_fx_tandem_thread</code></td><td>White ribbon between the two players, 0.3 s, alpha 0.25. Drawn in both views.</td></tr>
+<tr><td>Tandems</td><td><code>KT_fx_tandem_&lt;pair&gt;</code>, pair = two of py ho vo aq th dr da in that order (for example <code>vo_aq</code>)</td><td>One effect per pair, built from the VFX spec's shaders and masks (Claude/art/VFX_build_spec_v1_OPTION.md). Light: counts toward the shared 2 effect lights; fire tandems toward the 6 fire lights.</td></tr>
+<tr><td>Budget</td><td></td><td>One tandem live per pair of players. Particle cap 500 per tandem, at the split-screen ratio (0.6 PC, 0.5 Deck). Steam and mist block sight for both players equally.</td></tr>
+</table></div>
+<footer>2D stand-ins for the 3D effects. Sources: Claude/systems/Combat_weapons_and_weave_v1_OPTION.md (the seven weave arts), Claude/systems/World_chemistry_v1_OPTION.md (reactions), Claude/art/HUD_menus_title_art_v1_OPTION.md (seat colours), the Power Arts Kit. Names and effects from the co-op thread's TandemArts list (placeholders); looks are DRAFT.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*POWER*/
+</script>
+<script>
+/*TAND*/
+</script>
+<script>
+// matrix
+(function(){const c=document.getElementById('grid_cv').getContext('2d'),W=2300,Hh=1570;sky(c,W,Hh,'#191824','#1e1d2c','#24222f');
+ const ox=250,oy=160,cw=290,ch=186;c.font='700 26px "Bricolage Grotesque",sans-serif';
+ PK.forEach((p,i)=>{c.fillStyle={Draw:'#8a72c8',Aqua:'#7fb0ff'}[p]||PWC[p][0];c.textAlign='center';c.fillText(ARTS[p].art,ox+i*cw+cw/2,oy-30);c.textAlign='right';c.fillText(ARTS[p].art,ox-20,oy+i*ch+ch/2+8)});
+ PK.forEach((a,i)=>PK.forEach((b,j)=>{if(j<i)return;const x=ox+j*cw,y=oy+i*ch,T=TANDEMS[tkey(a,b)];c.fillStyle=i===j?'rgba(255,255,255,.07)':'rgba(255,255,255,.035)';c.fillRect(x+4,y+4,cw-8,ch-8);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=2;c.strokeRect(x+4,y+4,cw-8,ch-8);
+  tGlyph(c,x+cw/2,y+62,34,a,b);c.fillStyle='rgba(255,250,240,.95)';c.textAlign='center';c.font='700 25px "Bricolage Grotesque",sans-serif';c.fillText(T[0],x+cw/2,y+138);c.font='500 17px "JetBrains Mono",monospace';c.fillStyle='rgba(255,250,240,.55)';c.fillText(tkey(a,b).toLowerCase().replace(/(..)(..)/,'$1_$2'),x+cw/2,y+166)}));
+ c.textAlign='left';c.font='600 22px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.7)';c.fillText('Order does not matter: each cell covers both ways round. The diagonal is two players using the same art.',ox,oy+7*ch+50)})();
+// key strips
+const KEYS=[['Volt','Aqua'],['Hoarfrost','Aqua'],['Pyre','Aqua'],['Hoarfrost','Thrum'],['Thrum','Draw'],['Draw','Draw']];
+const kl=document.getElementById('keys_list');
+KEYS.forEach(([a,b])=>{const T=TANDEMS[tkey(a,b)];const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${T[0]}: ${ARTS[a].art} + ${ARTS[b].art}</h3><code>KT_fx_tandem_${tkey(a,b).toLowerCase().replace(/(..)(..)/,'$1_$2')}</code></div>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=640;card.appendChild(cv);const c=cv.getContext('2d');const pw=2300/3;
+ [['1  P1 marks with '+ARTS[a].art,0],['2  P2 answers with '+ARTS[b].art,1],['3  '+T[0],2]].forEach(([t,i])=>{tandemPanel(c,i*pw+6,6,pw-12,628,a,b,{stage:i});c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=2;c.strokeRect(i*pw+7,7,pw-14,626);lab(c,t,i*pw+26,44,'left','700 26px "Bricolage Grotesque",sans-serif')});
+ card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Does</b>${T[1]}</div><div><b>Look</b>${T[2]}</div></div>`);kl.appendChild(card)});
+// every tandem
+const cl=document.getElementById('cards_list');
+PK.forEach((a,i)=>PK.forEach((b,j)=>{if(j<i)return;const T=TANDEMS[tkey(a,b)];const card=document.createElement('div');card.className='card';card.style.margin='0';
+ card.innerHTML=`<div class="hd"><h3>${T[0]}</h3><span class="tier">${ARTS[a].art} + ${ARTS[b].art}</span></div>`;const cv=document.createElement('canvas');cv.width=1000;cv.height=560;card.appendChild(cv);tandemPanel(cv.getContext('2d'),0,0,1000,560,a,b,{stage:2});
+ card.insertAdjacentHTML('beforeend',`<p style="margin:8px 0 0;font-size:14px"><b>Does:</b> ${T[1]}</p><p style="margin:4px 0 0;font-size:14px;color:var(--mute)"><b>Look:</b> ${T[2]}</p>`);cl.appendChild(card)}));
+window.__ready=true;
+</script></body></html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>False Moon Halls Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · The false moon: opening halls v1 · DRAFT</div><h1>False Moon Halls Kit</h1>
+<p class="lede">The environment kit for the halls between the final gate and the window room, the eighth labyrinth. Oriid's rule shapes everything: the player doesn't know they are on a moon, and the first rooms are just a labyrinth. So nothing here shows sky, craters or stars. What changes is the stone. It is black with thin white seams at the gate, pale where the Cult worked it, and white on the ramp, so the halls brighten toward the reveal without saying why. Rooms, sizes and fights follow the story thread's level design; the nave look starts from first_halls.png.</p></header>
+<nav><a href="#m0">Stone and light</a><a href="#m1">Gate nave</a><a href="#m2">The cold door</a><a href="#m3">The Cult's scaffold</a><a href="#m4">The long ramp</a><a href="#m5">The door landing</a><a href="#m6">Pieces</a></nav>
+<div id="list"></div>
+<footer>2D stand-ins. Sources: Claude/story/Level_design_moon_prison_v1_OPTION.md (route, sizes, foes, Cassius at the door, kneel ring, pillars, core_door), Claude/art/Moon_prison_layout_brief_v2_OPTION.md and Moon_prison_concept_v2_OPTION.md (the secret, the halls), /mnt/project-files/art/moon_prison/v2/first_halls.png (black nave, white seams, arches, white doorway), Big Boss Fight Looks v1 (Cassius, the sealed door, kneeling priests), Enemy Tells Kit (thralls, Warden, Skirlers).</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*BOSS*/
+</script>
+<script>
+/*MOON*/
+</script>
+<script>
+const W=2300;const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+function scr(id,title,tg,draw,notes){sec(id,title,tg,1294,c=>{c.save();c.scale(W/1920,W/1920);draw(c);c.restore()},notes)}
+function tg(c,t,x,y,al='left'){c.font='600 22px "Source Sans 3",sans-serif';const w=c.measureText(t).width+20,x0=al==='center'?x-w/2:x-10;c.fillStyle='rgba(14,14,20,.8)';c.fillRect(x0,y-24,w,34);c.fillStyle='#fff';c.textAlign='left';c.fillText(t,x0+10,y)}
+function lab(c,t,x,y,o={}){c.font=(o.f||'600 20px "Source Sans 3",sans-serif');c.fillStyle=o.col||'rgba(255,250,240,.9)';c.textAlign=o.al||'left';c.fillText(t,x,y)}
+
+sec('m0','Stone and light key','black to pale to white; nothing says moon',700,c=>{c.fillStyle='#101018';c.fillRect(0,0,W,700);
+ const S=[['Gate nave and cold door','black stone, white seams',[MH.blk,MH.blk2,MH.blk3],true],['The Cult\'s scaffold','pale stone, black iron, sludge',[MH.pale,MH.pale2,MH.pale3],false],['The long ramp and landing','white stone, the glow ahead',[MH.wht,MH.wht2,MH.wht3],false]];
+ S.forEach((s,i)=>{const x=60+i*740,y=60,w=700,h=360;bands(c,x,y,w,h,[s[2][2],s[2][1],s[2][0]]);if(s[3]){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=mhA(MH.seam,.9);c.lineWidth=3;[.2,.5,.8].forEach(f=>{c.beginPath();c.moveTo(x+w*f,y+20);c.lineTo(x+w*f,y+h-20);c.stroke()});c.restore()}
+  if(i===1){mhSeep(c,x+200,y+40,200,4);mhCatwalk(c,x+60,y+250,560,'whole');mhPool(c,x+480,y+330,200,'slick')}
+  if(i===2){mhHand(c,x+200,y+180,90,PW7[0],true);mhHand(c,x+360,y+180,90,PW7[1],true);mhHand(c,x+520,y+180,90,'#888',false);mhGlow(c,x+w,y+h/2,300,'#ffffff',.25)}
+  lab(c,s[0],x,y+h+50,{f:'700 26px "Source Sans 3",sans-serif'});lab(c,s[1],x,y+h+84,{col:'rgba(255,250,240,.65)'});
+  s[2].forEach((col,j)=>{c.fillStyle=col;c.fillRect(x+j*110,y+h+110,96,40);mono(c,col,x+j*110,y+h+172)})});
+ [['seam',MH.seam],['black iron',MH.iron2],['sludge',MH.sludge],['hardened light',MH.hard],['Dawnlight',MH.dawn]].forEach((s,j)=>{const x=1450+j*160,y=630;c.fillStyle=s[1];c.fillRect(x,y-40,140,24)});
+},'The stone carries the story of the climb. Black seam stone is the First King\'s work and the prison\'s skin; the Cult\'s centuries of work have worn it pale; the ramp is white because the seal\'s light leaks down it. Light comes only from seams, the player\'s Dawnlight and the glow ahead, never from a window or sky. Gravity is lighter from the gate on (jump ×1.3, story thread), with nothing on screen to explain it.');
+function mono(c,t,x,y){c.font='15px "JetBrains Mono",monospace';c.fillStyle='rgba(255,250,240,.7)';c.textAlign='left';c.fillText(t,x,y)}
+
+scr('m1','Room 1: the gate nave','12 × 14 m, Save 1, the seams lead on',c=>{mhNave(c,1920,1080,[MH.blk3,MH.blk2,MH.blk],{n:9,door:'#e8ecff',doorGlow:180});
+ player(c,960,1040,170,{pose:'idle'});mhDawnPool(c,960,1040,220);
+ // the Dawnlight gate shut behind is off camera; a save crystal at the right
+ c.fillStyle=MH.blk3;c.fillRect(1480,900,80,140);mhGlow(c,1520,860,110,'#96C4FF',.4);c.fillStyle='#c8dcff';c.beginPath();c.moveTo(1520,800);c.lineTo(1540,860);c.lineTo(1520,900);c.lineTo(1500,860);c.fill();
+ tg(c,'White seams run the arches and the floor',60,80);tg(c,'Save 1: a plain crystal, like every labyrinth',1380,760);tg(c,'The seams end at a white doorway: the cold door\'s room beyond',600,300);
+},'The first room looks like any King\'s labyrinth nave, as in first_halls.png: black stone, repeating arches and thin white seams along the walls and the floor. The Dawnlight gate shuts softly behind and the player\'s first jump goes a little high. Save 1 is a plain crystal. The seams are the only light, and they lead to a white doorway.');
+
+scr('m2','Room 2: the cold door','20 × 40 m, 10 m high: no lamps, no seams',c=>{c.fillStyle='#050508';c.fillRect(0,0,1920,1080);
+ const P=[[0,'Dark: only your Dawnlight',0],[2,'Held 2 s: two bars lit',0],[3,'Held 3 s: it opens',1]];P.forEach((p,i)=>{const x0=i*640;c.save();c.beginPath();c.rect(x0+6,0,628,1080);c.clip();c.fillStyle='#07070c';c.fillRect(x0,0,640,1080);
+  mhColdDoor(c,x0+80,200,480,640,p[0],p[2]);c.fillStyle='rgba(0,0,0,.85)';c.fillRect(x0,0,640,1080);
+  // light the wall only where the Dawnlight pool reaches
+  c.save();c.beginPath();c.ellipse(x0+320,560,260+p[0]*20,380,0,0,7);c.clip();mhColdDoor(c,x0+80,200,480,640,p[0],p[2]);c.restore();
+  const g=c.createRadialGradient(x0+320,620,60,x0+320,620,420);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');c.fillStyle=g;c.fillRect(x0,0,640,1080);
+  player(c,x0+300,1030,150,{pose:p[0]?'cast':'idle'});mhDawnPool(c,x0+300,1020,200);if(p[0])mhGlow(c,x0+360,820,200,MH.dawn,.35);
+  c.restore();tg(c,p[1],x0+40,60)});
+},'The second room is the first with no light of its own: no lamps, no seams. The player\'s Dawnlight is all there is, and the breathing sound stops when they stand still. Held on the far wall, Dawnlight warms a hidden seam: a tall slit with three cross bars that light one per second. At three seconds the wall parts on the pale stone of the scaffold hall.');
+
+scr('m3','Room 3: the Cult\'s scaffold','30 × 60 m, three levels, cutaway',c=>{bands(c,0,0,1920,1080,[MH.pale3,MH.pale2,MH.pale]);
+ const r=mhR(7);for(let i=0;i<60;i++){c.fillStyle=mhA('#000000',.05+r()*.05);c.fillRect(r()*1920,r()*1080,80+r()*160,6)}
+ [[300,80,240,1],[900,60,300,2],[1500,120,260,3],[700,520,200,5],[1700,520,220,6]].forEach(s=>mhSeep(c,s[0],s[1],s[2],s[3]));
+ // three walks
+ mhCatwalk(c,120,760,1300,'whole');mhCatwalk(c,500,480,1300,'sludged');mhCatwalk(c,200,220,1000,'whole');
+ // ladders
+ [[1400,760,280],[540,480,260]].forEach(l=>{c.strokeStyle=MH.iron;c.lineWidth=5;c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[0],l[1]-l[2]);c.moveTo(l[0]+40,l[1]);c.lineTo(l[0]+40,l[1]-l[2]);c.stroke();c.lineWidth=3;for(let y=l[1];y>l[1]-l[2];y-=30){c.beginPath();c.moveTo(l[0],y);c.lineTo(l[0]+40,y);c.stroke()}});
+ // floor and pools
+ c.fillStyle=MH.pale3;c.fillRect(0,1000,1920,80);mhPool(c,500,1010,320,'slick');mhPool(c,1200,1014,260,'clearing');
+ // foes
+ [[380,1000],[700,1006],[1050,1004],[1500,1006]].forEach(t=>enemy(c,t[0],t[1],95,'thrall','idle'));
+ enemy(c,1000,480,110,'warden','idle');c.save();c.strokeStyle=mhA(MH.draw,.9);c.lineWidth=4;c.beginPath();c.ellipse(1000,482,80,18,0,0,7);c.stroke();c.restore();
+ enemy(c,500,220,95,'skirler','idle');enemy(c,900,220,95,'skirler','idle');
+ // priest's tools and the scaffold log
+ c.fillStyle='#3a2a20';c.fillRect(1640,940,120,60);c.fillStyle='#e8dcc4';c.fillRect(1650,930,100,14);c.fillStyle=MH.iron2;c.fillRect(1600,990,50,8);c.fillRect(1770,986,60,10);
+ player(c,180,1000,110,{pose:'ready'});
+ tg(c,'Top walk: two Skirlers',360,140);tg(c,'First walk: a Warden, Draw ward',860,380);tg(c,'Floor: four thralls, sludge pools (Aqua clears them)',360,1060);tg(c,'The priest\'s tools and the scaffold log',1440,900);tg(c,'Sludge seeps from cracks in the pale stone',1320,80);
+},'The scaffold hall is where Cassius\'s people worked at the seal for centuries: black iron catwalks bolted into pale stone on three levels, ladders between them, and black sludge weeping from the cracks they made. The fight follows the level design: four thralls on the floor, a Warden with a Draw ward on the first walk, two Skirlers on the top walk. Sludge pools slow the player; Aqua clears them (blue rings, then clean stone). A priest\'s worn tools and the scaffold log sit by the far wall to read.');
+
+scr('m4','Room 4: the long ramp','8 × 120 m, rising 24 m, no foes',c=>{mhNave(c,1920,1080,[MH.wht,MH.wht2,MH.wht3],{n:11,hor:.34,seams:false,door:'#ffffff',doorGlow:420,rise:true});
+ const g=c.createLinearGradient(0,1080,0,600);g.addColorStop(0,'rgba(20,26,18,.55)');g.addColorStop(1,'rgba(20,26,18,0)');c.fillStyle=g;c.fillRect(0,600,1920,480);
+ [[180,1040,140],[1700,1050,120],[600,1060,90]].forEach(p=>mhPool(c,p[0],p[1],p[2],'slick'));
+ // seven hand marks along the walls, lit for finished labyrinths
+ const lit=[1,1,1,1,1,0,1];for(let i=0;i<7;i++){const t=Math.pow((7-i)/8,1.4),sd=i%2?1:-1,x=960+sd*(960*t+40),y=380+(600)*t*.55;mhHand(c,x,y,40+80*t,PW7[i],lit[i])}
+ player(c,960,1060,150,{pose:'idle'});
+ tg(c,'Seven hand marks: one per labyrinth finished',60,80);tg(c,'Sludge thins out as the ramp climbs',60,1040);tg(c,'The white glow: the door landing',760,200);
+},'The ramp is the breath before the end: a long climb up white stone toward a white glow, no foes, the sludge thinning to nothing. Seven hand marks set in the walls glow in their labyrinth colours for each labyrinth the player finished; one not finished stays a pale print. The walls are smooth with no seams, so the glow ahead is the only thing to look at.');
+
+scr('m5','Room 5: the door landing','36 × 30 m, Cassius before the sealed door',c=>{bands(c,0,0,1920,700,[MH.wht3,MH.wht2,MH.wht]);c.fillStyle=MH.wht2;c.fillRect(0,700,1920,380);c.strokeStyle=mhA(MH.wht3,.6);c.lineWidth=2;for(let i=0;i<8;i++){c.beginPath();c.moveTo(0,720+i*46);c.lineTo(1920,720+i*46);c.stroke()}
+ sealDoor(c,960,380,250,.15);mhGlow(c,960,380,420,'#fff4d0',.25);
+ mhKneelRing(c,960,760,520,6,[]);
+ [[0,'#7a2030'],[2,'#3a5a4a'],[4,'#5a4a7a']].forEach((k,j)=>{const a=Math.PI+k[0]/5*Math.PI,mx=960+Math.cos(a)*520,my=760+Math.sin(a)*520*.32;kneelFig(c,mx,my+10,90,k[1],'#4a3a30')});
+ mhLightPillar(c,560,900,110,'whole');mhLightPillar(c,1360,900,110,'dragged');mhLightPillar(c,960,1000,100,'whole');
+ cassius(c,960,800,150);player(c,400,1050,150,{pose:'ready'});
+ mhRetryStone(c,180,1060,110);
+ tg(c,'The sealed door: light leaks round its seam',1150,160);tg(c,'Kneel ring: spared priests wait on its marks',1300,690);tg(c,'Three low pillars of hardened light for cover',1300,1060);tg(c,'core_door: the retry stone',60,900);
+},'Cassius waits at the top of the ramp in front of the sealed door of the last room, as in Big Boss Fight Looks v1. The landing is white stone with a ring of six kneel marks before the door: spared priests kneel there when the fight starts, and he spends them one by one. Three low pillars of hardened light give cover from the duel\'s heavy cuts and the seal\'s pull (the right pillar shows the drag). The retry stone, core_door, stands where the ramp meets the landing.');
+
+sec('m6','Pieces','states for the build',1000,c=>{c.fillStyle='#14141c';c.fillRect(0,0,W,1000);
+ ['whole','sludged','cut'].forEach((s,i)=>{const x=60+i*380;c.fillStyle=MH.pale2;c.fillRect(x-20,60,360,220);mhCatwalk(c,x,200,320,s);lab(c,'Catwalk: '+s,x,320)});
+ ['slick','clearing','clean'].forEach((s,i)=>{const x=1240+i*350;c.fillStyle=MH.pale;c.fillRect(x-20,60,330,220);mhPool(c,x+145,190,260,s);lab(c,'Sludge pool: '+s,x,320)});
+ for(let i=0;i<7;i++){const x=120+i*150;c.fillStyle=MH.wht2;c.fillRect(x-60,400,120,180);mhHand(c,x,500,70,PW7[i],i!==5)}lab(c,'Hand marks: one per labyrinth, pale print when not finished',60,630);
+ ['whole','dragged','spent'].forEach((s,i)=>{const x=1300+i*300;c.fillStyle=MH.wht3;c.fillRect(x-110,400,260,200);mhLightPillar(c,x,580,150,s);lab(c,'Light pillar: '+s,x-100,630)});
+ [0,1,2,3].forEach(i=>{const x=60+i*300;mhColdDoor(c,x,700,240,220,i,i===3?1:0);lab(c,i<3?'Cold door, held '+i+' s':'Cold door, open',x,960)});
+ c.fillStyle=MH.wht;c.fillRect(1300,700,300,240);mhRetryStone(c,1450,920,160);lab(c,'Retry stone (core_door)',1300,960);
+ c.fillStyle=MH.pale;c.fillRect(1700,700,300,240);mhSeep(c,1820,720,200,9);mhSeep(c,1900,740,160,10);lab(c,'Seeping crack',1700,960);
+},'Each piece with the states the build needs. Catwalks can carry sludge, and a cut one hangs from its last bolt. Sludge pools go slick, clearing (Aqua) and clean. Hand marks are lit or a pale print. Light pillars are whole, dragged by the seal\'s pull, or spent. The cold door\'s seam lights one bar per second held, then parts. The retry stone and the seeping crack have one state each.');
+
+const L=document.getElementById('list');
+function build(){SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});window.__ready=true}
+Promise.race([document.fonts.load('600 20px "Source Sans 3"'),new Promise(r=>setTimeout(r,1200))]).then(build,build);
+</script>
+</body></html>

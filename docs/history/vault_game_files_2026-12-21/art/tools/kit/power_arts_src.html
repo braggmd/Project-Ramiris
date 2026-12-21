@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Arts Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.2)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Power arts kit v1 · DRAFT</div><h1>Power Arts Kit</h1>
+<p class="lede">The art for weaving powers into weapon strings, Oriid's pick. While a string runs, press the power hand and the next swing becomes that power's art. Each of the seven arts is drawn here in three beats with a top-down read, and the four casts coming back (Load, Shroud, Weld prop, Careless flare) are drawn after them.</p></header>
+<nav><a href="#rules">How a weave reads</a><a href="#arts">Seven weave arts</a><a href="#casts">Four returning casts</a><a href="#ids">Ids and budget</a></nav>
+
+<h2 id="rules">How a weave reads</h2>
+<div class="card"><div class="spec">
+<div><b>Beat 1: the string</b>A plain swing. The trail colour comes from the weapon family (Slash amber, Pierce cool blue, Jab violet ticks, Blunt rust), as in the Combat Art Kit.</div>
+<div><b>Beat 2: the press</b>The off hand flares in the power colour for 2 frames and the blade takes a thin tint along its edge. That flare is the player's only cue that the 14 energy went in.</div>
+<div><b>Beat 3: the art</b>The next swing is replaced, not layered: the element shape owns the frame and the family trail drops out. On the finisher step the art keeps the finisher's weight and camera shake.</div>
+<div><b>Readable at 25 m</b>Every art has one big shape (a crescent, a ring, a line, a wave, rings, a tether, a fan) that reads in silhouette before the colour does.</div>
+</div><p class="note">Colours are the locked power hexes. No gore: struck people show light, frost, water or sparks, never blood. Shadow has no weave yet; it waits on its sheet.</p></div>
+
+<h2 id="arts">Seven weave arts</h2>
+<div id="arts_list"></div>
+
+<h2 id="casts">Four returning casts</h2>
+<p class="note">Oriid's card 12/03: bring all four back. A single cast while crouched fires the power's second cast, so the wheel and hand slots stay the same. Careless flare is a passive drawback on Dawnlight's full-charge Mend.</p>
+<div id="casts_list"></div>
+
+<h2 id="ids">Ids and budget</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Ids</th><th>Rule</th></tr>
+<tr><td>Weave arts</td><td><code>KT_fx_weave_&lt;power&gt;</code></td><td>One effect per power, played on the swing that replaces the string step. Scales with the weapon reach. Finisher version adds 20 percent size and the finisher shake.</td></tr>
+<tr><td>Weave press</td><td><code>KT_fx_weave_press_&lt;power&gt;</code></td><td>Off-hand flare (2 frames) and blade-edge tint (until the art lands).</td></tr>
+<tr><td>Foe marks</td><td><code>KT_fx_status_&lt;name&gt;</code></td><td>Reuses the status looks from the Combat Art Kit: Burning, Chilled, Charged, Soaked, Rattled, Gripped, Dazzled and Revealed.</td></tr>
+<tr><td>Returning casts</td><td><code>KT_fx_cast_load</code>, <code>KT_fx_cast_shroud</code>, <code>KT_fx_cast_weld</code>, <code>KT_post_careless_flare</code></td><td>Load is silent and small on purpose. Shroud is one dome mesh with a rim particle ring. Weld is a ring decal set. Careless flare is a screen post effect, not a world effect.</td></tr>
+<tr><td>Budget</td><td></td><td>At most one weave art on screen per player plus companions' arts at half size. Particle cap 400 per art; flame and frost decals fade in 1.5 s. Stays inside the street budget (600 draw calls PC, 400 Deck).</td></tr>
+</table></div>
+<footer>2D stand-ins for the 3D effects. Sources: Claude/systems/Combat_weapons_and_weave_v1_OPTION.md (weave table, the four casts), the powers depth pass (statuses), the Combat Art Kit (families, hit effects). Names and numbers are DRAFT.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*POWER*/
+</script>
+<script>
+const FAMOF={Pyre:'Slash',Hoarfrost:'Blunt',Volt:'Pierce',Aqua:'Slash',Thrum:'Blunt',Draw:'Pierce',Dawnlight:'Slash'};
+const al=document.getElementById('arts_list');
+Object.keys(ARTS).forEach(pw=>{const A=ARTS[pw],[a,b]=PWC[pw];const card=document.createElement('div');card.className='card';
+ card.innerHTML=`<div class="hd"><h3><span class="sw" style="background:${a}"></span><span class="sw" style="background:${b}"></span>${pw}: ${A.art}</h3><code>KT_fx_weave_${pw.toLowerCase()}</code></div>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=560;card.appendChild(cv);weaveStrip(cv.getContext('2d'),2300,560,pw,FAMOF[pw]);
+ card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Does</b>${A.does}</div><div><b>Look</b>${A.look}</div><div><b>Timing</b>${A.time}. Shown on a ${FAMOF[pw]} string; the art looks the same on any weapon family.</div></div>`);al.appendChild(card)});
+const CASTS=[['load','Volt: Load',castLoad,'Quietly loads charge onto the target: 1 stack light, 3 heavy, no damage. Shock and the Discharge sync strike spend it.','Thin violet bands around the target, one per stack, with a small spark where each band closes. No flash and no sound the foe can hear, so it works from stealth.'],
+ ['shroud','Dawnlight: Shroud',castShroud,'A darkness volume at the aim point, 4 m across, x0.75 to x1.25 by charge, for 6 s. It hides whoever stands in it.','A near-black dome with warm Dawnlight motes on its rim, so it never reads as Shadow (Shadow keeps its violet rim). Inside, figures drop to a faint shape.'],
+ ['weld','Thrum: Weld prop',castWeld,'Locks a loose prop in place for 10 s. A living foe is pinned for 1.2 to 2.8 s.','Teal ring staples around the prop or the foe\'s feet. A welded prop hangs exactly where it was, even mid-fall, with a faint dashed line to where it would land.'],
+ ['flare','Dawnlight: Careless flare',castFlare,'A full-charge Mend dims your own sight for 1.5 s.','A screen effect only: white-gold glare in the centre, dark vignette at the edges, foes blur to shapes. Companions and foes see nothing special.']];
+const cl=document.getElementById('casts_list');
+CASTS.forEach(([id,n,fn,does,look])=>{const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${n}</h3><code>${id==='flare'?'KT_post_careless_flare':'KT_fx_cast_'+id}</code></div>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=600;card.appendChild(cv);fn(cv.getContext('2d'),2300,600);card.insertAdjacentHTML('beforeend',`<div class="spec"><div><b>Does</b>${does}</div><div><b>Look</b>${look}</div></div>`);cl.appendChild(card)});
+window.__ready=true;
+</script></body></html>

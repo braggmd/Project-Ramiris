@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Lockdown gate between the Citadel stair and the shelter. Katrina hands the child over.
+  "id": "pro_lockdown_gate",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gate Guard",
+      "line": "Another one? That's the last we take. Horn's gone twice.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Katrina",
+      "line": "This one's bitten. Find them a cot near the stove, and keep their hand on it.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Gate Guard",
+      "line": "Through there, small one. Mind the step."
+    }
+  ]
+}

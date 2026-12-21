@@ -1,0 +1,2583 @@
+From 36985791c0b7a3a3fc18bc3bdbc2a63e98f7084a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 05:38:44 +0000
+Subject: [PATCH] NG+ quest remixes and quest state through saves
+
+- QuestRemix (data/progression/quest_remix.json, tools/gen_quest_remix.py):
+  from the second life about half of 43 side quests take one remix, by the
+  run and the quest id (a new set each life, the same on a reload): an
+  ambush fight before the hand-in (enc_ngp_*), opening an act early, or
+  richer pay. Story quests never remix. A quest at its hand-in never gains
+  a step behind it.
+- Saves: SaveV2.FlagsLoaded after a world load; companion talks handed but
+  not ended are owed in the save (ws talks.owed) and come back as pending,
+  so a save between a one-off trigger and its talk no longer stalls a
+  personal quest; tree tiers and party flags resync; remixes reapply with
+  the save's run. New flag prefixes registered in flags.json.
+- Test: mid-quest save and load, co-op split, an old v1 save.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/encounters/enc_ngp_az_behemoth.json      |  30 ++
+ data/encounters/enc_ngp_az_reef_warden.json   |  30 ++
+ data/encounters/enc_ngp_az_siren.json         |  30 ++
+ data/encounters/enc_ngp_az_sky_whale.json     |  30 ++
+ data/encounters/enc_ngp_rc_appr.json          |  30 ++
+ data/encounters/enc_ngp_rc_dam.json           |  30 ++
+ data/encounters/enc_ngp_rc_foal.json          |  30 ++
+ data/encounters/enc_ngp_rc_ford.json          |  30 ++
+ data/encounters/enc_ngp_rc_heal.json          |  30 ++
+ data/encounters/enc_ngp_rc_lake.json          |  30 ++
+ data/encounters/enc_ngp_rc_mouth.json         |  30 ++
+ data/encounters/enc_ngp_rc_obs.json           |  30 ++
+ data/encounters/enc_ngp_rc_path.json          |  30 ++
+ data/encounters/enc_ngp_rc_post.json          |  30 ++
+ data/encounters/enc_ngp_rc_road.json          |  30 ++
+ data/encounters/enc_ngp_rc_shrine.json        |  30 ++
+ data/encounters/enc_ngp_rc_storm.json         |  30 ++
+ data/encounters/enc_ngp_rf_sq_forgets.json    |  30 ++
+ data/encounters/enc_ngp_rf_sq_hungry.json     |  30 ++
+ data/encounters/enc_ngp_rf_sq_left.json       |  30 ++
+ data/encounters/enc_ngp_rf_sq_snares.json     |  30 ++
+ data/encounters/enc_ngp_rf_sq_stores.json     |  30 ++
+ data/encounters/enc_ngp_sq_crown_credit.json  |  34 ++
+ data/encounters/enc_ngp_sq_crown_garden.json  |  34 ++
+ data/encounters/enc_ngp_sq_crown_son.json     |  34 ++
+ data/encounters/enc_ngp_sq_dust_fence.json    |  34 ++
+ data/encounters/enc_ngp_sq_dust_lamps.json    |  34 ++
+ data/encounters/enc_ngp_sq_dust_stair.json    |  34 ++
+ data/encounters/enc_ngp_sq_ink_copyist.json   |  34 ++
+ data/encounters/enc_ngp_sq_ink_pages.json     |  34 ++
+ data/encounters/enc_ngp_sq_ink_reading.json   |  34 ++
+ data/encounters/enc_ngp_sq_lumen_arcade.json  |  34 ++
+ data/encounters/enc_ngp_sq_lumen_halo.json    |  34 ++
+ data/encounters/enc_ngp_sq_lumen_hours.json   |  34 ++
+ data/encounters/enc_ngp_sq_spine_bell.json    |  34 ++
+ data/encounters/enc_ngp_sq_spine_kit.json     |  34 ++
+ data/encounters/enc_ngp_sq_spine_names.json   |  34 ++
+ data/encounters/enc_ngp_sq_vein_gate.json     |  34 ++
+ data/encounters/enc_ngp_sq_vein_shift.json    |  34 ++
+ data/encounters/enc_ngp_sq_vein_whistle.json  |  34 ++
+ data/encounters/enc_ngp_sq_warren_bread.json  |  34 ++
+ .../encounters/enc_ngp_sq_warren_shelter.json |  34 ++
+ data/encounters/enc_ngp_sq_warren_walls.json  |  34 ++
+ data/progression/quest_remix.json             | 315 ++++++++++++++++++
+ data/story/flags.json                         |  54 +++
+ scripts/Remiris/Levels/WorldSaves.cs          |   1 +
+ scripts/Remiris/Story/QuestLog.cs             |   3 +
+ scripts/Remiris/Systems/CompanionTalks.cs     |  26 +-
+ scripts/Remiris/Systems/ElementTrees.cs       |   1 +
+ scripts/Remiris/Systems/QuestRemix.cs         | 138 ++++++++
+ scripts/Remiris/Systems/SaveV2.cs             |   5 +
+ scripts/Remiris/Systems/SystemsBoot.cs        |   3 +-
+ scripts/Remiris/Systems/SystemsData.cs        |   3 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |  67 ++++
+ tools/gen_quest_remix.py                      |  64 ++++
+ 55 files changed, 2051 insertions(+), 3 deletions(-)
+ create mode 100644 data/encounters/enc_ngp_az_behemoth.json
+ create mode 100644 data/encounters/enc_ngp_az_reef_warden.json
+ create mode 100644 data/encounters/enc_ngp_az_siren.json
+ create mode 100644 data/encounters/enc_ngp_az_sky_whale.json
+ create mode 100644 data/encounters/enc_ngp_rc_appr.json
+ create mode 100644 data/encounters/enc_ngp_rc_dam.json
+ create mode 100644 data/encounters/enc_ngp_rc_foal.json
+ create mode 100644 data/encounters/enc_ngp_rc_ford.json
+ create mode 100644 data/encounters/enc_ngp_rc_heal.json
+ create mode 100644 data/encounters/enc_ngp_rc_lake.json
+ create mode 100644 data/encounters/enc_ngp_rc_mouth.json
+ create mode 100644 data/encounters/enc_ngp_rc_obs.json
+ create mode 100644 data/encounters/enc_ngp_rc_path.json
+ create mode 100644 data/encounters/enc_ngp_rc_post.json
+ create mode 100644 data/encounters/enc_ngp_rc_road.json
+ create mode 100644 data/encounters/enc_ngp_rc_shrine.json
+ create mode 100644 data/encounters/enc_ngp_rc_storm.json
+ create mode 100644 data/encounters/enc_ngp_rf_sq_forgets.json
+ create mode 100644 data/encounters/enc_ngp_rf_sq_hungry.json
+ create mode 100644 data/encounters/enc_ngp_rf_sq_left.json
+ create mode 100644 data/encounters/enc_ngp_rf_sq_snares.json
+ create mode 100644 data/encounters/enc_ngp_rf_sq_stores.json
+ create mode 100644 data/encounters/enc_ngp_sq_crown_credit.json
+ create mode 100644 data/encounters/enc_ngp_sq_crown_garden.json
+ create mode 100644 data/encounters/enc_ngp_sq_crown_son.json
+ create mode 100644 data/encounters/enc_ngp_sq_dust_fence.json
+ create mode 100644 data/encounters/enc_ngp_sq_dust_lamps.json
+ create mode 100644 data/encounters/enc_ngp_sq_dust_stair.json
+ create mode 100644 data/encounters/enc_ngp_sq_ink_copyist.json
+ create mode 100644 data/encounters/enc_ngp_sq_ink_pages.json
+ create mode 100644 data/encounters/enc_ngp_sq_ink_reading.json
+ create mode 100644 data/encounters/enc_ngp_sq_lumen_arcade.json
+ create mode 100644 data/encounters/enc_ngp_sq_lumen_halo.json
+ create mode 100644 data/encounters/enc_ngp_sq_lumen_hours.json
+ create mode 100644 data/encounters/enc_ngp_sq_spine_bell.json
+ create mode 100644 data/encounters/enc_ngp_sq_spine_kit.json
+ create mode 100644 data/encounters/enc_ngp_sq_spine_names.json
+ create mode 100644 data/encounters/enc_ngp_sq_vein_gate.json
+ create mode 100644 data/encounters/enc_ngp_sq_vein_shift.json
+ create mode 100644 data/encounters/enc_ngp_sq_vein_whistle.json
+ create mode 100644 data/encounters/enc_ngp_sq_warren_bread.json
+ create mode 100644 data/encounters/enc_ngp_sq_warren_shelter.json
+ create mode 100644 data/encounters/enc_ngp_sq_warren_walls.json
+ create mode 100644 data/progression/quest_remix.json
+ create mode 100644 scripts/Remiris/Systems/QuestRemix.cs
+ create mode 100644 tools/gen_quest_remix.py
+
+diff --git a/data/encounters/enc_ngp_az_behemoth.json b/data/encounters/enc_ngp_az_behemoth.json
+new file mode 100644
+index 00000000..b0a3b90c
+--- /dev/null
++++ b/data/encounters/enc_ngp_az_behemoth.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_az_behemoth",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "4",
++  "quest": "q_az_behemoth",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_az_reef_warden.json b/data/encounters/enc_ngp_az_reef_warden.json
+new file mode 100644
+index 00000000..24973fe4
+--- /dev/null
++++ b/data/encounters/enc_ngp_az_reef_warden.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_az_reef_warden",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_az_reef_warden",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_az_siren.json b/data/encounters/enc_ngp_az_siren.json
+new file mode 100644
+index 00000000..8a1921d3
+--- /dev/null
++++ b/data/encounters/enc_ngp_az_siren.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_az_siren",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_az_siren",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_az_sky_whale.json b/data/encounters/enc_ngp_az_sky_whale.json
+new file mode 100644
+index 00000000..f0e63f24
+--- /dev/null
++++ b/data/encounters/enc_ngp_az_sky_whale.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_az_sky_whale",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_az_sky_whale",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_appr.json b/data/encounters/enc_ngp_rc_appr.json
+new file mode 100644
+index 00000000..a883673b
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_appr.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_appr",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_appr",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_dam.json b/data/encounters/enc_ngp_rc_dam.json
+new file mode 100644
+index 00000000..1ea52a56
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_dam.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_dam",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_dam",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_foal.json b/data/encounters/enc_ngp_rc_foal.json
+new file mode 100644
+index 00000000..93f225de
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_foal.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_foal",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_foal",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_ford.json b/data/encounters/enc_ngp_rc_ford.json
+new file mode 100644
+index 00000000..b5c3c4d7
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_ford.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_ford",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_ford",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_heal.json b/data/encounters/enc_ngp_rc_heal.json
+new file mode 100644
+index 00000000..66f2b739
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_heal.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_heal",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_heal",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_lake.json b/data/encounters/enc_ngp_rc_lake.json
+new file mode 100644
+index 00000000..193fcd3d
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_lake.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_lake",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_lake",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_mouth.json b/data/encounters/enc_ngp_rc_mouth.json
+new file mode 100644
+index 00000000..fb5f4d25
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_mouth.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_mouth",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_mouth",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_obs.json b/data/encounters/enc_ngp_rc_obs.json
+new file mode 100644
+index 00000000..a4ee2375
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_obs.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_obs",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_obs",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_path.json b/data/encounters/enc_ngp_rc_path.json
+new file mode 100644
+index 00000000..b8b0cd6f
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_path.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_path",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_path",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_post.json b/data/encounters/enc_ngp_rc_post.json
+new file mode 100644
+index 00000000..49183a24
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_post.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_post",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_post",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_road.json b/data/encounters/enc_ngp_rc_road.json
+new file mode 100644
+index 00000000..0ec5b540
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_road.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_road",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_rc_road",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_shrine.json b/data/encounters/enc_ngp_rc_shrine.json
+new file mode 100644
+index 00000000..e7b1aa4c
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_shrine.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_shrine",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_shrine",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rc_storm.json b/data/encounters/enc_ngp_rc_storm.json
+new file mode 100644
+index 00000000..88f90378
+--- /dev/null
++++ b/data/encounters/enc_ngp_rc_storm.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rc_storm",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_rc_storm",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rf_sq_forgets.json b/data/encounters/enc_ngp_rf_sq_forgets.json
+new file mode 100644
+index 00000000..4e95a3d7
+--- /dev/null
++++ b/data/encounters/enc_ngp_rf_sq_forgets.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rf_sq_forgets",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_rf_sq_forgets",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rf_sq_hungry.json b/data/encounters/enc_ngp_rf_sq_hungry.json
+new file mode 100644
+index 00000000..75cfe72b
+--- /dev/null
++++ b/data/encounters/enc_ngp_rf_sq_hungry.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rf_sq_hungry",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_rf_sq_hungry",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rf_sq_left.json b/data/encounters/enc_ngp_rf_sq_left.json
+new file mode 100644
+index 00000000..4da8e5e8
+--- /dev/null
++++ b/data/encounters/enc_ngp_rf_sq_left.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rf_sq_left",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "4",
++  "quest": "q_rf_sq_left",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rf_sq_snares.json b/data/encounters/enc_ngp_rf_sq_snares.json
+new file mode 100644
+index 00000000..aecfed24
+--- /dev/null
++++ b/data/encounters/enc_ngp_rf_sq_snares.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rf_sq_snares",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_rf_sq_snares",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_rf_sq_stores.json b/data/encounters/enc_ngp_rf_sq_stores.json
+new file mode 100644
+index 00000000..dee35428
+--- /dev/null
++++ b/data/encounters/enc_ngp_rf_sq_stores.json
+@@ -0,0 +1,30 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_rf_sq_stores",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "3",
++  "quest": "q_rf_sq_stores",
++  "order": "before",
++  "goal": "Something out here caught your scent before you came. Drive it off.",
++  "win": "all_down",
++  "ends_on": "Something out here caught your scent before you came. Drive it off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_crown_credit.json b/data/encounters/enc_ngp_sq_crown_credit.json
+new file mode 100644
+index 00000000..0fedbb3b
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_crown_credit.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_crown_credit",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_crown_credit",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_crown_garden.json b/data/encounters/enc_ngp_sq_crown_garden.json
+new file mode 100644
+index 00000000..cdec2069
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_crown_garden.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_crown_garden",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_crown_garden",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_crown_son.json b/data/encounters/enc_ngp_sq_crown_son.json
+new file mode 100644
+index 00000000..bc281f81
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_crown_son.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_crown_son",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_crown_son",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_dust_fence.json b/data/encounters/enc_ngp_sq_dust_fence.json
+new file mode 100644
+index 00000000..fa2c7b0b
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_dust_fence.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_dust_fence",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_dust_fence",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_dust_lamps.json b/data/encounters/enc_ngp_sq_dust_lamps.json
+new file mode 100644
+index 00000000..e34fc188
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_dust_lamps.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_dust_lamps",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_dust_lamps",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_dust_stair.json b/data/encounters/enc_ngp_sq_dust_stair.json
+new file mode 100644
+index 00000000..8aafd3ad
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_dust_stair.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_dust_stair",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_dust_stair",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_ink_copyist.json b/data/encounters/enc_ngp_sq_ink_copyist.json
+new file mode 100644
+index 00000000..3a2a103b
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_ink_copyist.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_ink_copyist",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_ink_copyist",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_ink_pages.json b/data/encounters/enc_ngp_sq_ink_pages.json
+new file mode 100644
+index 00000000..02905293
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_ink_pages.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_ink_pages",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_ink_pages",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_ink_reading.json b/data/encounters/enc_ngp_sq_ink_reading.json
+new file mode 100644
+index 00000000..adb180c2
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_ink_reading.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_ink_reading",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_ink_reading",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_lumen_arcade.json b/data/encounters/enc_ngp_sq_lumen_arcade.json
+new file mode 100644
+index 00000000..12f1e7c0
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_lumen_arcade.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_lumen_arcade",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_lumen_arcade",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_lumen_halo.json b/data/encounters/enc_ngp_sq_lumen_halo.json
+new file mode 100644
+index 00000000..339db472
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_lumen_halo.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_lumen_halo",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_lumen_halo",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_lumen_hours.json b/data/encounters/enc_ngp_sq_lumen_hours.json
+new file mode 100644
+index 00000000..edc4a802
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_lumen_hours.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_lumen_hours",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_lumen_hours",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_spine_bell.json b/data/encounters/enc_ngp_sq_spine_bell.json
+new file mode 100644
+index 00000000..520b97c7
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_spine_bell.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_spine_bell",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_spine_bell",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_spine_kit.json b/data/encounters/enc_ngp_sq_spine_kit.json
+new file mode 100644
+index 00000000..9224a8d3
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_spine_kit.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_spine_kit",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_spine_kit",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_spine_names.json b/data/encounters/enc_ngp_sq_spine_names.json
+new file mode 100644
+index 00000000..c9bc98d6
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_spine_names.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_spine_names",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_spine_names",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_vein_gate.json b/data/encounters/enc_ngp_sq_vein_gate.json
+new file mode 100644
+index 00000000..21616f06
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_vein_gate.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_vein_gate",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_vein_gate",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_vein_shift.json b/data/encounters/enc_ngp_sq_vein_shift.json
+new file mode 100644
+index 00000000..8805fafb
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_vein_shift.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_vein_shift",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "2",
++  "quest": "q_sq_vein_shift",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_vein_whistle.json b/data/encounters/enc_ngp_sq_vein_whistle.json
+new file mode 100644
+index 00000000..cdca316a
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_vein_whistle.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_vein_whistle",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_vein_whistle",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_warren_bread.json b/data/encounters/enc_ngp_sq_warren_bread.json
+new file mode 100644
+index 00000000..f379d8b6
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_warren_bread.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_warren_bread",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_warren_bread",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_warren_shelter.json b/data/encounters/enc_ngp_sq_warren_shelter.json
+new file mode 100644
+index 00000000..50e7a6c1
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_warren_shelter.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_warren_shelter",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_warren_shelter",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_ngp_sq_warren_walls.json b/data/encounters/enc_ngp_sq_warren_walls.json
+new file mode 100644
+index 00000000..2d588901
+--- /dev/null
++++ b/data/encounters/enc_ngp_sq_warren_walls.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
++{
++  "id": "enc_ngp_sq_warren_walls",
++  "draft": true,
++  "title": "Waiting for you",
++  "act": "1",
++  "quest": "q_sq_warren_walls",
++  "order": "before",
++  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "win": "all_down",
++  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        },
++        {
++          "kind": "handler",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/progression/quest_remix.json b/data/progression/quest_remix.json
+new file mode 100644
+index 00000000..95442711
+--- /dev/null
++++ b/data/progression/quest_remix.json
+@@ -0,0 +1,315 @@
++{
++ "_comment": "[DRAFT - Claude] generated by tools/gen_quest_remix.py (quests thread 12/04). Edit the tool.",
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "fromRun": 2,
++ "share": 0.5,
++ "kinds": [
++  "ambush",
++  "early",
++  "richer"
++ ],
++ "quests": [
++  {
++   "quest": "q_az_behemoth",
++   "ambush": "enc_ngp_az_behemoth",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "3",
++   "richer": ""
++  },
++  {
++   "quest": "q_az_reef_warden",
++   "ambush": "enc_ngp_az_reef_warden",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_az_siren",
++   "ambush": "enc_ngp_az_siren",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "L"
++  },
++  {
++   "quest": "q_az_sky_whale",
++   "ambush": "enc_ngp_az_sky_whale",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "M"
++  },
++  {
++   "quest": "q_rc_appr",
++   "ambush": "enc_ngp_rc_appr",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_dam",
++   "ambush": "enc_ngp_rc_dam",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_foal",
++   "ambush": "enc_ngp_rc_foal",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_ford",
++   "ambush": "enc_ngp_rc_ford",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_heal",
++   "ambush": "enc_ngp_rc_heal",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_lake",
++   "ambush": "enc_ngp_rc_lake",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_mouth",
++   "ambush": "enc_ngp_rc_mouth",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_obs",
++   "ambush": "enc_ngp_rc_obs",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_path",
++   "ambush": "enc_ngp_rc_path",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_post",
++   "ambush": "enc_ngp_rc_post",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_road",
++   "ambush": "enc_ngp_rc_road",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_shrine",
++   "ambush": "enc_ngp_rc_shrine",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rc_storm",
++   "ambush": "enc_ngp_rc_storm",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rf_sq_forgets",
++   "ambush": "enc_ngp_rf_sq_forgets",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "M"
++  },
++  {
++   "quest": "q_rf_sq_hungry",
++   "ambush": "enc_ngp_rf_sq_hungry",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rf_sq_left",
++   "ambush": "enc_ngp_rf_sq_left",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "3",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rf_sq_snares",
++   "ambush": "enc_ngp_rf_sq_snares",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "L"
++  },
++  {
++   "quest": "q_rf_sq_stores",
++   "ambush": "enc_ngp_rf_sq_stores",
++   "ambushGoal": "Something out here caught your scent before you came. Drive it off.",
++   "early": "2",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_crown_credit",
++   "ambush": "enc_ngp_sq_crown_credit",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_crown_garden",
++   "ambush": "enc_ngp_sq_crown_garden",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_crown_son",
++   "ambush": "enc_ngp_sq_crown_son",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_dust_fence",
++   "ambush": "enc_ngp_sq_dust_fence",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_dust_lamps",
++   "ambush": "enc_ngp_sq_dust_lamps",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_dust_stair",
++   "ambush": "enc_ngp_sq_dust_stair",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_ink_copyist",
++   "ambush": "enc_ngp_sq_ink_copyist",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_ink_pages",
++   "ambush": "enc_ngp_sq_ink_pages",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_ink_reading",
++   "ambush": "enc_ngp_sq_ink_reading",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_lumen_arcade",
++   "ambush": "enc_ngp_sq_lumen_arcade",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_lumen_halo",
++   "ambush": "enc_ngp_sq_lumen_halo",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_lumen_hours",
++   "ambush": "enc_ngp_sq_lumen_hours",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_spine_bell",
++   "ambush": "enc_ngp_sq_spine_bell",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_spine_kit",
++   "ambush": "enc_ngp_sq_spine_kit",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_spine_names",
++   "ambush": "enc_ngp_sq_spine_names",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_vein_gate",
++   "ambush": "enc_ngp_sq_vein_gate",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_vein_shift",
++   "ambush": "enc_ngp_sq_vein_shift",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "1",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_vein_whistle",
++   "ambush": "enc_ngp_sq_vein_whistle",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_warren_bread",
++   "ambush": "enc_ngp_sq_warren_bread",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "L"
++  },
++  {
++   "quest": "q_sq_warren_shelter",
++   "ambush": "enc_ngp_sq_warren_shelter",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "M"
++  },
++  {
++   "quest": "q_sq_warren_walls",
++   "ambush": "enc_ngp_sq_warren_walls",
++   "ambushGoal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++   "early": "",
++   "richer": "L"
++  }
++ ]
++}
+diff --git a/data/story/flags.json b/data/story/flags.json
+index e27ff1f9..6d818be2 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -580,6 +580,60 @@
+    "type": "value",
+    "setBy": "Systems/Wealth.cs",
+    "note": "trade.cart (pack/mule/cart/caravan) and trade.cargo.<id> loads carried for Verge trade runs (12/04)"
++  },
++  {
++   "prefix": "works.",
++   "type": "flag",
++   "setBy": "Systems/CityWorks.cs (quests thread 12/04)",
++   "note": "city works stages, building, given, patron, seen"
++  },
++  {
++   "prefix": "ws.works.",
++   "type": "value",
++   "setBy": "Systems/CityWorks.cs (quests thread 12/04)",
++   "note": "paid, stage, build days"
++  },
++  {
++   "prefix": "ever.",
++   "type": "flag",
++   "setBy": "Systems/Completion.cs (quests thread 12/04)",
++   "note": "the life ledger: what earlier lives finished"
++  },
++  {
++   "prefix": "missable.warned.",
++   "type": "flag",
++   "setBy": "Systems/Completion.cs (quests thread 12/04)",
++   "note": "the act's missable warning was shown"
++  },
++  {
++   "prefix": "tree.",
++   "type": "flag",
++   "setBy": "Systems/ElementTrees.cs (quests thread 12/04)",
++   "note": "element tree tiers (tree.<power>.tier<n>)"
++  },
++  {
++   "prefix": "ws.remix.",
++   "type": "value",
++   "setBy": "Systems/QuestRemix.cs (quests thread 12/04)",
++   "note": "the NG+ remix a side quest took this life"
++  },
++  {
++   "prefix": "ws.talks.owed",
++   "type": "value",
++   "setBy": "Systems/CompanionTalks.cs (quests thread 12/04)",
++   "note": "companion talks handed but not yet ended"
++  },
++  {
++   "prefix": "party.with.",
++   "type": "flag",
++   "setBy": "Systems/CompanionTalks.cs (quests thread 12/04)",
++   "note": "companion in the party now"
++  },
++  {
++   "prefix": "ws.place",
++   "type": "value",
++   "setBy": "Systems/CompanionTalks.cs (PlaceWatch) (quests thread 12/04)",
++   "note": "the map place the player is at"
+   }
+  ],
+  "renames": [
+diff --git a/scripts/Remiris/Levels/WorldSaves.cs b/scripts/Remiris/Levels/WorldSaves.cs
+index 9fa9de86..43994080 100644
+--- a/scripts/Remiris/Levels/WorldSaves.cs
++++ b/scripts/Remiris/Levels/WorldSaves.cs
+@@ -213,6 +213,7 @@ public partial class WorldSaves : Node
+         PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
+         PlayTime = s.PlayTime;
+         Remiris.Coop.GuestSaves.Restore(s.SlotRecords);
++        Remiris.Systems.SaveV2.NoteLoaded();   // 12/04: derived quest state resyncs (owed talks, tree tiers, party flags)
+         Loads++;
+         return s.Checkpoint;
+     }
+diff --git a/scripts/Remiris/Story/QuestLog.cs b/scripts/Remiris/Story/QuestLog.cs
+index ff080bf3..26fe7920 100644
+--- a/scripts/Remiris/Story/QuestLog.cs
++++ b/scripts/Remiris/Story/QuestLog.cs
+@@ -221,7 +221,10 @@ public static class QuestLog
+         var talks = new HashSet<string>(Dialogue.Ids());
+         foreach (var id in QuestData.Ids()) { var q = QuestData.Load(id, errors, talks); if (q != null) All[id] = q; }
+         Loaded = true;
++        AfterLoad?.Invoke();
+     }
++    /// <summary>12/04: after the quests load (NG+ quest remixes reshape them here, Systems/QuestRemix).</summary>
++    public static event Action AfterLoad;
+ 
+     public static string Key(string id) => "quest." + id;
+     public static string State(string id) => WorldState.Get(Key(id));
+diff --git a/scripts/Remiris/Systems/CompanionTalks.cs b/scripts/Remiris/Systems/CompanionTalks.cs
+index 0cdbd53a..3663c94a 100644
+--- a/scripts/Remiris/Systems/CompanionTalks.cs
++++ b/scripts/Remiris/Systems/CompanionTalks.cs
+@@ -88,11 +88,34 @@ public static class CompanionTalks
+     {
+         if (string.IsNullOrEmpty(id)) return false;
+         Handed.Add(id);
++        Owed(id, true);   // 12/04 saves: owed until it ends, so a save between hand and end keeps it
+         if (Play != null && Play(id)) return true;
+         if (!Pending.Contains(id)) Pending.Add(id);
+         return true;
+     }
+ 
++    /// <summary>12/04 save robustness: talks handed but not yet ended ride in the save (ws talks.owed). Some come from
++    /// one-off triggers (after a fight, on arrival), so a save or quit between the hand and the end would lose them for
++    /// good and stall a personal quest. <see cref="RestoreOwed"/> puts them back as pending after a load.</summary>
++    public const string OwedKey = "talks.owed";
++    public static List<string> OwedNow() => WorldState.Get(OwedKey).Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
++    static void Owed(string id, bool add)
++    {
++        var l = OwedNow();
++        if (add ? l.Contains(id) : !l.Remove(id)) return;
++        if (add) l.Add(id);
++        WorldState.Set(OwedKey, string.Join(",", l));
++    }
++
++    /// <summary>After a load: every owed talk not yet heard goes back to pending (the game plays them when free).</summary>
++    public static List<string> RestoreOwed()
++    {
++        Pending.Clear();
++        foreach (var id in OwedNow())
++            if (!StoryFlags.Has("scene." + id) && Dialogue.Playable(id)) Pending.Add(id); else Owed(id, false);
++        return Pending.ToList();
++    }
++
+     /// <summary>A rest: the queued reactions and farewells (all of them, they are short), then at most one rule talk.</summary>
+     public static List<string> OnRest(int? act = null)
+     {
+@@ -123,7 +146,7 @@ public static class CompanionTalks
+     public static string OnWalk() { SyncFlags(); var t = Pick("walk"); if (t != null) Hand(t); return t; }
+ 
+     /// <summary>The game took a pending talk (or it ended).</summary>
+-    public static void Took(string id) => Pending.Remove(id);
++    public static void Took(string id) { Pending.Remove(id); Owed(id, false); }
+ 
+     public static void Install()
+     {
+@@ -142,6 +165,7 @@ public static class CompanionTalks
+             OnAfter(id);
+         };
+         PlaceWatch.Arrived += p => OnPlace(p);
++        SaveV2.FlagsLoaded += () => { RestoreOwed(); SyncFlags(); };
+     }
+ 
+     static bool DefaultInFight()
+diff --git a/scripts/Remiris/Systems/ElementTrees.cs b/scripts/Remiris/Systems/ElementTrees.cs
+index 8598d40c..4a7790d4 100644
+--- a/scripts/Remiris/Systems/ElementTrees.cs
++++ b/scripts/Remiris/Systems/ElementTrees.cs
+@@ -52,6 +52,7 @@ public static class ElementTrees
+         _installed = true;
+         Remiris.Skills.Skills.LevelUp += (skill, level) => Note(PowerOfSkill(skill), level);
+         StoryFlags.FlagSet += f => { if (f.StartsWith("carried.")) Note(f[8..], OwnStepTier); };
++        SaveV2.FlagsLoaded += Sync;   // a save from before 12/04 gets its tiers from its skills
+         Sync();
+     }
+ }
+diff --git a/scripts/Remiris/Systems/QuestRemix.cs b/scripts/Remiris/Systems/QuestRemix.cs
+new file mode 100644
+index 00000000..1b1e9e86
+--- /dev/null
++++ b/scripts/Remiris/Systems/QuestRemix.cs
+@@ -0,0 +1,138 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// [DRAFT - Claude] quests thread 12/04: New Game+ quest remixes (data/progression/quest_remix.json, tools/gen_quest_remix.py).
++/// On run 2 and on, about half the side quests take one remix, picked from the run number and the quest id: a different
++/// set each life, the same set on a reload. ambush: a fight (enc_ngp_&lt;quest&gt;) before the hand-in; early: the quest opens
++/// an act sooner; richer: the pay steps up a size. Applied to the loaded quests (QuestLog.AfterLoad) and again after a
++/// rebirth. World value remix.&lt;quest&gt; names the remix for the journal and the story's lines.
++/// </summary>
++public static class QuestRemix
++{
++    public const string DataPath = "res://data/progression/quest_remix.json", AmbushStep = "ngp_ambush";
++    public sealed record Entry(string Quest, string Ambush, string AmbushGoal, string Early, string Richer);
++    public static readonly List<Entry> Entries = new();
++    public static int FromRun = 2;
++    public static float Share = 0.5f;
++    public static string[] Kinds = { "ambush", "early", "richer" };
++    public static Func<int> RunNow = () => Math.Max(1, WorldState.GetInt("ngplus.run", 1));
++    static bool _loaded, _installed, _busy;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true; Entries.Clear();
++        if (!Godot.FileAccess.FileExists(DataPath)) { errs.Add("quest remix: " + DataPath + " not found"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(DataPath));
++            var r = doc.RootElement;
++            FromRun = r.GetProperty("fromRun").GetInt32();
++            Share = r.GetProperty("share").GetSingle();
++            Kinds = r.GetProperty("kinds").EnumerateArray().Select(x => x.GetString()).ToArray();
++            foreach (var e in r.GetProperty("quests").EnumerateArray())
++                Entries.Add(new Entry(e.GetProperty("quest").GetString(), e.GetProperty("ambush").GetString(), e.GetProperty("ambushGoal").GetString(),
++                    e.GetProperty("early").GetString(), e.GetProperty("richer").GetString()));
++        }
++        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("quest remix: " + ex.Message); }
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[quest remix] " + e); }
++
++    static uint Hash(string s) { uint h = 2166136261; foreach (char c in s) { h ^= c; h *= 16777619; } return h; }
++
++    /// <summary>The remix a quest takes on a run ("" = none).</summary>
++    public static string Pick(Entry e, int run)
++    {
++        if (run < FromRun || Kinds.Length == 0) return "";
++        uint h = Hash(e.Quest + "#" + run);
++        if (h % 1000 >= (uint)(Share * 1000)) return "";
++        string k = Kinds[(int)(h / 1000 % (uint)Kinds.Length)];
++        if (k == "early" && e.Early.Length == 0) k = "ambush";
++        if (k == "richer" && e.Richer.Length == 0) k = "ambush";
++        return k;
++    }
++
++    /// <summary>Reshape the loaded quests for this run. Idempotent on freshly loaded quests; returns quest -> remix.</summary>
++    public static Dictionary<string, string> Apply()
++    {
++        Ensure();
++        var done = new Dictionary<string, string>();
++        int run = RunNow();
++        foreach (var f in StoryFlags.All.Where(f => f.StartsWith(WorldState.ValuePrefix + "remix.")).ToList()) StoryFlags.Clear(f);
++        foreach (var e in Entries)
++        {
++            if (!QuestLog.All.TryGetValue(e.Quest, out var q)) continue;
++            string k = Pick(e, run);
++            if (k.Length == 0) continue;
++            switch (k)
++            {
++                case "ambush":
++                    if (q.Steps.Any(s => s.Id == AmbushStep) || q.Steps.Count == 0) break;
++                    // a quest already at (or past) its hand-in keeps it as it was: a mid-quest save never gains a step behind it
++                    if (QuestLog.State(q.Id) == "done" || QuestLog.StepDone(q, q.Steps[^1]) || (q.Steps.Count > 1 && QuestLog.StepDone(q, q.Steps[^2]) && QuestLog.State(q.Id) == "active" && QuestLog.Current(q.Id) == q.Steps[^1])) { k = ""; break; }
++                    q.Steps.Insert(q.Steps.Count - 1, new QuestData.Step(AmbushStep, e.AmbushGoal, new[] { "fight:" + e.Ambush }, ""));
++                    break;
++                case "early":
++                    if (!q.Acts.Contains(e.Early)) q.Acts = new[] { e.Early }.Concat(q.Acts).ToArray();
++                    break;
++                case "richer":
++                    q.Reward.Xp = e.Richer;
++                    if (q.Reward.Marks is "S" or "M") q.Reward.Marks = q.Reward.Marks == "S" ? "M" : "L";
++                    break;
++            }
++            if (k.Length == 0) continue;
++            WorldState.Set("remix." + e.Quest, k);
++            done[e.Quest] = k;
++        }
++        return done;
++    }
++
++    /// <summary>Reload the quests and remix them (after a rebirth changes the run).</summary>
++    public static void Reapply()
++    {
++        if (_busy) return;
++        _busy = true;
++        try { QuestLog.Load(new List<string>()); } finally { _busy = false; }
++    }
++
++    public static void Install()
++    {
++        if (_installed) return;
++        _installed = true;
++        QuestLog.AfterLoad += () => Apply();
++        Remiris.Levels.Rebirth.Applied += _ => Reapply();
++        SaveV2.FlagsLoaded += Reapply;   // the run and the quests' states come with the save
++        if (QuestLog.Loaded && RunNow() >= FromRun) Reapply();
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var encs = new HashSet<string>(Encounters.Ids());
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        foreach (var e in Entries)
++        {
++            if (!QuestLog.All.TryGetValue(e.Quest, out var q)) { errs.Add($"quest remix: {e.Quest} is not a quest"); continue; }
++            if (q.Kind is "main" or "companion" or "labyrinth" or "faction") errs.Add($"quest remix: {e.Quest} is a story quest ({q.Kind}); it must not remix");
++            if (!encs.Contains(e.Ambush)) errs.Add($"quest remix: {e.Quest} ambush {e.Ambush} has no encounter file");
++            if (e.AmbushGoal.Length > Remiris.Shared.Constants.JournalGoalMaxChars) errs.Add($"quest remix: {e.Quest} ambush goal is too long");
++            StoryLint.Line(errs, "quest remix " + e.Quest, e.AmbushGoal);
++        }
++        // every run past the first remixes some quests, and two runs never remix the same set
++        var r2 = Entries.Where(e => Pick(e, 2).Length > 0).Select(e => e.Quest).ToHashSet();
++        var r3 = Entries.Where(e => Pick(e, 3).Length > 0).Select(e => e.Quest).ToHashSet();
++        if (Entries.Count > 0 && (r2.Count == 0 || r2.SetEquals(r3))) errs.Add("quest remix: runs 2 and 3 should each remix a different set");
++        if (Entries.Any(e => Pick(e, 1).Length > 0)) errs.Add("quest remix: the first life must not remix");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SaveV2.cs b/scripts/Remiris/Systems/SaveV2.cs
+index 074cc890..0c77319a 100644
+--- a/scripts/Remiris/Systems/SaveV2.cs
++++ b/scripts/Remiris/Systems/SaveV2.cs
+@@ -24,6 +24,11 @@ public static class SaveV2
+     public const int Current = 3;
+     public const string VersionFlag = "save.v";
+ 
++    /// <summary>12/04: a save's flags are loaded (world load). Systems that keep derived state resync here: element tree
++    /// tiers, owed companion talks, the party flags.</summary>
++    public static event Action FlagsLoaded;
++    public static void NoteLoaded() => FlagsLoaded?.Invoke();
++
+     /// <summary>What the last <see cref="AfterRead"/> did, for the debug overlay and tests.</summary>
+     public static string LastReport { get; private set; } = "";
+ 
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+index 1c0c7669..12b76620 100644
+--- a/scripts/Remiris/Systems/SystemsBoot.cs
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -34,7 +34,8 @@ public partial class SystemsBoot : Node
+         AddChild(new RoadWatch { Name = "RoadWatch" });
+         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
+         CityWorks.Install();
+-        Completion.Install();   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
++        Completion.Install();
++        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
+         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+     }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index affe167b..8083d5db 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -41,7 +41,8 @@ public static class SystemsData
+         errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
+         errs.AddRange(CompanionTalks.Validate());   // 12/04: every companion arc has its beats and a way to play them
+         errs.AddRange(CityWorks.Validate());
+-        errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach   // 12/04: the city works cost 100,000 in all
++        errs.AddRange(Completion.Validate());
++        errs.AddRange(QuestRemix.Validate());   // 12/04: NG+ quest remixes   // 12/04: nothing the record counts is out of reach   // 12/04: the city works cost 100,000 in all
+         errs.AddRange(WorldCodex.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 7850936a..391f8612 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -252,6 +252,8 @@ public partial class CoreLoopTest
+         await CityWorksTests();
+         QuestFlowTests();
+         CompletionTests();
++        QuestRemixTests();
++        QuestSaveTests();
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -863,6 +865,71 @@ public partial class CoreLoopTest
+             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+     }
+ 
++    void QuestSaveTests()
++    {
++        // ---- 12/04 quest state through a save: mid-quest, owed talks, city works, NG+ remixes, co-op split, an old save
++        var flags0 = StoryFlags.All.ToList(); var run0 = QuestRemix.RunNow; var play0 = CompanionTalks.Play;
++        CompanionTalks.Install(); ElementTrees.Install(); QuestRemix.Install();
++        // a life 2 world mid-quest: a side quest at its second step, a work under scaffold, a talk handed but never ended
++        QuestRemix.RunNow = () => WorldState.GetInt("ngplus.run", 1);
++        WorldState.Set("ngplus.run", 2); QuestLog.Load(new List<string>());
++        var remix0 = QuestRemix.Entries.Select(e => WorldState.Get("remix." + e.Quest)).ToList();
++        var sq = QuestLog.All["q_rf_sq_snares"];
++        WorldState.Set(QuestLog.Key(sq.Id), "active"); StoryFlags.Set($"quest.{sq.Id}.step.{sq.Steps[0].Id}");
++        string step0 = QuestLog.Current(sq.Id)?.Id ?? "";
++        WorldState.Set("act", 2); WorldState.Set("works.wells.paid", 2000); WorldState.Set("works.wells.build", 2);
++        CompanionTalks.Play = _ => true; CompanionTalks.Hand("pq_rhen_3");   // the game started it; the save came before it ended
++        Remiris.Skills.Skills.Of("douse").Xp = Remiris.Shared.Constants.SkillLevelXp[6]; ElementTrees.Sync();
++        SaveV2.BeforeWrite();
++        var save = new SaveData { Flags = StoryFlags.All.Where(f => !f.StartsWith("tree.")).ToList() };   // as if written before the tiers existed
++        // co-op: the world keeps quest state, the guest's deeds go to the guest
++        save.Flags.Add("guest.deed.helped_caravan");
++        var bundle = Remiris.Coop.SaveSchema.Migrate(save);
++        bool coop = bundle.World.Flags.Contains(QuestLog.Key(sq.Id) is var k ? WorldState.ValuePrefix + k + "=active" : "") && bundle.World.Flags.Any(f => f.Contains("works.wells.build"))
++                    && !bundle.World.Flags.Any(f => f.StartsWith("guest."));
++        save.Flags.Remove("guest.deed.helped_caravan");
++        // quit, then load
++        StoryFlags.Clear(); CompanionTalks.Pending.Clear(); QuestLog.Load(new List<string>());
++        SaveV2.AfterRead(save); StoryFlags.Load(save.Flags); SaveV2.NoteLoaded();
++        bool mid = QuestLog.State(sq.Id) == "active" && step0.Length > 0 && (QuestLog.Current(sq.Id)?.Id ?? "") == step0;
++        bool works = CityWorks.Building("wells") && CityWorks.BuildDays("wells") == 2 && CityWorks.Paid("wells") == 2000;
++        bool owed = CompanionTalks.Pending.Contains("pq_rhen_3");
++        bool trees = StoryFlags.Has("tree.aqua.tier5") && StoryFlags.Has("tree.aqua.tier6");
++        var remix1 = QuestRemix.Entries.Select(e => WorldState.Get("remix." + e.Quest)).ToList();
++        bool remix = remix1.SequenceEqual(remix0) && remix1.Any(x => x.Length > 0);
++        // an old save (v1, before 12/04): loads, keeps its quests, and the new systems start empty
++        var old = new SaveData { Flags = new List<string> { WorldState.ValuePrefix + QuestLog.Key("q_rf_sq_forgets") + "=active", "labyrinth.rabbit_way", WorldState.ValuePrefix + "act=3" } };
++        StoryFlags.Clear(); SaveV2.AfterRead(old); StoryFlags.Load(old.Flags); SaveV2.NoteLoaded();
++        bool oldSave = QuestLog.State("q_rf_sq_forgets") == "active" && StoryFlags.Has(SaveV2.VersionFlag + "=" + SaveV2.Current)
++                       && CityWorks.StageOf("wells") == 0 && CompanionTalks.Pending.Count == 0 && Completion.Parts().All(p => p.Got <= p.Total);
++        Remiris.Skills.Skills.Of("douse").Xp = 0; CompanionTalks.Play = play0; CompanionTalks.Pending.Clear(); QuestRemix.RunNow = run0;
++        StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
++        Check(coop && mid && works && owed && trees && remix && oldSave,
++            "quest saves: a mid-quest save comes back on the same step with its city works, NG+ remixes and owed companion talks (a talk handed before the save plays after the load), tree tiers fill in for saves made before them, co-op saves keep quest state with the world, and an old save loads with the new systems empty",
++            $"coop={coop} mid={mid} ({step0}) works={works} owed={owed} trees={trees} remix={remix} old={oldSave}", "levels");
++    }
++
++    void QuestRemixTests()
++    {
++        // ---- 12/04 NG+ quest remixes: a different set each life, the same set on a reload, none in the first life
++        var flags0 = StoryFlags.All.ToList(); var run0 = QuestRemix.RunNow;
++        var errs = QuestRemix.Validate();
++        QuestRemix.Install();
++        Dictionary<string, string> At(int run) { QuestRemix.RunNow = () => run; QuestLog.Load(new List<string>()); return QuestRemix.Entries.Where(e => WorldState.Get("remix." + e.Quest).Length > 0).ToDictionary(e => e.Quest, e => WorldState.Get("remix." + e.Quest)); }
++        var r1 = At(1); var r2 = At(2);
++        var amb = r2.FirstOrDefault(kv => kv.Value == "ambush").Key ?? "";
++        bool ambush = amb.Length > 0 && QuestLog.All[amb].Steps[^2].Done[0] == "fight:enc_ngp_" + amb[2..] && QuestLog.All[amb].Steps[^2].Id == QuestRemix.AmbushStep;
++        var early = r2.FirstOrDefault(kv => kv.Value == "early").Key ?? "";
++        bool earlier = early.Length > 0 && QuestLog.All[early].Acts.Length == QuestData.Load(early, new List<string>(), new HashSet<string>(Dialogue.Ids())).Acts.Length + 1;
++        var r2again = At(2); var r3 = At(3);
++        bool lives = r1.Count == 0 && r2.Count >= QuestRemix.Entries.Count / 4 && r2.Count <= QuestRemix.Entries.Count * 3 / 4
++                     && r2again.OrderBy(k => k.Key).SequenceEqual(r2.OrderBy(k => k.Key)) && !r3.Keys.ToHashSet().SetEquals(r2.Keys);
++        QuestRemix.RunNow = run0; StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
++        Check(errs.Count == 0 && ambush && earlier && lives,
++            "NG+ quest remixes: from the second life about half the side quests change (an ambush before the hand-in, opening an act early, or richer pay); a reload keeps the same set, the next life picks another, the first life none, and story quests never remix",
++            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count})", "levels");
++    }
++
+     void CompletionTests()
+     {
+         // ---- 12/04 100% across lives: the life ledger, the new parts, the missable warning, the earnable holes
+diff --git a/tools/gen_quest_remix.py b/tools/gen_quest_remix.py
+new file mode 100644
+index 00000000..a1d1b66d
+--- /dev/null
++++ b/tools/gen_quest_remix.py
+@@ -0,0 +1,64 @@
++#!/usr/bin/env python3
++"""[DRAFT - Claude] quests thread 12/04: New Game+ quest remixes, so a later life does not replay the same side quests.
++Writes data/progression/quest_remix.json and one fight per remixed quest (data/encounters/enc_ngp_<quest>.json).
++
++Fights already remix on NG+ (Systems/NgPlus: wards, Hulk hands, a herald, the run's fresh foe). This remixes the quests
++around them. On a NG+ run (run 2 and on) about half the side quests take one remix, picked from the run number and the
++quest id, so each life gets a different set and a reload the same one (Systems/QuestRemix):
++  ambush   word of you got there first: a fight before the hand-in (city: Cult hands; out in the wild: a thrall pack)
++  early    the trouble started sooner: the quest opens an act earlier
++  richer   the stakes are higher: the pay steps up a size
++Story beats stay as written: the main story, companions, labyrinths, factions, the guarded places, Rabbit Folk story
++quests and the region openers never remix. ws remix.<quest> names the remix (the story thread can voice it).
++Run: python3 tools/gen_quest_remix.py
++"""
++import glob, json, os, re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HEAD = "// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.\n"
++PREFIXES = ("q_sq_", "q_rc_", "q_az_", "q_rf_sq_")
++GOAL = {"city": "Word of you got there first. Someone wants this to fail, and they are waiting.",
++        "wild": "Something out here caught your scent before you came. Drive it off."}
++
++
++def load(p):
++    return json.loads(re.sub(r"^\s*//.*$", "", open(p, encoding="utf-8").read(), flags=re.M))
++
++
++def act_num(a):
++    return {"prologue": 0, "epilogue": 6}.get(a, int(a) if a.isdigit() else -1)
++
++
++def main():
++    m = load(os.path.join(ROOT, "data/world/map.json"))
++    region_of = {p["id"]: p["region"] for p in m["places"]} | {d["id"]: "lucendra" for d in m["districts"]} | {r["id"]: r["id"] for r in m["regions"]}
++    region_of.update({k: region_of.get(v, v) for k, v in m["where"].items()})
++    out = []
++    for p in sorted(glob.glob(os.path.join(ROOT, "data/quests/*.json"))):
++        q = load(p)
++        if not q["id"].startswith(PREFIXES) or len(q.get("steps", [])) < 2: continue
++        acts = [act_num(a) for a in q["acts"] if act_num(a) in range(1, 6)]
++        if not acts: continue
++        region = region_of.get(q.get("where", ""), "lucendra")
++        wild = region != "lucendra"
++        first = min(acts)
++        fight_act = max(first, 2) if wild else first
++        key = q["id"][2:]
++        enc = f"enc_ngp_{key}"
++        waves = ([[{"kind": "thrall_pack", "count": 3}], [{"kind": "thrall_pack", "count": 2}]] if wild and fight_act >= 2
++                 else [[{"kind": "cultist", "count": 2}, {"kind": "handler", "count": 1}], [{"kind": "cultist", "count": 2}]])
++        e = {"id": enc, "draft": True, "title": "Waiting for you", "act": str(fight_act), "quest": q["id"], "order": "before",
++             "goal": GOAL["wild" if wild else "city"], "win": "all_down", "ends_on": GOAL["wild" if wild else "city"],
++             "waves": [{"foes": w} for w in waves]}
++        with open(os.path.join(ROOT, "data/encounters", enc + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(e, indent=2) + "\n")
++        out.append({"quest": q["id"], "ambush": enc, "ambushGoal": e["goal"], "early": str(first - 1) if first >= 2 else "",
++                    "richer": {"S": "M", "M": "L"}.get(q.get("reward", {}).get("xp", "S"), "")})
++    data = {"_comment": "[DRAFT - Claude] generated by tools/gen_quest_remix.py (quests thread 12/04). Edit the tool.",
++            "schemaVersion": 1, "status": "DRAFT", "fromRun": 2, "share": 0.5, "kinds": ["ambush", "early", "richer"], "quests": out}
++    with open(os.path.join(ROOT, "data/progression/quest_remix.json"), "w", encoding="utf-8") as fh:
++        json.dump(data, fh, indent=1); fh.write("\n")
++    print(f"{len(out)} side quests can remix on NG+; {len(out)} remix fights written")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

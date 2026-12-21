@@ -1,0 +1,1667 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "count": 166,
+ "sfx": [
+  {
+   "id": "swing_slash",
+   "group": "Weapons",
+   "desc": "Slash weapon swing, one per string step (pitch +-4% per step; the third step of a string heavier)",
+   "hook": "new: Combat/StanceCombat.cs, where a string step starts (today all families share `swing`)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_slash",
+   "group": "Weapons",
+   "desc": "Slash hit on flesh (the default struck material)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "swing_pierce",
+   "group": "Weapons",
+   "desc": "Pierce weapon swing, one per string step (pitch +-4% per step; the third step of a string heavier)",
+   "hook": "new: Combat/StanceCombat.cs, where a string step starts (today all families share `swing`)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_pierce",
+   "group": "Weapons",
+   "desc": "Pierce hit on flesh (the default struck material)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "swing_blunt",
+   "group": "Weapons",
+   "desc": "Blunt weapon swing, one per string step (pitch +-4% per step; the third step of a string heavier)",
+   "hook": "new: Combat/StanceCombat.cs, where a string step starts (today all families share `swing`)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_blunt",
+   "group": "Weapons",
+   "desc": "Blunt hit on flesh (the default struck material)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "swing_jab",
+   "group": "Weapons",
+   "desc": "Jab weapon swing, one per string step (pitch +-4% per step; the third step of a string heavier)",
+   "hook": "new: Combat/StanceCombat.cs, where a string step starts (today all families share `swing`)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_jab",
+   "group": "Weapons",
+   "desc": "Jab hit on flesh (the default struck material)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "swing",
+   "group": "Weapons",
+   "desc": "Generic swing (fallback for any family without its own)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_unarmed",
+   "group": "Weapons",
+   "desc": "Fist or kick on a body",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "hit_heavy",
+   "group": "Weapons",
+   "desc": "Heavy layer under the last step of a string, a maul heavy, or a finisher",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_metal",
+   "group": "Struck material",
+   "desc": "Armour, Cult iron, a Warden's plate: ring. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_wood",
+   "group": "Struck material",
+   "desc": "Shield, door, crate: knock. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_stone",
+   "group": "Struck material",
+   "desc": "Wall or rebuilt stone: grit and crack. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_ice",
+   "group": "Struck material",
+   "desc": "Frozen body or ice: brittle crack. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_crystal",
+   "group": "Struck material",
+   "desc": "Crystal: glassy ping with a hum. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_sludge",
+   "group": "Struck material",
+   "desc": "Thrall or sludge-coated foe: a dull, wet-free slap (no gore sounds). Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "mat_ward",
+   "group": "Struck material",
+   "desc": "A ward takes the hit and holds: a glass knock. Layered over hit_<family> by the struck body's material tag.",
+   "hook": "new: Combat/StanceCombat.cs hit landing: play mat_<material> at the hit point after hit_<family>",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "block",
+   "group": "Defence",
+   "desc": "Blade block (a clang)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "parry",
+   "group": "Defence",
+   "desc": "Parry ring on the player's well-timed parry",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "deflect",
+   "group": "Defence",
+   "desc": "Deflect of a perilous thrust: brighter and longer than parry, with a spark crackle",
+   "hook": "new: AI/EnemyMoves.cs where a perilous move is deflected (the foe clip's DEFLECT message)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "guard_up",
+   "group": "Defence",
+   "desc": "The parry window opens (context tap)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "dodge",
+   "group": "Defence",
+   "desc": "Slide dodge (cloth and air)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "guard_clash",
+   "group": "Defence",
+   "desc": "Guard blade on a Thrall (Prologue)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "posture_hit",
+   "group": "Posture",
+   "desc": "A foe's posture bar takes a big jump (Ringing blow, a deflect): a low knock under the hit",
+   "hook": "new: AI/EnemyPosture.cs TakePosture when the gain is over 25% of the bar",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "posture_break",
+   "group": "Posture",
+   "desc": "A foe's posture breaks: a crack plus a low drop, and the music cuts for one beat (see the music sheet)",
+   "hook": "new: AI/EnemyPosture.cs BreakPosture (replace today's `parry` there)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "finisher_crush",
+   "group": "Posture",
+   "desc": "The crushing blow on a broken foe: the heaviest hit in the game",
+   "hook": "new: Combat/StanceCombat.cs where LastHitWasFinisher is set and the target was broken",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "player_posture_break",
+   "group": "Posture",
+   "desc": "The player's own guard breaks: a dull clang and a breath out",
+   "hook": "new: the player's guard-break handler (combat.guard_break_stun)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "player_hurt",
+   "group": "Defence",
+   "desc": "The player takes a hit",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_pyre",
+   "group": "Weave arts",
+   "desc": "Flame arc: the pyre weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_hoarfrost",
+   "group": "Weave arts",
+   "desc": "Shatter slam: the hoarfrost weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_volt",
+   "group": "Weave arts",
+   "desc": "Lightning lunge: the volt weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_aqua",
+   "group": "Weave arts",
+   "desc": "Undertow: the aqua weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_thrum",
+   "group": "Weave arts",
+   "desc": "Ringing blow: the thrum weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_draw",
+   "group": "Weave arts",
+   "desc": "Reeling hook: the draw weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "weave_dawnlight",
+   "group": "Weave arts",
+   "desc": "Dawn cut: the dawnlight weave art landing mid-string",
+   "hook": "new: Combat/StanceCombat.cs where WeaveArts.Apply runs (CurrentWeave)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_thermal",
+   "group": "Casts",
+   "desc": "Pyre cast",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_kinetic",
+   "group": "Casts",
+   "desc": "Hoarfrost cast",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_electrostatic",
+   "group": "Casts",
+   "desc": "Volt cast",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_aqua",
+   "group": "Casts",
+   "desc": "Aqua cast (Douse spray)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_resonant",
+   "group": "Casts",
+   "desc": "Thrum cast (a bell)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_gravitational",
+   "group": "Casts",
+   "desc": "Draw cast (a low pull)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_luminous",
+   "group": "Casts",
+   "desc": "Dawnlight cast (a bright rise)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "cast_refused",
+   "group": "Casts",
+   "desc": "Cast refused (no charge or blocked)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "overload_warning",
+   "group": "Casts",
+   "desc": "Crystal overload warning tick",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "overload_critical",
+   "group": "Casts",
+   "desc": "Crystal overload critical",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "overload_exploding",
+   "group": "Casts",
+   "desc": "Crystal overload blast",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "spell_block",
+   "group": "Casts",
+   "desc": "A Warden negates a quick cast",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "conduit_ring",
+   "group": "Casts",
+   "desc": "A Thrum conduit rings",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "enemy_tell",
+   "group": "Tells",
+   "desc": "Ordinary windup: the cream glint (a short bright tick)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "perilous_horn",
+   "group": "Tells",
+   "desc": "PERILOUS: the crimson tell. A short low horn blast; also played for the perilous sweep and grab with a different last note",
+   "hook": "new: AI/EnemyMoves.cs where CurMove.Peril != None (replace today's `sting_chase` there)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "perilous_horn_sweep",
+   "group": "Tells",
+   "desc": "Perilous sweep variant (the horn bends down: dodge)",
+   "hook": "new: same hook, Peril.Sweep",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "perilous_horn_grab",
+   "group": "Tells",
+   "desc": "Perilous grab variant (the horn bends up: get away)",
+   "hook": "new: same hook, Peril.Grab",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "tell_chain",
+   "group": "Tells",
+   "desc": "A foe's two-cut chain: a second, quieter glint",
+   "hook": "new: AI/EnemyMoves.cs where a chain starts (ChainsStarted++)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "boss_phase",
+   "group": "Tells",
+   "desc": "A boss enters its next phase",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.guard.alert",
+   "group": "Foes",
+   "desc": "guard alert (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.guard.tell",
+   "group": "Foes",
+   "desc": "guard tell (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.guard.hurt",
+   "group": "Foes",
+   "desc": "guard hurt (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.guard.death",
+   "group": "Foes",
+   "desc": "guard death (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.thrall.alert",
+   "group": "Foes",
+   "desc": "thrall alert (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.thrall.tell",
+   "group": "Foes",
+   "desc": "thrall tell (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.thrall.hurt",
+   "group": "Foes",
+   "desc": "thrall hurt (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.thrall.death",
+   "group": "Foes",
+   "desc": "thrall death (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.warden.alert",
+   "group": "Foes",
+   "desc": "warden alert (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.warden.tell",
+   "group": "Foes",
+   "desc": "warden tell (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.warden.hurt",
+   "group": "Foes",
+   "desc": "warden hurt (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.warden.death",
+   "group": "Foes",
+   "desc": "warden death (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.pack.alert",
+   "group": "Foes",
+   "desc": "pack alert (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.pack.tell",
+   "group": "Foes",
+   "desc": "pack tell (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.pack.hurt",
+   "group": "Foes",
+   "desc": "pack hurt (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.pack.death",
+   "group": "Foes",
+   "desc": "pack death (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.hulk.alert",
+   "group": "Foes",
+   "desc": "hulk alert (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.hulk.tell",
+   "group": "Foes",
+   "desc": "hulk tell (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.hulk.hurt",
+   "group": "Foes",
+   "desc": "hulk hurt (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ai.sfx.hulk.death",
+   "group": "Foes",
+   "desc": "hulk death (voice placeholder: a filtered growl; thralls are mindless, no words)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_ignite",
+   "group": "Elements",
+   "desc": "Dry fuel catches: a whump (ElementEventKind.Ignite)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Ignite to `el_ignite` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_burnout",
+   "group": "Elements",
+   "desc": "A fire goes out on its own: a soft collapse of crackle (ElementEventKind.BurnOut)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.BurnOut to `el_burnout` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_douse",
+   "group": "Elements",
+   "desc": "Water puts fire out: hiss (ElementEventKind.Douse)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Douse to `el_douse` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_steam",
+   "group": "Elements",
+   "desc": "Steam blooms (fire meets water) (ElementEventKind.Steam)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Steam to `el_steam` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_freeze",
+   "group": "Elements",
+   "desc": "Water freezes into walkable ice: a creaking crackle (ElementEventKind.Freeze)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Freeze to `el_freeze` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_thaw",
+   "group": "Elements",
+   "desc": "Ice melts back: drips (ElementEventKind.Thaw)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Thaw to `el_thaw` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_shatter",
+   "group": "Elements",
+   "desc": "Ice or a frozen body shatters (ElementEventKind.Shatter)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Shatter to `el_shatter` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_electrify",
+   "group": "Elements",
+   "desc": "A pool or metal goes live: a buzzing crack that spreads (ElementEventKind.Electrify)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Electrify to `el_electrify` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_condense",
+   "group": "Elements",
+   "desc": "Steam turns back to water (ElementEventKind.Condense)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Condense to `el_condense` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_regrow",
+   "group": "Elements",
+   "desc": "Burnt ground grows back (King's Restoration) (ElementEventKind.Regrow)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Regrow to `el_regrow` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_fan",
+   "group": "Elements",
+   "desc": "Force fans a fire: a gust (ElementEventKind.Fan)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Fan to `el_fan` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_struct_ignite",
+   "group": "Elements",
+   "desc": "A structure catches fire (bigger whump) (ElementEventKind.StructureIgnite)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.StructureIgnite to `el_struct_ignite` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_struct_break",
+   "group": "Elements",
+   "desc": "A structure breaks: see the per-material rows (break_<mat>) (ElementEventKind.StructureBreak)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.StructureBreak to `el_struct_break` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_detonate",
+   "group": "Elements",
+   "desc": "A blast (ElementEventKind.Detonate)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Detonate to `el_detonate` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_glyph_glow",
+   "group": "Elements",
+   "desc": "Hidden glyphs glow on ancient stone (ElementEventKind.GlyphGlow)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.GlyphGlow to `el_glyph_glow` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_brittle",
+   "group": "Elements",
+   "desc": "Cold metal turns brittle: a tight tick (ElementEventKind.Brittle)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Brittle to `el_brittle` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_overcharge",
+   "group": "Elements",
+   "desc": "A crystal overcharges: a rising whine (ElementEventKind.Overcharge)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Overcharge to `el_overcharge` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_cleanse",
+   "group": "Elements",
+   "desc": "Aqua washes sludge away for good: a clean pour (ElementEventKind.Cleanse)",
+   "hook": "new: World/Elements/ElementWorld.cs Emit: map ElementEventKind.Cleanse to `el_cleanse` at e.At (one per event, rate-limited to 1 per 0.15 s per cell area)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "el_fire_loop",
+   "group": "Elements",
+   "desc": "Loop: burning ground near the listener (volume by burning cell count)",
+   "hook": "new: an ambience emitter reading ElementWorld.Grid.BurningCount",
+   "core": true,
+   "positional": true,
+   "bus": "Ambience",
+   "variants": 1
+  },
+  {
+   "id": "el_live_water_loop",
+   "group": "Elements",
+   "desc": "Loop: live water hum while a pool is electrified",
+   "hook": "new: an emitter on electrified cells",
+   "core": true,
+   "positional": true,
+   "bus": "Ambience",
+   "variants": 1
+  },
+  {
+   "id": "el_rain_spark",
+   "group": "Elements",
+   "desc": "Rain carries a spark across open ground (a skittering crackle)",
+   "hook": "new: ElementWorld.Electrify when Raining and the cell is outdoor ground",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_timber",
+   "group": "Destruction",
+   "desc": "A timber structure breaks (StructMat.Timber)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_stone",
+   "group": "Destruction",
+   "desc": "A stone structure breaks (StructMat.Stone)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_metal",
+   "group": "Destruction",
+   "desc": "A metal structure breaks (StructMat.Metal)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_ice",
+   "group": "Destruction",
+   "desc": "A ice structure breaks (StructMat.Ice)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_glass",
+   "group": "Destruction",
+   "desc": "A glass structure breaks (StructMat.Glass)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_crystal",
+   "group": "Destruction",
+   "desc": "A crystal structure breaks (StructMat.Crystal)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_rope",
+   "group": "Destruction",
+   "desc": "A rope structure breaks (StructMat.Rope)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_cloth",
+   "group": "Destruction",
+   "desc": "A cloth structure breaks (StructMat.Cloth)",
+   "hook": "new: World/Elements/Breakable.cs break, by StructMat",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "break_creak",
+   "group": "Destruction",
+   "desc": "A span strains before it gives",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rock_impact",
+   "group": "Destruction",
+   "desc": "A thrown rock lands (a 10 m noise)",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rock_throw",
+   "group": "Destruction",
+   "desc": "A rock is thrown",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "lamp_shatter",
+   "group": "Destruction",
+   "desc": "A lamp's glass breaks",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "sludge_burn",
+   "group": "Elements",
+   "desc": "Sludge hisses as it burns off",
+   "hook": "existing",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_frozen_chain",
+   "group": "Reactions",
+   "desc": "Reaction accent: frozen chain (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_glitter_mist",
+   "group": "Reactions",
+   "desc": "Reaction accent: glitter mist (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_hail_well",
+   "group": "Reactions",
+   "desc": "Reaction accent: hail well (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_shatter_blast",
+   "group": "Reactions",
+   "desc": "Reaction accent: shatter blast (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_plasma_burst",
+   "group": "Reactions",
+   "desc": "Reaction accent: plasma burst (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_solar_flare",
+   "group": "Reactions",
+   "desc": "Reaction accent: solar flare (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_firestorm",
+   "group": "Reactions",
+   "desc": "Reaction accent: firestorm (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_flame_wave",
+   "group": "Reactions",
+   "desc": "Reaction accent: flame wave (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_storm_well",
+   "group": "Reactions",
+   "desc": "Reaction accent: storm well (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_thunderclap",
+   "group": "Reactions",
+   "desc": "Reaction accent: thunderclap (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_lightstep_pull",
+   "group": "Reactions",
+   "desc": "Reaction accent: lightstep pull (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_radiant_step",
+   "group": "Reactions",
+   "desc": "Reaction accent: radiant step (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_steam_veil",
+   "group": "Reactions",
+   "desc": "Reaction accent: steam veil (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_black_ice",
+   "group": "Reactions",
+   "desc": "Reaction accent: black ice (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_conductive_surge",
+   "group": "Reactions",
+   "desc": "Reaction accent: conductive surge (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_prism_mist",
+   "group": "Reactions",
+   "desc": "Reaction accent: prism mist (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_maelstrom",
+   "group": "Reactions",
+   "desc": "Reaction accent: maelstrom (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "rx_breaker_wave",
+   "group": "Reactions",
+   "desc": "Reaction accent: breaker wave (plays over both casts)",
+   "hook": "new: Remiris/PolarityCaster.cs where a cross or Aqua reaction resolves (LastReaction)",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_wet",
+   "group": "Status",
+   "desc": "Status applied: wet (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_burn",
+   "group": "Status",
+   "desc": "Status applied: burn (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_chilled",
+   "group": "Status",
+   "desc": "Status applied: chilled (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_frozen",
+   "group": "Status",
+   "desc": "Status applied: frozen (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_charged",
+   "group": "Status",
+   "desc": "Status applied: charged (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_stunned",
+   "group": "Status",
+   "desc": "Status applied: stunned (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_dazzled",
+   "group": "Status",
+   "desc": "Status applied: dazzled (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_rattled",
+   "group": "Status",
+   "desc": "Status applied: rattled (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_oil",
+   "group": "Status",
+   "desc": "Status applied: oil (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_sludged",
+   "group": "Status",
+   "desc": "Status applied: sludged (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_calcified",
+   "group": "Status",
+   "desc": "Status applied: calcified (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "st_revealed",
+   "group": "Status",
+   "desc": "Status applied: revealed (quiet; at most one per host per second)",
+   "hook": "new: World/StatusHost.cs OnStatusChanged when added",
+   "core": true,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "ui_move",
+   "group": "UI",
+   "desc": "Menu move",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_confirm",
+   "group": "UI",
+   "desc": "Menu confirm",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_back",
+   "group": "UI",
+   "desc": "Menu back",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_open",
+   "group": "UI",
+   "desc": "Menu open",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_close",
+   "group": "UI",
+   "desc": "Menu close",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "toggle",
+   "group": "UI",
+   "desc": "Toggle",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "save_done",
+   "group": "UI",
+   "desc": "Saved",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "pickup",
+   "group": "UI",
+   "desc": "Pick up",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "equip",
+   "group": "UI",
+   "desc": "Equip",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "consume",
+   "group": "UI",
+   "desc": "Eat or drink",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "upgrade",
+   "group": "UI",
+   "desc": "Upgrade chosen (smith grade done too)",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "objective_done",
+   "group": "UI",
+   "desc": "Objective complete",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "story_card",
+   "group": "UI",
+   "desc": "A story card opens",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "polarity_select",
+   "group": "UI",
+   "desc": "Crystal hand change",
+   "hook": "existing",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_buy",
+   "group": "UI",
+   "desc": "Shop: buy (coins)",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_sell",
+   "group": "UI",
+   "desc": "Shop: sell",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_denied",
+   "group": "UI",
+   "desc": "Not enough marks or can't do that",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "ui_codex_new",
+   "group": "UI",
+   "desc": "New Field Note",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "smith_hammer",
+   "group": "UI",
+   "desc": "Smith's work order taken: three hammer strikes",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "forage_eat",
+   "group": "UI",
+   "desc": "Forage heal eaten",
+   "hook": "new: UI/SmithPage.cs, the shop catalog, the codex toast and Pickups.cs eat",
+   "core": true,
+   "positional": false,
+   "bus": "Interface",
+   "variants": 1
+  },
+  {
+   "id": "foot_<surface>",
+   "group": "Movement",
+   "desc": "Footsteps per Surface (grass, planks, stone, metal, water, ice, mud, snow, ash, sludge), 4 variants each",
+   "hook": "new: player and foe step events",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "climb_grab",
+   "group": "Movement",
+   "desc": "Ledge grab and climb",
+   "hook": "new",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "land_light / land_heavy",
+   "group": "Movement",
+   "desc": "Landing from a jump or a fall",
+   "hook": "new",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "emb_<power>_loop",
+   "group": "Embodiment",
+   "desc": "Embodiment body loop per power (fire roar, rime hiss, crackle, water flow, hum, pull, shimmer)",
+   "hook": "new: Embodiment start/stop",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "keeper_<name>_*",
+   "group": "Bosses",
+   "desc": "Keeper signature moves (Lamp slam, Drink the fire, Cinder rush, the Bride's ice steps, the Linesman's splice, the Bellwright's three bells)",
+   "hook": "new: BossMoves",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "amb_<place>",
+   "group": "Ambience",
+   "desc": "Ambience beds per district, region and labyrinth",
+   "hook": "new: ambience emitters",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  },
+  {
+   "id": "vo_*",
+   "group": "Voice",
+   "desc": "Voice is out of scope here (see the voice recording script)",
+   "hook": "n/a",
+   "core": false,
+   "positional": true,
+   "bus": "Effects",
+   "variants": 1
+  }
+ ]
+}

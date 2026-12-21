@@ -1,0 +1,63 @@
+# Writes Claude/scripts/endings/ending_places.json: the ending is something the player does at a place, never a menu.
+# [Oriid Direct - 15:50 - 12/02/2026] (act, not a button) on top of [Oriid Direct - 15:46 - 12/02/2026] (stats unlock which places answer).
+import json, os
+EVIL="heart.evil_run"
+P={"draft":True,"schemaVersion":1,
+ "about":"The prison's last room inside the false moon, after Cassius falls [Oriid Direct - 16:15 - 12/02/2026]: one great hall with a giant window onto the dead planet. Every ending has a place and an act. Progress decides which places answer; a place that does not answer still exists and says so with one line (a5_stair_dark, a5_refused). No menu, no button prompt beyond the normal interact, cast and hold inputs. Setting any ending sets ending.chosen and ws.ending.",
+ "scene":"sc_5_05","arrival":"a5_moon",
+ "rules":[
+  "Nothing is chosen in conversation. Companions name the places on landing (a5_moon) and then stay quiet unless spoken to.",
+  "There is no clock on the moon (CANON: Ascension has no clock). The player can walk, test each place and leave a place before committing.",
+  "Each act has a commit point. Before it the player can stop and nothing happens. After it the ending plays.",
+  "A place that will not answer this run still takes the input and gives a one-line refusal, so the player learns what exists.",
+  "Death on the moon is never an ending (regressor rule): the player wakes at the moon landing save."],
+ "places":[
+  {"id":"stair_of_seven","ending":"best","where":"The centre of the prison: a stair of seven steps into the Celestial's light, one cold socket per step, in labyrinth order (Pyre at the bottom, Dawnlight at the top).",
+   "answers":["ending.best_ready"],"refusal":"a5_stair_dark",
+   "act":"Cast each power into its socket, bottom to top. Each lit socket lights its step. With all seven lit, climb. At the top, the next two powers cast into the light are the two the ascender gives up (CANON cost; any two, Dawnlight included).",
+   "commit":"The second cast at the top step.",
+   "companionVersion":{"who":"saiya","needs":["companion.saiya.oath","saiya.mastered"],"act":"Light the seven sockets, then give Saiya the First King's light (has:first_kings_lamp, from the tomb King's Trial) at the foot of the stair. She climbs alone and pays with her two old sacrifices; the player keeps all seven powers.","commit":"Letting go of the lamp.","talk":"a5_stair_saiya","sets":["ending.ascender=saiya"]},
+   "talk":["a5_stair_climb"],"sets":["ws.ending=best","ending.ascender=player","ending.chosen"],"heart":"good","major_choice":33},
+  {"id":"seal_stone","ending":"good","where":"The First King's white seal stone on the prison rim, inside a ring of old light.",
+   "answers":["!"+EVIL],"refusal":"The stone is too hot to touch. It does not want what you are (one line, a5_refused variant).",
+   "act":"Player as vessel: set both hands on the stone and hold. The HUD's powers go out one by one over about twelve seconds. Letting go before the last one cancels and gives them back. Companion as vessel: a sworn companion who is with you walks into the ring and kneels; the seal closes when the player steps out of the ring and leaves them.",
+   "commit":"The last power going out, or the player stepping out of the ring.",
+   "variants":{"player":"a5_vessel_player","saiya":"a5_vessel_saiya","rhen":"a5_vessel_rhen","kaelin":"a5_vessel_kaelin","lirael":"a5_vessel_lirael"},
+   "companionNeeds":"companion.<id>.oath",
+   "sets":["ws.ending=good","ws.seal.vessel=<player|companion id>","ending.chosen"],"temp":"If any priest still lives (campaign.priest.dead.<id> missing for any), ws.ending=temp instead (CANON).","heart":"good","major_choice":33},
+  {"id":"iron_ring","ending":"iron_seal","where":"Cassius's iron rite ring, still warm, a few steps from where he fell.",
+   "answers":[EVIL],"refusal":"a5_refused",
+   "act":"Set one group's tokens into the ring's sockets. The tokens are carried, so the choice of whom to pay with is made by what the player took during the game: companion oath tokens (given on each oath), the Council's seal (taken from the Council Hall), the Veiled Flame's signet (Old Castle), or the Guard officers' badges (Gate Ward Office). One full set is enough.",
+   "groups":{"companions":"has:oath_token_<id> for every sworn companion","council":"has:council_seal","veiled_flame":"has:flame_signet","guard_officers":"has:officer_badges"},
+   "commit":"The last token of a set.","talk":["a5_iron_ring"],"sets":["ws.ending=iron_seal","ending.sacrificed=<group>","ending.chosen"],"heart":"evil","major_choice":33,"adult":True},
+  {"id":"tether_line","ending":"damnation","where":"A chain of black anchor stones that runs from the foot of the great window up the glass toward the green spot below. Each stone ties one district's share of the seal field to the moon, the way the First King tied them. (Was the lamp line; lamp motifs dropped by Oriid 17:03, renamed by Claude.)",
+   "answers":[EVIL],"refusal":"a5_refused",
+   "act":"Take hold of the anchor stone and pull. Through the window, the tethers part one district at a time and the green haven goes dark, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
+   "commit":"Holding past the sixth district.","talk":["a5_tether_line"],"sets":["ws.ending=damnation","ending.sacrificed=innocents","ending.chosen"],"heart":"evil","major_choice":33,"adult":True},
+  {"id":"black_seam","ending":"redemption","where":"Below the ring, the open seam where the Celestial leaks through, black and cold.",
+   "answers":[EVIL],"refusal":"a5_refused",
+   "act":"Empty both hands (unequip both weapons and anything carried) and walk into the seam. Walking in armed pushes the player back out.",
+   "commit":"The third step inside.","talk":["a5_black_seam"],"sets":["ws.ending=redemption","ws.seal.vessel=player","ending.sacrificed=self","ending.chosen"],"major_choice":33}
+ ],
+ "cycle":{"source":"[Oriid via card - 16:35 - 12/02/2026]; Claude/scripts/endings/ending_cycle.json",
+  "rule":"ws.ending keeps its values (best, good, temp, iron_seal, damnation, redemption) for code that reads it; ending.cycle names the cycle ending and is what ngplus.seen.<id> records",
+  "byPlace":{"stair_of_seven":{"player":"ascension","saiya":"saiyas_ascension","final_king":"the_final_king"},"seal_stone":{"player":"the_watch","companion":"the_parting"},"black_seam":"redemption","iron_ring":"iron_seal","tether_line":"damnation"},
+  "cutscene":{"ascension":"cs_end_ascension","saiyas_ascension":"cs_end_saiya","the_watch":"cs_end_watch","the_parting":"cs_end_parting","redemption":"cs_end_redemption","iron_seal":"cs_end_iron","damnation":"cs_end_damnation","the_unmaking":"cs_end_unmaking","the_final_king":"cs_end_final_king"}},
+ "ramiris":{"source":"[Oriid Direct - 16:43 - 12/02/2026]","value":"ws.ramiris.shape","romanceFlag":"romance.<id>: one at a time, set by the romance talks in Claude/scripts/romance/ (rm_<id>_commit); committing to a new one clears the old. Lost if the companion leaves or dies before the stalemate","pick":["romance.saiya -> saiya","romance.kaelin -> kaelin","romance.lirael -> lirael","player female and romanced (romance.<any>) -> player","else -> default"],"default":"a slightly larger human in a light body, medium build","fill":"{ramiris_shape} in a5_ramiris: one line naming whose shape it is","note":"If two female romances are possible the latest one wins (DRAFT)"},
+ "stairTalk":{"notReady":["a5_echo_missing_trial","a5_echo_missing_step","a5_echo_missing_grammar"],"ready":"a5_echo_ready","stalemate":{"byShape":"ws.ramiris.shape","saiya":"a5_ramiris_saiya","kaelin":"a5_ramiris_kaelin","lirael":"a5_ramiris_lirael","player":"a5_ramiris_player","default":"a5_ramiris_default"}},
+ "unmaking":{"id":"the_unmaking","place":None,
+   "fires":["On entering the window room when no place answers: Field Grammar under 60, not ending.best_ready, not heart.evil_run. After the player has tried any place once or waited 120 s, the Celestial stops playing",
+            "At the start of sc_5_05 if every Ring district is lost (District Price)",
+            "At the start of sc_5_05 if four or more priests lived at the seal break and Overtime was lost"],
+   "talk":["a5_unmaking"],"cutscene":"cs_end_unmaking","sets":["ws.ending=unmaking","ending.cycle=the_unmaking","ending.chosen"],"epilogue":"none","next":"New Game+ (ng_wake)"},
+ "finalKing":{"id":"the_final_king","place":"stair_of_seven","needs":["ngplus.seen.ascension","ngplus.seen.saiyas_ascension","ngplus.seen.the_watch","ngplus.seen.the_parting","ngplus.seen.redemption","ngplus.seen.iron_seal","ngplus.seen.damnation","ending.best_ready"],
+   "arrival":"a5_final_king (replaces a5_moon)","act":"The sockets are already lit. Climb. Tiers 1 to 3 as on Ascension. At the stalemate Ramiris and the player end it together",
+   "commit":"The top step","talk":["a5_echo_ready","a5_ramiris_<ws.ramiris.shape>"],"cutscene":"cs_end_final_king","sets":["ws.ending=final_king","ending.cycle=the_final_king","ending.chosen"],"epilogue":["ep_afterlight","ep_crown_council","ep_evening","ep_final_king"],"next":"none: the regression ends"},
+ "routes":{"route_main":{"place":"stair_of_seven"},"route_saiya":{"place":"stair_of_seven","ascender":"saiya"},"route_watch":{"place":"seal_stone","vessel":"player"},"route_parting":{"place":"seal_stone","vessel":"rhen"},
+   "route_redemption":{"place":"black_seam"},"route_evil":{"place":"iron_ring","group":"council"},"route_damnation":{"place":"tether_line"},"route_unmaking":{"place":None,"wait":120},"route_final_king":{"place":"stair_of_seven","ngplus":"all seven seen"}},
+ "forTheGameThread":["Each place is a trigger volume with its input (cast into socket, interact with token, hold on lamp, empty hands). The campaign bot calls EndingAct(place, group) and logs which commit fired.",
+   "ending.best_ready and heart.evil_run are set by the ending matrix in code (unlock flags only).",
+   "Tokens: oath_token_<companion>, council_seal, flame_signet, officer_badges are new items. The systems thread adds them to items.json."]}
+for d in ["endings","/mnt/project-files/v9-plan/scripts/endings"]:
+    os.makedirs(d,exist_ok=True); json.dump(P,open(d+"/ending_places.json","w"),indent=1,ensure_ascii=False)
+print("places",len(P["places"]))

@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] sc_5_02, Boss, The door landing inside the false moon, at the top of the long ramp (Level design: the false moon). From the Act scene breakdown.
+  "id": "q_main_sc_5_02",
+  "draft": true,
+  "kind": "main",
+  "title": "The door (Q42)",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a5_cassius",
+    "gf_cas_door_open",
+    "gf_cas_door_parries",
+    "gf_cas_door_priests",
+    "gf_cas_door_spend",
+    "gf_cas_door_alone",
+    "gf_cas_door_pull",
+    "gf_cas_door_anchor",
+    "gf_cas_door_mantle",
+    "gf_cas_door_hand",
+    "gf_cas_door_dazzle",
+    "gf_cas_door_last",
+    "lh_before_door"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Cassius in three phases, scaled by how many priests lived. He spends kneeling spared priests",
+      "done": [
+        "scene:a5_cassius",
+        "scene:gf_cas_door_open",
+        "scene:gf_cas_door_parries",
+        "scene:gf_cas_door_priests",
+        "scene:gf_cas_door_spend",
+        "scene:gf_cas_door_alone",
+        "scene:gf_cas_door_pull",
+        "scene:gf_cas_door_anchor",
+        "scene:gf_cas_door_mantle",
+        "scene:gf_cas_door_hand",
+        "scene:gf_cas_door_dazzle",
+        "scene:gf_cas_door_last",
+        "scene:lh_before_door"
+      ]
+    }
+  ],
+  "done_sets": [
+    "campaign.cassius.dead",
+    "quest.main_sc_5_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

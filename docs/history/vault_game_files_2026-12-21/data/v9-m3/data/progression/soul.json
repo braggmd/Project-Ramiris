@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Progression_gear_law_v1_OPTION.md",
+  "attributes": [
+    "might",
+    "stamina",
+    "agility",
+    "precision",
+    "willpower",
+    "attunement",
+    "presence"
+  ],
+  "attributeMax": 100,
+  "pointsPerLevel": 1,
+  "pointCostAbove75": 2,
+  "levelCap": 99,
+  "mainStoryEndLevel": [
+    40,
+    50
+  ],
+  "grades": [
+    "Novice",
+    "Adept",
+    "Expert",
+    "Master",
+    "Greater",
+    "Apex",
+    "Legendary"
+  ],
+  "skillLevelToGrade": {
+    "1": "Novice",
+    "2": "Novice",
+    "3": "Adept",
+    "4": "Adept",
+    "5": "Expert",
+    "6": "Expert",
+    "7": "Master",
+    "8": "Greater",
+    "9": "Apex",
+    "10": "Legendary"
+  },
+  "xpSources": {
+    "skillUse": true,
+    "powerUse": true,
+    "questOnce": true,
+    "discovery": true,
+    "workOrder": "small",
+    "kills": 0
+  },
+  "deathKeepsXp": true,
+  "respec": {
+    "where": "lamp_shrine",
+    "perAct": 1,
+    "resets": "attributes_only"
+  },
+  "pacingGuess": [
+    {
+      "at": "prologue_end",
+      "level": 3
+    },
+    {
+      "at": "act1_end",
+      "level": 10
+    },
+    {
+      "at": "act2_end",
+      "level": 20
+    },
+    {
+      "at": "act3_end",
+      "level": 32
+    },
+    {
+      "at": "act5_end",
+      "level": 45
+    }
+  ],
+  "rebirth": {
+    "source": "[Oriid Direct - 16:38 - 12/02/2026]: at each New Game+ the player may be reborn: the soul keeps everything, only the body and appearance change; skills stack across runs",
+    "keeps": [
+      "soulLevel",
+      "attributes",
+      "skills",
+      "powerAffinity",
+      "fieldGrammar",
+      "masteredVirtues",
+      "endingsSeen",
+      "codex",
+      "mapKnowledge"
+    ],
+    "resets": [
+      "gear",
+      "money",
+      "property",
+      "companionTrust",
+      "standing",
+      "wanted",
+      "heartAndStands",
+      "questProgress",
+      "worldState"
+    ],
+    "keepsake": "one carried item of the player's choice",
+    "bodyChoice": "full appearance editor at rebirth; origin can change",
+    "powersFromStart": "powers kept by the soul are usable from the Prologue in New Game+, at 60% output in the child body and full output after the years",
+    "virtueTrialsPerVisit": "in New Game+ the player already holds the powers, so one visit to a labyrinth can clear both the King's Trial and the own step (virtue); the anti-virtue side is the other half of each labyrinth (story thread)",
+    "soulLevelCapRaise": 10,
+    "note": "levelCap rises by 10 per ending seen (99 base)"
+  },
+  "totalPower": {
+    "is": "field_grammar",
+    "source": "Oriid via coordinator, 12/02/2026: total power is Field Grammar, the existing meter",
+    "meter": "Campaign.GrammarPct()",
+    "flagPrefix": "campaign.grammar.",
+    "fragments": 10,
+    "pctPerFragment": 10,
+    "bestEndingNeedsPct": 100,
+    "ascentNeedsPct": 100,
+    "note": "Separate from Soul Level and attributes. Soul Level is growth; Field Grammar is total power. Best ending and the Ascend road (major.33) need 100% (Campaign.EndingFor: 7 trials and 100%)."
+  }
+}

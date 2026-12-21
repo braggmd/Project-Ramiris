@@ -1,0 +1,71 @@
+From a76179631fa182a9bd337c5df100dfc4d8ebe20c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 19:51:32 +0000
+Subject: [PATCH] Story 0025: Wade never speaks: his homecoming is a gesture,
+ not "I'm home." [DRAFT - Claude, story thread]
+
+---
+ data/cutscenes/cs_ep_home.json          | 3 +--
+ data/cutscenes/direction/direction.json | 8 ++++----
+ data/dialogue/ep_wade_home.json         | 6 +++---
+ 3 files changed, 8 insertions(+), 9 deletions(-)
+
+diff --git a/data/cutscenes/cs_ep_home.json b/data/cutscenes/cs_ep_home.json
+index 9420adc2..10ac9c4e 100644
+--- a/data/cutscenes/cs_ep_home.json
++++ b/data/cutscenes/cs_ep_home.json
+@@ -81,8 +81,7 @@
+         0.5
+       ],
+       "look_actor": "wade",
+-      "who": "Wade",
+-      "line": "I'm home."
++      "line": "He hangs his helm on the hook by the door, where it used to hang."
+     }
+   ]
+ }
+diff --git a/data/cutscenes/direction/direction.json b/data/cutscenes/direction/direction.json
+index 4626ae3b..673e2802 100644
+--- a/data/cutscenes/direction/direction.json
++++ b/data/cutscenes/direction/direction.json
+@@ -1921,12 +1921,12 @@
+     {
+      "n": 4,
+      "seconds": 5,
+-     "caption": "I'm home.",
+-     "who": "Wade",
++     "caption": "He hangs his helm on the hook by the door, where it used to hang.",
++     "who": null,
+      "camera": "long 35 deg, eye level, locked, on wade",
+      "light": "Close on Wade's face; warm side light",
+-     "block": "He speaks",
+-     "sfx": "'I'm home.' No music, drone out on the first word",
++     "block": "He lifts the helm onto the hook and lets go of it",
++     "sfx": "The helm settles on the hook. No music, drone out as it settles",
+      "music": "drone out"
+     }
+    ]
+diff --git a/data/dialogue/ep_wade_home.json b/data/dialogue/ep_wade_home.json
+index f5be17d6..40b2d147 100644
+--- a/data/dialogue/ep_wade_home.json
++++ b/data/dialogue/ep_wade_home.json
+@@ -1,13 +1,13 @@
+ {
+-  // [DRAFT - Claude] Loose ends. Wade's only line in the game.
++  // [DRAFT - Claude] Loose ends. Wade never speaks (Oriid 12/05): his homecoming is a gesture card.
+   "id": "ep_wade_home",
+   "draft": true,
+   "start": "door",
+   "nodes": [
+     {
+       "id": "door",
+-      "who": "Wade Merrick",
+-      "line": "I'm home.",
++      "who": "Wade Merrick (gesture card)",
++      "line": "Wade steps inside and sets his helm on the hook by the door, where it used to hang.",
+       "options": [
+         {
+           "text": "Leave them alone.",
+-- 
+2.43.0
+

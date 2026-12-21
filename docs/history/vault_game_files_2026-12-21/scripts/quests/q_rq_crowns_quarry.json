@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Local quest in Verdant Crowns.
+  "id": "q_rq_crowns_quarry",
+  "draft": true,
+  "kind": "district",
+  "title": "The Trapped Quarryman",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_crowns_quarry",
+    "qd_enc_sq_rq_crowns_quarry_in",
+    "qd_enc_sq_rq_crowns_quarry_after"
+  ],
+  "steps": [
+    {
+      "id": "fight_sq_rq_crowns_quarry",
+      "goal": "Reach the trapped man.",
+      "done": [
+        "fight:enc_sq_rq_crowns_quarry"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A quarry crew's foreman lost a man in a rockfall. He is alive under it.",
+      "done": [
+        "scene:rq_crowns_quarry"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_crowns_quarry.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rabbit Folk Warren</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// The Rabbit Folk village under Warrenrow and the Listening Well (DRAFT). Rabbit Folk are people first: long ears, a slight muzzle, city work clothes.
+scene.background=new THREE.Color(0x1c1814);scene.fog=new THREE.Fog(0x2a2018,14,60);sun.intensity=.12;hemi.intensity=.42;hemi.color.set(0x9a8070);
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+const EARTH=mk('#7a6048',.95),EARTH2=mk('#6a5240',.95),STONE=mk('#9a8a74',.9),WOOD=mk('#6a5038',.9);
+function rf(g,o,x,y,z,ry=0){const fur=o.fur||'#b8a088';const f=finish(figure(Object.assign({h:.86,w:.9,ears:fur,muzzle:'#d8c8b0',skin:fur},o)));f.position.set(x,y,z);f.rotation.y=ry;g.add(f);return f}
+function lantern(g,x,y,z,i=.9){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.3,8),glow(0xffb060));l.position.set(x,y,z);g.add(l);const L=new THREE.PointLight(0xffa050,i,8,2);L.position.set(x,y,z+.3);g.add(L)}
+function burrowDoor(g,x,y,z,ry,c='#8a5a3a'){const d=new THREE.Group();d.position.set(x,y,z);d.rotation.y=ry;g.add(d);const fr=new THREE.Mesh(new THREE.TorusGeometry(.75,.12,8,24),WOOD);fr.position.y=.75;d.add(fr);const door=new THREE.Mesh(new THREE.CircleGeometry(.72,24),mk(c));door.position.set(0,.75,-.02);d.add(door);const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mk('#c6a36a',.3,.8));knob.position.set(.35,.75,.03);d.add(knob);const win=new THREE.Mesh(new THREE.CircleGeometry(.14,12),glow(0xffb060));win.material.emissiveIntensity=.6;win.position.set(0,1.1,.01);d.add(win)}
+const GROUPS={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=80;scene.add(g);GROUPS[k]=g;fn(g)}
+// 1 the village: a tall cavern under Warrenrow, terraces of round doors up the walls, ladders, lines of washing, roots overhead
+G('village',g=>{const cave=new THREE.Mesh(new THREE.SphereGeometry(22,32,20,0,Math.PI*2,0,Math.PI*.55),EARTH);cave.material.side=THREE.BackSide;cave.scale.y=.7;g.add(cave);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(22,40),EARTH2);fl.rotation.x=-Math.PI/2;g.add(fl);
+ for(let t=0;t<3;t++){const R=19-t*1.6,y=t*3.2;const ter=new THREE.Mesh(new THREE.RingGeometry(R-2,R,48,1,Math.PI*.15,Math.PI*1.2),EARTH2);ter.material=mk('#7e6650');ter.material.side=THREE.DoubleSide;ter.rotation.x=-Math.PI/2;ter.position.y=y+.02;g.add(ter);
+  for(let i=0;i<7;i++){const a=Math.PI*.2+i/6*Math.PI*1.1;burrowDoor(g,Math.cos(a)*(R-.1),y,-Math.sin(a)*(R-.1),Math.PI/2-a+Math.PI,['#8a5a3a','#5a6a4a','#7a4a3a','#4a5a6a'][(i+t)%4]);if(i%2===0)lantern(g,Math.cos(a+.08)*(R-.4),y+1.9,-Math.sin(a+.08)*(R-.4),.6)}
+  for(let i=0;i<40;i++){const a=Math.PI*.15+i/39*Math.PI*1.2;const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.8,4),WOOD);p.position.set(Math.cos(a)*(R-2),y+3.6,-Math.sin(a)*(R-2));g.add(p)}}
+ for(let i=0;i<5;i++){const a=Math.PI*.3+i*.25;const lad=new THREE.Group();lad.position.set(Math.cos(a)*16,0,-Math.sin(a)*16);lad.rotation.y=Math.PI/2-a;g.add(lad);for(const s of[-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.08,6.6,.08),WOOD);r.position.set(s*.3,3.3,0);lad.add(r)}for(let k=0;k<10;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.6,.06,.06),WOOD);r.position.set(0,.4+k*.65,0);lad.add(r)}}
+ for(let i=0;i<4;i++){const y=4+i*.8;const pts=[new THREE.Vector3(-12+i*3,y,-10),new THREE.Vector3(-4+i*3,y-1,-4),new THREE.Vector3(4+i*2,y,-11)];const line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.015,4),WOOD);g.add(line);for(let k=1;k<6;k++){const p=new THREE.CatmullRomCurve3(pts).getPoint(k/6);const c=new THREE.Mesh(new THREE.PlaneGeometry(.5,.7),mk(['#c8b8a0','#8a6a5a','#6a7a8a','#9a8a5a'][k%4]));c.material.side=THREE.DoubleSide;c.position.set(p.x,p.y-.4,p.z);g.add(c)}}
+ for(let i=0;i<30;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,3+Math.random()*4,5),mk('#5a4232'));const a=Math.random()*6.28,d=Math.random()*12;r.position.set(Math.cos(a)*d,13.5,Math.sin(a)*d-4);r.rotation.z=(Math.random()-.5)*.6;g.add(r)}
+ // the market floor: stalls of baskets, a cookfire
+ for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(1.8,.8,.8),WOOD);s.position.set(-5+i*3.4,.4,-2);g.add(s);for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.2,8),mk(['#c89a5a','#8a6a3a','#6a8a4a'][k%3]));b.position.set(-5.6+i*3.4+k*.4,.9,-2);g.add(b)}lantern(g,-5+i*3.4,2,-2.2,.7)}
+ const fire=new THREE.Mesh(new THREE.ConeGeometry(.4,.8,8),glow(0xff8a40));fire.position.set(1,.4,3);g.add(fire);const FL=new THREE.PointLight(0xff9a50,1.6,14,2);FL.position.set(1,1.2,3);g.add(FL);
+ rf(g,{cloth:'#6a5a48',cloth2:'#4a3e34',apron:'#c8b8a0',hair:'bun',hairC:'#8a7a68'},-4,0,-.8,0);rf(g,{cloth:'#4a5a6a',cloth2:'#33404a',satchel:'#6b5236',hair:'short',hairC:'#4a3a2e',fur:'#8a7058'},2,0,1.6,-2.4);rf(g,{h:.6,cloth:'#8a6a4a',cloth2:'#4a4038',hair:'short',fur:'#d8c8b0'},2.7,0,2.4,-2.8);rf(g,{cloth:'#5a4a3a',cloth2:'#3a2e24',belt:'#5b4231',hair:'short',fur:'#6a5444'},-1,3.2,-15.6,0)});
+// 2 the Listening Well: a round stone shaft into the deep; Listeners kneel with ears to its rim
+G('well',g=>{const cave=new THREE.Mesh(new THREE.CylinderGeometry(10,12,9,32,1,true),EARTH);cave.material.side=THREE.BackSide;cave.position.y=4.5;g.add(cave);const fl=new THREE.Mesh(new THREE.CircleGeometry(12,40),EARTH2);fl.rotation.x=-Math.PI/2;g.add(fl);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.3,.9,24,1,true),STONE);rim.material.side=THREE.DoubleSide;rim.position.y=.45;g.add(rim);const top=new THREE.Mesh(new THREE.RingGeometry(1.8,2.4,32),STONE);top.rotation.x=-Math.PI/2;top.position.y=.9;g.add(top);
+ const hole=new THREE.Mesh(new THREE.CircleGeometry(1.8,32),mk('#0a0806'));hole.rotation.x=-Math.PI/2;hole.position.y=.6;g.add(hole);
+ // ear-shaped carvings round the rim, and a ring of seven small listening stones
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const e=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),mk('#c8b8a0'));e.scale.set(1,3,.4);e.position.set(Math.cos(a)*2.31,.5,Math.sin(a)*2.31);e.lookAt(0,.5,0);g.add(e)}
+ const fr=new THREE.Group();g.add(fr);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.2,3.2,.2),WOOD);p.position.set(s*2,1.6,0);fr.add(p)}const bar=new THREE.Mesh(new THREE.BoxGeometry(4.4,.2,.2),WOOD);bar.position.y=3.2;fr.add(bar);const bell=new THREE.Mesh(new THREE.CylinderGeometry(.15,.35,.5,12,1,true),mk('#967848',.3,.8));bell.material.side=THREE.DoubleSide;bell.position.y=2.85;fr.add(bell);const rope=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.6,4),mk('#8a7050'));rope.position.set(0,1.4,0);fr.add(rope);
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.2,6),mk('#e8e2d2'));c.position.set(Math.cos(a)*3.2,.1,Math.sin(a)*3.2);g.add(c);const f=new THREE.Mesh(new THREE.SphereGeometry(.04,6,4),glow(0xffc070));f.position.set(Math.cos(a)*3.2,.24,Math.sin(a)*3.2);g.add(f)}
+ const L=new THREE.PointLight(0xffb060,1.6,12,2);L.position.set(0,2.2,2.5);g.add(L);
+ // a faint glow from far below
+ const deep=new THREE.PointLight(0x9a7ac8,.5,4,2);deep.position.set(0,0,0);g.add(deep);
+ [[0,'#6a5a4a',.9],[2.1,'#4a5a6a',.8],[4.2,'#5a4a3a',.85]].forEach(([a,c,h],i)=>{const f=rf(g,{h,cloth:c,cloth2:'#3a2e24',shawl:i===0?'#8a6a5a':undefined,hair:i===0?'silver':'short',hairC:'#d8d4cc',fur:['#c8b8a8','#a89078','#8a7058'][i]},Math.cos(a+.5)*2.75,0,Math.sin(a+.5)*2.75);f.lookAt(g.position.x,0,0);f.children[0].scale.y*=.6;f.children[0].rotation.x=.5});
+ const hesper=rf(g,{cloth:'#5a6a5a',cloth2:'#3a4a3a',belt:'#5b4231',hair:'braid',hairC:'#6a5444',fur:'#b8a088'},-1.5,0,4.5,2.6);
+ const hero=finish(figure({cloth:'#6b6255',cloth2:'#3e3a34',scarf:'#9a5b43',belt:'#5b4231',hair:'short',hairC:'#3b2a1e'}));hero.position.set(1.5,0,5.6);hero.rotation.y=-2.7;g.add(hero)});
+// 3 a Listener up close
+G('listener',g=>{const fl=new THREE.Mesh(new THREE.CircleGeometry(8,32),EARTH2);fl.rotation.x=-Math.PI/2;g.add(fl);const wall=new THREE.Mesh(new THREE.BoxGeometry(10,6,.5),EARTH);wall.position.set(0,3,-2);g.add(wall);burrowDoor(g,-2,0,-1.7,0);lantern(g,-.6,1.9,-1.6,1);
+ [['Elder Irena Havel',{h:.8,cloth:'#6a5a4a',cloth2:'#4a3a30',shawl:'#8a6a5a',hair:'silver',hairC:'#d8d4cc',fur:'#c8b8a8',prop:'staff'},-1,'#c8b8a8'],['Hesper',{cloth:'#5a6a5a',cloth2:'#3a4a3a',belt:'#5b4231',satchel:'#6b5236',hair:'braid',hairC:'#6a5444',fur:'#b8a088'},.2],['Tobin Havel',{h:.84,cloth:'#4a5a6a',cloth2:'#33404a',scarf:'#8a6a3a',hair:'short',hairC:'#4a3a2e',fur:'#a89078'},1.4],['Nim (ears hidden)',{cloth:'#3a3a40',cloth2:'#2a2a30',hood:true,hair:'hood',fur:'#8a7058',ears:undefined,muzzle:'#c8b8a0'},2.6]].forEach(([n,o,x])=>{const f=rf(g,o,x,0,0,0);if(n.startsWith('Nim')){f.traverse(()=>{})}})});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ village:['The Rabbit Folk village','A tall cavern under Warrenrow. Three terraces of round painted doors climb the walls, each with a lit window, joined by ladders and railings. Washing lines cross the open middle, roots hang from the roof, and the floor is a small market around a cookfire. It is warm, crowded and lived in, not a hideout.',[0,4.5,13],[0,4,-8]],
+ well:['The Listening Well','A round stone well at the bottom of the Warren, carved with ears around its rim and ringed by candles. Listeners kneel with an ear to the stone, and a bell hangs over it to call them. A faint violet glow rises from far below. Hesper reads the player here; the well\'s state (Open, Closed or Still Hidden) is set in Act 2.',[4,3.2,8.5],[0,.8,0]],
+ listener:['Rabbit Folk, up close','Left to right: Elder Irena Havel (old, small, elder\'s shawl and cane), Hesper (a Listener who reads the player), Tobin Havel (Irena\'s grandson), and Nim, a fringe smuggler with his ears hidden under a hood. People first: long ears, a slight muzzle and city work clothes.',[.8,1.2,4.2],[.8,.8,0]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('The ','');b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('village');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "azure_shallows",
+  "band": "calcification",
+  "danger": 3,
+  "healthMult": 0.85,
+  "reachable": [
+    2,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "shallows_wardens",
+      "weight": 2,
+      "units": [
+        {
+          "def": "reef_warden",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ],
+      "wardPool": [
+        "Aqua"
+      ]
+    },
+    {
+      "id": "shallows_pirates",
+      "weight": 3,
+      "units": [
+        {
+          "def": "stormcaller",
+          "count": 4
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "shallows_thralls",
+      "weight": 2,
+      "units": [
+        {
+          "def": "thrall",
+          "count": 2
+        },
+        {
+          "def": "skirler",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    }
+  ]
+}

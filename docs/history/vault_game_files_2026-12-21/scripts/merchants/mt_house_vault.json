@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] The House counter's private case: shown once the player carries 20,000 marks (Oriid: 20,000 is rich).
+  "id": "mt_house_vault",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House factor",
+      "line": "Twenty thousand in gold. You're carrying a House's worth on your belt. That's not safe, and it's not wise.",
+      "options": [
+        {
+          "text": "What would you suggest?",
+          "goto": "b"
+        },
+        {
+          "text": "I like it on my belt.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "House factor",
+      "line": "A strongroom. A seat at the counting table. Some of my clients buy a street. You could buy a street."
+    },
+    {
+      "id": "c",
+      "who": "House factor",
+      "line": "Then walk in the middle of the road, and never at night."
+    }
+  ],
+  "need": [
+    "purse.rich"
+  ]
+}

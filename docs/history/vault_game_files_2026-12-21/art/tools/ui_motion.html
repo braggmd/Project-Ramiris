@@ -1,0 +1,179 @@
+<title>UI Motion Spec</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+ --ink:#1d1a22;--panel:#2a2530;--brass:#c8a056;--brass-lo:#8a6a34;--brass-hi:#e8c88a;
+ --parch:#e8dcc0;--parch-lo:#cbb994;--fg:#efe6d4;--muted:#b8ab98;--life:#d86a4a;--life-lo:#9a3e2a;
+ --pyre:#FF7A2E;--frost:#96C4FF;--volt:#C77DFF;--aqua:#245CDC;--thrum:#3FE0B0;--draw:#6B4FA8;--dawn:#FFE296;
+ --display:"Cinzel",Georgia,serif;--body:"Alegreya Sans",system-ui,sans-serif;
+ --out:cubic-bezier(.2,.8,.2,1);--in:cubic-bezier(.4,0,1,1);--snap:cubic-bezier(.3,1.5,.5,1);
+ color-scheme:dark}
+body{background:var(--ink);color:var(--fg);font:16px/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+h1{font:900 clamp(28px,4vw,44px)/1.1 var(--display);color:var(--brass-hi);margin:4px 0 6px;letter-spacing:.03em}
+h2{font:700 22px/1.2 var(--display);color:var(--brass-hi);margin:36px 0 10px}
+p{color:var(--muted);max-width:70ch;margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;align-items:start;margin-top:12px}
+@media (max-width:820px){.row{grid-template-columns:minmax(0,1fr)}}
+.notes{min-width:0;font-size:15px}.notes ul{padding-left:1.1em;margin:0}.notes li{margin-bottom:4px}
+.notes code,td code{font:13px ui-monospace,Menlo,monospace;color:var(--brass-hi)}
+.stage{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:4px;background:linear-gradient(#2d2f4d 0 30%,#5a4466 30% 52%,#c7735a 52% 64%,#e0905a 64% 70%,#4e4a3a 70%);box-shadow:0 0 0 1px #000,0 10px 30px #0008}
+.stage .city{position:absolute;left:0;right:0;top:46%;height:24%;background:#3a2e40;clip-path:polygon(0 100%,0 40%,8% 40%,8% 20%,12% 8%,16% 20%,16% 40%,30% 40%,30% 0,34% 0,34% 40%,50% 40%,50% 25%,60% 25%,60% 55%,76% 55%,76% 10%,80% 0,84% 10%,84% 50%,100% 50%,100% 100%)}
+.panel{position:absolute;background:linear-gradient(135deg,#3a3240 0 40%,#2a2430 40% 75%,#201b26 75%);border-radius:.6cqw;box-shadow:inset 0 -.4cqw 0 #120e16}
+.cap{position:absolute;left:1.5cqw;bottom:1.2cqw;font:700 1.6cqw var(--body);color:#fff;background:#0008;padding:.2cqw .8cqw;border-radius:.4cqw}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #3a3440;vertical-align:top}
+th{font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+.curves{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.curves div{background:var(--panel);border-radius:6px;padding:10px;text-align:center;font-size:13px;color:var(--muted)}
+.curves svg{width:120px;height:90px;display:block}
+
+/* 1 pause menu: 3.6 s loop */
+.m-dim{position:absolute;inset:0;background:#120e16;animation:mdim 3.6s infinite}
+.m-pan{left:30%;top:14%;width:40%;height:72%;animation:mpan 3.6s infinite var(--out)}
+.m-pan i{display:block;margin:2.2cqw 2.6cqw 0;height:3.4cqw;border-radius:.3cqw;background:#3e3646;font:700 1.7cqw/3.4cqw var(--display);color:var(--parch);font-style:normal;padding-left:1.4cqw;opacity:0;animation:mitem 3.6s infinite}
+.m-pan i:first-child{background:var(--brass);color:#24180c}
+.m-pan i:nth-child(2){animation-delay:.03s}.m-pan i:nth-child(3){animation-delay:.06s}.m-pan i:nth-child(4){animation-delay:.09s}.m-pan i:nth-child(5){animation-delay:.12s}
+@keyframes mdim{0%,8%{opacity:0}13%,82%{opacity:.7}86%,100%{opacity:0}}
+@keyframes mpan{0%,8%{opacity:0;transform:translateY(4cqw)}14%,82%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(1.5cqw)}}
+@keyframes mitem{0%,10%{opacity:0;transform:translateX(-1cqw)}16%,82%{opacity:1;transform:none}86%,100%{opacity:0}}
+
+/* 2 dialogue: 6 s loop */
+.d-box{left:6%;right:6%;bottom:5%;height:28%;animation:dbox 6s infinite var(--out)}
+.d-name{position:absolute;left:16%;top:-2.6cqw;background:var(--brass);color:#24180c;font:700 1.7cqw var(--display);padding:.3cqw 1.4cqw;border-radius:.3cqw;animation:dname 6s infinite var(--snap)}
+.d-txt{position:absolute;left:16%;top:2.6cqw;right:4%;font:500 2cqw/1.4 var(--body);color:var(--fg);white-space:nowrap;overflow:hidden;width:0;animation:dtxt 6s infinite steps(46)}
+.d-por{position:absolute;left:1.6cqw;top:1.6cqw;width:10cqw;height:12.5cqw;border-radius:.4cqw;background:#5a4466;overflow:hidden}
+.d-por b,.d-por s{position:absolute;inset:0;display:block}
+.d-por b{background:radial-gradient(circle at 50% 42%,#d6ad8a 0 26%,transparent 27%),linear-gradient(#5a4466 0 70%,#5d5141 70%)}
+.d-por s{background:radial-gradient(circle at 50% 42%,#e0b896 0 26%,transparent 27%),linear-gradient(#7a5a66 0 70%,#5d5141 70%);opacity:0;animation:dpor 6s infinite}
+.d-go{position:absolute;right:2cqw;bottom:1.4cqw;width:0;height:0;border-left:1cqw solid transparent;border-right:1cqw solid transparent;border-top:1.2cqw solid var(--brass-hi);animation:dgo .9s infinite ease-in-out}
+@keyframes dbox{0%,4%{opacity:0;transform:translateY(3cqw)}9%,88%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(1cqw)}}
+@keyframes dname{0%,8%{transform:scale(.6);opacity:0}12%,88%{transform:none;opacity:1}92%,100%{opacity:0}}
+@keyframes dtxt{0%,10%{width:0}52%,100%{width:46ch}}
+@keyframes dpor{0%,58%{opacity:0}60%,88%{opacity:1}92%,100%{opacity:0}}
+@keyframes dgo{0%,100%{transform:translateY(0)}50%{transform:translateY(.5cqw)}}
+
+/* 3 power wheel: 4.8 s loop */
+.w-slow{position:absolute;inset:0;background:#120e16;animation:wslow 4.8s infinite}
+.w-ring{position:absolute;left:50%;top:50%;width:34cqw;height:34cqw;margin:-17cqw 0 0 -17cqw;animation:wring 4.8s infinite var(--out)}
+.w-ring svg{width:100%;height:100%;overflow:visible}
+.w-seg{transform-origin:50px 50px;animation:wseg 4.8s infinite}
+.w-sel{transform-origin:50px 50px;animation:wsel 4.8s infinite var(--snap)}
+@keyframes wslow{0%,6%{opacity:0}12%,84%{opacity:.45}90%,100%{opacity:0}}
+@keyframes wring{0%,6%{opacity:0;transform:scale(.85)}12%,84%{opacity:1;transform:none}88%,100%{opacity:0;transform:scale(.95)}}
+@keyframes wsel{0%,40%{transform:none}44%,84%{transform:scale(1.12)}100%{transform:scale(1.12)}}
+
+/* 4 HUD pulses */
+.hud{position:absolute}
+.h-life{left:3%;top:6%;width:26%;height:3.2%;background:#120e14;border-radius:.3cqw;overflow:hidden}
+.h-life i{position:absolute;inset:0 78% 0 0;background:var(--life);animation:hlife 1.1s infinite}
+.h-glow{left:2%;top:3.4%;width:28%;height:8.4%;border-radius:1cqw;box-shadow:0 0 2cqw var(--life);animation:hglow 1.1s infinite;opacity:0}
+@keyframes hlife{0%,100%{filter:none}10%{filter:brightness(1.6)}22%{filter:none}32%{filter:brightness(1.35)}44%{filter:none}}
+@keyframes hglow{0%,100%{opacity:0}10%{opacity:.8}22%{opacity:0}32%{opacity:.5}44%{opacity:0}}
+.h-dial{right:4%;bottom:7%;width:9cqw;height:9cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd0a0,var(--pyre) 55%,#a0401a)}
+.h-ring{right:4%;bottom:7%;width:9cqw;height:9cqw;border-radius:50%;border:.5cqw solid var(--pyre);animation:hring 2.4s infinite var(--out);opacity:0}
+@keyframes hring{0%,60%{opacity:0;transform:scale(1)}62%{opacity:1}80%,100%{opacity:0;transform:scale(1.6)}}
+.h-ward{left:46%;top:30%;width:12cqw;height:12cqw}
+.h-ward svg{width:100%;height:100%;overflow:visible}
+.h-shell{animation:hshell 3s infinite;transform-origin:50px 50px}
+.h-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:hflash 3s infinite}
+.h-chip{animation:hchip 3s infinite var(--out);transform-origin:50px 50px}
+@keyframes hshell{0%,50%{opacity:1;transform:none}52%{opacity:1;transform:scale(1.06)}54%,100%{opacity:0;transform:scale(1.1)}}
+@keyframes hflash{0%,51%{opacity:0}52%{opacity:.35}54%,100%{opacity:0}}
+@keyframes hchip{0%,52%{opacity:0;transform:none}54%{opacity:1}80%,100%{opacity:0;transform:scale(2.2) rotate(30deg)}}
+.h-quest{right:3%;top:6%;width:28%;padding:.8cqw 1.2cqw;font:700 1.5cqw var(--body);color:var(--parch);animation:hquest 6s infinite var(--out)}
+.h-quest small{display:block;font:500 1.2cqw var(--body);color:var(--muted)}
+@keyframes hquest{0%,10%{opacity:0;transform:translateX(4cqw)}15%,65%{opacity:1;transform:none}72%,100%{opacity:0;transform:translateX(2cqw)}}
+.h-mark{left:50%;bottom:8%;width:4.6cqw;height:4.6cqw;margin-left:-2.3cqw;border-radius:50%;background:#a0482e;color:#f4ead4;font:900 2.4cqw/4.6cqw var(--display);text-align:center;animation:hmark 4s infinite var(--snap)}
+@keyframes hmark{0%,40%{opacity:0;transform:scale(2)}46%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
+
+/* 5 transitions */
+.t-iris{position:absolute;left:50%;top:60%;width:0;height:0;border-radius:50%;box-shadow:0 0 0 120cqw #120e16;animation:tiris 4s infinite var(--in)}
+@keyframes tiris{0%,20%{width:240cqw;height:240cqw;margin:-120cqw 0 0 -120cqw}40%,55%{width:0;height:0;margin:0}75%,100%{width:240cqw;height:240cqw;margin:-120cqw 0 0 -120cqw}}
+.t-fig{position:absolute;left:48%;bottom:22%;width:4cqw;height:12cqw;border-radius:2cqw 2cqw .4cqw .4cqw;background:#5d5141;animation:tfig 5s infinite}
+.t-white{position:absolute;inset:0;background:#fff;opacity:0;animation:twhite 5s infinite}
+.t-grey{position:absolute;inset:0;backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1);opacity:0;animation:tgrey 5s infinite}
+@keyframes tfig{0%,30%{background:#5d5141}31%,100%{background:#e9e5dc}}
+@keyframes twhite{0%,29%{opacity:0}30%{opacity:.6}34%{opacity:.3}46%,100%{opacity:0}}
+@keyframes tgrey{0%,40%{opacity:0}60%,85%{opacity:1}95%,100%{opacity:0}}
+.t-stop{position:absolute;inset:0;backdrop-filter:grayscale(1) brightness(.9);-webkit-backdrop-filter:grayscale(1) brightness(.9);animation:tstop 4s infinite var(--out)}
+@keyframes tstop{0%,15%{opacity:0}30%,80%{opacity:1}90%,100%{opacity:0}}
+.t-p{position:absolute;width:.5cqw;height:1.6cqw;background:#d8dce4;animation:tp 4s infinite linear}
+@keyframes tp{0%{transform:translateY(-10cqw)}30%,80%{transform:translateY(-2cqw)}100%{transform:translateY(12cqw)}}
+
+@media (prefers-reduced-motion:reduce){
+ .stage *{animation-duration:0s!important;animation-iteration-count:1!important}
+ .m-dim{opacity:.7}.m-pan,.m-pan i,.d-box,.d-name,.h-quest,.h-mark,.w-ring{opacity:1!important;transform:none!important}
+ .d-txt{width:46ch}
+}
+</style>
+<div class="wrap">
+<div class="eyebrow">Draft · Workshop toon look · for the game thread</div>
+<h1>UI Motion Spec</h1>
+<p>How the menus, dialogue, power wheel and HUD move. Each panel below loops a short demo. The timing table at the end lists durations and easing curves, and Godot Tween equivalents. Motion rule for the whole game: UI moves fast and settles quietly, the brass and parchment panels never bounce, and only the HUD pulses play while the player is fighting.</p>
+
+<h2>Shared timings</h2>
+<div class="tbl"><table>
+<tr><th>Token</th><th>Time</th><th>Used for</th></tr>
+<tr><td><code>instant</code></td><td class="n">60 ms</td><td>Ward break flash, hit flash, button press</td></tr>
+<tr><td><code>quick</code></td><td class="n">120 ms</td><td>Close anything, focus move, portrait expression swap, wheel close</td></tr>
+<tr><td><code>base</code></td><td class="n">200 ms</td><td>Open a panel, the dialogue box rising, the wheel opening (160 ms)</td></tr>
+<tr><td><code>slow</code></td><td class="n">320 ms</td><td>Quest and journal toasts, map zoom</td></tr>
+<tr><td><code>story</code></td><td class="n">600 ms</td><td>Area transitions, stopped-time grey-out, the death fade to stone</td></tr>
+</table></div>
+<div class="curves">
+<div><svg viewBox="0 0 100 80"><path d="M5 75 C25 11 25 11 95 5" stroke="#e8c88a" stroke-width="3" fill="none"/></svg><b style="color:var(--fg)">out</b><br>cubic-bezier(.2,.8,.2,1)<br>things arriving</div>
+<div><svg viewBox="0 0 100 80"><path d="M5 75 C41 75 95 5 95 5" stroke="#e8c88a" stroke-width="3" fill="none"/></svg><b style="color:var(--fg)">in</b><br>cubic-bezier(.4,0,1,1)<br>things leaving</div>
+<div><svg viewBox="0 0 100 80"><path d="M5 75 C32 -30 50 5 95 5" stroke="#e8c88a" stroke-width="3" fill="none"/></svg><b style="color:var(--fg)">snap</b><br>cubic-bezier(.3,1.5,.5,1)<br>stamps and picks only</div>
+</div>
+
+<h2>1. Pause menu</h2>
+<div class="row"><div class="stage"><div class="city"></div><div class="m-dim"></div><div class="panel m-pan"><i>Resume</i><i>Journal</i><i>Map</i><i>Powers</i><i>Settings</i></div><div class="cap">open 200 ms · close 120 ms</div></div>
+<div class="notes"><ul><li>The world dims to 70% in 120 ms and the game pauses on the same frame.</li><li>The panel rises 24 px and fades in over 200 ms with <code>out</code>. Menu rows follow 30 ms apart.</li><li>Close is faster: 120 ms with <code>in</code>, a short drop and fade. Nobody waits for a menu to leave.</li><li>Tabs inside the menu crossfade in 120 ms and never slide sideways.</li></ul></div></div>
+
+<h2>2. Dialogue</h2>
+<div class="row"><div class="stage"><div class="city"></div><div class="panel d-box"><div class="d-name">Saiya</div><div class="d-por"><b></b><s></s></div><div class="d-txt">You came back. I was starting to think the dusk had you.</div><div class="d-go"></div></div><div class="cap">box 200 ms · text 40 letters a second</div></div>
+<div class="notes"><ul><li>The box rises 24 px over 200 ms. The name plate stamps in with <code>snap</code> 40 ms later.</li><li>Text appears at 40 letters a second, pausing 120 ms on full stops. Pressing once fills the line, and pressing again moves on.</li><li>A portrait changes expression with a 120 ms crossfade and never slides. Romance lines use the same timing.</li><li>The continue arrow bobs gently on a 900 ms loop once the line is complete.</li><li>In-combat barks skip the box and float as subtitles only.</li></ul></div></div>
+
+<h2>3. Power wheel</h2>
+<div class="row"><div class="stage"><div class="city"></div><div class="w-slow"></div><div class="w-ring"><svg viewBox="0 0 100 100" id="wheel"></svg></div><div class="cap">open 160 ms · time slows to 20%</div></div>
+<div class="notes"><ul><li>Holding the button eases time down to 20% over 160 ms while the ring scales from 85% to full with <code>out</code>.</li><li>Segments fade in clockwise, 20 ms apart, starting from the current power.</li><li>The aimed segment grows 12% with <code>snap</code> in 90 ms. Locked powers stay dim and never grow.</li><li>Releasing the button closes the wheel in 120 ms and brings time back to full over 200 ms. The dial gem flashes once in the new colour.</li><li>Colours come from the locked Art Bible palette.</li></ul></div></div>
+
+<h2>4. HUD pulses</h2>
+<div class="row"><div class="stage"><div class="city"></div>
+ <div class="hud h-glow"></div><div class="hud h-life"><i></i></div>
+ <div class="hud panel h-quest">Journal updated<small>The Ashen Hall: find the second key</small></div>
+ <div class="hud h-ward"><svg viewBox="0 0 100 100"><g class="h-shell"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#b9c6d4" opacity=".55"/><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="none" stroke="#e8eef6" stroke-width="3"/></g><g class="h-chip"><polygon points="50,6 60,14 52,18" fill="#e8eef6"/><polygon points="88,40 94,52 84,50" fill="#e8eef6"/><polygon points="20,70 12,80 24,78" fill="#e8eef6"/><polygon points="70,86 80,92 72,80" fill="#e8eef6"/></g></svg></div>
+ <div class="hud h-dial"></div><div class="hud h-ring"></div>
+ <div class="hud h-mark">I</div>
+ <div class="h-flash"></div>
+ <div class="cap">heartbeat · power ready · ward break · journal · warrant</div></div>
+<div class="notes"><ul><li><b>Low health</b> (under 25%): the bar beats twice every 1.1 s, a heartbeat, with a warm glow. It never flashes red over the whole screen.</li><li><b>Power ready</b>: one ring expands from the dial over 400 ms. It plays once, not on a loop.</li><li><b>Ward break</b>: the shell swells 6%, then a 60 ms white flash at 35% and the chips scatter over 320 ms. No more than one flash every 300 ms.</li><li><b>Journal update</b>: slides in from the right in 320 ms, holds 3 s, then fades out.</li><li><b>Warrant mark</b>: stamps in from 200% with <code>snap</code> in 250 ms.</li><li>The HUD fades out after 3 s of full health and no change, and fades back in 120 ms on any change.</li></ul></div></div>
+
+<h2>5. Screen transitions</h2>
+<div class="row"><div class="stage"><div class="city"></div><div class="t-iris"></div><div class="cap">area load: dusk iris 600 ms each way</div></div>
+<div class="notes"><ul><li>Area loads close in a soft iris to the dusk violet (#120e16) and open the same way. The load screen shows a lore card, never a spinner alone.</li><li>Fast travel uses the same iris centred on the waystone.</li></ul></div></div>
+<div class="row"><div class="stage"><div class="city"></div><div class="t-fig"></div><div class="t-white"></div><div class="t-grey"></div><div class="cap">death outside the city: flash, then stone</div></div>
+<div class="notes"><ul><li>On death outside the city: a 60 ms white flash at 60%, the body turns white stone in the same pose, then the screen greys over 600 ms and holds 2 s before the retry card.</li><li>Inside the city there is no stone: the player is knocked down and the screen fades to dusk.</li></ul></div></div>
+<div class="row"><div class="stage"><div class="city"></div><div class="t-stop"></div><span class="t-p" style="left:20%;top:30%"></span><span class="t-p" style="left:40%;top:20%"></span><span class="t-p" style="left:62%;top:35%"></span><span class="t-p" style="left:80%;top:25%"></span><div class="cap">stopped time: grey-out 600 ms</div></div>
+<div class="notes"><ul><li>Final fight, tier 2: the world greys over 600 ms and the particles slow to a stop. Only the two fighters keep colour.</li><li>Time restarting is faster: 300 ms, so the hit lands with the colour.</li></ul></div></div>
+
+<h2>Rules</h2>
+<ul class="notes">
+<li>Nothing flashes more than three times a second, and a full-screen flash stays under 60% white and lasts under 100 ms. This keeps the game safe for photosensitive players.</li>
+<li>The Reduce Motion setting (and the system setting in the menu) swaps every slide for a fade of the same length, stops the heartbeat and arrow loops, and replaces the iris with a straight fade. This page follows the same rule when your device asks for reduced motion.</li>
+<li>Screen shake is a separate slider from 0 to 100%. UI never shakes.</li>
+<li>Godot: build these with Tween using <code>TRANS_CUBIC</code> + <code>EASE_OUT</code> for <code>out</code>, <code>EASE_IN</code> for <code>in</code>, and <code>TRANS_BACK</code> + <code>EASE_OUT</code> for <code>snap</code>. Menus run with <code>process_mode</code> set to Always so they move while the game is paused.</li>
+</ul>
+</div>
+<script>
+(function(){const P=[['Pyre','#FF7A2E'],['Hoarfrost','#96C4FF'],['Volt','#C77DFF'],['Aqua','#245CDC'],['Thrum','#3FE0B0'],['Draw','#6B4FA8'],['Dawnlight','#FFE296']],n=7;let s='';
+P.forEach(([nm,c],i)=>{const a0=i/n*Math.PI*2-Math.PI/2-Math.PI/n+.04,a1=a0+Math.PI*2/n-.08,R=46,r=20;const pt=(a,rr)=>`${(50+Math.cos(a)*rr).toFixed(2)} ${(50+Math.sin(a)*rr).toFixed(2)}`;
+ const d=`M${pt(a0,r)} L${pt(a0,R)} A${R} ${R} 0 0 1 ${pt(a1,R)} L${pt(a1,r)} A${r} ${r} 0 0 0 ${pt(a0,r)}Z`;const locked=i>2;
+ s+=`<g class="${i===0?'w-sel':''}"><path class="w-seg" d="${d}" fill="${c}" opacity="${locked?.28:.95}" style="animation-delay:${i*0.02}s"/></g>`});
+s+=`<circle cx="50" cy="50" r="15" fill="#2a2430"/><text x="50" y="53" text-anchor="middle" font-family="Cinzel,serif" font-size="7" font-weight="700" fill="#e8c88a">Pyre</text>`;
+document.getElementById('wheel').innerHTML=s})();
+</script>

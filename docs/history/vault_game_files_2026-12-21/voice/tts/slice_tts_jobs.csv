@@ -1,0 +1,334 @@
+line_id,out_file,speaker,voice_slot,text_for_tts,max_sec,take,status
+pro_origin_orphan:warn,vo_temp/pro_origin_orphan_warn.ogg,Shelter kid,V07,"Listen. If the grates start shaking, you don't look, you go.",7,pro_origin_orphan:warn,temp
+pro_origin_orphan:warn_s2,vo_temp/pro_origin_orphan_warn_s2.ogg,Shelter kid,V07,The stair behind the rope stall. Nobody follows you down it.,7,pro_origin_orphan:warn,temp
+pro_origin_orphan:show,vo_temp/pro_origin_orphan_show.ogg,Shelter kid,V07,Third stall from the fountain. Knock twice on the post and the rope drops.,9,pro_origin_orphan:show,temp
+pro_origin_orphan:why,vo_temp/pro_origin_orphan_why.ogg,Shelter kid,V07,They shook the year before you came. Half of us made the stair.,8,pro_origin_orphan:why,temp
+pro_origin_orphan:show_s2,vo_temp/pro_origin_orphan_show_s2.ogg,Shelter kid,V07,Then have fun. I mean it.,5,pro_origin_orphan:show,temp
+pro_origin_orphan:why_s2,vo_temp/pro_origin_orphan_why_s2.ogg,Shelter kid,V07,The other half have their names on the wall by the gate.,8,pro_origin_orphan:why,temp
+pro_ring_friend:a,vo_temp/pro_ring_friend_a.ogg,Tam,V07,There you are! Race you to the halo stair. Loser carries the sweets.,8,pro_ring_friend:a,temp
+pro_ring_friend:run,vo_temp/pro_ring_friend_run.ogg,Tam,V07,Cheat! You had a head start. You always have a head start.,8,pro_ring_friend:run,temp
+pro_ring_friend:walk,vo_temp/pro_ring_friend_walk.ogg,Tam,V07,Slow as a Council clerk. I'll save you a step.,7,pro_ring_friend:walk,temp
+pro_ring_lamp:wick,vo_temp/pro_ring_lamp_wick.ogg,Lamp-tender,V02,"Steady hands? Here. That one, at the end. Just the one, mind.",8,pro_ring_lamp:wick,temp
+pro_ring_lamp:lit,vo_temp/pro_ring_lamp_lit.ogg,Lamp-tender,V02,"There. That one's yours now, every Equinox.",5,pro_ring_lamp:lit,temp
+pro_ring_lamp:no,vo_temp/pro_ring_lamp_no.ogg,Lamp-tender,V02,Fair enough. Fire's not for everyone. It'll keep.,6,pro_ring_lamp:no,temp
+pro_ring_lamp:lit_s2,vo_temp/pro_ring_lamp_lit_s2.ogg,Lamp-tender,V02,Come back when you're grown and light the whole row.,7,pro_ring_lamp:lit,temp
+pro_stall_tag:a,vo_temp/pro_stall_tag_a.ogg,Stall kid,V07,"You're it! No touching the ground, ground is lava, everybody knows that.",8,pro_stall_tag:a,temp
+pro_stall_tag:chase,vo_temp/pro_stall_tag_chase.ogg,Stall kid,V07,"Ow, my hat! Fine, fine.",4,pro_stall_tag:chase,temp
+pro_stall_tag:no,vo_temp/pro_stall_tag_no.ogg,Stall kid,V07,Then stand there and be the floor.,5,pro_stall_tag:no,temp
+pro_stall_tag:chase_s2,vo_temp/pro_stall_tag_chase_s2.ogg,Stall kid,V07,You're quick for somebody who climbs like a cat with no feet.,8,pro_stall_tag:chase,temp
+pro_bell_game:a,vo_temp/pro_bell_game_a.ogg,Stall-keeper,V02,Three pebbles. Ring the bell and the sweet's yours.,6,pro_bell_game:a,temp
+pro_bell_game:a_s2,vo_temp/pro_bell_game_a_s2.ogg,Stall-keeper,V02,Miss and you've made an old woman very happy.,6,pro_bell_game:a,temp
+pro_bell_game:ring,vo_temp/pro_bell_game_ring.ogg,Stall-keeper,V02,"Ha! Look, you've turned the Guard round. Everyone looks when a bell goes.",8,pro_bell_game:ring,temp
+pro_bell_game:no,vo_temp/pro_bell_game_no.ogg,Stall-keeper,V02,Clever. Keeping your money on Festival night. You'll go far.,7,pro_bell_game:no,temp
+pro_bell_game:ring_s2,vo_temp/pro_bell_game_ring_s2.ogg,Stall-keeper,V02,Remember that.,3,pro_bell_game:ring,temp
+pro_bell_game:sweet,vo_temp/pro_bell_game_sweet.ogg,Stall-keeper,V02,Here. Honey and salt. Don't tell your friends it was free.,7,pro_bell_game:ring,temp
+pro_ring_guard:bark,vo_temp/pro_ring_guard_bark.ogg,King's Guard,V14,"Off the Dais, small one. Tonight it belongs to the King's people.",8,pro_ring_guard:bark,temp
+pro_ring_guard:bark_s2,vo_temp/pro_ring_guard_bark_s2.ogg,King's Guard,V14,Tomorrow you can have it back.,5,pro_ring_guard:bark,temp
+pro_ring_stall:bark,vo_temp/pro_ring_stall_bark.ogg,Stall-keeper,V02,"Second moon's close tonight. Folk stay out late to look at it. Good for trade.",9,pro_ring_stall:bark,temp
+pro_bell_miss:a,vo_temp/pro_bell_miss_a.ogg,Stall-keeper,V02,That's three. The bell's very grateful to you. So am I.,7,pro_bell_miss:a,temp
+kf_rook_dais:a,vo_temp/kf_rook_dais_a.ogg,Tamsin Horne,V01,Mind the steps. They've been scrubbed for the King and they're slick as fish.,9,kf_rook_dais:a,temp
+kf_rook_dais:b,vo_temp/kf_rook_dais_b.ogg,Tamsin Horne,V01,"When the horn goes, look up at the balcony. Everybody looks at me.",8,kf_rook_dais:a,temp
+kf_rook_dais:b_s2,vo_temp/kf_rook_dais_b_s2.ogg,Tamsin Horne,V01,I'm only the noise before him.,5,kf_rook_dais:a,temp
+kf_arden_dais:a,vo_temp/kf_arden_dais_a.ogg,Pip Arden,V04,"Don't tell her I said so, but I've never heard the horn from up close.",9,kf_arden_dais:a,temp
+kf_arden_dais:a_s2,vo_temp/kf_arden_dais_a_s2.ogg,Pip Arden,V04,I've only run messages about it.,5,kf_arden_dais:a,temp
+kf_arden_dais:b,vo_temp/kf_arden_dais_b.ogg,Pip Arden,V04,Loudest thing in the city. I'm going to stand right beside it.,8,kf_arden_dais:b,temp
+kf_arden_dais:c,vo_temp/kf_arden_dais_c.ogg,Pip Arden,V04,Tamsin. The herald.,3,kf_arden_dais:c,temp
+kf_arden_dais:c_s2,vo_temp/kf_arden_dais_c_s2.ogg,Pip Arden,V04,We stand together.,3,kf_arden_dais:c,temp
+kf_fane_dais:a,vo_temp/kf_fane_dais_a.ogg,Nell Fane,V08,Step back from the rope. Please. I'm asking nicely because I've been told to.,9,kf_fane_dais:a,temp
+kf_fane_dais:b,vo_temp/kf_fane_dais_b.ogg,Nell Fane,V08,Me? I'm nobody. A girl in a crowd. Enjoy the Festival.,7,kf_fane_dais:a,temp
+pro_speech:a,vo_temp/pro_speech_a.ogg,Narrator,V12,The music stops in the middle of a bar.,6,pro_speech:a,temp
+pro_speech:a_s2,vo_temp/pro_speech_a_s2.ogg,Narrator,V12,"Up on the balconies, people in grey stand where nobody saw them climb.",8,pro_speech:a,temp
+pro_speech:b,vo_temp/pro_speech_b.ogg,Cassius Thorne,V09,Look at them. Singing to a moon.,5,pro_speech:b,temp
+pro_speech:c,vo_temp/pro_speech_c.ogg,Cassius Thorne,V09,Every year this city thanks a King for a peace it never paid for.,9,pro_speech:b,temp
+pro_speech:d,vo_temp/pro_speech_d.ogg,Cult,V01,Wake.,2,pro_speech:d,temp
+pro_speech:e,vo_temp/pro_speech_e.ogg,Cassius Thorne,V09,Somebody always pays. Tonight it won't be us.,6,pro_speech:e,temp
+pro_speech:f,vo_temp/pro_speech_f.ogg,Cult,V01,Wake.,2,pro_speech:f,temp
+pro_speech:g,vo_temp/pro_speech_g.ogg,Narrator,V12,"Under the grates, something answers. It doesn't sound like a voice.",7,pro_speech:g,temp
+pro_speech:h,vo_temp/pro_speech_h.ogg,Cassius Thorne,V09,Open the grates. Let it hear us.,5,pro_speech:h,temp
+pro_speech:i_s2,vo_temp/pro_speech_i_s2.ogg,Narrator,V12,The herald's horn goes up for its first note and never makes it.,8,pro_speech:i_s2,temp
+pro_cascade:a,vo_temp/pro_cascade_a.ogg,Woman in the crowd,V02,The grates! Get the children away from the grates!,6,pro_cascade:a,temp
+pro_cascade:b,vo_temp/pro_cascade_b.ogg,Man in the crowd,V04,"Don't run! They hear running! Don't,",5,pro_cascade:b,temp
+pro_run_crowd:a,vo_temp/pro_run_crowd_a.ogg,Woman in the crowd,V02,Leave the cart! Leave it!,4,pro_run_crowd:a,temp
+pro_run_crowd:b,vo_temp/pro_run_crowd_b.ogg,Man in the crowd,V04,Where's my boy? Has anyone seen my boy?,6,pro_run_crowd:b,temp
+pro_run_east:a,vo_temp/pro_run_east_a.ogg,King's Guard,V14,"To the Citadel! Everyone west, up the hill to the Citadel stair!",8,pro_run_east:a,temp
+pro_run_east:b,vo_temp/pro_run_east_b.ogg,King's Guard,V14,Small ones first! Go!,4,pro_run_east:a,temp
+cs_p_cascade:shot3,vo_temp/cs_p_cascade_shot3.ogg,Cassius Thorne,V09,"Thank you, all of you, for coming to see me off.",7,cs_p_cascade:shot 3,temp
+cs_p_cascade:shot7answer,vo_temp/cs_p_cascade_shot7answer.ogg,Crowd,V10,"The crowd: a single scream, then many.",4,cs_p_cascade:shot 7 answer,temp
+pro_hooded:pull,vo_temp/pro_hooded_pull.ogg,Hooded child,V07,Still. They hear breathing.,4,pro_hooded:pull,temp
+pro_hooded:count,vo_temp/pro_hooded_count.ogg,Hooded child,V07,Four. Five. Six. Now.,4,pro_hooded:pull,temp
+pro_hooded:follow,vo_temp/pro_hooded_follow.ogg,Narrator,V12,"The hood turns once, and you see nothing under it but a cold gleam of eyes.",10,pro_hooded:follow,temp
+pro_hooded:stay,vo_temp/pro_hooded_stay.ogg,Narrator,V12,"A small cold hand lets go of your sleeve. When you look round, nobody is there.",10,pro_hooded:stay,temp
+pro_hooded:follow_s2,vo_temp/pro_hooded_follow_s2.ogg,Narrator,V12,Then the gap is empty.,4,pro_hooded:follow,temp
+kf_fane_knife:a,vo_temp/kf_fane_knife_a.ogg,Narrator,V12,A thin knife lies on the stone.,5,kf_fane_knife:a,temp
+kf_fane_knife:a_s2,vo_temp/kf_fane_knife_a_s2.ogg,Narrator,V12,"The girl from the crowd is gone, and so is everyone near her.",8,kf_fane_knife:a,temp
+kf_fane_knife:b,vo_temp/kf_fane_knife_b.ogg,Narrator,V12,It's lighter than it looks. It feels like it wants to be thrown somewhere.,9,kf_fane_knife:b,temp
+kf_fane_knife:c,vo_temp/kf_fane_knife_c.ogg,Narrator,V12,You leave it where she dropped it.,5,kf_fane_knife:c,temp
+pro_lamp_row:a,vo_temp/pro_lamp_row_a.ogg,Guard on a balcony,V14,"Keep to the dark side! The dark side, child! They see the light!",8,pro_lamp_row:a,temp
+pro_bell_alley:a,vo_temp/pro_bell_alley_a.ogg,Narrator,V12,"Something stands in the alley mouth, very still, facing in.",7,pro_bell_alley:a,temp
+pro_bell_alley:a_s2,vo_temp/pro_bell_alley_a_s2.ogg,Narrator,V12,It hasn't noticed you yet.,4,pro_bell_alley:a,temp
+pro_bell_alley:b,vo_temp/pro_bell_alley_b.ogg,Narrator,V12,"Back along the lamp row, in a niche in the wall,",7,pro_bell_alley:a,temp
+pro_bell_alley:b_s2,vo_temp/pro_bell_alley_b_s2.ogg,Narrator,V12,hangs a bell like the one at the stall.,6,pro_bell_alley:a,temp
+pro_spine_call:a,vo_temp/pro_spine_call_a.ogg,Guard on the wall,V14,"Up the stair! Anyone who can hear me, up the stair!",7,pro_spine_call:a,temp
+pro_spine_call:a_s2,vo_temp/pro_spine_call_a_s2.ogg,Guard on the wall,V14,We close the gate when the horn sounds twice!,6,pro_spine_call:a,temp
+pro_spine_call:b,vo_temp/pro_spine_call_b.ogg,Guard on the wall,V14,"Run, child! Don't look at them. Look at me!",6,pro_spine_call:a,temp
+pro_spare:pinned,vo_temp/pro_spare_pinned.ogg,Cult runner,V03,Please. I didn't open anything. I only carried the bags. Please.,7,pro_spare:pinned,temp
+pro_spare:helped,vo_temp/pro_spare_helped.ogg,Narrator,V12,They stare at you as if you've done something nobody does.,7,pro_spare:helped,temp
+pro_spare:left,vo_temp/pro_spare_left.ogg,Narrator,V12,"When you look back, it's empty.",5,pro_spare:left,temp
+pro_spare:took,vo_temp/pro_spare_took.ogg,Narrator,V12,Under the rags in the satchel is a bread-stamp with a little sheaf cut into it.,10,pro_spare:took,temp
+pro_spare:helped_s2,vo_temp/pro_spare_helped_s2.ogg,Narrator,V12,"Then they run, holding one arm. People at the windows saw.",7,pro_spare:helped,temp
+pro_spare:took_s2,vo_temp/pro_spare_took_s2.ogg,Narrator,V12,"When you look up, the runner is gone.",6,pro_spare:took,temp
+pro_spare_wait:a,vo_temp/pro_spare_wait_a.ogg,Cult runner,V03,Please. Before the others come back for the bags.,6,pro_spare_wait:a,temp
+pro_spare_lift:a,vo_temp/pro_spare_lift_a.ogg,Cult runner,V03,Nearly. Nearly.,3,pro_spare_lift:a,temp
+pro_lockdown_gate:a,vo_temp/pro_lockdown_gate_a.ogg,Gate Guard,V14,Another one? That's the last we take. Horn's gone twice.,7,pro_lockdown_gate:a,temp
+pro_lockdown_gate:b,vo_temp/pro_lockdown_gate_b.ogg,Katrina Novák,V10,"This one's bitten. Find them a cot near the stove, and keep their hand on it.",10,pro_lockdown_gate:b,temp
+pro_lockdown_gate:c,vo_temp/pro_lockdown_gate_c.ogg,Gate Guard,V14,"Through there, small one. Mind the step.",5,pro_lockdown_gate:c,temp
+pro_stair:wound,vo_temp/pro_stair_wound.ogg,Narrator,V12,A gauntlet shoves your hand flat over the bite,6,pro_stair:wound,temp
+pro_stair:wound_s2,vo_temp/pro_stair_wound_s2.ogg,Narrator,V12,and lets go the moment the bleeding slows.,6,pro_stair:wound,temp
+pro_stair:katrina,vo_temp/pro_stair_katrina.ogg,Katrina Novák,V10,", Wade? Wade!",3,pro_stair:katrina,temp
+pro_stair:pause,vo_temp/pro_stair_pause.ogg,Narrator,V12,"Then he's gone down the stair, against the crowd.",6,pro_stair:pause,temp
+pro_stair:steady,vo_temp/pro_stair_steady.ogg,Katrina Novák,V10,"Eyes on me. On me. You're all right. Keep your hand where he put it, and climb.",10,pro_stair:katrina,temp
+cs_p_citadel_stair:shot7,vo_temp/cs_p_citadel_stair_shot7.ogg,Katrina Novák,V10,", Wade?",2,cs_p_citadel_stair:shot 7,temp
+a1_door_brin:open,vo_temp/a1_door_brin_open.ogg,Brin Calder,V08,You ran the right way. That's half of soldiering.,6,a1_door_brin:open,temp
+a1_door_brin:taste,vo_temp/a1_door_brin_taste.ogg,Brin Calder,V08,"A day, then. It costs sweat. It buys a place on the Muster Stair roll.",9,a1_door_brin:taste,temp
+a1_door_brin:commit,vo_temp/a1_door_brin_commit.ogg,Brin Calder,V08,Then you're ours. Boots by the door.,5,a1_door_brin:commit,temp
+a1_door_brin:walk,vo_temp/a1_door_brin_walk.ogg,Brin Calder,V08,Shelter's open till curfew. Don't be last in line.,6,a1_door_brin:walk,temp
+a1_door_brin:walk_s2,vo_temp/a1_door_brin_walk_s2.ogg,Brin Calder,V08,Last in line is where I'd find you.,6,a1_door_brin:walk,temp
+a1_door_pell:open,vo_temp/a1_door_pell_open.ogg,Esen Pell,V14,Can you count? Then you can eat.,5,a1_door_pell:open,temp
+a1_door_pell:taste,vo_temp/a1_door_pell_taste.ogg,Esen Pell,V14,A day. It costs your afternoons. It buys a desk and a ledger clasp.,9,a1_door_pell:taste,temp
+a1_door_pell:commit,vo_temp/a1_door_pell_commit.ogg,Esen Pell,V14,"Then you're on the books. Shoes by the door, paired. I will check.",8,a1_door_pell:commit,temp
+a1_door_pell:walk,vo_temp/a1_door_pell_walk.ogg,Esen Pell,V14,"The shelter keeps a list. Be early, and be on it.",7,a1_door_pell:walk,temp
+a1_door_rook:open,vo_temp/a1_door_rook_open.ogg,Rook Vane,V11,That chip in your pocket has no number. Good. Neither do I.,8,a1_door_rook:open,temp
+a1_door_rook:taste,vo_temp/a1_door_rook_taste.ogg,Rook Vane,V11,"A day, then. What does it cost? You'll find out.",7,a1_door_rook:taste,temp
+a1_door_rook:commit,vo_temp/a1_door_rook_commit.ogg,Rook Vane,V11,Then you're mine. Don't tell anyone. Who would you tell?,7,a1_door_rook:commit,temp
+a1_door_rook:walk,vo_temp/a1_door_rook_walk.ogg,Rook Vane,V11,Shelter's open till curfew. Late kids get noticed. Do you want to be noticed?,9,a1_door_rook:walk,temp
+a1_door_rook:taste_s2,vo_temp/a1_door_rook_taste_s2.ogg,Rook Vane,V11,"It buys the stall that hid you, and a door below it.",8,a1_door_rook:taste,temp
+a1_door_tovik:open,vo_temp/a1_door_tovik_open.ogg,Tovik Reed,V02,Only if you want to. I don't take the ones who don't.,8,a1_door_tovik:open,temp
+a1_door_tovik:taste,vo_temp/a1_door_tovik_taste.ogg,Tovik Reed,V02,A day. It costs sleep. It buys the night door.,7,a1_door_tovik:taste,temp
+a1_door_tovik:commit,vo_temp/a1_door_tovik_commit.ogg,Narrator,V12,"Tovik whistles once, low.",4,a1_door_tovik:commit,temp
+a1_door_tovik:walk,vo_temp/a1_door_tovik_walk.ogg,Tovik Reed,V02,Shelter's open till curfew. Go.,4,a1_door_tovik:walk,temp
+a1_door_tovik:commit_p2,vo_temp/a1_door_tovik_commit_p2.ogg,Tovik Reed,V02,Stay.,2,a1_door_tovik:commit_p2,temp
+ec_origin_family:n0,vo_temp/ec_origin_family_n0.ogg,Shelter elder,V13,The lists go up at noon. Stand where you can read them.,8,ec_origin_family:n0,temp
+ec_origin_family:n1,vo_temp/ec_origin_family_n1.ogg,Shelter elder,V13,"You have the look of someone who said ""before the horn"" and meant it.",9,ec_origin_family:n0,temp
+ec_origin_family:n2,vo_temp/ec_origin_family_n2.ogg,Shelter elder,V13,Eat something first. Names read better on a full stomach.,7,ec_origin_family:n0,temp
+ec_origin_orphan:n0,vo_temp/ec_origin_orphan_n0.ogg,Shelter kid,V07,"Third stall, knock twice. Half of us made that stair last time.",8,ec_origin_orphan:n0,temp
+ec_origin_orphan:n0_s2,vo_temp/ec_origin_orphan_n0_s2.ogg,Shelter kid,V07,This year the little one on the left bunk says he followed your knock.,9,ec_origin_orphan:n0,temp
+ec_origin_orphan:n1,vo_temp/ec_origin_orphan_n1.ogg,Shelter kid,V07,Don't tell him it was luck.,5,ec_origin_orphan:n0,temp
+ec_origin_escaped_marked:n0,vo_temp/ec_origin_escaped_marked_n0.ogg,Shelter elder,V13,Sixteen is a lot to carry on a wall.,6,ec_origin_escaped_marked:n0,temp
+ec_origin_escaped_marked:n0_s2,vo_temp/ec_origin_escaped_marked_n0_s2.ogg,Shelter elder,V13,Down here we keep a ledger for people who count.,7,ec_origin_escaped_marked:n0,temp
+ec_origin_escaped_marked:n1,vo_temp/ec_origin_escaped_marked_n1.ogg,Shelter elder,V13,"It's yours, if you'd rather count on paper.",6,ec_origin_escaped_marked:n0,temp
+ec_origin_escaped_counted:n0,vo_temp/ec_origin_escaped_counted_n0.ogg,Shelter elder,V13,Two hundred and twelve steps from the Ring.,6,ec_origin_escaped_counted:n0,temp
+ec_origin_escaped_counted:n0_s2,vo_temp/ec_origin_escaped_counted_n0_s2.ogg,Shelter elder,V13,Most people run it in a hundred and fifty.,6,ec_origin_escaped_counted:n0,temp
+ec_origin_escaped_counted:n1,vo_temp/ec_origin_escaped_counted_n1.ogg,Shelter elder,V13,You were careful. Careful is how people last.,6,ec_origin_escaped_counted:n0,temp
+ec_word_sold:n0,vo_temp/ec_word_sold_n0.ogg,Buyer,V11,You're the one who sold me the Almoner's medicine at ten times the price.,9,ec_word_sold:n0,temp
+ec_word_sold:n1,vo_temp/ec_word_sold_n1.ogg,Buyer,V11,I watered it and sold it on at twenty. Good business.,7,ec_word_sold:n0,temp
+ec_word_sold:n1_s2,vo_temp/ec_word_sold_n1_s2.ogg,Buyer,V11,Look me up if you ever have more.,6,ec_word_sold:n0,temp
+ec_word_dropped:n0,vo_temp/ec_word_dropped_n0.ogg,Shelter elder,V13,Somebody left a bundle of medicine on a step on curfew night.,8,ec_word_dropped:n0,temp
+ec_word_dropped:n0_s2,vo_temp/ec_word_dropped_n0_s2.ogg,Shelter elder,V13,"It was gone by morning, and a whole street coughed less.",7,ec_word_dropped:n0,temp
+ec_word_dropped:n1,vo_temp/ec_word_dropped_n1.ogg,Shelter elder,V13,"If you know who left it, tell them the street noticed.",7,ec_word_dropped:n0,temp
+a1_plaza_word:ask,vo_temp/a1_plaza_word_ask.ogg,Neighbour,V04,The Guard won't let me past the Ring. The hall has his medicine.,8,a1_plaza_word:ask,temp
+a1_plaza_word:ask_s2,vo_temp/a1_plaza_word_ask_s2.ogg,Neighbour,V04,Will you carry it to me?,5,a1_plaza_word:ask,temp
+a1_plaza_word:yes,vo_temp/a1_plaza_word_yes.ogg,Neighbour,V04,"Blue bottle, wax seal. Thank you.",5,a1_plaza_word:yes,temp
+a1_plaza_word:no,vo_temp/a1_plaza_word_no.ogg,Neighbour,V04,Then I'll ask someone who can.,5,a1_plaza_word:no,temp
+a1_plaza_word_test:offer,vo_temp/a1_plaza_word_test_offer.ogg,Buyer,V11,That's Almoner's medicine. Half the Ring is coughing.,6,a1_plaza_word_test:offer,temp
+a1_plaza_word_test:offer_s2,vo_temp/a1_plaza_word_test_offer_s2.ogg,Buyer,V11,I'll pay ten times what it cost you.,6,a1_plaza_word_test:offer,temp
+a1_plaza_word_test:keep,vo_temp/a1_plaza_word_test_keep.ogg,Buyer,V11,Your loss.,3,a1_plaza_word_test:keep,temp
+a1_plaza_word_test:sell,vo_temp/a1_plaza_word_test_sell.ogg,Narrator,V12,They're warm.,3,a1_plaza_word_test:sell,temp
+a1_plaza_word_test:drop,vo_temp/a1_plaza_word_test_drop.ogg,Narrator,V12,You get home before the bells stop. In the morning the step is empty.,9,a1_plaza_word_test:drop,temp
+ec_winter_crowd_shield:n0,vo_temp/ec_winter_crowd_shield_n0.ogg,Shelter elder,V13,There's a woman who still says you pushed her into the Warden's line.,8,ec_winter_crowd_shield:n0,temp
+a1_varn_hall:bread,vo_temp/a1_varn_hall_bread.ogg,Ysolde Varn,V01,You're one of the stair children. Eat first. Talk after.,7,a1_varn_hall:bread,temp
+a1_varn_hall:source,vo_temp/a1_varn_hall_source.ogg,Ysolde Varn,V01,"Donors. The bakers on the Ring, and some people who'd rather not be thanked.",9,a1_varn_hall:source,temp
+a1_varn_hall:stamp_s2,vo_temp/a1_varn_hall_stamp_s2.ogg,Narrator,V12,Then she hands you a second roll.,5,a1_varn_hall:stamp_s2,temp
+a1_varn_hall:roll_p2,vo_temp/a1_varn_hall_roll_p2.ogg,Ysolde Varn,V01,Come back tomorrow. Same time.,4,a1_varn_hall:roll_p2,temp
+ec_varn_mercy_public:n0,vo_temp/ec_varn_mercy_public_n0.ogg,Ysolde Varn,V01,"Somebody lifted a stall off one of mine on the horn night,",8,ec_varn_mercy_public:n0,temp
+ec_varn_mercy_public:n0_s2,vo_temp/ec_varn_mercy_public_n0_s2.ogg,Ysolde Varn,V01,in front of the whole Ring.,5,ec_varn_mercy_public:n0,temp
+ec_varn_mercy_public:n1,vo_temp/ec_varn_mercy_public_n1.ogg,Ysolde Varn,V01,I don't forget a good turn. Ask anyone in this hall.,7,ec_varn_mercy_public:n0,temp
+ec_varn_mercy_public:n2,vo_temp/ec_varn_mercy_public_n2.ogg,Ysolde Varn,V01,Eat. Then we'll see what you want me to remember.,7,ec_varn_mercy_public:n0,temp
+ec_varn_mercy_left:n0,vo_temp/ec_varn_mercy_left_n0.ogg,Ysolde Varn,V01,One of mine was left under a stall on the horn night. They got out on their own.,11,ec_varn_mercy_left:n0,temp
+ec_varn_mercy_left:n1,vo_temp/ec_varn_mercy_left_n1.ogg,Ysolde Varn,V01,I only mention it because I like to know who walks past.,8,ec_varn_mercy_left:n0,temp
+ec_varn_mercy_left:n2,vo_temp/ec_varn_mercy_left_n2.ogg,Ysolde Varn,V01,No judgment. Eat.,3,ec_varn_mercy_left:n0,temp
+ec_word_kept:n0,vo_temp/ec_word_kept_n0.ogg,Ysolde Varn,V01,I'm told a child carried my medicine through the plaza at curfew,8,ec_word_kept:n0,temp
+ec_word_kept:n0_s2,vo_temp/ec_word_kept_n0_s2.ogg,Ysolde Varn,V01,and kept it from a buyer who offered ten times the price.,8,ec_word_kept:n0,temp
+ec_word_kept:n1,vo_temp/ec_word_kept_n1.ogg,Ysolde Varn,V01,"The Ring's cough is easier this week, and I know why.",7,ec_word_kept:n0,temp
+a1_skip_brin:f1,vo_temp/a1_skip_brin_f1.ogg,Brin Calder,V08,Feet wider. Wider. There. Now nobody pushes you over.,6,a1_skip_brin:f1,temp
+a1_skip_brin:f2,vo_temp/a1_skip_brin_f2.ogg,Narrator,V12,"Years pass. You get it wrong. Without a word, the hands put yours right.",9,a1_skip_brin:f2,temp
+a1_skip_brin:f3,vo_temp/a1_skip_brin_f3.ogg,Brin Calder,V08,The night of the Festival I was on the Spine.,7,a1_skip_brin:f3,temp
+a1_skip_brin:f3_s2,vo_temp/a1_skip_brin_f3_s2.ogg,Brin Calder,V08,I counted the ones who came up the stair. You were one.,8,a1_skip_brin:f3,temp
+a1_skip_pell:f1,vo_temp/a1_skip_pell_f1.ogg,Esen Pell,V14,Carry the one. Again. Again. Good.,5,a1_skip_pell:f1,temp
+a1_skip_pell:f2,vo_temp/a1_skip_pell_f2.ogg,Narrator,V12,"Years pass. You get it wrong. Without a word, the hands put yours right.",9,a1_skip_pell:f2,temp
+a1_skip_pell:f3,vo_temp/a1_skip_pell_f3.ogg,Esen Pell,V14,There's a ledger for the Festival dead.,5,a1_skip_pell:f3,temp
+a1_skip_pell:f3_s2,vo_temp/a1_skip_pell_f3_s2.ogg,Esen Pell,V14,Your name was in it for a day before I crossed it out.,8,a1_skip_pell:f3,temp
+a1_skip_rook:f1,vo_temp/a1_skip_rook_f1.ogg,Rook Vane,V11,Look at my left hand. Now tell me where the coin went. Wrong. Again.,9,a1_skip_rook:f1,temp
+a1_skip_rook:f2,vo_temp/a1_skip_rook_f2.ogg,Narrator,V12,"Years pass. You get it wrong. Without a word, the hands put yours right.",9,a1_skip_rook:f2,temp
+a1_skip_rook:f3,vo_temp/a1_skip_rook_f3.ogg,Rook Vane,V11,I hid you because nobody else was going to. I'd like you to know that wasn't a lie.,11,a1_skip_rook:f3,temp
+a1_skip_tovik:f1,vo_temp/a1_skip_tovik_f1.ogg,Tovik Reed,V02,"Here. Under the boards, under the second board. Nobody looks under the second board.",9,a1_skip_tovik:f1,temp
+a1_skip_tovik:f2,vo_temp/a1_skip_tovik_f2.ogg,Narrator,V12,"Years pass. You get it wrong. Without a word, the hands put yours right.",9,a1_skip_tovik:f2,temp
+a1_skip_tovik:f3,vo_temp/a1_skip_tovik_f3.ogg,Tovik Reed,V02,"A man in armour left the Ring that night, his glove still lit from a child's wound.",10,a1_skip_tovik:f3,temp
+ec_house_tasted_brin:n0,vo_temp/ec_house_tasted_brin_n0.ogg,Brin Calder,V08,You chose another door. Fair. The stair's still here if you want it.,8,ec_house_tasted_brin:n0,temp
+ec_house_tasted_pell:n0,vo_temp/ec_house_tasted_pell_n0.ogg,Esen Pell,V14,"You chose another door. The ledger will survive, and I'll still have a desk for you.",10,ec_house_tasted_pell:n0,temp
+ec_house_tasted_rook:n0,vo_temp/ec_house_tasted_rook_n0.ogg,Rook Vane,V11,You chose another door. The chip's still in the drawer.,7,ec_house_tasted_rook:n0,temp
+ec_house_tasted_rook:n0_s2,vo_temp/ec_house_tasted_rook_n0_s2.ogg,Rook Vane,V11,Don't make me regret keeping it.,5,ec_house_tasted_rook:n0,temp
+ec_house_tasted_tovik:n0,vo_temp/ec_house_tasted_tovik_n0.ogg,Tovik Reed,V02,You chose another door. The whistle keeps. Come by when you want it.,8,ec_house_tasted_tovik:n0,temp
+a1_job_brin:roll,vo_temp/a1_job_brin_roll.ogg,Brin Calder,V08,Roll's on the Muster Stair at the second bell.,6,a1_job_brin:roll,temp
+a1_job_brin:roll_s2,vo_temp/a1_job_brin_roll_s2.ogg,Brin Calder,V08,"Run the message to the gate post before it's read out, and you're on it.",9,a1_job_brin:roll,temp
+a1_job_brin:roofs,vo_temp/a1_job_brin_roofs.ogg,Runner child,V07,The street's packed.,3,a1_job_brin:roofs,temp
+a1_job_brin:roofs_s2,vo_temp/a1_job_brin_roofs_s2.ogg,Runner child,V07,"Roofs are quicker, if you're not scared of the Lamplighters' ladders.",7,a1_job_brin:roofs,temp
+a1_job_brin:shown,vo_temp/a1_job_brin_shown.ogg,Runner child,V07,Then keep up.,3,a1_job_brin:shown,temp
+a1_job_brin:street,vo_temp/a1_job_brin_street.ogg,Runner child,V07,Your feet.,3,a1_job_brin:street,temp
+a1_job_brin_pay:pay,vo_temp/a1_job_brin_pay_pay.ogg,Muster sergeant,V14,"Message came in on time. Twelve marks, and don't spend it all on noodles.",9,a1_job_brin_pay:pay,temp
+a1_job_brin_pay:stall,vo_temp/a1_job_brin_pay_stall.ogg,Noodle seller,V01,Everybody spends it on noodles. Pepper or no pepper?,6,a1_job_brin_pay:stall,temp
+a1_job_brin_pay:eat,vo_temp/a1_job_brin_pay_eat.ogg,Noodle seller,V01,Good answer.,3,a1_job_brin_pay:eat,temp
+a1_job_brin_pay:save,vo_temp/a1_job_brin_pay_save.ogg,Noodle seller,V01,Brin's kid. Of course you are.,5,a1_job_brin_pay:save,temp
+a1_job_pell:ledger,vo_temp/a1_job_pell_ledger.ogg,Esen Pell,V14,This goes to the tax office on Inkward hill before the third bell. Sealed.,9,a1_job_pell:ledger,temp
+a1_job_pell:ledger_s2,vo_temp/a1_job_pell_ledger_s2.ogg,Esen Pell,V14,"If the seal's broken when it arrives, it's my name on it, and then yours.",9,a1_job_pell:ledger,temp
+a1_job_pell:short,vo_temp/a1_job_pell_short.ogg,Clerk's boy,V07,There's a short way through the archive stacks. The archivists hate it.,8,a1_job_pell:short,temp
+a1_job_pell:short_s2,vo_temp/a1_job_pell_short_s2.ogg,Clerk's boy,V07,Nobody's ever been sacked for it.,5,a1_job_pell:short,temp
+a1_job_pell:stacks,vo_temp/a1_job_pell_stacks.ogg,Clerk's boy,V07,Then whisper. They can hear a page turn from the far end.,8,a1_job_pell:stacks,temp
+a1_job_pell:steps,vo_temp/a1_job_pell_steps.ogg,Clerk's boy,V07,Long way. Your knees.,4,a1_job_pell:steps,temp
+a1_job_pell_pay:pay,vo_temp/a1_job_pell_pay_pay.ogg,Tax clerk,V10,Seal's whole. On time.,4,a1_job_pell_pay:pay,temp
+a1_job_pell_pay:pay_s2,vo_temp/a1_job_pell_pay_pay_s2.ogg,Tax clerk,V10,"Eleven marks and four, and Esen will ask if I counted it twice.",8,a1_job_pell_pay:pay,temp
+a1_job_pell_pay:count,vo_temp/a1_job_pell_pay_count.ogg,Esen Pell,V14,Did he count it twice?,4,a1_job_pell_pay:count,temp
+a1_job_pell_pay:twice,vo_temp/a1_job_pell_pay_twice.ogg,Esen Pell,V14,Good. Now you know what a mark weighs.,6,a1_job_pell_pay:twice,temp
+a1_job_pell_pay:once_n2,vo_temp/a1_job_pell_pay_once_n2.ogg,Esen Pell,V14,"It's all there. Lucky. Next time, twice.",5,a1_job_pell_pay:once_n2,temp
+a1_job_rook:lift,vo_temp/a1_job_rook_lift.ogg,Rook Vane,V11,A man sold me a parcel and then sold it to the Guard.,8,a1_job_rook:lift,temp
+a1_job_rook:lift_s2,vo_temp/a1_job_rook_lift_s2.ogg,Rook Vane,V11,"It's in the lockbox behind the Dustveil post. Is it stealing, if it's already mine?",9,a1_job_rook:lift,temp
+a1_job_rook:how,vo_temp/a1_job_rook_how.ogg,Rook Vane,V11,Guard turns her back every time the cart bell rings. Count the bells.,8,a1_job_rook:lift,temp
+a1_job_rook:how_s2,vo_temp/a1_job_rook_how_s2.ogg,Rook Vane,V11,Do you want the easy way or the clever way?,7,a1_job_rook:lift,temp
+a1_job_rook:clever,vo_temp/a1_job_rook_clever.ogg,Rook Vane,V11,Over the awning and in by the back hatch. Out before the second bell. Don't run.,10,a1_job_rook:clever,temp
+a1_job_rook:easy,vo_temp/a1_job_rook_easy.ogg,Rook Vane,V11,"There isn't one. I just wanted to see what you'd say. Go on, the clever way.",10,a1_job_rook:easy,temp
+a1_job_rook:refuse,vo_temp/a1_job_rook_refuse.ogg,Rook Vane,V11,Fair. Then run the fish to the docks instead. It pays less and it smells worse.,10,a1_job_rook:refuse,temp
+a1_job_rook:clever_s2,vo_temp/a1_job_rook_clever_s2.ogg,Rook Vane,V11,Running looks guilty.,3,a1_job_rook:clever,temp
+a1_job_rook_pay:pay,vo_temp/a1_job_rook_pay_pay.ogg,Rook Vane,V11,"Eleven marks. And a twelfth, because nobody saw you. Did anybody see you?",8,a1_job_rook_pay:pay,temp
+a1_job_rook_pay:clean,vo_temp/a1_job_rook_pay_clean.ogg,Rook Vane,V11,Then you've got a trade. Don't tell your parents. I'm your parent.,8,a1_job_rook_pay:clean,temp
+a1_job_rook_pay:kid,vo_temp/a1_job_rook_pay_kid.ogg,Rook Vane,V11,"Hood up, ears flat? Then she won't. They never do. Remember her.",8,a1_job_rook_pay:kid,temp
+a1_job_rook_pay:clean_s2,vo_temp/a1_job_rook_pay_clean_s2.ogg,Rook Vane,V11,Tell me everything.,3,a1_job_rook_pay:clean,temp
+a1_job_tovik:whistle_s2,vo_temp/a1_job_tovik_whistle_s2.ogg,Narrator,V12,two streets past curfew.,4,a1_job_tovik:whistle_s2,temp
+a1_job_tovik:man,vo_temp/a1_job_tovik_man.ogg,Old man,V13,I live by the blue door. Or the green one. It was blue when I painted it.,10,a1_job_tovik:man,temp
+a1_job_tovik:arm,vo_temp/a1_job_tovik_arm.ogg,Old man,V13,"You've cold hands. Shrine-keeper's hands. Left at the shrine, I think.",7,a1_job_tovik:arm,temp
+a1_job_tovik:ask,vo_temp/a1_job_tovik_ask.ogg,Old man,V13,To the Festival. Is it over? It feels over.,6,a1_job_tovik:ask,temp
+a1_job_tovik_pay:door,vo_temp/a1_job_tovik_pay_door.ogg,Old man's daughter,V13,It was the green door. Thank you.,5,a1_job_tovik_pay:door,temp
+a1_job_tovik_pay:door_p2,vo_temp/a1_job_tovik_pay_door_p2.ogg,Narrator,V12,Twelve marks.,3,a1_job_tovik_pay:door_p2,temp
+a1_job_tovik_pay:means,vo_temp/a1_job_tovik_pay_means.ogg,Tovik Reed,V02,It means good work. I don't use it much.,6,a1_job_tovik_pay:means,temp
+a1_job_warned:warned,vo_temp/a1_job_warned_warned.ogg,King's Guard,V14,Shove somebody in front of me again and you'll spend the night on the Stair.,9,a1_job_warned:warned,temp
+a1_job_warned:warned_s2,vo_temp/a1_job_warned_warned_s2.ogg,King's Guard,V14,Walk it off.,3,a1_job_warned:warned,temp
+a1_job_warned:walk,vo_temp/a1_job_warned_walk.ogg,King's Guard,V14,Go on. Out of my sight and I'll forget your face.,7,a1_job_warned:warned,temp
+a1_job_shrine:shrine,vo_temp/a1_job_shrine_shrine.ogg,Shrine-keeper,V03,Sit a while.,3,a1_job_shrine:shrine,temp
+a1_job_shrine:shrine_s2,vo_temp/a1_job_shrine_shrine_s2.ogg,Shrine-keeper,V03,"The crystal doesn't mind company, and you look like you've grown since I saw you.",9,a1_job_shrine:shrine,temp
+a1_job_shrine:sat,vo_temp/a1_job_shrine_sat.ogg,Shrine-keeper,V03,There. Same steady hands.,4,a1_job_shrine:sat,temp
+ec_job_tam_raced:n0,vo_temp/ec_job_tam_raced_n0.ogg,Tam,V07,"There you are. Still carrying the sweets, with that head start of yours.",8,ec_job_tam_raced:n0,temp
+ec_job_tam_raced:n1,vo_temp/ec_job_tam_raced_n1.ogg,Tam,V07,"I never did catch you, on the halo stair or since.",7,ec_job_tam_raced:n0,temp
+ec_job_bell_rung:n0,vo_temp/ec_job_bell_rung_n0.ogg,Stall-keeper,V02,You're the child who turned the Guard round with a pebble.,7,ec_job_bell_rung:n0,temp
+ec_job_bell_rung:n0_s2,vo_temp/ec_job_bell_rung_n0_s2.ogg,Stall-keeper,V02,"Grown into a good arm, by the look of you.",7,ec_job_bell_rung:n0,temp
+ec_job_bell_rung:n1,vo_temp/ec_job_bell_rung_n1.ogg,Stall-keeper,V02,Everyone looks when a bell goes. Remember that.,6,ec_job_bell_rung:n0,temp
+ec_job_played_tag:n0,vo_temp/ec_job_played_tag_n0.ogg,Stall kid,V07,Cat with no feet! You still climb like one.,6,ec_job_played_tag:n0,temp
+ec_job_played_tag:n1,vo_temp/ec_job_played_tag_n1.ogg,Stall kid,V07,"Nobody's allowed on the roofs now. I'd stay off them, if I were you.",9,ec_job_played_tag:n0,temp
+ec_job_played_tag:n1_s2,vo_temp/ec_job_played_tag_n1_s2.ogg,Stall kid,V07,"I'm not, so I won't.",4,ec_job_played_tag:n0,temp
+a1_awaken:stone,vo_temp/a1_awaken_stone.ogg,Temple keeper,V04,"Hand on the stone. If nothing happens, you go home and you're no worse.",9,a1_awaken:stone,temp
+a1_awaken:vision,vo_temp/a1_awaken_vision.ogg,Narrator,V12,"A man's hand, holding a flame. It points west, to the Crowns, and it is shaking.",10,a1_awaken:vision,temp
+a1_awaken:where,vo_temp/a1_awaken_where.ogg,Temple keeper,V04,Where did it point you?,4,a1_awaken:where,temp
+a1_awaken:told,vo_temp/a1_awaken_told.ogg,Temple keeper,V04,The Crowns. I'll write that down. The Guard will want it by morning.,8,a1_awaken:told,temp
+a1_awaken:kept_p2,vo_temp/a1_awaken_kept_p2.ogg,Temple keeper,V04,"Go home, then.",3,a1_awaken:kept_p2,temp
+at1_opening:a,vo_temp/at1_opening_a.ogg,Narrator,V12,Act One.,3,at1_opening:a,temp
+at1_opening:b,vo_temp/at1_opening_b.ogg,Narrator,V12,"Years after the Festival, the lamps are lit again,",6,at1_opening:a,temp
+at1_opening:b_s2,vo_temp/at1_opening_b_s2.ogg,Narrator,V12,and the city has learned to sleep through the bells.,7,at1_opening:a,temp
+at1_opening:c,vo_temp/at1_opening_c.ogg,Narrator,V12,Two moons over the roofs.,4,at1_opening:a,temp
+at1_opening:c_s2,vo_temp/at1_opening_c_s2.ogg,Narrator,V12,"The small one is faintly gold, and nobody looks at it for long.",8,at1_opening:a,temp
+at1_opening:d,vo_temp/at1_opening_d.ogg,Narrator,V12,Today is Stone Day. Everyone who came of age this year walks up to the temple,10,at1_opening:a,temp
+at1_opening:d_s2,vo_temp/at1_opening_d_s2.ogg,Narrator,V12,and lays a hand on the Stone.,5,at1_opening:d_s2,temp
+at1_opening:e,vo_temp/at1_opening_e.ogg,Narrator,V12,"Most of them feel nothing, and walk home hungry.",6,at1_opening:d_s2,temp
+at1_morning_brin:a,vo_temp/at1_morning_brin_a.ogg,Brin Calder,V08,"Boots on. Stone Day waits for nobody, and the Guard counts who turns up.",9,at1_morning_brin:a,temp
+at1_morning_brin:b,vo_temp/at1_morning_brin_b.ogg,Brin Calder,V08,"If the Stone does nothing, good. You've a place on the roll either way.",9,at1_morning_brin:b,temp
+at1_morning_pell:a,vo_temp/at1_morning_pell_a.ogg,Esen Pell,V14,Stone Day. I've written you in for the morning. Don't make me cross it out.,9,at1_morning_pell:a,temp
+at1_morning_pell:b,vo_temp/at1_morning_pell_b.ogg,Esen Pell,V14,"Whatever happens up there, write it down after. Exactly. Then bring it to me.",9,at1_morning_pell:b,temp
+at1_morning_rook:a,vo_temp/at1_morning_rook_a.ogg,Rook Vane,V11,Up. Stone Day. Wear the plain coat. Nobody remembers a plain coat.,8,at1_morning_rook:a,temp
+at1_morning_rook:b,vo_temp/at1_morning_rook_b.ogg,Rook Vane,V11,"If it lights for you, don't grin. Grins get remembered too.",7,at1_morning_rook:b,temp
+at1_morning_tovik:a,vo_temp/at1_morning_tovik_a.ogg,Tovik Reed,V02,"The temple road's best walked early, before the crowd. Go on.",7,at1_morning_tovik:a,temp
+at1_morning_tovik:b,vo_temp/at1_morning_tovik_b.ogg,Tovik Reed,V02,"Put your hand down flat, like on a horse's neck. It'll know you mean it.",9,at1_morning_tovik:b,temp
+at1_road_pilgrim:n0,vo_temp/at1_road_pilgrim_n0.ogg,Old pilgrim,V13,Stone Day? I did mine fifty years ago. Nothing at all.,7,at1_road_pilgrim:n0,temp
+at1_road_pilgrim:n1,vo_temp/at1_road_pilgrim_n1.ogg,Old pilgrim,V13,Had a lovely breakfast after. That's the part I remember.,7,at1_road_pilgrim:n0,temp
+at1_road_view:n0,vo_temp/at1_road_view_n0.ogg,Narrator,V12,From the turn of the road you can see the whole city.,8,at1_road_view:n0,temp
+at1_road_view:n0_s2,vo_temp/at1_road_view_n0_s2.ogg,Narrator,V12,"West, on its raised hill, the Citadel.",5,at1_road_view:n0,temp
+at1_road_view:n1,vo_temp/at1_road_view_n1.ogg,Narrator,V12,Somewhere down there is the plaza. From up here it looks small enough to step over.,10,at1_road_view:n0,temp
+at1_road_vendor:n0,vo_temp/at1_road_vendor_n0.ogg,Charm seller,V03,"Luck charms for the Stone! Two for one. One for the hand, one for the nerves.",10,at1_road_vendor:n0,temp
+at1_road_vendor:n1,vo_temp/at1_road_vendor_n1.ogg,Charm seller,V03,"No? Smart. They don't work. They're very pretty, though.",6,at1_road_vendor:n0,temp
+at1_queue:a,vo_temp/at1_queue_a.ogg,Narrator,V12,A queue of youths winds round the temple porch.,6,at1_queue:a,temp
+at1_queue:a_s2,vo_temp/at1_queue_a_s2.ogg,Narrator,V12,Somebody up front puts a hand on the Stone and walks off shrugging.,8,at1_queue:a,temp
+at1_queue:b,vo_temp/at1_queue_b.ogg,Nervous youth,V04,My cousin went last year. Just cold.,5,at1_queue:b,temp
+at1_queue:calm,vo_temp/at1_queue_calm.ogg,Nervous youth,V04,Only cold. Right. I can do cold.,5,at1_queue:calm,temp
+at1_queue:swap,vo_temp/at1_queue_swap.ogg,Nervous youth,V04,"No. No, if I don't go now I'll run home.",7,at1_queue:swap,temp
+at1_queue:quiet,vo_temp/at1_queue_quiet.ogg,Narrator,V12,"They nod to themselves anyway, as if you'd said something kind.",7,at1_queue:quiet,temp
+at1_queue:turn,vo_temp/at1_queue_turn.ogg,Narrator,V12,"Up front, the keeper calls for the next one. It is you.",8,at1_queue:turn,temp
+at1_after:a,vo_temp/at1_after_a.ogg,Narrator,V12,The queue has gone very quiet. The nervous youth is staring at your hand.,9,at1_after:a,temp
+at1_after:b,vo_temp/at1_after_b.ogg,Nervous youth,V04,"Did it,  was it cold?",4,at1_after:b,temp
+at1_after:warm,vo_temp/at1_after_warm.ogg,Nervous youth,V04,"Warm. Right. , I'm going to go home now.",6,at1_after:warm,temp
+at1_after:cold,vo_temp/at1_after_cold.ogg,Nervous youth,V04,They don't believe you either. You can see it.,6,at1_after:cold,temp
+at1_after:c,vo_temp/at1_after_c.ogg,Narrator,V12,The road home is the same road. It feels shorter.,7,at1_after:c,temp
+at1_after:c_s2,vo_temp/at1_after_c_s2.ogg,Narrator,V12,"West, past the Crowns, a ridge you never noticed has an observatory on it.",9,at1_after:c,temp
+at1_home_brin:a,vo_temp/at1_home_brin_a.ogg,Brin Calder,V08,"You've got the look of someone who's been told something. Report, recruit.",8,at1_home_brin:a,temp
+at1_home_brin:b,vo_temp/at1_home_brin_b.ogg,Brin Calder,V08,"Then you'll need a sword that isn't a stick. Muster Stair, first light.",8,at1_home_brin:a,temp
+at1_home_pell:a,vo_temp/at1_home_pell_a.ogg,Esen Pell,V14,"You're early. Nothing happened, or everything did. Which?",6,at1_home_pell:a,temp
+at1_home_pell:b,vo_temp/at1_home_pell_b.ogg,Esen Pell,V14,"I'll write it down. Then I'll write it down again, more carefully.",8,at1_home_pell:a,temp
+at1_home_rook:a,vo_temp/at1_home_rook_a.ogg,Rook Vane,V11,You grinned. I told you not to grin.,6,at1_home_rook:a,temp
+at1_home_rook:b,vo_temp/at1_home_rook_b.ogg,Rook Vane,V11,"Fine. West, then. I know a man who sells maps that are mostly right.",9,at1_home_rook:a,temp
+at1_home_tovik:a,vo_temp/at1_home_tovik_a.ogg,Tovik Reed,V02,It knew you. I can tell.,5,at1_home_tovik:a,temp
+at1_home_tovik:b,vo_temp/at1_home_tovik_b.ogg,Tovik Reed,V02,The Crowns are two days on foot. I'll pack you something that won't spoil.,9,at1_home_tovik:a,temp
+ob_yard_intro:a,vo_temp/ob_yard_intro_a.ogg,Sergeant Holm,V14,Stone Day bouts! Everyone gets knocked down once.,6,ob_yard_intro:a,temp
+ob_yard_intro:a_s2,vo_temp/ob_yard_intro_a_s2.ogg,Sergeant Holm,V14,Better here than somewhere it counts.,5,ob_yard_intro:a,temp
+ob_yard_intro:yes,vo_temp/ob_yard_intro_yes.ogg,Sergeant Holm,V14,"Good. Take the practice blade. Mind the edge. There isn't one, but mind it anyway.",9,ob_yard_intro:yes,temp
+ob_yard_intro:skip,vo_temp/ob_yard_intro_skip.ogg,Sergeant Holm,V14,Then you won't mind showing me. No? Off you go. The yard's here on the way back.,10,ob_yard_intro:skip,temp
+ob_yard_string:a,vo_temp/ob_yard_string_a.ogg,Sergeant Holm,V14,Swing. Now swing again before the first one's done. And again.,7,ob_yard_string:a,temp
+ob_yard_string:b,vo_temp/ob_yard_string_b.ogg,Sergeant Holm,V14,"Three in a row, and the last one lands heavy. That's a string.",8,ob_yard_string:a,temp
+ob_yard_string:b_s2,vo_temp/ob_yard_string_b_s2.ogg,Sergeant Holm,V14,"Stop halfway, and it starts over from the top.",6,ob_yard_string:a,temp
+ob_yard_parry:a,vo_temp/ob_yard_parry_a.ogg,Sergeant Holm,V14,"Now he swings at you. Don't hide behind your blade. Meet his, right as it lands.",10,ob_yard_parry:a,temp
+ob_yard_parry:b,vo_temp/ob_yard_parry_b.ogg,Sergeant Holm,V14,Too early and you're waving at him. Too late and you're on the floor.,9,ob_yard_parry:a,temp
+ob_yard_parry:b_s2,vo_temp/ob_yard_parry_b_s2.ogg,Sergeant Holm,V14,Right on the ring of it.,5,ob_yard_parry:a,temp
+ob_yard_break:a,vo_temp/ob_yard_break_a.ogg,Sergeant Holm,V14,"See him rock back? Every clean hit wears his guard down, and a parry wears it most.",10,ob_yard_break:a,temp
+ob_yard_break:b,vo_temp/ob_yard_break_b.ogg,Sergeant Holm,V14,"Keep at him. When his guard goes, he reels. That's your moment.",8,ob_yard_break:a,temp
+ob_yard_finish:a,vo_temp/ob_yard_finish_a.ogg,Sergeant Holm,V14,"Finish him. End your string on him, or bring a heavy blow down.",8,ob_yard_finish:a,temp
+ob_yard_finish:b,vo_temp/ob_yard_finish_b.ogg,Sparring knight,V04,", Ow. Fair.",3,ob_yard_finish:b,temp
+ob_yard_wall:a,vo_temp/ob_yard_wall_a.ogg,Sergeant Holm,V14,"Last thing. That panel's rebuilt stone, and it's cracked.",6,ob_yard_wall:a,temp
+ob_yard_wall:a_s2,vo_temp/ob_yard_wall_a_s2.ogg,Sergeant Holm,V14,Hit it hard enough and it comes down.,6,ob_yard_wall:a,temp
+ob_yard_wall:b,vo_temp/ob_yard_wall_b.ogg,Sergeant Holm,V14,The old grey stone round the temple never breaks. Learn to tell them apart.,9,ob_yard_wall:a,temp
+ob_yard_wall:b_s2,vo_temp/ob_yard_wall_b_s2.ogg,Sergeant Holm,V14,Saves your arms.,3,ob_yard_wall:a,temp
+ob_yard_wall:c,vo_temp/ob_yard_wall_c.ogg,Sergeant Holm,V14,There. Now go and put your hand on a rock. Come back and tell me if it did anything.,11,ob_yard_wall:c,temp
+ob_yard_after:a,vo_temp/ob_yard_after_a.ogg,Sergeant Holm,V14,"Well? , No, don't tell me. I can see it on you. Keep your strings short out there.",10,ob_yard_after:a,temp
+cs_1_awakening:shot1,vo_temp/cs_1_awakening_shot1.ogg,Temple keeper,V04,"Hand on the stone. If nothing happens, you go home and you're no worse.",9,cs_1_awakening:shot 1,temp
+cs_1_awakening:shot5,vo_temp/cs_1_awakening_shot5.ogg,Temple keeper,V04,So. I'm sorry.,3,cs_1_awakening:shot 5,temp
+lab_pyre_echo:l1,vo_temp/lab_pyre_echo_l1.ogg,Narrator,V12,"A young man made of light lights one lamp,",6,lab_pyre_echo:l1,temp
+lab_pyre_echo:l1_s2,vo_temp/lab_pyre_echo_l1_s2.ogg,Narrator,V12,"exactly one, and laughs at how easy it is.",6,lab_pyre_echo:l1,temp
+lab_pyre_echo:l2,vo_temp/lab_pyre_echo_l2.ogg,Narrator,V12,At the sealed oil store he laughs again and walks past it.,8,lab_pyre_echo:l1,temp
+lab_pyre_echo_burned:l1,vo_temp/lab_pyre_echo_burned_l1.ogg,Narrator,V12,"At the blown ledge the echo stops,",5,lab_pyre_echo_burned:l1,temp
+lab_pyre_echo_burned:l1_s2,vo_temp/lab_pyre_echo_burned_l1_s2.ogg,Narrator,V12,"and looks at it for a long time, before walking on.",7,lab_pyre_echo_burned:l1,temp
+lab_pyre_keeper:l1,vo_temp/lab_pyre_keeper_l1.ogg,Narrator,V12,"The lamp-head turns toward the braziers, and every one of them flares.",8,lab_pyre_keeper:l1,temp
+bf_cinder_warden_intro:a,vo_temp/bf_cinder_warden_intro_a.ogg,Narrator,V12,Six braziers burn round a pit of ash.,6,bf_cinder_warden_intro:a,temp
+bf_cinder_warden_intro:a_s2,vo_temp/bf_cinder_warden_intro_a_s2.ogg,Narrator,V12,"Something in the ash stands up, wearing the fire like a coat.",8,bf_cinder_warden_intro:a,temp
+bf_cinder_warden_intro:b,vo_temp/bf_cinder_warden_intro_b.ogg,The Cinder Warden,V11,Another flame come to feed me. Good. I'm always hungry.,7,bf_cinder_warden_intro:b,temp
+ec_awakening_told:n0,vo_temp/ec_awakening_told_n0.ogg,Temple keeper,V04,The Guard came for your note before breakfast. A patrol has gone west.,8,ec_awakening_told:n0,temp
+ec_awakening_told:n1,vo_temp/ec_awakening_told_n1.ogg,Temple keeper,V04,I wrote down what you said and nothing else. They asked for more.,8,ec_awakening_told:n0,temp
+ec_awakening_kept:n0,vo_temp/ec_awakening_kept_n0.ogg,Temple keeper,V04,A man came asking what the stone showed you. I said nothing happened.,8,ec_awakening_kept:n0,temp
+ec_awakening_kept:n1,vo_temp/ec_awakening_kept_n1.ogg,Temple keeper,V04,"The stone doesn't lie, though. It's still warm.",6,ec_awakening_kept:n0,temp
+lf_pyre_first_hand:l1,vo_temp/lf_pyre_first_hand_l1.ogg,Narrator,V12,"A hand made of light reaches out of the dark,",7,lf_pyre_first_hand:l1,temp
+lf_pyre_first_hand:l1_s2,vo_temp/lf_pyre_first_hand_l1_s2.ogg,Narrator,V12,"cups the wick of the first lamp until it catches, and opens. Then it's gone.",9,lf_pyre_first_hand:l1,temp
+lf_pyre_first_hand:l2,vo_temp/lf_pyre_first_hand_l2.ogg,Narrator,V12,The rest of the lamps are cold. So are your hands.,7,lf_pyre_first_hand:l1,temp
+lf_pyre_keeper_arrive:l1,vo_temp/lf_pyre_keeper_arrive_l1.ogg,Narrator,V12,In the last cellar six braziers burn low round a pit of ash.,8,lf_pyre_keeper_arrive:l1,temp
+lf_pyre_keeper_arrive:l1_s2,vo_temp/lf_pyre_keeper_arrive_l1_s2.ogg,Narrator,V12,"Something in the ash stands up, wearing the fire like a coat.",8,lf_pyre_keeper_arrive:l1,temp
+lf_pyre_keeper_arrive:l2,vo_temp/lf_pyre_keeper_arrive_l2.ogg,Narrator,V12,"It turns towards you, and every brazier in the room breathes in.",8,lf_pyre_keeper_arrive:l1,temp
+bs_keeper_cinder_warden_pre_good:l,vo_temp/bs_keeper_cinder_warden_pre_good_l.ogg,The Cinder Warden,V11,You lit only what you needed. That's rare. I'll still test you.,8,bs_keeper_cinder_warden_pre_good:l,temp
+bs_keeper_cinder_warden_pre_evil:l,vo_temp/bs_keeper_cinder_warden_pre_evil_l.ogg,The Cinder Warden,V11,You burned your way here. I'm made of what you burned.,7,bs_keeper_cinder_warden_pre_evil:l,temp
+bs_keeper_cinder_warden_ward:l,vo_temp/bs_keeper_cinder_warden_ward_l.ogg,The Cinder Warden,V11,Your flame feeds me now. Find another way.,6,bs_keeper_cinder_warden_ward:l,temp
+emb_first_surge:a,vo_temp/emb_first_surge_a.ogg,Narrator,V12,"The fire won't stay in your hands. It climbs your arms, and then it's everywhere,",9,emb_first_surge:a,temp
+emb_first_surge:a_s2,vo_temp/emb_first_surge_a_s2.ogg,Narrator,V12,"under your skin and behind your eyes, roaring.",6,emb_first_surge:a,temp
+emb_first_surge:b,vo_temp/emb_first_surge_b.ogg,Narrator,V12,The cellar slows down. You're faster than everything in it. You could hold this.,9,emb_first_surge:a,temp
+emb_first_surge:b_s2,vo_temp/emb_first_surge_b_s2.ogg,Narrator,V12,You could hold this for as long as you can stand it.,8,emb_first_surge:a,temp
+emb_first_surge:c,vo_temp/emb_first_surge_c.ogg,Narrator,V12,Hold it.,3,emb_first_surge:a,temp
+emb_first_surge:c_p2,vo_temp/emb_first_surge_c_p2.ogg,Narrator,V12,It drains while it lasts. Let go before you're empty.,7,emb_first_surge:a,temp
+bs_keeper_cinder_warden_lamp_slam:l,vo_temp/bs_keeper_cinder_warden_lamp_slam_l.ogg,The Cinder Warden,V11,Down comes the lamp.,4,bs_keeper_cinder_warden_lamp_slam:l,temp
+bs_keeper_cinder_warden_cinder_rush:l,vo_temp/bs_keeper_cinder_warden_cinder_rush_l.ogg,The Cinder Warden,V11,Ash and ember!,3,bs_keeper_cinder_warden_cinder_rush:l,temp
+bs_keeper_cinder_warden_drink_fire:l,vo_temp/bs_keeper_cinder_warden_drink_fire_l.ogg,The Cinder Warden,V11,Mine. All of it.,4,bs_keeper_cinder_warden_drink_fire:l,temp
+bs_keeper_cinder_warden_brazier_relight:l,vo_temp/bs_keeper_cinder_warden_brazier_relight_l.ogg,The Cinder Warden,V11,Again. Light it again.,4,bs_keeper_cinder_warden_brazier_relight:l,temp
+bs_keeper_cinder_warden_defeat:l,vo_temp/bs_keeper_cinder_warden_defeat_l.ogg,The Cinder Warden,V11,Go up the stair. Light only what you must.,6,bs_keeper_cinder_warden_defeat:l,temp
+emb_first_after:a,vo_temp/emb_first_after_a.ogg,The First King,V15,It spilled. Good. A power that never spills is a power you're holding too tight.,9,emb_first_after:a,temp
+emb_first_after:b,vo_temp/emb_first_after_b.ogg,The First King,V15,Use it and it'll grow. Every step deeper costs more of you. That's the bargain.,9,emb_first_after:a,temp
+emb_first_after:b_s2,vo_temp/emb_first_after_b_s2.ogg,The First King,V15,It was mine as well.,4,emb_first_after:a,temp
+lf_pyre_keeper_after:l1,vo_temp/lf_pyre_keeper_after_l1.ogg,Narrator,V12,"The fire slides off it like a coat dropped on a chair, and inside there is only ash.",11,lf_pyre_keeper_after:l1,temp
+lf_pyre_keeper_after:l1_s2,vo_temp/lf_pyre_keeper_after_l1_s2.ogg,Narrator,V12,The braziers stay lit. They don't need it any more.,7,lf_pyre_keeper_after:l1,temp
+lf_pyre_keeper_after:l2,vo_temp/lf_pyre_keeper_after_l2.ogg,The First King,V15,One at a time. It's slower. It lasts.,6,lf_pyre_keeper_after:l2,temp

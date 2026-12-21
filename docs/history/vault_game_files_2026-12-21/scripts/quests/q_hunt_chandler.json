@@ -1,0 +1,85 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_chandler",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Mathilde Saur, the Chandler",
+  "acts": [
+    "1",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_saur",
+    "gf_chandler_arena",
+    "gf_chandler_dark",
+    "gf_chandler_dawn",
+    "gf_chandler_drink",
+    "gf_chandler_withdraw",
+    "bs_hunt_chandler_caught",
+    "bs_hunt_chandler_false_dawn",
+    "bs_hunt_chandler_lamps_out",
+    "bs_hunt_chandler_light_drink",
+    "bs_hunt_chandler_pre",
+    "bs_hunt_chandler_pre_evil",
+    "bs_hunt_chandler_pre_good",
+    "bs_hunt_chandler_ward",
+    "bs_hunt_chandler_wick_lash"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "She sells crystal power on House credit at a substation yard",
+      "done": [
+        "ws.hunt.chandler.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "Follow the ledgers and the House credit.",
+      "done": [
+        "ws.hunt.chandler.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "A dimmed district at night. She cuts the mains and the district's sleepers freeze in the dark.",
+      "done": [
+        "ws.hunt.chandler.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "At or under the Lumen Ring. A substation arena where the mains cut out and surge back.",
+      "done": [
+        "ws.hunt.chandler.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase her across the rooftops, or let her go.",
+      "done": [
+        "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
+      ]
+    },
+    {
+      "id": "fight_3_08_chandler",
+      "goal": "Win the fight: The Chandler's Stand.",
+      "done": [
+        "fight:enc_3_08_chandler"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_chandler.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 19,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

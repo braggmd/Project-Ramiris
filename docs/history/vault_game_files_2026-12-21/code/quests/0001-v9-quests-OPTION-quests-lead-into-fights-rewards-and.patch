@@ -1,0 +1,3028 @@
+From 4971f69fe58c9677c6a17dd01bcfe543e1361b93 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 00:57:57 +0000
+Subject: [PATCH 1/2] v9 quests (OPTION): quests lead into fights; rewards and
+ a tracked quest
+
+- data/encounters/enc_*.json: 50 encounters from the story thread's four fight
+  passes (foes, waves, win rule, captain, protect, Moment variants). Built by
+  gen_encounters.py (vault Claude/code/quests). Counts are guesses.
+- Story/Encounters.cs: loader, Plan() for the stage code, Report(won|lost|
+  spared). A Warden captain's spare ends the fight, it is not a loss.
+- fight:enc_id quest check (QuestCheck), forced by the route bot.
+- Systems/QuestRewards.cs + data/economy/quest_rewards.json: xp, marks (by
+  act from work_orders payByAct), items, companion trust, standing; paid once
+  on a played finish, with a fight bonus. Forced finishes pay nothing.
+- Systems/QuestTracker.cs: the player's tracked quest (journal T), HUD
+  objective follows it; falls back to the main story quest.
+- Systems/QuestFightLint.cs + data/encounters/_rules.json: Oriid's 3 in 5
+  rule for side and companion quests (warning while quest files catch up).
+- flags.json: encounter., ws.encounter., warden., ws.choke3, ws.quest.track.
+
+Self-tests in --validate-data. campaign tag 28/28.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/quest_rewards.json           |  15 ++
+ data/encounters/_rules.json               |  11 +
+ data/encounters/enc_1_06.json             |  23 ++
+ data/encounters/enc_1_07.json             |  32 +++
+ data/encounters/enc_1_08.json             |  33 +++
+ data/encounters/enc_1_09.json             |  25 +++
+ data/encounters/enc_1_10.json             |  23 ++
+ data/encounters/enc_1_11.json             |  24 +++
+ data/encounters/enc_2_01.json             |  39 ++++
+ data/encounters/enc_2_02.json             |  33 +++
+ data/encounters/enc_2_04a.json            |  22 ++
+ data/encounters/enc_2_06.json             |  49 +++++
+ data/encounters/enc_2_06b.json            |  33 +++
+ data/encounters/enc_2_07.json             |  33 +++
+ data/encounters/enc_2_08.json             |  71 +++++++
+ data/encounters/enc_2_09.json             |  22 ++
+ data/encounters/enc_2_10.json             |  41 ++++
+ data/encounters/enc_2_11.json             |  42 ++++
+ data/encounters/enc_2_12.json             |  32 +++
+ data/encounters/enc_2_13.json             |  32 +++
+ data/encounters/enc_2_14.json             |  80 +++++++
+ data/encounters/enc_3_01.json             |  39 ++++
+ data/encounters/enc_3_02a.json            |  31 +++
+ data/encounters/enc_3_02b.json            |  28 +++
+ data/encounters/enc_3_02c.json            |  34 +++
+ data/encounters/enc_3_03.json             |  24 +++
+ data/encounters/enc_3_04.json             |  33 +++
+ data/encounters/enc_3_05.json             |  55 +++++
+ data/encounters/enc_3_06.json             |  31 +++
+ data/encounters/enc_3_07a.json            |  21 ++
+ data/encounters/enc_3_08_almoner.json     |  31 +++
+ data/encounters/enc_3_08_chandler.json    |  23 ++
+ data/encounters/enc_3_08_mender.json      |  36 ++++
+ data/encounters/enc_3_08_reader.json      |  22 ++
+ data/encounters/enc_3_08_shepherd.json    |  40 ++++
+ data/encounters/enc_3_09.json             |  32 +++
+ data/encounters/enc_3_10.json             |  39 ++++
+ data/encounters/enc_3_11.json             |  23 ++
+ data/encounters/enc_3_11b.json            |  23 ++
+ data/encounters/enc_3_12.json             |  26 +++
+ data/encounters/enc_3_13.json             |  31 +++
+ data/encounters/enc_4_01.json             |  31 +++
+ data/encounters/enc_4_02_lake.json        |  27 +++
+ data/encounters/enc_4_02_mountains.json   |  33 +++
+ data/encounters/enc_4_02_plains.json      |  27 +++
+ data/encounters/enc_4_02_river.json       |  28 +++
+ data/encounters/enc_4_03.json             |  27 +++
+ data/encounters/enc_4_04.json             |  40 ++++
+ data/encounters/enc_4_06.json             |  50 +++++
+ data/encounters/enc_4_07.json             |  35 ++++
+ data/encounters/enc_5_01.json             |  43 ++++
+ data/encounters/enc_5_04.json             |  43 ++++
+ data/story/flags.json                     |  36 +++-
+ scripts/Remiris/Story/Campaign.cs         |   2 +-
+ scripts/Remiris/Story/Encounters.cs       | 242 ++++++++++++++++++++++
+ scripts/Remiris/Story/QuestLog.cs         |  18 +-
+ scripts/Remiris/Story/StoryJournal.cs     |  19 ++
+ scripts/Remiris/Systems/QuestCampaign.cs  |   4 +-
+ scripts/Remiris/Systems/QuestFightLint.cs |  87 ++++++++
+ scripts/Remiris/Systems/QuestRewards.cs   | 164 +++++++++++++++
+ scripts/Remiris/Systems/QuestTracker.cs   | 103 +++++++++
+ scripts/Remiris/Systems/SystemsData.cs    |   4 +
+ 62 files changed, 2393 insertions(+), 7 deletions(-)
+ create mode 100644 data/economy/quest_rewards.json
+ create mode 100644 data/encounters/_rules.json
+ create mode 100644 data/encounters/enc_1_06.json
+ create mode 100644 data/encounters/enc_1_07.json
+ create mode 100644 data/encounters/enc_1_08.json
+ create mode 100644 data/encounters/enc_1_09.json
+ create mode 100644 data/encounters/enc_1_10.json
+ create mode 100644 data/encounters/enc_1_11.json
+ create mode 100644 data/encounters/enc_2_01.json
+ create mode 100644 data/encounters/enc_2_02.json
+ create mode 100644 data/encounters/enc_2_04a.json
+ create mode 100644 data/encounters/enc_2_06.json
+ create mode 100644 data/encounters/enc_2_06b.json
+ create mode 100644 data/encounters/enc_2_07.json
+ create mode 100644 data/encounters/enc_2_08.json
+ create mode 100644 data/encounters/enc_2_09.json
+ create mode 100644 data/encounters/enc_2_10.json
+ create mode 100644 data/encounters/enc_2_11.json
+ create mode 100644 data/encounters/enc_2_12.json
+ create mode 100644 data/encounters/enc_2_13.json
+ create mode 100644 data/encounters/enc_2_14.json
+ create mode 100644 data/encounters/enc_3_01.json
+ create mode 100644 data/encounters/enc_3_02a.json
+ create mode 100644 data/encounters/enc_3_02b.json
+ create mode 100644 data/encounters/enc_3_02c.json
+ create mode 100644 data/encounters/enc_3_03.json
+ create mode 100644 data/encounters/enc_3_04.json
+ create mode 100644 data/encounters/enc_3_05.json
+ create mode 100644 data/encounters/enc_3_06.json
+ create mode 100644 data/encounters/enc_3_07a.json
+ create mode 100644 data/encounters/enc_3_08_almoner.json
+ create mode 100644 data/encounters/enc_3_08_chandler.json
+ create mode 100644 data/encounters/enc_3_08_mender.json
+ create mode 100644 data/encounters/enc_3_08_reader.json
+ create mode 100644 data/encounters/enc_3_08_shepherd.json
+ create mode 100644 data/encounters/enc_3_09.json
+ create mode 100644 data/encounters/enc_3_10.json
+ create mode 100644 data/encounters/enc_3_11.json
+ create mode 100644 data/encounters/enc_3_11b.json
+ create mode 100644 data/encounters/enc_3_12.json
+ create mode 100644 data/encounters/enc_3_13.json
+ create mode 100644 data/encounters/enc_4_01.json
+ create mode 100644 data/encounters/enc_4_02_lake.json
+ create mode 100644 data/encounters/enc_4_02_mountains.json
+ create mode 100644 data/encounters/enc_4_02_plains.json
+ create mode 100644 data/encounters/enc_4_02_river.json
+ create mode 100644 data/encounters/enc_4_03.json
+ create mode 100644 data/encounters/enc_4_04.json
+ create mode 100644 data/encounters/enc_4_06.json
+ create mode 100644 data/encounters/enc_4_07.json
+ create mode 100644 data/encounters/enc_5_01.json
+ create mode 100644 data/encounters/enc_5_04.json
+ create mode 100644 scripts/Remiris/Story/Encounters.cs
+ create mode 100644 scripts/Remiris/Systems/QuestFightLint.cs
+ create mode 100644 scripts/Remiris/Systems/QuestRewards.cs
+ create mode 100644 scripts/Remiris/Systems/QuestTracker.cs
+
+diff --git a/data/economy/quest_rewards.json b/data/economy/quest_rewards.json
+new file mode 100644
+index 0000000..e06298a
+--- /dev/null
++++ b/data/economy/quest_rewards.json
+@@ -0,0 +1,15 @@
++{
++  // [DRAFT - Claude] quest structure thread 12/04. What a quest pays when it ends done. Every number is a GUESS.
++  // Soul XP per level is 25 (Constants.SoulXpPerLevel); growth stays mostly from use (progression doc), so quest XP is small.
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Quest_structure_v1_OPTION.md",
++  "xp": { "S": 5, "M": 12, "L": 30 },
++  // a quest file's "marks": "S" | "M" | "L" reads work_orders.json payByAct small / medium / large for the act the quest ends in;
++  // a number pays that many. Kinds listed here pay their size in marks even when the file names none.
++  "marksByKindDefault": { "district": "S", "faction": "M", "companion": "", "priest_hunt": "L", "street_event": "S", "work_order": "M", "skill": "", "labyrinth": "", "main": "" },
++  // a fight in the quest (any fight: step) adds this share on top of the marks, so fight quests pay better than errands
++  "fightBonus": 0.25,
++  // trust a companion quest's own companion gains on each of the two tracks when the file names none
++  "companionTrustDefault": { "lantern": 8, "iron": 8 }
++}
+diff --git a/data/encounters/_rules.json b/data/encounters/_rules.json
+new file mode 100644
+index 0000000..3f2551a
+--- /dev/null
++++ b/data/encounters/_rules.json
+@@ -0,0 +1,11 @@
++{
++  // [DRAFT - Claude] quest structure thread 12/04. The fight rule for quests.
++  // Oriid 2026-12-04 00:48 UTC: "Most do, a few quiet ones", then "do 3/5": about 3 in 5 side and companion quests carry a fight.
++  "fightShareTarget": 0.6,
++  // the kinds the share counts (side and companion work); main, labyrinth and skill quests are counted apart
++  "sideKinds": ["district", "faction", "companion", "street_event", "work_order", "priest_hunt"],
++  // main scenes with a scripted fight of their own and no enc_ id (story thread 12/04): they count as fights
++  "scriptedFightQuests": ["q_main_sc_1_10b", "q_main_sc_1_12", "q_main_sc_5_02", "q_main_sc_5_05"],
++  // main scenes with no fight on purpose (story thread 12/04): the Draw Keeper, the edge Moment, the accounts
++  "quietOnPurpose": ["q_main_sc_3_07", "q_main_sc_4_05", "q_main_sc_5_03"]
++}
+diff --git a/data/encounters/enc_1_06.json b/data/encounters/enc_1_06.json
+new file mode 100644
+index 0000000..1ae5d99
+--- /dev/null
++++ b/data/encounters/enc_1_06.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_06",
++  "draft": true,
++  "title": "The road home from the temple",
++  "act": "1",
++  "scene": "sc_1_06",
++  "quest": "q_main_sc_1_06",
++  "win": "all_down",
++  "teaches": "The weapon string, the parry, the open jaw before the lunge.",
++  "ends_on": "Both Pack Hunters down.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 2
++        }
++      ]
++    }
++  ],
++  "powers": false
++}
+diff --git a/data/encounters/enc_1_07.json b/data/encounters/enc_1_07.json
+new file mode 100644
+index 0000000..6a01db9
+--- /dev/null
++++ b/data/encounters/enc_1_07.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_07",
++  "draft": true,
++  "title": "The Crowns and the Lamp Cellars",
++  "act": "1",
++  "scene": "sc_1_07",
++  "quest": "q_lab_pyre",
++  "win": "reach",
++  "teaches": "Pyre, and when fire does nothing.",
++  "ends_on": "The cellar mouth cleared; the Cinder Warden is the labyrinth's Keeper fight.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_bear",
++          "count": 1
++        }
++      ],
++      "note": "berry slope; it warns before it charges"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ],
++      "note": "two packs at the cellar mouth"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_1_08.json b/data/encounters/enc_1_08.json
+new file mode 100644
+index 0000000..ae70622
+--- /dev/null
++++ b/data/encounters/enc_1_08.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_08",
++  "draft": true,
++  "title": "The lamp-yard",
++  "act": "1",
++  "scene": "sc_1_08",
++  "quest": "q_main_sc_1_08",
++  "win": "boss_down",
++  "teaches": "Fighting people who yield.",
++  "ends_on": "The raiders' wick-man.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 5
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 1,
++          "boss": true,
++          "note": "wick-man"
++        }
++      ]
++    }
++  ],
++  "yields": true
++}
+diff --git a/data/encounters/enc_1_09.json b/data/encounters/enc_1_09.json
+new file mode 100644
+index 0000000..34522da
+--- /dev/null
++++ b/data/encounters/enc_1_09.json
+@@ -0,0 +1,25 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_09",
++  "draft": true,
++  "title": "The Muster Stair",
++  "act": "1",
++  "scene": "sc_1_09",
++  "quest": "q_main_sc_1_09",
++  "win": "spar",
++  "teaches": "Reading a parry.",
++  "ends_on": "The first broken guard. No one dies.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "sparring_partner",
++          "count": 1,
++          "boss": true,
++          "note": "household parent or a Guard sergeant"
++        }
++      ]
++    }
++  ],
++  "powers": false
++}
+diff --git a/data/encounters/enc_1_10.json b/data/encounters/enc_1_10.json
+new file mode 100644
+index 0000000..f86f110
+--- /dev/null
++++ b/data/encounters/enc_1_10.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_10",
++  "draft": true,
++  "title": "The Ice Dungeon approach",
++  "act": "1",
++  "scene": "sc_1_10",
++  "quest": "q_lab_hoarfrost",
++  "win": "all_down",
++  "teaches": "Keep a wall at your back; kill the first one in.",
++  "ends_on": "The wolf pack; the Rime Bride is the Keeper fight.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "wl_grey_wolf",
++          "count": 5
++        }
++      ],
++      "note": "snow at dusk"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_1_11.json b/data/encounters/enc_1_11.json
+new file mode 100644
+index 0000000..02792cd
+--- /dev/null
++++ b/data/encounters/enc_1_11.json
+@@ -0,0 +1,24 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_1_11",
++  "draft": true,
++  "title": "Saiya's cart",
++  "act": "1",
++  "scene": "sc_1_11",
++  "quest": "q_main_sc_1_11",
++  "win": "protect",
++  "teaches": "Fighting around something to protect.",
++  "ends_on": "The last raider.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "raider",
++          "count": 5
++        }
++      ]
++    }
++  ],
++  "protect": "saiya_cart",
++  "protect_note": "Saiya watches; her first loyalty tick reads how much stock survives (ws.encounter.enc_1_11.kept 0-100)."
++}
+diff --git a/data/encounters/enc_2_01.json b/data/encounters/enc_2_01.json
+new file mode 100644
+index 0000000..8881fa0
+--- /dev/null
++++ b/data/encounters/enc_2_01.json
+@@ -0,0 +1,39 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_01",
++  "draft": true,
++  "title": "Winter raid",
++  "act": "2",
++  "scene": "sc_2_01",
++  "quest": "q_main_sc_2_01",
++  "win": "boss_down",
++  "teaches": "The stance fight again, warm-up.",
++  "ends_on": "The gate held until the second Warden falls.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "thrall_warden",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_02.json b/data/encounters/enc_2_02.json
+new file mode 100644
+index 0000000..5721b00
+--- /dev/null
++++ b/data/encounters/enc_2_02.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_02",
++  "draft": true,
++  "title": "Roads after the wall",
++  "act": "2",
++  "scene": "sc_2_02",
++  "quest": "q_main_sc_2_02",
++  "win": "boss_down",
++  "teaches": "Dodge a charge. Run from what you can't fight yet.",
++  "ends_on": "The Hollowhorn. The dusk Binder is optional.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 1
++        }
++      ],
++      "when": "time:dusk",
++      "note": "optional, meant to scare"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_04a.json b/data/encounters/enc_2_04a.json
+new file mode 100644
+index 0000000..51e5861
+--- /dev/null
++++ b/data/encounters/enc_2_04a.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_04a",
++  "draft": true,
++  "title": "The Shallows tide",
++  "act": "2",
++  "scene": "sc_2_04",
++  "quest": "q_lab_aqua",
++  "win": "all_down",
++  "teaches": "First sign of the Mender's work.",
++  "ends_on": "Two Brinejaws, before the Drowned Mercy.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_06.json b/data/encounters/enc_2_06.json
+new file mode 100644
+index 0000000..acfb881
+--- /dev/null
++++ b/data/encounters/enc_2_06.json
+@@ -0,0 +1,49 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_06",
++  "draft": true,
++  "title": "The raided road",
++  "act": "2",
++  "scene": "sc_2_06",
++  "quest": "q_main_sc_2_06",
++  "win": "boss_down",
++  "teaches": "Read the left hand. A Herald's horn brings the next wave.",
++  "ends_on": "The open-hand Hulk. Ysgar calls the pack off.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "herald",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ],
++      "when": "herald_alive"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk",
++          "count": 1,
++          "boss": true,
++          "chained_to": "herald"
++        }
++      ]
++    }
++  ],
++  "captain": {
++    "warden_id": "ysgar",
++    "role": "watch"
++  }
++}
+diff --git a/data/encounters/enc_2_06b.json b/data/encounters/enc_2_06b.json
+new file mode 100644
+index 0000000..89ec4a7
+--- /dev/null
++++ b/data/encounters/enc_2_06b.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_06b",
++  "draft": true,
++  "title": "The trophy market",
++  "act": "2",
++  "scene": "sc_2_06",
++  "quest": "q_main_sc_2_06",
++  "win": "boss_down",
++  "teaches": "People only; they never surrender.",
++  "ends_on": "The head fence, cornered.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 7
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 1,
++          "boss": true,
++          "note": "head fence"
++        }
++      ]
++    }
++  ],
++  "crowd": true
++}
+diff --git a/data/encounters/enc_2_07.json b/data/encounters/enc_2_07.json
+new file mode 100644
+index 0000000..9a2e384
+--- /dev/null
++++ b/data/encounters/enc_2_07.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_07",
++  "draft": true,
++  "title": "Herd rights",
++  "act": "2",
++  "scene": "sc_2_07",
++  "quest": "q_main_sc_2_07",
++  "win": "boss_down",
++  "teaches": "Keep the beasts off the windstriders.",
++  "ends_on": "The Hollowhorn falls. Rhen joins after.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "windstriders",
++  "protect_note": "Killing windstriders by accident counts against Rhen's test."
++}
+diff --git a/data/encounters/enc_2_08.json b/data/encounters/enc_2_08.json
+new file mode 100644
+index 0000000..bf178cd
+--- /dev/null
++++ b/data/encounters/enc_2_08.json
+@@ -0,0 +1,71 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_08",
++  "draft": true,
++  "title": "The handler",
++  "act": "2",
++  "scene": "sc_2_08",
++  "quest": "q_main_sc_2_08",
++  "win": "boss_down",
++  "teaches": "Both roads of Moment 2 end in a fight.",
++  "ends_on": "The Adept (Mercy) or the last of the sworn (Honor).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 5
++        }
++      ]
++    }
++  ],
++  "variants": [
++    {
++      "if": "handler.talked_down",
++      "protect": "handler",
++      "waves": [
++        {
++          "foes": [
++            {
++              "kind": "cultist",
++              "count": 5
++            }
++          ]
++        },
++        {
++          "foes": [
++            {
++              "kind": "cult_adept",
++              "count": 1,
++              "boss": true
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "if": "handler.broken",
++      "crowd": true,
++      "waves": [
++        {
++          "foes": [
++            {
++              "kind": "cultist",
++              "count": 6
++            }
++          ]
++        },
++        {
++          "foes": [
++            {
++              "kind": "cultist",
++              "count": 2,
++              "boss": true,
++              "note": "the sworn"
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_09.json b/data/encounters/enc_2_09.json
+new file mode 100644
+index 0000000..69c6016
+--- /dev/null
++++ b/data/encounters/enc_2_09.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_09",
++  "draft": true,
++  "title": "Under the Well",
++  "act": "2",
++  "scene": "sc_2_09",
++  "quest": "q_main_sc_2_09",
++  "win": "all_down",
++  "teaches": "Binders on fair ground: tight tunnels, no dives.",
++  "ends_on": "The nest falls before the Well.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_10.json b/data/encounters/enc_2_10.json
+new file mode 100644
+index 0000000..a1c1fae
+--- /dev/null
++++ b/data/encounters/enc_2_10.json
+@@ -0,0 +1,41 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_10",
++  "draft": true,
++  "title": "The Mender's lab",
++  "act": "2",
++  "scene": "sc_2_10",
++  "quest": "q_main_sc_2_10",
++  "win": "boss_down",
++  "teaches": "Break holds first. Never block the claw.",
++  "ends_on": "The claw Hulk; its claw jams in the table on a missed snap.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 2
++        }
++      ],
++      "when": "hive_struck"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "lab_captives"
++}
+diff --git a/data/encounters/enc_2_11.json b/data/encounters/enc_2_11.json
+new file mode 100644
+index 0000000..c9ad5a3
+--- /dev/null
++++ b/data/encounters/enc_2_11.json
+@@ -0,0 +1,42 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_11",
++  "draft": true,
++  "title": "Who You House",
++  "act": "2",
++  "scene": "sc_2_11",
++  "quest": "q_main_sc_2_11",
++  "win": "boss_down",
++  "teaches": "Patience: bait the swing and hit the open side.",
++  "ends_on": "Both shield Hulks fall. Korrund walks out.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "paviser",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 2,
++          "boss": true,
++          "chained_to": "korrund"
++        }
++      ]
++    }
++  ],
++  "captain": {
++    "warden_id": "korrund",
++    "role": "watch",
++    "duel_if_reached": true
++  },
++  "protect": "household_room"
++}
+diff --git a/data/encounters/enc_2_12.json b/data/encounters/enc_2_12.json
+new file mode 100644
+index 0000000..6fb05d3
+--- /dev/null
++++ b/data/encounters/enc_2_12.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_12",
++  "draft": true,
++  "title": "Preview Chamber",
++  "act": "2",
++  "scene": "sc_2_12",
++  "quest": "q_main_sc_2_12",
++  "win": "boss_down",
++  "teaches": "Keep moving while you think: each solved polarity seals a vent.",
++  "ends_on": "A Warden through the last vent.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ],
++      "note": "from vents until sealed"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_13.json b/data/encounters/enc_2_13.json
+new file mode 100644
+index 0000000..44454a8
+--- /dev/null
++++ b/data/encounters/enc_2_13.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_13",
++  "draft": true,
++  "title": "The crane line",
++  "act": "2",
++  "scene": "sc_2_13",
++  "quest": "q_main_sc_2_13",
++  "win": "boss_down",
++  "teaches": "Look up.",
++  "ends_on": "The flock on the last crane, brought down by the pylons.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 8
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 6,
++          "boss": true,
++          "note": "nesting flock"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_2_14.json b/data/encounters/enc_2_14.json
+new file mode 100644
+index 0000000..6c9d5c7
+--- /dev/null
++++ b/data/encounters/enc_2_14.json
+@@ -0,0 +1,80 @@
++// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_2_14",
++  "draft": true,
++  "title": "Choke 3: the Spine gate",
++  "act": "2",
++  "scene": "sc_2_14",
++  "quest": "q_main_sc_2_14",
++  "win": "boss_down",
++  "teaches": "The act's test. Choose the line or the charge.",
++  "ends_on": "Both Hulks dead and the gate held (canon: it holds either way).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        },
++        {
++          "kind": "beast_hollowhorn",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "herald",
++          "count": 2
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ],
++      "note": "walls, going for the stair"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        },
++        {
++          "kind": "thrall_hulk",
++          "count": 1,
++          "boss": true
++        },
++        {
++          "kind": "paviser",
++          "count": 1
++        }
++      ]
++    }
++  ],
++  "captain": {
++    "warden_id": "hessa",
++    "role": "watch"
++  },
++  "moment": 3,
++  "variants": [
++    {
++      "if": "ws.choke3=hold",
++      "protect": "evacuation_stair"
++    },
++    {
++      "if": "ws.choke3=charge",
++      "note": "kill the Paviser and the assault breaks, but the Binders reach the stair"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_01.json b/data/encounters/enc_3_01.json
+new file mode 100644
+index 0000000..c897c0f
+--- /dev/null
++++ b/data/encounters/enc_3_01.json
+@@ -0,0 +1,39 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_01",
++  "draft": true,
++  "title": "Open Cells and the Warren Key",
++  "act": "3",
++  "scene": "sc_3_01",
++  "quest": "q_main_sc_3_01",
++  "win": "boss_down",
++  "ends_on": "The Paviser and shield Hulk at the Aurora Warren door.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        },
++        {
++          "kind": "thrall_warden",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "paviser",
++          "count": 1,
++          "boss": true
++        },
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_02a.json b/data/encounters/enc_3_02a.json
+new file mode 100644
+index 0000000..b859a4e
+--- /dev/null
++++ b/data/encounters/enc_3_02a.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_02a",
++  "draft": true,
++  "title": "Whispering Veil vault",
++  "act": "3",
++  "scene": "sc_3_02",
++  "quest": "q_main_sc_3_02",
++  "win": "boss_down",
++  "teaches": "Fight under the trees.",
++  "ends_on": "The roost's Warden.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 8
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_02b.json b/data/encounters/enc_3_02b.json
+new file mode 100644
+index 0000000..1c4de76
+--- /dev/null
++++ b/data/encounters/enc_3_02b.json
+@@ -0,0 +1,28 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_02b",
++  "draft": true,
++  "title": "Sunscar Depths vault",
++  "act": "3",
++  "scene": "sc_3_02",
++  "quest": "q_main_sc_3_02",
++  "win": "all_down",
++  "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
++  "ends_on": "Both Hulks.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        },
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_02c.json b/data/encounters/enc_3_02c.json
+new file mode 100644
+index 0000000..1276572
+--- /dev/null
++++ b/data/encounters/enc_3_02c.json
+@@ -0,0 +1,34 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_02c",
++  "draft": true,
++  "title": "Abyssal Mire vault",
++  "act": "3",
++  "scene": "sc_3_02",
++  "quest": "q_main_sc_3_02",
++  "win": "boss_down",
++  "ends_on": "The heronry's tallest Stiltwing.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 4
++        },
++        {
++          "kind": "beast_brinejaw",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_03.json b/data/encounters/enc_3_03.json
+new file mode 100644
+index 0000000..16c9db3
+--- /dev/null
++++ b/data/encounters/enc_3_03.json
+@@ -0,0 +1,24 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_03",
++  "draft": true,
++  "title": "Kaelin's grove",
++  "act": "3",
++  "scene": "sc_3_03",
++  "quest": "q_main_sc_3_03",
++  "win": "protect",
++  "teaches": "Defend her while she reads.",
++  "ends_on": "The last Stiltwing.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 5
++        }
++      ]
++    }
++  ],
++  "protect": "kaelin",
++  "companion": "kaelin"
++}
+diff --git a/data/encounters/enc_3_04.json b/data/encounters/enc_3_04.json
+new file mode 100644
+index 0000000..0e45410
+--- /dev/null
++++ b/data/encounters/enc_3_04.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_04",
++  "draft": true,
++  "title": "The Wound",
++  "act": "3",
++  "scene": "sc_3_04",
++  "quest": "q_main_sc_3_04",
++  "win": "all_down",
++  "teaches": "The first open-ground Binder fight, won with powers.",
++  "ends_on": "The swarm.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 5
++        }
++      ]
++    }
++  ],
++  "companion": "lirael",
++  "variants": [
++    {
++      "if": "lirael.wound_healed",
++      "protect": "lirael"
++    },
++    {
++      "if": "lirael.wound_burned",
++      "note": "the burning drives the swarm out at once"
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_05.json b/data/encounters/enc_3_05.json
+new file mode 100644
+index 0000000..b524f99
+--- /dev/null
++++ b/data/encounters/enc_3_05.json
+@@ -0,0 +1,55 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_05",
++  "draft": true,
++  "title": "Saiya's monastery",
++  "act": "3",
++  "scene": "sc_3_05",
++  "quest": "q_main_sc_3_05",
++  "win": "survive",
++  "teaches": "Each warning stage let pass adds a wave.",
++  "ends_on": "The last wave, or the ruin.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "herald",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1
++        }
++      ],
++      "when": "ws.saiya.clock>=2"
++    },
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ],
++      "when": "ws.saiya.clock>=3"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk",
++          "count": 1,
++          "boss": true
++        }
++      ],
++      "when": "ws.saiya.clock>=4"
++    }
++  ],
++  "companion": "saiya"
++}
+diff --git a/data/encounters/enc_3_06.json b/data/encounters/enc_3_06.json
+new file mode 100644
+index 0000000..ede470f
+--- /dev/null
++++ b/data/encounters/enc_3_06.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_06",
++  "draft": true,
++  "title": "Frostshatter",
++  "act": "3",
++  "scene": "sc_3_06",
++  "quest": "q_main_sc_3_06",
++  "win": "boss_down",
++  "teaches": "Narrow ledges; ice breaks under the heavy ones.",
++  "ends_on": "The herd's biggest Rimeback.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_07a.json b/data/encounters/enc_3_07a.json
+new file mode 100644
+index 0000000..92059ff
+--- /dev/null
++++ b/data/encounters/enc_3_07a.json
+@@ -0,0 +1,21 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_07a",
++  "draft": true,
++  "title": "The deepest warren's entry",
++  "act": "3",
++  "scene": "sc_3_07",
++  "quest": "q_lab_draw",
++  "win": "all_down",
++  "ends_on": "The Rimeback ambush (the Draw Keeper has no fight).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 2
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_08_almoner.json b/data/encounters/enc_3_08_almoner.json
+new file mode 100644
+index 0000000..6e72c1e
+--- /dev/null
++++ b/data/encounters/enc_3_08_almoner.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_08_almoner",
++  "draft": true,
++  "title": "The Almoner's Stand",
++  "act": "3",
++  "scene": "sc_3_08",
++  "quest": "q_hunt_almoner",
++  "win": "boss_down",
++  "ends_on": "The priest's Stand (boss file in data/bosses).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk",
++          "count": 2
++        }
++      ]
++    }
++  ],
++  "priest": "almoner",
++  "protect": "hostages"
++}
+diff --git a/data/encounters/enc_3_08_chandler.json b/data/encounters/enc_3_08_chandler.json
+new file mode 100644
+index 0000000..fb8644c
+--- /dev/null
++++ b/data/encounters/enc_3_08_chandler.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_08_chandler",
++  "draft": true,
++  "title": "The Chandler's Stand",
++  "act": "3",
++  "scene": "sc_3_08",
++  "quest": "q_hunt_chandler",
++  "win": "boss_down",
++  "ends_on": "The priest's Stand (boss file in data/bosses).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 8
++        }
++      ],
++      "when": "mains_out"
++    }
++  ],
++  "priest": "chandler"
++}
+diff --git a/data/encounters/enc_3_08_mender.json b/data/encounters/enc_3_08_mender.json
+new file mode 100644
+index 0000000..9c24565
+--- /dev/null
++++ b/data/encounters/enc_3_08_mender.json
+@@ -0,0 +1,36 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_08_mender",
++  "draft": true,
++  "title": "The Mender's Stand",
++  "act": "3",
++  "scene": "sc_3_08",
++  "quest": "q_hunt_mender",
++  "win": "boss_down",
++  "ends_on": "The priest's Stand (boss file in data/bosses).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 6
++        },
++        {
++          "kind": "beast_brinejaw",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "note": "regenerates until the pools are cleansed"
++        }
++      ]
++    }
++  ],
++  "priest": "mender"
++}
+diff --git a/data/encounters/enc_3_08_reader.json b/data/encounters/enc_3_08_reader.json
+new file mode 100644
+index 0000000..337d7c5
+--- /dev/null
++++ b/data/encounters/enc_3_08_reader.json
+@@ -0,0 +1,22 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_08_reader",
++  "draft": true,
++  "title": "The Reader's Stand",
++  "act": "3",
++  "scene": "sc_3_08",
++  "quest": "q_hunt_reader",
++  "win": "boss_down",
++  "ends_on": "The priest's Stand (boss file in data/bosses).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "priest": "reader"
++}
+diff --git a/data/encounters/enc_3_08_shepherd.json b/data/encounters/enc_3_08_shepherd.json
+new file mode 100644
+index 0000000..88985ad
+--- /dev/null
++++ b/data/encounters/enc_3_08_shepherd.json
+@@ -0,0 +1,40 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_08_shepherd",
++  "draft": true,
++  "title": "The Shepherd's Stand",
++  "act": "3",
++  "scene": "sc_3_08",
++  "quest": "q_hunt_shepherd",
++  "win": "boss_down",
++  "ends_on": "The priest's Stand (boss file in data/bosses).",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 4
++        },
++        {
++          "kind": "beast_hollowhorn",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true,
++          "note": "Korrund unless his duel came early"
++        }
++      ]
++    }
++  ],
++  "priest": "shepherd",
++  "captain": {
++    "warden_id": "korrund",
++    "role": "duel"
++  }
++}
+diff --git a/data/encounters/enc_3_09.json b/data/encounters/enc_3_09.json
+new file mode 100644
+index 0000000..6d5ad98
+--- /dev/null
++++ b/data/encounters/enc_3_09.json
+@@ -0,0 +1,32 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_09",
++  "draft": true,
++  "title": "The archive",
++  "act": "3",
++  "scene": "sc_3_09",
++  "quest": "q_main_sc_3_09",
++  "win": "boss_down",
++  "teaches": "Defend the shelves.",
++  "ends_on": "The Adept.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "cultist",
++          "count": 5
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "cult_adept",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "protect": "inkward_shelves"
++}
+diff --git a/data/encounters/enc_3_10.json b/data/encounters/enc_3_10.json
+new file mode 100644
+index 0000000..9f5bff1
+--- /dev/null
++++ b/data/encounters/enc_3_10.json
+@@ -0,0 +1,39 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_10",
++  "draft": true,
++  "title": "Hessa's reprisal",
++  "act": "3",
++  "win": "boss_down",
++  "teaches": "A timed rescue.",
++  "ends_on": "The claw Hulk.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 8
++        },
++        {
++          "kind": "herald",
++          "count": 1
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "captain": {
++    "warden_id": "hessa",
++    "role": "duel"
++  },
++  "protect": "captives",
++  "opens": "after the first Stand is cleared (any q_hunt_* done)"
++}
+diff --git a/data/encounters/enc_3_11.json b/data/encounters/enc_3_11.json
+new file mode 100644
+index 0000000..e42ef4b
+--- /dev/null
++++ b/data/encounters/enc_3_11.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_11",
++  "draft": true,
++  "title": "Warrior or Soldier drills",
++  "act": "3",
++  "scene": "sc_3_11",
++  "quest": "q_main_sc_3_11",
++  "win": "spar",
++  "teaches": "Plain martial fights, no powers in the yard.",
++  "ends_on": "The drill master.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "sparring_partner",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "powers": false
++}
+diff --git a/data/encounters/enc_3_11b.json b/data/encounters/enc_3_11b.json
+new file mode 100644
+index 0000000..2407a25
+--- /dev/null
++++ b/data/encounters/enc_3_11b.json
+@@ -0,0 +1,23 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_11b",
++  "draft": true,
++  "title": "The Reach raider cycle",
++  "act": "3",
++  "scene": "sc_3_11",
++  "quest": "q_main_sc_3_11",
++  "win": "all_down",
++  "teaches": "The Hollowhorns' home fight.",
++  "ends_on": "The raiding band wiped out.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 4
++        }
++      ]
++    }
++  ],
++  "repeat": true
++}
+diff --git a/data/encounters/enc_3_12.json b/data/encounters/enc_3_12.json
+new file mode 100644
+index 0000000..3884d4a
+--- /dev/null
++++ b/data/encounters/enc_3_12.json
+@@ -0,0 +1,26 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_12",
++  "draft": true,
++  "title": "The causeway",
++  "act": "3",
++  "scene": "sc_3_12",
++  "quest": "q_main_sc_3_12",
++  "win": "boss_down",
++  "ends_on": "The Paviser.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1
++        },
++        {
++          "kind": "paviser",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_3_13.json b/data/encounters/enc_3_13.json
+new file mode 100644
+index 0000000..3478b95
+--- /dev/null
++++ b/data/encounters/enc_3_13.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_3_13",
++  "draft": true,
++  "title": "The bell tower",
++  "act": "3",
++  "scene": "sc_3_13",
++  "quest": "q_main_sc_3_13",
++  "win": "boss_down",
++  "ends_on": "The flock at the top, then Moment 4.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 8
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 6,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "moment": 4
++}
+diff --git a/data/encounters/enc_4_01.json b/data/encounters/enc_4_01.json
+new file mode 100644
+index 0000000..4f06466
+--- /dev/null
++++ b/data/encounters/enc_4_01.json
+@@ -0,0 +1,31 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_01",
++  "draft": true,
++  "title": "The bell",
++  "act": "4",
++  "scene": "sc_4_01",
++  "quest": "q_main_sc_4_01",
++  "win": "boss_down",
++  "teaches": "The Clock means fights now.",
++  "ends_on": "The surge's Warden.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 8
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_4_02_lake.json b/data/encounters/enc_4_02_lake.json
+new file mode 100644
+index 0000000..b100bf1
+--- /dev/null
++++ b/data/encounters/enc_4_02_lake.json
+@@ -0,0 +1,27 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_02_lake",
++  "draft": true,
++  "title": "District Price: the lake gate",
++  "act": "4",
++  "scene": "sc_4_02",
++  "quest": "q_main_sc_4_02",
++  "win": "all_down",
++  "teaches": "Each gate spends the counter if lost or skipped.",
++  "ends_on": "The gate held.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_stiltwing",
++          "count": 3
++        },
++        {
++          "kind": "beast_brinejaw",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "counter": true
++}
+diff --git a/data/encounters/enc_4_02_mountains.json b/data/encounters/enc_4_02_mountains.json
+new file mode 100644
+index 0000000..8cc74b7
+--- /dev/null
++++ b/data/encounters/enc_4_02_mountains.json
+@@ -0,0 +1,33 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_02_mountains",
++  "draft": true,
++  "title": "District Price: the mountains gate",
++  "act": "4",
++  "scene": "sc_4_02",
++  "quest": "q_main_sc_4_02",
++  "win": "all_down",
++  "teaches": "Each gate spends the counter if lost or skipped.",
++  "ends_on": "The gate held.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_rimeback",
++          "count": 3
++        },
++        {
++          "kind": "paviser",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "counter": true,
++  "captain": {
++    "warden_id": "korrund",
++    "role": "duel",
++    "if": "!warden.korrund.killed"
++  }
++}
+diff --git a/data/encounters/enc_4_02_plains.json b/data/encounters/enc_4_02_plains.json
+new file mode 100644
+index 0000000..cd41ba3
+--- /dev/null
++++ b/data/encounters/enc_4_02_plains.json
+@@ -0,0 +1,27 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_02_plains",
++  "draft": true,
++  "title": "District Price: the plains gate",
++  "act": "4",
++  "scene": "sc_4_02",
++  "quest": "q_main_sc_4_02",
++  "win": "all_down",
++  "teaches": "Each gate spends the counter if lost or skipped.",
++  "ends_on": "The gate held.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_hollowhorn",
++          "count": 3
++        },
++        {
++          "kind": "herald",
++          "count": 1
++        }
++      ]
++    }
++  ],
++  "counter": true
++}
+diff --git a/data/encounters/enc_4_02_river.json b/data/encounters/enc_4_02_river.json
+new file mode 100644
+index 0000000..0cea417
+--- /dev/null
++++ b/data/encounters/enc_4_02_river.json
+@@ -0,0 +1,28 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_02_river",
++  "draft": true,
++  "title": "District Price: the river gate",
++  "act": "4",
++  "scene": "sc_4_02",
++  "quest": "q_main_sc_4_02",
++  "win": "all_down",
++  "teaches": "Each gate spends the counter if lost or skipped.",
++  "ends_on": "The gate held.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "beast_brinejaw",
++          "count": 4
++        },
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ],
++  "counter": true
++}
+diff --git a/data/encounters/enc_4_03.json b/data/encounters/enc_4_03.json
+new file mode 100644
+index 0000000..b66723b
+--- /dev/null
++++ b/data/encounters/enc_4_03.json
+@@ -0,0 +1,27 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_03",
++  "draft": true,
++  "title": "The leader hunts",
++  "act": "4",
++  "scene": "sc_4_03",
++  "quest": "q_main_sc_4_03",
++  "win": "all_down",
++  "teaches": "Timed hunts near the core.",
++  "ends_on": "Each living priest.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1
++        },
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1
++        }
++      ]
++    }
++  ],
++  "counter": true
++}
+diff --git a/data/encounters/enc_4_04.json b/data/encounters/enc_4_04.json
+new file mode 100644
+index 0000000..32afaec
+--- /dev/null
++++ b/data/encounters/enc_4_04.json
+@@ -0,0 +1,40 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_04",
++  "draft": true,
++  "title": "Unknown Pressure",
++  "act": "4",
++  "scene": "sc_4_04",
++  "quest": "q_main_sc_4_04",
++  "win": "boss_down",
++  "teaches": "Break the herd lines.",
++  "ends_on": "Hessa's last duel.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        },
++        {
++          "kind": "thrall_warden",
++          "count": 2
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ],
++      "note": "Hessa's horn"
++    }
++  ],
++  "captain": {
++    "warden_id": "hessa",
++    "role": "duel"
++  },
++  "protect": "civilians"
++}
+diff --git a/data/encounters/enc_4_06.json b/data/encounters/enc_4_06.json
+new file mode 100644
+index 0000000..766aa44
+--- /dev/null
++++ b/data/encounters/enc_4_06.json
+@@ -0,0 +1,50 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_06",
++  "draft": true,
++  "title": "Choke 4: the Seal Break",
++  "act": "4",
++  "scene": "sc_4_06",
++  "quest": "q_main_sc_4_06",
++  "win": "boss_down",
++  "teaches": "Everything.",
++  "ends_on": "Ysgar's last duel, then Wade.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 8
++        },
++        {
++          "kind": "thrall_hulk",
++          "count": 1
++        },
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1
++        },
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1
++        },
++        {
++          "kind": "paviser",
++          "count": 2
++        },
++        {
++          "kind": "herald",
++          "count": 2
++        },
++        {
++          "kind": "binder",
++          "count": 3
++        }
++      ]
++    }
++  ],
++  "captain": {
++    "warden_id": "ysgar",
++    "role": "duel"
++  }
++}
+diff --git a/data/encounters/enc_4_07.json b/data/encounters/enc_4_07.json
+new file mode 100644
+index 0000000..9d03c6c
+--- /dev/null
++++ b/data/encounters/enc_4_07.json
+@@ -0,0 +1,35 @@
++// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_4_07",
++  "draft": true,
++  "title": "Overtime",
++  "act": "4",
++  "scene": "sc_4_07",
++  "quest": "q_main_sc_4_07",
++  "win": "reach",
++  "teaches": "Outrun and strike from the saddle.",
++  "ends_on": "The last pack on foot at the slaughter site.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 10
++        },
++        {
++          "kind": "binder",
++          "count": 2
++        }
++      ],
++      "note": "from the bike"
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_5_01.json b/data/encounters/enc_5_01.json
+new file mode 100644
+index 0000000..7ded40c
+--- /dev/null
++++ b/data/encounters/enc_5_01.json
+@@ -0,0 +1,43 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_5_01",
++  "draft": true,
++  "title": "The temple stair",
++  "act": "5",
++  "scene": "sc_5_01",
++  "quest": "q_lab_dawnlight",
++  "win": "all_down",
++  "ends_on": "The tomb door cleared; the King's Shadow is the Keeper fight.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "paviser",
++          "count": 1
++        },
++        {
++          "kind": "herald",
++          "count": 2
++        },
++        {
++          "kind": "thrall_pack",
++          "count": 6
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_hulk_claw",
++          "count": 1,
++          "boss": true
++        },
++        {
++          "kind": "thrall_hulk_shield",
++          "count": 1,
++          "boss": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/encounters/enc_5_04.json b/data/encounters/enc_5_04.json
+new file mode 100644
+index 0000000..12b2211
+--- /dev/null
++++ b/data/encounters/enc_5_04.json
+@@ -0,0 +1,43 @@
++// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
++{
++  "id": "enc_5_04",
++  "draft": true,
++  "title": "The Cult's scaffold",
++  "act": "5",
++  "scene": "sc_5_04",
++  "quest": "q_main_sc_5_04",
++  "win": "all_down",
++  "ends_on": "The scaffold cleared; the ramp after stays empty.",
++  "waves": [
++    {
++      "foes": [
++        {
++          "kind": "thrall",
++          "count": 4
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "thrall_warden",
++          "count": 1,
++          "note": "tier 2, Draw ward"
++        }
++      ]
++    },
++    {
++      "foes": [
++        {
++          "kind": "skirler",
++          "count": 2
++        },
++        {
++          "kind": "binder",
++          "count": 1,
++          "note": "dives at the second ladder"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/story/flags.json b/data/story/flags.json
+index eb16836..22b0a30 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -504,6 +504,40 @@
+    "type": "value",
+    "setBy": "Systems/HeartBands.cs",
+    "note": "private Heart band (systems 12/03, world content)"
++  },
++  {
++   "prefix": "encounter.",
++   "type": "flag",
++   "setBy": "Story/Encounters.cs (Report)",
++   "note": "encounter.<enc id>.won/.lost/.spared (quest structure thread 12/04; fight:<enc id> quest checks read .won/.spared)"
++  },
++  {
++   "prefix": "ws.encounter.",
++   "type": "value",
++   "setBy": "Story/Encounters.cs",
++   "note": "ws.encounter.<enc id>.tries, ws.encounter.wins, ws.encounter.<enc id>.kept (protect share 0-100)"
++  },
++  {
++   "prefix": "warden.",
++   "type": "flag",
++   "setBy": "combat thread Warden captains",
++   "note": "warden.<id>.killed/.spared_player/.struck_first/.dueled (ysgar, hessa, korrund, west_road, cascade); a spare ends that captain's encounter"
++  },
++  {
++   "prefix": "ws.choke3",
++   "type": "value",
++   "values": [
++    "hold",
++    "charge"
++   ],
++   "setBy": "story mb_choke3_moment",
++   "note": "Moment 3 at the Spine gate (story main quest audit 12/03)"
++  },
++  {
++   "prefix": "ws.quest.track",
++   "type": "value",
++   "setBy": "Systems/QuestTracker.cs",
++   "note": "the quest the player tracks (quest structure thread 12/04)"
+   }
+  ],
+  "renames": [
+@@ -11565,4 +11599,4 @@
+    ]
+   }
+  ]
+-}
+\ No newline at end of file
++}
+diff --git a/scripts/Remiris/Story/Campaign.cs b/scripts/Remiris/Story/Campaign.cs
+index d6a458a..f4b4ef3 100644
+--- a/scripts/Remiris/Story/Campaign.cs
++++ b/scripts/Remiris/Story/Campaign.cs
+@@ -256,7 +256,7 @@ public partial class Campaign : Node3D
+             string quest = Remiris.Systems.QuestCampaign.Current;
+             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
+             Chapter = "quest:" + quest;
+-            Objective = QuestText.Goal(quest);
++            Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
+             SyncAge();
+             if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
+             {
+diff --git a/scripts/Remiris/Story/Encounters.cs b/scripts/Remiris/Story/Encounters.cs
+new file mode 100644
+index 0000000..a149d2c
+--- /dev/null
++++ b/scripts/Remiris/Story/Encounters.cs
+@@ -0,0 +1,242 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++
++namespace Remiris.Story;
++
++/// <summary>v9 quests (OPTION, quest structure thread 12/04): the fights quests lead into. One file per encounter in
++/// data/encounters/enc_*.json, built from the story thread's fight passes (vault Claude/story/*fight_pass*; generator
++/// gen_encounters.py in vault Claude/code/quests). A quest step waits on <c>fight:enc_2_10</c>, which holds once the
++/// encounter has ended in a win, or once a Warden captain spared the player (a spare ends the fight, it is not a loss).
++/// The stage code (combat thread) reads <see cref="Plan"/> to spawn the waves and calls <see cref="Report"/> at the end.
++/// State is plain flags: encounter.&lt;id&gt;.won / .lost / .spared, plus ws.encounter.&lt;id&gt;.tries.</summary>
++public static class Encounters
++{
++    public const string Folder = "res://data/encounters/";
++    public static readonly string[] WinRules = { "all_down", "boss_down", "survive", "protect", "spar", "reach" };
++    public static readonly string[] Outcomes = { "won", "lost", "spared" };
++    /// <summary>Foe kinds the fight passes use that are not in EnemyDefs yet (the combat thread builds them). A kind in
++    /// neither list is an error. beast_* and wl_* name the animal rigs in art/models/anim.</summary>
++    public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner" };
++
++    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note);
++    public sealed record Wave(List<Foe> Foes, string When, string Note);
++    public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
++    public sealed class Def
++    {
++        public string Id = "", Title = "", Act = "", Scene = "", Quest = "", Win = "", Teaches = "", EndsOn = "", Protect = "", Companion = "", Priest = "";
++        public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
++        public bool Crowd, Counter, Repeat, Powers = true;
++        public int Moment;
++        public readonly List<Wave> Waves = new();
++        public readonly List<Variant> Variants = new();
++        public int FoeCount(IEnumerable<Wave> waves) => waves.Sum(w => w.Foes.Sum(f => f.Count));
++    }
++
++    public static readonly Dictionary<string, Def> All = new();
++    public static bool Loaded { get; private set; }
++    /// <summary>(encounter id, outcome) whenever <see cref="Report"/> records an end.</summary>
++    public static event Action<string, string> Ended;
++
++    static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
++    static string Str(JsonElement r, string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
++    static bool Bool(JsonElement r, string k, bool fallback = false) => r.TryGetProperty(k, out var v) ? v.ValueKind == JsonValueKind.True || (v.ValueKind != JsonValueKind.False && fallback) : fallback;
++
++    public static IEnumerable<string> Ids()
++    {
++        using var d = DirAccess.Open(Folder);
++        if (d == null) yield break;
++        foreach (var f in d.GetFiles().OrderBy(x => x)) if (f.StartsWith("enc_") && f.EndsWith(".json")) yield return f[..^5];
++    }
++
++    public static bool KnownKind(string kind) =>
++        Remiris.AI.EnemyDefs.Table.ContainsKey(kind) || PlannedKinds.Contains(kind) || kind.StartsWith("beast_") || kind.StartsWith("wl_");
++
++    static List<Wave> ReadWaves(JsonElement r, string where, List<string> errors)
++    {
++        var list = new List<Wave>();
++        if (!r.TryGetProperty("waves", out var ws) || ws.ValueKind != JsonValueKind.Array) return list;
++        int i = 0;
++        foreach (var w in ws.EnumerateArray())
++        {
++            i++;
++            var foes = new List<Foe>();
++            if (w.TryGetProperty("foes", out var fs) && fs.ValueKind == JsonValueKind.Array)
++                foreach (var f in fs.EnumerateArray())
++                {
++                    int n = f.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 1;
++                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note"));
++                    if (!KnownKind(foe.Kind)) errors.Add($"{where} wave {i}: foe kind \"{foe.Kind}\" is not in EnemyDefs or the planned list");
++                    if (n < 1 || n > 40) errors.Add($"{where} wave {i}: count {n} is out of 1 to 40");
++                    foes.Add(foe);
++                }
++            if (foes.Count == 0) errors.Add($"{where} wave {i}: needs \"foes\"");
++            string when = Str(w, "when");
++            if (when.Length > 0 && (when.Contains(':') || when.StartsWith("ws.") || when.StartsWith("!")) && QuestCheck.Problem(when) is string why)
++                errors.Add($"{where} wave {i}: when \"{when}\": {why}");
++            list.Add(new Wave(foes, when, Str(w, "note")));
++        }
++        return list;
++    }
++
++    public static Def Parse(string id, string json, List<string> errors)
++    {
++        var d = new Def();
++        try
++        {
++            using var doc = JsonDocument.Parse(json, Opts);
++            var r = doc.RootElement;
++            d.Id = Str(r, "id"); d.Title = Str(r, "title"); d.Act = Str(r, "act"); d.Scene = Str(r, "scene"); d.Quest = Str(r, "quest");
++            d.Win = Str(r, "win"); d.Teaches = Str(r, "teaches"); d.EndsOn = Str(r, "ends_on"); d.Protect = Str(r, "protect");
++            d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest");
++            d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
++            if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
++            if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
++            { d.CaptainWarden = Str(cap, "warden_id"); d.CaptainRole = Str(cap, "role"); d.CaptainIf = Str(cap, "if"); }
++            d.Waves.AddRange(ReadWaves(r, $"encounter {id}", errors));
++            if (r.TryGetProperty("variants", out var vs) && vs.ValueKind == JsonValueKind.Array)
++                foreach (var v in vs.EnumerateArray())
++                {
++                    string cond = Str(v, "if");
++                    if (QuestCheck.Problem(cond) is string why) errors.Add($"encounter {id}: variant if \"{cond}\": {why}");
++                    bool? crowd = v.TryGetProperty("crowd", out var cr) ? cr.ValueKind == JsonValueKind.True : null;
++                    d.Variants.Add(new Variant(cond, ReadWaves(v, $"encounter {id} variant {cond}", errors), Str(v, "protect"), crowd, Str(v, "note")));
++                }
++
++            if (d.Id != id) errors.Add($"encounter {id}: \"id\" says \"{d.Id}\" but the file is named {id}.json");
++            if (!id.StartsWith("enc_")) errors.Add($"encounter {id}: the id must start with enc_");
++            if (d.Title.Length == 0) errors.Add($"encounter {id}: needs a \"title\"");
++            if (!QuestData.ActNames.Contains(d.Act)) errors.Add($"encounter {id}: \"act\" must be prologue, 1 to 5 or epilogue");
++            if (!WinRules.Contains(d.Win)) errors.Add($"encounter {id}: win \"{d.Win}\" is not one of {string.Join(", ", WinRules)}");
++            if (d.Waves.Count == 0) errors.Add($"encounter {id}: needs at least one wave");
++            if (d.Win == "boss_down" && !d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)).Any(w => w.Foes.Any(f => f.Boss)) && d.Priest.Length == 0 && d.CaptainRole != "duel")
++                errors.Add($"encounter {id}: win boss_down needs a foe marked \"boss\"");
++            if (d.Win == "protect" && d.Protect.Length == 0) errors.Add($"encounter {id}: win protect needs \"protect\"");
++            if (d.CaptainRole.Length > 0 && d.CaptainRole is not ("watch" or "duel")) errors.Add($"encounter {id}: captain role must be watch or duel");
++            if (d.CaptainIf.Length > 0 && QuestCheck.Problem(d.CaptainIf) is string cwhy) errors.Add($"encounter {id}: captain if: {cwhy}");
++        }
++        catch (JsonException ex) { errors.Add($"encounter {id}: {ex.Message}"); return null; }
++        return d;
++    }
++
++    public static void Load(List<string> errors)
++    {
++        All.Clear(); Loaded = false;
++        foreach (var id in Ids())
++        {
++            var d = Parse(id, FileAccess.GetFileAsString(Folder + id + ".json"), errors);
++            if (d != null) All[id] = d;
++        }
++        Loaded = true;
++    }
++
++    static void Ensure() { if (!Loaded) Load(new List<string>()); }
++    public static bool Exists(string id) { Ensure(); return All.ContainsKey(id); }
++    public static Def Get(string id) { Ensure(); return All.TryGetValue(id, out var d) ? d : null; }
++
++    static string Flag(string id, string outcome) => $"encounter.{id}.{outcome}";
++    public static bool Won(string id) => StoryFlags.Has(Flag(id, "won"));
++    public static bool Spared(string id) => StoryFlags.Has(Flag(id, "spared"));
++    /// <summary>What <c>fight:</c> checks read: the encounter is behind the player (won, or a captain spared them).</summary>
++    public static bool Over(string id) => Won(id) || Spared(id);
++    public static int Tries(string id) => WorldState.GetInt("encounter." + id + ".tries");
++
++    /// <summary>The variant whose "if" holds now, or null (the base waves apply).</summary>
++    public static Variant VariantNow(Def d) => d.Variants.FirstOrDefault(v => QuestCheck.Holds(v.If));
++
++    /// <summary>The waves to stage now: the live variant's waves (or the base ones), minus waves whose "when" is a
++    /// check that does not hold. A plain-word "when" (hive_struck, herald_alive, mains_out) is a stage cue the combat
++    /// code owns, so the wave stays in the list.</summary>
++    public static List<Wave> Plan(string id)
++    {
++        var d = Get(id);
++        if (d == null) return new();
++        var v = VariantNow(d);
++        var waves = v != null && v.Waves.Count > 0 ? v.Waves : d.Waves;
++        return waves.Where(w => w.When.Length == 0 || IsCue(w.When) || QuestCheck.Holds(w.When)).ToList();
++    }
++
++    public static bool IsCue(string when) => !(when.Contains(':') || when.Contains('.') || when.Contains('=') || when.StartsWith('!'));
++
++    /// <summary>Whether the captain is on the field for this run (a captain with "if" sits out when it fails, e.g. Korrund dead).</summary>
++    public static bool CaptainPresent(Def d) => d.CaptainWarden.Length > 0 && (d.CaptainIf.Length == 0 || QuestCheck.Holds(d.CaptainIf));
++
++    /// <summary>The stage code calls this once a fight ends. "won", "lost" or "spared" (a Warden captain beat the player
++    /// and let them live: the fight is behind them, as the rivals doc says). A loss keeps the encounter open for a retry;
++    /// a repeat encounter clears its flags on each new win so raider cycles can come back.</summary>
++    public static void Report(string id, string outcome)
++    {
++        if (!Outcomes.Contains(outcome)) { GD.PushWarning($"[encounters] {id}: unknown outcome {outcome}"); return; }
++        WorldState.Add("encounter." + id + ".tries");
++        if (outcome == "lost") { StoryFlags.Set(Flag(id, "lost")); Ended?.Invoke(id, outcome); return; }
++        StoryFlags.Clear(Flag(id, "lost"));
++        StoryFlags.Set(Flag(id, outcome));
++        if (outcome == "won") WorldState.Add("encounter.wins");
++        Ended?.Invoke(id, outcome);
++        Remiris.Systems.QuestCampaign.Poke();
++    }
++
++    /// <summary>A Warden's own spare flag (combat thread: warden.&lt;id&gt;.spared_player) ends that captain's open encounter.</summary>
++    public static void HookWardens()
++    {
++        if (_hooked) return;
++        _hooked = true;
++        StoryFlags.FlagSet += f =>
++        {
++            if (!f.StartsWith("warden.") || !f.EndsWith(".spared_player")) return;
++            string w = f["warden.".Length..^".spared_player".Length];
++            foreach (var d in All.Values)
++                if (d.CaptainWarden == w && d.CaptainRole == "duel" && !Over(d.Id) && IsOpen(d.Id)) Report(d.Id, "spared");
++        };
++    }
++    static bool _hooked;
++
++    /// <summary>An encounter is open when its quest step is the one the player is on (or it has no quest and was tried).</summary>
++    public static bool IsOpen(string id)
++    {
++        var d = Get(id);
++        if (d == null || Over(id)) return false;
++        if (d.Quest.Length == 0 || !QuestLog.All.ContainsKey(d.Quest)) return Tries(id) > 0;
++        var s = QuestLog.Current(d.Quest);
++        return s != null && s.Done.Any(c => c.Contains("fight:" + id));
++    }
++
++    public static void Reset() { StoryFlags.ClearPrefix("encounter."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "encounter."); }
++
++    /// <summary>Self-test for --validate-data: every file parses, quest links point at real quest files, and each
++    /// fight: check in a quest names an encounter that exists.</summary>
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        Load(errs);
++        if (All.Count == 0) { errs.Add("encounters: no files in data/encounters"); return errs; }
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        foreach (var d in All.Values)
++            if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) errs.Add($"encounter {d.Id}: quest \"{d.Quest}\" has no file");
++        foreach (var q in QuestLog.All.Values)
++            foreach (var s in q.Steps)
++                foreach (var c in s.Done)
++                    foreach (var side in c.Split('|'))
++                    {
++                        string t = side.Trim().TrimStart('!');
++                        if (t.StartsWith("fight:") && !All.ContainsKey(t[6..])) errs.Add($"quest {q.Id}: step {s.Id}: fight \"{t[6..]}\" has no encounter file");
++                    }
++        // round trip: a won encounter satisfies its check, a loss does not, a spare does
++        var snap = StoryFlags.All.ToList();
++        try
++        {
++            string id = All.Keys.First();
++            Reset();
++            Report(id, "lost");
++            if (QuestCheck.Holds("fight:" + id)) errs.Add("encounters: a lost fight counted as over");
++            Report(id, "spared");
++            if (!QuestCheck.Holds("fight:" + id)) errs.Add("encounters: a spared fight did not count as over");
++            if (StoryFlags.Has($"encounter.{id}.lost")) errs.Add("encounters: the lost flag stayed after the fight ended");
++        }
++        finally { StoryFlags.Load(snap); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Story/QuestLog.cs b/scripts/Remiris/Story/QuestLog.cs
+index 79a87cc..c69bc9d 100644
+--- a/scripts/Remiris/Story/QuestLog.cs
++++ b/scripts/Remiris/Story/QuestLog.cs
+@@ -25,6 +25,8 @@ public sealed class QuestData
+     public readonly List<Step> Steps = new();
+     public readonly Dictionary<string, string> Bot = new();
+     public int MajorChoice;
++    /// <summary>What the quest pays when it ends done (Systems/QuestRewards).</summary>
++    public Remiris.Systems.QuestRewards.Reward Reward = new();
+ 
+     static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+ 
+@@ -52,6 +54,7 @@ public sealed class QuestData
+             q.Id = Str(r, "id"); q.Kind = Str(r, "kind"); q.Title = Str(r, "title"); q.Where = Str(r, "where"); q.Giver = Str(r, "giver");
+             q.Acts = Strings(r, "acts"); q.Heard = Strings(r, "heard"); q.Start = Strings(r, "start"); q.Talk = Strings(r, "talk");
+             q.Fail = Strings(r, "fail"); q.DoneSets = Strings(r, "done_sets");
++            if (r.TryGetProperty("reward", out var rw)) q.Reward = Remiris.Systems.QuestRewards.Parse(rw, $"quest {id}", errors);
+             if (r.TryGetProperty("major_choice", out var mc) && mc.ValueKind == JsonValueKind.Number) q.MajorChoice = mc.GetInt32();
+             if (r.TryGetProperty("bot", out var bot) && bot.ValueKind == JsonValueKind.Object)
+                 foreach (var kv in bot.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.String) q.Bot[kv.Name] = kv.Value.GetString();
+@@ -123,7 +126,8 @@ public sealed class QuestData
+     }
+ }
+ 
+-/// <summary>The check strings quests use: the dialogue need syntax plus scene:, quest:, at:, has:, time:, ws.key=value, ws.key>=n and a|b.</summary>
++/// <summary>The check strings quests use: the dialogue need syntax plus scene:, quest:, fight:, at:, has:, time:, ws.key=value, ws.key>=n and a|b.
++/// fight:enc_id holds once that encounter is won or a captain spared the player (Encounters.Over).</summary>
+ public static class QuestCheck
+ {
+     public static readonly string[] DistrictStates = { "open", "tense", "locked_down", "lost" };
+@@ -137,8 +141,9 @@ public static class QuestCheck
+             if (c.Length == 0) return "an empty side of |";
+             if (c.Contains(' ')) return "no spaces";
+             int colon = c.IndexOf(':');
+-            if (colon > 0 && c[..colon] is not ("scene" or "quest" or "at" or "has" or "time" or "talked")) return $"unknown kind \"{c[..colon]}:\"";
++            if (colon > 0 && c[..colon] is not ("scene" or "quest" or "at" or "has" or "time" or "talked" or "fight")) return $"unknown kind \"{c[..colon]}:\"";
+             if (c.StartsWith("time:") && !Enum.TryParse<DayPart>(c[5..], true, out _)) return "time: takes dawn, day, dusk or night";
++            if (c.StartsWith("fight:") && !c[6..].StartsWith("enc_")) return "fight: takes an encounter id (enc_...)";
+         }
+         return null;
+     }
+@@ -151,6 +156,7 @@ public static class QuestCheck
+         if (c.StartsWith('!')) return !One(c[1..]);
+         if (c.StartsWith("scene:") || c.StartsWith("talked:")) return StoryFlags.Has("scene." + c[(c.IndexOf(':') + 1)..]);
+         if (c.StartsWith("quest:")) return QuestLog.State(c[6..]) == "done";
++        if (c.StartsWith("fight:")) return Encounters.Over(c[6..]);
+         if (c.StartsWith("at:")) return WorldState.Get("place") == c[3..];
+         if (c.StartsWith("has:")) return StoryFlags.Has("item." + c[4..]);
+         if (c.StartsWith("time:")) return Enum.TryParse<DayPart>(c[5..], true, out var part) && CityClock.Part == part;
+@@ -177,6 +183,7 @@ public static class QuestCheck
+         if (c.StartsWith('!')) { if (One(c)) return true; StoryFlags.Clear(c[1..]); return One(c); }
+         if (c.StartsWith("scene:") || c.StartsWith("talked:")) { StoryFlags.Set("scene." + c[(c.IndexOf(':') + 1)..]); return true; }
+         if (c.StartsWith("quest:")) return QuestLog.ForceDone(c[6..]);
++        if (c.StartsWith("fight:")) { StoryFlags.Set($"encounter.{c[6..]}.won"); return true; }
+         if (c.StartsWith("at:")) { WorldState.Set("place", c[3..]); return true; }
+         if (c.StartsWith("has:")) { StoryFlags.Set("item." + c[4..]); return true; }
+         if (c.StartsWith("time:")) return false;
+@@ -201,6 +208,8 @@ public static class QuestLog
+     public static bool Loaded { get; private set; }
+     /// <summary>The act the story is in: prologue, 1 to 5, epilogue. The campaign sets it at each chapter start.</summary>
+     public static string Act = "";
++    /// <summary>Pay a quest's reward when it ends done (Systems/QuestRewards). Off for the route bot, which forces quests.</summary>
++    public static bool PayRewards = true;
+ 
+     public static void Load(List<string> errors)
+     {
+@@ -243,9 +252,10 @@ public static class QuestLog
+         return changed;
+     }
+ 
+-    static void Finish(QuestData q)
++    static void Finish(QuestData q, bool pay = true)
+     {
+         foreach (var f in q.DoneSets) { if (f.StartsWith("ws.") && f.Contains('=')) WorldState.Set(f[3..f.IndexOf('=')], f[(f.IndexOf('=') + 1)..]); else StoryFlags.Set(f); }
++        if (pay && PayRewards) Remiris.Systems.QuestRewards.Pay(q);
+         Set(q.Id, "done");
+     }
+ 
+@@ -260,7 +270,7 @@ public static class QuestLog
+             foreach (var c in s.Done) if (!QuestCheck.Holds(c) && QuestCheck.Force(c)) Forced.Add($"{id}.{s.Id}: {c}");
+             StoryFlags.Set(StepFlag(q, s));
+         }
+-        Finish(q);
++        Finish(q, pay: false);   // forced, not played: no reward
+         return true;
+     }
+ 
+diff --git a/scripts/Remiris/Story/StoryJournal.cs b/scripts/Remiris/Story/StoryJournal.cs
+index e0cbc00..b9e40ef 100644
+--- a/scripts/Remiris/Story/StoryJournal.cs
++++ b/scripts/Remiris/Story/StoryJournal.cs
+@@ -73,6 +73,19 @@ public partial class StoryJournal : CanvasLayer
+                 foreach (var line in QuestText.Lines(q)) sb.Append("      [i]" + line + "[/i]\n");
+             }
+         }
++        var side = Remiris.Systems.QuestTracker.Trackable().Where(id => id != Remiris.Systems.QuestCampaign.Current).ToList();
++        if (side.Count > 0)
++        {   // quest structure (12/04): side, companion and hunt quests under way; T picks the one the HUD follows
++            string tracked = Remiris.Systems.QuestTracker.Tracked;
++            sb.Append("\n[b]Under way[/b]  (T to track)\n");
++            foreach (var id in side)
++            {
++                var q = QuestLog.All[id];
++                string fight = Remiris.Systems.QuestRewards.HasFight(q) ? "  [color=#c06050]fight[/color]" : "";
++                sb.Append($" {(id == tracked ? "[color=#ffd27a]*[/color]" : " ")}  {QuestText.For(id)?.Title ?? q.Title}  [color=#888888]{q.Kind.Replace('_', ' ')}[/color]{fight}\n");
++                if (id == tracked) sb.Append("      " + Remiris.Systems.QuestTracker.Objective() + "\n");
++            }
++        }
+         int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
+         for (int i = 0; i < Chapters.Length; i++)
+         {
+@@ -124,5 +137,11 @@ public partial class StoryJournal : CanvasLayer
+         if (e is InputEventKey { Pressed: true, Echo: false } k && k.PhysicalKeycode == Key.J && Owner != null && !(Owner.Ui?.CardOpen ?? false))
+         { Toggle(); GetViewport().SetInputAsHandled(); }
+         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
++        else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T })
++        {   // quest structure (12/04): cycle the tracked quest and redraw
++            Remiris.Systems.QuestTracker.Cycle();
++            if (_text != null) _text.Text = Build(Owner?.Chapter ?? "");
++            GetViewport().SetInputAsHandled();
++        }
+     }
+ }
+diff --git a/scripts/Remiris/Systems/QuestCampaign.cs b/scripts/Remiris/Systems/QuestCampaign.cs
+index abc9e4f..6994351 100644
+--- a/scripts/Remiris/Systems/QuestCampaign.cs
++++ b/scripts/Remiris/Systems/QuestCampaign.cs
+@@ -258,6 +258,8 @@ public static class QuestCampaign
+         var rep = new PlayReport();
+         var snapshot = StoryFlags.All.ToList();
+         string act0 = QuestLog.Act;
++        bool pay0 = QuestLog.PayRewards;
++        QuestLog.PayRewards = false;   // the bot plays the route; soul XP lives outside the flags it restores
+         try
+         {
+             StoryFlags.Clear(); QuestLog.Reset(); Played.Clear();
+@@ -298,7 +300,7 @@ public static class QuestCampaign
+             }
+             finally { ActChanged -= Acts; QuestChanged -= Qs; Stop(); }
+         }
+-        finally { StoryFlags.Load(snapshot); QuestLog.Act = act0; Current = ""; }
++        finally { StoryFlags.Load(snapshot); QuestLog.Act = act0; Current = ""; QuestLog.PayRewards = pay0; }
+         return rep;
+     }
+ 
+diff --git a/scripts/Remiris/Systems/QuestFightLint.cs b/scripts/Remiris/Systems/QuestFightLint.cs
+new file mode 100644
+index 0000000..8b699cf
+--- /dev/null
++++ b/scripts/Remiris/Systems/QuestFightLint.cs
+@@ -0,0 +1,87 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>v9 quests (OPTION, quest structure thread 12/04): Oriid wants quests to lead into fights, and chose
++/// "most do, a few quiet ones" at 3 in 5 for side and companion quests (data/encounters/_rules.json). This counts the
++/// share and lists the quiet quests, so the story thread can see where fights are missing. Under the target is a warning,
++/// not an error, while the quest files catch up; a broken rules file or an unknown quest id in it is an error.</summary>
++public static class QuestFightLint
++{
++    public const string Path = "res://data/encounters/_rules.json";
++    public static float Target = 0.6f;
++    public static string[] SideKinds = { "district", "faction", "companion", "street_event", "work_order", "priest_hunt" };
++    public static readonly HashSet<string> Scripted = new(), Quiet = new();
++
++    public sealed class Report
++    {
++        public int Side, SideWithFight, Main, MainWithFight;
++        public readonly List<string> QuietSide = new(), QuietMain = new();
++        public float SideShare => Side == 0 ? 1f : SideWithFight / (float)Side;
++        public override string ToString() =>
++            $"side and companion quests with a fight: {SideWithFight}/{Side} ({SideShare:P0}, target {Target:P0}); main quests with a fight or on the quiet list: {MainWithFight}/{Main}";
++    }
++
++    static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        Scripted.Clear(); Quiet.Clear();
++        if (!Godot.FileAccess.FileExists(Path)) { errs.Add("quest fight lint: data/encounters/_rules.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path), Opts);
++            var r = doc.RootElement;
++            if (r.TryGetProperty("fightShareTarget", out var t)) Target = (float)t.GetDouble();
++            if (r.TryGetProperty("sideKinds", out var k)) SideKinds = k.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
++            if (r.TryGetProperty("scriptedFightQuests", out var s)) foreach (var x in s.EnumerateArray()) Scripted.Add(x.GetString() ?? "");
++            if (r.TryGetProperty("quietOnPurpose", out var q)) foreach (var x in q.EnumerateArray()) Quiet.Add(x.GetString() ?? "");
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { errs.Add("quest fight lint: " + ex.Message); }
++        if (Target is < 0f or > 1f) errs.Add("quest fight lint: fightShareTarget must be 0 to 1");
++        foreach (var kind in SideKinds) if (!QuestData.Kinds.Contains(kind)) errs.Add($"quest fight lint: sideKinds names unknown kind {kind}");
++        return errs;
++    }
++
++    /// <summary>True when the quest leads into a fight: a fight: step, a scripted-fight main scene, or a priest hunt
++    /// (each hunt ends at the priest's Stand).</summary>
++    public static bool Fights(QuestData q) => QuestRewards.HasFight(q) || Scripted.Contains(q.Id) || q.Kind == "priest_hunt";
++
++    public static Report Count()
++    {
++        var rep = new Report();
++        foreach (var q in QuestLog.All.Values.OrderBy(x => x.Id))
++        {
++            if (SideKinds.Contains(q.Kind))
++            {
++                rep.Side++;
++                if (Fights(q)) rep.SideWithFight++; else rep.QuietSide.Add(q.Id);
++            }
++            else if (q.Kind == "main")
++            {
++                rep.Main++;
++                if (Fights(q) || Quiet.Contains(q.Id)) rep.MainWithFight++; else rep.QuietMain.Add(q.Id);
++            }
++        }
++        return rep;
++    }
++
++    public static Report Last { get; private set; }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++        foreach (var id in Scripted.Concat(Quiet))
++            if (QuestLog.All.Count > 0 && !QuestLog.All.ContainsKey(id)) Godot.GD.PushWarning($"[quest fight lint] {id} in _rules.json has no quest file yet");
++        Last = Count();
++        if (Last.SideShare + 1e-4f < Target)
++            Godot.GD.PushWarning("[quest fight lint] " + Last + ". Quiet side quests: " + string.Join(", ", Last.QuietSide.Take(12)) + (Last.QuietSide.Count > 12 ? " ..." : ""));
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/QuestRewards.cs b/scripts/Remiris/Systems/QuestRewards.cs
+new file mode 100644
+index 0000000..377d4c5
+--- /dev/null
++++ b/scripts/Remiris/Systems/QuestRewards.cs
+@@ -0,0 +1,164 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>v9 quests (OPTION, quest structure thread 12/04): what a quest pays when it ends done, paid once.
++/// A quest file's "reward" holds xp (S/M/L or a number), marks (S/M/L by act, or a number), items ({id: n} or [id]),
++/// trust ({"kaelin": 5} both tracks, or {"kaelin.iron": 5}) and standing ({"guard": 1}). Defaults and sizes live in
++/// data/economy/quest_rewards.json. A quest with a fight step pays a fight bonus on its marks. [DRAFT, numbers GUESS]</summary>
++public static class QuestRewards
++{
++    public const string Path = "res://data/economy/quest_rewards.json";
++    public static readonly Dictionary<string, float> XpSize = new() { ["S"] = 5, ["M"] = 12, ["L"] = 30 };
++    public static readonly Dictionary<string, string> MarksByKind = new();
++    public static readonly Dictionary<string, int[]> PayByAct = new() { ["S"] = new[] { 15, 25, 35, 45, 45 }, ["M"] = new[] { 40, 70, 100, 130, 130 }, ["L"] = new[] { 120, 180, 250, 300, 300 } };
++    public static float FightBonus = 0.25f;
++    public static int TrustLantern = 8, TrustIron = 8;
++    static bool _loaded;
++    /// <summary>(quest id, one line per thing paid), for the toast and the playtest log.</summary>
++    public static event Action<string, List<string>> Paid;
++
++    public sealed class Reward
++    {
++        public string Xp = "", Marks = "";
++        public readonly Dictionary<string, int> Items = new(), Trust = new(), Standing = new();
++    }
++
++    static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        _loaded = true;
++        if (!Godot.FileAccess.FileExists(Path)) { errs.Add("quest rewards: data/economy/quest_rewards.json is missing"); return errs; }
++        try
++        {
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path), Opts);
++            var r = doc.RootElement;
++            if (r.TryGetProperty("xp", out var xp)) foreach (var kv in xp.EnumerateObject()) XpSize[kv.Name] = (float)kv.Value.GetDouble();
++            MarksByKind.Clear();
++            if (r.TryGetProperty("marksByKindDefault", out var mk)) foreach (var kv in mk.EnumerateObject()) MarksByKind[kv.Name] = kv.Value.GetString() ?? "";
++            if (r.TryGetProperty("fightBonus", out var fb)) FightBonus = (float)fb.GetDouble();
++            if (r.TryGetProperty("companionTrustDefault", out var ct))
++            {
++                if (ct.TryGetProperty("lantern", out var l)) TrustLantern = l.GetInt32();
++                if (ct.TryGetProperty("iron", out var i)) TrustIron = i.GetInt32();
++            }
++        }
++        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException) { errs.Add("quest rewards: " + ex.Message); }
++        const string wo = "res://data/economy/work_orders.json";
++        if (Godot.FileAccess.FileExists(wo))
++            try
++            {
++                using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(wo), Opts);
++                if (doc.RootElement.TryGetProperty("payByAct", out var p))
++                    foreach (var (size, key) in new[] { ("S", "small"), ("M", "medium"), ("L", "large") })
++                        if (p.TryGetProperty(key, out var a) && a.ValueKind == JsonValueKind.Array) PayByAct[size] = a.EnumerateArray().Select(x => x.GetInt32()).ToArray();
++            }
++            catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException) { errs.Add("quest rewards: work_orders.json " + ex.Message); }
++        return errs;
++    }
++
++    static void Ensure() { if (!_loaded) Load(); }
++
++    /// <summary>Reads a quest file's "reward" object. Problems go to errors (unknown item, companion or group).</summary>
++    public static Reward Parse(JsonElement r, string where, List<string> errors)
++    {
++        var w = new Reward();
++        if (r.ValueKind != JsonValueKind.Object) return w;
++        string SizeOrNumber(JsonElement v) => v.ValueKind == JsonValueKind.Number ? v.GetInt32().ToString() : v.GetString() ?? "";
++        if (r.TryGetProperty("xp", out var xp)) w.Xp = SizeOrNumber(xp);
++        if (r.TryGetProperty("marks", out var mk)) w.Marks = SizeOrNumber(mk);
++        void Map(string key, Dictionary<string, int> into)
++        {
++            if (!r.TryGetProperty(key, out var v)) return;
++            if (v.ValueKind == JsonValueKind.Array) { foreach (var x in v.EnumerateArray()) into[x.GetString() ?? ""] = 1; return; }
++            if (v.ValueKind == JsonValueKind.Object) foreach (var kv in v.EnumerateObject()) into[kv.Name] = kv.Value.ValueKind == JsonValueKind.Number ? kv.Value.GetInt32() : 1;
++        }
++        Map("items", w.Items); Map("trust", w.Trust); Map("standing", w.Standing);
++        foreach (var s in new[] { w.Xp, w.Marks }) if (s.Length > 0 && s is not ("S" or "M" or "L") && !int.TryParse(s, out _)) errors.Add($"{where}: reward size \"{s}\" must be S, M, L or a number");
++        foreach (var c in w.Trust.Keys) if (!CompanionRules.Ids.Contains(c.Split('.')[0]) || (c.Contains('.') && c.Split('.')[1] is not ("lantern" or "iron"))) errors.Add($"{where}: reward trust \"{c}\" is not a companion (or companion.lantern / .iron)");
++        foreach (var g in w.Standing.Keys) if (!Standing.Known(g)) errors.Add($"{where}: reward standing \"{g}\" is not a group");
++        return w;
++    }
++
++    static int ActIndex(string act) => act switch { "1" => 0, "2" => 1, "3" => 2, "4" => 3, "5" or "epilogue" => 4, _ => 0 };
++
++    public static int MarksFor(QuestData q, string act)
++    {
++        Ensure();
++        string m = q.Reward.Marks.Length > 0 ? q.Reward.Marks : MarksByKind.GetValueOrDefault(q.Kind, "");
++        int marks = int.TryParse(m, out int n) ? n : PayByAct.TryGetValue(m, out var row) ? row[Math.Min(ActIndex(act), row.Length - 1)] : 0;
++        if (marks > 0 && HasFight(q)) marks = (int)Math.Round(marks * (1f + FightBonus));
++        return marks;
++    }
++
++    public static float XpFor(QuestData q) { Ensure(); return float.TryParse(q.Reward.Xp, out float n) ? n : XpSize.GetValueOrDefault(q.Reward.Xp, 0f); }
++
++    public static bool HasFight(QuestData q) => q.Steps.Any(s => s.Done.Any(c => c.Split('|').Any(x => x.Trim().StartsWith("fight:"))));
++
++    /// <summary>The companion a quest belongs to: kind companion, and the id is q_comp_&lt;companion&gt;_... or the giver.</summary>
++    public static string CompanionOf(QuestData q)
++    {
++        if (q.Kind != "companion") return "";
++        return CompanionRules.Ids.FirstOrDefault(c => q.Id.Contains("_" + c + "_") || q.Id.EndsWith("_" + c) || string.Equals(q.Giver, c, StringComparison.OrdinalIgnoreCase)) ?? "";
++    }
++
++    /// <summary>Pays a finished quest once (flag quest.&lt;id&gt;.paid). Returns the lines paid.</summary>
++    public static List<string> Pay(QuestData q)
++    {
++        var lines = new List<string>();
++        if (q == null) return lines;
++        string flag = "quest." + q.Id + ".paid";
++        if (StoryFlags.Has(flag)) return lines;
++        StoryFlags.Set(flag);
++        float xp = XpFor(q);
++        if (xp > 0f && Remiris.Skills.SoulProgress.GrantQuest(q.Id, xp) > 0f) lines.Add($"xp {xp}");
++        int marks = MarksFor(q, QuestLog.Act);
++        if (marks > 0) { Purse.Earn(marks, "quest " + q.Id); lines.Add($"marks {marks}"); }
++        foreach (var (id, n) in q.Reward.Items) if (Items.Known(id)) { Items.Give(id, n); lines.Add($"item {id} x{n}"); }
++        var trust = new Dictionary<string, int>(q.Reward.Trust);
++        string own = CompanionOf(q);
++        if (own.Length > 0 && !trust.Keys.Any(k => k.Split('.')[0] == own)) { trust[own + ".lantern"] = TrustLantern; trust[own + ".iron"] = TrustIron; }
++        foreach (var (key, n) in trust)
++        {
++            var parts = key.Split('.');
++            foreach (var track in parts.Length > 1 ? new[] { parts[1] } : new[] { "lantern", "iron" }) CompanionRules.AddTrack(parts[0], track, n);
++            lines.Add($"trust {key} {n:+#;-#;0}");
++        }
++        foreach (var (g, n) in q.Reward.Standing) { Standing.Add(g, n); lines.Add($"standing {g} {n:+#;-#;0}"); }
++        if (lines.Count > 0) Paid?.Invoke(q.Id, lines);
++        return lines;
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        if (XpSize.GetValueOrDefault("L") < XpSize.GetValueOrDefault("M") || XpSize.GetValueOrDefault("M") < XpSize.GetValueOrDefault("S")) errs.Add("quest rewards: xp sizes must grow S < M < L");
++        foreach (var k in MarksByKind.Keys) if (!QuestData.Kinds.Contains(k)) errs.Add($"quest rewards: marksByKindDefault names unknown kind {k}");
++        // round trip: a companion fight quest pays marks with the fight bonus, the companion's trust, once only
++        var snap = StoryFlags.All.ToList();
++        string act0 = QuestLog.Act;
++        try
++        {
++            QuestLog.Act = "2";
++            var q = new QuestData { Id = "q_comp_kaelin_selftest", Kind = "companion" };
++            q.Reward.Marks = "M";
++            q.Steps.Add(new QuestData.Step("hunt", "test", new[] { "fight:enc_selftest" }, ""));
++            int before = Purse.Marks, trust0 = CompanionRules.Track("kaelin", "lantern");
++            var lines = Pay(q);
++            int want = (int)Math.Round(PayByAct["M"][1] * (1f + FightBonus));
++            if (Purse.Marks - before != want) errs.Add($"quest rewards: paid {Purse.Marks - before} marks, expected {want}");
++            if (CompanionRules.Track("kaelin", "lantern") - trust0 != Math.Min(TrustLantern, CompanionRules.TrackCap - trust0)) errs.Add("quest rewards: the companion's own quest did not pay trust");
++            if (Pay(q).Count != 0) errs.Add("quest rewards: a quest paid twice");
++            if (lines.Count == 0) errs.Add("quest rewards: nothing was paid");
++        }
++        finally { StoryFlags.Load(snap); QuestLog.Act = act0; }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/QuestTracker.cs b/scripts/Remiris/Systems/QuestTracker.cs
+new file mode 100644
+index 0000000..c443e45
+--- /dev/null
++++ b/scripts/Remiris/Systems/QuestTracker.cs
+@@ -0,0 +1,103 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>v9 quests (OPTION, quest structure thread 12/04): the one quest the HUD line and the held-button pin follow
++/// (HUD doc: one tracked quest, no floating markers). The player picks it in the journal (T cycles); with no pick, or
++/// once the pick ends, it is the main story's current quest. Saved as ws.quest.track.</summary>
++public static class QuestTracker
++{
++    public const string Key = "quest.track";
++    public static event Action<string> Changed;
++
++    static readonly string[] KindOrder = { "main", "companion", "priest_hunt", "labyrinth", "faction", "district", "street_event", "skill", "work_order" };
++
++    /// <summary>Quests the player can track: active ones, the main story's current quest first, then by kind and act.</summary>
++    public static List<string> Trackable()
++    {
++        var list = new List<string>();
++        if (QuestCampaign.Current.Length > 0) list.Add(QuestCampaign.Current);
++        list.AddRange(QuestLog.All.Values
++            .Where(q => QuestLog.State(q.Id) == "active" && !list.Contains(q.Id) && !(q.Kind == "main" && QuestCampaign.Enabled))
++            .OrderBy(q => Array.IndexOf(KindOrder, q.Kind)).ThenBy(q => Array.IndexOf(QuestData.ActNames, q.Acts.FirstOrDefault() ?? "")).ThenBy(q => q.Id)
++            .Select(q => q.Id));
++        return list;
++    }
++
++    /// <summary>The tracked quest now: the pick while it is still active, else the main story's current quest.</summary>
++    public static string Tracked
++    {
++        get
++        {
++            string pick = WorldState.Get(Key);
++            if (pick.Length > 0 && QuestLog.State(pick) == "active") return pick;
++            return QuestCampaign.Current;
++        }
++    }
++
++    public static bool Track(string id)
++    {
++        if (id.Length > 0 && QuestLog.State(id) != "active" && id != QuestCampaign.Current) return false;
++        WorldState.Set(Key, id);
++        Changed?.Invoke(Tracked);
++        return true;
++    }
++
++    /// <summary>Journal T: move the pick to the next trackable quest, wrapping round.</summary>
++    public static string Cycle()
++    {
++        var all = Trackable();
++        if (all.Count == 0) return "";
++        int i = all.IndexOf(Tracked);
++        Track(all[(i + 1) % all.Count]);
++        return Tracked;
++    }
++
++    /// <summary>The HUD objective line for the tracked quest: the player's own journal goal, then the step goal.</summary>
++    public static string Objective(string fallbackQuest = "")
++    {
++        string q = Tracked.Length > 0 ? Tracked : fallbackQuest;
++        if (q.Length == 0) return "";
++        string goal = QuestText.For(q) != null ? QuestText.Goal(q) : QuestLog.Current(q)?.Goal ?? QuestText.Goal(q);
++        return goal;
++    }
++
++    /// <summary>Where the held-button pin points: the tracked quest's place, or "" (no pin).</summary>
++    public static string Pin() => QuestLog.All.TryGetValue(Tracked, out var q) ? q.Where : "";
++
++    /// <summary>The encounter the tracked quest's current step waits on, or "" (the stage code opens it on arrival).</summary>
++    public static string NextFight()
++    {
++        var s = QuestLog.Current(Tracked);
++        if (s == null) return "";
++        foreach (var c in s.Done)
++            foreach (var side in c.Split('|'))
++            {
++                string t = side.Trim();
++                if (t.StartsWith("fight:") && !Encounters.Over(t[6..])) return t[6..];
++            }
++        return "";
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        var snap = Remiris.Core.StoryFlags.All.ToList();
++        try
++        {
++            if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
++            var q = QuestLog.All.Values.FirstOrDefault(x => x.Kind != "main");
++            if (q == null) return errs;
++            WorldState.Set(QuestLog.Key(q.Id), "active");
++            if (!Track(q.Id) || Tracked != q.Id) errs.Add("quest tracker: an active quest could not be tracked");
++            WorldState.Set(QuestLog.Key(q.Id), "done");
++            if (Tracked == q.Id) errs.Add("quest tracker: a finished quest stayed tracked");
++            if (Track("q_not_a_quest")) errs.Add("quest tracker: tracked a quest that is not active");
++        }
++        finally { Remiris.Core.StoryFlags.Load(snap); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 9196f5a..dc736dc 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -23,6 +23,10 @@ public static class SystemsData
+         errs.AddRange(SaveSafety.Validate());
+         errs.AddRange(EmbodimentSurge.Validate());
+         errs.AddRange(QuestCampaign.Validate());
++        errs.AddRange(Remiris.Story.Encounters.Validate());
++        errs.AddRange(QuestRewards.Validate());
++        errs.AddRange(QuestTracker.Validate());
++        errs.AddRange(QuestFightLint.Validate());
+         errs.AddRange(FightDriver.Validate());
+         errs.AddRange(RaidCycle.Validate());
+         errs.AddRange(EcologySpawner.Validate());
+-- 
+2.43.0
+

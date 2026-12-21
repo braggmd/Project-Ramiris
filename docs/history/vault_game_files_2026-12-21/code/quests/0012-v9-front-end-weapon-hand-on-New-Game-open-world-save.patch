@@ -1,0 +1,1062 @@
+From fde86c787a726e13794189debb37d664f2a1bb65 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 02:36:34 +0000
+Subject: [PATCH] v9: front end - weapon hand on New Game, open-world saves and
+ checkpoints, co-op purse rows, remap gaps [DRAFT]
+
+- New Game: difficulty, then the weapon hand (HandednessPicker). GameSettings.Handedness sets the hand a
+  one-handed weapon goes to (HR_R_/HR_L_ clips), makes the other hand primary and leads the maul swing.
+  Never picked keeps the old left-hand slot.
+- Levels/WorldSaves: manual saves in the block-out levels (Pause > Save no longer says "nothing to save"),
+  checkpoints on entering a level, lighting a waystone, a rest and every 8 minutes out of a fight; Load and
+  Continue rebuild the saved level; the character sheet (Soul XP, attributes, skills, pack, hands) rides along.
+- Co-op: slot rows carry both seats' marks; GuestSaves.Seat2Marks / SetSeat2Marks hooks for the trade set's purse.
+- Slot screen and title show the place and purse; Continue shows what it loads.
+- Controls: Map and Journal are remappable actions; Spare and Finish on the remap list; a shared-key warning.
+- difficulty.json attackTokens Harsh 1 (the as-built TokenGrid, per the AI thread).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/difficulty/difficulty.json               |   4 +-
+ project.godot                                 |   8 +
+ scripts/Remiris/Coop/GuestSaves.cs            |  20 +-
+ scripts/Remiris/Core/GameSettings.cs          |  18 +-
+ scripts/Remiris/Core/InputActions.cs          |   3 +
+ scripts/Remiris/Core/InputBindings.cs         |  25 ++
+ scripts/Remiris/Core/SaveSystem.cs            |  49 +++-
+ .../Remiris/Inventory/InventoryComponent.cs   |   4 +-
+ scripts/Remiris/Levels/BlockoutScene.cs       |  27 +++
+ scripts/Remiris/Levels/WorldSaves.cs          | 220 ++++++++++++++++++
+ scripts/Remiris/Player/PlayerController.cs    |   2 +-
+ scripts/Remiris/Shared/Constants.cs           |   1 +
+ scripts/Remiris/Story/StoryJournal.cs         |   2 +-
+ scripts/Remiris/Systems/DifficultyRows.cs     |   2 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs  |  87 +++++++
+ scripts/Remiris/Tests/CoreLoopTestV56.cs      |   7 +-
+ scripts/Remiris/UI/HandednessPicker.cs        | 107 +++++++++
+ scripts/Remiris/UI/MapPage.cs                 |   2 +-
+ scripts/Remiris/UI/PauseMenu.cs               |   2 +-
+ scripts/Remiris/UI/SaveSlotsScreen.cs         |   5 +-
+ scripts/Remiris/UI/SettingsMenu.cs            |   5 +
+ scripts/Remiris/UI/TitleScreen.cs             |  20 +-
+ 22 files changed, 599 insertions(+), 21 deletions(-)
+ create mode 100644 scripts/Remiris/Levels/WorldSaves.cs
+ create mode 100644 scripts/Remiris/UI/HandednessPicker.cs
+
+diff --git a/data/difficulty/difficulty.json b/data/difficulty/difficulty.json
+index 4a02de5..b54b5cf 100644
+--- a/data/difficulty/difficulty.json
++++ b/data/difficulty/difficulty.json
+@@ -3,12 +3,12 @@
+   "status": "DRAFT",
+   "source": "Difficulty_and_accessibility_v1_OPTION.md",
+   "notes": "New rows for StealthTuning.Difficulties. Parry window is built and canon. Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty.",
+-  "modesNote": "[DRAFT - Claude] 12/04: what a mode moves. Foe damage (damageTakenAdult, now on every foe hit, not only bosses), posture you deal (postureDealt), the break time, the attack-token cap and the AI director's pressure (directorPressure: how hard it pushes raids, ambushes and fresh waves; the director reads it). Tell timing never changes with a mode (canon); the Tell lead time assist covers it.",
++  "modesNote": "[DRAFT - Claude] 12/04: what a mode moves. Foe damage (damageTakenAdult, now on every foe hit, not only bosses), posture you deal (postureDealt), the break time, the attack-token cap (attackTokens = the as-built TokenGrid: one foe swings at a time on both modes; the AI thread keeps the weighted ticket budget at Harsh 2, Easier 1) and the AI director's pressure (directorPressure: how hard it pushes raids, ambushes and fresh waves; the director reads it). Tell timing never changes with a mode (canon); the Tell lead time assist covers it.",
+   "rows": {
+     "Harsh": {
+       "parryWindow": 0.2,
+       "damageTakenAdult": 1.0,
+-      "attackTokens": 2,
++      "attackTokens": 1,
+       "wardReformSeconds": 7,
+       "bossStaggerSeconds": 4,
+       "breakTime": 2.2,
+diff --git a/project.godot b/project.godot
+index a13e411..c0333b7 100644
+--- a/project.godot
++++ b/project.godot
+@@ -226,6 +226,14 @@ MercyKill={
+ "deadzone": 0.2,
+ "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":75,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
+ }
++Map={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":77,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
++}
++Journal={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":74,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
++}
+ 
+ [physics]
+ 
+diff --git a/scripts/Remiris/Coop/GuestSaves.cs b/scripts/Remiris/Coop/GuestSaves.cs
+index b44b58c..c19bbc0 100644
+--- a/scripts/Remiris/Coop/GuestSaves.cs
++++ b/scripts/Remiris/Coop/GuestSaves.cs
+@@ -24,11 +24,27 @@ public static class GuestSaves
+         var snap = s.Guest.Snapshot();
+         return new List<SlotRecord>
+         {
+-            new() { Id = "p1", Profile = "host", Xp = (int)Remiris.Skills.SoulProgress.Xp },
+-            new() { Id = "p2", Profile = snap.ProfileId, Xp = snap.Xp, RomanceLocked = true },
++            new() { Id = "p1", Profile = "host", Xp = (int)Remiris.Skills.SoulProgress.Xp, Marks = Remiris.Systems.Purse.Marks },
++            new() { Id = "p2", Profile = snap.ProfileId, Xp = snap.Xp, RomanceLocked = true, Marks = Seat2Marks?.Invoke() ?? 0 },
+         };
+     }
+ 
++    /// <summary>v9 front end: seat 2's purse. The co-op trade set (CoopPurse, CharacterSave.Marks) owns the real value; its
++    /// glue sets these two: <c>Seat2Marks = () =&gt; CoopPurse.Marks(1)</c> and <c>SetSeat2Marks = m =&gt; { if (CoopPurse.Guest != null)
++    /// CoopPurse.Guest.Marks = m; else CoopPurse.SetLoose(m); }</c>. Unset, a save records 0 and a load leaves seat 2's purse alone.</summary>
++    public static System.Func<int> Seat2Marks;
++    public static System.Action<int> SetSeat2Marks;
++    /// <summary>Seat 2's marks from the last save loaded with a guest row (null = a solo save). Kept for a guest who joins later.</summary>
++    public static int? LoadedSeat2Marks { get; private set; }
++
++    /// <summary>On a load: hand seat 2's saved purse back (to the live guest, or held until one joins).</summary>
++    public static void Restore(List<SlotRecord> rows)
++    {
++        var p2 = rows?.FirstOrDefault(r => r.Id == "p2");
++        LoadedSeat2Marks = p2?.Marks;
++        if (p2 != null) SetSeat2Marks?.Invoke(p2.Marks);
++    }
++
+     /// <summary>Called after each host save: refreshes the guest's own file with what they have so far.</summary>
+     public static void WriteLive()
+     {
+diff --git a/scripts/Remiris/Core/GameSettings.cs b/scripts/Remiris/Core/GameSettings.cs
+index 7bc1e68..9198121 100644
+--- a/scripts/Remiris/Core/GameSettings.cs
++++ b/scripts/Remiris/Core/GameSettings.cs
+@@ -27,6 +27,18 @@ public static class GameSettings
+     public static ActivationMode SprintMode = ActivationMode.Toggle;
+     public static ActivationMode EmbodiedMode = ActivationMode.Toggle;
+     public static Hand PrimaryHand = Hand.Right;
++    /// <summary>v9 front end (12/04, quests thread [DRAFT]): the weapon hand the player picked on New Game ("handed", to match
++    /// the HR_R_* / HR_L_* clip sets). Null = never picked: weapons go in the left hand slot as before (the old default, shown as "Left",
++    /// which every older test and save assumes). Picking a hand also makes the other hand the primary (power) hand, so the
++    /// free hand casts, and the maul's opening swing comes from the weapon hand.</summary>
++    public static Hand? Handedness;
++    public static void SetHandedness(Hand h, bool save = true)
++    {
++        Handedness = h;
++        PrimaryHand = h == Hand.Right ? Hand.Left : Hand.Right;
++        if (save) Save();
++        Changed?.Invoke();
++    }
+     /// <summary>v5.5 noise ring: 0 = Auto (shown on Easier), 1 = always on, 2 = off.</summary>
+     public static int NoiseRingMode = 0;
+     public static bool NoiseRingOn => NoiseRingMode == 1 || NoiseRingMode == 0 && Remiris.AI.StealthTuning.Diff.NoiseRingAuto;
+@@ -41,6 +53,8 @@ public static class GameSettings
+             ModeNames, () => (int)SprintMode, i => SprintMode = (ActivationMode)i),
+         new("embodied_mode", "Embodiment", "Toggle: press to embody, press again to end early.  Hold: embodied while held.  Release-slow: embodied while held; on release it lingers 1 s, fading, then ends.",
+             ModeNames, () => (int)EmbodiedMode, i => EmbodiedMode = (ActivationMode)i),
++        new("handedness", "Weapon hand", "The hand that holds a one-handed weapon (right- or left-handed swings). The other hand casts and becomes the primary hand. Takes effect on the next weapon you equip.",
++            new[] { "Right", "Left" }, () => Handedness == Hand.Right ? 0 : 1, i => { Handedness = i == 1 ? Hand.Left : Hand.Right; PrimaryHand = i == 1 ? Hand.Right : Hand.Left; }),
+         new("primary_hand", "Primary hand", "The primary hand's power picks the pair and the Embodiment aura; the other hand holds the opposite side of that pair. (VR: the dominant controller.)",
+             new[] { "Right", "Left" }, () => PrimaryHand == Hand.Right ? 0 : 1, i => PrimaryHand = i == 0 ? Hand.Right : Hand.Left),
+         // v5.5
+@@ -66,7 +80,7 @@ public static class GameSettings
+ 
+     public static void ResetDefaults()
+     {
+-        SprintMode = ActivationMode.Toggle; EmbodiedMode = ActivationMode.Toggle; PrimaryHand = Hand.Right;
++        SprintMode = ActivationMode.Toggle; EmbodiedMode = ActivationMode.Toggle; PrimaryHand = Hand.Right; Handedness = null;
+         Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Harsh; NoiseRingMode = 0;
+         GameOptions.ResetDefaults();   // v5.6 settings screen values
+         Changed?.Invoke();
+@@ -75,7 +89,7 @@ public static class GameSettings
+     public static void Save()
+     {
+         var cfg = new ConfigFile();
+-        foreach (var d in Defs) cfg.SetValue("settings", d.Id, d.Get());
++        foreach (var d in Defs) if (d.Id != "handedness" || Handedness != null) cfg.SetValue("settings", d.Id, d.Get());   // never picked: not written
+         GameOptions.Write(cfg);   // v5.6: camera / audio / display / saves
+         cfg.Save(Path);
+     }
+diff --git a/scripts/Remiris/Core/InputActions.cs b/scripts/Remiris/Core/InputActions.cs
+index e648780..2fc4e51 100644
+--- a/scripts/Remiris/Core/InputActions.cs
++++ b/scripts/Remiris/Core/InputActions.cs
+@@ -69,4 +69,7 @@ public static class InputActions
+     public const string Spare = "Spare";
+     /// <summary>Festival public spare, on screen as Finish. K.</summary>
+     public const string MercyKill = "MercyKill";
++    /// <summary>v9 front end: the map (M) and the journal (J), remappable now (they were fixed keys).</summary>
++    public const string Map = "Map";
++    public const string Journal = "Journal";
+ }
+diff --git a/scripts/Remiris/Core/InputBindings.cs b/scripts/Remiris/Core/InputBindings.cs
+index 44f6945..7938de5 100644
+--- a/scripts/Remiris/Core/InputBindings.cs
++++ b/scripts/Remiris/Core/InputBindings.cs
+@@ -48,6 +48,31 @@ public static class InputBindings
+         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
+         new(InputActions.LoadPlaza, "Load plaza (no key)", "Dev", false), new(InputActions.AiDebugView, "AI debug view", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
+         new(InputActions.Manager, "Test room manager (F10, Select / View)", "Dev"),
++        // v9 front end: the actions the list was missing
++        new(InputActions.Spare, "Spare (when a foe yields)", "Combat", false), new(InputActions.MercyKill, "Finish (when a foe yields)", "Combat", false),
++        new(InputActions.Map, "Map", "Menus", false), new(InputActions.Journal, "Journal", "Menus", false),
++    };
++
++    /// <summary>v9 front end: the other actions a binding is already on (same key, mouse or pad button), for the remap
++    /// screen's warning. Dev actions and the action itself are left out.</summary>
++    public static List<string> SharedWith(string action, InputEvent ev)
++    {
++        var hits = new List<string>();
++        if (ev == null) return hits;
++        foreach (var a in Table)
++        {
++            if (a.Action == action || a.Group == "Dev" || !InputMap.HasAction(a.Action)) continue;
++            if (InputMap.ActionGetEvents(a.Action).Any(e => Same(e, ev))) hits.Add(a.Display);
++        }
++        return hits;
++    }
++    static bool Same(InputEvent a, InputEvent b) => (a, b) switch
++    {
++        (InputEventKey x, InputEventKey y) => (x.PhysicalKeycode != Key.None ? x.PhysicalKeycode : x.Keycode) == (y.PhysicalKeycode != Key.None ? y.PhysicalKeycode : y.Keycode),
++        (InputEventMouseButton x, InputEventMouseButton y) => x.ButtonIndex == y.ButtonIndex,
++        (InputEventJoypadButton x, InputEventJoypadButton y) => x.ButtonIndex == y.ButtonIndex,
++        (InputEventJoypadMotion x, InputEventJoypadMotion y) => x.Axis == y.Axis && Mathf.Sign(x.AxisValue) == Mathf.Sign(y.AxisValue),
++        _ => false,
+     };
+ 
+     public static IEnumerable<string> GameplayActions => Table.Where(a => a.NeedsJoypad).Select(a => a.Action);
+diff --git a/scripts/Remiris/Core/SaveSystem.cs b/scripts/Remiris/Core/SaveSystem.cs
+index 7300dab..b386ec0 100644
+--- a/scripts/Remiris/Core/SaveSystem.cs
++++ b/scripts/Remiris/Core/SaveSystem.cs
+@@ -50,6 +50,9 @@ public sealed class SaveData
+     public string SeedSource = "";
+     /// <summary>0 means a save written before the co-op split. <see cref="Remiris.Coop.SaveSchema.Migrate"/> lifts it.</summary>
+     public int Schema;
++    /// <summary>v9 front end: seat 1's character in a world save (Soul XP, attributes, skills, the pack and hands) as JSON.
++    /// Empty on Prologue saves (the child has no character sheet). <see cref="Remiris.Levels.WorldSaves"/> writes and reads it.</summary>
++    public string Character = "";
+     /// <summary>Per-slot records. Null on a single-player save, so an old file still loads.</summary>
+     public List<SlotRecord> SlotRecords;
+ 
+@@ -81,11 +84,12 @@ public sealed class SaveData
+             ["seed_overrides"] = SeedOverrides,
+             ["seed_source"] = SeedSource,
+         };
++        if (!string.IsNullOrEmpty(Character)) d["character"] = Character;
+         if (SlotRecords != null && SlotRecords.Count > 0)
+         {
+             var rows = new Godot.Collections.Array();
+             foreach (var r in SlotRecords)
+-                rows.Add(new Godot.Collections.Dictionary { ["id"] = r.Id, ["profile"] = r.Profile, ["xp"] = r.Xp, ["romance_locked"] = r.RomanceLocked });
++                rows.Add(new Godot.Collections.Dictionary { ["id"] = r.Id, ["profile"] = r.Profile, ["xp"] = r.Xp, ["romance_locked"] = r.RomanceLocked, ["marks"] = r.Marks });
+             d["players"] = rows;
+         }
+         return d;
+@@ -117,6 +121,7 @@ public sealed class SaveData
+             SeedResolved = S("seed_resolved"),
+             SeedOverrides = S("seed_overrides"),
+             SeedSource = S("seed_source"),
++            Character = S("character"),
+             Schema = d.ContainsKey("save_schema") ? d["save_schema"].AsInt32() : 0,
+         };
+         if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
+@@ -132,11 +137,15 @@ public sealed class SaveData
+                     Profile = rd.ContainsKey("profile") ? rd["profile"].AsString() : "",
+                     Xp = rd.ContainsKey("xp") ? rd["xp"].AsInt32() : 0,
+                     RomanceLocked = rd.ContainsKey("romance_locked") && rd["romance_locked"].AsBool(),
++                    Marks = rd.ContainsKey("marks") ? rd["marks"].AsInt32() : 0,
+                 });
+             }
+         }
+         return s;
+     }
++    /// <summary>v9 front end: the purse in this save (seat 1, from ws.money), and the co-op line when two played.</summary>
++    public int PurseMarks => Flags.Select(f => f.StartsWith("ws.money=") && int.TryParse(f["ws.money=".Length..], out var m) ? m : -1).FirstOrDefault(m => m >= 0, 0);
++    public string CoopLine => SlotRecords?.FirstOrDefault(r => r.Id == "p2") is { } p2 ? $"Two players  ·  seat 2: {p2.Marks:N0} marks" : "";
+     public string DateLine => SavedUnix <= 0 ? "" : DateTimeOffset.FromUnixTimeSeconds(SavedUnix).ToLocalTime().ToString("d MMM yyyy  HH:mm");
+     public string PlayLine { get { var t = TimeSpan.FromSeconds(PlayTime); return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m" : $"{t.Minutes}m {t.Seconds:00}s"; } }
+ }
+@@ -148,6 +157,8 @@ public sealed class SlotRecord
+     public string Profile = "";
+     public int Xp;
+     public bool RomanceLocked;
++    /// <summary>v9 front end: this seat's purse when the save was made (seat 1 = ws.money; seat 2 = their own purse).</summary>
++    public int Marks;
+ }
+ 
+ /// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.</summary>
+@@ -255,6 +266,36 @@ public static class SaveSystem
+         return "";
+     }
+ 
++    /// <summary>v9 front end: the block-out levels' save (set by <see cref="Remiris.Levels.WorldSaves"/> while a level is up).</summary>
++    public static Func<string, SaveData> WorldCapture;
++    public static Func<string> WorldRefusal;
++    public static bool InWorld => WorldCapture != null;
++
++    /// <summary>Pause > Save Game: the Prologue run when one is going, else the level the player stands in.</summary>
++    public static string SaveHere(string slot, Image thumb = null)
++    {
++        var pd = PrologueDirector.Instance;
++        if (pd != null && GodotObject.IsInstanceValid(pd) && pd.Active || !InWorld) return SaveManual(pd, slot, thumb);
++        if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
++        var why = WorldRefusal?.Invoke() ?? "";
++        if (why != "") { Refusals++; return LastRefusal = why; }
++        var s = WorldCapture(slot);
++        if (s == null) { Refusals++; return LastRefusal = SaveRules.NoRun; }
++        Write(s, thumb);
++        return "";
++    }
++
++    /// <summary>The world's checkpoint save (WorldSaves calls it; auto save off = nothing).</summary>
++    public static bool AutoSaveWorld(Image thumb = null)
++    {
++        if (!GameOptions.AutoSave || !InWorld) return false;
++        var s = WorldCapture(Checkpoint);
++        if (s == null) return false;
++        Write(s, thumb);
++        AutoSaves++;
++        return true;
++    }
++
+     /// <summary>Checkpoint auto save (flee start, every checkpoint). Off when Settings > Saves > auto save is off.</summary>
+     public static bool AutoSave(PrologueDirector pd, Image thumb = null)
+     {
+@@ -344,6 +385,12 @@ public static class SaveSystem
+         Pending = s;
+         tree.Paused = false;
+         if (DryRunLoad) return true;
++        if (s.Phase == Remiris.Levels.WorldSaves.Phase)
++        {   // v9 front end: a world save loads the block-out scene, which builds the saved level and takes Pending
++            if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(Remiris.Levels.BlockoutScene.ScenePath);
++            else tree.ChangeSceneToFile(Remiris.Levels.BlockoutScene.ScenePath);
++            return true;
++        }
+         if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(SceneSwitcher.PlazaPath);
+         else tree.ChangeSceneToFile(SceneSwitcher.PlazaPath);
+         return true;
+diff --git a/scripts/Remiris/Inventory/InventoryComponent.cs b/scripts/Remiris/Inventory/InventoryComponent.cs
+index 74a92c5..de189ed 100644
+--- a/scripts/Remiris/Inventory/InventoryComponent.cs
++++ b/scripts/Remiris/Inventory/InventoryComponent.cs
+@@ -104,9 +104,11 @@ public partial class InventoryComponent : Node
+     }
+ 
+     public ItemInstance Equipped(EquipSlot s) => s switch { EquipSlot.LeftHand => LeftHand, EquipSlot.RightHand => RightHand, _ => EquippedMagazine };
++    /// <summary>v9 front end: the hand a weapon goes to, from the New Game handedness pick (left slot when never picked).</summary>
++    public static EquipSlot WeaponSlot => Remiris.Core.GameSettings.Handedness == Remiris.Field.Hand.Right ? EquipSlot.RightHand : EquipSlot.LeftHand;
+     public static EquipSlot? SlotFor(ItemInstance i) => i.Def.Category switch
+     {
+-        ItemCategory.Weapon => EquipSlot.LeftHand,
++        ItemCategory.Weapon => WeaponSlot,
+         ItemCategory.Magazine => EquipSlot.Magazine,
+         _ => i.Def.Usable ? EquipSlot.LeftHand : null
+     };
+diff --git a/scripts/Remiris/Levels/BlockoutScene.cs b/scripts/Remiris/Levels/BlockoutScene.cs
+index 7b74612..a039c56 100644
+--- a/scripts/Remiris/Levels/BlockoutScene.cs
++++ b/scripts/Remiris/Levels/BlockoutScene.cs
+@@ -1,6 +1,7 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using Godot;
++using Remiris.Core;
+ using Remiris.Player;
+ 
+ namespace Remiris.Levels;
+@@ -22,6 +23,13 @@ public partial class BlockoutScene : Node3D
+     public static readonly Dictionary<string, string> SliceNext = new() { ["festival"] = "slice_spaces", ["slice_spaces"] = "pyre" };
+     public Blockout Level { get; private set; }
+     public PlayerController Player { get; private set; }
++    public static BlockoutScene Instance { get; private set; }
++    /// <summary>v9 front end: the save keeper (manual saves, checkpoints) while this scene is up.</summary>
++    public WorldSaves Saves { get; private set; }
++    SaveData _loading;
++
++    public override void _EnterTree() => Instance = this;
++    public override void _ExitTree() { if (Instance == this) Instance = null; }
+ 
+     public override void _Ready()
+     {
+@@ -37,6 +45,17 @@ public partial class BlockoutScene : Node3D
+         Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
+         Player.Name = "Player";
+         AddChild(Player);
++        Saves = new WorldSaves { Name = "WorldSaves", Player = Player, LevelOf = () => Level };
++        AddChild(Saves);
++        // v9 front end: a world save waiting to load (Continue / Load) builds the level it was made in
++        if (SaveSystem.Pending is { Phase: WorldSaves.Phase } pending)
++        {
++            SaveSystem.Pending = null;
++            _loading = pending;
++            _next = WorldSaves.BeginLoad(pending);
++            BuildLevel();
++            return;
++        }
+         // --rebirth: a New Game+ start. The rebirth screen first (keep the body or change it), the soul applied, then the level
+         if (OS.GetCmdlineUserArgs().Contains("--rebirth"))
+         {
+@@ -101,6 +120,14 @@ public partial class BlockoutScene : Node3D
+         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
+         if (_spawn != "" && Level.SpawnAt(_spawn, out var sAt, out var sYaw)) Player.TeleportTo(sAt, sYaw);
+         _spawn = "";
++        if (_loading != null)
++        {
++            WorldSaves.ApplyCharacter(Player, _loading.Character);
++            Player.TeleportTo(new Vector3(_loading.X, _loading.Y, _loading.Z) + Vector3.Up * 0.05f, _loading.Yaw);
++            Player.Post($"Loaded {(_loading.Slot == SaveSystem.Checkpoint ? "the checkpoint" : _loading.Slot.Replace("slot", "slot "))} - {_loading.Location}");
++            _loading = null;
++        }
++        else Saves?.CallDeferred(WorldSaves.MethodName.CheckpointDeferred, "level");   // a new level: the checkpoint is written
+         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
+         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
+         if (Level.Kit is RegionKit world)
+diff --git a/scripts/Remiris/Levels/WorldSaves.cs b/scripts/Remiris/Levels/WorldSaves.cs
+new file mode 100644
+index 0000000..9fa9de8
+--- /dev/null
++++ b/scripts/Remiris/Levels/WorldSaves.cs
+@@ -0,0 +1,220 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++using Remiris.Inventory;
++using Remiris.Items;
++using Remiris.Player;
++using Remiris.Shared;
++using Remiris.Skills;
++using Sk = Remiris.Skills.Skills;
++
++namespace Remiris.Levels;
++
++/// <summary>v9 front end (12/04, quests thread [DRAFT]): saving and loading in the block-out levels (the open world, the
++/// labyrinths, the slice). Before this, a save needed the plaza's Prologue run, so Pause > Save in the world said
++/// "Nothing to save here" and nothing on the overworld ever autosaved.
++/// A world save is an ordinary <see cref="SaveData"/> with Phase "world" and Checkpoint = the level's name, so it shares
++/// the slot screen, Continue, the .bak safety and save format v2. The purse rides in the flags (ws.money); with a guest in,
++/// the "players" rows carry both seats' marks (<see cref="Remiris.Coop.GuestSaves"/>).
++/// Checkpoints (the CHECKPOINT · AUTO slot): on entering a level, on lighting a waystone, at a rest, and every
++/// <see cref="Constants.WorldAutosaveMinutes"/> minutes out of a fight. Auto save off in Settings turns all of them off.</summary>
++public partial class WorldSaves : Node
++{
++    public const string Phase = "world";
++    public static WorldSaves Instance { get; private set; }
++    /// <summary>Play time carried across world saves (seconds).</summary>
++    public static float PlayTime;
++    public static int Checkpoints { get; private set; }
++    public static string LastWhy { get; private set; } = "";
++    /// <summary>Who and where: set by <see cref="BlockoutScene"/> (tests set them directly).</summary>
++    public PlayerController Player;
++    public Func<Blockout> LevelOf = () => null;
++    Blockout Lvl => LevelOf?.Invoke();
++    float _sinceAuto;
++    ulong _lastWrite;
++
++    public override void _EnterTree() { Instance = this; SaveSystem.WorldCapture = Capture; SaveSystem.WorldRefusal = Why; StoryFlags.FlagSet += OnFlag; }
++    public override void _ExitTree()
++    {
++        StoryFlags.FlagSet -= OnFlag;
++        if (Instance != this) return;
++        Instance = null; SaveSystem.WorldCapture = null; SaveSystem.WorldRefusal = null;
++    }
++
++    public override void _Process(double delta)
++    {
++        if (Player == null || GetTree().Paused) return;
++        PlayTime += (float)delta;
++        _sinceAuto += (float)delta;
++        if (_sinceAuto >= Constants.WorldAutosaveMinutes * 60f && !Player.InCombat && Why() == "") Checkpoint("timer");
++    }
++
++    /// <summary>A waystone lit (travel.*) or a rest taken (rest.*) writes the checkpoint.</summary>
++    void OnFlag(string f)
++    {
++        if (f == null || Player == null) return;
++        if (f.StartsWith("travel.") || f.StartsWith("rest.")) CallDeferred(MethodName.CheckpointDeferred, f.StartsWith("travel.") ? "waystone" : "rest");
++    }
++    void CheckpointDeferred(string why) => Checkpoint(why);
++
++    /// <summary>Write the checkpoint slot now (if auto save is on and nothing forbids it). True when written.</summary>
++    public bool Checkpoint(string why)
++    {
++        _sinceAuto = 0f;
++        if (!GameOptions.AutoSave || Why() != "") return false;
++        ulong now = Time.GetTicksMsec();
++        if (why != "timer" && _lastWrite > 0 && now - _lastWrite < 5000) return false;   // entering the city lights its station too: one write
++        _lastWrite = now;
++        if (!SaveSystem.AutoSaveWorld()) return false;
++        Checkpoints++; LastWhy = why;
++        Remiris.UI.Toasts.Show(Remiris.UI.Toasts.Kind.Saving);
++        return true;
++    }
++
++    /// <summary>"" when a save may be taken here, else the reason shown on the slot screen.</summary>
++    public string Why()
++    {
++        var p = Player;
++        if (p == null || !IsInstanceValid(p) || Lvl == null) return SaveRules.NoRun;
++        if (p.CutsceneLock) return SaveRules.Cutscene;
++        if (SaveRules.LockInCombat && p.InCombat) return SaveRules.Combat;
++        return "";
++    }
++
++    /// <summary>The level as a save: the level's name is the checkpoint, the player's spot and facing the place.</summary>
++    public SaveData Capture(string slot)
++    {
++        var p = Player;
++        if (p == null || Lvl == null) return null;
++        Remiris.World.ElementLedger.Flush();
++        Remiris.Systems.SaveV2.BeforeWrite();
++        return new SaveData
++        {
++            Slot = slot,
++            Version = GameTitle.Build,
++            Phase = Phase,
++            Checkpoint = Lvl.Data.Name,
++            Location = LocationLine(),
++            Difficulty = Remiris.AI.StealthTuning.Mode.ToString(),
++            SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
++            PlayTime = PlayTime,
++            X = p.GlobalPosition.X, Y = p.GlobalPosition.Y, Z = p.GlobalPosition.Z, Yaw = p.Rotation.Y,
++            Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),
++            Schema = Remiris.Coop.SaveSchema.Current,
++            SeedHex = PlaythroughSeed.Hex,
++            SeedSchema = PlaythroughSeed.Schema,
++            SeedResolved = PlaythroughSeed.ResolvedJson(),
++            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides),
++            SeedSource = PlaythroughSeed.Source,
++            SlotRecords = Remiris.Coop.GuestSaves.RecordsForSave(),
++            Character = CharacterJson(p),
++        };
++    }
++
++    // ---------------------------------------------------------------- the character sheet
++    public sealed class Sheet
++    {
++        public float Xp { get; set; }
++        public Dictionary<string, int> Attrs { get; set; } = new();
++        public Dictionary<string, int> Merged { get; set; } = new();
++        public Dictionary<string, float> Skills { get; set; } = new();
++        public List<string> Learned { get; set; } = new();
++        public List<string> Story { get; set; } = new();
++        public List<string> Pack { get; set; } = new();   // "id*count"
++        public string Left { get; set; } = "";
++        public string Right { get; set; } = "";
++        public string Magazine { get; set; } = "";
++        public bool TwoHanded { get; set; }
++    }
++
++    static string Stack(ItemInstance i) => i == null ? "" : i.Count > 1 ? $"{i.Def.Id}*{i.Count}" : i.Def.Id;
++    static ItemInstance Unstack(string s)
++    {
++        if (string.IsNullOrEmpty(s)) return null;
++        int star = s.IndexOf('*');
++        string id = star < 0 ? s : s[..star];
++        int n = star < 0 ? 1 : int.TryParse(s[(star + 1)..], out var c) ? c : 1;
++        return ItemDatabase.All.ContainsKey(id) ? ItemDatabase.Create(id, n) : null;
++    }
++
++    public static string CharacterJson(PlayerController p)
++    {
++        var sh = new Sheet { Xp = Remiris.Skills.SoulProgress.Xp };
++        foreach (var a in Enum.GetValues<Attr>()) { sh.Attrs[a.ToString()] = Sk.Attrs.Base[a]; sh.Merged[a.ToString()] = Sk.Attrs.Permanent[a]; }
++        foreach (var (id, st) in Sk.State) { if (st.Xp > 0f) sh.Skills[id] = st.Xp; if (st.Learned) sh.Learned.Add(id); }
++        sh.Story.AddRange(Sk.StoryUnlocked);
++        var inv = p?.Inventory;
++        if (inv != null)
++        {
++            foreach (var pl in inv.Items) sh.Pack.Add(Stack(pl.Item));
++            sh.TwoHanded = inv.TwoHandedEquipped;
++            sh.Left = Stack(inv.LeftHand); sh.Right = sh.TwoHanded ? "" : Stack(inv.RightHand); sh.Magazine = Stack(inv.EquippedMagazine);
++        }
++        return JsonSerializer.Serialize(sh);
++    }
++
++    /// <summary>Put a saved sheet back on the player: XP, attributes, skills, then the pack and the hands.</summary>
++    public static bool ApplyCharacter(PlayerController p, string json)
++    {
++        if (string.IsNullOrEmpty(json)) return false;
++        Sheet sh;
++        try { sh = JsonSerializer.Deserialize<Sheet>(json); } catch (JsonException) { return false; }
++        if (sh == null) return false;
++        Remiris.Skills.SoulProgress.Restore(sh.Xp);
++        foreach (var a in Enum.GetValues<Attr>())
++        {
++            if (sh.Attrs.TryGetValue(a.ToString(), out var v)) Sk.Attrs.Base[a] = v;
++            if (sh.Merged.TryGetValue(a.ToString(), out var m)) Sk.Attrs.Permanent[a] = m;
++        }
++        Sk.State.Clear();
++        foreach (var (id, xp) in sh.Skills) Sk.Of(id).Xp = xp;
++        foreach (var id in sh.Learned) Sk.Of(id).Learned = true;
++        Sk.StoryUnlocked.Clear(); foreach (var s in sh.Story) Sk.StoryUnlocked.Add(s);
++        var inv = p?.Inventory;
++        if (inv == null) return true;
++        inv.Clear();
++        foreach (var s in sh.Pack) if (Unstack(s) is { } it) inv.TryAdd(it);
++        if (Unstack(sh.Left) is { } l) { inv.TryAdd(l); inv.EquipTo(l, EquipSlot.LeftHand); if (sh.TwoHanded) inv.TwoHand(EquipSlot.LeftHand); }
++        if (Unstack(sh.Right) is { } r) { inv.TryAdd(r); inv.EquipTo(r, EquipSlot.RightHand); }
++        if (Unstack(sh.Magazine) is { } mg) { inv.TryAdd(mg); inv.EquipTo(mg, EquipSlot.Magazine); }
++        return true;
++    }
++
++    /// <summary>The slot's place line: the district or region on the overworld, else the level's own name.</summary>
++    public string LocationLine()
++    {
++        var lvl = Lvl;
++        if (lvl == null) return "";
++        if (lvl.Kit is RegionKit rk && Player != null)
++        {
++            var at = Player.GlobalPosition;
++            foreach (var (id, (c, r)) in rk.DistrictAt)
++                if (new Vector2(at.X - c.X, at.Z - c.Z).Length() <= r)
++                    return Remiris.Systems.WorldMap.Districts.FirstOrDefault(d => d.Id == id)?.Name ?? Pretty(id);
++            var m = Remiris.Systems.WorldMap.PlayerAt?.Invoke();
++            var reg = m is { } xz ? Remiris.Systems.WorldMap.RegionAt(xz.x, xz.z) : null;
++            return reg?.Name ?? "The wilds";
++        }
++        return Pretty(lvl.Data.Name);
++    }
++
++    public static string Pretty(string id) => string.IsNullOrEmpty(id) ? "" : char.ToUpperInvariant(id[0]) + id[1..].Replace('_', ' ');
++
++    /// <summary>Called by <see cref="BlockoutScene"/> on a save waiting to load (Phase "world"): flags, difficulty and the
++    /// seed before the level is built (doors and kits read the flags), then the level the save was made in.</summary>
++    public static string BeginLoad(SaveData s)
++    {
++        Remiris.Systems.SaveV2.AfterRead(s);
++        if (Enum.TryParse<Remiris.AI.Difficulty>(s.Difficulty, out var diff)) Remiris.AI.StealthTuning.Mode = diff;
++        StoryFlags.Load(s.Flags);
++        PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
++        PlayTime = s.PlayTime;
++        Remiris.Coop.GuestSaves.Restore(s.SlotRecords);
++        Loads++;
++        return s.Checkpoint;
++    }
++    public static int Loads { get; private set; }
++}
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index a9e6db7..313cff5 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -283,7 +283,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         Caster.EyeAnchor = HeadAimAnchor;
+         Caster.HandCanCast = HandCanCast;
+         Caster.AltCastHeld = () => Movement.IsCrouching;   // v9: crouched casts are Load / Shroud / Weld prop
+-        Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
++        Combat.DominantRight = () => GameSettings.Handedness is Hand h ? h == Hand.Right : Caster.PrimaryHand == Hand.Right;   // v9 front end: the picked weapon hand leads the maul
+         if (IsSeat1) Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
+         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
+         Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v, "cast"); };
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 4cf80d0..c77ba72 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1178,4 +1178,5 @@ public static class Constants
+     public const float TellRimOrdinary = 1.06f;       // PROTOTYPE: rim disc scale (thin)
+     public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
+     public const int AchDeflectsInFight = 10;         // achievement.deflect_ten: deflects in one fight without being hit (story text)
++    public const float WorldAutosaveMinutes = 8f;     // PROTOTYPE [GUESS]: v9 front end, the world's timed checkpoint (out of a fight)
+ }
+diff --git a/scripts/Remiris/Story/StoryJournal.cs b/scripts/Remiris/Story/StoryJournal.cs
+index b9e40ef..c321c33 100644
+--- a/scripts/Remiris/Story/StoryJournal.cs
++++ b/scripts/Remiris/Story/StoryJournal.cs
+@@ -134,7 +134,7 @@ public partial class StoryJournal : CanvasLayer
+ 
+     public override void _UnhandledInput(InputEvent e)
+     {
+-        if (e is InputEventKey { Pressed: true, Echo: false } k && k.PhysicalKeycode == Key.J && Owner != null && !(Owner.Ui?.CardOpen ?? false))
++        if (e.IsActionPressed(Remiris.Core.InputActions.Journal) && !e.IsEcho() && Owner != null && !(Owner.Ui?.CardOpen ?? false))
+         { Toggle(); GetViewport().SetInputAsHandled(); }
+         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
+         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T })
+diff --git a/scripts/Remiris/Systems/DifficultyRows.cs b/scripts/Remiris/Systems/DifficultyRows.cs
+index 680cf9a..59e0ced 100644
+--- a/scripts/Remiris/Systems/DifficultyRows.cs
++++ b/scripts/Remiris/Systems/DifficultyRows.cs
+@@ -24,7 +24,7 @@ public static class DifficultyRows
+     {
+         public string Id;
+         public float ParryWindow = 0.2f, DamageTakenAdult = 1f, PostureDealt = 1f, DirectorPressure = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
+-        public int AttackTokens = 2, RetryHintAfterDeaths = 2;
++        public int AttackTokens = 1, RetryHintAfterDeaths = 2;
+     }
+ 
+     public static readonly Dictionary<string, Row> Rows = new();
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 91f40a1..a8e5122 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -238,6 +238,7 @@ public partial class CoreLoopTest
+         await WorldMapTests(origin);
+         await MenusV9Tests();
+         await LooseEndsTests(origin);
++        await FrontEndTests(origin);
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
+         await FestivalStageTests(origin);
+@@ -345,6 +346,92 @@ public partial class CoreLoopTest
+             $"vaults={vaults} gates={gates} ({string.Join(",", staged)}) picked={picked} captions={captions} beat={beat} slow={slow} aim={aim} text={text}", "levels");
+     }
+ 
++    async Task FrontEndTests(Vector3 origin)
++    {
++        // ---- 12/04 front end: New Game asks the weapon hand; the world saves, checkpoints and loads; co-op rows carry seat 2's purse
++        var hand0 = GameSettings.Handedness; var prim0 = GameSettings.PrimaryHand;
++        var hp = Remiris.UI.HandednessPicker.Make(); AddChild(hp); await Frames(1);
++        Remiris.Field.Hand? picked = null; hp.Chosen += h => picked = h;
++        hp.Open(); hp.Move(1); hp.Confirm();
++        bool leftPick = picked == Remiris.Field.Hand.Left && GameSettings.Handedness == Remiris.Field.Hand.Left && GameSettings.PrimaryHand == Remiris.Field.Hand.Right
++                        && Remiris.Inventory.InventoryComponent.WeaponSlot == Remiris.Inventory.EquipSlot.LeftHand;
++        hp.Open(); hp.Move(-1); hp.Confirm();
++        var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.All.Values.First(d => d.Category == Remiris.Items.ItemCategory.Weapon && d.Holdable).Id);
++        bool rightPick = GameSettings.Handedness == Remiris.Field.Hand.Right && GameSettings.PrimaryHand == Remiris.Field.Hand.Left
++                         && Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.RightHand && P.Combat.DominantRight();
++        hp.QueueFree();
++        GameSettings.Handedness = null; GameSettings.PrimaryHand = Remiris.Field.Hand.Right;
++        bool legacy = Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.LeftHand;
++        GameSettings.Save();
++        GameSettings.Handedness = hand0; GameSettings.PrimaryHand = prim0;
++        Check(leftPick && rightPick && legacy,
++            "front end: New Game's weapon-hand step sets the hand a blade goes to (right-handed = right hand, powers from the left) and leads the maul; never picked keeps the old left-hand slot",
++            $"left={leftPick} right={rightPick} legacy={legacy}", "levels");
++
++        // ---- world saves: manual save in the overworld, checkpoint on a waystone, Continue picks it, the sheet comes back
++        var flags0 = StoryFlags.All.ToList(); float xp0 = Remiris.Skills.SoulProgress.Xp; var auto0 = GameOptions.AutoSave;
++        GameOptions.AutoSave = true; SaveSystem.DeleteAll();
++        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
++        await Frames(3);
++        var ws = new WorldSaves { Name = "WorldSavesTest", Player = P, LevelOf = () => lv };
++        AddChild(ws); await Frames(1);
++        var k = (RegionKit)lv.Kit;
++        P.TeleportTo(k.DistrictAt["lumen_ring"].at + Vector3.Up * 2f, 0.5f); await Frames(2);
++        Remiris.Systems.Purse.Earn(1234, "test");
++        Remiris.Skills.SoulProgress.Restore(777f);
++        int marks = Remiris.Systems.Purse.Marks;
++        P.Inventory.Clear(); P.Inventory.TryAdd(blade); P.Inventory.Equip(blade);
++        string why = SaveSystem.SaveHere("slot2");
++        var s2 = SaveSystem.Read("slot2");
++        bool manual = why == "" && s2 != null && s2.Phase == WorldSaves.Phase && s2.Checkpoint == "world" && s2.Location == "Lumen Ring"
++                      && s2.PurseMarks == marks && s2.Character.Contains(blade.Def.Id);
++        int cps = WorldSaves.Checkpoints;
++        StoryFlags.Set("travel.test_waystone"); await Frames(2);
++        bool checkpoint = WorldSaves.Checkpoints == cps + 1 && SaveSystem.Read(SaveSystem.Checkpoint)?.Phase == WorldSaves.Phase && WorldSaves.LastWhy == "waystone";
++        GameOptions.AutoSave = false; StoryFlags.Set("travel.test_waystone2"); await Frames(2);
++        bool offStops = WorldSaves.Checkpoints == cps + 1;
++        P.CutsceneLock = true; bool cutRefused = SaveSystem.SaveHere("slot3") == SaveRules.Cutscene; P.CutsceneLock = false;
++        bool checkpointRefused = SaveSystem.SaveHere(SaveSystem.Checkpoint) != "";
++        // co-op: a save with a guest in lists both seats and seat 2's purse; loading hands seat 2's purse back
++        var seat2Get = Remiris.Coop.GuestSaves.Seat2Marks; var seat2Set = Remiris.Coop.GuestSaves.SetSeat2Marks; int seat2 = 0;
++        Remiris.Coop.GuestSaves.Seat2Marks = () => 35; Remiris.Coop.GuestSaves.SetSeat2Marks = m => seat2 = m;
++        var coopSave = ws.Capture("slot1");
++        coopSave.SlotRecords = new List<SlotRecord> { new() { Id = "p1", Profile = "host", Marks = marks }, new() { Id = "p2", Profile = "guest", Marks = Remiris.Coop.GuestSaves.Seat2Marks() } };
++        var back = SaveData.FromDict(coopSave.ToDict());
++        WorldSaves.BeginLoad(back);
++        bool coop = back.CoopLine.Contains("35") && seat2 == 35 && Remiris.Coop.GuestSaves.LoadedSeat2Marks == 35;
++        Remiris.Coop.GuestSaves.Seat2Marks = seat2Get; Remiris.Coop.GuestSaves.SetSeat2Marks = seat2Set;
++        // load: the sheet and the purse come back after the run moved on
++        Remiris.Systems.Purse.Earn(500, "later"); Remiris.Skills.SoulProgress.Restore(5f); P.Inventory.Clear();
++        SaveSystem.DryRunLoad = true;
++        bool loadOk = SaveSystem.Load("slot2", GetTree()) && SaveSystem.Pending?.Phase == WorldSaves.Phase;
++        var pend = SaveSystem.Pending; SaveSystem.Pending = null; SaveSystem.DryRunLoad = false;
++        string lvl = WorldSaves.BeginLoad(pend);
++        bool sheet = WorldSaves.ApplyCharacter(P, pend.Character);
++        bool restored = lvl == "world" && Remiris.Systems.Purse.Marks == marks && Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, 777f) && sheet && P.Inventory.EquippedWeapon?.Def.Id == blade.Def.Id;
++        // the slot screen shows the purse; Continue picks the newest save
++        var slots = Remiris.UI.SaveSlotsScreen.Make(); AddChild(slots); await Frames(1);
++        slots.Open(Remiris.UI.SaveSlotsScreen.Mode.Load); await Frames(1);
++        bool shown = slots.VisibleRows == 4;
++        slots.QueueFree();
++        bool latest = SaveSystem.Latest?.Phase == WorldSaves.Phase;
++        ws.QueueFree(); lv.QueueFree(); await Frames(2);
++        P.Inventory.Clear(); SaveSystem.DeleteAll();
++        StoryFlags.Load(flags0); Remiris.Skills.SoulProgress.Restore(xp0); GameOptions.AutoSave = auto0;
++        Check(manual && checkpoint && offStops && cutRefused && checkpointRefused && coop && loadOk && restored && shown && latest,
++            "front end: Pause > Save works in the open world (place line, purse, the character sheet), lighting a waystone writes the checkpoint (not with auto save off), cutscenes and the checkpoint slot refuse a manual save, co-op rows keep seat 2's purse, and Load brings the level, the purse, Soul XP and the blade back",
++            $"manual={manual} ({why}; {s2?.Location}) checkpoint={checkpoint} off={offStops} cut={cutRefused} cpSlot={checkpointRefused} coop={coop} load={loadOk} restored={restored} shown={shown} latest={latest}", "levels");
++
++        // ---- controls: the map and journal keys are actions now, and the remap screen warns about a shared key
++        bool actions = InputMap.HasAction(InputActions.Map) && InputMap.HasAction(InputActions.Journal)
++                       && InputBindings.Table.Any(a => a.Action == InputActions.Map) && InputBindings.Table.Any(a => a.Action == InputActions.Spare) && InputBindings.Table.Any(a => a.Action == InputActions.MercyKill);
++        var shared = InputBindings.SharedWith(InputActions.Journal, new InputEventKey { PhysicalKeycode = Key.M });
++        var free = InputBindings.SharedWith(InputActions.Journal, new InputEventKey { PhysicalKeycode = Key.F12 });
++        Check(actions && shared.Contains("Map") && free.Count == 0,
++            "front end: Map and Journal are remappable actions, Spare and Finish are on the remap list, and binding a key another action uses says so",
++            $"actions={actions} shared=[{string.Join(",", shared)}] free={free.Count}", "levels");
++    }
++
+     async Task MenusV9Tests()
+     {
+         // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV56.cs b/scripts/Remiris/Tests/CoreLoopTestV56.cs
+index 6e42419..e1ad90e 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV56.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV56.cs
+@@ -76,11 +76,14 @@ public partial class CoreLoopTest
+         int afterMove = dp?.Selected ?? -1;
+         if (dp != null) { while (dp.Selected != 1) dp.Move(dp.Selected < 1 ? 1 : -1); dp.Confirm(); }
+         await Frames(2);
++        bool handStep = title.Handed != null && title.Handed.Visible && title.LastRequest == "";   // v9: the weapon hand comes second
++        title.Handed?.Confirm();
++        await Frames(2);
+         bool easier = StealthTuning.Mode == Difficulty.Easier && title.LastRequest == "new" && PrologueDirector.PendingFestival;
+-        Check(dpOpen && afterMove != 2 && easier,
++        Check(dpOpen && afterMove != 2 && easier && handStep,
+             "v5.6 T2. New Game opens the difficulty pick: Harsh (default), Easier, a disabled Reserved slot; picking starts the Festival",
+             $"open={dpOpen} selected after 2 moves={afterMove} mode={StealthTuning.Mode} request={title.LastRequest}");
+-        StealthTuning.Mode = Difficulty.Harsh; GameSettings.Save();
++        StealthTuning.Mode = Difficulty.Harsh; GameSettings.Handedness = null; GameSettings.PrimaryHand = Remiris.Field.Hand.Right; GameSettings.Save();
+         title.QueueFree(); TitleScreen.DryRun = false; PrologueDirector.PendingStart = false;
+         await Frames(3);
+ 
+diff --git a/scripts/Remiris/UI/HandednessPicker.cs b/scripts/Remiris/UI/HandednessPicker.cs
+new file mode 100644
+index 0000000..df262a5
+--- /dev/null
++++ b/scripts/Remiris/UI/HandednessPicker.cs
+@@ -0,0 +1,107 @@
++using System.Collections.Generic;
++using Godot;
++using Remiris.Core;
++using Remiris.Field;
++
++namespace Remiris.UI;
++
++/// <summary>v9 front end (12/04, quests thread [DRAFT]): New Game's second step, after the difficulty. Right- or
++/// left-handed: the hand that holds a one-handed weapon, so the swings play the HR_R_* or HR_L_* clip set. The other hand
++/// casts. Same plates and keys as <see cref="DifficultyPicker"/>: ← → choose, E / Cross·A confirm, Esc / Circle·B back.
++/// Can be changed later in Settings > CONTROLS (Weapon hand).</summary>
++public partial class HandednessPicker : Control
++{
++    public static readonly (string title, string body, Hand hand)[] Plates =
++    {
++        ("RIGHT-HANDED", "Blade in the right hand\nPowers from the left", Hand.Right),
++        ("LEFT-HANDED", "Blade in the left hand\nPowers from the right", Hand.Left),
++    };
++    public readonly List<Button> PlateButtons = new();
++    public int Selected { get; private set; }
++    public event System.Action<Hand> Chosen;
++    public event System.Action Cancelled;
++
++    public static HandednessPicker Make()
++    {
++        var p = new HandednessPicker { Visible = false, MouseFilter = MouseFilterEnum.Stop };
++        p.SetAnchorsPreset(LayoutPreset.FullRect);
++        p.Build();
++        return p;
++    }
++
++    void Build()
++    {
++        AddChild(UiKit.Backdrop(true));
++        var panel = UiKit.Panel(new Vector2(1000, 700));
++        AddChild(UiKit.Center(panel));
++        var vb = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; vb.AddThemeConstantOverride("separation", 14);
++        panel.AddChild(vb);
++        vb.AddChild(UiKit.Text("WEAPON HAND", 56, UiKit.Gold, true, HorizontalAlignment.Center));
++        vb.AddChild(UiKit.Text("Which hand holds the blade?", 26, UiKit.Ink, false, HorizontalAlignment.Center));
++        var hb = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; hb.AddThemeConstantOverride("separation", 36);
++        vb.AddChild(hb);
++        for (int i = 0; i < Plates.Length; i++)
++        {
++            int k = i; var pl = Plates[i];
++            var b = new Button { CustomMinimumSize = new Vector2(320, 300), FocusMode = FocusModeEnum.All };
++            var inner = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore }; inner.AddThemeConstantOverride("separation", 18);
++            inner.SetAnchorsPreset(LayoutPreset.FullRect); inner.OffsetTop = 40; inner.OffsetLeft = 16; inner.OffsetRight = -16;
++            var t = UiKit.Text(pl.title, 36, UiKit.Gold, true, HorizontalAlignment.Center); t.MouseFilter = MouseFilterEnum.Ignore;
++            var body = UiKit.Text(pl.body, 25, UiKit.Ink, false, HorizontalAlignment.Center); body.MouseFilter = MouseFilterEnum.Ignore;
++            inner.AddChild(t); inner.AddChild(body);
++            b.AddChild(inner);
++            b.FocusEntered += () => { Selected = k; Restyle(); Remiris.Audio.AudioHooks.Play("ui_move"); };
++            b.MouseEntered += () => b.GrabFocus();
++            b.Pressed += () => Confirm();
++            hb.AddChild(b); PlateButtons.Add(b);
++        }
++        vb.AddChild(UiKit.Text("Can be changed any time in Settings", 22, UiKit.Muted, false, HorizontalAlignment.Center));
++        vb.AddChild(UiKit.Text("← → choose  ·  Cross / A confirm  ·  Circle / B / Esc back", 20, UiKit.GoldDim, false, HorizontalAlignment.Center));
++        Restyle();
++    }
++
++    void Restyle()
++    {
++        for (int i = 0; i < PlateButtons.Count; i++)
++        {
++            var sb = UiKit.Box($"res://textures/hud/hud_difficulty_plate_blank_{(i == Selected ? "selected" : "normal")}_360x380.png", 30);
++            foreach (var st in new[] { "normal", "hover", "focus", "pressed", "disabled" }) PlateButtons[i].AddThemeStyleboxOverride(st, sb);
++        }
++    }
++
++    public void Open()
++    {
++        Visible = true;
++        Selected = GameSettings.Handedness == Hand.Left ? 1 : 0;   // right-handed first unless the player picked left before
++        Restyle();
++        PlateButtons[Selected].GrabFocus();
++    }
++
++    public void Move(int dir)
++    {
++        int n = Mathf.Clamp(Selected + dir, 0, Plates.Length - 1);
++        if (n == Selected) return;
++        Selected = n; Restyle(); PlateButtons[n].GrabFocus();
++    }
++
++    public void Confirm()
++    {
++        var h = Plates[Selected].hand;
++        GameSettings.SetHandedness(h);
++        Remiris.Audio.AudioHooks.Play("ui_confirm");
++        Visible = false;
++        Chosen?.Invoke(h);
++    }
++
++    public override void _Input(InputEvent e)
++    {
++        if (!Visible) return;
++        bool handled = true;
++        if (e.IsActionPressed("ui_left")) Move(-1);
++        else if (e.IsActionPressed("ui_right")) Move(1);
++        else if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.E || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuConfirm) Confirm();
++        else if (e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton j2 && j2.Pressed && j2.ButtonIndex == PadMap.MenuBack) { Visible = false; Cancelled?.Invoke(); }
++        else handled = false;
++        if (handled) GetViewport().SetInputAsHandled();
++    }
++}
+diff --git a/scripts/Remiris/UI/MapPage.cs b/scripts/Remiris/UI/MapPage.cs
+index a151cda..b80273b 100644
+--- a/scripts/Remiris/UI/MapPage.cs
++++ b/scripts/Remiris/UI/MapPage.cs
+@@ -103,7 +103,7 @@ public partial class MapPage : Control
+     public override void _Input(InputEvent e)
+     {
+         if (!Visible) return;
+-        if (e.IsActionPressed("ui_cancel") || (e is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.M)) { Close(); GetViewport().SetInputAsHandled(); }
++        if (e.IsActionPressed("ui_cancel") || e.IsActionPressed(Remiris.Core.InputActions.Map)) { Close(); GetViewport().SetInputAsHandled(); }   // v9: the remappable map key
+     }
+ 
+     /// <summary>The drawn sheet. Map metres to pixels: the marked map (plus a margin) fills the square.</summary>
+diff --git a/scripts/Remiris/UI/PauseMenu.cs b/scripts/Remiris/UI/PauseMenu.cs
+index 8da724d..1da6d93 100644
+--- a/scripts/Remiris/UI/PauseMenu.cs
++++ b/scripts/Remiris/UI/PauseMenu.cs
+@@ -167,7 +167,7 @@ public partial class PauseMenu : CanvasLayer
+ 
+     public override void _Input(InputEvent e)
+     {
+-        if (!IsOpen && MapUi != null && e is InputEventKey mk && mk.Pressed && !mk.Echo && mk.Keycode == Key.M && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
++        if (!IsOpen && MapUi != null && e.IsActionPressed(InputActions.Map) && !e.IsEcho() && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
+         { Open(); MapUi.Open(); GetViewport().SetInputAsHandled(); return; }   // M opens the map straight from play (on the world level)
+         if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
+         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
+diff --git a/scripts/Remiris/UI/SaveSlotsScreen.cs b/scripts/Remiris/UI/SaveSlotsScreen.cs
+index b83b079..10df0a1 100644
+--- a/scripts/Remiris/UI/SaveSlotsScreen.cs
++++ b/scripts/Remiris/UI/SaveSlotsScreen.cs
+@@ -101,7 +101,8 @@ public partial class SaveSlotsScreen : Control
+             var slot = SaveSystem.Slots[i];
+             var s = SaveSystem.Read(slot);
+             _titles[i].Text = i == 0 ? "CHECKPOINT · AUTO    (read only)" : $"SLOT {i}";
+-            _lines[i].Text = s == null ? (i == 0 ? "No checkpoint yet" : "EMPTY SLOT") : s.Location;
++            _lines[i].Text = s == null ? (i == 0 ? "No checkpoint yet" : "EMPTY SLOT")
++                : s.Location + (s.PurseMarks > 0 ? $"  ·  {s.PurseMarks:N0} marks" : "") + (s.CoopLine != "" ? "  ·  " + s.CoopLine : "");   // v9: purse and co-op
+             _dates[i].Text = s == null ? "" : $"{s.DateLine}  ·  {s.PlayLine}  ·  {s.Difficulty}";
+             Thumbs[i].Texture = s == null ? null : SaveSystem.Thumb(slot);
+             SlotButtons[i].Disabled = false;
+@@ -117,7 +118,7 @@ public partial class SaveSlotsScreen : Control
+         {
+             if (i == 0) { _status.Text = "Pick slot 1-3"; return; }   // v5.7: the row isn't listed in Save mode; guard only
+             Toasts.Show(Toasts.Kind.Saving);
+-            var why = SaveSystem.SaveManual(PrologueDirector.Instance, slot, ThumbSource?.Invoke());
++            var why = SaveSystem.SaveHere(slot, ThumbSource?.Invoke());   // v9 front end: the Prologue run, or the level you stand in
+             if (why != "") { _status.Text = why; return; }
+             Remiris.Audio.AudioHooks.Play("save_done");
+             _status.Text = $"Saved to slot {i}";
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 12fcbd6..abfad7b 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -394,13 +394,18 @@ public partial class SettingsMenu : CanvasLayer
+         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
+         var ev = InputBindings.FromCapture(e);   // keys, mouse, pad buttons, and (systems 12/02) pad triggers and sticks
+         if (ev == null) return false;
++        var shared = InputBindings.SharedWith(Rebinding, ev);   // v9 front end: say when the new key is on another action too
+         InputBindings.Rebind(Rebinding, ev);
+         InputBindings.Save();
+         Rebinds++;
+         Rebinding = null; Refresh();
++        LastShared = shared.Count == 0 ? "" : $"That is also bound to {string.Join(", ", shared)}. Both will act on it.";
++        if (BindingNotice != null) BindingNotice.Text = LastShared != "" ? LastShared : InputBindings.Notice;
+         return true;
+     }
+     public int Rebinds { get; private set; }
++    /// <summary>The warning after the last rebind ("" when the binding was free).</summary>
++    public string LastShared { get; private set; } = "";
+ 
+     public override void _Process(double delta)
+     {
+diff --git a/scripts/Remiris/UI/TitleScreen.cs b/scripts/Remiris/UI/TitleScreen.cs
+index 3f5bcb6..dc51131 100644
+--- a/scripts/Remiris/UI/TitleScreen.cs
++++ b/scripts/Remiris/UI/TitleScreen.cs
+@@ -5,16 +5,20 @@ using Remiris.Core;
+ namespace Remiris.UI;
+ 
+ /// <summary>v5.6 title screen (the main scene): the Dawn of Romance logo over Framer's festival art; NEW GAME / CONTINUE /
+-/// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
++/// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> weapon hand pick (v9) -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
+ /// save; Load = the slot screen. F6 still jumps to the test room (dev). F5 does nothing.</summary>
+ public partial class TitleScreen : Control
+ {
+     public static TitleScreen Instance { get; private set; }
+     public Button NewGame, Continue, Load, Settings, Quit, TestGrounds;
+     public DifficultyPicker Difficulty { get; private set; }
++    /// <summary>v9 front end: New Game's second step (right- or left-handed).</summary>
++    public HandednessPicker Handed { get; private set; }
+     public SettingsMenu SettingsUi { get; private set; }
+     public SaveSlotsScreen Slots { get; private set; }
+     public Label Footer { get; private set; }
++    /// <summary>v9 front end: what Continue will load (place, purse, date), beside the button.</summary>
++    public Label ContinueLine { get; private set; }
+     public Control Menu { get; private set; }
+     public bool Started { get; private set; }
+     /// <summary>Tests: don't change scene on New Game / Continue (records the request instead).</summary>
+@@ -39,6 +43,8 @@ public partial class TitleScreen : Control
+         AddChild(vb);
+         NewGame = Add(vb, "NEW GAME", OnNewGame);
+         Continue = Add(vb, "CONTINUE", OnContinue);
++        ContinueLine = UiKit.Text("", 20, UiKit.Muted); ContinueLine.Position = new Vector2(420, 22); ContinueLine.MouseFilter = MouseFilterEnum.Ignore;
++        Continue.AddChild(ContinueLine);
+         Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
+         TestGrounds = Add(vb, "TEST GROUNDS", () => { LastRequest = "testgrounds"; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
+         Settings = Add(vb, "SETTINGS", () => SettingsUi.Open());
+@@ -51,9 +57,13 @@ public partial class TitleScreen : Control
+         hint.HorizontalAlignment = HorizontalAlignment.Right;
+         AddChild(hint);
+         Difficulty = DifficultyPicker.Make();
+-        Difficulty.Chosen += _ => StartNewGame();
++        Difficulty.Chosen += _ => Handed.Open();   // v9 front end: difficulty, then the weapon hand, then the run
+         Difficulty.Cancelled += () => NewGame.GrabFocus();
+         AddChild(Difficulty);
++        Handed = HandednessPicker.Make();
++        Handed.Chosen += _ => StartNewGame();
++        Handed.Cancelled += () => Difficulty.Open();   // back goes one step back
++        AddChild(Handed);
+         Slots = SaveSlotsScreen.Make();
+         Slots.Back += () => Load.GrabFocus();
+         Slots.Loaded += () => { Started = true; LastRequest = "load"; };
+@@ -96,7 +106,9 @@ public partial class TitleScreen : Control
+ 
+     public void RefreshButtons()
+     {
+-        Continue.Disabled = SaveSystem.Latest == null;
++        var latest = SaveSystem.Latest;
++        Continue.Disabled = latest == null;
++        if (ContinueLine != null) ContinueLine.Text = latest == null ? "" : $"{latest.Location}{(latest.PurseMarks > 0 ? $"  ·  {latest.PurseMarks:N0} marks" : "")}  ·  {latest.DateLine}";
+         Load.Disabled = !SaveSystem.AnyExists;
+     }
+ 
+@@ -123,7 +135,7 @@ public partial class TitleScreen : Control
+ 
+     public override void _Input(InputEvent e)
+     {
+-        if (Difficulty.Visible || Slots.Visible || SettingsUi.IsOpen) return;
++        if (Difficulty.Visible || Handed.Visible || Slots.Visible || SettingsUi.IsOpen) return;
+         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.E && GetViewport().GuiGetFocusOwner() is Button b && !b.Disabled)
+         { b.EmitSignal(BaseButton.SignalName.Pressed); GetViewport().SetInputAsHandled(); }
+     }
+-- 
+2.43.0
+

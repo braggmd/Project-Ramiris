@@ -1,0 +1,85 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_reader",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Konstantin Ruhl, the Reader (Diligence)",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_ruhl",
+    "gf_reader_arena",
+    "gf_reader_clause",
+    "gf_reader_copy",
+    "gf_reader_unwrite",
+    "gf_reader_withdraw",
+    "bs_hunt_reader_caught",
+    "bs_hunt_reader_copy_power",
+    "bs_hunt_reader_pre",
+    "bs_hunt_reader_pre_evil",
+    "bs_hunt_reader_pre_good",
+    "bs_hunt_reader_read_clause",
+    "bs_hunt_reader_seal_word",
+    "bs_hunt_reader_unwrite",
+    "bs_hunt_reader_ward"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "A Scholar complains of pages cut from Inkward books",
+      "done": [
+        "ws.hunt.reader.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: Inkward fragments. Faction: the Scholars.",
+      "done": [
+        "ws.hunt.reader.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "The Inkward archive at night. He is reading the stolen clause aloud.",
+      "done": [
+        "ws.hunt.reader.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The deep stacks under Inkward, where the Scholars' fragments are kept. A puzzle boss: he casts with stolen clauses, and the player must read them back to break them",
+      "done": [
+        "ws.hunt.reader.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through shelves that rearrange as he writes. Let go: he finishes his clause, and the seal-break in Act 4 starts one step further along",
+      "done": [
+        "campaign.priest.dead.reader|campaign.priest.spared.reader"
+      ]
+    },
+    {
+      "id": "fight_3_08_reader",
+      "goal": "Win the fight: The Reader's Stand.",
+      "done": [
+        "fight:enc_3_08_reader"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_reader.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 18,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

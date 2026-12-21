@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Garrow the Ring smith, first visit. Teaches grades, quality and reforging in his voice.
+  "id": "mt_garrow_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Garrow",
+      "line": "Put it on the bench. ...Common steel, honestly made. I can take it so far, and then it'll take no more.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Garrow",
+      "line": "Each grade costs ore and marks. A better make goes higher. A Fine blade takes Masterwork. Master-made takes everything I've got.",
+      "options": [
+        {
+          "text": "And if my blade's common?",
+          "goto": "c"
+        },
+        {
+          "text": "What's a grade worth?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Garrow",
+      "line": "Then one day I'll strip it to the core and remake it. That's reforging. It's dear, and it's the best gold you'll spend."
+    },
+    {
+      "id": "d",
+      "who": "Garrow",
+      "line": "Tempered gives you another swing before the finisher. Masterwork carries the finisher on into a second blow. Ask your arms whether that's worth it."
+    }
+  ]
+}

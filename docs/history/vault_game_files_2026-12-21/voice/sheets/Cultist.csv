@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+emb_seen_cultist:a,P2 main story,Embodiment,Anywhere with people,Cultist,It burns in them too! The Shepherd lied!,controlled calm,matter-of-fact,4,3.6,6,(opens the scene) Player embodied within 12 m of a cultist (crowd director),emb_seen_cultist:a,1/1,,Player embodied within 12 m of a cultist (crowd director),

@@ -1,0 +1,381 @@
+From 17db5fd7fc638baf035f15148de8c31ace658a5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:27:02 +0000
+Subject: [PATCH] Overtime loss darkens the route-end district; Coaching lines
+ setting; new story flags (OPTION)
+
+DistrictPrice.Begin applies [Oriid via card - 17:20 - 12/02/2026]: with ws.overtime_lost set, the
+district at the end of the Overtime route (DRAFT: outskirts) is lost, once. Overtime comes after the
+District Price, so it counts in the tally and shows at the Seal Break and Epilogue (story thread).
+AccessOptions.CoachingLines (on by default) and CoachingSecondNudge (off on Harsh) for text/coaching.json.
+flags.json: ws.overtime_lost, fest.*, veiled_flame.*, moon.*, cassius.heard, rf.garden_gift*, garden.moonbell.bloomed;
+prefixes sq.fish_order., sq.card_shark., sq.rabbit_garden., side.
+ngplus.json: no compass words in player text [Oriid Direct - 17:25 - 12/02/2026].
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/progression/ngplus.json             |   2 +-
+ data/story/flags.json                    | 202 +++++++++++++++++++++++
+ scripts/Remiris/Core/AccessOptions.cs    |  10 +-
+ scripts/Remiris/Systems/DistrictPrice.cs |  52 ++++++
+ scripts/Remiris/Systems/SystemsData.cs   |   1 +
+ 5 files changed, 263 insertions(+), 4 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/DistrictPrice.cs
+
+diff --git a/data/progression/ngplus.json b/data/progression/ngplus.json
+index b23eb06..3161690 100644
+--- a/data/progression/ngplus.json
++++ b/data/progression/ngplus.json
+@@ -247,7 +247,7 @@
+             "id": "thunderhoof_bull_2",
+             "name": "Thunderhoof herd bull (second herd)",
+             "kind": "beast",
+-            "where": "The Reach, a second herd east of the first",
++            "where": "The Reach, a second herd past the first",
+             "tier": 3,
+             "does": "Adapting ward like a labyrinth beast; calming it counts like the first bull",
+             "health": 3200
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 399907d..0c67c00 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -233,6 +233,30 @@
+       "prefix": "king_finger.",
+       "type": "flag",
+       "note": "king_finger.<id> (story kings_hands.json), .dead/.spared (evil-route fights, data/progression/king_fingers.json); story talk (Claude/scripts/kings_fingers, 3aadb44) also sets fane.knife_taken, names_heard, holt.sparred, sterling.met, mask.ring_seen, mask.told, mask.ring_used, mask.dead, hesk.jail_opened, and .dead for brand, sterling and wren"
++    },
++    {
++      "prefix": "sq.fish_order.",
++      "note": "side activity: fishmonger rare-fish order (story d2f9913)",
++      "type": "flag",
++      "setBy": "story thread side_activities talks"
++    },
++    {
++      "prefix": "sq.card_shark.",
++      "note": "side activity: card shark, burned|guard|kept (story d2f9913)",
++      "type": "value",
++      "setBy": "story thread side_activities talks"
++    },
++    {
++      "prefix": "sq.rabbit_garden.",
++      "note": "side activity: garden gift to the Rabbit Folk (story d2f9913)",
++      "type": "flag",
++      "setBy": "story thread side_activities talks"
++    },
++    {
++      "prefix": "side.",
++      "note": "side activities data (data/world/side_activities.json): side.fish.<id>, side.recipe.<id>, side.card.<id>, side.pits.rank=<n>, side.roof.<route>=<medal>",
++      "type": "value",
++      "setBy": "side activities (not built yet)"
+     }
+   ],
+   "renames": [
+@@ -10868,6 +10892,184 @@
+       "from": [
+         "code"
+       ]
++    },
++    {
++      "name": "ws.overtime_lost",
++      "type": "value",
++      "set_by": [
++        "a4_overtime_lost"
++      ],
++      "read_by": [
++        "Systems.DistrictPrice.Begin"
++      ],
++      "from": [
++        "story thread bd7b4dc / systems 12/02"
++      ]
++    },
++    {
++      "name": "ws.district_price.overtime_applied",
++      "type": "value",
++      "set_by": [
++        "Systems.DistrictPrice.Begin"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread bd7b4dc / systems 12/02"
++      ]
++    },
++    {
++      "name": "fest.raced",
++      "type": "flag",
++      "set_by": [
++        "festival course"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread bd7b4dc / systems 12/02"
++      ]
++    },
++    {
++      "name": "fest.played_tag",
++      "type": "flag",
++      "set_by": [
++        "festival course"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread bd7b4dc / systems 12/02"
++      ]
++    },
++    {
++      "name": "fest.bell_rung",
++      "type": "flag",
++      "set_by": [
++        "festival course"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread bd7b4dc / systems 12/02"
++      ]
++    },
++    {
++      "name": "veiled_flame.test_on",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "veiled_flame.book",
++      "type": "value",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "veiled_flame.book_read",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "veiled_flame.test_passed",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "moon.gate_opened",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "moon.entered",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "moon.summit_watched",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "cassius.heard",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "rf.garden_gift",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "rf.garden_gift_small",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
++    },
++    {
++      "name": "garden.moonbell.bloomed",
++      "type": "flag",
++      "set_by": [
++        "story thread d2f9913"
++      ],
++      "read_by": [],
++      "from": [
++        "story thread d2f9913"
++      ]
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/scripts/Remiris/Core/AccessOptions.cs b/scripts/Remiris/Core/AccessOptions.cs
+index c4f0a9b..e4afa43 100644
+--- a/scripts/Remiris/Core/AccessOptions.cs
++++ b/scripts/Remiris/Core/AccessOptions.cs
+@@ -41,6 +41,9 @@ public static class AccessOptions
+     // ---- Thinking and reading
+     public static bool PuzzleOutlines;
+     public static bool QuestPinAlways = true;
++    /// <summary>Story thread text/coaching.json: one-time coaching lines, on by default. The second nudge is off on Harsh.</summary>
++    public static bool CoachingLines = true;
++    public static bool CoachingSecondNudge => CoachingLines && Remiris.AI.StealthTuning.Mode != Remiris.AI.Difficulty.Harsh;
+ 
+     public static event Action Changed;
+ 
+@@ -51,7 +54,7 @@ public static class AccessOptions
+         VolVoice = 0.9f; VolInterface = 0.7f;
+         ToggleSprint = ToggleAim = ToggleCrouch = false; SlowOnPerfectParry = AimHelp = AutoPickUp = false;
+         PuzzleTimingAssist = OneHandLayout = CardDiceTimersOff = FishingHoldOnly = false;
+-        PuzzleOutlines = false; QuestPinAlways = true;
++        PuzzleOutlines = false; QuestPinAlways = true; CoachingLines = true;
+         Changed?.Invoke();
+     }
+ 
+@@ -67,7 +70,7 @@ public static class AccessOptions
+         S("slow_on_perfect_parry", SlowOnPerfectParry); S("aim_help", AimHelp); S("auto_pick_up", AutoPickUp);
+         S("puzzle_timing_assist", PuzzleTimingAssist); S("one_hand_layout", OneHandLayout);
+         S("card_dice_timers_off", CardDiceTimersOff); S("fishing_hold_only", FishingHoldOnly);
+-        S("puzzle_outlines", PuzzleOutlines); S("quest_pin_always", QuestPinAlways);
++        S("puzzle_outlines", PuzzleOutlines); S("quest_pin_always", QuestPinAlways); S("coaching_lines", CoachingLines);
+     }
+ 
+     /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
+@@ -88,6 +91,7 @@ public static class AccessOptions
+         PuzzleTimingAssist = B("puzzle_timing_assist", false); OneHandLayout = B("one_hand_layout", false);
+         CardDiceTimersOff = B("card_dice_timers_off", false); FishingHoldOnly = B("fishing_hold_only", false);
+         PuzzleOutlines = B("puzzle_outlines", false); QuestPinAlways = B("quest_pin_always", true);
++        CoachingLines = B("coaching_lines", true);
+         Changed?.Invoke();
+     }
+ 
+@@ -111,7 +115,7 @@ public static class AccessOptions
+             Read(bad);
+             if (ColourMode != ColourModes.Length - 1 || SubtitleBackground > 1f) errs.Add("access self-test: out-of-range values were not clamped");
+             Read(new ConfigFile());
+-            if (ColourMode != 0 || !SpeakerNames || !ElementShapes || !QuestPinAlways || SubtitleSize != 1) errs.Add("access self-test: an empty file did not give the defaults");
++            if (ColourMode != 0 || !SpeakerNames || !ElementShapes || !QuestPinAlways || !CoachingLines || SubtitleSize != 1) errs.Add("access self-test: an empty file did not give the defaults");
+         }
+         finally { Read(live); }
+         return errs;
+diff --git a/scripts/Remiris/Systems/DistrictPrice.cs b/scripts/Remiris/Systems/DistrictPrice.cs
+new file mode 100644
+index 0000000..b278590
+--- /dev/null
++++ b/scripts/Remiris/Systems/DistrictPrice.cs
+@@ -0,0 +1,52 @@
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// Act 4 Overtime loss (OPTION, systems thread 12/02). Oriid's ruling [Oriid via card - 17:20 - 12/02/2026]: losing the
++/// Overtime race means a district pays. The Cult cargo gets through and the district at the end of the race route goes
++/// dark. Overtime comes after the District Price (story thread), so the district goes dark for the Seal Break and the
++/// Epilogue and counts as lost in the District Price tally. The talk a4_overtime_lost sets ws.overtime_lost; call
++/// <see cref="Begin"/> when that talk ends (safe to call again). District states follow QuestCheck: open, tense, locked_down, lost.
++/// Which district ends the route is [DRAFT - systems]: the race leaves by the main gate, so the gate's district.
++/// </summary>
++public static class DistrictPrice
++{
++    public const string OvertimeLostKey = "overtime_lost", AppliedKey = "district_price.overtime_applied";
++    /// <summary>[DRAFT] The district at the end of the Overtime route. Data can change it before Begin runs.</summary>
++    public static string OvertimeEndDistrict = "outskirts";
++
++    public static string StateKey(string district) => $"district.{district}.state";
++
++    /// <summary>Applies the Overtime loss once: the route-end district is lost. Returns it, or null.</summary>
++    public static string Begin()
++    {
++        if (WorldState.GetInt(AppliedKey) > 0) return null;
++        var v = WorldState.Get(OvertimeLostKey);
++        bool lost = v != "" && v != "0" && v != "false";
++        if (!lost) return null;
++        WorldState.Set(StateKey(OvertimeEndDistrict), "lost");
++        WorldState.Set(AppliedKey, 1);
++        return OvertimeEndDistrict;
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.Clear();
++            if (Begin() != null) errs.Add("district price self-test: a district went dark without the Overtime loss");
++            WorldState.Set(OvertimeLostKey, 1);
++            if (Begin() != OvertimeEndDistrict || WorldState.Get(StateKey(OvertimeEndDistrict)) != "lost") errs.Add("district price self-test: the Overtime loss did not darken the route-end district");
++            WorldState.Set(StateKey(OvertimeEndDistrict), "tense");
++            if (Begin() != null) errs.Add("district price self-test: the Overtime loss applied twice");
++        }
++        finally { StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 588fefd..d5c5642 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -19,6 +19,7 @@ public static class SystemsData
+         errs.AddRange(SoulSave.Validate());
+         errs.AddRange(Remiris.Core.AccessOptions.Validate());
+         errs.AddRange(SaveSafety.Validate());
++        errs.AddRange(DistrictPrice.Validate());
+         return errs;
+     }
+ }
+-- 
+2.43.0
+

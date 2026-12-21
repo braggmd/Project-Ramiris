@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Regions_and_open_world_v1_OPTION.md",
+  "id": "ice_range",
+  "band": "calcification",
+  "danger": 3,
+  "healthMult": 0.85,
+  "reachable": [
+    1,
+    5
+  ],
+  "fixedDanger": true,
+  "rules": {
+    "tier3": "labyrinths and hunts only (see data/bosses)",
+    "wardPoolFiltered": "by EnemyWard.Answerable for the powers held",
+    "night": "more Cult and pack encounters"
+  },
+  "spawn": {
+    "perAreaMax": 3,
+    "respawnDays": 1,
+    "minSpacing": 60
+  },
+  "encounters": [
+    {
+      "id": "ice_wolves",
+      "weight": 3,
+      "units": [
+        {
+          "def": "rime_wolf",
+          "count": 3
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "ice_thralls",
+      "weight": 2,
+      "units": [
+        {
+          "def": "thrall",
+          "count": 2
+        },
+        {
+          "def": "thrall_warden",
+          "count": 1
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "ice_adept",
+      "weight": 1,
+      "units": [
+        {
+          "def": "cult_adept",
+          "count": 1
+        },
+        {
+          "def": "cultist",
+          "count": 2
+        }
+      ],
+      "dayParts": [
+        "dawn",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "acts": [
+        2,
+        5
+      ],
+      "wardPool": [
+        "Aqua",
+        "Kinetic"
+      ]
+    }
+  ]
+}

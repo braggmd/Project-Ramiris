@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunstone Waste Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Sunstone Waste and tomb kit v1 · DRAFT</div><h1>Sunstone Waste Kit</h1>
+<p class="lede">The modular set for the Dawnlight labyrinth: the Sunstone Waste, about 1.6 km of white stone and pale sand under a low gold sun, and the First King's tomb sunk 8 m at its centre. At night it is the darkest place in the game. It has the same parts as the other labyrinth kits. Site ids follow the built blockout (<code>dawn_gate</code> to <code>dawn_r6</code>, then the tomb hall). The Keeper is the King's Shadow, the hardest adapting ward, fought around one shaft of sun that swings round the hall like a clock hand.</p></header>
+<nav><a href="#s0">Materials</a><a href="#s1">Modular pieces</a><a href="#s2">States</a><a href="#s3">Conductive</a><a href="#s4">Breakables</a><a href="#s5">Sites</a><a href="#s6">Tomb hall</a><a href="#s7">Phases</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Piece list</h3><span class="tier">ids for the build: DN_&lt;piece&gt;</span></div><div class="tw"><table id="ptbl"><tr><th>Id</th><th>Size (m)</th><th>Sites</th><th>States</th><th>Volt</th></tr></table></div></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/scripts/levels/dawnlight_blockout.json (sites, radii, timings, sides, shadow path), Claude/story/Level_design_Draw_and_Dawnlight_v1_OPTION.md, Keeper Fight Looks (the King's Shadow), King's Shadow barks in Claude/scripts/boss_talk, conduction rules from the built game.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*DRAW*/
+</script>
+<script>
+/*THRUM*/
+</script>
+<script>
+/*DAWN*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(30,24,16,.8)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+const W=2300;const DK=['#1a1610','#221c14'];const DLP='#FFE296';
+const PIECES=[
+ ['DN_floor_temple','16 across, steps down','dawn_gate','closed, open (steps down to the Waste)','no'],
+ ['DN_sand','10 x 10 tile','everywhere','day, night','no (dry); wet beside a raised spring'],
+ ['DN_block_white','modular 2 m','everywhere','whole','no (dry stone)'],
+ ['DN_station_light','3.4 tall','six along the sun\'s path','dark, lit','yes: bronze mirror'],
+ ['DN_fx_sunband','12 wide','dawn_r1 (every 90 s)','arriving, over you, gone','no (light)'],
+ ['DN_fx_darkwind','site wide','r1, r4 gaps, the trial','pushing (never damage)','no'],
+ ['DN_door_wait','3 x 4.4, sand-glass','dawn_r2','counting, reset, open','no'],
+ ['DN_hand_echo','2','dawn_r3','holding the light, taken; offer up (dark path)','no'],
+ ['DN_fx_lightpool','4 radius, 8 s','dawn_r4, the trial','lit, fading; dark pool on the Shadow path','no (light)'],
+ ['DN_pillar','1 x 6','r5, ruins','standing, fallen, rising (Draw)','no'],
+ ['DN_spring','3 across','r4 socket, r5','dry, raised (Aqua)','raised: the whole pool'],
+ ['DN_socket','1','seven, the trial','empty, filled with a power','no'],
+ ['DN_light_edge','10 across','dawn_r6','waiting, door dark, door lit','no'],
+ ['DN_slot_roof','2 x 6 slot','tomb hall','shaft every 60 s, swinging round','no'],
+ ['DN_seal_floor','14 across','tomb hall','inlaid, one line finished at the win','yes: gold inlay is metal'],
+ ['DN_desk_echo','1.6','tomb hall','the First King writing, waiting','no'],
+ ['DN_gate_moon','5 across','tomb hall, north','closed, marked, open (the false moon)','no'],
+ ['DN_brk_urn','1','tomb niches, ruins','whole, cracked, broken','no'],
+ ['DN_brk_crust','2.8','the Waste','whole, cracked, fallen in','no']];
+const ptb=document.getElementById('ptbl');PIECES.forEach(p=>ptb.insertAdjacentHTML('beforeend',`<tr><td><code>${p[0]}</code></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`));
+const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+
+sec('s0','Materials and palette','toon bands, no outlines',560,c=>{dnSky(c,0,0,W,380);dnDunes(c,0,300,W,260,1);
+ const M=[['Low gold sky',(c,x,y)=>dnSky(c,x,y,240,240),[DN.skyT,DN.skyM,DN.skyB]],['Pale sand',(c,x,y)=>dnSand(c,x,y,240,240,3),[DN.sandL,DN.sand,DN.sandD]],['White stone',(c,x,y)=>{dnBlock(c,x,y,240,120);dnBlock(c,x,y+120,120,120);dnBlock(c,x+120,y+120,120,120)},[DN.stone,DN.stoneS,DN.stoneD]],['Sun band',(c,x,y)=>{dnSand(c,x,y,240,240,4);dnSunBand(c,x+40,y,160,240)},[DN.sun,DN.sunL]],
+  ['Night and dark wind',(c,x,y)=>{dnSky(c,x,y,240,240,1,5);dnDarkWind(c,x,y+60,240,140,-1)},[DN.night1,DN.night3,DN.wind]],['Dawnlight pool',(c,x,y)=>{dnSand(c,x,y,240,240,6,1);dnLightPool(c,x+120,y+150,110)},[DLP]],['Gold and bronze',(c,x,y)=>{bands(c,x,y,240,240,[DN.goldL,DN.gold,DN.bronze])},[DN.gold,DN.goldL,DN.bronze]],['Shadow',(c,x,y)=>{c.fillStyle=DN.night2;c.fillRect(x,y,240,240);kingsShadow(c,x+120,y+230,100)},[DN.shadow,DN.rim]]];
+ M.forEach((m,i)=>{const x=40+i*280,y=70;m[1](c,x,y);tag(c,m[0],x+8,y+282);m[2].forEach((h,j)=>{c.fillStyle=h;c.fillRect(x+j*58,y+300,50,30);tag(c,h,x+j*58+8,y+356)})});
+ tag(c,'Bright pale stone and sand by day under a low gold sun; at night near black. Dawnlight (#FFE296) is the only light the player makes.',40,40)},
+ 'By day the Waste is the brightest place in the game and by night the darkest. Light is always the safe thing here: sun bands, light stations and the player\'s own Dawnlight pools. Darkness pushes as a soft wind of dark streaks with arrowheads; it never deals damage. The Shadow is drawn black with a violet rim (#6A3A8A).');
+
+sec('s1','Modular pieces','elevations; 1 m = 40 px',1400,c=>{bands(c,0,0,W,1400,DK);const k=40;
+ const cells=[
+  ['DN_floor_temple (gate)',(x,y)=>{for(let i=0;i<4;i++)dnBlock(c,x-k*3+i*k*.5,y-k*(i+1)*.4,k*6-i*k,k*.4)}],
+  ['DN_sand',(x,y)=>dnSand(c,x-k*3,y-k*.5,k*6,k*.5,20)],
+  ['DN_block_white',(x,y)=>{dnBlock(c,x-k*2,y-k*2,k*2,k*2);dnBlock(c,x,y-k*2,k*2,k*2);dnBlock(c,x-k,y-k*4,k*2,k*2)}],
+  ['DN_station_light',(x,y)=>dnStation(c,x,y,k*1.1,1)],
+  ['DN_fx_sunband',(x,y)=>{dnSand(c,x-k*3,y-k*5,k*6,k*5,21);dnSunBand(c,x-k*1.5,y-k*5,k*3,k*5)}],
+  ['DN_fx_darkwind',(x,y)=>{c.fillStyle=DN.night2;c.fillRect(x-k*3,y-k*4,k*6,k*4);dnDarkWind(c,x-k*3,y-k*3.5,k*6,k*3,-1)}],
+  ['DN_door_wait (r2)',(x,y)=>dnWaitDoor(c,x,y,k*.9,'counting',.4)],
+  ['DN_hand_echo (r3)',(x,y)=>{dwGhost(c,x,y,k*2.4,{crown:1,a:.75});c.save();c.globalCompositeOperation='lighter';G(c,x+k*.75,y-k*2.05,k*1.2,DLP,.95);c.restore()}],
+  ['DN_fx_lightpool (r4)',(x,y)=>{c.fillStyle=DN.night2;c.fillRect(x-k*3,y-k*1.5,k*6,k*1.5);dnLightPool(c,x,y-k*.4,k*2.6)}],
+  ['DN_pillar',(x,y)=>{dnPillar(c,x-k*1.2,y,k,5);dnPillar(c,x+k*.9,y,k*.8,5,'fallen')}],
+  ['DN_spring',(x,y)=>{dnSpring(c,x-k*1.4,y-k*.3,k*.9,'dry');dnSpring(c,x+k*1.4,y-k*.3,k*.9,'raised')}],
+  ['DN_socket (x7)',(x,y)=>{const P=Object.values(DN_PW);for(let i=0;i<4;i++)dnSocket(c,x-k*2.2+i*k*1.45,y,k*1.1,P[i],i<2)}],
+  ['DN_light_edge (r6)',(x,y)=>{dnSand(c,x-k*3,y-k*.4,k*6,k*.4,22);dnSunBand(c,x-k*3,y-k*3,k*3.2,k*3);c.fillStyle=DN.stoneD;c.fillRect(x+k*.6,y-k*3.6,k*2,k*3.6);c.fillStyle=DN.shadow;c.fillRect(x+k*.9,y-k*3,k*1.4,k*3)}],
+  ['DN_slot_roof (tomb)',(x,y)=>{c.fillStyle=DN.stoneD;c.fillRect(x-k*3,y-k*5,k*6,k*.6);c.fillStyle=DN.sunL;c.fillRect(x-k*.3,y-k*5,k*.6,k*.6);dnShaft(c,x,y,y-k*4.4,k*1.6,k*4.4,1,0)}],
+  ['DN_seal_floor (tomb)',(x,y)=>{c.fillStyle=DN.stoneS;c.fillRect(x-k*3,y-k*1.4,k*6,k*1.4);dnSeal(c,x,y-k*.7,k*2.6)}],
+  ['DN_desk_echo (tomb)',(x,y)=>{dnDesk(c,x+k*.2,y,k*1.3);dwGhost(c,x-k*.9,y,k*1.4,{crown:1,a:.7})}],
+  ['DN_gate_moon (tomb)',(x,y)=>dnMoonGate(c,x,y,k*.9,'closed')],
+  ['DN_brk_urn / DN_brk_crust',(x,y)=>{dnUrn(c,x-k*1.6,y,k*1.2);dnCrust(c,x+k*1.2,y-k*.4,k*.9)}]];
+ const cw=W/6.3;cells.forEach((p,i)=>{const col=i%6,row=Math.floor(i/6),x=cw*.65+col*cw,y=330+row*440;c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x-cw*.45,y,cw*.9,2);p[1](x,y);tag(c,p[0],x,y+44,'center')});
+ },'The light stations stand along the sun\'s path to the tomb, one per site, so the way in reads from far off by day. The Open Hand is the First King\'s Echo holding Dawnlight in his open palm. The moon gate is closed until the King\'s Shadow falls; its seven studs are the seven powers.');
+
+sec('s2','States','left to right in time',1880,c=>{bands(c,0,0,W,1880,DK);const k=40,cols=[420,860,1300,1740];
+ const box=(x,y,night)=>{if(night){c.fillStyle=DN.night2;c.fillRect(x-k*2.9,y-6,k*5.8,k*3.6)}else{dnSky(c,x-k*2.9,y-6,k*5.8,k*2.4);dnSand(c,x-k*2.9,y+k*2.2,k*5.8,k*1.4,Math.round(x))}};
+ const rows=[
+  ['The Long Light (dawn_r1)','a 12 m band of sun crosses every 90 s; outside it the dark pushes the player back toward the gate',['band arrives','walk inside it','left behind: pushed back','Shadow path: the band pushes'],(i,x,y)=>{box(x,y,i===2);const g=y+k*2.6;if(i===0)dnSunBand(c,x-k*2.9,y-6,k*1.6,k*3.6);if(i===1){dnSunBand(c,x-k*1.2,y-6,k*2.4,k*3.6);player(c,x,g,k*.7)}if(i===2){dnSunBand(c,x+k*1.2,y-6,k*1.7,k*3.6);dnDarkWind(c,x-k*2.8,y+k*.8,k*3.6,k*1.6,-1);player(c,x-k*.8,g,k*.7)}if(i===3){c.fillStyle=DN.night2;c.fillRect(x-k*2.9,y-6,k*5.8,k*3.6);dnSunBand(c,x-k*1,y-6,k*2.2,k*3.6,.8);dnDarkWind(c,x-k*.8,y+k*.6,k*1.8,k*1.6,-1,1,DN.sunL);player(c,x-k*2,g,k*.7)}}],
+  ['The Waiting Room (dawn_r2)','stand still in the light for one full cycle; any move resets the count',['standing: counting','moved: reset','one full cycle','open'],(i,x,y)=>{box(x,y,0);const g=y+k*3.3;dnWaitDoor(c,x+k*1.2,g,k*.7,['counting','reset','counting','open'][i],[.4,0,1,0][i]);if(i<3){dnLightPool(c,x-k*1.4,g,k*1.2);player(c,x-k*1.4,g,k*.6)}}],
+  ['Making Light (dawn_r4)','four dark gaps; Dawnlight makes a 4 m pool for 8 s; chain them across',['the gap: full dark','cast: a pool','chain the next','first pool fades'],(i,x,y)=>{c.fillStyle='#050508';c.fillRect(x-k*2.9,y-6,k*5.8,k*3.6);const g=y+k*2.6;if(i>0)dnLightPool(c,x-k*1.3,g,k*1.3,i===3?.3:1);if(i>1)dnLightPool(c,x+k*1.1,g,k*1.3);player(c,i<2?x-k*1.3:x+k*1.1,g,k*.7,{pose:i===1||i===2?'cast':'idle',power:DLP})}],
+  ['Every Power (dawn_r5)','one short puzzle per power held, in the light, each a callback to its labyrinth (four of six shown)',['Draw: pull a pillar','Aqua: raise a spring','Pyre: burn a root door','Thrum: find a bell'],(i,x,y)=>{box(x,y,0);const g=y+k*3.3;if(i===0){dnPillar(c,x+k*.6,g,k*.6,5,'rising');dwPull(c,x-k*1.6,g-k*1.2,x+k*.3,g-k*1.6,.9,4);player(c,x-k*1.9,g,k*.6,{pose:'cast',power:DN_PW.draw})}if(i===1){dnSpring(c,x+k*.8,g-k*.2,k*.9,'raised');player(c,x-k*1.6,g,k*.6,{pose:'cast',power:DN_PW.aqua})}if(i===2){c.fillStyle=DN.stoneD;c.fillRect(x,g-k*2.6,k*2.2,k*2.6);dwRoots(c,x,g-k*2.6,k*2.2,k*2.4,7);c.save();c.globalCompositeOperation='lighter';G(c,x+k*1.1,g-k*1.2,k*1.4,DN_PW.pyre,.8);c.restore();player(c,x-k*1.6,g,k*.6,{pose:'cast',power:DN_PW.pyre})}if(i===3){dnSand(c,x-k*2.9,g-k*.2,k*5.8,k*.5,9);ringRings(c,x+k*1,g,k*.8,1);bell(c,x+k*.75,g-k*.6,k*.6);player(c,x-k*1.6,g,k*.6,{pose:'cast',power:DN_PW.thrum})}}],
+  ['The Last Step (dawn_r6)','the light stops at the Keeper\'s door and waits a full cycle; the player waits with it',['the light waits','walk in early: door dark','wait one cycle','door lit: the tomb'],(i,x,y)=>{box(x,y,0);const g=y+k*3.3;dnSunBand(c,x-k*2.9,y-6,k*(i===3?5.8:2.6),k*3.6);c.fillStyle=DN.stoneD;c.fillRect(x+k*.8,g-k*3,k*1.8,k*3);c.fillStyle=i===3?DN.sunL:DN.shadow;c.fillRect(x+k*1.1,g-k*2.5,k*1.2,k*2.5);if(i===3){c.save();c.globalCompositeOperation='lighter';G(c,x+k*1.7,g-k*1.2,k*1.4,DN.sun,.7);c.restore()}player(c,i===1?x+k*.4:x-k*1.4,g,k*.6)}],
+  ['The trial: seven sockets (night)','the sun has set; outside light the player makes, the dark pushes them back to the last lit socket',['socket empty','fill it with its power','outside your light: pushed','all seven: the Echo sleeps'],(i,x,y)=>{box(x,y,1);const g=y+k*3;if(i<3)dnSocket(c,x+k*.8,g,k*1.2,DN_PW.volt,i>0);if(i===1){dnLightPool(c,x-k*.6,g,k*1.3);player(c,x-k*1,g,k*.6,{pose:'cast',power:DN_PW.volt})}if(i===2){dnLightPool(c,x+k*.8,g,k*1,.5);dnDarkWind(c,x-k*2.8,y+k*1.4,k*3,k*1.4,1);player(c,x-k*1.6,g,k*.6)}if(i===3){Object.values(DN_PW).forEach((col,j)=>dnSocket(c,x-k*2.4+j*k*.8,g,k*.6,col,1));dwGhost(c,x,g-k*.9,k*.8,{kneel:1,crown:1,a:.5})}}]];
+ rows.forEach((r,ri)=>{const y=140+ri*290;tag(c,r[0],48,y-50);mono(c,r[1],40,y-20);r[2].forEach((s,i)=>{const x=cols[i]+300;c.save();c.beginPath();c.rect(x-k*2.9,y-6,k*5.8,k*3.6);c.clip();r[3](i,x,y);c.restore();mono(c,s,x,y+175,'center','rgba(255,250,240,.85)',14)});c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,y+200,W,2)});
+ },'Every state reads by light: in it is safe, out of it the dark wind pushes. The sand-glass on the Waiting Room door is the count, and a red ring around it means it reset. On the Shadow path the rules flip: the dark gaps are safe, the sun bands push in pale streaks, and the Waiting Room opens after one cycle standing in the dark.');
+
+sec('s3','Conductive surfaces','what carries Volt (built-game rules)',760,c=>{dnSky(c,0,0,W,560);const gy=560;
+ const segs=[['Dry sand',0,(x,w)=>dnSand(c,x,gy,w,200,31)],['Wet sand by a spring',3,(x,w)=>{dnSand(c,x,gy,w,200,32);c.fillStyle='rgba(60,110,170,.3)';c.fillRect(x,gy,w,200)}],['Raised spring',2,(x,w)=>{dnSand(c,x,gy,w,200,33);dnSpring(c,x+w/2,gy+30,90,'raised')}],['Bronze station mirror',1,(x,w)=>{dnSand(c,x,gy,w,200,34);dnStation(c,x+w/2,gy,90,0)}],['White stone',0,(x,w)=>{dnSand(c,x,gy,w,200,35);dnBlock(c,x+w*.2,gy-200,w*.6,200)}],['Gold seal inlay (tomb)',1,(x,w)=>{c.fillStyle=DN.stoneS;c.fillRect(x,gy,w,200);dnSeal(c,x+w/2,gy+60,w*.42)}],['Sand crust',0,(x,w)=>{dnSand(c,x,gy,w,200,36);dnCrust(c,x+w/2,gy+30,80)}]];
+ const sw=W/7;segs.forEach((s,i)=>s[2](i*sw,sw));segs.forEach((s,i)=>{tag(c,s[0],i*sw+sw/2,gy+110,'center');tag(c,['no','carries (metal)','carries: the whole pool','yes, within 8 m of the spark'][s[1]],i*sw+sw/2,gy+144,'center',s[1]?DN.volt:'#fff')});
+ voltArc(c,[[sw*3.5,gy-330],[sw*3.5,gy-200]],80);voltArc(c,[[sw*3.5,gy-4],[sw*2.5,gy+30]],81,.8);voltArc(c,[[sw*2.5,gy+30],[sw*1.5,gy+20]],82,.6);c.save();c.globalCompositeOperation='lighter';G(c,sw*3.5,gy-220,sw*.5,DN.volt,.4);c.restore();
+ player(c,sw*.4,gy,80,{pose:'cast',power:DN.volt});enemy(c,sw*5.4,gy+40,80,'thrall','broken');voltArc(c,[[sw*5.3,gy+30],[sw*5.7,gy+70]],83,.8);
+ tag(c,'live mirror: shocks the ground at its foot, and the spring carries it on',sw*2.6,gy-370,'left',DN.volt);tag(c,'the seal is metal: a spark on it reaches anyone standing on the inlay',sw*4.6,gy-60,'left',DN.volt);
+ tag(c,'Rule from the built game: dry ground and stone do not carry; all metal does; water carries the whole connected pool; wet ground carries within 8 m.',40,50);
+ },'Rain never falls on the Waste, so the sand is always dry and never carries. The bronze mirrors on the light stations are metal, and so is the gold inlay of the First King\'s seal on the tomb floor: a spark on the seal reaches anyone standing on its lines, the King\'s Shadow included. Counting the inlay as live metal is my reading of the rule; the elements thread should confirm.');
+
+sec('s4','Breakables','whole, cracked, broken',600,c=>{bands(c,0,0,W,600,DK);const k=70;
+ const B=[['DN_brk_urn','Grave urn','any hit; drops a small find or sand. Stands in the tomb niches and the ruins',(st,x,y)=>dnUrn(c,x,y,k,st)],['DN_brk_crust','Sand crust','heavy landing, blunt or Volt; falls into a sinkhole. Hoarfrost can bridge the hole (the trial\'s socket)',(st,x,y)=>dnCrust(c,x,y-20,k*.9,st)]];
+ const st=['whole','cracked','shattered'];B.forEach((b,ri)=>{const y=200+ri*230;tag(c,b[1],48,y-50);mono(c,b[0],40,y-20);lb(c,b[2],40,y+8,'left','400 16px "Source Sans 3",sans-serif','rgba(255,250,240,.8)');st.forEach((s,i)=>{const x=1300+i*360;b[3](s,x,y+50);mono(c,s,x,y+90,'center')})});
+ },'The white stone of the tomb never breaks. Fallen pillars are moved, not broken: Draw pulls them upright in Every Power.');
+
+sec('s5','Sites on the Waste','plan, south to north, 1 m = 1.15 px',1000,c=>{dnSand(c,0,0,W,1000,90);const ox=560,oy=950,s=1.15;const P=(x,z)=>[ox+x*s,oy-z*s];
+ c.strokeStyle=hfa(DN.sun,.9);c.lineWidth=40;c.globalAlpha=.35;c.beginPath();c.moveTo(...P(-300,0));c.quadraticCurveTo(...P(0,500),...P(300,780));c.stroke();c.globalAlpha=1;tag(c,'the sun\'s path; six light stations along it',P(-280,40)[0],P(0,40)[1],'left',DN.ink===0?'#fff':'#fff');
+ const S=[['dawn_gate','The temple floor',0,0,8],['dawn_r1','The Long Light',0,120,40],['dawn_r2','The Waiting Room',0,260,14],['dawn_r3','The Open Hand',0,380,16],['dawn_r4','Making Light',60,470,30],['dawn_r5','Every Power',0,600,50],['dawn_r6','The Last Step',0,720,10],['dawn_keeper','The tomb hall (sunk 8 m)',0,740,18]];
+ c.strokeStyle='rgba(60,40,20,.6)';c.lineWidth=3;c.setLineDash([10,10]);c.beginPath();S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+ S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);c.fillStyle=i===7?hfa(DN.shadow,.5):hfa(DN.sun,.45);c.beginPath();c.arc(x,y,Math.max(8,q[4]*s),0,7);c.fill();c.strokeStyle=i===7?DN.rim:DN.gold;c.lineWidth=3;c.stroke();if(i>0&&i<7)dnStation(c,x-q[4]*s-20,y+10,10,1);tag(c,q[1],x+Math.max(8,q[4]*s)+16,y+(i===7?-14:6))});
+ const [ux,uy]=P(0,790);c.fillStyle=DN.stoneD;c.fillRect(ux-24,uy-30,48,22);tag(c,'Unanswered Hall, behind the tomb',ux+34,uy-14);
+ const tx=1240;c.fillStyle='rgba(30,24,16,.82)';c.fillRect(tx-30,60,1060,860);tag(c,'Walk order and what each site uses',tx+8,100);
+ const N=[['dawn_gate','DN_floor_temple: the NW temple floor opens into steps down'],['dawn_r1','DN_fx_sunband every 90 s, DN_fx_darkwind outside it'],['dawn_r2','DN_door_wait with the sand-glass; the shadow does not speak yet'],['dawn_r3','DN_hand_echo: take the light (power.dawnlight), or offer it up'],['dawn_r4','four dark gaps, DN_fx_lightpool, a Warden with a Thermal ward'],['dawn_r5','one callback room per power held; DN_pillar, DN_spring'],['dawn_r6','DN_light_edge; grammar page .9 under the step'],['dawn_keeper','DN_slot_roof, DN_seal_floor, DN_desk_echo, DN_gate_moon']];
+ N.forEach((n,i)=>{mono(c,n[0],tx,160+i*92,'left',DN.goldL,16);lb(c,n[1],tx,186+i*92,'left','400 18px "Source Sans 3",sans-serif','rgba(255,250,240,.88)')});
+ },'The walk runs south to north along the sun\'s path, from the temple floor to the tomb sunk at the centre of the Waste. Making Light sits 60 m off the line to the east. About 33 minutes on a first run. At night (the trial) the same plan holds seven sockets, one per power.');
+
+sec('s6','The tomb hall','dawn_keeper: radius 18 m, 14 high, sunk 8 m',1080,c=>{bands(c,0,0,W,1080,['#14110c','#1c1812']);
+ const cx=380,cy=520,s=14,r=18*s;c.fillStyle=DN.stoneD;c.beginPath();c.arc(cx,cy,r+22,0,7);c.fill();c.fillStyle=DN.stoneS;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
+ c.save();c.strokeStyle=hfa(DN.gold,.8);c.lineWidth=3;c.beginPath();c.arc(cx,cy,r*.55,0,7);c.stroke();c.beginPath();c.arc(cx,cy,r*.38,0,7);c.stroke();for(let i=0;i<7;i++){const a=i/7*6.28;c.beginPath();c.moveTo(cx+Math.cos(a)*r*.38,cy+Math.sin(a)*r*.38);c.lineTo(cx+Math.cos(a)*r*.55,cy+Math.sin(a)*r*.55);c.stroke()}c.restore();
+ c.save();c.globalCompositeOperation='lighter';c.fillStyle=hfa(DN.sun,.55);c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,r,-.35,-.1);c.fill();c.restore();c.strokeStyle=hfa(DN.goldL,.9);c.lineWidth=3;c.beginPath();c.arc(cx,cy,r*.85,-.05,.5);c.stroke();
+ for(let i=0;i<8;i++){const a=i/8*6.28+.2;c.fillStyle=DN.stone;c.beginPath();c.arc(cx+Math.cos(a)*(r-26),cy+Math.sin(a)*(r-26),14,0,7);c.fill()}
+ const pl=(x,z)=>[cx+x*s,cy-z*s];let [x,y]=pl(0,14);dnDesk(c,x+40,y+16,40);c.fillStyle='#fff';c.globalAlpha=.6;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.globalAlpha=1;tag(c,'the Echo at his desk',x+26,y-10);
+ [x,y]=pl(0,18);c.fillStyle=DN.gold;c.fillRect(x-40,y-30,80,14);tag(c,'moon gate (north)',x+50,y-20);
+ [x,y]=pl(0,-18);c.fillStyle=DN.shadow;c.fillRect(x-30,y-4,60,26);tag(c,'in from the Last Step',x-80,y+48);
+ tag(c,'sun shaft, swinging round every 60 s',cx-r,cy+r+70,'left',DN.goldL);tag(c,'gold seal inlay',cx-r*.5,cy+r*.62);lb(c,'Plan',40,60,'left','700 22px "Source Sans 3",sans-serif');
+ const vx=760,vw=1040,gy=880;c.save();c.beginPath();c.rect(vx,40,vw,1000);c.clip();c.fillStyle='#1a160f';c.fillRect(vx,40,vw,gy-40);
+ for(let i=0;i<5;i++){dnPillar(c,vx+40+i*vw/4.3,gy,40,18)}c.fillStyle=DN.stoneD;c.fillRect(vx,40,vw,60);c.fillStyle=DN.sunL;c.fillRect(vx+vw*.3,40,60,60);
+ dnMoonGate(c,vx+vw*.5,gy-20,70,'closed');c.fillStyle=DN.stoneS;c.fillRect(vx,gy,vw,200);dnSeal(c,vx+vw*.5,gy+60,vw*.4);
+ dnShaft(c,vx+vw*.38,gy+40,100,170,gy-60,1,-40);dnDesk(c,vx+vw*.82,gy+10,70);dwGhost(c,vx+vw*.76,gy+10,95,{crown:1,a:.6});
+ wardRings(c,vx+vw*.6,gy+70,190,7,2.6);kingsShadow(c,vx+vw*.6,gy+70,118);player(c,vx+vw*.3,gy+80,118);
+ c.restore();tag(c,'View from the south: the King\'s Shadow fights out of the light; the Echo writes at his desk',vx+8,30);
+ const ux=1860,uw=400,ug=820;c.fillStyle=DN.stoneD;c.fillRect(ux,80,uw,ug-80);c.fillStyle='#24201a';c.fillRect(ux+20,100,uw-40,ug-100);c.fillStyle=DN.stoneS;c.fillRect(ux,ug,uw,180);c.fillStyle=DN.sunL;c.fillRect(ux+uw*.45,100,40,30);dnShaft(c,ux+uw*.5,ug+20,130,90,ug-120,.35,0);
+ dwGhost(c,ux+uw*.5,ug+10,70,{kneel:0,crown:1,a:.0});c.fillStyle=hfa('#e8e2f4',.55);c.beginPath();c.ellipse(ux+uw*.5,ug+5,60,14,0,0,7);c.fill();c.beginPath();c.arc(ux+uw*.5-60,ug-2,12,0,7);c.fill();
+ kingsShadow(c,ux+uw*.82,ug+10,80);player(c,ux+uw*.25,ug+10,80);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=hfa('#ffe8b0',.9);c.lineWidth=4;c.beginPath();c.arc(ux+uw*.3,ug-90,40,-1,1);c.stroke();c.restore();
+ tag(c,'The Unanswered Hall (Wrath)',ux+8,60);mono(c,'stand between them and only parry',ux,ug+120,'left','rgba(255,250,240,.85)',14);mono(c,'for one full 60 s cycle',ux,ug+142,'left','rgba(255,250,240,.85)',14);
+ },'The hall is a round sunk chamber of white stone with the First King\'s seal inlaid in gold on the floor. One slot in the roof throws a shaft of sun that swings round the hall every 60 s; breaks only count in its light, and the King\'s Shadow pulls the fight into the dark. The Echo writes at his desk through the whole fight. The moon gate stands at the north wall. Right: the Unanswered Hall, where the Echo sleeps on the floor and the player must only parry until the light comes round.');
+
+sec('s7','King\'s Shadow: phases and the win','seven-colour adapting ward, three re-forms; the last phase is blade and parry',680,c=>{bands(c,0,0,W,680,DK);const pw=W/5;
+ const P=[['Phase 0: shadow step','"Behind you."',1],['Phase 1: crown fall','"Kneel to the crown."',1],['Phase 2: eclipse','"No light. Just us."',0],['Phase 3: last order','ward gone: blade and parry',2],['Win','a seal line finished; the gate opens',3]];
+ P.forEach((p,i)=>{const x0=i*pw,gy=560;c.save();c.beginPath();c.rect(x0+8,8,pw-16,664);c.clip();c.fillStyle=i===2?'#050508':'#1a160f';c.fillRect(x0,0,pw,gy);c.fillStyle=DN.stoneS;c.fillRect(x0,gy,pw,120);
+  if(i!==2)dnShaft(c,x0+pw*.3,gy+20,0,110,gy,i===4?1:.8,-20);
+  if(i===0){wardRings(c,x0+pw*.35,gy+20,140,7,1);kingsShadow(c,x0+pw*.35,gy+20,80);c.save();c.globalAlpha=.35;kingsShadow(c,x0+pw*.78,gy+20,80);c.restore();player(c,x0+pw*.55,gy+20,80);tag(c,'steps through dark to behind you',x0+24,gy-420)}
+  if(i===1){wardRings(c,x0+pw*.65,gy+20,140,7,2);kingsShadow(c,x0+pw*.65,gy+20,80);c.fillStyle=DN.shadow;c.beginPath();c.ellipse(x0+pw*.3,gy+30,70,18,0,0,7);c.fill();c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#b0182c';c.lineWidth=4;c.beginPath();c.ellipse(x0+pw*.3,gy+30,80,22,0,0,7);c.stroke();c.restore();{const qx=x0+pw*.3,qy=gy-250;c.fillStyle=DN.shadow;c.beginPath();c.moveTo(qx-34,qy+16);c.lineTo(qx-34,qy-6);c.lineTo(qx-18,qy+4);c.lineTo(qx,qy-14);c.lineTo(qx+18,qy+4);c.lineTo(qx+34,qy-6);c.lineTo(qx+34,qy+16);c.fill();c.strokeStyle=DN.rim;c.lineWidth=2;c.stroke();tag(c,'the crown falls here',qx-70,qy-40,'left','#ffb0b8')}player(c,x0+pw*.12,gy+20,80)}
+  if(i===2){wardRings(c,x0+pw*.6,gy+20,140,7,3);kingsShadow(c,x0+pw*.6,gy+20,80);dnLightPool(c,x0+pw*.28,gy+30,90);player(c,x0+pw*.28,gy+20,80,{pose:'cast',power:DLP});tag(c,'the shaft goes out: make your own light',x0+24,gy-420)}
+  if(i===3){kingsShadow(c,x0+pw*.62,gy+20,80);player(c,x0+pw*.32,gy+20,80,{pose:'ready'});c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#ffe8b0';c.lineWidth=5;c.beginPath();c.arc(x0+pw*.42,gy-100,40,-1,1);c.stroke();c.restore()}
+  if(i===4){dnMoonGate(c,x0+pw*.62,gy+10,50,'open');dnDesk(c,x0+pw*.22,gy+20,50);dwGhost(c,x0+pw*.14,gy+20,70,{crown:1,a:.6});player(c,x0+pw*.4,gy+20,80);dnSeal(c,x0+pw*.5,gy+70,pw*.35)}
+  c.restore();tag(c,p[0],x0+34,50);mono(c,p[1],x0+26,82,'left','rgba(255,250,240,.85)');c.fillStyle=p[2]===0?DN.rim:DN.sun;c.fillRect(x0+26,96,60,10)});
+ },'The ward has seven colours and re-forms three times, each time against the power that broke it ("That won\'t reach me twice."). Phase 0 adds the shadow step, phase 1 the crown fall (a crimson perilous ring where the crown lands), phase 2 the eclipse, which puts the shaft out so only the player\'s own Dawnlight shows the floor. In phase 3 the ward is gone and it is blade and parry. On the Shadow path he greets the player as kin; the hall and phases stay the same, and the player\'s pools are dark.');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

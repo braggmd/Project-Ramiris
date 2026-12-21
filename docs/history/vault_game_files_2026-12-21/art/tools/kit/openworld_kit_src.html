@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open World Element Pieces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Open-world element pieces v1 · DRAFT</div><h1>Open World Element Pieces</h1>
+<p class="lede">How the open world's buildings and camps look when the world chemistry acts on them: what burns, what breaks, what carries current and what freezes, region by region, and how fire, ice, live water and steam read in each weather and at each time of day. Rules follow the built game's world chemistry (one rule per material), so every timber piece burns the same way everywhere; the regions change only the look.</p></header>
+<nav><a href="#s0">Materials key</a><a href="#s1">Crowns</a><a href="#s2">Northern woods</a><a href="#s3">The lake</a><a href="#s4">Foothills</a><a href="#s5">Azure coast</a><a href="#s6">The Veil</a><a href="#s7">Camps</a><a href="#s8">Weather and day</a></nav>
+<div id="list"></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/systems/World_chemistry_v1_OPTION.md (materials, rain, lightning, the law), Claude/systems/Aqua_Thrum_chemistry_levels_v1_OPTION.md (sludge, conduction), Claude/systems/Regions_and_open_world_v1_OPTION.md and data/world/overworld.json (regions, weather, the raider cycle). Element sandbox screenshot in project files v9-elements.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*OW*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(16,14,20,.8)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+function wrap(c,t,x,y,mw,lh=20,f='400 15px "Source Sans 3",sans-serif',col='rgba(255,250,240,.8)'){c.font=f;c.fillStyle=col;c.textAlign='left';let line='';t.split(' ').forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);y+=lh;line=w}else line=tt});if(line)c.fillText(line,x,y)}
+const W=2300;const DK=['#121418','#181b20'];
+const SECS=[];function sec(id,title,tg,H,draw,notes){SECS.push({id,title,tag:tg,H,draw,notes})}
+function cell(c,x,y,w,h,P,f){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();owSky(c,x,y,w,h*.75,P);owLand(c,x,y+h*.75,w,h*.25,P);f(x+w/2,y+h*.8);c.restore()}
+function rowsGrid(c,P,rows,x0,y0,cw,ch){rows.forEach((r,ri)=>{const y=y0+ri*(ch+70);tag(c,r[0],x0+8,y-12);r[1].forEach((s,i)=>{const x=x0+i*(cw+14);cell(c,x,y,cw,ch,P,(cx,cy)=>r[2](s,cx,cy));mono(c,s,x+cw/2,y+ch+22,'center','rgba(255,250,240,.85)',14)})})}
+
+const K=40,PC=REG.crowns;
+sec('s0','Materials key','one rule per material, everywhere; shown in the Crowns palette',2320,c=>{bands(c,0,0,W,2320,DK);
+ const rows=[
+  ['Timber (hut)','charged Pyre or fire beside it; wet timber will not catch',['whole','burning','burnt','broken','wet: won\'t catch'],(s,x,y)=>owHut(c,x,y,K*.9,PC,{'wet: won\'t catch':'wet'}[s]||s)],
+  ['Cloth (tent)','catches at a touch of heat and burns fast',['whole','burning','burnt','broken'],(s,x,y)=>owTent(c,x,y,K,PC,s)],
+  ['Rope (bridge)','burns through in 1.5 s, or any blade; drops what it held',['whole','burning','cut'],(s,x,y)=>owRopeBridge(c,x,y-K*.4,K*.9,PC,s)],
+  ['Rebuilt stone (wall)','blast, heavy hit, charged Thrum; heat only scorches',['whole','scorched','cracked','broken'],(s,x,y)=>owWall(c,x,y,K,PC,s)],
+  ['Metal (rail fence)','carries shock to all touching metal and the ground under it; frost makes it brittle 8 s',['whole','live','brittle','shattered'],(s,x,y)=>owFence(c,x,y,K,PC,s)],
+  ['Crystal (crate)','stores shock and heat, glows cyan as it fills, blows past its limit; frost drains it',['dim','charging','full','blown'],(s,x,y)=>owCrystal(c,x,y,K*1.1,s)],
+  ['Glass (window)','any push, blast or ring',['whole','shattered'],(s,x,y)=>owGlass(c,x,y,K*1.1,PC,s)],
+  ['Ice','heat melts it, blasts and Thrum shatter it, frost mends it; never carries',['whole','melting','shattered'],(s,x,y)=>owIce(c,x,y,K,s)],
+  ['Grass and brush','a tap of Pyre lights it, spreads ~1 m/s, ash grows back in 3 min',['green','burning','ash','wet'],(s,x,y)=>owGrass(c,x-K*2.5,y,K*5,K,PC,s)],
+  ['Water','freezes to a walkable sheet ~45 s; the whole pool goes live; heat makes steam',['still','frozen','live','steam'],(s,x,y)=>owWater(c,x-K*2.6,y-K*.6,K*5.2,K*.8,REG.lake,s)],
+  ['Sludge','burns off smoky, Aqua washes it clean, never carries; oiled bodies flash',['slick','burning','clean'],(s,x,y)=>owSludge(c,x-K*2,y-K*.2,K*4,K*.35,s)]];
+ const cw=330,ch=150;rows.forEach((r,ri)=>{const y=60+ri*205;tag(c,r[0],48,y+20);wrap(c,r[1],40,y+50,440);r[2].forEach((s,i)=>{const x=520+i*(cw+14);cell(c,x,y,cw,ch,PC,(cx,cy)=>r[3](s,cx,cy));mono(c,s,x+cw/2,y+ch+22,'center','rgba(255,250,240,.85)',14)})});
+ },'Read the key once and every region below follows it. Fire is three orange bands with a hot glow and grey smoke; burnt is black frames over an ash heap with embers. Live metal and live water get violet arcs and a violet glow (Volt\'s colour), brittle metal a frost rim, charged crystal a cyan glow. Ancient (Inheritance) stone never breaks and is not shown here; its glyphs glow under Dawnlight.');
+
+var c;function regionSec(id,key,title,tagT,vign,rows,notes){const P=REG[key];sec(id,title,tagT,960,cc=>{window.c=cc;const c=cc;bands(c,0,0,W,960,DK);
+ c.save();c.beginPath();c.rect(30,40,640,560);c.clip();owSky(c,30,40,640,400,P);owLand(c,30,440,640,160,P);vign(c,P);c.restore();tag(c,P.name,46,70);
+ [P.sky[0],P.ground[1],P.timber,P.roof,P.stone,P.cloth,P.metal,P.accent].forEach((h,j)=>{c.fillStyle=h;c.fillRect(30+j*80,630,70,30);mono(c,h,30+j*80+35,684,'center','rgba(255,250,240,.7)',12)});
+ rowsGrid(c,P,rows,720,70,260,150)},notes)}
+
+regionSec('s1','crowns','Verdant Crowns','woodland range by the city; quarry crews and the observatory',(c,P)=>{owCrane(c,200,560,K,P);owHut(c,420,560,K,P);owWall(c,600,560,K*.8,P,'cracked');owFence(c,130,600,K*.8,P,'live');owGrass(c,30,600,640,K,P);owGrass(c,330,600,200,K,P,'burning')},
+ [['Quarry crane (timber, rope, stone block)',['whole','burning','dropped'],(s,x,y)=>owCrane(c,x-K*1.4,y,K*.8,REG.crowns,s)],['Crew hut (timber, slate roof)',['whole','burning','burnt','broken'],(s,x,y)=>owHut(c,x,y,K*.8,REG.crowns,s)],['Observatory rail (brass)',['whole','live','brittle','shattered'],(s,x,y)=>owFence(c,x,y,K*.8,REG.crowns,s)],['Crystal lamp crate',['dim','charging','full','blown'],(s,x,y)=>owCrystal(c,x,y,K,s)]],
+ 'The Crowns are the first open land: quarry cranes, crew huts with slate roofs, and the Aetherium Observatory\'s brass rails. Burning a crane\'s rope drops its stone block, which is the region\'s signature trick. The brass rails carry current along the observatory road.');
+regionSec('s2','woods','Northern woods (Whispering Groves)','buffer woodland; Grove Wardens; Chime Storms',(c,P)=>{for(let i=0;i<6;i++){c.fillStyle=P.ground[2];c.fillRect(60+i*110,200,26,400);c.fillStyle=P.roof;c.beginPath();c.arc(73+i*110,200,70,0,7);c.fill()}owHut(c,300,560,K,P);owRopeBridge(c,520,470,K*.8,P);owChime(c,120,580,K,'ringing');owTent(c,580,590,K*.8,P)},
+ [['Warden lodge (timber, moss roof)',['whole','wet','burning','burnt'],(s,x,y)=>owHut(c,x,y,K*.8,REG.woods,s)],['Rope bridge',['whole','burning','cut'],(s,x,y)=>owRopeBridge(c,x,y-K*.5,K*.8,REG.woods,s)],['Hide tent',['whole','burning','burnt'],(s,x,y)=>owTent(c,x,y,K,REG.woods,s)],['Chime post (metal chimes)',['still','ringing','live'],(s,x,y)=>owChime(c,x,y,K*.9,s)]],
+ 'The Groves are timber and rope among close trees, so fire is the big risk and the big tool here. During a Chime Storm everything is wet (lodges will not catch) and the metal chime posts ring; a Volt cast on a chime post goes live. Rope bridges burn through and drop.');
+regionSec('s3','lake','The lake (Twin Mirrors)','the city\'s water, with the dam',(c,P)=>{owWater(c,30,470,640,130,P,'still');owWater(c,330,470,200,130,P,'frozen');owSluiceDam(c,200,470,K,P,'closed');owStilt(c,540,470,K*.8,P);owGrass(c,30,470,120,K,P,'burning')},
+ [['Dam sluice gate (iron in stone)',['closed','live','brittle','open'],(s,x,y)=>owSluiceDam(c,x,y,K*.6,REG.lake,s)],['Fishing hut on stilts',['whole','burning','broken'],(s,x,y)=>{owWater(c,x-K*3,y-K*.2,K*6,K*.6,REG.lake);owStilt(c,x,y,K*.8,REG.lake,s)}],['Lake water',['still','frozen','live','steam'],(s,x,y)=>owWater(c,x-K*3,y-K*.8,K*6,K*1,REG.lake,s)],['Reed beds',['green','burning','ash','wet'],(s,x,y)=>owGrass(c,x-K*3,y,K*6,K*1.4,REG.lake,s)]],
+ 'The lake is the one place where a single spark reaches far: the whole connected water goes live, and the dam\'s iron gate carries it into the stone at its foot. Frozen, the lake is a road for about 45 s and carries nothing. The reed beds at the shore burn like brush.');
+regionSec('s4','foothills','Foothills (the ice range)','hermits and ice cutters; blizzards',(c,P)=>{for(let i=0;i<4;i++){c.fillStyle=i%2?'#d8e2ec':'#c0ccd8';c.beginPath();c.moveTo(30+i*170,440);c.lineTo(110+i*170,200+i*20);c.lineTo(230+i*170,440);c.fill()}owHut(c,220,560,K,P,'whole',{snow:1});owIce(c,440,560,K*.8);owIce(c,520,560,K*.6);owFence(c,600,580,K*.6,P,'brittle')},
+ [['Hermit hut (snow roof)',['whole','burning','burnt'],(s,x,y)=>owHut(c,x,y,K*.8,REG.foothills,s,{snow:s==='whole'})],['Cut ice blocks',['whole','melting','shattered'],(s,x,y)=>{owIce(c,x-K*.6,y,K*.6,s);owIce(c,x+K*.6,y,K*.5,s)}],['Sled rails (iron)',['whole','brittle','shattered'],(s,x,y)=>owFence(c,x,y,K*.8,REG.foothills,s)],['Stone windbreak',['whole','cracked','broken'],(s,x,y)=>owWall(c,x,y,K*.9,REG.foothills,s)]],
+ 'Snow covers everything, so fire melts its way down: a burning hut drops its snow first, and the ground under it turns to mud that comes back to snow later. Frost is everywhere here, so iron sled rails are often already brittle; one hit shatters them. Ice blocks are the cutters\' trade and melt into the only water in the hills.');
+regionSec('s5','azure','Azure coast and the Shallows','port town at the river mouth, Reefborn stilt houses, tide flats',(c,P)=>{owWater(c,30,440,640,160,P,'still');owStilt(c,180,470,K*.9,P);owAwning(c,420,470,K*.8,P);owFence(c,600,470,K*.6,P,'live');owSludge(c,300,560,140,16)},
+ [['Stilt house (planks on posts)',['whole','burning','broken'],(s,x,y)=>{owWater(c,x-K*3,y-K*.2,K*6,K*.6,REG.azure);owStilt(c,x,y,K*.8,REG.azure,s)}],['Sail awning (cloth on posts)',['whole','burning','fallen'],(s,x,y)=>owAwning(c,x,y,K*.9,REG.azure,s)],['Mooring rail and chain (iron)',['whole','live','brittle'],(s,x,y)=>owFence(c,x,y,K*.8,REG.azure,s)],['Sludge slick on the flats',['slick','burning','clean'],(s,x,y)=>owSludge(c,x-K*2,y-K*.2,K*4,K*.35,s)]],
+ 'On the coast everything stands in or over water, so the tide decides how far a spark goes: from half tide up the flats are one pool. Sails are cloth and go up at a touch; an awning comes down when its last post goes. Sludge slicks from the Mender\'s lines burn smoky and wash clean with Aqua.');
+regionSec('s6','veil','Verdant Veil','twilight forest, canopy villages; Veil Storms',(c,P)=>{for(let i=0;i<5;i++){c.fillStyle='#4a4a52';c.fillRect(60+i*140,120,36,480);c.fillStyle=P.roof;c.beginPath();c.arc(78+i*140,140,90,0,7);c.fill()}c.fillStyle=P.timber;c.fillRect(160,360,260,14);owHut(c,290,360,K*.8,P);owShrine(c,560,580,K,P,'ringing');owGrass(c,30,600,640,K,P);owLive(c,56,300,44,300,7,.8)},
+ [['Canopy hut (timber on a platform)',['whole','burning','burnt'],(s,x,y)=>{c.fillStyle=REG.veil.timber;c.fillRect(x-K*2,y-K*1.2,K*4,K*.2);owHut(c,x,y-K*1.2,K*.6,REG.veil,s)}],['Cracked Cult shrine (rebuilt stone)',['whole','ringing','broken'],(s,x,y)=>owShrine(c,x,y,K*.9,REG.veil,s)],['Iron-bark trunk (counts as metal)',['still','live'],(s,x,y)=>{c.fillStyle='#4a4a52';c.fillRect(x-K*.5,y-K*3.4,K,K*3.4);if(s==='live')owLive(c,x-K*.6,y-K*3.4,K*1.2,K*3.4,23)}],['Leaf litter',['dry','burning','ash','wet'],(s,x,y)=>owGrass(c,x-K*3,y,K*6,K*.8,REG.veil,{dry:'green'}[s]||s)]],
+ 'The Veil is dark, so fire and live current are the brightest things in it and read from far off. Iron-bark trunks count as metal and never burn, so a spark on one makes it live; the canopy huts between them are timber and do burn. A charged Thrum ring breaks the cracked Cult shrines. During a Veil Storm the trees move, and everything is wet.');
+
+sec('s7','Camps and the settlement cycle','raider camps in every region; settlements move round the cycle until their raider party is wiped out',780,c=>{bands(c,0,0,W,780,DK);const P=REG.crowns,pw=W/5;
+ const S=[['thriving','full fields, open stalls'],['watched','scouts on a ridge at dusk'],['raided','that night: 6 to 10 raiders'],['burned','black frames, survivors gone'],['rebuilding','scaffolds and a work list']];
+ S.forEach((s,i)=>{const x0=i*pw;c.save();c.beginPath();c.rect(x0+8,60,pw-16,460);c.clip();owSky(c,x0,60,pw,340,P,i===1?'dusk':i===2?'night':'day');owLand(c,x0,400,pw,120,P,i===1?'dusk':i===2?'night':'day');
+  const st=i===2?'burning':i===3?'burnt':'whole';owHut(c,x0+pw*.35,470,K*.9,P,st);owTent(c,x0+pw*.72,480,K*.8,P,st);owGrass(c,x0,500,pw,K,P,i===3?'ash':i===2?'burning':'green');
+  if(i===1){for(let j=0;j<3;j++){c.fillStyle='#1a1418';c.fillRect(x0+40+j*30,300-j*4,10,26);c.beginPath();c.arc(x0+45+j*30,294-j*4,6,0,7);c.fill()}}
+  if(i===4){c.strokeStyle='#c8a878';c.lineWidth=4;for(let j=0;j<4;j++){c.beginPath();c.moveTo(x0+pw*.2+j*30,470);c.lineTo(x0+pw*.2+j*30,330);c.stroke()}c.beginPath();c.moveTo(x0+pw*.18,360);c.lineTo(x0+pw*.2+100,360);c.stroke();c.fillStyle='#efe4c8';c.fillRect(x0+pw*.7,400,40,50)}
+  c.restore();tag(c,s[0],x0+24,46);mono(c,s[1],x0+16,550,'left','rgba(255,250,240,.85)',14)});
+ const y2=600;tag(c,'Raider camp pieces (any region)',48,y2);['whole','burning','burnt','broken'].forEach((s,i)=>{const x=520+i*420;cell(c,x,y2-30,400,150,P,(cx,cy)=>{owStockade(c,cx-K*1.2,cy,K*.8,P,s);owTent(c,cx+K*2.4,cy,K*.8,P,s)});mono(c,s,x+200,y2+142,'center','rgba(255,250,240,.85)',14)});
+ },'Raider camps are cloth tents and timber stockades in every region, so they burn and break the same everywhere. Settlements go round thriving, watched, raided, burned and rebuilding on the city clock; a raid the player drives off skips the burn. Fire the player starts that spreads to a stockade is still the player\'s arson, so the law sees it if a witness does.');
+
+sec('s8','Weather and day under the elements','one field, one pond, one hut; the four main effects in each light',1560,c=>{bands(c,0,0,W,1560,DK);const P=REG.crowns,cw=470,ch=190;
+ const COLS=['Fire (Pyre)','Ice (Hoarfrost)','Live water (Volt)','Steam (Pyre on water)'];COLS.forEach((t,i)=>tag(c,t,330+i*(cw+16)+8,40));
+ const ROWS=[['Clear day','day','',''],['Dusk','dusk','',''],['Night','night','fire is the brightest thing; live water glows',''],['Rain','day','rain','no new outdoor fires; fires burn out 3x faster; under a roof still burns'],['Lightning storm','dusk','storm','lightning: shock plus heat at one spot; tall wet things'],['Blizzard (foothills)','day','snow','fire melts snow to mud; ice lasts; blizzard hides you']];
+ ROWS.forEach((r,ri)=>{const y=70+ri*(ch+58);tag(c,r[0],48,y+30);if(r[3])wrap(c,r[3],40,y+62,270,19,'400 14px "Source Sans 3",sans-serif');
+  COLS.forEach((t,ci)=>{const x=330+ci*(cw+16);c.save();c.beginPath();c.rect(x,y,cw,ch);c.clip();const tod=r[1];
+   const PP=r[2]==='snow'?REG.foothills:P;owSky(c,x,y,cw,ch*.7,PP,tod);if(r[2]==='rain'||r[2]==='storm'){c.fillStyle='rgba(60,70,90,.45)';c.fillRect(x,y,cw,ch*.7)}owLand(c,x,y+ch*.7,cw,ch*.3,PP,tod);
+   const gy=y+ch*.78;owWater(c,x+cw*.55,gy-6,cw*.42,ch*.16,REG.lake,ci===1?'frozen':ci===2?'live':ci===3?'steam':'still');owHut(c,x+cw*.2,gy,26,PP,ci===0&&r[2]!=='rain'?'burning':'whole',{snow:r[2]==='snow'});
+   if(ci===0){owGrass(c,x,gy+10,cw*.5,30,PP,r[2]==='rain'?'wet':'burning')}else owGrass(c,x,gy+10,cw*.5,30,PP,r[2]==='rain'?'wet':'green');
+   if(ci===1){owIce(c,x+cw*.48,gy,16)}
+   if(r[2]==='storm'){voltArc(c,[[x+cw*.75,y],[x+cw*.72,y+ch*.4],[x+cw*.78,gy-6]],ri*5+ci,1);c.save();c.globalCompositeOperation='lighter';G(c,x+cw*.76,gy,60,'#C77DFF',.5);c.restore()}
+   if(r[2]==='rain'||r[2]==='storm')owRain(c,x,y,cw,ch,.7,ri*9+ci);
+   if(r[2]==='snow'){const R=rng(ci+40);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<120;i++)c.fillRect(x+R()*cw,y+R()*ch,3,3);if(ci===0){c.fillStyle='#5a4a3a';c.beginPath();c.ellipse(x+cw*.25,gy+12,cw*.22,8,0,0,7);c.fill()}}
+   if(tod==='night'){c.fillStyle='rgba(6,8,20,.35)';c.fillRect(x,y,cw,ch);if(ci===0){c.save();c.globalCompositeOperation='lighter';G(c,x+cw*.25,gy-10,cw*.35,'#ff8a2e',.55);c.restore()}if(ci===2){c.save();c.globalCompositeOperation='lighter';G(c,x+cw*.76,gy,cw*.3,'#C77DFF',.5);c.restore()}}
+   if(r[2]==='rain'&&ci===0){tag(c,'rain: the grass will not light',x+12,y+28,'left','#ffd27a')}
+   c.restore()})});
+ },'Effects keep their colours in every light so the player always reads them: fire orange, ice pale blue, live current violet, steam white. At dusk and night the scene darkens but fire and live water stay full strength and light their surroundings, so a burning hut is a beacon and a live pond glows. Rain stops new outdoor fires and shortens old ones, and wet ground then carries current within 8 m. In a lightning storm, bolts strike tall wet things and light dry fuel. In the foothills\' blizzard, fire melts snow to mud and ice holds longest.');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

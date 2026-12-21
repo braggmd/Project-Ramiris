@@ -1,0 +1,131 @@
+From f291be827c04deda691ce899718ac9503c949e59 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 20:24:47 +0000
+Subject: [PATCH] Act 1 region quest fights get their steps at the quests
+ thread's new places (first lamp, wolf track, toll house); toll house codex
+ line reworded [DRAFT - Claude, story thread]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVDx7GYnqFbsXKTeeFx
+---
+ data/quests/q_region_crowns.json |  8 ++++++++
+ data/quests/q_region_groves.json |  8 ++++++++
+ data/quests/q_region_ice.json    |  8 ++++++++
+ data/text/world_codex.json       | 12 ++++++------
+ 4 files changed, 30 insertions(+), 6 deletions(-)
+
+diff --git a/data/quests/q_region_crowns.json b/data/quests/q_region_crowns.json
+index 81f71a0b..76dd678c 100644
+--- a/data/quests/q_region_crowns.json
++++ b/data/quests/q_region_crowns.json
+@@ -46,6 +46,14 @@
+         "scene:rq_crowns_4"
+       ]
+     },
++    {
++      "id": "fight_sq_region_crowns",
++      "goal": "Walk the survey line to the first lamp.",
++      "done": [
++        "fight:enc_sq_region_crowns"
++      ],
++      "where": "cr_first_lamp"
++    },
+     {
+       "id": "s5",
+       "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+diff --git a/data/quests/q_region_groves.json b/data/quests/q_region_groves.json
+index b37f4031..c48b140a 100644
+--- a/data/quests/q_region_groves.json
++++ b/data/quests/q_region_groves.json
+@@ -48,6 +48,14 @@
+         "scene:rq_groves_4"
+       ]
+     },
++    {
++      "id": "fight_sq_region_groves",
++      "goal": "Follow the chime past the wolves.",
++      "done": [
++        "fight:enc_sq_region_groves"
++      ],
++      "where": "gr_wolf_track"
++    },
+     {
+       "id": "s5",
+       "goal": "Bring the found Shards to the Matron. This step is the Grove Wardens' Errand and opens their Test (faction line)",
+diff --git a/data/quests/q_region_ice.json b/data/quests/q_region_ice.json
+index 404c541f..6a5200b9 100644
+--- a/data/quests/q_region_ice.json
++++ b/data/quests/q_region_ice.json
+@@ -46,6 +46,14 @@
+         "scene:rq_ice_4"
+       ]
+     },
++    {
++      "id": "fight_sq_region_ice",
++      "goal": "Find who emptied the toll house.",
++      "done": [
++        "fight:enc_sq_region_ice"
++      ],
++      "where": "ic_toll_house"
++    },
+     {
+       "id": "s5",
+       "goal": "The old debt. Pay Brannoch's toll from your own goods (good), let the cutters argue it out (neither), or take the cutters' ice and sell it in the city (evil)",
+diff --git a/data/text/world_codex.json b/data/text/world_codex.json
+index 7b43e153..93a8d7be 100644
+--- a/data/text/world_codex.json
++++ b/data/text/world_codex.json
+@@ -808,7 +808,7 @@
+     "rumour": "map.w_riders_camp=heard",
+     "codex": "map.w_riders_camp>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "w_menders_lab",
+@@ -821,7 +821,7 @@
+     "rumour": "map.w_menders_lab=heard",
+     "codex": "map.w_menders_lab>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "cr_first_lamp",
+@@ -834,7 +834,7 @@
+     "rumour": "map.cr_first_lamp=heard",
+     "codex": "map.cr_first_lamp>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "gr_wolf_track",
+@@ -847,20 +847,20 @@
+     "rumour": "map.gr_wolf_track=heard",
+     "codex": "map.gr_wolf_track>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   },
+   {
+    "id": "ic_toll_house",
+    "name": "The empty toll house",
+    "kind": "site",
+    "region": "ice_range",
+-   "codex": "A stone toll house on the road up into the range. The fire is cold, the tools are on their hooks, and nobody is home.",
++   "codex": "A stone toll house on the road up into the range. The fire is cold and the tools hang on their hooks. Nobody is home.",
+    "rumour": null,
+    "gates": {
+     "rumour": "map.ic_toll_house=heard",
+     "codex": "map.ic_toll_house>=visited"
+    },
+-   "draft": "quests thread 12/04; the story thread owns the wording"
++   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+   }
+  ],
+  "waystones": [
+-- 
+2.43.0
+

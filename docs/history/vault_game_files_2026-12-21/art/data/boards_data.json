@@ -1,0 +1,1006 @@
+[
+ {
+  "id": "L1",
+  "name": "The family flat",
+  "when": "Origin night, 0:00 \u00b7 Loving family origin",
+  "brief": [
+   "Two small rooms under the eaves, about 10 \u00d7 8 m in all, 4 m to the ridge. Plaster walls, dark timber beams, one window looking out on the festival lamps.",
+   "Warmth comes from the iron stove (the first echo of Pyre) and one table lamp. The window is the only cool light.",
+   "A child-height world: the table and stools are what the child climbs, so keep their tops at 0.75 m and 0.45 m."
+  ],
+  "sw": [
+   "#D8CCB4",
+   "#655A48",
+   "#2B2D3A",
+   "#E8B060",
+   "#D89040",
+   "#9A5B43"
+  ],
+  "assets": [
+   "ENV_flat_shell",
+   "PR_flat_stove",
+   "PR_flat_table_set",
+   "NPC_family_parents"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__flat.jpg",
+    "t": "Family flat (origin night)",
+    "d": "Two rooms under the eaves: the table, the parents' bed, the stove and a window full of festival lamps. Lived-in, warm and small, so the night outside feels big.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "ramiris_slice_environments__flat.jpg",
+    "t": "The family flat (Origin night)",
+    "d": "A two-room upper flat off the Ring. Warm key light from the iron stove, soft fill from a crystal wall light, and the festival glow through the window. The rug carries the household rust that becomes the player's scarf.",
+    "src": [
+     "Slice Environments",
+     "https://claude.ai/artifact/WL9EYf4rM8mMciNu8dVr2t"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L2",
+  "name": "The Lumen Ring at the Festival",
+  "when": "Festival, speech, Cascade and escape, 0:02 to 0:26 \u00b7 teen job, 0:48",
+  "brief": [
+   "The chosen design: the Lamp Wheel plaza with the ancient Lumen pillar at its centre, inside the raised Halo ring (184 m across, 14 m up on arches). Eight spoke streets pass under the arches. The church is to the north and the main station to the south on one axis.",
+   "Two layers: the pillar and the Halo are Inheritance (seamless pale stone, glowing). Everything else is Rebuilt brick, timber, slate and iron.",
+   "Festival dressing: low stalls at the child climb height of 1.2 m, the Dais, the bell post, the cart with a crawl space, lantern strings. At the Cascade the grates burst and the lamp row goes dark down one side.",
+   "Budget hot spot: the crowd. Follow the crowd LOD rule (full rig under 25 m, impostors beyond 60 m)."
+  ],
+  "sw": [
+   "#E8E2D2",
+   "#8A4E3A",
+   "#4A4E63",
+   "#655A48",
+   "#E8B060",
+   "#6D6559"
+  ],
+  "assets": [
+   "LM_ring_pillar",
+   "LM_ring_halo",
+   "KT_ring_arcade",
+   "KT_street_house",
+   "PR_fest_stall",
+   "PR_fest_dais",
+   "PR_fest_cart_gap",
+   "PR_fest_bellpost",
+   "PR_lamp_post",
+   "PR_fest_lanterns",
+   "PR_street_grate",
+   "NPC_ring_folk",
+   "CR_crowd_kit",
+   "NPC_hooded_child"
+  ],
+  "imgs": [
+   {
+    "fn": "lumen_ring_options__v0.jpg",
+    "t": "The chosen Lumen Ring: Lamp Wheel inside the Halo",
+    "d": "Round arcade plaza with the Lumen pillar inside the raised Halo; eight spoke streets under the arches",
+    "src": [
+     "Lumen Ring options",
+     null
+    ],
+    "wide": true
+   },
+   {
+    "fn": "lucendra_landmarks__ring.jpg",
+    "t": "The Lumen Ring",
+    "d": "The oldest part of the city. An arcade plaza around the ancient Lumen pillar, inside the halo viaduct: about 184 m across and 14 m up, with a walkway on top and a warm glow along its underside. Eight spoke streets run out through it.",
+    "src": [
+     "Lucendra Landmarks",
+     "https://claude.ai/artifact/MCEG9qFptLipzAH8PALmzb"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_slice_environments__plaza.jpg",
+    "t": "The Festival plaza (the Lumen Ring at the Equinox)",
+    "d": "Pale sandstone ring, the Dais in King's blue with the crawl-gap under it, stall awnings in four dyes, household bunting, street lamps and the bell for the bell game.",
+    "src": [
+     "Slice Environments",
+     "https://claude.ai/artifact/WL9EYf4rM8mMciNu8dVr2t"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_places__festival.jpg",
+    "t": "Festival pieces",
+    "d": "From left to right: the bell post (a pebble rings it and turns a Guard), stall roofs to run along (child tag), the lamp row that goes dark down one side, the collapsed stall, and the crawl space under a cart (the child is hiding there).",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lumen_ring_crowds__street.jpg",
+    "t": "The Lumen Ring at street level",
+    "d": "Standing in the plaza at dusk: the Lumen pillar in the middle, rings worn into the paving, market stalls under coloured canvas, and the arcade ring of lit shop fronts with striped awnings. The halo viaduct glows above the roofs behind. The crowd is the kit below, mixed: every job and age.",
+    "src": [
+     "Lumen Ring Crowds",
+     "https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lumen_ring_crowds__ages.jpg",
+    "t": "Crowd kit: age stages",
+    "d": "The Blend proportions at four ages, shown on two outfits (a merchant and a Warrenrow day hand). Children about 0.62 of adult height, teens 0.88, elders a little shorter with a slight stoop and grey hair. Skin tones cycle through five so a crowd never repeats a face next to itself.",
+    "src": [
+     "Lumen Ring Crowds",
+     "https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lumen_ring_crowds__jobs.jpg",
+    "t": "Crowd kit: jobs",
+    "d": "Twelve readable jobs, each tied to a home district or region: Guard, merchant, porter, works hand, scholar, House family, church, day hand, farmer, sailor, Windborne rider and Rabbit Folk. Each is one silhouette cue plus one colour (tabard, apron, pack, cloak, shawl, sash) so they read at street distance.",
+    "src": [
+     "Lumen Ring Crowds",
+     "https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lumen_ring_crowds__districts.jpg",
+    "t": "Crowd kit: district colours",
+    "d": "Each district dresses its people in its own three colours, matching its roofs and walls: Warrenrow browns, Veinworks soot greys, Crown Terraces plum and gold, Inkward ink blue and parchment, Dustveil sand and ochre. Crowds mix near the Ring and sort out toward the edges.",
+    "src": [
+     "Lumen Ring Crowds",
+     "https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lucendra_landmarks__quarters.jpg",
+    "t": "Three quarters, street level",
+    "d": "Left to right: Warrenrow (small, crowded, washing lines), Veinworks (tall soot-dark works and stacks), and the Crown Terraces (pale stone, blue roofs, trees). Each district keeps one roof colour and one wall colour so a screenshot tells you where you are.",
+    "src": [
+     "Lucendra Landmarks",
+     "https://claude.ai/artifact/MCEG9qFptLipzAH8PALmzb"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L3",
+  "name": "The Citadel stair",
+  "when": "The first fight, 0:26",
+  "brief": [
+   "The Citadel is a castle on a raised hill west of the city (Oriid, 2026-12-03; the star bastion is superseded). The stair climbs the hill to the castle gate and on up inside the keep: stone flights with darker landings every sixth step, wrought iron rails, Guard banners in blue with gold trim, the gate arch at the top.",
+   "Steps 0.17 m high and 0.32 m deep, flights 4 m wide. The fallen Guard's blade lies on a landing as the first pickup.",
+   "Cascade night: lit only by wall lamps and the fires below. Wade and Katrina arrive here."
+  ],
+  "sw": [
+   "#C7B99A",
+   "#A89878",
+   "#2B2D3A",
+   "#2A4A7A",
+   "#B8903A",
+   "#E8B060"
+  ],
+  "assets": [
+   "KT_cit_stair",
+   "PR_cit_banner",
+   "PR_corpse_blade",
+   "NPC_wade",
+   "NPC_katrina",
+   "NPC_guard"
+  ],
+  "imgs": [
+   {
+    "fn": "citadel_v2__stair.jpg",
+    "t": "The Citadel stair (Cascade night)",
+    "d": "The stair climbs the west hill to the castle gate: five flights of 0.17 by 0.32 m steps, a darker landing every sixth step with a wall lamp, wrought iron rail, blue and gold Guard banners and braziers at the gate arch. The fallen Guard's blade lies on the third landing.",
+    "src": [
+     "The Citadel on the West Hill",
+     "https://claude.ai/artifact/E8f4eB1iwsEuRfuRnMpXRY"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "citadel_v2__from_city.jpg",
+    "t": "The Citadel from the city, dusk",
+    "d": "A very large castle in pale Inheritance stone on a raised hill west of the city, a little above the Lumen Ring: library wing, event hall, the keep with the Spine bell. Its front half, toward the city, was never built.",
+    "src": [
+     "The Citadel on the West Hill",
+     "https://claude.ai/artifact/E8f4eB1iwsEuRfuRnMpXRY"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "citadel_v2__unbuilt_front.jpg",
+    "t": "The unbuilt front, by day",
+    "d": "Where the castle stops: footings in the grass, stepped wall stubs, a tower raised one storey, and the plain inner face of the built range.",
+    "src": [
+     "The Citadel on the West Hill",
+     "https://claude.ai/artifact/E8f4eB1iwsEuRfuRnMpXRY"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "regions__3.jpg",
+    "t": "The Gate Ward OfficeShelves of ledgers, papers stacked neat, a brass ledger key on its hoo",
+    "d": "",
+    "src": [
+     "Region Concepts",
+     "https://claude.ai/artifact/DFF7tT9GG1dUFVP1BHnQfb"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_model_sheets__wade.jpg",
+    "t": "Wade, the Cult army's swordsman (silent) height 1.97 m",
+    "d": "Oriid 17:57: a rugged lone-swordsman feel, but a normal sword, not a giant one. Original design: no prosthetic arm, no eyepatch, no brand. Broadest frame in the cast (width about 1.2x), heavy on the left side only: pauldron and gauntlet lead, the sword hand stays free and light. Canon (cast lineup): Wade Merrick, brown hair, blue eyes, small scars everywhere but the face, grey Cult tabard. Silent: he never speaks, so the read must come from build and kit. Leads the Cult army; tier 2 fixed ward in fights (Bosses v1). Chain wraps on the right forearm, cross bandolier of knives, a torn half-cape that has been walked through years of war. Romanceable (Shadow route): the face stays human and tired, never monstrous.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "portraits__2.jpg",
+    "t": "Wade Merrick",
+    "d": "",
+    "src": [
+     "Dialogue Portraits",
+     "https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "portraits__5.jpg",
+    "t": "Katrina Nov\u00e1k",
+    "d": "",
+    "src": [
+     "Dialogue Portraits",
+     "https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L4",
+  "name": "The overflow shelter",
+  "when": "Lockdown, 0:30",
+  "brief": [
+   "A long brick hall under black iron arches, two rows of cots down the middle. Warm wall lamps over the doors of the households (Brin, Pell, Rook).",
+   "Tovik's door, the night-only door, has the only cold blue lamp in the room. It must read from the far end of the hall.",
+   "Crowded but calm: families on cots, an elder by the door. Use the crowd kit at lockdown, in plain clothes."
+  ],
+  "sw": [
+   "#8A4E3A",
+   "#2B2D3A",
+   "#7A6A55",
+   "#5D6A78",
+   "#E8B060",
+   "#96C4FF"
+  ],
+  "assets": [
+   "ENV_shelter_hall",
+   "PR_shelter_cot",
+   "PR_shelter_doors",
+   "NPC_household_heads",
+   "NPC_shelter_elder"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__shelter.jpg",
+    "t": "Overflow shelter (Lockdown day 1)",
+    "d": "A brick hall under iron arches, with rows of cots. Three household doors (Brin, Pell, Rook) on the far wall each have a lamp and a waiting parent. Tovik's night-only door is alone on the side wall, marked with a cold blue lamp.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "slice_cast__v1.jpg",
+    "t": "Brin Calder",
+    "d": "The Guard parent (Act 1 household)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "portraits__11.jpg",
+    "t": "Brin Calder",
+    "d": "",
+    "src": [
+     "Dialogue Portraits",
+     "https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "lumen_ring_crowds__ages.jpg",
+    "t": "Crowd kit: age stages",
+    "d": "The Blend proportions at four ages, shown on two outfits (a merchant and a Warrenrow day hand). Children about 0.62 of adult height, teens 0.88, elders a little shorter with a slight stoop and grey hair. Skin tones cycle through five so a crowd never repeats a face next to itself.",
+    "src": [
+     "Lumen Ring Crowds",
+     "https://claude.ai/artifact/4VB1VHp2rgysz19w6RTrt1"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L5",
+  "name": "Brin's Muster Stair and the teen job",
+  "when": "The years and the Guard roll, 0:42 to 0:58",
+  "brief": [
+   "A broad civic stair up to a brick Guard post. Iron notice boards, no cloth. Training dummies in the yard for Brin's three frames (stance, dodge, parry).",
+   "The teen job runs over the roofs: the street house kit's ridges, chimneys and gutters are the parkour route, so keep ledges at 1.2 m (child) and 2.4 m (teen high climb).",
+   "The pay table and a food stall sit beside each other at the post. The crystal shrine (save, rest, Soul Level) is the first one the player meets and is reused everywhere."
+  ],
+  "sw": [
+   "#8A4E3A",
+   "#C7B99A",
+   "#2B2D3A",
+   "#2A4A7A",
+   "#9AC8E0",
+   "#E8B060"
+  ],
+  "assets": [
+   "KT_muster_stair",
+   "PR_training_set",
+   "PR_pay_table",
+   "LM_crystal_shrine",
+   "NPC_brin"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__stair.jpg",
+    "t": "Brin's Muster Stair",
+    "d": "A broad civic stair up to a brick Guard post. Lamp posts climb the rails, and the notices are iron boards with paper, not cloth. Brin waits at the top door.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "citadel_v2__muster_yard.jpg",
+    "t": "The Citadel muster yard",
+    "d": "The paved court of the built back half. Guards drill at the dummies and Aldric watches from the keep step. The east side has no wall: the yard runs out over the unbuilt front, with the city and the Lumen Ring below.",
+    "src": [
+     "The Citadel on the West Hill",
+     "https://claude.ai/artifact/E8f4eB1iwsEuRfuRnMpXRY"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v1.jpg",
+    "t": "Brin Calder",
+    "d": "The Guard parent (Act 1 household)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v6.jpg",
+    "t": "The player as a teen",
+    "d": "The teen job (Act 1)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_model_sheets__teen.jpg",
+    "t": "The player, teen (about 15) height 1.58 m",
+    "d": "Same face and scarf as the adult so the player reads as one person. No coat yet: the coat comes with the first wage in Act 1. No power glow before the Awakening. Parkour body: soft boots, rolled sleeves.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__2.jpg",
+    "t": "King's Guard pose sheet",
+    "d": "Walk, idle, attack, hit, death",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L6",
+  "name": "The Warrenrow relief hall",
+  "when": "The Almoner, 0:38",
+  "brief": [
+   "Warm and safe on purpose: three bread ovens glowing along one wall, two long loaf tables, blanket stacks. Low ceiling, brick and plaster.",
+   "Ysolde Varn, the Almoner, remembers the child's name here. Her table is the focal point; light it from the ovens."
+  ],
+  "sw": [
+   "#8A4E3A",
+   "#D8CCB4",
+   "#C8964E",
+   "#5D6A78",
+   "#FF9A50"
+  ],
+  "assets": [
+   "ENV_relief_hall",
+   "PR_hall_ovens",
+   "NPC_ysolde"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__hall.jpg",
+    "t": "Warrenrow relief hall (the Almoner)",
+    "d": "Three bread ovens glow along the back wall. Two long tables are covered with loaves, and blankets are stacked by the door. It reads as warm and safe, which is exactly why the Cult recruits here.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "slice_cast__v2.jpg",
+    "t": "Ysolde Varn, the Almoner",
+    "d": "Relief hall keeper, Cult recruiter (Charity)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L7",
+  "name": "The First King's temple",
+  "when": "The Awakening, 0:58",
+  "brief": [
+   "An open-roof colonnade of Inheritance stone: seamless, pale, no joints. The floor carries the Dawnlight seal with seven sockets, one per labyrinth (dark until powers are won).",
+   "At the centre, a waist-high stone with a glowing hand mark. \"Hand on the stone.\" A shaft of light falls through the open roof onto it.",
+   "This is also the Dawnlight gate seen at the end of the game, so the floor seal must match the labyrinth gates page."
+  ],
+  "sw": [
+   "#E8E2D2",
+   "#FFE296",
+   "#C7B99A",
+   "#2B2D3A"
+  ],
+  "assets": [
+   "LM_temple_colonnade",
+   "PR_temple_seal",
+   "PR_temple_stone",
+   "NPC_temple_keeper"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__temple.jpg",
+    "t": "The First King's temple: the stone",
+    "d": "A pale Inheritance colonnade open to the sky. The round floor seal is the Dawnlight gate, ringed by seven sockets. Behind it stands the waist-high stone with a worn hand mark that glows, where the Awakening happens. The keeper waits beside it.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "labyrinth_gates__v6.jpg",
+    "t": "7. Dawnlight: the temple floor",
+    "d": "The First King's tomb. A round seal in the floor of the north-west temple, ringed by seven sockets. In Act 5 it opens downward onto the Sunstone Waste, a desert under a slow sun, with the tomb at its centre.",
+    "src": [
+     "Labyrinth Gates",
+     "https://claude.ai/artifact/KFEJ5ttyRh99PJ7jn7opp7"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v3.jpg",
+    "t": "The temple keeper",
+    "d": "Keeps the First King's temple (DRAFT)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L8",
+  "name": "The rail, the city gate and the road to the Crowns",
+  "when": "The road west, 1:02 to 1:07",
+  "brief": [
+   "A stone platform under a verdigris canopy and a short brick tram car. The city gate is an arch between two round towers.",
+   "Out of the gate, the lamplit road winds up through the Verdant Crowns to the Aetherium Observatory's green copper dome. The Pyre gate is an iron oven door set in the rock below it: riveted, warm to the touch, ember seams glowing.",
+   "First look at the open world, at dusk. No new verbs here, so the art carries the moment."
+  ],
+  "sw": [
+   "#C7B99A",
+   "#5F8C80",
+   "#8A4E3A",
+   "#2B2D3A",
+   "#E0442A",
+   "#FF7A2E"
+  ],
+  "assets": [
+   "KT_rail_platform",
+   "VH_tram_car",
+   "KT_city_gate",
+   "ENV_crowns_road",
+   "LM_observatory",
+   "LM_pyre_gate"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_places__rail.jpg",
+    "t": "Rail platform and the north gate",
+    "d": "A stone platform under a verdigris canopy on iron posts, with a short brick tram car. Beyond it is the city wall's north gate, between two round towers. This is the first rail ride, and the road to the Crowns starts at the arch.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "regions__0.jpg",
+    "t": "The crowns at duskThe lamplit road winds up to the Observatory's green copper dome. A quar",
+    "d": "",
+    "src": [
+     "Region Concepts",
+     "https://claude.ai/artifact/DFF7tT9GG1dUFVP1BHnQfb"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "regions__1.jpg",
+    "t": "The Pyre stairA stair and cold braziers lead to an arch cut into the hillside, ember seams",
+    "d": "",
+    "src": [
+     "Region Concepts",
+     "https://claude.ai/artifact/DFF7tT9GG1dUFVP1BHnQfb"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "regions__2.jpg",
+    "t": "Looking homeFrom the quarry terraces you see east over the snowy west mountains to Lucendr",
+    "d": "",
+    "src": [
+     "Region Concepts",
+     "https://claude.ai/artifact/DFF7tT9GG1dUFVP1BHnQfb"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "labyrinth_gates__v0.jpg",
+    "t": "1. Pyre: the oven door to the Lamp Cellars",
+    "d": "Built by the First King. An iron oven door set in the rock under the Aetherium Observatory, standing a hand open. Through it: the Lamp Cellars, oil-dark caves under a buried sky, one lamp lit per room. Tight and underground.",
+    "src": [
+     "Labyrinth Gates",
+     "https://claude.ai/artifact/KFEJ5ttyRh99PJ7jn7opp7"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "labyrinth_doors__v0.jpg",
+    "t": "The Ember Door under the Observatory",
+    "d": "Labyrinth doors pass",
+    "src": [
+     "Labyrinth doors",
+     null
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "L9",
+  "name": "Labyrinth 1: the Lamp Cellars",
+  "when": "Pyre, rooms 1 to 6, 1:07 to 1:34",
+  "brief": [
+   "Oil-dark caves under a buried sky: dark basalt walls, root masses and fibres, one lamp lit per room. Tight and underground.",
+   "Room by room: r1 the Unlit Stair, r2 the Root Door (burnable, roof falls on a wrong burn), r3 the Oil Channel (fire travels), r4 the Cold Lamps with the cages (round, square, three-sided, a pair each) and the wax seals, r5 the Smoke Gallery with the tier-2 adept, r6 the Sealed Store (burn it or climb, blast crack).",
+   "Puzzles read by shape, then colour. The lamps must read at 20 m in the dark band.",
+   "Enemies here: Pack Hunters and Thralls (r3), the ward adept with a frost ward (r5)."
+  ],
+  "sw": [
+   "#2B2D3A",
+   "#3A2A22",
+   "#C8A868",
+   "#7A6A58",
+   "#E8B060",
+   "#FF7A2E"
+  ],
+  "assets": [
+   "KT_cellar",
+   "PR_cellar_lamp",
+   "PR_root_door",
+   "PR_oil_channel",
+   "PR_cage_set",
+   "PR_wax_seal",
+   "PR_smoke_gallery",
+   "PR_sealed_store",
+   "EN_thrall",
+   "EN_handler",
+   "EN_pack_hunter",
+   "EN_ward_adept",
+   "NPC_echo"
+  ],
+  "imgs": [
+   {
+    "fn": "ramiris_slice_environments__pyre.jpg",
+    "t": "Pyre: the Lamp Cellars",
+    "d": "Left to right: r1 (the iron oven door, the stair and the cold lamp), r2 (the root door and the dry strand), r3 (the oil channel) and the furnace hall with six braziers and the Cinder Warden.",
+    "src": [
+     "Slice Environments",
+     "https://claude.ai/artifact/WL9EYf4rM8mMciNu8dVr2t"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "slice_places__cellar.jpg",
+    "t": "Lamp Cellars: cages and seals",
+    "d": "Room 4's three cage shapes (round, square, three-sided), a pair of each, with a white floor tag that reads in grey. Behind them, the door's three wax seals: grey (untouched), amber (warming) and running orange (opened), each stamped with its cage shape.",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_places__cellar2.jpg",
+    "t": "Lamp Cellars: crack and vent",
+    "d": "Looking up in the furnace hall: the round ceiling vent shows the buried dusk sky and drops a ring of warm light on the floor. (The blast crack up the room 6 shaft wall if the store burns, with fallen brick at its foot, is on the cages view.)",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v7.jpg",
+    "t": "Thrall",
+    "d": "Cult beast, tier 1 (no ward)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v8.jpg",
+    "t": "Cult Handler",
+    "d": "Thrall keeper, tier 1",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v9.jpg",
+    "t": "Ward adept (tier 2)",
+    "d": "Cult adept with a fixed power ward",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_bestiary__tiers.jpg",
+    "t": "Tiers and wards",
+    "d": "Tier 1 foes carry no ward. Tier 2 carries one fixed ward: a faceted shell and floor ring in its colour, broken only by its two answer powers. Tier 3 (the priests and labyrinth beasts) shifts colour as it adapts. Blade wear or a clean parry breaks any ward.",
+    "src": [
+     "Bestiary",
+     "https://claude.ai/artifact/XQUAv4VbgwvPoukQrmMtLg"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_bestiary__cult.jpg",
+    "t": "The Cult lines",
+    "d": "The Cult and its strung hybrids turn up in every region. All are tier 1 except the Cult Adept, which always carries one fixed ward (Aqua shown; the kind varies by adept).",
+    "src": [
+     "Bestiary",
+     "https://claude.ai/artifact/XQUAv4VbgwvPoukQrmMtLg"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__4.jpg",
+    "t": "Thrall pose sheet",
+    "d": "Walk, idle, attack, hit, death",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "fx__0.jpg",
+    "t": "Pyre effects",
+    "d": "Cast, hit, ward break, finisher, ultimate",
+    "src": [
+     "Power Effects",
+     "https://claude.ai/artifact/1GoEBAn6kDgtQnEYkE9jTk"
+    ],
+    "wide": true
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "name": "The Keeper arena: the furnace hall",
+  "when": "The Cinder Warden, 1:34 to 1:42",
+  "brief": [
+   "A round furnace hall with six braziers on the rim and a round vent in the ceiling that shows the buried dusk sky, dropping a ring of warm light on the floor.",
+   "The Cinder Warden is a lamp-headed construct. It carries an adapting (tier 3) ward. In phase 2 it drinks the fire from the braziers, which glow brighter as they heal it, so the player has to switch to the blade.",
+   "Braziers need three states: cold, lit, and feeding (a fire stream toward the Warden's head)."
+  ],
+  "sw": [
+   "#2B2D3A",
+   "#3A2A22",
+   "#E0442A",
+   "#FF7A2E",
+   "#E8B060",
+   "#FFE296"
+  ],
+  "assets": [
+   "ENV_furnace_hall",
+   "PR_brazier",
+   "BS_cinder_warden"
+  ],
+  "imgs": [
+   {
+    "fn": "keepers_priests__cinder.jpg",
+    "t": "Pyre Keeper: the Cinder Warden",
+    "d": "A lamp-headed iron construct, about 4.5 m tall, with a caged fire for a head. Six braziers ring the furnace hall, and every one that burns feeds its ward. The ward knows one colour: Pyre.",
+    "src": [
+     "Keepers and Priests",
+     "https://claude.ai/artifact/QYSZLszZjbreJ2f7e6kXEb"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "slice_places__cellar2.jpg",
+    "t": "Lamp Cellars: crack and vent",
+    "d": "Looking up in the furnace hall: the round ceiling vent shows the buried dusk sky and drops a ring of warm light on the floor. (The blast crack up the room 6 shaft wall if the store burns, with fallen brick at its foot, is on the cages view.)",
+    "src": [
+     "Slice Places Sheet",
+     "https://claude.ai/artifact/LWd1cFAb3CtjSyD3RCijg8"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "fx__8.jpg",
+    "t": "Ward shells",
+    "d": "Tier 2 fixed and tier 3 adapting",
+    "src": [
+     "Power Effects",
+     "https://claude.ai/artifact/1GoEBAn6kDgtQnEYkE9jTk"
+    ],
+    "wide": true
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "name": "Cast and enemies (all locations)",
+  "when": "Characters for the whole slice",
+  "brief": [
+   "Proportions: the locked blend of maquette and grounded people. Hard brows and jaw, slightly lean and tall, slightly large hands. Adults about 7 heads tall.",
+   "Heights: adult player 1.79 m, teen 1.58 m, child about 1.15 m, Wade 1.97 m, Cassius 1.90 m.",
+   "Wade: brown hair, blue eyes, small scars everywhere except the face, grey Cult tabard, a normal longsword. Cassius: silver hair.",
+   "Faces: build the five portrait expressions as blend shapes for heroes and named NPCs."
+  ],
+  "sw": [
+   "#D6AD8A",
+   "#5D5141",
+   "#9A5B43",
+   "#2A4A7A",
+   "#6A6A70",
+   "#141016"
+  ],
+  "assets": [
+   "CH_player_child",
+   "CH_player_teen",
+   "NPC_wade",
+   "NPC_katrina",
+   "NPC_brin",
+   "NPC_cassius",
+   "EN_thrall",
+   "EN_handler",
+   "EN_pack_hunter",
+   "EN_ward_adept"
+  ],
+  "imgs": [
+   {
+    "fn": "slice_cast__v0.jpg",
+    "t": "The slice cast",
+    "d": "Everyone in the Festival-to-Pyre demo who had no concept yet, left to right: Brin, Ysolde, the temple keeper, the hooded child, the player as a child and as a teen, a Thrall, a Handler and a ward adept. Same toon look, dusk light and blend proportions as the rest of the game.",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "ramiris_model_sheets__teen.jpg",
+    "t": "The player, teen (about 15) height 1.58 m",
+    "d": "Same face and scarf as the adult so the player reads as one person. No coat yet: the coat comes with the first wage in Act 1. No power glow before the Awakening. Parkour body: soft boots, rolled sleeves.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_model_sheets__adult.jpg",
+    "t": "The player, adult (premade) height 1.79 m",
+    "d": "Fully customisable in game; this is the premade. Plain civic clothes so every power colour reads; power shows on the right hand only, never the clothes. Silhouette: short coat, scarf, satchel.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_model_sheets__wade.jpg",
+    "t": "Wade, the Cult army's swordsman (silent) height 1.97 m",
+    "d": "Oriid 17:57: a rugged lone-swordsman feel, but a normal sword, not a giant one. Original design: no prosthetic arm, no eyepatch, no brand. Broadest frame in the cast (width about 1.2x), heavy on the left side only: pauldron and gauntlet lead, the sword hand stays free and light. Canon (cast lineup): Wade Merrick, brown hair, blue eyes, small scars everywhere but the face, grey Cult tabard. Silent: he never speaks, so the read must come from build and kit. Leads the Cult army; tier 2 fixed ward in fights (Bosses v1). Chain wraps on the right forearm, cross bandolier of knives, a torn half-cape that has been walked through years of war. Romanceable (Shadow route): the face stays human and tired, never monstrous.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "ramiris_model_sheets__cassius.jpg",
+    "t": "Cassius, the Cult leader height 1.90 m",
+    "d": "The tallest human in the Prologue. High collar; acid scars on the left of the neck; seven lit notches up each forearm. Immortal since the First War: unaged face, old eyes. Pure evil, no sympathy beats in the look. Hair: silver (#C9C6C0), matching the cast lineup and the Cascade cutscene data.",
+    "src": [
+     "Model Sheets",
+     "https://claude.ai/artifact/9u9PU4kixucYELwgMm92vx"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v5.jpg",
+    "t": "The player as a child",
+    "d": "Festival night (Prologue)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "slice_cast__v4.jpg",
+    "t": "The hooded child",
+    "d": "\"Still. They hear breathing.\" (Prologue)",
+    "src": [
+     "Slice Cast Sheet",
+     "https://claude.ai/artifact/1SE6imUWVdu8zYBVo9AjTr"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "portraits__0.jpg",
+    "t": "The player",
+    "d": "",
+    "src": [
+     "Dialogue Portraits",
+     "https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "portraits__3.jpg",
+    "t": "Cassius Thorne",
+    "d": "",
+    "src": [
+     "Dialogue Portraits",
+     "https://claude.ai/artifact/Cg8NHt3smLeC7iRpxZzAPt"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__0.jpg",
+    "t": "Player pose sheet",
+    "d": "Walk, idle, attack, hit, death",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__5.jpg",
+    "t": "Wade pose sheet",
+    "d": "Walk, idle, attack, hit, death",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__3.jpg",
+    "t": "Cult rank and file pose sheet",
+    "d": "",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   },
+   {
+    "fn": "pose__1.jpg",
+    "t": "Townsperson pose sheet",
+    "d": "",
+    "src": [
+     "Slice Pose Sheets",
+     "https://claude.ai/artifact/1scH6Xs7vBKjK6nwjowd8H"
+    ],
+    "wide": false
+   }
+  ]
+ },
+ {
+  "id": "FX",
+  "name": "Light and effects (all locations)",
+  "when": "Shared looks",
+  "brief": [
+   "Lighting: dusk is the signature look for the Festival, the road and the Pyre gate. The cellars are lit only by their own lamps and fire. Godot values for each look are on the lighting cards.",
+   "No blood: people wound with faint light; the Cult and Thralls with black goo. Death outside the city is a flash, then white stone in the same pose."
+  ],
+  "sw": [
+   "#2D2F4D",
+   "#C7735A",
+   "#FFA868",
+   "#9FB0E0",
+   "#E9E5DC",
+   "#141016"
+  ],
+  "assets": [],
+  "imgs": [
+   {
+    "fn": "lighting__sheet.jpg",
+    "t": "Lighting cards",
+    "d": "Fourteen looks with colours and Godot sun and fog values",
+    "src": [
+     "Lighting Cards",
+     "https://claude.ai/artifact/LXo5J8Liw8cDfLGvqRm8bT"
+    ],
+    "wide": true
+   },
+   {
+    "fn": "fx__9.jpg",
+    "t": "Calcification stages",
+    "d": "Flash, then white stone in the same pose",
+    "src": [
+     "Power Effects",
+     "https://claude.ai/artifact/1GoEBAn6kDgtQnEYkE9jTk"
+    ],
+    "wide": true
+   }
+  ]
+ }
+]

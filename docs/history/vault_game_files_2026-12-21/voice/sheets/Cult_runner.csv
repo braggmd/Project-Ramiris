@@ -1,0 +1,4 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+pro_spare:pinned,P1 slice,Prologue and Act 1,sc_p_06,Cult runner,Please. I didn't open anything. I only carried the bags. Please.,controlled calm,warm,3,4.8,7,(opens the scene) Passing the collapsed stall on the way to the Citadel approach,pro_spare:pinned,1/1,,Passing the collapsed stall on the way to the Citadel approach,
+pro_spare_wait:a,P1 slice,Prologue and Act 1,sc_p_06,Cult runner,Please. Before the others come back for the bags.,controlled calm,warm,3,4.0,6,"(opens the scene) Near the runner for 12 s with no action, once",pro_spare_wait:a,1/1,,"Near the runner for 12 s with no action, once",
+pro_spare_lift:a,P1 slice,Prologue and Act 1,sc_p_06,Cult runner,Nearly. Nearly.,controlled calm,matter-of-fact,3,1.2,3,(opens the scene) At 1 s of the lift hold,pro_spare_lift:a,1/1,,At 1 s of the lift hold,

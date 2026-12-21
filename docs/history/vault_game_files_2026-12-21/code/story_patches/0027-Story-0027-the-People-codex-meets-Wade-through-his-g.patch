@@ -1,0 +1,27 @@
+From bdb168a166add7087e88e5e4edbc730964f67ad3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 20:26:01 +0000
+Subject: [PATCH] Story 0027: the People codex meets Wade through his gesture
+ cards, now that he never speaks [DRAFT - Claude, story thread]
+
+---
+ data/text/people_codex.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/data/text/people_codex.json b/data/text/people_codex.json
+index 28480944..c20c24bd 100644
+--- a/data/text/people_codex.json
++++ b/data/text/people_codex.json
+@@ -175,7 +175,8 @@
+    ],
+    "speakers": [
+     "Wade Merrick",
+-    "Wade"
++    "Wade",
++    "Wade Merrick (gesture card)"
+    ],
+    "hidden": true
+   },
+-- 
+2.43.0
+

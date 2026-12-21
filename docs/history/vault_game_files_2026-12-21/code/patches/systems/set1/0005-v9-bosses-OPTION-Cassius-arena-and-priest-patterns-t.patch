@@ -1,0 +1,397 @@
+From f7685ced5722e2f64f974ea1361165e34191c1bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 21:28:24 +0000
+Subject: [PATCH] v9 bosses (OPTION): Cassius arena and priest patterns, the
+ Celestial in three tiers; world. prefix
+
+Story thread's proposals with the systems thread's shape and numbers: goneIf flags in place of '!' needs,
+spent kneeling priests are fight-only state, the Celestial file is a no-fight shell whose tiers carry body and health.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/archon_cassius.json |  66 ++++++++++-
+ data/bosses/celestial.json      | 191 ++++++++++++++++++++++++++++++++
+ data/story/flags.json           |  36 ++++++
+ 3 files changed, 291 insertions(+), 2 deletions(-)
+ create mode 100644 data/bosses/celestial.json
+
+diff --git a/data/bosses/archon_cassius.json b/data/bosses/archon_cassius.json
+index 87ede77..a15cb8c 100644
+--- a/data/bosses/archon_cassius.json
++++ b/data/bosses/archon_cassius.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": 1,
+-  "status": "DRAFT",
++  "status": "DRAFT (systems thread confirmed shape 12/02; story thread arena and priest patterns)",
+   "source": "Boss_data_spec_v1_OPTION.md",
+   "id": "archon_cassius",
+   "name": "Cassius",
+@@ -45,5 +45,67 @@
+     "shrine": "core_door",
+     "hintAfter": 2,
+     "assistAfter": 4
++  },
++  "arena": [
++    {
++      "piece": "cover_pillar",
++      "count": 3,
++      "effect": "blocks_binding_crook"
++    },
++    {
++      "piece": "kneel_ring",
++      "count": 1,
++      "effect": "spared_priests_kneel"
++    },
++    {
++      "piece": "door_light",
++      "count": 1,
++      "effect": "seal_pull_drags_player"
++    }
++  ],
++  "priestPatterns": {
++    "almoner": {
++      "move": "hostage_ring",
++      "priest": "Ysolde Varn",
++      "note": "Two sludge figures hold a ring of light around the player. Break either figure and the ring opens",
++      "goneIf": "campaign.priest.dead.almoner"
++    },
++    "shepherd": {
++      "move": "binding_crook",
++      "priest": "Radomir Kessel",
++      "note": "A hooked chain of black iron that pulls the player toward Cassius. Parry it or cut it in the air",
++      "goneIf": "campaign.priest.dead.shepherd"
++    },
++    "mender": {
++      "move": "sludge_tide",
++      "priest": "Baltasar Ondrák",
++      "note": "Sludge floods a third of the landing for 8 s and slows anyone in it. Aqua clears it at once",
++      "goneIf": "campaign.priest.dead.mender"
++    },
++    "reader": {
++      "move": "stolen_clause",
++      "priest": "Konstantin Ruhl",
++      "note": "He casts the player's most used power back at them for one phase. Answering it with the same power cancels it",
++      "goneIf": "campaign.priest.dead.reader"
++    },
++    "chandler": {
++      "move": "dimmed_arena",
++      "priest": "Mathilde Saur",
++      "note": "The landing goes dark for 10 s. Pyre or Dawnlight lights a 6 m circle around the player",
++      "goneIf": "campaign.priest.dead.chandler"
++    },
++    "vestal": {
++      "move": "cutting_circle",
++      "priest": "Ottilie Krenn",
++      "note": "A ring of blades closes on the player. Standing still and parrying the beat wins; rushing is punished",
++      "goneIf": "campaign.priest.dead.vestal"
++    }
++  },
++  "spendKneeling": {
++    "when": "campaign.priest.spared.<id>: the priest kneels in the kneel_ring",
++    "effect": "At each ward break, Cassius lays a hand on one kneeling priest, says their name (a5_cassius 'names'), and the priest fades. His ward re-forms at once with no wait. Each spent priest's pattern leaves the fight",
++    "note": "CANON lock: he spends kneeling spared priests",
++    "state": "fight only, no save flag: a retry brings every spared priest back to the ring",
++    "wardReform": "instant (reformSeconds 0 for that re-form); a spent re-form still counts toward reformMax 3"
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/data/bosses/celestial.json b/data/bosses/celestial.json
+new file mode 100644
+index 0000000..9879bd0
+--- /dev/null
++++ b/data/bosses/celestial.json
+@@ -0,0 +1,191 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT (systems thread: shape confirmed, numbers mine 12/02)",
++  "source": "Claude/story/Final_boss_Celestial_v1_OPTION.md",
++  "canon": "[Oriid Direct - 16:15 - 12/02/2026] and [Oriid Direct - 16:23 - 12/02/2026]",
++  "id": "celestial",
++  "name": "The Celestial",
++  "kind": "celestial",
++  "body": "none",
++  "health": 0,
++  "tier": 0,
++  "reformMax": 0,
++  "staggerSeconds": 0,
++  "extraPatternPerLivingPriest": false,
++  "tiers": [
++    {
++      "tier": 1,
++      "id": "it_plays",
++      "scene": "moon_prison/moon_last_room",
++      "lethal": false,
++      "startsOn": [
++        "socket_lit (stair_of_seven)",
++        "token_set (iron_ring)",
++        "anchor_held (lamp_line)",
++        "hands_on_stone (seal_stone)",
++        "seam_step (black_seam)"
++      ],
++      "calmsAfterSeconds": 4,
++      "onCaught": {
++        "knockbackMetres": 6,
++        "undo": "the current step: a socket goes dark, a token pops out, the lamp line relights one district, the stone hold cancels and gives powers back, the seam pushes the player out one step"
++      },
++      "pressureByPlace": {
++        "seal_stone": 0.3,
++        "iron_ring": 0.6,
++        "lamp_line": 0.7,
++        "black_seam": 0.8,
++        "stair_of_seven": 1.0
++      },
++      "games": [
++        {
++          "id": "sweep",
++          "sin": "wrath",
++          "what": "Bands of light cross the room with one gap, shown by a dark line on the floor 2 s ahead"
++        },
++        {
++          "id": "mirror",
++          "sin": "envy",
++          "what": "Copies the player's last cast and throws it back. Answer with a different power"
++        },
++        {
++          "id": "gather",
++          "sin": "greed",
++          "what": "Pulls lit sockets, tokens or lamps toward itself. Stand on them to hold them"
++        },
++        {
++          "id": "lull",
++          "sin": "sloth",
++          "what": "Time thickens in a 6 m circle: half speed inside. Dash out"
++        },
++        {
++          "id": "swallow",
++          "sin": "gluttony",
++          "what": "Drinks every light in a cone. Stand in a lit socket's glow"
++        },
++        {
++          "id": "lure",
++          "sin": "desire",
++          "what": "Speaks in a companion's voice from the wrong place. Follow the real one"
++        },
++        {
++          "id": "fold",
++          "sin": "pride",
++          "what": "Folds the floor like paper; two places swap sides of the room. Stair only, last. Pride/Humility is the First King's pair (Oriid, card 16:25 ET): the trial he failed"
++        }
++      ],
++      "phases": "One game added per step of the act (stair: per socket; ring: per token; lamp line: per district; stone: every 2 s held; seam: per step). Fold only on the stair",
++      "endsWhen": {
++        "seal routes": "the act commits: it is sealed again while still playing",
++        "stair_of_seven": "socket 7 lit and the player on the top step: it is satisfied, goes still and looks at the player",
++        "lamp_line": "district 6 put out: the sacrifices carry the player through"
++      },
++      "assist": "After 4 catches every gap widens by 1 m and the sweep slows by a fifth",
++      "body": "none"
++    },
++    {
++      "tier": 2,
++      "id": "outside_time",
++      "scene": "celestial_sky (a stopped low-detail copy of the world)",
++      "routes": [
++        "best (awakened player or Saiya)",
++        "damnation (bloody route)"
++      ],
++      "playerForm": "ultra_embodiment: free flight (Dawnlight light flight), dash any direction, lock-on, step_through_time on a perfect dodge (the attack stops in the air), undo one hit per phase, power ultimates chain without the Embodiment meter",
++      "health": 9000,
++      "phases": [
++        {
++          "stage": 0,
++          "addMove": "sky_tear"
++        },
++        {
++          "stage": 1,
++          "addMove": "horizon_fold"
++        },
++        {
++          "stage": 2,
++          "addMove": "pull_down"
++        }
++      ],
++      "arena": [
++        {
++          "piece": "frozen_rain",
++          "effect": "shatters into light, no gameplay"
++        },
++        {
++          "piece": "stopped_lightning",
++          "effect": "grab and throw (Volt)"
++        },
++        {
++          "piece": "frozen_wave",
++          "effect": "cover (Aqua)"
++        },
++        {
++          "piece": "stopped_birds_clouds",
++          "effect": "perch: land and recover"
++        }
++      ],
++      "endsWhen": "pull_down finishes: both crash into the Endless Reach",
++      "body": "celestial_sky",
++      "wardTier": 0,
++      "healthNote": "GUESS: the ultra kit deals about twice ground damage, so this is about a Cassius-length fight (~4500 ground-equivalent)"
++    },
++    {
++      "tier": 3,
++      "id": "the_land",
++      "scene": "celestial_crater (Endless Reach, edge of the green)",
++      "playerForm": "full ground kit, ultra outline kept",
++      "health": 5000,
++      "phases": [
++        {
++          "stage": 0,
++          "addMove": "paper_ground"
++        },
++        {
++          "stage": 1,
++          "addMove": "sin_storm"
++        }
++      ],
++      "frozenPeople": "Anyone still in time is cover and is never harmed: player hits pass through them",
++      "worldChange": [
++        "world.celestial_crater",
++        "world.reach_watchtower_cracked",
++        "world.sky_scar"
++      ],
++      "endsWhen": "both health bars low and locked: the stalemate",
++      "body": "celestial_ground",
++      "wardTier": 0,
++      "stalemateAtPct": 0.15,
++      "playerStalemateAtPct": 0.15,
++      "healthNote": "GUESS: the fight ends at the stalemate, both bars locked at 15%, so ~4250 is dealt, a little under Cassius"
++    }
++  ],
++  "ending": {
++    "best": "Remiris steps in at the stalemate (no body shown; every healing light and lamp turns toward it). What happens to the Celestial after: Oriid's card",
++    "damnation": "No Remiris. The sacrifices tip the stalemate; the dead stay dead in every dimension"
++  },
++  "music": {
++    "intro": "mus_celestial_in",
++    "firstBreak": "none (music stops at the shift to tier 2)",
++    "reform": "stg_celestial_turn",
++    "finisher": "stg_ending_commit"
++  },
++  "onWin": [
++    "ending.chosen",
++    "campaign.celestial.faced"
++  ],
++  "rewards": [],
++  "retry": {
++    "shrine": "moon_door_save",
++    "hintAfter": 2,
++    "assistAfter": 4,
++    "tier2and3": "a defeat restarts the current tier, never the walk"
++  },
++  "notes": [
++    "NEW kind: celestial, with tiers in place of wards. Systems thread to confirm the shape.",
++    "Tier 1 has nothing to hit. Tiers 2 and 3 have health and use the normal sync strike, parry and finisher rules.",
++    "Flight combat and the ultra embodiment are new systems and need their own spec and prototype.",
++    "Bodies celestial_sky and celestial_ground are new enemy kinds the game thread adds with the flight and ultra embodiment prototype; until then tiers 2 and 3 cannot load as fights."
++  ],
++  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health"
++}
+\ No newline at end of file
+diff --git a/data/story/flags.json b/data/story/flags.json
+index a10ba3c..9f7658e 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -168,6 +168,11 @@
+    "type": "flag",
+    "note": "co-op guest record, never on the host"
+   },
++  {
++   "prefix": "world.",
++   "type": "flag",
++   "note": "world.<lasting change to a place>, e.g. world.celestial_crater (boss onWin / worldChange)"
++  },
+   {
+    "prefix": "heart.",
+    "type": "flag",
+@@ -337,6 +342,31 @@
+     "data"
+    ]
+   },
++  {
++   "name": "campaign.celestial.faced",
++   "type": "flag",
++   "set_by": [
++    "data/bosses/celestial.json"
++   ],
++   "read_by": [
++    "data/bosses/celestial.json"
++   ],
++   "from": [
++    "data",
++    "systems"
++   ]
++  },
++  {
++   "name": "campaign.grammar.",
++   "type": "flag",
++   "set_by": [],
++   "read_by": [
++    "data/progression/soul.json"
++   ],
++   "from": [
++    "data"
++   ]
++  },
+   {
+    "name": "campaign.late_key",
+    "type": "flag",
+@@ -371,6 +401,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_almoner",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_almoner.json"
+    ],
+    "from": [
+@@ -384,6 +415,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_chandler",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_chandler.json"
+    ],
+    "from": [
+@@ -397,6 +429,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_mender",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_mender.json"
+    ],
+    "from": [
+@@ -410,6 +443,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_reader",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_reader.json"
+    ],
+    "from": [
+@@ -423,6 +457,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_shepherd",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_shepherd.json"
+    ],
+    "from": [
+@@ -436,6 +471,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_vestal",
++    "data/bosses/archon_cassius.json",
+     "data/bosses/hunt_vestal.json"
+    ],
+    "from": [
+-- 
+2.43.0
+

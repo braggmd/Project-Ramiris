@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
+  "currency": {
+    "id": "mark",
+    "name": "the mark"
+  },
+  "services": {
+    "meal": 8,
+    "lodging": 10,
+    "railFare": 3,
+    "spireGate": 0,
+    "crystalRecharge": 5,
+    "homeRentWeek": 50,
+    "homeUpgrade": [
+      200,
+      1500
+    ],
+    "kitchenFee": [
+      5,
+      20
+    ]
+  },
+  "selling": {
+    "shopBuyRate": 0.3,
+    "fenceBuyRate": 0.2,
+    "blackMarketTrophyRate": 0.6,
+    "sameDayResaleDrop": 0.1,
+    "resaleFloor": 0.1
+  },
+  "goods": [
+    "food",
+    "crystal",
+    "metal",
+    "cloth",
+    "medicine"
+  ],
+  "supply": {
+    "levels": [
+      "glut",
+      "normal",
+      "short",
+      "scarce",
+      "cut_off"
+    ],
+    "mult": [
+      0.85,
+      1.0,
+      1.2,
+      1.5,
+      2.0
+    ],
+    "recoverDays": 2,
+    "cutOffRemovesRare": true
+  },
+  "standing": {
+    "levels": [
+      "hostile",
+      "wary",
+      "neutral",
+      "trusted",
+      "honoured"
+    ],
+    "mult": [
+      null,
+      1.15,
+      1.0,
+      0.9,
+      0.8
+    ]
+  },
+  "loans": {
+    "capByAct": [
+      500,
+      500,
+      1500,
+      4000
+    ],
+    "weeklyInterest": 0.1
+  },
+  "barter": {
+    "bundleWorth": 60,
+    "chargedCrystalWorth": 25
+  },
+  "deathCost": 0,
+  "act4Sinks": {
+    "note": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): Act 4 breaks the city; money now has somewhere to go. Pledges rebuild a district's lamps, market and gate (supply back to normal a day sooner, the district's standing +1 step, its Act 5 street life returns). Businesses pay back in Act 5. All prices DRAFT",
+    "reserve": 1000,
+    "items": [
+      {
+        "id": "rebuild_pledge",
+        "cost": 600,
+        "count": 7,
+        "takeShare": 0.8,
+        "what": "one broken district rebuilt (seven districts)"
+      },
+      {
+        "id": "weapon_resonance_flawless",
+        "cost": 200,
+        "count": 3,
+        "takeShare": 0.6,
+        "what": "flawless shard set at the Resonant bench (upgrades.json)"
+      },
+      {
+        "id": "tavern",
+        "cost": 5000,
+        "count": 1,
+        "takeShare": 0.35,
+        "what": "property.json business"
+      },
+      {
+        "id": "workshop",
+        "cost": 2500,
+        "count": 1,
+        "takeShare": 0.35,
+        "what": "property.json business"
+      },
+      {
+        "id": "estate",
+        "cost": 10000,
+        "count": 1,
+        "takeShare": 0.2,
+        "what": "property.json home"
+      }
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat HUD Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Combat HUD v1 · DRAFT</div><h1>Combat HUD Kit</h1>
+<p class="lede">The fight layer on top of HUD v1: posture bars over foes and under the boss bar, the power-hand charge on the power dial, the weave prompt for pressing the power hand mid-string, and the status icons. It keeps HUD v1's rules: four things on screen (warrant marks, vitals, power dial, low-centre prompt), no minimap, no damage numbers, and foes show their statuses on their bodies, not as icons over heads.</p></header>
+<nav><a href="#h0">In a fight</a><a href="#h1">Boss fight</a><a href="#h2">Posture bar</a><a href="#h3">Power-hand charge</a><a href="#h4">Weave prompt</a><a href="#h5">Status icons</a><a href="#h6">Tell marks</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Calls I made</h3><span class="tier">minor, easy to change</span></div><div class="tw"><table>
+<tr><th>Call</th><th>Why</th></tr>
+<tr><td>The player has no posture bar. Blocking drains the stamina tube; at zero the tube cracks and reads GUARD BROKEN.</td><td>Keeps HUD v1's two tubes and adds nothing new bottom left. Combat v1 gives posture to foes only.</td></tr>
+<tr><td>The heavy-cast threshold is a brass notch on each hand's charge ring (at 40 percent of a full charge).</td><td>Light and heavy share one pose family, so the ring tells them apart. The notch moves with the tuned number.</td></tr>
+<tr><td>The weave cost (14 of 100 energy) previews as a cream segment at the tip of the energy arc while a string runs; crimson-hatched when you cannot pay it.</td><td>The press is mid-string, so the player has no time to read a number.</td></tr>
+<tr><td>The weave prompt reuses the string's step pips, low centre, only while a string runs. The next pip grows a diamond in the power's colour during the 0.45 s cancel window.</td><td>Low centre is HUD v1's prompt place. It fades with the string.</td></tr>
+<tr><td>Status icons show for the player (above the health tube) and for bosses (chips under the boss bar), never over ordinary foes.</td><td>The combat kit rule: foes show status on the body.</td></tr>
+</table></div></div>
+<footer>Sources: Claude/art/HUD_menus_title_art_v1_OPTION.md (layout, fonts, brass), Claude/systems/Combat_weapons_and_weave_v1_OPTION.md (posture numbers, weave cost, arts), Claude/systems/Powers_pass_v1_OPTION.md (energy pool 100), Combat Art Kit and Enemy Tells Kit (status colours, windup cream, broken gold ring). Scenes use the Hoarfrost Labyrinth Kit. Ids: UI_hud_posture, UI_hud_hand_charge, UI_hud_weave, UI_status_&lt;id&gt;.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*HUD*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.88)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.6)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+const W=2300;const SECS=[];function sec(id,title,tag,H,draw,notes){SECS.push({id,title,tag,H,draw,notes})}
+function warrant(c,x,y,n){for(let i=0;i<3;i++){c.fillStyle=i<n?'#c8a056':'rgba(244,234,212,.2)';c.beginPath();c.moveTo(x+i*30,y);c.lineTo(x+i*30+11,y+11);c.lineTo(x+i*30,y+22);c.lineTo(x+i*30-11,y+11);c.fill()}}
+function vig(c,H){const g=c.createLinearGradient(0,H-300,0,H);g.addColorStop(0,'rgba(10,8,14,0)');g.addColorStop(1,'rgba(10,8,14,.6)');c.fillStyle=g;c.fillRect(0,H-300,W,300)}
+function frame(c,H){c.strokeStyle='rgba(244,234,212,.18)';c.lineWidth=2;c.strokeRect(1,1,W-2,H-2);mono(c,'16:9 frame, 1920 x 1080 shown at 2300 wide',W-20,H-14,'right','rgba(244,234,212,.4)',13)}
+
+// 0 full screen: Fire and Ice
+sec('h0','In a fight: hoar_r3, Fire and Ice','full HUD, string running, weave ready',1294,c=>{const H=1294,gy=1010;chasmBack(c,W,H);
+ stoneBlock(c,0,gy-330,W,330,92,90);c.fillStyle='rgba(14,20,36,.45)';c.fillRect(0,gy-330,W,330);snowCap(c,0,gy-330,W,14,93);frozenDoor(c,W*.5,gy-330,70,.0,90);
+ stoneBlock(c,0,gy,W,H-gy,91,80);snowCap(c,0,gy,W,16,91);glow(c,W*.5,gy-60,900,'#E0442A',.18);
+ enemy(c,W*.62,gy,150,'thrall','windup');enemy(c,W*.8,gy+20,140,'thrall','broken');enemy(c,W*.66,gy-330,90,'adept','idle');
+ player(c,W*.36,gy,160,{pose:'cast',power:'#E0442A'});
+ // posture over foes
+ postureBar(c,W*.62,gy-330,170,.55,'drain');postureBar(c,W*.8,gy-290,170,1,'broken',.35);
+ c.save();c.fillStyle='rgba(18,14,22,.8)';hrr(c,W*.8-70,gy-250,140,34,8);c.fill();txt(c,'Finisher',W*.8,gy-226,{f:'700 20px '+FN.cz,al:'center',col:HU.gold});c.restore();
+ slowSnow(c,W,H,7,140);
+ // HUD
+ vig(c,H);warrant(c,60,50,1);vitals(c,90,H-110,1.3,{hp:.72,st:.55,stat:[['wet',.6],['chilled',.3]]});
+ powerDial(c,W-200,H-190,1.25,{L:{p:'pyre',charge:0},R:{weapon:'Street Cleaver'},energy:.62,weaveCost:1,weaveReady:1,weaveHand:'L',slot:0});
+ weavePrompt(c,W/2,H-150,1.2,{steps:['Rising cut','Return cut','Cleave'],at:0,p:'pyre',win:.6,state:'ready'});
+ txt(c,'Edda: "Fire for the door. Ice for the trench. You will need both hands."',W/2,H-50,{s:24,al:'center',sh:1,col:'rgba(244,234,212,.9)'});
+ frame(c,H)},'The cleaver hand is a weapon hand, so the Pyre hand is the only one that can weave. The Rising cut landed; during its cancel window the Return cut pip shows the Pyre diamond, and the energy arc shows the 14-point cost at its tip. The left thrall is half full and draining (ghost segment); the right one is Broken, with its gold ring shrinking and the Finisher prompt. The adept\'s bar is empty, so it is hidden.');
+
+// 1 boss: Rime Bride
+sec('h1','Boss fight: the mirror hall','boss bar with posture, ward chips, status chips',1294,c=>{const H=1294,gy=1040;bands(c,0,0,W,gy,['#1a2238','#26344e','#3a4a6a','#5a7090']);for(let i=0;i<7;i++)iceBlock(c,80+i*W/6.6,60,90,gy-60,120+i,{cols:[HF.iceM,HF.iceD,HF.iceX]});mirrorFloor(c,0,gy,W,H-gy);
+ wardRing1(c,W*.62,gy,300,'#96C4FF',.4);rimeBride(c,W*.62+220,gy,130,.3);rimeBride(c,W*.62,gy,140);player(c,W*.3,gy,150,{pose:'cast',power:'#E0442A'});lantern(c,W*.3+60,gy-90,130,1);slowSnow(c,W,H,9,120);
+ bossBar(c,W/2,120,900,{name:'The Rime Bride',sub:'Keeper of Hoarfrost',hp:.58,post:.86,ward:['#96C4FF'],stat:[['burning',.5],['wet',.8]]});
+ vig(c,H);warrant(c,60,50,0);vitals(c,90,H-110,1.3,{hp:.4,st:.12,blockCost:.2,stat:[['chilled',.7]]});
+ powerDial(c,W-200,H-190,1.25,{L:{p:'pyre',charge:.7},R:{p:'hoarfrost',charge:0},energy:.48,slot:1});
+ txt(c,'Phase 2: Hoarfrost ward (one chip). Pyre answers.',60,H-260,{s:18,col:'rgba(244,234,212,.6)'});
+ frame(c,H)},'The boss bar carries the posture line under health, growing out from the centre; near full it turns windup cream and glows. Ward chips sit under the left end, one per ward colour (phase 2: Hoarfrost). Boss statuses are chips at the right end. Both hands hold powers here, and the Pyre hand is past the heavy notch (70 percent charge).');
+
+// 2 posture states
+sec('h2','Posture bar over a foe','UI_hud_posture',760,c=>{bands(c,0,0,W,760,['#1a1a24','#24242e']);const gy=560;
+ const S=[['empty: hidden',0,'hidden','thrall','idle'],['filling, 35%',.35,'fill','cultist','idle'],['draining after 1.4 s',.4,'drain','cultist','idle'],['near break, 85%',.85,'near','hunter','windup'],['braced Warden: 30% less',.5,'braced','warden','idle'],['Broken: 2.2 s',1,'broken','hulk','broken']];
+ const cw=W/6;S.forEach((s,i)=>{const x=cw*(i+.5);enemy(c,x,gy,100,s[3],s[4]);const hy=gy-({hulk:290,warden:250,hunter:150}[s[3]]||212);postureBar(c,x,hy,150,s[1],s[2],.3);lb(c,s[0],x,gy+60,'center');mono(c,s[2],x,gy+88,'center')});
+ lb(c,'Thin cream bar, dark glass case, no brass: brass is for the player and bosses. A notch marks half. Cream turns to windup cream (#ffe8b0) near full; Broken swaps the bar for the gold dashed ring and a timer arc.',40,50,'left','600 20px "Source Sans 3",sans-serif');
+ },'Width scales with the foe: 150 px at 1080p for a person-size foe, 210 for Hulks and Wardens (1.5x posture). Hidden whenever empty, so a calm crowd has no bars at all. Hit flash: the bar flicks white for 2 frames on each fill.');
+
+// 3 charge
+sec('h3','Power-hand charge','UI_hud_hand_charge, on the power dial',980,c=>{bands(c,0,0,W,980,['#16121c','#201a28']);
+ const R=[['idle','both hands ready',{L:{p:'volt',charge:0},R:{p:'aqua',charge:0},energy:.9,slot:0}],['light tap','under the notch: a light cast',{L:{p:'volt',charge:.25},R:{p:'aqua',charge:0},energy:.9,slot:0}],['heavy','past the notch: a heavy cast',{L:{p:'volt',charge:.6},R:{p:'aqua',charge:0},energy:.85,slot:0}],['full charge','ring turns cream, dashed halo',{L:{p:'dawn',charge:1},R:{p:'aqua',charge:0},energy:.8,slot:2}],
+  ['two-hand','both rings fill together',{L:{p:'pyre',charge:.8},R:{p:'hoarfrost',charge:.8},energy:.7,slot:1}],['weapon hand','a hand holding a weapon cannot cast',{L:{p:'thrum',charge:0},R:{weapon:'Iron Maul'},energy:.6,slot:3}],['low energy','14-point weave cost will not fit',{L:{p:'draw',charge:0},R:{weapon:'Flechette'},energy:.09,weaveCost:1,slot:2}],['overload','arc goes rust red, seal ring',{L:{p:'pyre',charge:0},R:{p:'volt',charge:0},energy:.05,overload:1,slot:0}]];
+ R.forEach((r,i)=>{const col=i%4,row=Math.floor(i/4),x=W/4*(col+.5),y=230+row*430;powerDial(c,x,y,1.4,r[2]);lb(c,r[0],x,y+210,'center','700 22px "Source Sans 3",sans-serif');mono(c,r[1],x,y+238,'center')});
+ },'The energy arc (pool 100, ten ticks) wraps the dial; each hand is a roundel with its power\'s colour and its own charge ring. The brass notch on the ring is the heavy threshold. The in-world read stays as built: the hand glows and the cast circle grows, so the ring is a confirmation, not the main read.');
+
+// 4 weave prompt
+sec('h4','Weave prompt','UI_hud_weave, low centre, only while a string runs',1000,c=>{bands(c,0,0,W,1000,['#16121c','#201a28']);
+ const F=[['string starts','no weave on the first press',{steps:['Rising cut','Return cut','Cleave'],at:0,p:'pyre',win:1,state:'none'}],['cancel window open','press the power hand now',{steps:['Rising cut','Return cut','Cleave'],at:0,p:'pyre',win:.5,state:'ready'}],['woven','the next step becomes the art',{steps:['Rising cut','Return cut','Cleave'],at:0,p:'pyre',win:.5,state:'spent'}],['not enough energy','diamond dashed, nothing spent',{steps:['Thrust','Twin thrust','Driving lunge'],at:1,p:'volt',win:.4,state:'low'}]];
+ F.forEach((f,i)=>{const x=W/4*(i+.5),y=200;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x-W/8+14,60,W/4-28,300);weavePrompt(c,x,y,.95,f[2]);lb(c,f[0],x,y+120,'center','700 22px "Source Sans 3",sans-serif');mono(c,f[1],x,y+148,'center')});
+ // the seven arts names
+ lb(c,'Art names as they flash on the woven pip (Cinzel, power colour)',60,470,'left','700 22px "Source Sans 3",sans-serif');
+ Object.keys(HU.PW).forEach((k,i)=>{const P=HU.PW[k],x=60+i*(W-120)/7,y=560;c.fillStyle='rgba(18,14,22,.8)';hrr(c,x,y-40,(W-120)/7-20,120,10);c.fill();c.save();c.translate(x+30,y);c.rotate(Math.PI/4);c.fillStyle=P[1];c.fillRect(-12,-12,24,24);c.restore();txt(c,P[3],x+56,y+8,{f:'700 24px '+FN.cz,col:P[1]==='#6B4FA8'?'#a88ae0':P[1]});txt(c,P[0],x+56,y+40,{s:16,col:'rgba(244,234,212,.6)'})});
+ // finisher step
+ lb(c,'On the finisher step the art keeps the finisher\'s weight: the big pip takes the power colour and a brass ring.',60,740,'left','700 22px "Source Sans 3",sans-serif');
+ weavePrompt(c,W*.3,860,1.1,{steps:['Thrust','Twin thrust','Driving lunge'],at:1,p:'volt',win:.5,state:'ready'});weavePrompt(c,W*.72,860,1.1,{steps:['Thrust','Twin thrust','Driving lunge'],at:1,p:'volt',win:.5,state:'spent'});
+ },'The ring around the next pip shrinks through the 0.45 s cancel window. The diamond is the power hand\'s colour; with two power hands, it is the hand last used. The whole prompt fades in on the second step and out 0.6 s after the string ends, so between fights the low centre stays empty. No button glyph on the diamond: the press is always the power hand.');
+
+// 5 status icons
+sec('h5','Status icons','UI_status_<id>: 12 icons',1060,c=>{bands(c,0,0,W,1060,['#16121c','#201a28']);
+ const ids=Object.keys(STI);const BODY={wet:'drips, darker cloth, a wet shine',burning:'flames at the edges, smoke trail',chilled:'frost rim, slow breath puffs',frozen:'ice shell, motion stops',charged:'sparks count up (stacks)',stunned:'arc crawl, knees buckle',dazzled:'hand over eyes, glare',rattled:'ring ripples, head shake',sludged:'black drips, slowed',calcified:'white stone, kneeling',gripped:'violet threads hold it',revealed:'gold edge light, marked'};
+ ids.forEach((id,i)=>{const col=i%6,row=Math.floor(i/6),x=W/6*(col+.5),y=150+row*300;statusIcon(c,x,y,52,id,1,id==='charged'?2:0);statusIcon(c,x+90,y+30,18,id,.6,id==='charged'?2:0);statusIcon(c,x+140,y+30,12,id,1);
+  lb(c,STI[id][0],x,y+100,'center','700 22px "Source Sans 3",sans-serif');mono(c,STI[id][1],x,y+124,'center');lb(c,'on a foe: '+BODY[id],x,y+152,'center','400 16px "Source Sans 3",sans-serif','rgba(255,250,240,.6)')});
+ lb(c,'Where they show',60,760,'left','700 22px "Source Sans 3",sans-serif');
+ vitals(c,140,900,1.3,{hp:.66,st:.8,stat:[['burning',.4],['charged',.8,2],['dazzled',.2]]});lb(c,'player: a row above the health tube, oldest left',120,1010,'left','400 18px "Source Sans 3",sans-serif','rgba(255,250,240,.7)');
+ bossBar(c,W*.68,860,700,{name:'The Linesman',hp:.8,post:.3,ward:['#245CDC','#C77DFF'],stat:[['wet',.8],['charged',.5,3]]});lb(c,'boss: chips under the right end of the bar',W*.68,1010,'center','400 18px "Source Sans 3",sans-serif','rgba(255,250,240,.7)');
+ },'Dark glass roundel, brass rim, the glyph in the status colour from the combat kit. A ring in the same colour runs down with the time left; stacking statuses (Charged) show up to three pips. Readable at 26 px (1080p), the size used above the health tube. Gripped and Revealed are added to the combat kit\'s ten.');
+
+const L=document.getElementById('list');
+sec('h6','Tell marks and their settings','KT_ui_tell_*: shape first, colour second',1180,c=>{bands(c,0,0,W,1180,['#16121c','#201a28']);
+ // a screen: two foes in view, one off-screen perilous to the right, one ordinary behind to the left
+ const sx=60,sy=60,sw=1400,sh=640;const g=c.createLinearGradient(0,sy,0,sy+sh);g.addColorStop(0,'#3a3048');g.addColorStop(.6,'#6a4a50');g.addColorStop(1,'#2a2228');c.fillStyle=g;c.fillRect(sx,sy,sw,sh);c.fillStyle='#2e2a30';c.fillRect(sx,sy+sh-120,sw,120);
+ const gy=sy+sh-60;[[sx+520,'ordinary','windup'],[sx+900,'perilous','perilous']].forEach(([x,k,ps])=>{footRing(c,x,gy,70,k);enemy(c,x,gy,150,'cultist',ps);headMark(c,x,gy-1.75*150-40,30,k)});
+ function edgeArrow(x,y,dir,kind){c.save();c.translate(x,y);c.scale(dir,1);c.fillStyle='rgba(10,8,14,.8)';c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(40,0);c.lineTo(-10,-38);c.lineTo(-10,38);c.closePath();c.fill();c.stroke();c.restore();headMark(c,x-dir*34,y,24,kind)}
+ edgeArrow(sx+sw-40,sy+300,1,'perilous');edgeArrow(sx+40,sy+380,-1,'ordinary');c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.strokeRect(sx,sy,sw,sh);
+ lb(c,'In view: the ring at the feet and the mark over the head. Off screen: an arrow at the edge carrying the same shape.',sx,sy+sh+40,'left','600 20px "Source Sans 3",sans-serif');
+ // sizes
+ const ox=1540;lb(c,'Tell size',ox,90,'left','700 24px "Bricolage Grotesque",sans-serif');[['Normal',1],['Large x1.4',1.4],['Largest x1.8',1.8]].forEach(([t,k],i)=>{const x=ox+90+i*230,y=330;footRing(c,x,y,42*k,'ordinary',TELL_SET,1);headMark(c,x,y-150,16*k,'ordinary');footRing(c,x,y+260,42*k,'perilous');headMark(c,x,y+110,16*k,'perilous');lb(c,t,x,y+330,'center','600 18px "Source Sans 3",sans-serif')});
+ // colour sets
+ lb(c,'Colour sets (tells only)',60,800,'left','700 24px "Bricolage Grotesque",sans-serif');Object.keys(TELLSET).forEach((k,i)=>{const x=200+i*700,y=980;c.fillStyle='#2a2230';c.fillRect(x-150,y-150,560,300);footRing(c,x,y+90,60,'ordinary',k);headMark(c,x,y-40,26,'ordinary',k);footRing(c,x+260,y+90,60,'perilous',k);headMark(c,x+260,y-40,26,'perilous',k);
+  lb(c,TELLSET[k].n,x-130,y-115,'left','700 20px "Source Sans 3",sans-serif');mono(c,TELLSET[k].ord+' / '+TELLSET[k].per,x-130,y-92,'left')});
+},'Accessibility pass (Combat_difficulty_and_accessibility_v1): the ordinary ring is pale amber #f5d76e (was orange, which vanished over fire for colour-weak players); perilous stays crimson #b0182c. Shape leads: ordinary is a thin single ring and "!", perilous a thick double ring and the white diamond. Every ring has a white rim and every head mark a dark backing. Off-screen tells default to Perilous only. Sizes x1, x1.4, x1.8. High contrast adds a 2 px dark edge outside the white rim.');
+function build(){SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});window.__ready=true}
+Promise.race([Promise.all([document.fonts.load('700 20px Cinzel'),document.fonts.load('600 20px "Alegreya Sans"')]),new Promise(r=>setTimeout(r,1200))]).then(build,build);
+</script>
+</body></html>

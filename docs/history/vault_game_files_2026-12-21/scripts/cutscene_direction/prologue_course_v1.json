@@ -1,0 +1,428 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Prologue quests mapped to the Festival escape course. Event names are course.fest.<beat>.<event>; the course raises each once and sets it as a flag. Mode card = Converse (stops play), bark = in-world subtitle, stage = stage space with camera marks, cutscene = Cutscene.Play.",
+ "order": [
+  "origin_<origin>",
+  "ring_entry",
+  "lamp_tender",
+  "stall_tag",
+  "bell_game",
+  "ring_extras",
+  "crawl_gap",
+  "cascade",
+  "hooded_alley",
+  "lamp_row",
+  "bell_alley",
+  "grab_corner",
+  "the_spare",
+  "spine_street",
+  "citadel_stair",
+  "lockdown_gate"
+ ],
+ "beats": [
+  {
+   "beat": "origin_<origin>",
+   "quest": "q_main_sc_p_01",
+   "events": [
+    {
+     "ev": "course.fest.origin.enter",
+     "when": "The run starts in the origin room (spawn fest_start_family / _orphan / _escaped)",
+     "play": "pro_origin_orphan or pro_origin_escaped",
+     "mode": "card",
+     "note": "Orphan and escaped play on entry, after 3 s"
+    },
+    {
+     "ev": "course.fest.origin.door",
+     "when": "Family origin: Use on the flat's door",
+     "play": "pro_origin_family",
+     "mode": "card",
+     "note": "The parent stands at the door; the promise option sets the run goal"
+    },
+    {
+     "ev": "course.fest.origin.done",
+     "when": "The child steps out of the origin room",
+     "play": null,
+     "mode": null,
+     "note": "Quest q_main_sc_p_01 is done by the talk (scene:pro_origin_*)"
+    }
+   ]
+  },
+  {
+   "beat": "ring_entry",
+   "quest": "q_main_sc_p_02",
+   "events": [
+    {
+     "ev": "course.fest.ring_entry.enter",
+     "when": "x<=40 on the west spoke street",
+     "play": "pro_ring_friend",
+     "mode": "card",
+     "note": "Tam runs to the halo stair after the card; the race needs no win"
+    }
+   ]
+  },
+  {
+   "beat": "lamp_tender",
+   "quest": "q_main_sc_p_02",
+   "events": [
+    {
+     "ev": "course.fest.lamp_tender.talk",
+     "when": "Use on the lamp-tender",
+     "play": "pro_ring_lamp",
+     "mode": "card",
+     "note": "'Light it.' sets fest.lit_wick (talk flag wins; the block-out's fest.wick.lit is dropped). The wick then lights in the hand as the first fire"
+    }
+   ]
+  },
+  {
+   "beat": "stall_tag",
+   "quest": "q_main_sc_p_02",
+   "events": [
+    {
+     "ev": "course.fest.stall_tag.enter",
+     "when": "Within 6 m of the stall roofs",
+     "play": "pro_stall_tag",
+     "mode": "card",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "beat": "bell_game",
+   "quest": "q_main_sc_p_02",
+   "events": [
+    {
+     "ev": "course.fest.bell_game.talk",
+     "when": "Use on the stall keeper",
+     "play": "pro_bell_game",
+     "mode": "card",
+     "note": "'Throw.' closes the card and puts three pebbles in hand. Its flag fest.bell_rung is set on the hit below, so move the set from the option to the hit"
+    },
+    {
+     "ev": "course.fest.bell_game.hit",
+     "when": "A pebble hits the bell",
+     "play": "pro_bell_game",
+     "start": "ring",
+     "mode": "bark",
+     "note": "Guard at x=18 turns to the bell. Set fest.bell_rung here"
+    },
+    {
+     "ev": "course.fest.bell_game.miss3",
+     "when": "Third pebble missed",
+     "play": "pro_bell_miss",
+     "mode": "bark",
+     "note": "New bark. No flag"
+    }
+   ]
+  },
+  {
+   "beat": "ring_extras",
+   "quest": "q_main_sc_p_02",
+   "events": [
+    {
+     "ev": "course.fest.dais.near",
+     "when": "Within 8 m of the Dais steps before the speech",
+     "play": "pro_ring_guard; kf_rook_dais, kf_arden_dais, kf_fane_dais by their own needs",
+     "mode": "bark",
+     "note": "Optional"
+    },
+    {
+     "ev": "course.fest.moon.look",
+     "when": "Camera pitched up over 35 deg for 2 s near the stalls",
+     "play": "pro_ring_stall",
+     "mode": "bark",
+     "note": "Optional"
+    }
+   ]
+  },
+  {
+   "beat": "crawl_gap",
+   "quest": "q_main_sc_p_02 done, q_main_sc_p_03",
+   "events": [
+    {
+     "ev": "course.fest.crawl_gap.enter",
+     "when": "Entering the 3 x 0.8 x 2 m gap under the Dais front edge",
+     "play": "pro_speech",
+     "mode": "stage",
+     "note": "Stage 'speech' with the direction finals' camera marks (camera never leaves the gap). Ends q_main_sc_p_02 (done reads this flag) and sets fest.heard_speech"
+    }
+   ]
+  },
+  {
+   "beat": "cascade",
+   "quest": "q_main_sc_p_04",
+   "events": [
+    {
+     "ev": "course.fest.cascade.start",
+     "when": "pro_speech ends (its last node i_s2)",
+     "play": "cs_p_cascade",
+     "mode": "cutscene",
+     "note": "Stage 'cascade', 7 shots, see staging below"
+    },
+    {
+     "ev": "course.fest.cascade.control",
+     "when": "cs_p_cascade ends; the child is placed at the crawl-gap mouth facing south",
+     "play": "pro_cascade",
+     "mode": "bark",
+     "note": "Crowd barks, positional. Quest q_main_sc_p_04 is done on this talk"
+    },
+    {
+     "ev": "course.fest.cascade.crowd",
+     "when": "2 s after control",
+     "play": "pro_run_crowd",
+     "mode": "bark",
+     "note": "New"
+    },
+    {
+     "ev": "course.fest.cascade.east",
+     "when": "4 s after control, from the Guard at the west spoke mouth (x=25, z=0)",
+     "play": "pro_run_east",
+     "mode": "bark",
+     "note": "New. The pull west. The first Thrall turns toward the running crowd at x=20 at the same moment"
+    }
+   ]
+  },
+  {
+   "beat": "hooded_alley",
+   "quest": "q_main_sc_p_05",
+   "events": [
+    {
+     "ev": "course.fest.hooded_alley.pull",
+     "when": "x>=32 in the stall alley",
+     "play": "pro_hooded",
+     "mode": "stage",
+     "note": "The hand pulls the child under the cart; the Thrall passes at 0.5 m on its path. 'pull' plays as a whisper bark during the pass; 'count' with its two choices plays as a card only after the Thrall is 6 m past. Face never shown. Quest done on this talk"
+    },
+    {
+     "ev": "course.fest.dais_stone.near",
+     "when": "Within 4 m of the Dais stone after the Cascade",
+     "play": "kf_fane_knife",
+     "mode": "bark",
+     "note": "Optional, off the route"
+    }
+   ]
+  },
+  {
+   "beat": "lamp_row",
+   "quest": "(escape, q_main_sc_p_05 is already done)",
+   "events": [
+    {
+     "ev": "course.fest.lamp_row.enter",
+     "when": "x>=40 on the west spoke street",
+     "play": "pro_lamp_row",
+     "mode": "bark",
+     "note": "South lamps start going out one by one"
+    },
+    {
+     "ev": "course.fest.lamp_row.lit",
+     "when": "On the lit side for 3 s with a Thrall within 15 m, once",
+     "play": "pro_lamp_row_lit",
+     "mode": "bark",
+     "note": "New"
+    }
+   ]
+  },
+  {
+   "beat": "bell_alley",
+   "quest": "(escape)",
+   "events": [
+    {
+     "ev": "course.fest.bell_alley.enter",
+     "when": "Within 6 m of the alley mouth (x=95, z=-5)",
+     "play": "pro_bell_alley",
+     "mode": "bark",
+     "note": "Revised text: the Thrall in the mouth, then the bell in the lamp-row niche at x=103, z=-3"
+    },
+    {
+     "ev": "course.fest.bell_alley.lured",
+     "when": "The niche bell rings and the Thrall leaves the mouth",
+     "play": null,
+     "mode": null,
+     "note": "Flag only (no story use yet)"
+    }
+   ]
+  },
+  {
+   "beat": "grab_corner",
+   "quest": "(escape)",
+   "events": [
+    {
+     "ev": "course.fest.grab_corner.grab",
+     "when": "The scripted lunge at x=95, z=-30",
+     "play": null,
+     "mode": null,
+     "note": "Built grab, second check always allowed. The Warden captures and never strikes (Pack Law, no child): collar seized, child lifted, no damage. No line during the grab: the child's breath and the Warden's growl only"
+    },
+    {
+     "ev": "course.fest.grab_corner.free",
+     "when": "The child breaks free",
+     "play": "pro_grab_free",
+     "mode": "bark",
+     "note": "New. A shutter opens above as the line plays"
+    }
+   ]
+  },
+  {
+   "beat": "the_spare",
+   "quest": "q_main_sc_p_06",
+   "events": [
+    {
+     "ev": "course.fest.spare.enter",
+     "when": "Within 12 m of the collapsed stall (x=120, z=-30)",
+     "play": "pro_spare",
+     "start": "pinned",
+     "mode": "stage",
+     "note": "Stage 'spare', see staging. The runner's line plays as a bark; the three options are hand actions, never a card"
+    },
+    {
+     "ev": "course.fest.spare.wait",
+     "when": "Within 6 m for 12 s with no action, once",
+     "play": "pro_spare_wait",
+     "mode": "bark",
+     "note": "New. Nothing else happens; no timer"
+    },
+    {
+     "ev": "course.fest.spare.lift",
+     "when": "Use held 2 s on the frame (bark pro_spare_lift at 1 s)",
+     "play": "pro_spare",
+     "start": "helped",
+     "mode": "bark",
+     "note": "Sets fest.mercy.public, heart good, road lantern, major 1 (the option's own sets)"
+    },
+    {
+     "ev": "course.fest.spare.take",
+     "when": "Use on the satchel strap",
+     "play": "pro_spare",
+     "start": "took",
+     "mode": "bark",
+     "note": "Sets fest.took_satchel, road iron, major 1. Gives the bread-stamp item"
+    },
+    {
+     "ev": "course.fest.spare.walk",
+     "when": "Leaving the 12 m radius west (toward the route) with no action",
+     "play": "pro_spare",
+     "start": "left",
+     "mode": "bark",
+     "note": "Sets fest.mercy.left, major 1. Plays only if the child turns to look back within 5 s; the flag is set either way"
+    }
+   ]
+  },
+  {
+   "beat": "spine_street",
+   "quest": "(escape)",
+   "events": [
+    {
+     "ev": "course.fest.spine_street.enter",
+     "when": "x>=130",
+     "play": "pro_spine_call",
+     "mode": "bark",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "beat": "citadel_stair",
+   "quest": "q_main_sc_p_07",
+   "events": [
+    {
+     "ev": "course.fest.citadel_stair.bitten",
+     "when": "The Pack Hunter's bite lands (scripted, any health)",
+     "play": "pro_stair",
+     "mode": "cutscene",
+     "note": "cs_p_citadel_stair, then the talk"
+    }
+   ]
+  },
+  {
+   "beat": "lockdown_gate",
+   "quest": "(hand-off to Act 1)",
+   "events": [
+    {
+     "ev": "course.fest.lockdown_gate.enter",
+     "when": "Spawn after_stair in the Lockdown gate room",
+     "play": "pro_lockdown_gate",
+     "mode": "card",
+     "note": "New. Then the festival's Completed event and the shelter rooms (spawn shelter_cots)"
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "cascade": {
+   "file": "cs_p_cascade",
+   "direction": "Claude/scripts/cutscene_direction/direction.json cutscenes.cs_p_cascade (7 shots, camera, light, block, sfx, music)",
+   "frame": "cs_p_cascade's local frame has the Dais top at local z=4.6. Place it in the course by adding (0, 0, +7.4), so the Dais front edge sits at the course's (0, 12). Rotation 0.",
+   "fixes": [
+    "Move the Thralls actor from local [-9,0,12] to local [12,0,-2] (course x=12, z=5.4, on the west spoke grates). The direction says the grates lift along the west spoke, and the course's first Thrall turns at x=20.",
+    "Shot 2's camera then moves with them: from [12,0.6,-6], look at [12,0,-2].",
+    "The child is in the crawl gap during the whole cutscene; no shot shows the gap. That keeps the hand-off clean."
+   ],
+   "handoff": [
+    "On the last shot's end, cut (no fade) to the gameplay camera behind the child at the crawl-gap mouth (0, 10.5), facing south (yaw 180), crouched.",
+    "festival_attack keeps running from the cutscene into play, with no restart.",
+    "Crowd AI switches to flee the same frame: the crowd runs south and west, toward the Citadel hill. Never more than 4 Cult foes in view.",
+    "Barks: pro_cascade at 0 s (two crowd voices behind the child, toward the Dais), pro_run_crowd at 2 s, pro_run_east at 4 s from the Guard at (25, 0) who points west, up the hill, with his whole arm.",
+    "The child stays crouched until the stick moves. No hint for 5 s. Then the move picture shows once."
+   ],
+   "actors": "cassius (Dais), guard_a/b/c (Dais foot), crowd (south of the pillar), thralls (west spoke grates), herald (Dais, shot 1 only, small)."
+  },
+  "spare": {
+   "file": "pro_spare",
+   "direction": "No cutscene. The spare plays in control, with the camera helped and nothing taken away from the player.",
+   "frame": "Course (x=120, z=-30), the collapsed stall on the cross street.",
+   "set_dressing": [
+    "A market stall frame fallen at a slant, its lantern on the ground still lit, the only amber in the street.",
+    "The runner pinned at the hips, grey robe, hood down, young, no ward, holding one arm. The satchel strap across the chest, in easy reach.",
+    "Three windows above the stall on the north side. On approach (12 m) two of them light up and a face shows in each. That makes 'where everyone can see' true before the choice."
+   ],
+   "camera": [
+    "At 12 m, ease the gameplay camera over 0.6 s to frame the runner screen-right at child height, fov 50. The player keeps full control and can look away.",
+    "No letterbox, no wheel, no card. The use pictures show on the frame (hold) and on the strap (press), each once.",
+    "Leaving 12 m eases the camera back over 0.6 s."
+   ],
+   "outcomes": [
+    {
+     "choice": "lift",
+     "how": "Hold Use 2 s on the frame. The frame rises 0.4 m; pro_spare_lift at 1 s; at 2 s the runner slides out.",
+     "show": "A 2.5 s camera mark at child height: the runner stands, holds the arm, stares at the child (pro_spare 'helped'), then runs north. The two faces in the windows stay.",
+     "sets": "fest.mercy.public"
+    },
+    {
+     "choice": "take",
+     "how": "Use on the strap. The satchel slides off into the child's hands.",
+     "show": "A 2 s close insert on the open satchel: rags, and a bread-stamp with a sheaf cut into it (pro_spare 'took'). During the insert the runner despawns and the frame drops flat. Back in play, the stall is empty.",
+     "sets": "fest.took_satchel; item fest_bread_stamp"
+    },
+    {
+     "choice": "walk",
+     "how": "Leave 12 m west (toward the route) with no action.",
+     "show": "A creak behind. The runner despawns once off screen. If the child turns back within 5 s, pro_spare 'left' plays over the empty stall.",
+     "sets": "fest.mercy.left"
+    }
+   ],
+   "light": "The ground lantern lights the runner's face from below, amber. The window faces are lit amber from inside. The rest of the street is blue-violet. Nothing else is lit.",
+   "sound": "festival_attack ducks 6 dB inside 12 m. The runner's breath is the loudest close sound. No stinger on any choice: the game never says which was right.",
+   "rule": "The three ways through are equal in effort and time, under 5 s each. No option is highlighted. The major choice list records it (major 1)."
+  }
+ },
+ "new_talk": [
+  "pro_bell_miss",
+  "pro_run_crowd",
+  "pro_run_east",
+  "pro_lamp_row_lit",
+  "pro_grab_free",
+  "pro_spare_wait",
+  "pro_spare_lift",
+  "pro_lockdown_gate"
+ ],
+ "fixes": [
+  "q_main_sc_p_06 set fest.mercy.public on every path (walk past and take included). Fixed in quests.py: the talk's own option sets the flag.",
+  "q_main_sc_p_02 needed all nine calm scenes, so a player who skipped one could never finish it. It is now done when the child enters the crawl gap (course.fest.crawl_gap) or the speech plays.",
+  "q_main_sc_p_05 needed kf_fane_knife, which sits off the route at the Dais stone. It is now done on pro_hooded; the knife stays optional.",
+  "pro_bell_alley said the bell hangs at the far end of the alley. Per the 12/02 ruling it is in a niche on the lamp row. Text revised.",
+  "Flag names: the course uses the talk's flags (fest.lit_wick, fest.mercy.public / fest.mercy.left / fest.took_satchel). The block-out's fest.wick.lit, fest.spare.<choice> and heart.major.01 should be dropped; the option's heart and major_choice fields already carry the Heart major.",
+  "fest.bell_rung was set by choosing 'Throw.', before any throw. On the course it is set on the hit event."
+ ],
+ "retire": "Once the course runs the quest, the Ring-plaza talk-card triggers for pro_ring_*, pro_stall_tag, pro_bell_game, pro_speech, pro_cascade, pro_hooded, pro_lamp_row, pro_bell_alley, pro_spine_call and pro_spare are removed. The talk files stay; only their triggers move to the events above."
+}

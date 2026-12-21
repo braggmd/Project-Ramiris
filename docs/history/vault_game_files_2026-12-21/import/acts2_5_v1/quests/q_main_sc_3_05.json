@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] sc_3_05, Hub, Her monastery. From the Act scene breakdown.
+  "id": "q_main_sc_3_05",
+  "draft": true,
+  "kind": "main",
+  "title": "Saiya's clock",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_saiya_clock",
+    "mb_saiya_clock_2",
+    "mb_saiya_clock_3",
+    "mb_saiya_clock_4",
+    "mb_saiya_saved",
+    "mb_saiya_late"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Four warning stages. Saved: she can complete Dawnlight at the tomb in Act 5.",
+      "done": [
+        "scene:a3_saiya_clock",
+        "scene:mb_saiya_clock_2",
+        "scene:mb_saiya_clock_3",
+        "scene:mb_saiya_clock_4",
+        "scene:mb_saiya_saved",
+        "scene:mb_saiya_late"
+      ]
+    },
+    {
+      "id": "fight_3_05",
+      "goal": "Hold the monastery.",
+      "done": [
+        "fight:enc_3_05"
+      ]
+    }
+  ],
+  "done_sets": [
+    "comp.saiya.state",
+    "quest.main_sc_3_05.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 13,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

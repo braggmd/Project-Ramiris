@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md; who they are: Claude/story/Companion_arcs_v1_OPTION.md",
+  "id": "saiya",
+  "name": "Saiya",
+  "power": null,
+  "fightingStyle": "knives",
+  "stats": {
+    "health": 140,
+    "speed": 5.2,
+    "damage": 12
+  },
+  "trust": {
+    "start": {
+      "lantern": 20,
+      "iron": 20
+    },
+    "weights": {
+      "lantern": 1,
+      "iron": 1
+    }
+  },
+  "gifts": {
+    "likedGroups": [
+      "delicacy",
+      "street_food",
+      "trade_good"
+    ],
+    "dislikedGroup": "healing",
+    "loved": "lantern_sugar",
+    "values": {
+      "loved": 6,
+      "liked": 4,
+      "neutral": 2,
+      "disliked": -2
+    },
+    "perDay": 1,
+    "cap": 30
+  },
+  "soulRest": "soulrest_monastery_far_west",
+  "home": "saiya_shop",
+  "rules": [
+    "hollow_refuses_oath"
+  ],
+  "banter": "Claude/scripts/companion_banter/bk_saiya_*.json"
+}

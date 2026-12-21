@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market and Signage Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a;--accInk:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:30px 0 4px}h3{font:700 16px "Bricolage Grotesque";margin:6px 0 0}
+.lede{color:var(--mute);max-width:780px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+.labels{display:grid;gap:6px;margin-top:8px;font-size:13px}
+.labels code,td code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid .card{margin:0}.grid p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:4px;margin-top:6px}.chips i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Market and signage kit v1 · DRAFT</div><h1>Market and Signage Kit</h1>
+<p class="lede">Seven stall types, fourteen trade signs in five sign kinds, and the material swaps that make the same stall belong to each district. Everything is built from a few shared parts (posts, counters, awnings, goods trays) so a market street costs little to draw. Workshop toon look: flat bands, no outlines, dusk light.</p></header>
+<nav><a href="#stalls">Stalls</a><a href="#districts">District variants</a><a href="#signs">Signs</a><a href="#spec">Spec</a></nav>
+<h2 id="stalls">Stall types</h2>
+<div class="card"><canvas id="cvStalls" width="2300" height="760"></canvas><div class="labels" id="lbStalls"></div></div>
+<h2 id="districts">District variants</h2>
+<p class="note">Same parts, different woods, cloths and goods. The Lumen Ring is the brightest street in the city; Warrenrow reuses old cloth; Veinworks stalls are iron and canvas; the Terraces sell from shopfronts, not stalls.</p>
+<div class="grid" id="dgrid"></div>
+<h2 id="signs">Trade signs</h2>
+<div class="card"><canvas id="cvIcons" width="2300" height="560"></canvas><div class="labels" id="lbIcons"></div></div>
+<h3>Five sign kinds</h3>
+<div class="card"><canvas id="cvKinds" width="2300" height="700"></canvas><div class="labels" id="lbKinds"></div></div>
+<h2 id="spec">Spec</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Size (m)</th><th>Parts</th><th>Where</th></tr>
+<tr><td>Awning stall <code>KT_market_awning</code></td><td>2.2 w × 2.5 h × 1.2 d</td><td>2 posts, counter, goods tray, striped awning with scallop</td><td>Dustveil, Lumen Ring, Parkside</td></tr>
+<tr><td>Hand cart <code>KT_market_cart</code></td><td>2.0 w × 2.4 h, shafts 1.0</td><td>Bed, 2 wheels, hoop canopy</td><td>Everywhere; moves on festival days</td></tr>
+<tr><td>Counter booth <code>KT_market_booth</code></td><td>2.0 w × 3.1 h × 1.0 d</td><td>Box frame, two shelves, fold-down counter, roof</td><td>Lumen arcades, Inkward, Civic heart</td></tr>
+<tr><td>Hanging rack <code>KT_market_rack</code></td><td>2.2 w × 2.1 h</td><td>Frame, hanging cloth or hides, jar shelf</td><td>Dustveil cloth row, Outskirts</td></tr>
+<tr><td>Tent <code>KT_market_tent</code></td><td>2.4 w × 3.4 h</td><td>Striped cloth, tie-back flaps, brass finial, small counter</td><td>Festival square, Outskirts fair, East farms</td></tr>
+<tr><td>Cold box stall <code>KT_market_coldbox</code></td><td>2.2 w × 2.3 h</td><td>Posts, cold box with frost-blue crystal glow, fish tray</td><td>Dustveil fish row only</td></tr>
+<tr><td>Festival booth <code>KT_market_festival</code></td><td>2.2 w × 2.75 h</td><td>Awning stall with a string of small festival lamps (no bunting)</td><td>Lumen Ring and festival days</td></tr>
+<tr><td>Signs <code>KT_sign_&lt;kind&gt;_&lt;trade&gt;</code></td><td>Bracket 1.0 × 0.8; board 2.2 × 0.85; lit box 0.6 × 0.75; enamel plate 0.8 × 0.9; orders board 1.5 × 2.0</td><td>Icon decal on a shared face; trade swaps the decal only</td><td>One sign per shop front, one orders board per district</td></tr>
+</table></div>
+<h3 style="margin-top:18px">Placement and budget</h3>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Value</th></tr>
+<tr><td>Draw cost</td><td>One atlas per district material set; a stall is 1 mesh with 2 materials (wood, cloth). Goods trays are instanced. A full market street of 24 stalls stays under 60 draw calls.</td></tr>
+<tr><td>Day and night</td><td>Dustveil stalls fold their awnings at dusk and the cart canopies close; lit box signs and tavern signs light from dusk. Syndicate night stalls use the rack and cart in charcoal cloth with no signs.</td></tr>
+<tr><td>Festival days</td><td>Festival booths and tents replace a third of Lumen Ring stalls; string lamps are added to every awning in the Ring. No cloth bunting or banners anywhere (Shape Language Lock).</td></tr>
+<tr><td>Readability</td><td>Icons are readable at 25 m in the toon look: one shape, one colour, no words. Words only appear on painted boards, and only as short names.</td></tr>
+<tr><td>Power colours</td><td>Kept off signs and cloth. The one exception is the frost-blue cold box, which is a crystal tool, not a power.</td></tr>
+</table></div>
+<footer>Figures and stalls are 2D stand-ins for the 3D kit; sizes and part lists carry over.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+function bg(c,W,H,night){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,night?'#14182e':'#33304a');g.addColorStop(.6,night?'#2a3058':'#9a6050');g.addColorStop(.8,night?'#3a4070':'#d89a6a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle=night?'#1c1e2e':'#3e3a50';for(let i=0;i<12;i++){const w=W/12;c.fillRect(i*w+8,H*(.18+((i*37)%5)*.05),w-16,H)}c.fillStyle=night?'#262838':'#4a4048';c.fillRect(0,H*.86,W,H*.14);c.fillStyle='rgba(0,0,0,.15)';for(let i=0;i<5;i++)c.fillRect(0,H*.86+i*i*3,W,2)}
+const MAT={
+ dust:{n:'Dustveil',d:'Sun-faded canvas, pale wood, ochre and teal.',wood:'#a8875a',cloth:'#c8955a',cloth2:'#e8dcc0',goods:['#c84a2a','#d9a23a','#6a9a4a'],gk:'round',sign:'bread'},
+ lumen:{n:'Lumen Ring',d:'Painted wood, the brightest stripes, string lamps.',wood:'#7a4a2a',wood2:'#a8733c',cloth:'#8a2e1e',cloth2:'#e8c88a',goods:['#d9a23a','#c8955a','#e8dcc0'],gk:'loaf',sign:'chime',type:'festival'},
+ spine:{n:'Citadel Spine',d:'Few stalls. Grey canvas, stone-grey timber, Guard blue.',wood:'#6a6a6e',cloth:'#4a5a72',cloth2:'#a8b0bc',goods:['#8a8e98','#5a5e66','#c8b890'],gk:'tools',sign:'key',type:'booth'},
+ crown:{n:'Crown Terraces',d:'Shopfront booths in dark polished wood, gilt trim, House colours.',wood:'#3a2420',cloth:'#4a2e48',cloth2:'#d9a23a',trim:'#d9a23a',goods:['#d9a23a','#e8dcc0','#4a2e48'],gk:'jar',sign:'needle',type:'booth'},
+ inkward:{n:'Inkward',d:'Booksellers and instrument makers. Indigo cloth, dark oak.',wood:'#4a3a2a',cloth:'#2e3a6a',cloth2:'#d8ccb4',goods:['#2e3a6a','#6e2a26','#4a5a3a','#a8733c'],gk:'book',sign:'book',type:'booth'},
+ warren:{n:'Warrenrow',d:'Patched, mismatched cloth on salvage wood. Carts more than stalls.',wood:'#6a5a48',cloth:'#6a6458',cloth2:'#8a6a4a',goods:['#a89a78','#6a6458','#8a4a2a'],gk:'cloth',sign:'shoe',type:'cart'},
+ vein:{n:'Veinworks',d:'Iron frames, oiled canvas, crystal goods and tools.',wood:'#4a4e56',cloth:'#5a4432',cloth2:'#8a7a62',goods:['#5a9a8a','#8aa4c4','#c8b890'],gk:'crystal',sign:'crystal',type:'rack'},
+ civic:{n:'Civic heart',d:'Licensed booths only, oxblood awnings, brass plates.',wood:'#4a3428',cloth:'#6e2a26',cloth2:'#d8ccb4',trim:'#967848',goods:['#e8dcc0','#d8ccb4','#967848'],gk:'book',sign:'map',type:'booth'},
+ park:{n:'Parkside',d:'Neat green-striped awnings, fresh paint.',wood:'#8a6a48',cloth:'#4a5a3a',cloth2:'#e8dcc0',goods:['#c84a2a','#d9a23a','#e8dcc0'],gk:'round',sign:'herb'},
+ farms:{n:'East farms',d:'Farm carts and roadside tents, straw and undyed linen.',wood:'#8a6a3a',cloth:'#c8b07a',cloth2:'#e8dcc0',goods:['#6a9a4a','#c84a2a','#d9a23a'],gk:'round',sign:'herb',type:'tent'},
+ outskirts:{n:'The Outskirts',d:'Road traders: hides and rope on racks, travel goods.',wood:'#6a5038',cloth:'#5a6a5a',cloth2:'#a89a78',goods:['#8a5a3a','#a89078','#5a6a5a'],gk:'jar',sign:'bed',type:'rack'},
+ oldcastle:{n:'Old Castle Town',d:'Old stone booths, faded crimson, quiet trade.',wood:'#4a3a34',cloth:'#4a2e2a',cloth2:'#a89a88',goods:['#a89a88','#7a7e88','#4a2e2a'],gk:'jar',sign:'mug',type:'booth'}};
+const TYPES=[['awning','Awning stall'],['cart','Hand cart'],['booth','Counter booth'],['rack','Hanging rack'],['tent','Tent'],['coldbox','Cold box (fish row)'],['festival','Festival booth']];
+// stalls lineup
+{const cv=document.getElementById('cvStalls'),c=cv.getContext('2d');bg(c,cv.width,cv.height);const n=TYPES.length,s=150,fy=cv.height*.9;
+ const mats=[MAT.dust,MAT.warren,MAT.inkward,MAT.outskirts,MAT.farms,{wood:'#7a6a58',cloth:'#2e5a5a',cloth2:'#d8eef4',goods:[]},MAT.lumen];
+ TYPES.forEach(([t],i)=>stall(c,(i+.5)*cv.width/n,fy,s*.95,t,Object.assign({},mats[i],{w:t==='tent'?2.0:2.0})));
+ drawPerson(c,cv.width*(1.5/n)+215,fy,s*.95,{age:'adult',body:'A',garment:'apron',c1:'#8a4a2a',c2:'#e8dcc0',hair:'bun',hairC:HAIRC[3],skin:SKIN[4]});
+ drawPerson(c,cv.width*(5.5/n)-200,fy,s*.95,{age:'adult',body:'B',garment:'apron',c1:'#4a5a72',c2:'#2e5a5a',hat:'cap',hatC:'#2e5a5a',hair:'short',hairC:HAIRC[2],skin:SKIN[6],prop:'fish'});
+ document.getElementById('lbStalls').innerHTML='<div>'+TYPES.map(([t,l])=>`<span>${l} <code>KT_market_${t}</code></span>`).join(' · ')+'</div><div style="color:var(--mute)">People shown for scale (1.70 m and 1.79 m).</div>'}
+// district grid
+const dg=document.getElementById('dgrid');
+Object.entries(MAT).forEach(([k,m])=>{const card=document.createElement('div');card.className='card';const cv=document.createElement('canvas');cv.width=720;cv.height=480;const c=cv.getContext('2d');bg(c,720,480,k==='warren'||k==='oldcastle');
+ const t=m.type||'awning';stall(c,300,440,118,t,m);
+ c.fillStyle=cmix(m.wood,AMB,.3);c.fillRect(560,120,90,320);sign(c,560,150,110,'bracket',m.sign,{wood:m.wood,face:m.cloth2,ink:'#2a2018',shape:k==='lumen'||k==='park'?'round':k==='vein'?'cut':null,cutCol:'#6a6e78'});
+ card.appendChild(cv);card.insertAdjacentHTML('beforeend',`<h3>${m.n}</h3><p>${m.d}</p><div class="chips">${[m.wood,m.cloth,m.cloth2,...m.goods].map(x=>`<i style="background:${x}"></i>`).join('')}</div><p><code>KT_market_${t}_${k}</code></p>`);dg.appendChild(card)});
+// icons
+{const cv=document.getElementById('cvIcons'),c=cv.getContext('2d');bg(c,cv.width,cv.height);const n=7,cw=cv.width/n;
+ TRADES.forEach(([t,l],i)=>{const x=(i%n)*cw+cw*.3,y=(Math.floor(i/n))*250+40;c.fillStyle='#3a3640';c.fillRect(x-10,y-20,20,240);sign(c,x,y+10,190,'bracket',t,{wood:'#6a4a32',face:'#e8dcc0',ink:'#2a2018'});
+  c.font='600 26px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.85)';c.textAlign='left';c.fillText(l,x+30,y+190)});
+ document.getElementById('lbIcons').innerHTML='<div>'+TRADES.map(([t,l])=>`<span>${l} <code>KT_sign_bracket_${t}</code></span>`).join(' · ')+'</div>'}
+// kinds
+{const cv=document.getElementById('cvKinds'),c=cv.getContext('2d');bg(c,cv.width,cv.height,true);const W=cv.width;c.fillStyle='#2a2838';[[60,520],[520,520],[1000,520],[1420,520]].forEach(([x,w])=>{});
+ c.fillStyle='#34324a';c.fillRect(0,60,W*.72,560);c.fillStyle='#3e3c56';for(let i=0;i<5;i++)c.fillRect(i*W*.144+30,80,W*.144-60,90);
+ sign(c,120,230,200,'bracket','bread',{wood:'#6a4a32',face:'#e8dcc0',ink:'#2a2018',shape:'round'});
+ sign(c,700,300,170,'board','mug',{wood:'#5a3a24',face:'#2e5a5a',ink:'#e8dcc0',metal:'#967848'});
+ sign(c,1050,230,200,'lit','bed',{metal:'#3a3640'});
+ sign(c,1380,200,220,'plate','needle',{metal:'#3a3640',cloth:'#4a2e48',face:'#d9a23a'});
+ sign(c,1860,640,230,'orders','board',{wood:'#6a4a32',ink:'#2a2018',metal:'#967848'});
+ const L=[['bracket','Bracket sign','Swinging plank or round plate on an iron arm; shops'],['board','Painted board','Flat over the door; taverns and inns name themselves here'],['lit','Lit box sign','Glazed box lit from inside from dusk; inns, taverns, night trades'],['plate','Enamel plate','Stiff painted iron plate on a rail; tailors, Houses, guild halls. No cloth banners or bunting (Shape Language Lock)'],['orders','Work-order board','One per district; pinned notes are side work']];
+ c.font='600 24px "Source Sans 3",sans-serif';c.fillStyle='rgba(255,250,240,.85)';[[120,560],[520,560],[1050,560],[1380,560],[1660,680]].forEach(([x,y],i)=>c.fillText(L[i][1],x,y));
+ document.getElementById('lbKinds').innerHTML=L.map(([k,n,d])=>`<div><b>${n}</b> <code>KT_sign_${k}_*</code> · ${d}</div>`).join('')}
+</script></body></html>

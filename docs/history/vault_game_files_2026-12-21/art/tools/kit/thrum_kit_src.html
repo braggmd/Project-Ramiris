@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironroot Cathedral Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 18px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:820px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tier{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:14px;margin-top:10px}
+.spec b{display:block;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Ironroot Cathedral kit v1 · DRAFT</div><h1>Ironroot Cathedral Kit</h1>
+<p class="lede">The modular set for the Thrum labyrinth, Ironroot: a forest-cathedral of ringing iron-barked trees on a mossy floor, light coming down in shafts. There is no sky. It is a small inverted world, so the horizon curves up on every side and the far side of the forest hangs overhead. It has the same parts as the other labyrinth kits. Site ids follow the open-world level design (<code>thrum_r1</code> to <code>keeper_bellwright</code>). The three virtue doors ask the player to give something up: an item, a power charge, then health.</p></header>
+<nav><a href="#s0">Materials</a><a href="#s1">Modular pieces</a><a href="#s2">States</a><a href="#s3">Conductive</a><a href="#s4">Breakables</a><a href="#s5">Sites</a><a href="#s6">Bellwright's clearing</a><a href="#s7">Phases</a></nav>
+<div id="list"></div>
+<div class="card"><div class="hd"><h3>Piece list</h3><span class="tier">ids for the build: TH_&lt;piece&gt;</span></div><div class="tw"><table id="ptbl"><tr><th>Id</th><th>Size (m)</th><th>Sites</th><th>States</th><th>Volt</th></tr></table></div></div>
+<footer>2D stand-ins for the 3D pieces. Sources: Claude/story/Level_design_open_labyrinths_Volt_Aqua_Thrum_v1_OPTION.md (sites, sizes, timings), Claude/story/Labyrinth_interiors_Thrum_Draw_Dawnlight_v1_OPTION.md, Keeper Fight Looks (the Bellwright), conduction rules from the built game. Timings wait on the built Thrum cast.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+/*ENEMY*/
+</script>
+<script>
+/*KEEP*/
+</script>
+<script>
+/*HOAR*/
+</script>
+<script>
+/*THRUM*/
+</script>
+<script>
+function lb(c,t,x,y,al='left',f='600 20px "Source Sans 3",sans-serif',col='rgba(255,250,240,.92)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+function mono(c,t,x,y,al='left',col='rgba(255,250,240,.75)',sz=15){lb(c,t,x,y,al,sz+'px "JetBrains Mono",monospace',col)}
+function tag(c,t,x,y,al='left',col='#fff'){c.font='600 17px "Source Sans 3",sans-serif';const w=c.measureText(t).width+16,x0=al==='center'?x-w/2:x-8;c.fillStyle='rgba(10,20,16,.78)';c.fillRect(x0,y-18,w,26);lb(c,t,x0+8,y,'left','600 17px "Source Sans 3",sans-serif',col)}
+const W=2300;const DK=['#101a16','#16241e'];
+const PIECES=[
+ ['TH_tree_iron','1.5 to 3 wide, 20 to 30 tall','everywhere','still, ringing (green rings)','yes: iron bark is metal'],
+ ['TH_tree_split','3 wide, 18 tall','thrum_r1','closed, rings when touched, answered (opens)','yes'],
+ ['TH_tree_moving','2 wide, 22 tall','thrum_r2 (ring 70 m across)','shifts every 20 s; leans apart on a path','yes'],
+ ['TH_floor_moss','10 x 10 tile','everywhere','dry; wet if soaked','wet: within 8 m of a spark'],
+ ['TH_fx_path','6 m of rings','thrum_r2','shown by a Thrum pulse for 6 s, fading','no (light)'],
+ ['TH_door_living','3 x 4.4','r3 (item), r5 (power), r6 (health)','asks, given, open','no (wood)'],
+ ['TH_wall_root','6 x 5','thrum_r4','solid, humming (Thrum finds it), burning (Pyre), blasted (Volt), open','no (living root)'],
+ ['TH_bell_hung','0.6 to 1.2','canopy, keeper','still, swinging, ringing','yes: bronze'],
+ ['TH_canopy_climb','branches 1 m apart','r5 long way','climbable','yes'],
+ ['TH_loop_marker','1','r3 loop (250 m), r6 longest way','moss stone with a chime','no'],
+ ['TH_door_keeper','4 x 6','keeper_bellwright','closed, returning gifts','no'],
+ ['TH_reset_stone','1.2 x 1.8','every site edge','dark, glowing','no'],
+ ['TH_brk_fungus','1.4','trunks','whole, cracked, burst (spore glow)','no'],
+ ['TH_brk_log','2.6','paths','whole, cracked, broken','no']];
+const ptb=document.getElementById('ptbl');PIECES.forEach(p=>ptb.insertAdjacentHTML('beforeend',`<tr><td><code>${p[0]}</code></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`));
+const SECS=[];function sec(id,title,tag,H,draw,notes){SECS.push({id,title,tag,H,draw,notes})}
+
+sec('s0','Materials and palette','toon bands, no outlines',560,c=>{cathedral(c,0,0,W,560,1);
+ const M=[['Cathedral shade',(c,x,y)=>cathedral(c,x,y,240,240,2),[TH.sh3,TH.sh2,TH.sh1]],['Iron bark',(c,x,y)=>{c.fillStyle=TH.sh2;c.fillRect(x,y,240,240);ironTree(c,x+120,y+240,40,6,3)},[TH.bark,TH.barkL,TH.barkD,TH.rust]],['Moss floor',(c,x,y)=>mossFloor(c,x,y,240,240,4),[TH.mossL,TH.moss,TH.mossD]],['Living wood',(c,x,y)=>{bands(c,x,y,240,240,[TH.woodL,TH.wood]);c.strokeStyle=TH.woodL;c.lineWidth=8;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x+20+i*45,y+240);c.quadraticCurveTo(x+40+i*45,y+120,x+30+i*40,y);c.stroke()}},[TH.wood,TH.woodL]],
+  ['Bronze bells',(c,x,y)=>{c.fillStyle=TH.sh2;c.fillRect(x,y,240,240);bell(c,x+80,y+30,150,0);bell(c,x+180,y+60,100,.2)},[TH.bronze,TH.bronzeL]],['Light shaft',(c,x,y)=>{c.fillStyle=TH.sh1;c.fillRect(x,y,240,240);c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(x,y,x+100,y+240);g.addColorStop(0,hfa(TH.shaft,.6));g.addColorStop(1,hfa(TH.shaft,0));c.fillStyle=g;c.beginPath();c.moveTo(x+60,y);c.lineTo(x+120,y);c.lineTo(x+200,y+240);c.lineTo(x+110,y+240);c.fill();c.restore()},[TH.shaft]],['Thrum ring',(c,x,y)=>{c.fillStyle=TH.sh1;c.fillRect(x,y,240,240);ringRings(c,x+120,y+120,50,1)},[TH.thrum,TH.thrumL]],['Moss stone',(c,x,y)=>{c.fillStyle=TH.sh2;c.fillRect(x,y,240,240);c.fillStyle='#7a7a70';c.beginPath();c.ellipse(x+120,y+170,90,60,0,0,7);c.fill();c.fillStyle=TH.moss;c.beginPath();c.ellipse(x+110,y+130,80,30,0,0,7);c.fill()},['#7a7a70',TH.moss]]];
+ M.forEach((m,i)=>{const x=40+i*280,y=70;m[1](c,x,y);tag(c,m[0],x+8,y+282);m[2].forEach((h,j)=>{c.fillStyle=h;c.fillRect(x+j*58,y+300,50,30);tag(c,h,x+j*58+8,y+356)})});
+ tag(c,'Dim green shade with warm shafts of light. Iron bark rusts in patches; Thrum green is kept for sound: rings on trees, paths on the moss.',40,40)},
+ 'No sky: the top of every frame is the far side of the forest hanging upside down, in dark moss green. Light comes only in shafts. Thrum green (#3FE0B0) marks sound, so a ringing tree, a hidden path and the Bellwright\'s beat all read the same way.');
+
+sec('s1','Modular pieces','elevations; trees at 1 m = 14 px, the rest at 1 m = 40 px',1360,c=>{bands(c,0,0,W,1360,DK);
+ let k=14,gy=520;mossFloor(c,0,gy,W,30,9);
+ ironTree(c,200,gy,k,26,10);tag(c,'TH_tree_iron (26 m)',200,gy+60,'center');ironTree(c,520,gy,k,18,11,{split:1});tag(c,'TH_tree_split (r1)',520,gy+60,'center');ironTree(c,820,gy,k,22,12,{lean:-1});ironTree(c,980,gy,k,22,13,{lean:1});tag(c,'TH_tree_moving, leaning apart',900,gy+60,'center');
+ for(let i=0;i<3;i++)bell(c,1250+i*110,gy-360+i*30,40+i*14,(i-1)*.2);c.strokeStyle=TH.barkD;c.lineWidth=10;c.beginPath();c.moveTo(1200,gy-370);c.lineTo(1520,gy-330);c.stroke();tag(c,'TH_bell_hung',1350,gy+60,'center');
+ for(let i=0;i<6;i++){c.strokeStyle=TH.bark;c.lineWidth=12;c.beginPath();c.moveTo(1640+(i%2)*80,gy-i*70);c.lineTo(1760-(i%2)*80,gy-i*70-20);c.stroke()}ironTree(c,1700,gy,k,26,14);tag(c,'TH_canopy_climb (r5 long way)',1700,gy+60,'center');
+ ironTree(c,2080,gy,k,26,15,{ring:1});tag(c,'ringing',2080,gy+60,'center');
+ k=40;const cells=[
+  ['TH_floor_moss',(x,y)=>mossFloor(c,x-k*3,y-k*.5,k*6,k*.5,20)],
+  ['TH_fx_path (r2)',(x,y)=>{mossFloor(c,x-k*3,y-k*.3,k*6,k*.3,21);pathRings(c,x-k*3,y-k*.15,k*6,k)}],
+  ['TH_door_living: item (r3)',(x,y)=>livingDoor(c,x,y,k*.9,'item')],
+  ['TH_door_living: power (r5)',(x,y)=>livingDoor(c,x,y,k*.9,'power')],
+  ['TH_door_living: health (r6)',(x,y)=>livingDoor(c,x,y,k*.9,'health')],
+  ['TH_wall_root (r4)',(x,y)=>rootWall(c,x,y,k*.8,'solid')],
+  ['TH_loop_marker',(x,y)=>{c.fillStyle='#7a7a70';c.beginPath();c.ellipse(x,y-k*.5,k*.7,k*.5,0,0,7);c.fill();c.fillStyle=TH.moss;c.beginPath();c.ellipse(x,y-k*.85,k*.6,k*.2,0,0,7);c.fill();bell(c,x+k*.4,y-k*2,k*.6,.1)}],
+  ['TH_door_keeper',(x,y)=>{ironTree(c,x-k*2.4,y,k*1.1,7,30);ironTree(c,x+k*2.4,y,k*1.1,7,31);c.fillStyle=TH.bronze;c.beginPath();c.moveTo(x-k*2,y);c.lineTo(x-k*2,y-k*4);c.arc(x,y-k*4,k*2,Math.PI,0);c.lineTo(x+k*2,y);c.fill();c.fillStyle=TH.bronzeL;for(let i=0;i<3;i++){c.beginPath();c.arc(x-k+i*k,y-k*3,k*.25,0,7);c.fill()}}],
+  ['TH_reset_stone',(x,y)=>{c.fillStyle='#7a7a70';c.beginPath();c.moveTo(x-k*.6,y);c.lineTo(x-k*.5,y-k*1.8);c.quadraticCurveTo(x,y-k*2.1,x+k*.5,y-k*1.8);c.lineTo(x+k*.6,y);c.fill();c.save();c.globalCompositeOperation='lighter';G(c,x,y-k*1.1,k*.6,TH.thrum,.6);c.restore()}],
+  ['TH_brk_fungus',(x,y)=>fungus(c,x,y,k*1.2)],
+  ['TH_brk_log',(x,y)=>deadLog(c,x,y,k*1.1)]];
+ const cw=W/6.3;cells.forEach((p,i)=>{const col=i%6,row=Math.floor(i/6),x=cw*.65+col*cw,y=900+row*380;c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x-cw*.45,y,cw*.9,2);p[1](x,y);tag(c,p[0],x,y+44,'center')});
+ },'The iron tree is the one big repeating piece: 20 to 30 m, with a root flare, rust patches and moss at the foot. The three virtue doors are one door with three glyphs in the bowl: a box (item), a green bead (power charge), a heart (health).');
+
+sec('s2','States','left to right in time',1500,c=>{bands(c,0,0,W,1500,DK);const k=40,cols=[420,860,1300,1740];
+ const rows=[
+  ['Ringing tree (thrum_r1)','touch: it rings; hold cast to hum back: Thrum enters the hands and the trees ahead lean apart',['still','touched: rings','hummed back','trees lean apart'],(i,x,y)=>{if(i<3){ironTree(c,x,y+k*2,k*.3,18,40,{split:1,ring:[0,.7,1][i]});if(i===2)player(c,x-k*1.6,y+k*2,k*.8,{pose:'cast',power:TH.thrum})}else{ironTree(c,x-k*.8,y+k*2,k*.3,18,41,{lean:-1});ironTree(c,x+k*.8,y+k*2,k*.3,18,42,{lean:1})}}],
+  ['Sound paths (thrum_r2)','trees shift every 20 s; a pulse shows the open path for 6 s',['closed','pulse: path shown','path fading, 5 s','trees shift, 20 s'],(i,x,y)=>{mossFloor(c,x-k*2.5,y+k*2,k*5,k*.3,50);[-2,-1,1,2].forEach((d,j)=>ironTree(c,x+d*k*(i===3&&j%2?0.7:1.1),y+k*2,k*.2,14,60+j,{lean:i===3?(j%2?.6:-.6):0}));if(i===1||i===2)pathRings(c,x-k*2,y+k*2.1,k*4,k,i===1?1:.35);if(i===1)ringRings(c,x,y+k*1.6,k*2.4,.6)}],
+  ['Virtue doors (r3, r5, r6)','give and the door opens; refuse and take the long way; gifts come back at the Keeper\'s door',['asks','given','open','gifts returned'],(i,x,y)=>{if(i<3)livingDoor(c,x,y+k*2,k*.6,['item','power','health'][i],['asks','given','open'][i]);else{c.fillStyle=TH.bronze;c.beginPath();c.arc(x,y+k*1,k*1.2,Math.PI,0);c.lineTo(x+k*1.2,y+k*2);c.lineTo(x-k*1.2,y+k*2);c.fill();[[TH.bronzeL,-1],[TH.thrum,0],['#e06a6a',1]].forEach(([col,d])=>{c.save();c.globalCompositeOperation='lighter';G(c,x+d*k*.7,y+k*1.2,k*.5,col,.8);c.restore()})}}],
+  ['Hollow wall (thrum_r4)','Thrum finds it (it hums); Pyre burns it open or Volt blasts it open',['solid','humming','burning / blasted','open'],(i,x,y)=>{if(i===2){rootWall(c,x-k*1.1,y+k*2,k*.32,'burning');rootWall(c,x+k*1.1,y+k*2,k*.32,'blasted')}else rootWall(c,x,y+k*2,k*.5,['solid','humming','','open'][i])}],
+  ['Bell beat (keeper)','it rings a pattern; answer each ring with Thrum on the beat',['the next bell swings first','ring','answered on the beat','missed: the ring hits'],(i,x,y)=>{bell(c,x,y,k*1.2,i===0?.35:0,i===1?1:0);if(i===2){ringRings(c,x,y+k*1.2,k,1);ringRings(c,x,y+k*1.2,k*.6,1,TH.thrumL);tag(c,'stagger: ward open',x,y+k*2.6,'center',TH.thrum)}if(i===3){ringRings(c,x,y+k*1.2,k*1.4,1,'#e06a6a');player(c,x+k*1.6,y+k*2.8,k*.8)}}]];
+ rows.forEach((r,ri)=>{const y=140+ri*280;tag(c,r[0],48,y-50);mono(c,r[1],40,y-20);r[2].forEach((s,i)=>{const x=cols[i]+300;r[3](i,x,y+20);mono(c,s,x,y+175,'center','rgba(255,250,240,.85)',14)});c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,y+198,W,2)});
+ },'Sound always shows as green rings: on a ringing tree, on the moss along an open path, and on the Bellwright\'s beat. The bell that rings next swings first, so the beat can be read with the sound off (bellwright_beat_ring).');
+
+sec('s3','Conductive surfaces','what carries Volt (built-game rules)',760,c=>{cathedral(c,0,0,W,560,30);const gy=560;
+ const segs=[['Dry moss',0,(x,w)=>mossFloor(c,x,gy,w,200,31)],['Soaked moss (Aqua)',3,(x,w)=>{mossFloor(c,x,gy,w,200,32);c.fillStyle='rgba(40,90,140,.4)';c.fillRect(x,gy,w,200)}],['Iron-bark tree',1,(x,w)=>{mossFloor(c,x,gy,w,200,33);ironTree(c,x+w/2,gy,16,26,34)}],['Bronze bell',1,(x,w)=>{mossFloor(c,x,gy,w,200,35);bell(c,x+w/2,gy-260,90)}],['Living wood door',0,(x,w)=>{mossFloor(c,x,gy,w,200,36);livingDoor(c,x+w/2,gy,42)}],['Root wall',0,(x,w)=>{mossFloor(c,x,gy,w,200,37);rootWall(c,x+w/2,gy,30)}],['Moss stone',0,(x,w)=>{mossFloor(c,x,gy,w,200,38);c.fillStyle='#7a7a70';c.beginPath();c.ellipse(x+w/2,gy-20,90,50,0,0,7);c.fill()}]];
+ const LBL=['no','carries (metal)','','yes, within 8 m of the spark'];const sw=W/7;
+ segs.forEach((s,i)=>s[2](i*sw,sw));segs.forEach((s,i)=>{tag(c,s[0],i*sw+sw/2,gy+70,'center');tag(c,LBL[s[1]],i*sw+sw/2,gy+104,'center',s[1]?TH.volt:'#fff')});
+ voltArc(c,[[sw*2.5,gy-300],[sw*2.5,gy-4]],80);voltArc(c,[[sw*2.5,gy-4],[sw*1.5,gy-4]],81,.8);c.save();c.globalCompositeOperation='lighter';G(c,sw*2.5,gy-180,sw*.6,TH.volt,.35);c.restore();
+ enemy(c,sw*2.75,gy,80,'thrall','broken');enemy(c,sw*1.4,gy,80,'thrall','broken');player(c,sw*.4,gy,80,{pose:'cast',power:TH.volt});
+ tag(c,'live iron shocks whoever touches it, and the ground at its foot',sw*2.5,gy-330,'center',TH.volt);tag(c,'soaked moss carries 8 m from the spark',sw*1.5,gy-220,'center',TH.volt);
+ tag(c,'Rule from the built game: all metal carries. Iron bark is metal, so every tree is a conductor.',40,50);
+ },'Ironroot has no sky, so there is no rain; dry moss never carries. The trees are the circuit here: a spark on any iron trunk makes it live, shocking anyone touching it and the ground at its foot. Soaking the moss with Aqua spreads that 8 m. Iron bark counting as metal is my reading of the rule; the elements thread should confirm.');
+
+sec('s4','Breakables','whole, cracked, broken',600,c=>{bands(c,0,0,W,600,DK);const k=70;
+ const B=[['TH_brk_fungus','Shelf fungus','any hit; bursts into a spore glow that shows nearby hidden paths for 3 s',(st,x,y)=>fungus(c,x,y,k,st)],['TH_brk_log','Dead log','blunt or Pyre; opens a shortcut on the long ways round',(st,x,y)=>deadLog(c,x,y,k,st)]];
+ const st=['whole','cracked','shattered'];B.forEach((b,ri)=>{const y=200+ri*230;tag(c,b[1],48,y-50);mono(c,b[0],40,y-20);lb(c,b[2],40,y+8,'left','400 16px "Source Sans 3",sans-serif','rgba(255,250,240,.8)');st.forEach((s,i)=>{const x=1300+i*360;b[3](s,x,y+50);mono(c,s,x,y+90,'center')})});
+ },'The iron trees never break; that is the point of them. The root wall in r4 is the one big breakable and has its own states above.');
+
+sec('s5','Sites in the forest','plan, 600 x 600 m, 1 m = 1.3 px; the far side hangs overhead',1000,c=>{bands(c,0,0,W,1000,DK);const ox=160,oy=900,s=1.3;
+ c.save();c.beginPath();c.arc(ox+300*s,oy-300*s,300*s+40,0,7);c.clip();mossFloor(c,ox-60,oy-600*s-60,600*s+120,600*s+120,90);const R=rng(91);for(let i=0;i<160;i++){c.fillStyle=TH.barkD;c.beginPath();c.arc(ox-40+R()*(600*s+80),oy-600*s-40+R()*(600*s+80),3+R()*5,0,7);c.fill()}c.restore();
+ c.strokeStyle=hfa(TH.mossD,.9);c.lineWidth=30;c.beginPath();c.arc(ox+300*s,oy-300*s,300*s+40,0,7);c.stroke();
+ const P=(x,z)=>[ox+300*s+x*s,oy-z*s+40];
+ const S=[['thrum_r1','The Ringing Tree',0,30,12],['thrum_r2','Sound Paths',0,120,40],['thrum_r3','The First Door (item)',0,220,12],['thrum_r4','The Hollow Wall',30,300,20],['thrum_r5','The Second Door (power)',0,380,12],['thrum_r6','The Third Door (health)',0,450,12],['keeper_bellwright','The Bellwright',0,540,30]];
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.setLineDash([10,10]);c.beginPath();S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+ const [l3x,l3y]=P(0,220);c.strokeStyle=hfa(TH.bronzeL,.7);c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.ellipse(l3x-60,l3y,70,40,0,0,7);c.stroke();c.setLineDash([]);
+ S.forEach((q,i)=>{const [x,y]=P(q[2],q[3]);c.fillStyle=i===6?hfa(TH.thrum,.3):'rgba(255,255,255,.2)';c.beginPath();c.arc(x,y,q[4]*s,0,7);c.fill();c.strokeStyle=i===6?TH.thrum:'rgba(255,255,255,.7)';c.lineWidth=2;c.stroke();tag(c,q[1],x+q[4]*s+14,y+6)});
+ const [cx2,cy2]=P(0,300);tag(c,'the Bellwright\'s great tree: seen overhead from anywhere',cx2-260,P(0,600)[1]-10);tag(c,'r3 long way: 250 m loop',l3x-260,l3y+60);
+ const tx=1220;tag(c,'Walk order and what each site uses',tx+8,90);
+ const N=[['thrum_r1','TH_tree_split; trees ahead lean apart when answered'],['thrum_r2','ring of TH_tree_moving 70 m across, TH_fx_path; 2 thrall packs'],['thrum_r3','TH_door_living (item); TH_loop_marker on the 250 m loop, 2 Pack Hunters'],['thrum_r4','TH_wall_root; Kinetic-ward adept, 2 thralls'],['thrum_r5','TH_door_living (power: half strength until the end); TH_canopy_climb long way'],['thrum_r6','TH_door_living (health); the longest way, a Pack Hunter pair; plaque: He is old now.'],['keeper_bellwright','clearing radius 30, TH_bell_hung, TH_door_keeper returns the gifts']];
+ N.forEach((n,i)=>{mono(c,n[0],tx,150+i*96,'left',TH.thrum,16);lb(c,n[1],tx,176+i*96,'left','400 18px "Source Sans 3",sans-serif','rgba(255,250,240,.8)')});
+ },'The world is a small sphere seen from inside: walking far enough brings you round, and the great tree at the centre is visible overhead from every site. The dark ring at the edge of the plan is where the floor starts to curve up.');
+
+sec('s6','The Bellwright\'s clearing','keeper_bellwright: radius 30 m',1000,c=>{cathedral(c,0,0,W,1000,100);
+ const cx=380,cy=520,r=30*10;c.fillStyle=TH.barkD;c.beginPath();c.arc(cx,cy,r+26,0,7);c.fill();c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();mossFloor(c,cx-r,cy-r,r*2,r*2,101);c.restore();
+ for(let i=0;i<10;i++){const a=i/10*6.28;c.fillStyle=TH.bark;c.beginPath();c.arc(cx+Math.cos(a)*(r+8),cy+Math.sin(a)*(r+8),18,0,7);c.fill()}
+ c.strokeStyle=TH.barkD;c.lineWidth=8;for(let i=0;i<7;i++){const a=i/7*6.28;c.beginPath();c.moveTo(cx,cy-r*.15);c.quadraticCurveTo(cx+Math.cos(a)*r*.4,cy+Math.sin(a)*r*.3,cx+Math.cos(a)*r*.85,cy+Math.sin(a)*r*.85);c.stroke()}
+ c.fillStyle=TH.bark;c.beginPath();c.arc(cx,cy-r*.15,34,0,7);c.fill();[[-.5,-.6],[.5,-.55],[0,-.35]].forEach(([dx,dy])=>{c.fillStyle=TH.bronze;c.beginPath();c.arc(cx+dx*r*.5,cy+dy*r*.5,14,0,7);c.fill()});
+ c.fillStyle='#fff';c.beginPath();c.arc(cx,cy+r*.62,12,0,7);c.fill();c.fillStyle=TH.bronze;c.fillRect(cx-30,cy+r+4,60,18);
+ tag(c,'the Bellwright, roots across the floor',cx+44,cy-r*.15);tag(c,'three bells in its branches',cx-r*.9,cy-r*.55);tag(c,'player',cx+20,cy+r*.62+6);tag(c,'TH_door_keeper: gifts returned',cx+36,cy+r+20);tag(c,'roots are iron: live roots shock the floor around them',cx-r,cy-r-34,'left',TH.volt);
+ const vx=820,vw=W-vx-40,gy=800;c.save();c.beginPath();c.rect(vx,40,vw,920);c.clip();cathedral(c,vx,40,vw,gy-40,102);
+ ironTree(c,vx+vw*.62,gy-140,60,14,103);c.fillStyle=hfa(TH.sh1,.4);c.fillRect(vx,40,vw,gy-40);
+ for(let i=0;i<6;i++)ironTree(c,vx+40+i*vw/5.5,gy,22,30,110+i);mossFloor(c,vx,gy,vw,200,104);
+ wardRing1(c,vx+vw*.6,gy,300,TH.frost,.4);bellwright(c,vx+vw*.6,gy,118,2);player(c,vx+vw*.28,gy,118,{pose:'cast',power:TH.thrum});ringRings(c,vx+vw*.28+90,gy-140,50,1);
+ for(let i=0;i<8;i++){c.fillStyle=i===5?TH.thrum:hfa(TH.thrum,.25);c.fillRect(vx+vw*.18+i*56,gy+60,40,14)}
+ c.restore();lb(c,'Plan',40,60,'left','700 22px "Source Sans 3",sans-serif');tag(c,'View from the south: phase 1, Hoarfrost ward; the great tree rises behind',vx+8,30);tag(c,'answer on the lit beat',vx+vw*.18,gy+110);
+ },'The clearing is a circle of moss ringed by iron trunks, with the Bellwright at the centre and its iron roots running out across the floor. Behind it the great tree of the world\'s centre rises out of sight. Note: the level design calls the Bellwright itself the giant landmark tree, while Keeper Fight Looks draws it 5 m tall. I drew the 5 m fighter at the foot of the great tree; which is it should be settled.');
+
+sec('s7','Bellwright: phases and the win','three patterns answered in a row, then the finisher',640,c=>{bands(c,0,0,W,640,DK);const pw=W/4;
+ const P=[['Phase 1: Hoarfrost ward','Thrum or Pyre answers',TH.frost,TH.thrum],['Phase 2: against your breaking power','after Thrum: a ward Thrum cannot answer',TH.pyre,TH.frost],['Phase 3: leans on your most-used power','patterns get longer',TH.thrum,'#ffffff'],['Win: three patterns answered in a row','then the finisher; the door returns your gifts',TH.gold,TH.thrum]];
+ P.forEach((p,i)=>{const x0=i*pw,gy=520;c.save();c.beginPath();c.rect(x0+8,8,pw-16,624);c.clip();cathedral(c,x0,0,pw,gy,120+i);mossFloor(c,x0,gy,pw,120,125+i);
+  if(i<3){wardRing1(c,x0+pw*.62,gy,170,p[2],i);bellwright(c,x0+pw*.62,gy,62,i);player(c,x0+pw*.2,gy,62,{pose:'cast',power:p[3]})}
+  else{bellwright(c,x0+pw*.62,gy,62,0);brokenMark(c,x0+pw*.62,gy-340,40);player(c,x0+pw*.3,gy,62);for(let j=0;j<3;j++){c.fillStyle=TH.gold;c.beginPath();c.arc(x0+40+j*40,gy+60,12,0,7);c.fill()}}
+  for(let j=0;j<6;j++){c.fillStyle=j===i+1?TH.thrum:hfa(TH.thrum,.2);c.fillRect(x0+30+j*40,gy+90,30,10)}
+  c.restore();tag(c,p[0],x0+34,50);mono(c,p[1],x0+26,82,'left','rgba(255,250,240,.85)');c.fillStyle=p[2];c.fillRect(x0+26,96,60,10)});
+ },'Each answered ring staggers it and opens the ward to any power. Kaelin, if present, hums the next ring a beat early. The win marker counts three answered patterns in a row (gold dots).');
+
+const L=document.getElementById('list');
+SECS.forEach(S=>{const card=document.createElement('div');card.className='card';card.id=S.id;card.innerHTML=`<div class="hd"><h3>${S.title}</h3><span class="tier">${S.tag}</span></div>`;const cv=document.createElement('canvas');cv.width=W;cv.height=S.H;card.appendChild(cv);L.appendChild(card);try{S.draw(cv.getContext('2d'))}catch(e){console.error(S.id,e)}card.insertAdjacentHTML('beforeend',`<p class="note">${S.notes}</p>`)});
+window.__ready=true;
+</script>
+</body></html>

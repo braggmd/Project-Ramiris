@@ -1,0 +1,3 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+pro_speech:d,P1 slice,Prologue and Act 1,sc_p_03,Cult,Wake.,controlled calm,matter-of-fact,3,0.8,2,Cassius Thorne: Every year this city thanks a King for a peace it never paid for.,pro_speech:d,1/1,,"The speech cutscene, triggered by entering the crawl-gap under the Dais; sets fest.heard_speech",
+pro_speech:f,P1 slice,Prologue and Act 1,sc_p_03,Cult,Wake.,controlled calm,matter-of-fact,3,0.8,2,Cassius Thorne: Somebody always pays. Tonight it won't be us.,pro_speech:f,1/1,,"The speech cutscene, triggered by entering the crawl-gap under the Dais; sets fest.heard_speech",

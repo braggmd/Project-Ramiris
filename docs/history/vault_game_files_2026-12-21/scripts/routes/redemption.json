@@ -1,0 +1,438 @@
+{
+  // [DRAFT - Claude] Campaign-bot route. choices: dialogue id -> node id -> the goto of the option to pick. Options the bot cannot pick (a need not met) fall back to the first open option, logged.
+ "id": "route_redemption",
+ "draft": true,
+ "about": "Evil heart, as the evil route. Unequips both hands and walks into the black seam: Redemption.",
+ "ending_act": {
+  "place": "black_seam",
+  "emptyHands": true
+ },
+ "choices": {
+  "a2_aqua_mercy_after": {
+   "after": "rest"
+  },
+  "a2_choke3_moment": {
+   "gate": "close"
+  },
+  "a2_handler": {
+   "talk": "leverage"
+  },
+  "a2_listening_well": {
+   "pay": "sold"
+  },
+  "a2_rhen_test": {
+   "ask": "nothing"
+  },
+  "a2_who_you_house": {
+   "note": "traded"
+  },
+  "a3_kaelin_test": {
+   "ask_s2": "sold"
+  },
+  "a3_lirael_test": {
+   "ask_s2": "burn_in"
+  },
+  "a3_oath_kaelin": {
+   "ask": "sworn"
+  },
+  "a3_oath_lirael": {
+   "ask": "sworn"
+  },
+  "a3_oath_rhen": {
+   "ask": "sworn"
+  },
+  "a3_oath_saiya": {
+   "ask": "sworn"
+  },
+  "a3_saiya_clock": {
+   "warn": "sold"
+  },
+  "a3_stand_kessel": {
+   "after": "sold"
+  },
+  "a3_stand_ondrak": {
+   "after": "fielded"
+  },
+  "a3_stand_ruhl": {
+   "after": "kept"
+  },
+  "a3_stand_saur": {
+   "after": "kept"
+  },
+  "a3_stand_varn": {
+   "after": "owned"
+  },
+  "a3_vow": {
+   "bell": "strike"
+  },
+  "a3_wade_thread": {
+   "end_of_thread": "use"
+  },
+  "a4_district_price": {
+   "choose": "sold"
+  },
+  "a4_edge_envoy": {
+   "offer": "trade"
+  },
+  "a4_edge_prisoner": {
+   "beg": "refuse"
+  },
+  "a4_infected_district": {
+   "choose": "burn_now"
+  },
+  "a4_wade_door": {
+   "after": "kill"
+  },
+  "a5c_kaelin_eve": {
+   "ask": "all"
+  },
+  "a5c_saiya_eve": {
+   "ask_s2": "yes"
+  },
+  "a5_tomb_rite": {
+   "rite": "take"
+  },
+  "ep_crown_council": {
+   "stone": "crown_knives"
+  },
+  "bs_hunt_almoner_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_chandler_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_mender_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_reader_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_shepherd_caught": {
+   "l": "kill"
+  },
+  "ch_king_4": {
+   "a": "forge"
+  },
+  "ch_lender_4": {
+   "a_s2": "share"
+  },
+  "ch_stacks_3": {
+   "a": "sell"
+  },
+  "ch_stacks_4": {
+   "a": "tell"
+  },
+  "cb_saiya_test": {
+   "n1_s2": "iron"
+  },
+  "pq_kaelin_3": {
+   "n1": "face"
+  },
+  "pq_lirael_3": {
+   "n1": "season"
+  },
+  "pq_rhen_3": {
+   "n1_s2": "pole"
+  },
+  "pq_saiya_3": {
+   "n1_s2": "name"
+  },
+  "pq_wade_3": {
+   "n0_s2": "stair"
+  },
+  "fl_kin_errand": {
+   "c": "yes"
+  },
+  "fl_kin_test": {
+   "b_s2": "burn"
+  },
+  "fl_flame_surrendered": {
+   "open": "r2"
+  },
+  "fl_grove_shards": {
+   "open_s2": "r3"
+  },
+  "fl_guard_fence": {
+   "open": "r2"
+  },
+  "fl_houses_dark": {
+   "open": "r2"
+  },
+  "fl_lampthieves_last": {
+   "open": "r2"
+  },
+  "fl_scholars_fragment": {
+   "open": "r2"
+  },
+  "fl_sea_wreck": {
+   "open": "r3"
+  },
+  "fl_tappers_last": {
+   "open_s2": "r2"
+  },
+  "fl_windborne_run": {
+   "open": "r4"
+  },
+  "gate_flame_pay": {
+   "offer": "threat"
+  },
+  "gate_flame_reckoning": {
+   "wait": "sell"
+  },
+  "gate_reefborn_pay": {
+   "offer": "threat"
+  },
+  "gate_reefborn_reckoning": {
+   "wait": "sell"
+  },
+  "gate_vaults_pay": {
+   "offer": "threat"
+  },
+  "gate_vaults_reckoning": {
+   "wait": "sell"
+  },
+  "gate_windborne_pay": {
+   "offer": "threat"
+  },
+  "gate_windborne_reckoning": {
+   "wait": "sell"
+  },
+  "rc_lake_2": {
+   "b": "sold"
+  },
+  "rc_post_2": {
+   "b_s2": "sell"
+  },
+  "kf_hesk_open": {
+   "a": "b"
+  },
+  "kf_mask_eye": {
+   "a_s2": "use"
+  },
+  "lf_aqua_own_step": {
+   "b": "s"
+  },
+  "lf_dawnlight_own_step": {
+   "b_s2": "s"
+  },
+  "lf_draw_own_step": {
+   "b": "s"
+  },
+  "lf_hoarfrost_own_step": {
+   "b": "s"
+  },
+  "lf_pyre_own_step": {
+   "b": "s"
+  },
+  "lf_thrum_own_step": {
+   "b": "s"
+  },
+  "lf_volt_own_step": {
+   "b": "s"
+  },
+  "a1_choke2_moment": {
+   "line": "shield"
+  },
+  "a1_frost_bottom": {
+   "bottom": "thaw"
+  },
+  "a1_plaza_word_test": {
+   "offer_s2": "sell"
+  },
+  "pro_spare": {
+   "pinned": "took"
+  },
+  "rf_read_absolute_evil": {
+   "no": "through"
+  },
+  "rf_reckoning": {
+   "pell_s2": "sell"
+  },
+  "rf_smuggler": {
+   "offer_s2": "threat"
+  },
+  "rd_cult_offer": {
+   "a_s2": "join"
+  },
+  "gap_fleet_2": {
+   "l2_s2": "r1"
+  },
+  "rc_appr_2": {
+   "l1_s2": "r1"
+  },
+  "rc_dam_2": {
+   "l1": "r1"
+  },
+  "rc_foal_2": {
+   "l1_s2": "r2"
+  },
+  "rc_ford_3": {
+   "l1": "r2"
+  },
+  "rc_heal_2": {
+   "l1_s3": "r1"
+  },
+  "rc_mouth_2": {
+   "l1_s2": "r0"
+  },
+  "rc_obs_3": {
+   "l1_s2": "r2"
+  },
+  "rc_path_2": {
+   "l1_s2": "r1"
+  },
+  "rc_shrine_2": {
+   "l1_s2": "r1"
+  },
+  "rc_storm_2": {
+   "l1": "r1"
+  },
+  "rf_road_4": {
+   "l2_s2": "r0"
+  },
+  "rq_crowns_kids": {
+   "n1": "carry"
+  },
+  "rq_groves_lost": {
+   "n0_n3": "lead"
+  },
+  "rq_ice_5": {
+   "start_s2": "sell"
+  },
+  "rq_peaks_runner": {
+   "start": "sell"
+  },
+  "rq_reach_5": {
+   "n1": "calm"
+  },
+  "rq_reach_deserter": {
+   "start_s2": "sell"
+  },
+  "rq_sea_4": {
+   "start_s2": "sell"
+  },
+  "rq_sea_5": {
+   "n1": "clean"
+  },
+  "a5_shadow_lamp": {
+   "feel_s2": "close"
+  },
+  "sq_card_shark_won": {
+   "b_s2": "keep"
+  },
+  "sq_fish_order_done": {
+   "a": "give"
+  },
+  "sq_rabbit_garden_done": {
+   "a": "bloom"
+  },
+  "vf_tithe_book": {
+   "a_s2": "whole",
+   "read_s2": "whole"
+  }
+ },
+ "quests": [
+  "q_main_sc_p_01",
+  "q_main_sc_p_02",
+  "q_main_sc_p_03",
+  "q_main_sc_p_04",
+  "q_main_sc_p_05",
+  "q_main_sc_p_06",
+  "q_main_sc_p_07",
+  "q_main_sc_1_01",
+  "q_main_sc_1_02",
+  "q_main_sc_1_03",
+  "q_main_sc_1_04",
+  "q_main_sc_1_05",
+  "q_main_sc_1_06",
+  "q_lab_pyre",
+  "q_main_sc_1_08",
+  "q_main_sc_1_09",
+  "q_lab_hoarfrost",
+  "q_main_sc_1_11",
+  "q_main_sc_1_12",
+  "q_region_ice",
+  "q_fh_collectors_book",
+  "q_main_sc_2_01",
+  "q_main_sc_2_02",
+  "q_lab_volt",
+  "q_lab_aqua",
+  "q_main_sc_2_06",
+  "q_main_sc_2_07",
+  "q_main_sc_2_08",
+  "q_main_sc_2_09",
+  "q_main_sc_2_10",
+  "q_main_sc_2_11",
+  "q_main_sc_2_12",
+  "q_main_sc_2_13",
+  "q_main_sc_2_14",
+  "q_rq_reach_deserter",
+  "q_region_sea",
+  "q_main_sc_3_01",
+  "q_main_sc_3_02",
+  "q_main_sc_3_03",
+  "q_main_sc_3_04",
+  "q_main_sc_3_05",
+  "q_main_sc_3_06",
+  "q_hunt_almoner",
+  "q_hunt_shepherd",
+  "q_hunt_mender",
+  "q_hunt_reader",
+  "q_hunt_chandler",
+  "q_main_sc_3_09",
+  "q_main_sc_3_10",
+  "q_main_sc_3_11",
+  "q_main_sc_3_12",
+  "q_main_sc_3_13",
+  "q_faction_hessa_reprisal",
+  "q_main_sc_4_01",
+  "q_main_sc_4_02",
+  "q_main_sc_4_03",
+  "q_main_sc_4_04",
+  "q_main_sc_4_05",
+  "q_main_sc_4_06",
+  "q_main_sc_4_07",
+  "q_main_sc_4_08",
+  "q_trial_pyre",
+  "q_trial_hoarfrost",
+  "q_main_sc_4_09a",
+  "q_lab_dawnlight",
+  "q_faction_guard",
+  "q_faction_syndicates",
+  "q_faction_houses",
+  "q_faction_scholars",
+  "q_faction_veiled_flame",
+  "q_faction_windborne",
+  "q_faction_grove_wardens",
+  "q_faction_verdant_kin",
+  "q_main_sc_5_02",
+  "q_main_sc_5_03",
+  "q_main_sc_5_04",
+  "q_main_sc_5_05",
+  "q_faction_sea_groups",
+  "q_rq_peaks_runner",
+  "q_gate_vaults_back",
+  "q_gate_vaults_reckoning",
+  "q_main_sc_e_01",
+  "q_main_sc_e_02",
+  "q_main_sc_e_03",
+  "q_main_sc_e_04",
+  "q_main_sc_e_05",
+  "q_main_sc_e_06",
+  "q_region_rf"
+ ],
+ "expect": {
+  "flags": [
+   "campaign.cassius.dead",
+   "heart.evil_run",
+   "labyrinth.pyre.trial",
+   "labyrinth.hoarfrost.trial",
+   "heart.evil_run"
+  ],
+  "values": {
+   "ws.ending": "redemption",
+   "ending.cycle": "redemption"
+  },
+  "not": []
+ }
+}

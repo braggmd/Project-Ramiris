@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+amb_lumen_ring_dawn_1:b,P4 barks,Ambient chatter,Ambient chatter,Baker,And every morning you don't.,natural and conversational; a real person at a real distance,matter-of-fact,3,2.4,4,"Lamplighter: Last one. Every morning I think I'll leave one lit, just to see.",amb_lumen_ring_dawn_1:b,1/1,,Passing two idle NPCs in lumen_ring at dawn,

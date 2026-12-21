@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
+  "weapon": [
+    {
+      "level": 1,
+      "cost": 50,
+      "needs": [
+        [
+          "ore_scrap",
+          2
+        ]
+      ],
+      "wait": "now"
+    },
+    {
+      "level": 2,
+      "cost": 120,
+      "needs": [
+        [
+          "ore_iron",
+          3
+        ]
+      ],
+      "wait": "now"
+    },
+    {
+      "level": 3,
+      "cost": 300,
+      "needs": [
+        [
+          "ore_iron",
+          5
+        ],
+        [
+          "shard_cut",
+          1
+        ]
+      ],
+      "wait": "next_morning",
+      "needsMetalSupply": "normal"
+    },
+    {
+      "level": 4,
+      "cost": 650,
+      "needs": [
+        [
+          "ore_fine",
+          3
+        ],
+        [
+          "shard_cut",
+          2
+        ]
+      ],
+      "wait": "one_day",
+      "needsMetalSupply": "normal"
+    },
+    {
+      "level": 5,
+      "cost": 1200,
+      "needs": [
+        [
+          "ore_fine",
+          5
+        ],
+        [
+          "teraforge",
+          1
+        ]
+      ],
+      "wait": "one_day",
+      "needsMetalSupply": "normal"
+    }
+  ],
+  "armourCostMult": 0.8,
+  "repairShareOfLast": 0.1,
+  "pyreForgeDiscount": 0.15,
+  "resonantBench": {
+    "slotsByQuality": [
+      0,
+      3
+    ],
+    "setCost": {
+      "chip": 25,
+      "cut": 75,
+      "flawless": 200
+    },
+    "removeCost": 0,
+    "grade2Needs": "discipline_reader"
+  },
+  "fieldKit": [
+    {
+      "makes": "field_bandage",
+      "needs": [
+        [
+          "cloth_and_hide_rough",
+          2
+        ]
+      ]
+    },
+    {
+      "makes": "torch",
+      "needs": [
+        [
+          "timber_green",
+          1
+        ],
+        [
+          "cloth_and_hide_rough",
+          1
+        ]
+      ]
+    }
+  ],
+  "notes": "Item ids in needs use grade suffixes: ore_scrap = 'Ore (scrap)'. shard_cut means any Cut shard."
+}

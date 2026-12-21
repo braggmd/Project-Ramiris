@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The King's Hands</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// ---------- shared helpers ----------
+const W0=innerWidth,H0=innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W0,H0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x3a3f5a);scene.fog=new THREE.Fog(0x4a4a62,25,90);
+const cam=new THREE.PerspectiveCamera(38,W0/H0,.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(-1.2,1.6,-1);cam.position.set(5.2,2.1,7.4);ctl.enableDamping=true;ctl.update();
+const hemi=new THREE.HemisphereLight(0x9fb0e0,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffa868,.9);sun.position.set(-20,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-5,near:1,far:80});scene.add(sun);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+function bx(p,w,h,d,x,y,z,m,ry=0){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,0,ry,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+
+</script><script>const ANIMS=[];</script><script>
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+
+</script><script>
+
+// The King's ten fingers: the right hand (the public King's Guard) and the left hand (the Order of the Veiled Flame). DRAFT.
+scene.background=new THREE.Color(0x2a2630);scene.fog=new THREE.Fog(0x2a2630,30,120);sun.intensity=.5;hemi.intensity=.5;
+const BLEND={head:.92,sx:.96,sy:1.05,hand:1.12};
+function finish(f,P=BLEND){const B=f.children[0];B.scale.x*=P.sx;B.scale.z*=P.sx;B.scale.y*=P.sy;const H=B.children.find(c=>c.isGroup&&Math.abs(c.position.y-1.75)<.01);if(H){H.scale.setScalar(P.head);H.position.y=1.75+(P.head-1)*.1}return f}
+function label(g,txt,x,y,z,s=1){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='rgba(20,18,26,.8)';c.fillRect(0,0,512,128);c.fillStyle='#f3e6c8';c.textAlign='center';c.font='bold 40px sans-serif';const [a,b]=txt.split('|');c.fillText(a,256,52);if(b){c.font='30px sans-serif';c.fillStyle='#c8b8a0';c.fillText(b,256,98)}const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(4*s,1*s,1);sp.position.set(x,y,z);sp.renderOrder=9;g.add(sp);return sp}
+const GROUPS={};let gx=0;function G(k,fn){const g=new THREE.Group();g.position.x=gx;gx+=200;scene.add(g);GROUPS[k]=g;fn(g)}
+const STEEL=mk('#9aa0a8',.35,.8),BRASS=mk('#c6a36a',.3,.8),WOODM=mk('#5b4231');
+// weapons, added to the figure body (right hand near x .44, y .86)
+function arm(f,kind){const B=f.children[0];const R=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);B.add(o);return o};
+ if(kind==='shield'){R(new THREE.BoxGeometry(.06,.9,.6),mk('#2a4a7a'),-.5,1.0,.1);R(new THREE.CylinderGeometry(.08,.08,.08,10),BRASS,-.54,1.05,.1,0,0,Math.PI/2);R(new THREE.BoxGeometry(.04,.6,.06),STEEL,.44,.95,.1)}
+ if(kind==='lance'){R(new THREE.CylinderGeometry(.03,.03,2.6,8),WOODM,.44,1.2,.1);const t=R(new THREE.ConeGeometry(.06,.35,8),glow(0xc77dff),.44,2.6,.1);t.material.emissiveIntensity=.6}
+ if(kind==='mace'){R(new THREE.CylinderGeometry(.025,.025,.6,6),WOODM,.44,.95,.1);R(new THREE.SphereGeometry(.09,8,6),STEEL,.44,1.27,.1);R(new THREE.CylinderGeometry(.015,.02,.08,6),BRASS,-.1,1.4,.17,Math.PI/2)}
+ if(kind==='halberd'){R(new THREE.CylinderGeometry(.025,.025,2.3,8),WOODM,.44,1.1,.1);R(new THREE.BoxGeometry(.04,.26,.22),STEEL,.44,2.1,.18);R(new THREE.ConeGeometry(.05,.6,4),mk('#c8a050',.3,.8),-.36,1.2,.15,0,0,.3)}
+ if(kind==='knife'){R(new THREE.BoxGeometry(.03,.25,.05),STEEL,.44,.75,.12)}
+ if(kind==='flechette'){for(let i=0;i<5;i++)R(new THREE.BoxGeometry(.015,.18,.03),STEEL,-.12+i*.06,1.2,.19,0,0,.4);R(new THREE.BoxGeometry(.03,.3,.05),STEEL,.44,.8,.12)}
+ if(kind==='smoke'){for(let i=0;i<3;i++)R(new THREE.SphereGeometry(.05,8,6),mk('#5a5a60'),-.22+i*.08,.95,.18)}
+ if(kind==='frost'){const h=R(new THREE.SphereGeometry(.09,10,8),glow(0x96c4ff),-.44,.82,.1);h.material.emissiveIntensity=.8}
+ if(kind==='staff'){R(new THREE.CylinderGeometry(.025,.03,1.75,7),WOODM,.44,.88,.06);R(new THREE.BoxGeometry(.14,.18,.04),mk('#e8e0cc'),-.2,1.1,.2)}
+ if(kind==='keys'){R(new THREE.TorusGeometry(.08,.012,6,16),STEEL,.3,.9,.18);for(let i=0;i<4;i++)R(new THREE.BoxGeometry(.015,.09,.01),BRASS,.24+i*.04,.82,.18);R(new THREE.TorusGeometry(.18,.02,6,20,Math.PI),STEEL,-.44,.9,.1,0,0,Math.PI)}}
+// right hand: King's Guard blue and gold tabards on mail; left hand: Veiled Flame charcoal with a grey veil and a small flame badge
+const GUARD={cloth:'#5a6470',cloth2:'#3a3e46',tabard:'#2a4a7a',belt:'#5b4231'};
+const FLAME={cloth:'#2e2c30',cloth2:'#1e1c20',cloak:['#262428','#3a3640'],belt:'#3a2e24'};
+function badge(f,c){const b=new THREE.Mesh(new THREE.ConeGeometry(.04,.1,6),glow(c));b.material.emissiveIntensity=.5;b.position.set(.1,1.45,.2);f.children[0].add(b)}
+const ROSTER=[
+ ['right','thumb','Aldric Sterling','Priest tier',Object.assign({},GUARD,{h:1.04,w:1.08,hair:'short',hairC:'#8a8a8a',beard:'#8a8a8a',cloak:['#2a4a7a','#c6a36a']}),'shield'],
+ ['right','index','Sela Brand','Priest tier, Volt',Object.assign({},GUARD,{hair:'braid',hairC:'#3a2a1e'}),'lance'],
+ ['right','middle','Garran Holt','Lesser',Object.assign({},GUARD,{w:1.12,hair:'short',hairC:'#4a3a2e',beard:'#4a3a2e'}),'mace'],
+ ['right','ring','Tamsin Rook','Lesser, the herald',Object.assign({},GUARD,{hair:'bun',hairC:'#6a4a32',sash:'#c6a36a'}),'halberd'],
+ ['right','little','Pip Arden','Lesser, runner (16)',Object.assign({},GUARD,{h:.92,w:.9,hair:'short',hairC:'#8a5a32',satchel:'#6b5236'}),'knife'],
+ ['left','thumb','Dame Ysra Vale','Priest tier, Hoarfrost',Object.assign({},FLAME,{hair:'silver',hairC:'#d8d4cc',mask:'#8a8a90'}),'frost'],
+ ['left','index','Orren Mask','Priest tier, the eye-holder',Object.assign({},FLAME,{hood:true,hair:'hood',mask:'#5a5a60',scarf:'#3a3640'}),'smoke'],
+ ['left','middle','Brother Callum Wren','Lesser, archivist',Object.assign({},FLAME,{hair:'short',hairC:'#6a6a6a',satchel:'#5a4a3a'}),'staff'],
+ ['left','ring','Hesk','Lesser, jail keeper',Object.assign({},FLAME,{w:1.14,hair:'short',hairC:'#2a2420',beard:'#2a2420'}),'keys'],
+ ['left','little','Nell Fane','Lesser, novice',{cloth:'#6a5a48',cloth2:'#4a3e34',scarf:'#8a6a5a',hair:'long',hairC:'#4a3424',h:.95},'flechette']];
+function makeFinger(g,r,x,z,lab=true){const f=finish(figure(Object.assign({},r[4])));f.position.set(x,0,z);g.add(f);arm(f,r[5]);if(r[0]==='left')badge(f,0xff9a50);else{const c=new THREE.Mesh(new THREE.TorusGeometry(.06,.015,6,12),BRASS);c.position.set(0,1.32,.2);f.children[0].add(c)}
+ if(r[1]==='index'&&r[0]==='left'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.025,.01,6,10),glow(0xd04050));ring.position.set(.44,.82,.1);f.children[0].add(ring)}
+ if(lab)label(g,r[2]+'|'+r[0]+' '+r[1]+' · '+r[3],x,3.0,z,.55);return f}
+function stage(g,c,w=30){const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,14),mk(c,.9));fl.rotation.x=-Math.PI/2;g.add(fl);const bg=new THREE.Mesh(new THREE.PlaneGeometry(w,12),mk('#2a2630'));bg.position.set(0,6,-4);g.add(bg)}
+G('all',g=>{stage(g,'#4a4652',34);ROSTER.forEach((r,i)=>{const side=r[0]==='right'?1:-1;const k=i%5;makeFinger(g,r,side*(2+k*1.9),k%2?.6:0,false)});
+ label(g,'The left hand|the Veiled Flame, Old Castle',-6,4,-1,1.1);label(g,'The right hand|the King\'s Guard, Citadel Spine',6,4,-1,1.1);
+ const L=new THREE.SpotLight(0xffc890,1.4,40,.8,.5);L.position.set(0,10,12);L.target.position.set(0,1,0);g.add(L,L.target)});
+G('right',g=>{stage(g,'#5a5a64');ROSTER.slice(0,5).forEach((r,i)=>makeFinger(g,r,(i-2)*2.2,0));const L=new THREE.SpotLight(0xffd8a0,1.4,30,.8,.5);L.position.set(-3,9,9);L.target.position.set(0,1,0);g.add(L,L.target)});
+G('left',g=>{stage(g,'#3a3640');ROSTER.slice(5).forEach((r,i)=>makeFinger(g,r,(i-2)*2.2,0));const L=new THREE.SpotLight(0xffb070,1.2,30,.8,.5);L.position.set(3,9,9);L.target.position.set(0,1,0);g.add(L,L.target)});
+G('orren',g=>{stage(g,'#3a3640',12);const f=makeFinger(g,ROSTER[6],0,0,false);f.rotation.y=-.3;const halo=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial({color:0xd04050,transparent:true,opacity:.25,depthWrite:false}));halo.position.set(.44,.82,.1);f.children[0].add(halo);
+ const L=new THREE.SpotLight(0xffb070,1.2,14,.6,.5);L.position.set(2,5,5);L.target.position.set(0,1.2,0);g.add(L,L.target)});
+const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const tc=new Map();scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){const m=o.material;if(!tc.has(m))tc.set(m,new THREE.MeshToonMaterial({color:m.color,gradientMap:grad,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,side:m.side}));o.material=tc.get(m)}});
+const V={
+ all:['The King\'s ten fingers','Two hands, the mirror of Cassius\'s hand of five. On the right, the open hand: the public King\'s Guard on the Citadel Spine, in blue and gold tabards over mail, with a brass ring badge. On the left, the hidden hand: the Order of the Veiled Flame in the Old Castle, in charcoal with grey veils and a small flame badge, carrying Flechettes. Four fight at priest level; only two hold a power.',[0,2.5,17.5],[0,1.5,0]],
+ right:['The right hand: the King\'s Guard','Aldric Sterling (thumb, tower shield, commands the Guard), Sela Brand (index, Volt-touched lance, field captain), Garran Holt (middle, mace and whistle, drillmaster), Tamsin Rook (ring, halberd and horn, the herald) and Pip Arden (little, runner\'s knife, sixteen). Tamsin and Pip die on the Dais in the Prologue.',[0,2,11],[0,1.4,0]],
+ left:['The left hand: the Veiled Flame','Dame Ysra Vale (thumb, Flechette and Hoarfrost, head of the Order), Orren Mask (index, Flechette and smoke, the Cult hunter), Brother Callum Wren (middle, archivist), Hesk (ring, chain and keys, jail keeper) and Nell Fane (little, a novice in plain clothes at the Dais, killed in the Prologue).',[0,2,11],[0,1.4,0]],
+ orren:['Orren Mask and the eye','His grandfather\'s signet ring is one of Cassius\'s eyes. It shows only as a faint red warmth in the stone, never as a glow anyone in the scene remarks on.',[1.3,1.6,3.8],[.1,1.15,0]]};
+const desc=document.getElementById('desc'),tabs=document.getElementById('tabs');
+function show(k){const v=V[k],o=GROUPS[k].position;cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);ctl.update();desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('The ','').split(':')[0];b.onclick=()=>show(k);tabs.appendChild(b)});
+window.__show=show;show('all');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;ANIMS.forEach(f=>f(t));ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

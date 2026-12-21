@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Powers_depth_pass_v1_OPTION.md",
+  "notes": "Tier text is design wording for the game thread, not player text. Forks: first is Lantern, second Iron; changeable at a crystal shrine for a fee. Draw does not fork.",
+  "powers": [
+    {
+      "id": "pyre",
+      "code": "Thermal",
+      "name": "Pyre",
+      "labyrinth": 1,
+      "job": "pressure and damage over time",
+      "mark": "burning",
+      "syncStrike": "Flare",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Burning foes lose morale faster, so packs break sooner"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Hearth** (a warm zone that shields allies and burns only Thralls) or **Brand** (a burning mark that makes crowds flee)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: melt ice walls, heat a hinge or lock until it gives, dry mud, light any lamp or shrine from range"
+        },
+        {
+          "tier": 5,
+          "adds": "**Kiln Heart** ultimate: the embodiment bursts upward like a launch, leaving a ring of fire, then gives two heat-jet air dashes"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "hearth",
+          "name": "Hearth",
+          "desc": "a warm zone that shields allies and burns only Thralls"
+        },
+        {
+          "road": "iron",
+          "id": "brand",
+          "name": "Brand",
+          "desc": "a burning mark that makes crowds flee"
+        }
+      ],
+      "twinCast": {
+        "light": {
+          "name": "Dragon's Breath",
+          "desc": "both circles fire at one target and the streams join into a 12 m cone that pushes as it burns."
+        },
+        "heavy": {
+          "name": "Sunfall",
+          "desc": "a slow fireball overhead that grows while held, then drops. It costs a lot, and the payoff is huge."
+        }
+      },
+      "ultimate": "Kiln Heart",
+      "embodiment": {
+        "name": null,
+        "desc": "Keep the heat trail, flame weapon and oil risk. Add the shared body boost and two short heat-jet dashes in the air, so Pyre crosses gaps between rooftops."
+      }
+    },
+    {
+      "id": "hoarfrost",
+      "code": "Kinetic",
+      "name": "Hoarfrost",
+      "labyrinth": 2,
+      "job": "control",
+      "mark": "chilled, then frozen",
+      "syncStrike": "Crack, plus the heavy-hit shatter on frozen foes",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Frozen lasts longer, and Crack restarts the chill"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Rimeward** (frozen barriers that slow hostile crowds) or **Brittle** (frost that makes armour and targets shatter)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: freeze water into bridges and platforms, freeze a waterfall or fountain to climb, lay ice ladders on walls. Best with Aqua"
+        },
+        {
+          "tier": 5,
+          "adds": "**Whiteout** ultimate: a wide mist settles around you. You are hidden while moving slowly, and foes inside freeze by degrees"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "rimeward",
+          "name": "Rimeward",
+          "desc": "frozen barriers that slow hostile crowds"
+        },
+        {
+          "road": "iron",
+          "id": "brittle",
+          "name": "Brittle",
+          "desc": "frost that makes armour and targets shatter"
+        }
+      ],
+      "twinCast": {
+        "light": {
+          "name": "Ice Lance",
+          "desc": "both shards fuse into a spear that pierces a line and pins the first foe to a wall, frozen for 3 s."
+        },
+        "heavy": {
+          "name": "Glacier",
+          "desc": "a wall of ice raised along the aim line. It blocks paths and projectiles, can be climbed, and melts in 20 s or at once under Pyre."
+        }
+      },
+      "ultimate": "Whiteout",
+      "embodiment": {
+        "name": "Rime Skate",
+        "desc": "You leave a frozen trail and skate on it with full momentum. Skating up a wall lays an ice ramp, and turning hard sprays ice that trips foes. This replaces the leftover Kinetic buff."
+      }
+    },
+    {
+      "id": "volt",
+      "code": "Electrostatic",
+      "name": "Volt",
+      "labyrinth": 3,
+      "job": "chaining and stun",
+      "mark": "charged",
+      "syncStrike": "Discharge",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Chains jump one more target, and Discharge refunds a little pool"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Relay** (power the city's machines and help allies) or **Arc** (bigger chains, overload foes' crystal gear)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: power dead machines and lifts, open shock gates, climb magnetic surfaces, pull a scrap ball (Lodestone) to ride or throw, raise a scrap shield"
+        },
+        {
+          "tier": 5,
+          "adds": "**Stormcall** ultimate: in a storm it calls lightning on all marked foes. Outside a storm it calls a smaller cloud over you"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "relay",
+          "name": "Relay",
+          "desc": "power the city's machines and help allies"
+        },
+        {
+          "road": "iron",
+          "id": "arc",
+          "name": "Arc",
+          "desc": "bigger chains, overload foes' crystal gear"
+        }
+      ],
+      "twinCast": {
+        "light": {
+          "name": "Arc Weave",
+          "desc": "a lightning net strung between both hands that catches foes running through it."
+        },
+        "heavy": {
+          "name": "Thunder Clap",
+          "desc": "a stun around you in a 6 m circle, with a loud crack that alerts the district. Strong, but it gives you away. This was an open role-card question; I placed it here."
+        }
+      },
+      "ultimate": "Stormcall",
+      "embodiment": {
+        "name": null,
+        "desc": "Keep the speed and aura. Add rail grinding: the body locks onto rails, cables and pipes and slides along them at speed. It is the rooftop body boost for Volt, and it ties to the rail line."
+      }
+    },
+    {
+      "id": "aqua",
+      "code": "Aqua",
+      "name": "Aqua",
+      "labyrinth": 4,
+      "job": "support and healing",
+      "mark": "wet",
+      "syncStrike": "Splash",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Faster heals, and wet lasts longer"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Spring** (bigger heals, cleanse burning and stun) or **Current** (water that pushes foes and makes mud)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: fill cisterns, raise or lower water, put out district fires, make mud traps"
+        },
+        {
+          "tier": 5,
+          "adds": "**Deluge** ultimate: a flood that heals allies and sweeps foes off their feet"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "spring",
+          "name": "Spring",
+          "desc": "bigger heals, cleanse burning and stun"
+        },
+        {
+          "road": "iron",
+          "id": "current",
+          "name": "Current",
+          "desc": "water that pushes foes and makes mud"
+        }
+      ],
+      "twinCast": {
+        "heavy": {
+          "name": "Wellspring",
+          "desc": "healing rain over an area for a few seconds."
+        }
+      },
+      "ultimate": "Deluge",
+      "embodiment": {
+        "name": "Tide",
+        "desc": "You surf on a water trail you make, fast and smooth, which is Aqua's rooftop boost."
+      }
+    },
+    {
+      "id": "thrum",
+      "code": "Resonant",
+      "name": "Thrum",
+      "labyrinth": 5,
+      "job": "area push and sound",
+      "mark": "rattled",
+      "syncStrike": "the rattle hit",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Rattled foes drop their guard longer"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Hush** (dampen sound, quiet your steps) or **Ring** (bigger shatter and stun)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: crack walls, ring bells, find hollow places"
+        },
+        {
+          "tier": 5,
+          "adds": "**Choir** ultimate: a long chord that rattles all foes nearby and breaks every brittle thing"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "hush",
+          "name": "Hush",
+          "desc": "dampen sound, quiet your steps"
+        },
+        {
+          "road": "iron",
+          "id": "ring",
+          "name": "Ring",
+          "desc": "bigger shatter and stun"
+        }
+      ],
+      "twinCast": {
+        "heavy": {
+          "name": null,
+          "desc": "The ram: a 10 m push that slams foes into walls"
+        }
+      },
+      "ultimate": "Choir",
+      "embodiment": {
+        "name": null,
+        "desc": "Float, plus sound-step: each footfall pushes off the air, so you can run across rooftops and gaps."
+      }
+    },
+    {
+      "id": "draw",
+      "code": "Gravitational",
+      "name": "Draw",
+      "labyrinth": 6,
+      "job": "precise single-target control",
+      "mark": "weighted",
+      "syncStrike": "Snap (new)",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Lift heavier things, and throws hit harder"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Anchor** (pin allies safe, stop falls) or **Crush** (heavier hits on armour)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: a gravity hook that pulls you to a ledge, lift Hulks and gates, move heavy crates for puzzles"
+        },
+        {
+          "tier": 5,
+          "adds": "**Event Horizon** ultimate: a point that pulls everything in for 4 s, then lets go hard"
+        }
+      ],
+      "forks": [],
+      "twinCast": {
+        "heavy": {
+          "name": "the 2 s gravity well",
+          "desc": "the DPH well moves here and gets bigger. Foes are held in place for 2 seconds."
+        }
+      },
+      "ultimate": "Event Horizon",
+      "embodiment": {
+        "name": null,
+        "desc": "Lighter body: higher jumps, slow falls, and short wall runs, which is Draw's rooftop boost."
+      },
+      "noFork": true
+    },
+    {
+      "id": "dawnlight",
+      "code": "Luminous",
+      "name": "Dawnlight",
+      "labyrinth": 7,
+      "job": "movement and reveal",
+      "mark": "dazzled",
+      "syncStrike": "Blindside",
+      "tiers": [
+        {
+          "tier": 1,
+          "adds": "base kit: four casts (SPL, SPH, DPL, DPH)"
+        },
+        {
+          "tier": 2,
+          "adds": "Flash chain, and longer dazzle"
+        },
+        {
+          "tier": 3,
+          "adds": "Fork: **Warmth** (Mend heals allies, light that calms people) or **Glare** (blinding bursts and Lightstep strike)"
+        },
+        {
+          "tier": 4,
+          "adds": "World verb: light dark rooms, reveal hidden paths, Glide flight"
+        },
+        {
+          "tier": 5,
+          "adds": "Streak and Light lane, and the embodiment ultimate"
+        }
+      ],
+      "forks": [
+        {
+          "road": "lantern",
+          "id": "warmth",
+          "name": "Warmth",
+          "desc": "Mend heals allies, light that calms people"
+        },
+        {
+          "road": "iron",
+          "id": "glare",
+          "name": "Glare",
+          "desc": "blinding bursts and Lightstep strike"
+        }
+      ],
+      "twinCast": {
+        "heavy": {
+          "name": "Sunlance",
+          "desc": "both beams fuse into one thick beam that pierces everything in a line."
+        }
+      },
+      "ultimate": "Streak and Light lane, and the embodiment ultimate",
+      "embodiment": {
+        "name": null,
+        "desc": "Your note asked for light speed and Kizaru as one influence. The body turns to light: Light lane travel, Mirror step, and the shared rooftop boost. You can now strike out of it with a light kick, which fixes the current \"cannot attack\" problem."
+      }
+    }
+  ]
+}

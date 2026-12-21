@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a2_crane_runner:bark,P2 main story,Act 2,sc_2_13,Vein runner,The pylons still hold charge. Use theirs if you haven't got your own.,natural and conversational; a real person at a real distance,matter-of-fact,3,5.6,8,(opens the scene) Start of the crane line,a2_crane_runner:bark,1/1,,Start of the crane line,

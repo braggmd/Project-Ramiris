@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat Art Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--panel:#fffaf2;--ink:#231f1a;--mute:#6d6356;--line:#e0d6c6;--acc:#a8602a;--accInk:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}}
+:root[data-theme="dark"]{--bg:#15161f;--panel:#1e2030;--ink:#ece6da;--mute:#a49b8c;--line:#33364a;--acc:#e8a05a;--accInk:#1a1410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}.eyebrow{font:12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 8px}h2{font:700 22px "Bricolage Grotesque";margin:32px 0 4px}h3{font:700 17px "Bricolage Grotesque";margin:0}
+.lede{color:var(--mute);max-width:800px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font:600 13px "Source Sans 3";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.card .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.card>p{margin:4px 0 8px;color:var(--mute);font-size:14px}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+code{font:12px "JetBrains Mono",monospace;color:var(--acc)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+.lbl{font-size:13px;margin-top:6px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px}
+</style></head><body>
+<div class="wrap">
+<header><div class="eyebrow">Project Ramiris · Art · Combat art kit v1 · DRAFT</div><h1>Combat Art Kit</h1>
+<p class="lede">The art the fights need: the 18 weapons in their four families, with swing trails and hit effects by what gets struck; the full reaction table drawn cell by cell, plus the status looks on a body; and how buildings break, burn and come back. It also shows two canon fixes: the Citadel as a castle on a raised hill west of the city, and the Thralls as mindless puppets.</p></header>
+<nav><a href="#weapons">Weapons</a><a href="#hits">Hit effects</a><a href="#reactions">Reactions</a><a href="#status">Status looks</a><a href="#destruction">Destruction</a><a href="#citadel">Citadel</a><a href="#thralls">Thralls</a><a href="#rules">Rules</a></nav>
+
+<h2 id="weapons">Weapon classes</h2>
+<p class="note">Four families (canon), 18 weapons from the item catalogue, drawn to one scale. Early-1900s industrial look: forged steel, brass fittings, rivets and leather, no fantasy glow. Material decides the reaction table: metal conducts and can be pulled by Volt, wood burns and never conducts. Ranged stays reserved apart from thrown javelins and rocks.</p>
+<div id="wcards"></div>
+
+<h2 id="hits">Hit effects</h2>
+<div class="card"><canvas id="cvHits" width="2300" height="420"></canvas><p>One effect per thing struck, never per weapon. People show a pale flash and a light-line, never blood. Thralls and Cult flesh spit black sludge. A perfect parry is the only white star. A ward hit rings and shows the ward shell.</p><div class="lbl" id="lbHits"></div></div>
+
+<h2 id="reactions">Element reactions</h2>
+<p class="note">The full reaction table from the powers depth pass, drawn cell by cell. A grey cell means nothing happens, and that is a rule too. Stimulus colours follow the locked power hexes: Heat Pyre, Cold Hoarfrost, Wet Aqua, Shock Volt, Force and Sound Thrum, Light Dawnlight.</p>
+<div class="card"><canvas id="cvReact" width="2300" height="1500"></canvas></div>
+
+<h2 id="status">Status looks on a body</h2>
+<div class="card"><canvas id="cvStatus" width="2300" height="640"></canvas><p>Each status reads from 25 m on a silhouette: a colour, a shape at the edge, and one motion. None hide the face for long. Calcified is the death outside the city: a flash, then white stone in the kneeling pose.</p><div class="lbl" id="lbStatus"></div></div>
+
+<h2 id="destruction">Destruction</h2>
+<div class="card"><h3>What can break</h3><canvas id="cvKinds" width="2300" height="700"></canvas><p>Inheritance (divine-age stone: the Citadel, the Spire, cathedrals, labyrinth gates, the old ring roads) never breaks and always shows its cyan seams, so players learn by sight which walls will stand. Rebuilt brick, timber and iron is pre-broken and falls when its supports go. Props break at once.</p></div>
+<div class="card"><h3>Rebuilt break stages and the King's Restoration</h3><canvas id="cvStages" width="2300" height="620"></canvas><p>Four mesh states per Rebuilt building plus the Restoration frame: a frame of light grows back into stone and timber a few game hours later. Wrecks drop nothing worth selling.</p><div class="lbl" id="lbStages"></div></div>
+<div class="card"><h3>Fire spread</h3><canvas id="cvFire" width="2300" height="560"></canvas><p>Fire spreads across fuel and Rebuilt timber house to house, and stops at Inheritance stone, water, open squares and rain. Smoke columns are the long-range read; embers jump one gap of under 3 m.</p></div>
+<div class="card"><h3>Crystals are the explosives</h3><canvas id="cvCrystal" width="2300" height="520"></canvas><p>Overcharged crystal is this world's explosive barrel: it glows, then flickers, then blows and chains to crystals within 4 m. No fuel oil or powder kegs anywhere.</p></div>
+
+<h2 id="citadel">The Citadel (canon fix)</h2>
+<div class="card"><canvas id="cvCitadel" width="2300" height="1000"></canvas><p>A castle on a raised hill west of the city, not the star fort of the earlier option pages. It is Inheritance stone, so it never breaks: pale walls with cyan seams, a keep and the bell tower, a switchback road climbing the hill from the Spine street. The earlier star-bastion option (B) is superseded.</p></div>
+
+<h2 id="thralls">Thralls: mindless puppets (canon fix)</h2>
+<div class="card"><canvas id="cvThrall" width="2300" height="700"></canvas><p>Thralls have no will. They hang slack until a Handler drives them; their heads lag their bodies, their arms swing loose, and they fall like cut strings. No eye-light, no expressions, no fear. The goat skull and the black sludge stay.</p><div class="lbl" id="lbThrall"></div></div>
+
+<h2 id="rules">Rules and ids</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Ids</th><th>Rule</th></tr>
+<tr><td>Weapons</td><td><code>KT_wpn_&lt;id&gt;</code></td><td>One mesh per weapon, 2 materials (blade or head, grip or shaft). Brass and leather are the only trims. Sheathed and on-back sockets for every Slash and Pierce weapon.</td></tr>
+<tr><td>Swing trails</td><td><code>KT_fx_trail_&lt;family&gt;</code></td><td>Trail colour by family, not by power. Slash amber arcs, Pierce cool lines, Jab short violet ticks, Blunt heavy rust arcs. Under 200 ms on screen. A power-charged weapon tints the trail with the power colour.</td></tr>
+<tr><td>Hit effects</td><td><code>KT_fx_hit_&lt;kind&gt;</code></td><td>Metal sparks, flesh-light, sludge, wood chips, stone dust, ward ring, parry star. No blood or gore anywhere.</td></tr>
+<tr><td>Reactions</td><td><code>KT_fx_react_&lt;material&gt;_&lt;stimulus&gt;</code></td><td>One effect per filled cell of the table. Every cell is also an automated check in code.</td></tr>
+<tr><td>Status</td><td><code>KT_fx_status_&lt;name&gt;</code></td><td>Status shows on the body and in the HUD-free world: no floating icons over heads.</td></tr>
+<tr><td>Buildings</td><td><code>KT_bld_rebuilt_&lt;type&gt;_s0..s3</code>, <code>KT_bld_restore</code>, <code>KT_bld_inherit_*</code></td><td>Rebuilt buildings ship pre-broken in four states. Inheritance pieces have no break states.</td></tr>
+<tr><td>Budget</td><td></td><td>At most 2 collapses and 3 fires on screen at once; extra ones play their sound and smoke column only. Debris settles into 1 static mesh after 4 s.</td></tr>
+</table></div>
+<footer>2D stand-ins for the 3D kit. Sources: the item catalogue (weapons), the powers depth pass (reaction table), the systems audit (destruction, Restoration, fire). Canon fixes from the coordinator 12/03: the Citadel on a raised hill west of the city; Thralls are mindless puppets.</footer>
+</div>
+<script>
+/*FIG*/
+</script>
+<script>
+/*MKT*/
+</script>
+<script>
+/*DRESS*/
+</script>
+<script>
+/*COMBAT*/
+</script>
+<script>
+const T='600 22px "Source Sans 3",sans-serif';
+function dusk(c,W,H,top='#2a2448',mid='#8a5a58',low='#d89a6a'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(.7,mid);g.addColorStop(1,low);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function label(c,t,x,y,al='left',f=T,col='rgba(255,250,240,.9)'){c.font=f;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)}
+// weapons
+const wc=document.getElementById('wcards');
+Object.entries(FAM).forEach(([fam,f])=>{const list=WEAPONS.filter(w=>w.fam===fam);const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="hd"><h3>${fam}</h3><code>KT_fx_trail_${fam.toLowerCase()}</code></div><p>${f.d}</p>`;
+ const cv=document.createElement('canvas');cv.width=2300;cv.height=170*list.length+160;const c=cv.getContext('2d');dusk(c,2300,cv.height,'#1e2030','#2a2c40','#3a3448');
+ const s=420;const BACK={guard_pike:1.0,boarding_spear:.8,javelin:.6,quarterstaff:.9,iron_maul:.4,ore_hammer:.35,hookblade:.3,mason_mallet:.25};list.forEach((w,i)=>{const y=110+i*170;const x=520+(BACK[w.id]||.2)*s;const tipx=x+s*(w.len-(BACK[w.id]||.2));swing(c,tipx-60,y,Math.min(150,s*w.len*.35),fam);weaponDraw(c,x,y,s,w);
+  label(c,w.n,40,y-12,'left','700 26px "Bricolage Grotesque",sans-serif');label(c,w.who,40,y+18,'left','20px "Source Sans 3",sans-serif','rgba(255,250,240,.65)');label(c,w.mat+' · '+w.len.toFixed(2)+' m',40,y+44,'left','18px "JetBrains Mono",monospace','rgba(232,160,90,.9)')});
+ // scale bar
+ const by=cv.height-40;c.fillStyle='rgba(255,250,240,.7)';c.fillRect(520,by,s,4);for(let i=0;i<=10;i++)c.fillRect(520+i*s/10,by-(i%5?6:12),2,(i%5?6:12));label(c,'1 m',520+s+12,by+6,'left','18px "JetBrains Mono",monospace','rgba(255,250,240,.7)');
+ drawPerson(c,2150,cv.height-30,cv.height*.42/1.79,{pose:'ready',body:'B',garment:'coat',c1:'#655a48',c2:'#d8ccb4',hair:'short',hairC:HAIRC[2],skin:SKIN[5]});label(c,'1.79 m',2150,cv.height-8,'center','18px "JetBrains Mono",monospace','rgba(255,250,240,.6)');
+ card.appendChild(cv);card.insertAdjacentHTML('beforeend','<div class="lbl">'+list.map(w=>`<code>KT_wpn_${w.id}</code>`).join(' · ')+'</div>');wc.appendChild(card)});
+// hits
+const HITS=[['metal','Metal on metal'],['flesh','Flesh (light, no blood)'],['sludge','Thrall or Cult flesh'],['wood','Wood'],['stone','Stone'],['ward','Ward shell'],['parry','Perfect parry']];
+{const cv=document.getElementById('cvHits'),c=cv.getContext('2d');dusk(c,2300,420,'#1a1c2c','#262838','#2e2c3e');const cw=2300/HITS.length;HITS.forEach(([k,l],i)=>{const x=(i+.5)*cw;hitFx(c,x,190,120,k);label(c,l,x,380,'center')});
+ document.getElementById('lbHits').innerHTML=HITS.map(h=>`<code>KT_fx_hit_${h[0]}</code>`).join(' · ')}
+// reactions grid
+{const cv=document.getElementById('cvReact'),c=cv.getContext('2d');c.fillStyle='#1a1c2a';c.fillRect(0,0,2300,1500);const mk=Object.keys(MATS);const x0=330,y0=90,cw=(2300-x0-20)/8,ch=(1500-y0-20)/mk.length;
+ STIM.forEach((s,j)=>{c.fillStyle=STIMC[s];c.fillRect(x0+j*cw+6,30,cw-12,8);label(c,s,x0+j*cw+cw/2,72,'center','700 26px "Bricolage Grotesque",sans-serif')});
+ mk.forEach((m,i)=>{const y=y0+i*ch;label(c,MATS[m].n,20,y+ch/2+8,'left','600 22px "Source Sans 3",sans-serif');
+  STIM.forEach((s,j)=>{const x=x0+j*cw+6,w=cw-12,h=ch-10;c.save();c.beginPath();c.roundRect(x,y,w,h,8);c.clip();matBase(c,x,y,w,h,m);const ok=result(c,x,y,w,h,m,s);if(!ok){c.fillStyle='rgba(26,28,42,.72)';c.fillRect(x,y,w,h)}else{c.fillStyle=STIMC[s];c.fillRect(x,y+h-5,w,5)}c.restore()})})}
+// status looks
+const STAT=[['wet','Wet','#245CDC','drips, darker cloth, a wet shine'],['burning','Burning','#E0442A','flames at the edges, smoke trail'],['chilled','Chilled','#96C4FF','frost rim, slow breath puffs'],['frozen','Frozen','#EAF4FF','ice shell, motion stops'],['charged','Charged','#C77DFF','sparks count up on the body (stacks)'],['stunned','Stunned','#F2E6FF','arc crawl, knees buckle'],['dazzled','Dazzled','#FFE296','hand over eyes, white glare at the head'],['rattled','Rattled','#3FE0B0','ring ripples, head shake'],['sludged','Sludged','#2a2228','black drips, slowed'],['calcified','Calcified','#e8e6e0','white stone, kneeling (death outside the city)']];
+{const cv=document.getElementById('cvStatus'),c=cv.getContext('2d');dusk(c,2300,640);c.fillStyle='#4a4048';c.fillRect(0,560,2300,80);const cw=2300/STAT.length,k=420/1.79;
+ STAT.forEach(([id,l,col],i)=>{const x=(i+.5)*cw,y=570;const P={body:i%2?'A':'B',garment:'coat',c1:'#655a48',c2:'#d8ccb4',hair:'short',hairC:HAIRC[2],skin:SKIN[4],pose:'idle'};
+  if(id==='wet'){P.c1=cmix(P.c1,'#1a2a4a',.35)}if(id==='frozen'){P.c1='#b8d0e8';P.skin='#d8e8f4';P.hairC='#e8f0f8'}if(id==='calcified'){Object.assign(P,{c1:'#e8e6e0',c2:'#d8d6d0',skin:'#e4e2dc',hairC:'#d8d6d0',boots:'#d0cec8',legs:'#dcdad4',pose:'sit'})}
+  if(id==='dazzled')P.pose='salute';if(id==='stunned')P.age='adult';
+  drawPerson(c,x,y,k,P);const top=y-k*1.75,mid=y-k*1.0;
+  if(id==='wet'){c.fillStyle='#4a7ae0';for(let d=0;d<8;d++){c.beginPath();c.ellipse(x-40+d*11,y-20-(d%3)*80,3,6,0,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x-20,mid-60,6,90)}
+  if(id==='burning'){for(let d=0;d<5;d++){const fx=x-50+d*25,fy=mid+40-(d%2)*120;c.fillStyle='#E0442A';c.beginPath();c.moveTo(fx-10,fy);c.quadraticCurveTo(fx,fy-40,fx+4,fy-50);c.quadraticCurveTo(fx+8,fy-20,fx+10,fy);c.fill()}G(c,x,mid,160,'#FF7A2E',.35);c.fillStyle='rgba(60,56,64,.4)';c.beginPath();c.ellipse(x+20,top-40,40,30,0,0,7);c.fill()}
+  if(id==='chilled'){c.strokeStyle='#EAF4FF';c.lineWidth=4;c.strokeRect(x-48,top+30,96,k*1.6);c.fillStyle='rgba(234,244,255,.6)';c.beginPath();c.arc(x+30,top+30,14,0,7);c.fill()}
+  if(id==='frozen'){c.fillStyle='rgba(200,224,240,.45)';c.beginPath();c.moveTo(x-70,y);c.lineTo(x-60,top-10);c.lineTo(x+10,top-30);c.lineTo(x+70,top+20);c.lineTo(x+66,y);c.fill();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.moveTo(x-60,top-10);c.lineTo(x-20,mid);c.lineTo(x+40,top+60);c.stroke()}
+  if(id==='charged'){for(let d=0;d<3;d++){G(c,x-30+d*30,mid-30-d*20,30,'#C77DFF',.7)}}
+  if(id==='stunned'){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#F2E6FF';c.lineWidth=3;c.beginPath();let px=x-60,py=mid;c.moveTo(px,py);for(let d=0;d<8;d++){px+=15;py=mid+((d%2)?-30:30);c.lineTo(px,py)}c.stroke();c.restore();c.strokeStyle='#F2E6FF';c.lineWidth=3;c.beginPath();c.ellipse(x,top-10,40,10,0,0,7);c.stroke()}
+  if(id==='dazzled'){G(c,x,top+30,110,'#FFE296',.8)}
+  if(id==='rattled'){c.strokeStyle='#3FE0B0';c.lineWidth=3;for(let d=1;d<4;d++){c.beginPath();c.arc(x,top+30,d*24,-.7,.7);c.stroke();c.beginPath();c.arc(x,top+30,d*24,Math.PI-.7,Math.PI+.7);c.stroke()}}
+  if(id==='sludged'){c.fillStyle='#1a1418';for(let d=0;d<10;d++){c.beginPath();c.ellipse(x-40+(d*17)%90,mid-80+(d*37)%180,6,10,0,0,7);c.fill()}c.fillStyle='rgba(106,58,138,.4)';c.beginPath();c.ellipse(x,y-4,60,10,0,0,7);c.fill()}
+  if(id==='calcified'){c.strokeStyle='rgba(160,156,150,.8)';c.lineWidth=2;c.beginPath();c.moveTo(x-20,top+80);c.lineTo(x,mid);c.lineTo(x-10,y-40);c.stroke()}
+  c.fillStyle=col;c.fillRect(x-cw/2+20,30,cw-40,8);label(c,l,x,70,'center','700 24px "Bricolage Grotesque",sans-serif')});
+ document.getElementById('lbStatus').innerHTML=STAT.map(s=>`<b>${s[1]}</b> (${s[3]}) <code>KT_fx_status_${s[0]}</code>`).join(' · ')}
+// destruction kinds
+{const cv=document.getElementById('cvKinds'),c=cv.getContext('2d');dusk(c,2300,700);c.fillStyle='#4a4048';c.fillRect(0,620,2300,80);
+ inheritBlock(c,380,620,60,{w:6,h:8.5,marker:1});label(c,'Inheritance · never breaks',380,670,'center');
+ rebuiltHouse(c,1150,620,62,0);label(c,'Rebuilt · pre-broken, collapses',1150,670,'center');
+ [['crate',1700],['barrel',1800],['lamppost',1900],['notice',2000]].forEach(([k,x])=>prop(c,x,620,70,k,{},true));c.save();c.translate(2150,620);c.scale(70,70);c.fillStyle='#8a6a48';[[-.6,-.2,.4],[-.1,-.15,-.6],[.3,-.1,.2],[.6,-.18,1]].forEach(([a,b,r])=>{c.save();c.translate(a,b);c.rotate(r);c.fillRect(-.25,-.05,.5,.1);c.restore()});c.restore();
+ label(c,'Props · break at once',1925,670,'center');label(c,'Inheritance marker: a cyan ring on the stone where players look first',380,40,'center','20px "Source Sans 3",sans-serif','rgba(255,250,240,.7)')}
+// stages
+const STG=[['s0','Intact'],['s1','Cracked'],['s2','Broken through'],['s3','Collapsed'],['restore','Restoration frame']];
+{const cv=document.getElementById('cvStages'),c=cv.getContext('2d');dusk(c,2300,620);c.fillStyle='#4a4048';c.fillRect(0,550,2300,70);const cw=2300/5;STG.forEach(([id,l],i)=>{rebuiltHouse(c,(i+.5)*cw,550,48,i);label(c,l,(i+.5)*cw,600,'center')});
+ document.getElementById('lbStages').innerHTML=STG.map(s=>`<code>KT_bld_rebuilt_house_${s[0]}</code>`).join(' · ')}
+// fire
+{const cv=document.getElementById('cvFire'),c=cv.getContext('2d');dusk(c,2300,560,'#1a1830','#4a3040','#8a5040');c.fillStyle='#4a4048';c.fillRect(0,480,2300,80);
+ const xs=[200,560,920];xs.forEach((x,i)=>{rebuiltHouse(c,x,480,40,i===0?2:0);const n=[6,4,2][i];for(let k=0;k<n;k++){const fx=x-100+k*40,fy=480-120-(k%2)*90;c.fillStyle='#E0442A';c.beginPath();c.moveTo(fx-16,fy+30);c.quadraticCurveTo(fx,fy-40,fx+8,fy-60);c.quadraticCurveTo(fx+14,fy-10,fx+16,fy+30);c.fill();c.fillStyle='#FF7A2E';c.beginPath();c.moveTo(fx-8,fy+30);c.quadraticCurveTo(fx,fy-10,fx+8,fy+30);c.fill()}G(c,x,480-150,220-i*50,'#FF7A2E',.35);c.fillStyle='rgba(40,36,44,.6)';c.beginPath();c.ellipse(x+30,120-i*10,90-i*25,60-i*15,0,0,7);c.fill()});
+ c.fillStyle='#ffb070';for(let k=0;k<8;k++){c.beginPath();c.arc(1040+k*12,300-(k%3)*20,3,0,7);c.fill()}
+ inheritBlock(c,1300,480,40,{w:5,h:9});label(c,'stops: Inheritance',1300,530,'center');
+ c.fillStyle='#c8b898';c.fillRect(1520,470,300,14);label(c,'stops: open square',1670,530,'center');
+ c.fillStyle='#3a6a90';c.fillRect(1900,470,360,14);label(c,'stops: water, rain',2080,530,'center');
+ label(c,'spreads house to house (timber, under 3 m gaps)',560,530,'center')}
+// crystal
+{const cv=document.getElementById('cvCrystal'),c=cv.getContext('2d');dusk(c,2300,520,'#1a1c30','#2a2c48','#3a3a58');c.fillStyle='#4a4048';c.fillRect(0,440,2300,80);
+ const st=[['Charged','#8aa4c4',.2],['Overcharged','#c8d8f0',.5],['Flicker','#ffffff',.8],['Blast','#ffd27a',1],['Chain (within 4 m)','#ffd27a',1]];st.forEach(([l,col,a],i)=>{const x=230+i*460;prop(c,x,440,160,'crystalcrate',{},i<3);c.save();c.globalCompositeOperation='lighter';G(c,x,440-110,60+a*150,col,a*.7);c.restore();
+  if(i>=3){c.fillStyle='#3a3640';for(let k=0;k<8;k++){c.save();c.translate(x+Math.cos(k)*120,330+Math.sin(k)*90);c.rotate(k);c.fillRect(-10,-4,20,8);c.restore()}}label(c,l,x,490,'center')})}
+// citadel
+{const cv=document.getElementById('cvCitadel'),c=cv.getContext('2d');dusk(c,2300,1000,'#2a2448','#a8605a','#e8a870');c.fillStyle='#e8e4d8';c.beginPath();c.arc(1800,160,60,0,7);c.fill();c.fillStyle='#e8d29a';c.beginPath();c.arc(1560,250,34,0,7);c.fill();c.fillStyle='rgba(200,170,90,.35)';c.beginPath();c.arc(1568,256,22,0,7);c.fill();label(c,'the false moon: smaller, slightly yellow-gold',1560,320,'center','18px "Source Sans 3",sans-serif','rgba(255,250,240,.6)');
+ // far mountains
+ c.fillStyle='#4a4060';c.beginPath();c.moveTo(0,560);[[200,420],[420,500],[700,380],[1000,470],[1300,400],[1600,480],[2000,390],[2300,460],[2300,1000],[0,1000]].forEach(([a,b])=>c.lineTo(a,b));c.fill();
+ // hill
+ c.fillStyle='#5a5a48';c.beginPath();c.moveTo(150,1000);c.quadraticCurveTo(300,640,700,560);c.lineTo(1150,550);c.quadraticCurveTo(1500,600,1700,1000);c.fill();c.fillStyle='#4a4a3c';c.beginPath();c.moveTo(1150,550);c.quadraticCurveTo(1500,600,1700,1000);c.lineTo(1300,1000);c.quadraticCurveTo(1250,700,1150,550);c.fill();
+ // switchback road
+ c.strokeStyle='#c8b898';c.lineWidth=10;c.beginPath();c.moveTo(1650,1000);c.lineTo(1250,880);c.lineTo(1480,780);c.lineTo(1100,690);c.lineTo(1280,610);c.lineTo(1000,560);c.stroke();
+ // castle (Inheritance)
+ const base=560;const wall=(x,w,h)=>{c.fillStyle='#e4ddd0';c.fillRect(x,base-h,w,h);c.fillStyle='#c8c2b6';c.fillRect(x+w*.75,base-h,w*.25,h);for(let i=0;i<w/30;i++){c.fillStyle='#e4ddd0';c.fillRect(x+i*30,base-h-18,18,18)}};
+ wall(560,700,110);const tower=(x,w,h,roof)=>{c.fillStyle='#e4ddd0';c.fillRect(x,base-h,w,h);c.fillStyle='#c8c2b6';c.fillRect(x+w*.7,base-h,w*.3,h);c.fillStyle=roof||'#3a4a6a';c.beginPath();c.moveTo(x-12,base-h);c.lineTo(x+w/2,base-h-w*.9);c.lineTo(x+w+12,base-h);c.fill();c.fillStyle='#2a2838';for(let k=0;k<3;k++)c.fillRect(x+w*.4,base-h+30+k*50,w*.2,26)};
+ tower(540,70,190);tower(1230,70,190);tower(760,140,300);tower(960,110,380,'#2a4a7a');
+ // bell in tower
+ c.fillStyle='#b8903a';c.beginPath();c.arc(1015,base-330,14,Math.PI,0);c.fill();
+ c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(63,224,224,.7)';c.lineWidth=3;c.beginPath();c.moveTo(600,base);c.lineTo(600,base-80);c.lineTo(900,base-80);c.moveTo(1010,base-200);c.lineTo(1010,base-360);c.stroke();G(c,1010,base-360,60,'#3FE0E0',.4);c.restore();
+ c.fillStyle='#ffc46b';[[620,520],[800,500],[1100,520],[1260,505]].forEach(([a,b])=>{c.fillRect(a,b,10,14);G(c,a+5,b+7,30,'#ffc46b',.5)});
+ // city to the east (right)
+ for(let i=0;i<14;i++){const x=1750+i*40,h=60+((i*37)%5)*25;c.fillStyle='#3e3a50';c.fillRect(x,1000-h-120,36,h+120);c.fillStyle='#f0a868';c.fillRect(x+12,1000-h-90,8,10)}
+ label(c,'Citadel on its raised hill (west)',820,120,'center','700 34px "Bricolage Grotesque",sans-serif');label(c,'the city (east) →',2050,780,'center');label(c,'switchback road up from the Spine street',1350,960,'center','20px "Source Sans 3",sans-serif','rgba(255,250,240,.8)');
+ label(c,'Inheritance stone: pale, cyan seams, never breaks',820,160,'center','22px "Source Sans 3",sans-serif','rgba(255,250,240,.75)')}
+// thralls
+function thrall(c,x,y,s,st){c.save();c.translate(x,y);c.scale(s,s);const slack=st==='slack',drop=st==='dropped';const hunch=drop?1.4:slack?.5:.38;const body='#3a3036',sl='#1a1418';
+ if(drop){c.fillStyle=body;c.beginPath();c.ellipse(0,-.2,.8,.22,0,0,7);c.fill();c.fillStyle='#e8e0d0';c.beginPath();c.ellipse(.75,-.18,.18,.12,.3,0,7);c.fill();c.fillStyle=sl;c.beginPath();c.ellipse(0,0,1,.08,0,0,7);c.fill();c.restore();return}
+ c.fillStyle=body;c.fillRect(-.12,-.85,.09,.85);c.fillRect(.05,-.85,.09,.85);c.save();c.translate(0,-.85);c.rotate(hunch);c.fillStyle=body;c.beginPath();c.ellipse(0,-.35,.26,.42,0,0,7);c.fill();c.fillStyle=cmix(body,AMB,.3);c.beginPath();c.ellipse(.08,-.35,.16,.4,0,0,7);c.fill();
+ // head (goat skull) lagging
+ c.save();c.translate(0,-.8);c.rotate(slack?.7:.15);c.fillStyle='#e8e0d0';c.beginPath();c.ellipse(0,0,.12,.17,0,0,7);c.fill();c.strokeStyle='#c8c0b0';c.lineWidth=.05;c.beginPath();c.arc(-.12,-.08,.12,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(.12,-.08,.12,Math.PI*1.1,Math.PI*1.9);c.stroke();c.fillStyle='#1a1418';c.beginPath();c.arc(-.04,0,.025,0,7);c.arc(.05,0,.025,0,7);c.fill();c.restore();
+ // arms loose
+ const aa=slack?[.1,-.05]:st==='driven'?[-1.0,-1.3]:[.4,-.6];[[-.22,aa[0]],[.22,aa[1]]].forEach(([ax,a])=>{c.save();c.translate(ax,-.62);c.rotate(a);c.fillStyle=body;c.fillRect(-.04,0,.08,.62);c.fillStyle='#2a2228';c.beginPath();c.moveTo(-.06,.62);c.lineTo(0,.8);c.lineTo(.06,.62);c.fill();c.restore()});c.restore();
+ c.fillStyle=sl;for(let k=0;k<4;k++){c.beginPath();c.ellipse(-.1+k*.08,-.5+k*.12,.03,.06,0,0,7);c.fill()}
+ c.restore()}
+const TH=[['slack','Slack (no Handler)','Hangs, head lolled, arms loose. Sways a little; never looks at the player.'],['driven','Driven','A Handler nearby: the body snaps upright and lunges, head still a beat behind.'],['hit','Hit','Jerks like a pulled string; black sludge spits; no pain sound, only a dry rattle.'],['dropped','Dropped','Falls like cut strings, folded in one heap; sludge pools; nothing is left to loot.']];
+{const cv=document.getElementById('cvThrall'),c=cv.getContext('2d');dusk(c,2300,700,'#1a1830','#3a3050','#6a4a58');c.fillStyle='#3a3640';c.fillRect(0,600,2300,100);const cw=2300/4;
+ TH.forEach(([id,l],i)=>{const x=(i+.5)*cw;thrall(c,x,600,300,id);if(id==='hit')hitFx(c,x+60,330,90,'sludge');if(id==='driven'){c.strokeStyle='rgba(106,58,138,.55)';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.moveTo(x-200,80);c.lineTo(x,300);c.stroke();c.setLineDash([]);label(c,'Handler\'s pull',x-200,70,'left','18px "Source Sans 3",sans-serif','rgba(255,250,240,.6)')}label(c,l,x,660,'center')});
+ document.getElementById('lbThrall').innerHTML=TH.map(t=>`<b>${t[1]}</b>: ${t[2]} <code>KT_anim_thrall_${t[0]}</code>`).join('<br>')}
+</script></body></html>

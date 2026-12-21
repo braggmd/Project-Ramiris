@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss re-balance 12/02 after the Cassius rewrite (story thread: Claude/story/First_War_and_seal_timeline_v2_OPTION.md); [Oriid via card - 17:07 - 12/02/2026] cuts the Vestal",
+  "notes": "Health is solo; co-op x1.6 (DifficultyRows.CoopHealthMult); New Game+ steps apply on top. Rewards in marks are new (economy pass): bosses paid nothing before.",
+  "tiers": [
+    {
+      "id": "keeper",
+      "tier": 3,
+      "health": [
+        1500,
+        3000
+      ],
+      "rule": "Rises with the labyrinth unlock order: Pyre 1500, Hoarfrost 1700, Volt 2000, Aqua 2200, Thrum 2500, Dawnlight 3000. Draw's Last Listener is not a fight"
+    },
+    {
+      "id": "priest_finger",
+      "tier": 3,
+      "health": [
+        3200,
+        3800
+      ],
+      "count": 5,
+      "rule": "Cassius's hand: Shepherd, Almoner, Reader, Chandler, Mender. Any order; +150 health per priest already down. All priests dead now means five",
+      "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+    },
+    {
+      "id": "archon",
+      "tier": 3,
+      "health": 4800,
+      "count": 1,
+      "rule": "Cassius, the sixth priest. 1.6x the strongest finger; one pattern per living finger",
+      "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): stays the hardest fight; no longer 1.6x the strongest finger"
+    },
+    {
+      "id": "king_finger",
+      "tier": [
+        2,
+        3
+      ],
+      "count": 10,
+      "rule": "The King's guard (story thread Kings_hands_v1): right hand Sterling*, Brand*, Holt, Rook, Arden; left hand Vale*, Mask*, Wren, Hesk, Fane (* priest level). Rook, Arden and Fane die in the Prologue. Fought only on an evil route. Per-finger stats: data/progression/king_fingers.json",
+      "knight": {
+        "tier": 2,
+        "health": 1400,
+        "reformMax": 0,
+        "rewardMarks": 150
+      },
+      "priestLevel": {
+        "tier": 3,
+        "health": 2200,
+        "reformMax": 2,
+        "rewardMarks": 250
+      },
+      "priestLevelCount": 4
+    },
+    {
+      "id": "hunt",
+      "tier": [
+        2,
+        3
+      ],
+      "rule": "Region beasts: Thunderhoof 1800 (tier 2), Azure Drake 2500 (tier 3). Trophies sell on the black market at 0.6"
+    },
+    {
+      "id": "army",
+      "tier": 2,
+      "health": 2000,
+      "rule": "Wade at the head of the forces, not a priest"
+    }
+  ],
+  "fights": 16,
+  "rewardMarks": {
+    "keepers": [
+      100,
+      150,
+      250,
+      300,
+      400,
+      600
+    ],
+    "priestFinger": 250,
+    "thunderhoof": 200,
+    "azureDrake": 400,
+    "wade": 300,
+    "cassius": 0
+  }
+}

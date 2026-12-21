@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+cs_p_cascade:shot7answer,P1 slice,Cutscenes,sc_p_04,Crowd,"The crowd: a single scream, then many.","ordinary city speech, off-mic",matter-of-fact,3,3.2,4,"Caption: Light folds around him, and the Archon is gone.",cs_p_cascade:shot 7 answer,1/1,The Cascade,"Prologue, straight after festival_speech ends and the horn sounds",

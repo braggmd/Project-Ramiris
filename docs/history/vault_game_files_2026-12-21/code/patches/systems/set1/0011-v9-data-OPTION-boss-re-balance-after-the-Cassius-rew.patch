@@ -1,0 +1,670 @@
+From f49305e2c6219425d5a75cc5b6d5df10b697dfdc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:10:57 +0000
+Subject: [PATCH] v9 data (OPTION): boss re-balance after the Cassius rewrite
+ (five fingers + Cassius, Vestal archived, keeper health curve, marks rewards,
+ King's fingers tier); heart.json drops major.20
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/{ => _archive}/bosses/hunt_vestal.json |  0
+ data/bosses/archon_cassius.json             | 19 +++--
+ data/bosses/army_wade.json                  |  3 +-
+ data/bosses/celestial.json                  |  5 +-
+ data/bosses/hunt_almoner.json               |  8 +-
+ data/bosses/hunt_azure_drake.json           |  3 +-
+ data/bosses/hunt_chandler.json              |  8 +-
+ data/bosses/hunt_mender.json                |  8 +-
+ data/bosses/hunt_reader.json                |  8 +-
+ data/bosses/hunt_shepherd.json              |  8 +-
+ data/bosses/hunt_thunderhoof.json           |  3 +-
+ data/bosses/keeper_bellwright.json          |  5 +-
+ data/bosses/keeper_cinder_warden.json       |  3 +-
+ data/bosses/keeper_drowned_mercy.json       |  5 +-
+ data/bosses/keeper_kings_shadow.json        |  3 +-
+ data/bosses/keeper_last_listener.json       |  3 +-
+ data/bosses/keeper_linesman.json            |  5 +-
+ data/bosses/keeper_rime_bride.json          |  5 +-
+ data/progression/boss_tiers.json            | 86 +++++++++++++++++++++
+ data/story/flags.json                       | 84 ++++++++++++++++----
+ data/story/heart.json                       | 21 ++---
+ 21 files changed, 232 insertions(+), 61 deletions(-)
+ rename data/{ => _archive}/bosses/hunt_vestal.json (100%)
+ create mode 100644 data/progression/boss_tiers.json
+
+diff --git a/data/bosses/hunt_vestal.json b/data/_archive/bosses/hunt_vestal.json
+similarity index 100%
+rename from data/bosses/hunt_vestal.json
+rename to data/_archive/bosses/hunt_vestal.json
+diff --git a/data/bosses/archon_cassius.json b/data/bosses/archon_cassius.json
+index a15cb8c..ce9a0df 100644
+--- a/data/bosses/archon_cassius.json
++++ b/data/bosses/archon_cassius.json
+@@ -93,12 +93,6 @@
+       "priest": "Mathilde Saur",
+       "note": "The landing goes dark for 10 s. Pyre or Dawnlight lights a 6 m circle around the player",
+       "goneIf": "campaign.priest.dead.chandler"
+-    },
+-    "vestal": {
+-      "move": "cutting_circle",
+-      "priest": "Ottilie Krenn",
+-      "note": "A ring of blades closes on the player. Standing still and parrying the beat wins; rushing is punished",
+-      "goneIf": "campaign.priest.dead.vestal"
+     }
+   },
+   "spendKneeling": {
+@@ -107,5 +101,14 @@
+     "note": "CANON lock: he spends kneeling spared priests",
+     "state": "fight only, no save flag: a retry brings every spared priest back to the ring",
+     "wardReform": "instant (reformSeconds 0 for that re-form); a spent re-form still counts toward reformMax 3"
+-  }
+-}
+\ No newline at end of file
++  },
++  "rewardMarks": 0,
++  "hand": [
++    "shepherd",
++    "almoner",
++    "reader",
++    "chandler",
++    "mender"
++  ],
++  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger"
++}
+diff --git a/data/bosses/army_wade.json b/data/bosses/army_wade.json
+index 4916047..6141d0d 100644
+--- a/data/bosses/army_wade.json
++++ b/data/bosses/army_wade.json
+@@ -31,5 +31,6 @@
+     "shrine": "wade_field",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "rewardMarks": 300
+ }
+diff --git a/data/bosses/celestial.json b/data/bosses/celestial.json
+index 9879bd0..e965e64 100644
+--- a/data/bosses/celestial.json
++++ b/data/bosses/celestial.json
+@@ -187,5 +187,6 @@
+     "Flight combat and the ultra embodiment are new systems and need their own spec and prototype.",
+     "Bodies celestial_sky and celestial_ground are new enemy kinds the game thread adds with the flight and ultra embodiment prototype; until then tiers 2 and 3 cannot load as fights."
+   ],
+-  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health"
+-}
+\ No newline at end of file
++  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health",
++  "rewardMarks": 0
++}
+diff --git a/data/bosses/hunt_almoner.json b/data/bosses/hunt_almoner.json
+index 9d10da6..43e0440 100644
+--- a/data/bosses/hunt_almoner.json
++++ b/data/bosses/hunt_almoner.json
+@@ -6,7 +6,7 @@
+   "name": "The Almoner",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2400,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Kinetic",
+   "edgePower": "Resonant",
+@@ -52,5 +52,9 @@
+     "shrine": "hunt_almoner_shrine",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "healthPerPriestDown": 150,
++  "hand": "cassius",
++  "rewardMarks": 250,
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+ }
+diff --git a/data/bosses/hunt_azure_drake.json b/data/bosses/hunt_azure_drake.json
+index 1bbe589..be0d962 100644
+--- a/data/bosses/hunt_azure_drake.json
++++ b/data/bosses/hunt_azure_drake.json
+@@ -28,5 +28,6 @@
+     "shrine": "azure_expanse_waystone",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "rewardMarks": 400
+ }
+diff --git a/data/bosses/hunt_chandler.json b/data/bosses/hunt_chandler.json
+index 1f4522f..73f093c 100644
+--- a/data/bosses/hunt_chandler.json
++++ b/data/bosses/hunt_chandler.json
+@@ -6,7 +6,7 @@
+   "name": "The Chandler",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2400,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Kinetic",
+   "edgePower": "Thermal",
+@@ -52,5 +52,9 @@
+     "shrine": "hunt_chandler_shrine",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "healthPerPriestDown": 150,
++  "hand": "cassius",
++  "rewardMarks": 250,
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+ }
+diff --git a/data/bosses/hunt_mender.json b/data/bosses/hunt_mender.json
+index 35ee96d..9f033e6 100644
+--- a/data/bosses/hunt_mender.json
++++ b/data/bosses/hunt_mender.json
+@@ -6,7 +6,7 @@
+   "name": "The Mender",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2400,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Thermal",
+   "edgePower": "Aqua",
+@@ -52,5 +52,9 @@
+     "shrine": "hunt_mender_shrine",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "healthPerPriestDown": 150,
++  "hand": "cassius",
++  "rewardMarks": 250,
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+ }
+diff --git a/data/bosses/hunt_reader.json b/data/bosses/hunt_reader.json
+index 4c07697..1265c9b 100644
+--- a/data/bosses/hunt_reader.json
++++ b/data/bosses/hunt_reader.json
+@@ -6,7 +6,7 @@
+   "name": "The Reader",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2400,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Aqua",
+   "edgePower": "Electrostatic",
+@@ -52,5 +52,9 @@
+     "shrine": "hunt_reader_shrine",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "healthPerPriestDown": 150,
++  "hand": "cassius",
++  "rewardMarks": 250,
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+ }
+diff --git a/data/bosses/hunt_shepherd.json b/data/bosses/hunt_shepherd.json
+index 07da320..0b3f2c9 100644
+--- a/data/bosses/hunt_shepherd.json
++++ b/data/bosses/hunt_shepherd.json
+@@ -6,7 +6,7 @@
+   "name": "The Shepherd",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2400,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Resonant",
+   "edgePower": "Gravitational",
+@@ -52,5 +52,9 @@
+     "shrine": "hunt_shepherd_shrine",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "healthPerPriestDown": 150,
++  "hand": "cassius",
++  "rewardMarks": 250,
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+ }
+diff --git a/data/bosses/hunt_thunderhoof.json b/data/bosses/hunt_thunderhoof.json
+index fe5dddb..26c38c3 100644
+--- a/data/bosses/hunt_thunderhoof.json
++++ b/data/bosses/hunt_thunderhoof.json
+@@ -28,5 +28,6 @@
+     "shrine": "endless_reach_waystone",
+     "hintAfter": 2,
+     "assistAfter": 4
+-  }
++  },
++  "rewardMarks": 200
+ }
+diff --git a/data/bosses/keeper_bellwright.json b/data/bosses/keeper_bellwright.json
+index a258ee6..bd4f2ef 100644
+--- a/data/bosses/keeper_bellwright.json
++++ b/data/bosses/keeper_bellwright.json
+@@ -6,7 +6,7 @@
+   "name": "The Bellwright",
+   "kind": "keeper",
+   "body": "thrall_warden",
+-  "health": 2300,
++  "health": 2500,
+   "tier": 3,
+   "startWard": "Kinetic",
+   "reformMax": 3,
+@@ -52,5 +52,6 @@
+       "count": 3,
+       "effect": "rhythm_pattern"
+     }
+-  ]
++  ],
++  "rewardMarks": 400
+ }
+diff --git a/data/bosses/keeper_cinder_warden.json b/data/bosses/keeper_cinder_warden.json
+index 7fbc664..a449aed 100644
+--- a/data/bosses/keeper_cinder_warden.json
++++ b/data/bosses/keeper_cinder_warden.json
+@@ -53,5 +53,6 @@
+       "count": 6,
+       "effect": "heal_ward"
+     }
+-  ]
++  ],
++  "rewardMarks": 100
+ }
+diff --git a/data/bosses/keeper_drowned_mercy.json b/data/bosses/keeper_drowned_mercy.json
+index 6a92438..3e2e56b 100644
+--- a/data/bosses/keeper_drowned_mercy.json
++++ b/data/bosses/keeper_drowned_mercy.json
+@@ -6,7 +6,7 @@
+   "name": "The Drowned Mercy",
+   "kind": "keeper",
+   "body": "thrall_hulk",
+-  "health": 2000,
++  "health": 2200,
+   "tier": 3,
+   "startWard": "Thermal",
+   "reformMax": 3,
+@@ -49,5 +49,6 @@
+   "altWin": {
+     "id": "cleanse_sores",
+     "count": 5
+-  }
++  },
++  "rewardMarks": 300
+ }
+diff --git a/data/bosses/keeper_kings_shadow.json b/data/bosses/keeper_kings_shadow.json
+index 6ced32f..1165a73 100644
+--- a/data/bosses/keeper_kings_shadow.json
++++ b/data/bosses/keeper_kings_shadow.json
+@@ -52,5 +52,6 @@
+       "count": 1,
+       "effect": "breaks_count_in_light"
+     }
+-  ]
++  ],
++  "rewardMarks": 600
+ }
+diff --git a/data/bosses/keeper_last_listener.json b/data/bosses/keeper_last_listener.json
+index 7609e88..aa52be8 100644
+--- a/data/bosses/keeper_last_listener.json
++++ b/data/bosses/keeper_last_listener.json
+@@ -25,5 +25,6 @@
+     "assistAfter": 4
+   },
+   "noBossBar": true,
+-  "storyOnly": true
++  "storyOnly": true,
++  "rewardMarks": 0
+ }
+diff --git a/data/bosses/keeper_linesman.json b/data/bosses/keeper_linesman.json
+index 40ad3b7..2ab117b 100644
+--- a/data/bosses/keeper_linesman.json
++++ b/data/bosses/keeper_linesman.json
+@@ -6,7 +6,7 @@
+   "name": "The Linesman",
+   "kind": "keeper",
+   "body": "thrall_warden",
+-  "health": 1900,
++  "health": 2000,
+   "tier": 3,
+   "startWard": "Aqua",
+   "reformMax": 3,
+@@ -52,5 +52,6 @@
+       "count": 6,
+       "effect": "heal_ward"
+     }
+-  ]
++  ],
++  "rewardMarks": 250
+ }
+diff --git a/data/bosses/keeper_rime_bride.json b/data/bosses/keeper_rime_bride.json
+index c0e79c0..bf44708 100644
+--- a/data/bosses/keeper_rime_bride.json
++++ b/data/bosses/keeper_rime_bride.json
+@@ -6,7 +6,7 @@
+   "name": "The Rime Bride",
+   "kind": "keeper",
+   "body": "thrall_warden",
+-  "health": 1600,
++  "health": 1700,
+   "tier": 3,
+   "startWard": "Aqua",
+   "reformMax": 3,
+@@ -52,5 +52,6 @@
+       "count": 1,
+       "effect": "copy_one_beat_late"
+     }
+-  ]
++  ],
++  "rewardMarks": 150
+ }
+diff --git a/data/progression/boss_tiers.json b/data/progression/boss_tiers.json
+new file mode 100644
+index 0000000..f6797da
+--- /dev/null
++++ b/data/progression/boss_tiers.json
+@@ -0,0 +1,86 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Boss re-balance 12/02 after the Cassius rewrite (story thread: Claude/story/First_War_and_seal_timeline_v2_OPTION.md); [Oriid via card - 17:07 - 12/02/2026] cuts the Vestal",
++  "notes": "Health is solo; co-op x1.6 (DifficultyRows.CoopHealthMult); New Game+ steps apply on top. Rewards in marks are new (economy pass): bosses paid nothing before.",
++  "tiers": [
++    {
++      "id": "keeper",
++      "tier": 3,
++      "health": [
++        1500,
++        3000
++      ],
++      "rule": "Rises with the labyrinth unlock order: Pyre 1500, Hoarfrost 1700, Volt 2000, Aqua 2200, Thrum 2500, Dawnlight 3000. Draw's Last Listener is not a fight"
++    },
++    {
++      "id": "priest_finger",
++      "tier": 3,
++      "health": [
++        2200,
++        2800
++      ],
++      "count": 5,
++      "rule": "Cassius's hand: Shepherd, Almoner, Reader, Chandler, Mender. Any order; +150 health per priest already down. All priests dead now means five"
++    },
++    {
++      "id": "archon",
++      "tier": 3,
++      "health": 4500,
++      "count": 1,
++      "rule": "Cassius, the sixth priest. 1.6x the strongest finger; one pattern per living finger"
++    },
++    {
++      "id": "king_finger",
++      "tier": [
++        2,
++        3
++      ],
++      "count": 10,
++      "rule": "The King's guard, the mirror of Cassius's hand (Oriid's ten fingers for two hands). Player's side; fought only on an evil route. 6 at knight level (tier 2, fixed ward, 1400 health) and 4 at priest level (tier 3, adapting ward, 2200 health). Ids king_finger.<id>; no roster yet (story thread)",
++      "knight": {
++        "tier": 2,
++        "health": 1400,
++        "reformMax": 0,
++        "rewardMarks": 150
++      },
++      "priestLevel": {
++        "tier": 3,
++        "health": 2200,
++        "reformMax": 2,
++        "rewardMarks": 250
++      },
++      "priestLevelCount": 4
++    },
++    {
++      "id": "hunt",
++      "tier": [
++        2,
++        3
++      ],
++      "rule": "Region beasts: Thunderhoof 1800 (tier 2), Azure Drake 2500 (tier 3). Trophies sell on the black market at 0.6"
++    },
++    {
++      "id": "army",
++      "tier": 2,
++      "health": 2000,
++      "rule": "Wade at the head of the forces, not a priest"
++    }
++  ],
++  "fights": 16,
++  "rewardMarks": {
++    "keepers": [
++      100,
++      150,
++      250,
++      300,
++      400,
++      600
++    ],
++    "priestFinger": 250,
++    "thunderhoof": 200,
++    "azureDrake": 400,
++    "wade": 300,
++    "cassius": 0
++  }
++}
+\ No newline at end of file
+diff --git a/data/story/flags.json b/data/story/flags.json
+index 89abda4..d151323 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -608,8 +608,8 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_almoner",
+-    "data/bosses/hunt_almoner.json",
+-    "data/bosses/archon_cassius.json"
++    "data/bosses/archon_cassius.json",
++    "data/bosses/hunt_almoner.json"
+    ],
+    "from": [
+     "quests",
+@@ -622,8 +622,8 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_chandler",
+-    "data/bosses/hunt_chandler.json",
+-    "data/bosses/archon_cassius.json"
++    "data/bosses/archon_cassius.json",
++    "data/bosses/hunt_chandler.json"
+    ],
+    "from": [
+     "quests",
+@@ -636,8 +636,8 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_mender",
+-    "data/bosses/hunt_mender.json",
+-    "data/bosses/archon_cassius.json"
++    "data/bosses/archon_cassius.json",
++    "data/bosses/hunt_mender.json"
+    ],
+    "from": [
+     "quests",
+@@ -650,8 +650,8 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_reader",
+-    "data/bosses/hunt_reader.json",
+-    "data/bosses/archon_cassius.json"
++    "data/bosses/archon_cassius.json",
++    "data/bosses/hunt_reader.json"
+    ],
+    "from": [
+     "quests",
+@@ -664,8 +664,8 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_shepherd",
+-    "data/bosses/hunt_shepherd.json",
+-    "data/bosses/archon_cassius.json"
++    "data/bosses/archon_cassius.json",
++    "data/bosses/hunt_shepherd.json"
+    ],
+    "from": [
+     "quests",
+@@ -678,8 +678,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_vestal",
+-    "data/bosses/hunt_vestal.json",
+-    "data/bosses/archon_cassius.json"
++    "data/_archive/bosses/hunt_vestal.json"
+    ],
+    "from": [
+     "quests",
+@@ -757,7 +756,7 @@
+    "set_by": [],
+    "read_by": [
+     "q_hunt_vestal",
+-    "data/bosses/hunt_vestal.json"
++    "data/_archive/bosses/hunt_vestal.json"
+    ],
+    "from": [
+     "quests",
+@@ -4042,6 +4041,17 @@
+     "systems"
+    ]
+   },
++  {
++   "name": "ngplus.seen.damnation",
++   "type": "flag",
++   "set_by": [],
++   "read_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "origin.goal_parents",
+    "type": "flag",
+@@ -4315,6 +4325,19 @@
+     "quests"
+    ]
+   },
++  {
++   "name": "quest.any.step",
++   "type": "flag",
++   "set_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "read_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "quest.faction_grove_wardens.done",
+    "type": "flag",
+@@ -7688,6 +7711,19 @@
+     "quests"
+    ]
+   },
++  {
++   "name": "skill.blade.2",
++   "type": "flag",
++   "set_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "read_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "skill.haggle",
+    "type": "flag",
+@@ -8971,6 +9007,17 @@
+    "kind": "int",
+    "default": "0"
+   },
++  {
++   "name": "ws.ngplus.keepsake",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "ws.party.slot1",
+    "type": "value",
+@@ -9004,6 +9051,17 @@
+     "quests"
+    ]
+   },
++  {
++   "name": "ws.player.body.height",
++   "type": "value",
++   "set_by": [
++    "scripts/Remiris/Systems/SoulSave.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "ws.quest.q_faction_grove_wardens",
+    "type": "value",
+diff --git a/data/story/heart.json b/data/story/heart.json
+index 35e7c9b..7b344c4 100644
+--- a/data/story/heart.json
++++ b/data/story/heart.json
+@@ -277,19 +277,6 @@
+       "pair": "pyre",
+       "main": true
+     },
+-    {
+-      "id": "major.20",
+-      "act": 3,
+-      "source": "Priest hunt",
+-      "choice": "The Vestal's Stand",
+-      "options": {
+-        "good": "Free her cast-out",
+-        "evil": "Use her rolls to purge your rivals",
+-        "neither": "Take the rolls and hand them to the Guard (Iron)"
+-      },
+-      "pair": "hoarfrost",
+-      "main": true
+-    },
+     {
+       "id": "major.21",
+       "act": 3,
+@@ -623,5 +610,11 @@
+       "pair": "volt",
+       "main": false
+     }
++  ],
++  "archived": [
++    {
++      "id": "major.20",
++      "why": "the Vestal is cut [Oriid via card - 17:07 - 12/02/2026]; a3_stand_krenn archived by the story thread"
++    }
+   ]
+-}
++}
+\ No newline at end of file
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+pro_grab_free:a,P2 main story,Prologue and Act 1,"Escape, the blind corner",Voice at a window,Go on! Don't stop now!,natural and conversational; a real person at a real distance,matter-of-fact,4,2.4,4,(opens the scene) When the child breaks free of the grab,pro_grab_free:a,1/1,,When the child breaks free of the grab,

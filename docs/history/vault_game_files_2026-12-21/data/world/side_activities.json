@@ -1,0 +1,2217 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Side activities v1 doc (systems thread 12/02)",
+  "flagPrefix": "side.",
+  "economy": {
+    "dailySideCapByAct": [
+      30,
+      60,
+      100,
+      150
+    ],
+    "pastCapSaleMult": 0.5,
+    "uncapped": [
+      "pits purses",
+      "card stakes"
+    ],
+    "earnReasonPrefix": "side.",
+    "sim": "every day at cap: +21% act 1 to +13% act 4; a quarter of days: about +5% (econ_sim.py)"
+  },
+  "fishing": {
+    "rod": {
+      "id": "fishing_rod",
+      "price": 40,
+      "soldAt": "dock stalls"
+    },
+    "patientLineRod": {
+      "id": "patient_line_rod",
+      "biteSpeed": 1.3,
+      "needs": [
+        "side.fish.legend_pyre",
+        "side.fish.legend_hoarfrost",
+        "side.fish.legend_volt",
+        "side.fish.legend_aqua",
+        "side.fish.legend_thrum",
+        "side.fish.legend_dawnlight",
+        "side.fish.legend_draw"
+      ]
+    },
+    "tug": {
+      "holdSeconds": [
+        3,
+        8
+      ],
+      "hotLineEaseSeconds": 1.2,
+      "holdOnlyOption": true
+    },
+    "spots": [
+      {
+        "id": "canal_steps",
+        "area": "city",
+        "name": "Canal steps, Lower Ward"
+      },
+      {
+        "id": "harbour_wall",
+        "area": "city",
+        "name": "Harbour wall"
+      },
+      {
+        "id": "ring_cistern",
+        "area": "city",
+        "name": "The Ring cistern"
+      },
+      {
+        "id": "park_pond_market",
+        "area": "city",
+        "name": "Market park pond"
+      },
+      {
+        "id": "park_pond_garden",
+        "area": "city",
+        "name": "Garden park pond"
+      },
+      {
+        "id": "reach_ford",
+        "area": "region",
+        "name": "The Reach, herd ford"
+      },
+      {
+        "id": "frost_tarn",
+        "area": "region",
+        "name": "Hoarfrost tarn"
+      },
+      {
+        "id": "storm_pools",
+        "area": "region",
+        "name": "Volt storm pools"
+      },
+      {
+        "id": "tide_flats",
+        "area": "region",
+        "name": "Aqua tide flats"
+      },
+      {
+        "id": "echo_lake",
+        "area": "region",
+        "name": "Thrum echo lake"
+      },
+      {
+        "id": "dawn_spring",
+        "area": "region",
+        "name": "Dawnlight spring"
+      },
+      {
+        "id": "warren_brook",
+        "area": "region",
+        "name": "Rabbit Folk warren brook"
+      },
+      {
+        "id": "cinder_river",
+        "area": "region",
+        "name": "Pyre cinder river"
+      },
+      {
+        "id": "edge_lagoon",
+        "area": "region",
+        "name": "Lagoon under the edge storm"
+      }
+    ],
+    "bait": [
+      {
+        "id": "bait_bread",
+        "price": 1
+      },
+      {
+        "id": "bait_worms",
+        "price": 2
+      },
+      {
+        "id": "bait_glowgrub",
+        "price": 6
+      },
+      {
+        "id": "bait_festival_sugar",
+        "price": 4
+      }
+    ],
+    "fish": [
+      {
+        "id": "fish_minnow",
+        "size": "small",
+        "price": 4,
+        "spots": [
+          "canal_steps",
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_silverback",
+        "size": "small",
+        "price": 3,
+        "spots": [
+          "harbour_wall"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_mudcarp",
+        "size": "small",
+        "price": 7,
+        "spots": [
+          "ring_cistern"
+        ],
+        "parts": [
+          "day"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "bread",
+        "rare": false
+      },
+      {
+        "id": "fish_lanternfin",
+        "size": "small",
+        "price": 7,
+        "spots": [
+          "edge_lagoon",
+          "park_pond_market",
+          "tide_flats"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_reedpike",
+        "size": "small",
+        "price": 3,
+        "spots": [
+          "canal_steps",
+          "echo_lake",
+          "park_pond_garden"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_stonegill",
+        "size": "small",
+        "price": 7,
+        "spots": [
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": true
+      },
+      {
+        "id": "fish_ashperch",
+        "size": "small",
+        "price": 8,
+        "spots": [
+          "frost_tarn",
+          "warren_brook"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_frostling",
+        "size": "small",
+        "price": 4,
+        "spots": [
+          "cinder_river",
+          "park_pond_market",
+          "storm_pools"
+        ],
+        "parts": [
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_sparkeel",
+        "size": "small",
+        "price": 8,
+        "spots": [
+          "edge_lagoon",
+          "tide_flats"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_tidecrab",
+        "size": "medium",
+        "price": 13,
+        "spots": [
+          "echo_lake"
+        ],
+        "parts": [
+          "day",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "bait": "bread",
+        "rare": false
+      },
+      {
+        "id": "fish_hummer",
+        "size": "medium",
+        "price": 17,
+        "spots": [
+          "dawn_spring",
+          "frost_tarn",
+          "harbour_wall"
+        ],
+        "parts": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_glowtrout",
+        "size": "medium",
+        "price": 15,
+        "spots": [
+          "ring_cistern",
+          "storm_pools",
+          "warren_brook"
+        ],
+        "parts": [
+          "dawn"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": true
+      },
+      {
+        "id": "fish_warrenchub",
+        "size": "medium",
+        "price": 18,
+        "spots": [
+          "cinder_river",
+          "park_pond_market"
+        ],
+        "parts": [
+          "dawn"
+        ],
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_cinderbass",
+        "size": "medium",
+        "price": 14,
+        "spots": [
+          "edge_lagoon",
+          "park_pond_garden"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_greyling",
+        "size": "medium",
+        "price": 9,
+        "spots": [
+          "canal_steps",
+          "dawn_spring",
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_moonsucker",
+        "size": "medium",
+        "price": 14,
+        "spots": [
+          "frost_tarn",
+          "harbour_wall"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_bellfish",
+        "size": "medium",
+        "price": 12,
+        "spots": [
+          "cinder_river",
+          "ring_cistern",
+          "storm_pools"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_copperjaw",
+        "size": "medium",
+        "price": 10,
+        "spots": [
+          "park_pond_market"
+        ],
+        "parts": [
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": true
+      },
+      {
+        "id": "fish_drifteel",
+        "size": "large",
+        "price": 33,
+        "spots": [
+          "park_pond_garden"
+        ],
+        "parts": [
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_puddlecat",
+        "size": "large",
+        "price": 29,
+        "spots": [
+          "dawn_spring",
+          "harbour_wall",
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_ringbream",
+        "size": "large",
+        "price": 35,
+        "spots": [
+          "frost_tarn",
+          "ring_cistern",
+          "warren_brook"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_sunback",
+        "size": "large",
+        "price": 30,
+        "spots": [
+          "cinder_river",
+          "park_pond_market",
+          "storm_pools"
+        ],
+        "parts": [
+          "day"
+        ],
+        "seasons": [
+          "spring",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_wardfin",
+        "size": "large",
+        "price": 21,
+        "spots": [
+          "tide_flats"
+        ],
+        "parts": [
+          "dawn",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_nightsnap",
+        "size": "large",
+        "price": 21,
+        "spots": [
+          "canal_steps",
+          "echo_lake",
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": true
+      },
+      {
+        "id": "fish_gloomloach",
+        "size": "large",
+        "price": 26,
+        "spots": [
+          "dawn_spring"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_marshroach",
+        "size": "large",
+        "price": 33,
+        "spots": [
+          "ring_cistern",
+          "warren_brook"
+        ],
+        "parts": [
+          "dawn",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_speckled_dace",
+        "size": "large",
+        "price": 26,
+        "spots": [
+          "cinder_river",
+          "park_pond_market",
+          "tide_flats"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_harbour_ling",
+        "size": "huge",
+        "price": 57,
+        "spots": [
+          "edge_lagoon"
+        ],
+        "parts": [
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_kingsfish",
+        "size": "huge",
+        "price": 46,
+        "spots": [
+          "canal_steps",
+          "dawn_spring",
+          "reach_ford"
+        ],
+        "parts": [
+          "dawn",
+          "dusk"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_palebelly",
+        "size": "huge",
+        "price": 42,
+        "spots": [
+          "frost_tarn",
+          "harbour_wall",
+          "warren_brook"
+        ],
+        "parts": [
+          "day",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": true
+      },
+      {
+        "id": "fish_riverwolf",
+        "size": "huge",
+        "price": 51,
+        "spots": [
+          "ring_cistern"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_seedfish",
+        "size": "huge",
+        "price": 57,
+        "spots": [
+          "park_pond_market"
+        ],
+        "parts": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_thornback",
+        "size": "huge",
+        "price": 42,
+        "spots": [
+          "park_pond_garden"
+        ],
+        "parts": [
+          "day"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": false
+      },
+      {
+        "id": "fish_veilfin",
+        "size": "huge",
+        "price": 45,
+        "spots": [
+          "reach_ford"
+        ],
+        "parts": [
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "bait": "glowgrub",
+        "rare": false
+      },
+      {
+        "id": "fish_whiskerjack",
+        "size": "huge",
+        "price": 37,
+        "spots": [
+          "frost_tarn",
+          "ring_cistern",
+          "warren_brook"
+        ],
+        "parts": [
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "worms",
+        "rare": false
+      },
+      {
+        "id": "fish_yellowtail",
+        "size": "huge",
+        "price": 40,
+        "spots": [
+          "cinder_river",
+          "storm_pools"
+        ],
+        "parts": [
+          "dawn",
+          "day",
+          "dusk",
+          "night"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "bait": "festival_sugar",
+        "rare": true
+      }
+    ],
+    "legends": [
+      {
+        "id": "legend_pyre",
+        "near": "pyre",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_pyre"
+      },
+      {
+        "id": "legend_hoarfrost",
+        "near": "hoarfrost",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_hoarfrost"
+      },
+      {
+        "id": "legend_volt",
+        "near": "volt",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_volt"
+      },
+      {
+        "id": "legend_aqua",
+        "near": "aqua",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_aqua"
+      },
+      {
+        "id": "legend_thrum",
+        "near": "thrum",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_thrum"
+      },
+      {
+        "id": "legend_dawnlight",
+        "near": "dawnlight",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_dawnlight"
+      },
+      {
+        "id": "legend_draw",
+        "near": "draw",
+        "price": 0,
+        "stages": 3,
+        "unsellable": true,
+        "flag": "side.fish.legend_draw"
+      }
+    ],
+    "powers": {
+      "aqua": "bite shows 1.5 s earlier",
+      "volt": "stuns the pool: every fish in it is caught, the pool is empty 3 days, deed Waste (small)"
+    }
+  },
+  "cooking": {
+    "maxIngredients": 3,
+    "buffLasts": "one clock part",
+    "oneBuffAtATime": true,
+    "secondMealDeed": "gluttony (small, once a day)",
+    "sharedMealAffinity": 1,
+    "recipes": [
+      {
+        "id": "recipe_01",
+        "ingredients": [
+          "fish_large",
+          "honey"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.1,
+        "price": 8
+      },
+      {
+        "id": "recipe_02",
+        "ingredients": [
+          "fish_large",
+          "fish_small"
+        ],
+        "buff": "cold_resist",
+        "value": 0.15,
+        "price": 10
+      },
+      {
+        "id": "recipe_03",
+        "ingredients": [
+          "berry",
+          "egg"
+        ],
+        "buff": "heat_resist",
+        "value": 0.15,
+        "price": 12
+      },
+      {
+        "id": "recipe_04",
+        "ingredients": [
+          "berry",
+          "honey"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.08,
+        "price": 14
+      },
+      {
+        "id": "recipe_05",
+        "ingredients": [
+          "fish_large",
+          "glow_moss",
+          "spice"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.1,
+        "price": 16
+      },
+      {
+        "id": "recipe_06",
+        "ingredients": [
+          "fish_small",
+          "honey"
+        ],
+        "buff": "health_regen",
+        "value": 0.05,
+        "price": 18
+      },
+      {
+        "id": "recipe_07",
+        "ingredients": [
+          "fish_large",
+          "mushroom"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.1,
+        "price": 20
+      },
+      {
+        "id": "recipe_08",
+        "ingredients": [
+          "fish_small",
+          "herb",
+          "honey"
+        ],
+        "buff": "fall_damage",
+        "value": -0.2,
+        "price": 22
+      },
+      {
+        "id": "recipe_09",
+        "ingredients": [
+          "herb",
+          "mushroom",
+          "root"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.1,
+        "price": 24
+      },
+      {
+        "id": "recipe_10",
+        "ingredients": [
+          "berry",
+          "glow_moss"
+        ],
+        "buff": "cold_resist",
+        "value": 0.15,
+        "price": 26
+      },
+      {
+        "id": "recipe_11",
+        "ingredients": [
+          "bread",
+          "fish_large",
+          "mushroom"
+        ],
+        "buff": "heat_resist",
+        "value": 0.15,
+        "price": 28
+      },
+      {
+        "id": "recipe_12",
+        "ingredients": [
+          "glow_moss",
+          "honey"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.08,
+        "price": 30
+      },
+      {
+        "id": "recipe_13",
+        "ingredients": [
+          "berry",
+          "mushroom",
+          "spice"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.1,
+        "price": 32
+      },
+      {
+        "id": "recipe_14",
+        "ingredients": [
+          "fish_large",
+          "honey",
+          "mushroom"
+        ],
+        "buff": "health_regen",
+        "value": 0.05,
+        "price": 34
+      },
+      {
+        "id": "recipe_15",
+        "ingredients": [
+          "honey",
+          "mushroom"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.1,
+        "price": 36
+      },
+      {
+        "id": "recipe_16",
+        "ingredients": [
+          "egg",
+          "fish_large"
+        ],
+        "buff": "fall_damage",
+        "value": -0.2,
+        "price": 38
+      },
+      {
+        "id": "recipe_17",
+        "ingredients": [
+          "fish_large",
+          "honey"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.1,
+        "price": 40
+      },
+      {
+        "id": "recipe_18",
+        "ingredients": [
+          "berry",
+          "egg"
+        ],
+        "buff": "cold_resist",
+        "value": 0.15,
+        "price": 42
+      },
+      {
+        "id": "recipe_19",
+        "ingredients": [
+          "fish_small",
+          "mushroom"
+        ],
+        "buff": "heat_resist",
+        "value": 0.15,
+        "price": 44
+      },
+      {
+        "id": "recipe_20",
+        "ingredients": [
+          "honey",
+          "mushroom",
+          "spice"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.08,
+        "price": 46
+      },
+      {
+        "id": "recipe_21",
+        "ingredients": [
+          "fish_medium",
+          "fish_small",
+          "mushroom"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.1,
+        "price": 48
+      },
+      {
+        "id": "recipe_22",
+        "ingredients": [
+          "herb",
+          "root"
+        ],
+        "buff": "health_regen",
+        "value": 0.05,
+        "price": 50
+      },
+      {
+        "id": "recipe_23",
+        "ingredients": [
+          "fish_medium",
+          "mushroom"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.1,
+        "price": 52
+      },
+      {
+        "id": "recipe_24",
+        "ingredients": [
+          "fish_medium",
+          "fish_small",
+          "mushroom"
+        ],
+        "buff": "fall_damage",
+        "value": -0.2,
+        "price": 54
+      },
+      {
+        "id": "recipe_25",
+        "ingredients": [
+          "berry",
+          "glow_moss",
+          "mushroom"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.1,
+        "price": 56
+      },
+      {
+        "id": "recipe_26",
+        "ingredients": [
+          "honey",
+          "root"
+        ],
+        "buff": "cold_resist",
+        "value": 0.15,
+        "price": 58
+      },
+      {
+        "id": "recipe_27",
+        "ingredients": [
+          "egg",
+          "honey",
+          "mushroom"
+        ],
+        "buff": "heat_resist",
+        "value": 0.15,
+        "price": 60
+      },
+      {
+        "id": "recipe_28",
+        "ingredients": [
+          "honey",
+          "mushroom"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.08,
+        "price": 62
+      },
+      {
+        "id": "recipe_29",
+        "ingredients": [
+          "egg",
+          "herb",
+          "mushroom"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.1,
+        "price": 64
+      },
+      {
+        "id": "recipe_30",
+        "ingredients": [
+          "bread",
+          "fish_medium"
+        ],
+        "buff": "health_regen",
+        "value": 0.05,
+        "price": 66
+      },
+      {
+        "id": "recipe_31",
+        "ingredients": [
+          "egg",
+          "fish_medium",
+          "glow_moss"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.1,
+        "price": 68
+      },
+      {
+        "id": "recipe_32",
+        "ingredients": [
+          "bread",
+          "fish_medium"
+        ],
+        "buff": "fall_damage",
+        "value": -0.2,
+        "price": 70
+      },
+      {
+        "id": "recipe_33",
+        "ingredients": [
+          "root",
+          "spice"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.1,
+        "price": 72
+      },
+      {
+        "id": "recipe_34",
+        "ingredients": [
+          "fish_large",
+          "spice"
+        ],
+        "buff": "cold_resist",
+        "value": 0.15,
+        "price": 74
+      },
+      {
+        "id": "recipe_35",
+        "ingredients": [
+          "fish_large",
+          "honey",
+          "root"
+        ],
+        "buff": "heat_resist",
+        "value": 0.15,
+        "price": 76
+      },
+      {
+        "id": "recipe_36",
+        "ingredients": [
+          "bread",
+          "fish_medium",
+          "herb"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.08,
+        "price": 78
+      },
+      {
+        "id": "recipe_37",
+        "ingredients": [
+          "fish_large",
+          "herb",
+          "spice"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.1,
+        "price": 80
+      },
+      {
+        "id": "recipe_38",
+        "ingredients": [
+          "bread",
+          "honey"
+        ],
+        "buff": "health_regen",
+        "value": 0.05,
+        "price": 82
+      },
+      {
+        "id": "recipe_39",
+        "ingredients": [
+          "bread",
+          "glow_moss",
+          "herb"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.1,
+        "price": 84
+      },
+      {
+        "id": "recipe_40",
+        "ingredients": [
+          "fish_medium",
+          "glow_moss",
+          "honey"
+        ],
+        "buff": "fall_damage",
+        "value": -0.2,
+        "price": 86
+      },
+      {
+        "id": "recipe_41",
+        "ingredients": [
+          "glow_moss",
+          "mushroom"
+        ],
+        "buff": "stamina_regen",
+        "value": 0.15,
+        "price": 88
+      },
+      {
+        "id": "recipe_42",
+        "ingredients": [
+          "bread",
+          "egg",
+          "fish_small"
+        ],
+        "buff": "cold_resist",
+        "value": 0.225,
+        "price": 90
+      },
+      {
+        "id": "recipe_43",
+        "ingredients": [
+          "berry",
+          "mushroom",
+          "root"
+        ],
+        "buff": "heat_resist",
+        "value": 0.225,
+        "price": 92
+      },
+      {
+        "id": "recipe_44",
+        "ingredients": [
+          "fish_medium",
+          "herb"
+        ],
+        "buff": "ward_break_windup",
+        "value": -0.12,
+        "price": 94
+      },
+      {
+        "id": "recipe_45",
+        "ingredients": [
+          "fish_medium",
+          "root"
+        ],
+        "buff": "sprint_cost",
+        "value": -0.15,
+        "price": 96
+      },
+      {
+        "id": "recipe_46",
+        "ingredients": [
+          "fish_large",
+          "fish_small",
+          "root"
+        ],
+        "buff": "health_regen",
+        "value": 0.075,
+        "price": 98
+      },
+      {
+        "id": "recipe_47",
+        "ingredients": [
+          "bread",
+          "spice"
+        ],
+        "buff": "stealth_noise",
+        "value": -0.15,
+        "price": 100
+      },
+      {
+        "id": "recipe_48",
+        "ingredients": [
+          "bread",
+          "fish_large",
+          "mushroom"
+        ],
+        "buff": "fall_damage",
+        "value": -0.3,
+        "price": 102
+      }
+    ]
+  },
+  "pits": {
+    "open": "nightly from Act 1",
+    "where": "under the Ring markets",
+    "boutsPerRank": 3,
+    "ranks": [
+      {
+        "rank": 1,
+        "entry": 10,
+        "purseMult": 3,
+        "powersAllowed": false,
+        "foeTier": 1
+      },
+      {
+        "rank": 2,
+        "entry": 15,
+        "purseMult": 3,
+        "powersAllowed": false,
+        "foeTier": 1
+      },
+      {
+        "rank": 3,
+        "entry": 20,
+        "purseMult": 3,
+        "powersAllowed": false,
+        "foeTier": 1
+      },
+      {
+        "rank": 4,
+        "entry": 30,
+        "purseMult": 3,
+        "powersAllowed": false,
+        "foeTier": 1
+      },
+      {
+        "rank": 5,
+        "entry": 40,
+        "purseMult": 3,
+        "powersAllowed": false,
+        "foeTier": 1
+      },
+      {
+        "rank": 6,
+        "entry": 55,
+        "purseMult": 3,
+        "powersAllowed": true,
+        "foeTier": 1
+      },
+      {
+        "rank": 7,
+        "entry": 70,
+        "purseMult": 3,
+        "powersAllowed": true,
+        "foeTier": 1
+      },
+      {
+        "rank": 8,
+        "entry": 90,
+        "purseMult": 3,
+        "powersAllowed": true,
+        "foeTier": 1
+      },
+      {
+        "rank": 9,
+        "entry": 120,
+        "purseMult": 3,
+        "powersAllowed": true,
+        "foeTier": 1
+      },
+      {
+        "rank": 10,
+        "entry": 150,
+        "purseMult": 3,
+        "powersAllowed": true,
+        "foeTier": 2
+      }
+    ],
+    "readsDifficulty": true,
+    "killYieldedBanDays": 7,
+    "killYieldedWanted": 1,
+    "festivalInviteRank": 5,
+    "flag": "side.pits.rank"
+  },
+  "rooftops": {
+    "routes": [
+      {
+        "id": "roof_city_01",
+        "area": "city",
+        "gold": 40,
+        "silver": 52,
+        "bronze": 65,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_02",
+        "area": "city",
+        "gold": 44,
+        "silver": 57,
+        "bronze": 71,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_03",
+        "area": "city",
+        "gold": 48,
+        "silver": 62,
+        "bronze": 77,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_04",
+        "area": "city",
+        "gold": 52,
+        "silver": 67,
+        "bronze": 83,
+        "goldNeeds": "aqua"
+      },
+      {
+        "id": "roof_city_05",
+        "area": "city",
+        "gold": 56,
+        "silver": 72,
+        "bronze": 89,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_06",
+        "area": "city",
+        "gold": 60,
+        "silver": 77,
+        "bronze": 95,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_07",
+        "area": "city",
+        "gold": 64,
+        "silver": 82,
+        "bronze": 101,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_08",
+        "area": "city",
+        "gold": 68,
+        "silver": 87,
+        "bronze": 107,
+        "goldNeeds": "pyre"
+      },
+      {
+        "id": "roof_city_09",
+        "area": "city",
+        "gold": 72,
+        "silver": 92,
+        "bronze": 113,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_10",
+        "area": "city",
+        "gold": 76,
+        "silver": 97,
+        "bronze": 119,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_11",
+        "area": "city",
+        "gold": 80,
+        "silver": 102,
+        "bronze": 125,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_12",
+        "area": "city",
+        "gold": 84,
+        "silver": 107,
+        "bronze": 131,
+        "goldNeeds": "thrum"
+      },
+      {
+        "id": "roof_city_13",
+        "area": "city",
+        "gold": 88,
+        "silver": 112,
+        "bronze": 137,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_14",
+        "area": "city",
+        "gold": 92,
+        "silver": 117,
+        "bronze": 143,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_15",
+        "area": "city",
+        "gold": 96,
+        "silver": 122,
+        "bronze": 149,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_16",
+        "area": "city",
+        "gold": 100,
+        "silver": 127,
+        "bronze": 155,
+        "goldNeeds": "hoarfrost"
+      },
+      {
+        "id": "roof_city_17",
+        "area": "city",
+        "gold": 104,
+        "silver": 132,
+        "bronze": 161,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_18",
+        "area": "city",
+        "gold": 108,
+        "silver": 137,
+        "bronze": 167,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_19",
+        "area": "city",
+        "gold": 112,
+        "silver": 142,
+        "bronze": 173,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_city_20",
+        "area": "city",
+        "gold": 116,
+        "silver": 147,
+        "bronze": 179,
+        "goldNeeds": "dawnlight"
+      },
+      {
+        "id": "roof_region_1",
+        "area": "region",
+        "gold": 70,
+        "silver": 90,
+        "bronze": 110,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_region_2",
+        "area": "region",
+        "gold": 78,
+        "silver": 99,
+        "bronze": 120,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_region_3",
+        "area": "region",
+        "gold": 86,
+        "silver": 108,
+        "bronze": 130,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_region_4",
+        "area": "region",
+        "gold": 94,
+        "silver": 117,
+        "bronze": 140,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_region_5",
+        "area": "region",
+        "gold": 102,
+        "silver": 126,
+        "bronze": 150,
+        "goldNeeds": null
+      },
+      {
+        "id": "roof_region_6",
+        "area": "region",
+        "gold": 110,
+        "silver": 135,
+        "bronze": 160,
+        "goldNeeds": null
+      },
+      {
+        "id": "sky_ring_1",
+        "area": "sky",
+        "gold": 60,
+        "silver": 75,
+        "bronze": 95,
+        "goldNeeds": "flight",
+        "whenFlightIsIn": true
+      },
+      {
+        "id": "sky_ring_2",
+        "area": "sky",
+        "gold": 70,
+        "silver": 87,
+        "bronze": 109,
+        "goldNeeds": "flight",
+        "whenFlightIsIn": true
+      },
+      {
+        "id": "sky_ring_3",
+        "area": "sky",
+        "gold": 80,
+        "silver": 99,
+        "bronze": 123,
+        "goldNeeds": "flight",
+        "whenFlightIsIn": true
+      },
+      {
+        "id": "sky_ring_4",
+        "area": "sky",
+        "gold": 90,
+        "silver": 111,
+        "bronze": 137,
+        "goldNeeds": "flight",
+        "whenFlightIsIn": true
+      }
+    ],
+    "allCityGold": {
+      "id": "roofrunners_boots",
+      "noFallDamageUnderM": 8
+    },
+    "easierExtraTime": 0.2,
+    "ghost": true,
+    "flag": "side.roof.<route>=<bronze|silver|gold>"
+  },
+  "sevens": {
+    "suits": [
+      "pyre",
+      "hoarfrost",
+      "volt",
+      "aqua",
+      "thrum",
+      "dawnlight",
+      "draw"
+    ],
+    "ranks": 7,
+    "cards": 49,
+    "players": [
+      2,
+      4
+    ],
+    "litSuit": "one suit per round beats the others",
+    "paintedCards": [
+      {
+        "id": "card_pyre_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_dawnlight_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_draw_1",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_pyre_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_dawnlight_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_draw_2",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_pyre_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_dawnlight_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_draw_3",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_pyre_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_dawnlight_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_draw_4",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_pyre_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_dawnlight_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_draw_5",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_pyre_6",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_hoarfrost_6",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_volt_6",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_aqua_6",
+        "rule": "one small rule (DRAFT, card list to write)"
+      },
+      {
+        "id": "card_thrum_6",
+        "rule": "one small rule (DRAFT, card list to write)"
+      }
+    ],
+    "rivals": 16,
+    "finalNight": "Seven Tables, Old Castle servants' hall",
+    "shadowSuit": "replaces dawnlight in the player's own deck on the Shadow path",
+    "stakes": {
+      "mode": "marks",
+      "decided": "[Oriid Direct - 17:18 - 12/02/2026] real marks, capped stakes",
+      "options": [
+        "marks",
+        "chips"
+      ],
+      "tableCapMarks": [
+        10,
+        25,
+        50,
+        100
+      ],
+      "chipsPerMark": 1
+    }
+  },
+  "bones": {
+    "dice": 5,
+    "rolls": 3,
+    "scoring": {
+      "pair": 5,
+      "two_pair": 10,
+      "three": 15,
+      "small_run": 20,
+      "full": 25,
+      "large_run": 30,
+      "four": 40,
+      "five": 60
+    },
+    "loaded": {
+      "id": "loaded_bones",
+      "price": 60,
+      "seenCrime": "pickpocket",
+      "deed": "greed (small)"
+    },
+    "stakes": "same as sevens"
+  },
+  "garden": {
+    "bedsByHome": {
+      "flat": 6,
+      "townhouse": 12,
+      "estate": 24
+    },
+    "crops": [
+      {
+        "id": "crop_mint",
+        "days": 1,
+        "seedPrice": 2,
+        "sell": 4,
+        "rare": false
+      },
+      {
+        "id": "crop_thyme",
+        "days": 1,
+        "seedPrice": 2,
+        "sell": 4,
+        "rare": false
+      },
+      {
+        "id": "crop_sage",
+        "days": 2,
+        "seedPrice": 3,
+        "sell": 7,
+        "rare": false
+      },
+      {
+        "id": "crop_leek",
+        "days": 2,
+        "seedPrice": 3,
+        "sell": 6,
+        "rare": false
+      },
+      {
+        "id": "crop_onion",
+        "days": 2,
+        "seedPrice": 2,
+        "sell": 5,
+        "rare": false
+      },
+      {
+        "id": "crop_carrot",
+        "days": 2,
+        "seedPrice": 2,
+        "sell": 5,
+        "rare": false
+      },
+      {
+        "id": "crop_bean",
+        "days": 2,
+        "seedPrice": 2,
+        "sell": 5,
+        "rare": false
+      },
+      {
+        "id": "crop_cabbage",
+        "days": 3,
+        "seedPrice": 4,
+        "sell": 9,
+        "rare": false
+      },
+      {
+        "id": "crop_pumpkin",
+        "days": 4,
+        "seedPrice": 6,
+        "sell": 16,
+        "rare": false
+      },
+      {
+        "id": "crop_pepper",
+        "days": 3,
+        "seedPrice": 4,
+        "sell": 9,
+        "rare": false
+      },
+      {
+        "id": "crop_berry",
+        "days": 3,
+        "seedPrice": 4,
+        "sell": 8,
+        "rare": false
+      },
+      {
+        "id": "crop_mushroom",
+        "days": 2,
+        "seedPrice": 3,
+        "sell": 7,
+        "rare": false
+      },
+      {
+        "id": "crop_woad",
+        "days": 3,
+        "seedPrice": 5,
+        "sell": 10,
+        "rare": false
+      },
+      {
+        "id": "crop_madder",
+        "days": 3,
+        "seedPrice": 5,
+        "sell": 10,
+        "rare": false
+      },
+      {
+        "id": "crop_glow_moss",
+        "days": 3,
+        "seedPrice": 8,
+        "sell": 15,
+        "rare": false
+      },
+      {
+        "id": "crop_salve_root",
+        "days": 3,
+        "seedPrice": 6,
+        "sell": 12,
+        "rare": false
+      },
+      {
+        "id": "crop_frostleaf",
+        "days": 3,
+        "seedPrice": 6,
+        "sell": 12,
+        "rare": false
+      },
+      {
+        "id": "crop_emberroot",
+        "days": 3,
+        "seedPrice": 6,
+        "sell": 12,
+        "rare": false
+      },
+      {
+        "id": "crop_warren_clover",
+        "days": 4,
+        "seedPrice": 0,
+        "sell": 0,
+        "rare": true
+      },
+      {
+        "id": "crop_trial_lily",
+        "days": 4,
+        "seedPrice": 0,
+        "sell": 0,
+        "rare": true
+      },
+      {
+        "id": "crop_moonbell",
+        "days": 4,
+        "seedPrice": 0,
+        "sell": 0,
+        "rare": true
+      },
+      {
+        "id": "crop_kings_rose",
+        "days": 4,
+        "seedPrice": 0,
+        "sell": 0,
+        "rare": true
+      }
+    ],
+    "powers": {
+      "aqua": "waters all beds",
+      "pyre": "clears frost",
+      "dawnlight": "one bed one stage, once a day"
+    }
+  },
+  "collectorsBook": {
+    "tabs": [
+      "fish",
+      "recipes",
+      "cards",
+      "crops",
+      "rooftops",
+      "pits",
+      "bones"
+    ],
+    "carriesNgPlus": true,
+    "fullTabKeepsake": {
+      "fish": "mounted legend fish",
+      "recipes": "hearth plaque",
+      "cards": "framed painted card",
+      "crops": "seed cabinet",
+      "rooftops": "chalk map",
+      "pits": "champion belt",
+      "bones": "bone cup"
+    }
+  }
+}

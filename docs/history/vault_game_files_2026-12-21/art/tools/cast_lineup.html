@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main Cast Lineup</title>
+<style>
+:root{--bg:#1d1a17;--panel:rgba(32,28,24,.9);--ink:#efe7d8;--mute:#b0a593;--acc:#e8b060;--line:rgba(255,255,255,.12)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#1d1a17}}
+:root[data-theme="light"]{--bg:#1d1a17}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+canvas{display:block}
+.panel{position:absolute;left:12px;top:12px;width:380px;max-height:calc(100% - 60px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+h1{font:600 20px Georgia,serif;color:var(--acc);margin:0 0 4px}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+button{background:#2e2924;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;font-size:12.5px;cursor:pointer}
+button.on{background:var(--acc);color:#1d1a14;border-color:var(--acc)}
+#desc h2{font:600 16px Georgia,serif;margin:2px 0 2px}
+#desc .role{color:var(--acc);font-size:12px;margin:0 0 6px}
+#desc p{margin:0 0 6px;font-size:13px}
+#desc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--mute)}
+#desc .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:4px 4px 0 0;color:var(--mute)}
+.foot{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;color:var(--mute);font-size:12px;pointer-events:none}
+@media (max-width:640px){.panel{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:45%;padding:10px 12px}.foot{display:none}}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>The Main Cast</h1>
+  <p class="sub">First concept lineup in the Lamplit Workshop style: slightly stylized, head a touch large, costume says the job, gold only where it is real gold, and power colour the only loud paint. Pick a name to turn them on the stand. Tags show what is canon and what is my draft.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="desc"></div>
+</div>
+<div class="foot">Drag to orbit, scroll to zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a221c);scene.fog=new THREE.Fog(0x2a221c,20,40);
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.55;ctl.minDistance=1.5;ctl.maxDistance=24;
+scene.add(new THREE.HemisphereLight(0xffe7c4,0x2a1e16,.45));
+const key=new THREE.DirectionalLight(0xffd8a0,1.05);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-12,right:12,top:6,bottom:-2});scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fb6ff,.6);rim.position.set(-5,4,-6);scene.add(rim);
+const mk=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.4,roughness:.5});
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function add(g,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){const o=SH(new THREE.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);g.add(o);return o}
+const C=(rt,rb,h,s=14,open=false)=>new THREE.CylinderGeometry(rt,rb,h,s,1,open);
+const S=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b);
+// limb between two points
+function limb(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const L=A.distanceTo(B);const o=SH(new THREE.Mesh(C(r,r*.9,L,10),m));o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(o);add(g,S(r,10,8),m,...b);return o}
+
+// workshop stage
+const floor=SH(new THREE.Mesh(new THREE.PlaneGeometry(60,60),mk('#2e241c',.9)));floor.rotation.x=-Math.PI/2;scene.add(floor);
+for(let i=-14;i<=14;i++){const b=new THREE.Mesh(new THREE.PlaneGeometry(.03,60),mk('#2b221b'));b.rotation.x=-Math.PI/2;b.position.set(i*.9,.002,0);scene.add(b)}
+const riser=SH(new THREE.Mesh(new THREE.BoxGeometry(11,.45,1.5),mk('#4a3828',.8)));riser.position.set(0,.225,-1.8);scene.add(riser);
+const back=SH(new THREE.Mesh(new THREE.PlaneGeometry(60,14),mk('#2f251d',.95)));back.position.set(0,7,-4);scene.add(back);
+for(let i=-6;i<=6;i++){const beam=SH(new THREE.Mesh(new THREE.BoxGeometry(.25,14,.25),mk('#2e241c')));beam.position.set(i*4,7,-3.85);scene.add(beam)}
+const lamps=[];for(let i=-3;i<=3;i++){const x=i*4;const L=new THREE.PointLight(0xffb867,.7,9,2);L.position.set(x,4.2,-2.6);scene.add(L);const b=new THREE.Mesh(S(.16),glow(0xffc46b));b.position.copy(L.position);scene.add(b);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1.2),mk('#967848',.4,.6));arm.position.set(x,4.4,-3.3);scene.add(arm)}
+
+// ----- figure builder -----
+function figure(o){const g=new THREE.Group();const h=o.h||1;const B=new THREE.Group();g.add(B);B.scale.set(o.w||1,h,o.w||1);
+ const skin=mk(o.skin||'#d9b391',.7),cloth=mk(o.cloth||'#6b6255'),cloth2=mk(o.cloth2||'#4b4540'),boot=mk(o.boot||'#3a2c22',.7),hair=mk(o.hairC||'#4a3424',.9);
+ const P=new THREE.Group();g.add(P); // unscaled props
+ // legs
+ [-1,1].forEach(s=>{limb(B,[s*.1,.86,0],[s*.11,.12,0],.075,o.pants?mk(o.pants):cloth2);add(B,C(.085,.095,.26,10),boot,s*.11,.13,.02);add(B,new THREE.BoxGeometry(.15,.07,.24),boot,s*.11,.035,.05)});
+ // torso and hips
+ add(B,C(.2,.18,.32,14),cloth2,0,.92,0,0,0,0,1,1,.72);
+ add(B,C(.24,.19,.48,14),cloth,0,1.3,0,0,0,0,1,1,.7);
+ if(o.belt)add(B,C(.2,.2,.06,14),mk(o.belt,.6),0,1.08,0,0,0,0,1,1,.72);
+ // arms
+ const sh=o.armPose||[[.42,.78,.06],[-.42,.78,.06]];
+ [[1,sh[0]],[-1,sh[1]]].forEach(([s,hand])=>{limb(B,[s*.25,1.47,0],[s*.33,1.12,.02],.068,o.sleeve?mk(o.sleeve):cloth);limb(B,[s*.33,1.12,.02],hand,.058,o.sleeve?mk(o.sleeve):cloth);add(B,S(.06),o.gloves?mk(o.gloves):skin,hand[0],hand[1]-.05,hand[2]);
+  if(o.handGlow&&s===1){const gl=new THREE.Mesh(S(.09),glow(o.handGlow));gl.position.set(hand[0],hand[1]-.05,hand[2]);B.add(gl)}});
+ // neck and head (head a touch large)
+ add(B,C(.06,.07,.12,10),skin,0,1.58,0);
+ const H=new THREE.Group();H.position.set(0,1.75,0);B.add(H);const hr=.155;
+ add(H,S(hr,20,16),skin,0,0,0,0,0,0,.95,1.06,1);
+ [-1,1].forEach(s=>{add(H,S(.022,8,6),mk(o.eyes||'#2a2420',.3),s*.055,.01,hr*.9);add(H,new THREE.BoxGeometry(.06,.012,.01),hair,s*.055,.05,hr*.93)});
+ add(H,S(.025,8,6),skin,0,-.03,hr*.98);
+ if(o.beard)add(H,S(.11,12,10),mk(o.beard),0,-.09,.06,0,0,0,1,.8,.8);
+ if(o.muzzle){add(H,S(.07,12,10),mk(o.muzzle),0,-.05,.12,0,0,0,1,.8,1);add(H,S(.02,8,6),mk('#3a2a26'),0,-.02,.19)}
+ const hs=o.hair||'short';
+ if(hs!=='none'&&hs!=='hood'){add(H,new THREE.SphereGeometry(hr*1.07,20,12,0,Math.PI*2,0,Math.PI*.34),hair,0,.005,0);add(H,new THREE.SphereGeometry(hr*1.07,20,12,Math.PI,Math.PI,0,Math.PI*.62),hair,0,0,-.005)}
+ if(hs==='long'){add(H,new THREE.BoxGeometry(.3,.38,.1),hair,0,-.16,-.1)}
+ if(hs==='braid'){for(let i=0;i<5;i++)add(H,S(.045,8,6),hair,0,-.12-i*.07,-.15-i*.01)}
+ if(hs==='bun')add(H,S(.07,10,8),hair,0,.08,-.15);
+ if(hs==='mane'){add(H,S(hr*1.25,16,12),hair,0,.03,-.08,0,0,0,1.15,.95,1.35);for(let i=0;i<5;i++)add(H,new THREE.ConeGeometry(.05,.3,6),hair,(i-2)*.06,.05-Math.abs(i-2)*.03,-.28,-1.75,0,(i-2)*.15)}
+ if(hs==='silver'){add(H,new THREE.BoxGeometry(.32,.22,.1),hair,0,-.06,-.1)}
+ if(o.circlet)add(H,new THREE.TorusGeometry(hr*1.02,.008,6,32),mk('#d7dbe0',.25,.9),0,.05,0,Math.PI/2.2,0,0);
+ if(o.ears){[-1,1].forEach(s=>add(H,S(.05,10,8),mk(o.ears),s*.07,.28,-.02,0,0,-s*.15,.8,3.4,.5))}
+ if(o.mask)add(H,new THREE.SphereGeometry(hr*1.05,16,10,0,Math.PI,Math.PI*.36,Math.PI*.2),mk(o.mask,.4),0,0,0);
+ if(o.hat==='brim'){add(H,C(.26,.26,.02,20),mk(o.hatC||'#2e2a26'),0,.1,0);add(H,C(.12,.15,.14,16),mk(o.hatC||'#2e2a26'),0,.17,0)}
+ if(o.hat==='cap')add(H,C(.15,.17,.08,16),mk(o.hatC),0,.13,0);
+ // outer garments
+ if(o.coat){const c=mk(o.coat[0],.85);const L=o.coat[1];add(B,C(.24,.3+L*.1,L,16,true),c,0,1.5-L/2,0,0,0,0,1,1,.8).material.side=THREE.DoubleSide;
+  add(B,new THREE.BoxGeometry(.5,.08,.36),c,0,1.5,0);if(o.coat[2])add(B,C(.15,.2,.1,14,true),c,0,1.55,0).material.side=THREE.DoubleSide}
+ if(o.cloak){const c=mk(o.cloak[0],.9),lin=mk(o.cloak[1]||o.cloak[0],.9);const cl=SH(new THREE.Mesh(C(.26,.4,1.48,20,true),c));cl.material.side=THREE.DoubleSide;cl.position.set(0,.82,-.04);B.add(cl);
+  const front=new THREE.Mesh(C(.258,.395,1.47,20,true),lin);front.material=lin;lin.side=THREE.BackSide;front.position.copy(cl.position);B.add(front);
+  if(o.hood){add(H,new THREE.SphereGeometry(hr*1.35,18,14,Math.PI*.78,Math.PI*1.44),c,0,.03,-.03).material.side=THREE.DoubleSide}
+  if(o.pack)add(B,new THREE.BoxGeometry(.5,.5,.3),c,0,1.32,-.28);}
+ if(o.plate){add(B,S(.24,16,12),mk(o.plate,.35,.7),0,1.3,.04,0,0,0,1,1.05,.62);if(o.pauld)[-1,1].forEach(s=>add(B,S(.11,12,10),mk(o.plate,.35,.7),s*.27,1.48,0,0,0,0,1.1,.8,1))}
+ if(o.harness){const hm=mk(o.harness,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,.6);add(B,new THREE.BoxGeometry(.06,.62,.03),hm,0,1.27,.16,0,0,-.6)}
+ if(o.tabard)add(B,new THREE.BoxGeometry(.3,.75,.02),mk(o.tabard),0,1.05,.17);
+ if(o.apron)add(B,new THREE.BoxGeometry(.34,.6,.02),mk(o.apron),0,.95,.15);
+ if(o.scarf)add(B,new THREE.TorusGeometry(.12,.05,8,16),mk(o.scarf),0,1.56,.02,Math.PI/2,0,0);
+ if(o.shawl)add(B,C(.2,.36,.3,16,true),mk(o.shawl),0,1.42,0).material.side=THREE.DoubleSide;
+ if(o.cape){const c=SH(new THREE.Mesh(new THREE.PlaneGeometry(.52,o.cape[1]),mk(o.cape[0])));c.material.side=THREE.DoubleSide;c.position.set(0,1.52-o.cape[1]/2,-.2);c.rotation.x=.08;B.add(c)}
+ if(o.pin)add(B,new THREE.TorusGeometry(.035,.01,6,16,Math.PI*1.3),mk('#c6a36a',.3,.9),.1,1.46,.22);
+ if(o.whistle)add(B,C(.012,.012,.08,6),mk('#967848',.3,.8),.1,1.3,.18,0,0,1.2);
+ if(o.pendant)add(B,new THREE.TorusGeometry(.04,.012,6,20),mk(o.pendant,.3,.8),0,1.36,.2);
+ if(o.sash)add(B,new THREE.BoxGeometry(.07,.66,.02),mk(o.sash),0,1.25,.18,0,0,.55);
+ if(o.satchel){add(B,new THREE.BoxGeometry(.18,.16,.08),mk(o.satchel),-.26,.98,.06);add(B,new THREE.BoxGeometry(.03,.66,.02),mk(o.satchel),0,1.27,.17,0,0,-.62)}
+ if(o.wings){const wm=mk(o.wings,.7);wm.side=THREE.DoubleSide;[-1,1].forEach(s=>{const sh2=new THREE.Shape();sh2.moveTo(0,0);sh2.bezierCurveTo(.4,.5,.9,.5,1.1,.2);sh2.bezierCurveTo(.9,0,.8,-.3,.6,-.7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0,0);
+  const w=SH(new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.03,bevelEnabled:false}),wm));w.position.set(s*.08,1.4,-.18);w.scale.set(s*.75,.75,.75);w.rotation.y=s*-.5;B.add(w)})}
+ // props (in B space)
+ const pr=o.prop;
+ if(pr==='sword'){add(B,new THREE.BoxGeometry(.05,.9,.015),mk('#b9bcc2',.25,.9),.48,.98,.15,0,0,.12);add(B,new THREE.BoxGeometry(.2,.03,.04),mk('#967848',.4,.7),.43,.55,.15,0,0,.12)}
+ if(pr==='spear'){add(B,C(.018,.018,2.1,6),mk('#655a48'),.44,1.0,.06);add(B,new THREE.ConeGeometry(.04,.2,6),mk('#b9bcc2',.3,.8),.44,2.15,.06);if(o.handGlow)add(B,S(.03),glow(o.handGlow),.44,2.05,.06)}
+ if(pr==='staff'){add(B,C(.025,.03,1.75,7),mk('#5b4231'),.44,.88,.06);const t=new THREE.Mesh(S(.07),glow(o.handGlow||0xffc46b));t.position.set(.44,1.82,.06);B.add(t)}
+ if(pr==='pole'){add(B,C(.015,.015,2.3,6),mk('#4b4540'),.44,1.05,.06);add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.44,2.25,.12);const l=new THREE.Mesh(S(.05),glow(0xffc46b));l.position.set(.44,2.24,.12);B.add(l)}
+ if(pr==='lantern'){add(B,new THREE.BoxGeometry(.12,.16,.12),mk('#967848',.4,.6),.42,.62,.08);const l=new THREE.Mesh(S(.045),glow(0xffc46b));l.position.set(.42,.62,.08);B.add(l)}
+ if(pr==='book'){add(B,new THREE.BoxGeometry(.16,.2,.05),mk('#3a2030'),.4,.85,.12)}
+ if(pr==='shard'){const sd=new THREE.Mesh(new THREE.OctahedronGeometry(.07),glow(o.handGlow));sd.position.set(.42,.86,.12);sd.scale.y=1.8;B.add(sd)}
+ if(pr==='cane'){add(B,C(.02,.02,.85,6),mk('#5b4231'),.42,.38,.08)}
+ return g}
+
+const CAST=[
+ {id:'player',n:'The player (premade adult)',role:'Witness turned Ramiri',tags:['DRAFT look','Fully customizable in game'],
+  p:'The child from the crawl-gap, grown. Plain civic clothes so every power colour reads on them: a short work coat, a scarf from the household, a satchel for maps. The right hand carries the power colour of whatever is equipped.',
+  l:['Silhouette: short coat, scarf, satchel','Power colour shows on the hand only, never on the clothes','Ages child, teen, adult (canon stages)'],
+  f:{cloth:'#7a6a55',cloth2:'#4a4038',coat:['#5d5141',.8],scarf:'#9a5b43',satchel:'#6b5236',hair:'short',hairC:'#3b2a1e',handGlow:0xff7a2e}},
+ {id:'saiya',n:'Saiya, the cloaked merchant',role:'Companion · merchant',tags:['CANON cloak, pin, pack frame','DRAFT face'],
+  p:'Small and composed. A full-length hooded travel cloak, deep charcoal with indigo lining, a gold crescent pin at the collarbone, worn over a merchant\'s pack frame. The frame explains the shoulder hump, so there is never a wing hint before the monastery.',
+  l:['Lie-tell: turns the crescent pin, elbow out, glances away','Hood hides her white hair and the silver circlet','Reads in silhouette at 5 m'],
+  f:{h:.92,w:.95,cloth:'#3a3d4a',cloth2:'#2e2f38',cloak:['#2f3036','#3b3f78'],hood:true,pack:true,pin:true,hair:'hood',skin:'#e6c9b0',eyes:'#4a5d8a',armPose:[[.3,1.12,.24],[-.38,.8,.06]]}},
+ {id:'saiya2',n:'Saiya, revealed',role:'After the monastery is saved',tags:['CANON white hair, circlet, wings after the save','DRAFT wing shape and dress'],
+  p:'The cloak comes off only if the player saves the monastery. White hair, a thin plain silver circlet, and wings that were never hinted before. Under the cloak she dresses like a travelling healer, in Aqua blue with no gold beyond the pin.',
+  l:['Wings only after the save, never before','Silver circlet, separate from the gold stream tiara','Aqua (#245CDC) is her favoured power'],
+  f:{h:.92,w:.95,cloth:'#2f4a7a',cloth2:'#243a60',sleeve:'#e9e4da',pin:true,hair:'long',hairC:'#f2f0ec',circlet:true,wings:'#f1efe9',skin:'#e6c9b0',eyes:'#4a5d8a',handGlow:0x245cdc,shawl:'#e9e4da'}},
+ {id:'wade',n:'Wade Merrick',role:'Leads the Cult\'s forces · redemption hinge',tags:['CANON brown hair, blue eyes, small scars except the face, silent','DRAFT armour'],
+  p:'A hardened knight who never speaks. Worn dark plate over leather, the grey of the Cult only as a tabard, no priest rank. Brown hair, blue eyes, small scars everywhere but the face. The best sword at the door.',
+  l:['Silhouette: broad, heavy pauldrons, long sword low','Grey tabard is the Cult\'s one wrong note on a soldier','Same body for boss and companion; only the tabard changes'],
+  f:{h:1.06,w:1.12,cloth:'#3f3a36',cloth2:'#2e2a27',plate:'#5a5d63',pauld:true,tabard:'#7d7b78',hair:'short',hairC:'#5a3d26',eyes:'#3d6fa8',prop:'sword',belt:'#3a2c22'}},
+ {id:'cassius',n:'Cassius Thorne',role:'Head priest of the Cult',tags:['CANON immortal since the First War, pure evil','DRAFT look'],
+  p:'Tall, thin and unhurried. He dresses in a coat cut a thousand years ago, ash and black, high collar, white gloves. No horror robes: he looks like an old magistrate. The one wrong note is a seal ring of white stone that matches the calcified dead.',
+  l:['Silhouette: very tall, long coat to the floor, high collar','Old cut of clothes: he has not changed since the First War','Hands always gloved'],
+  f:{h:1.1,w:.88,cloth:'#2b2a2e',cloth2:'#1f1e22',coat:['#3a3740',1.3,true],gloves:'#e8e4dc',hair:'silver',hairC:'#c9c6c0',skin:'#d7cbbf',eyes:'#6b6b70',pendant:'#e8e2d2',prop:'book',armPose:[[.36,.9,.12],[-.36,.82,.04]]}},
+ {id:'aldric',n:'Aldric Rowland Sterling',role:'King\'s Guard commander',tags:['CANON Guard look: harness, modest breastplate, brass whistle','DRAFT age and beard'],
+  p:'The Guard as working soldiers, not parade plate. A leather harness, a modest breastplate, the brass whistle, a short Guard cape. Greying beard. He fought Wade to a draw at the Festival and has hunted Cassius ever since.',
+  l:['Brass whistle at the chest','Short blue-grey Guard cape','Sword on the hip, never drawn for show'],
+  f:{h:1.04,w:1.05,cloth:'#5a5e6a',cloth2:'#3a3d46',plate:'#8a8f98',harness:'#5b4231',whistle:true,cape:['#4f6078',.9],hair:'short',hairC:'#8a857c',beard:'#8a857c',prop:'sword',belt:'#5b4231'}},
+ {id:'katrina',n:'Katrina Novák',role:'Wade\'s hinge',tags:['CANON civic, no lantern stall','DRAFT look'],
+  p:'An ordinary woman of the city, which is the point. Plain civic clothes, a shawl, a long braid. She is the one who says "...Wade?" and the one who tells the child "Eyes on me."',
+  l:['Most-of-the-city look: okay cloth, no luxuries','Braid and shawl make her readable in a crowd','Ages with the player across the acts'],
+  f:{h:.96,cloth:'#8a6f5a',cloth2:'#5e4a3c',shawl:'#6f7f4e',hair:'braid',hairC:'#6b3f26',apron:'#c7b99a'}},
+ {id:'rhen',n:'Rhen Windmane',role:'Companion · Clans of the Endless Reach',tags:['DRAFT look'],
+  p:'A rider of the Windborne Clans. Wind-tossed mane of hair, layered hide and felt, a long spear with iron fittings. Favours Volt: the spear tip carries the violet spark.',
+  l:['Silhouette: big swept-back mane, tall spear','Clan colours: rust and ochre felt','Volt (#C77DFF) on the spear tip'],
+  f:{h:1.02,cloth:'#9a6a3a',cloth2:'#5d4630',coat:['#7a5232',.6],hair:'mane',hairC:'#b9a27a',skin:'#b88a68',sash:'#a5533a',prop:'spear',handGlow:0xc77dff}},
+ {id:'kaelin',n:'Kaelin Windreed',role:'Companion · Whispering Groves',tags:['DRAFT look'],
+  p:'A shard-reader of the Groves. A cloak woven from pale reeds, a satchel of Whisper Shards, one shard always in hand. Favours Thrum: the shard hums teal when it plays the First King\'s memory.',
+  l:['Silhouette: reed cloak, open hood down','Satchel of shards on the hip','Thrum (#3FE0B0) in the shard'],
+  f:{h:.98,w:.95,cloth:'#8f8a6a',cloth2:'#5e5b48',cloak:['#b8ad84','#7d7656'],satchel:'#6b5236',hair:'bun',hairC:'#2e241c',skin:'#c49a7a',prop:'shard',handGlow:0x3fe0b0}},
+ {id:'lirael',n:'Lirael Mossvein',role:'Companion · Verdant Veil',tags:['DRAFT look and power'],
+  p:'A keeper of the Veil. Moss-green layers, bark guards on the arms, a living staff with a blue bead of water at its tip. She wants the forest alive more than she wants anything.',
+  l:['Silhouette: long layered skirt, tall staff','Bark and moss, no metal at all','Aqua (#245CDC) at the staff tip (my pick)'],
+  f:{h:.97,cloth:'#4f6b3a',cloth2:'#3d5a34',coat:['#56723f',1.1],sleeve:'#6a5a44',hair:'long',hairC:'#7a4a2a',skin:'#d9b391',prop:'staff',handGlow:0x245cdc}},
+ {id:'irena',n:'Elder Irena Havel',role:'Rabbit Folk council voice',tags:['CANON Rabbit Folk: ears, slight muzzle, city work clothes, not a mascot','DRAFT elder look'],
+  p:'Rabbit Folk are people first: long ears, a slight muzzle, city work clothes. Irena is old and small, in a work coat with an elder\'s shawl, leaning on a cane. Her ears turn before she does.',
+  l:['Ears and a slight muzzle, no costume','Work clothes, not ceremonial','Cane, shawl, small frame'],
+  f:{h:.84,w:.95,cloth:'#7a6a55',cloth2:'#5d5141',coat:['#6b5a46',.7],shawl:'#a5533a',ears:'#b9a48c',muzzle:'#d8c8b4',skin:'#cdb79c',hair:'short',hairC:'#d8ccbc',prop:'cane',armPose:[[.42,.82,.1],[-.36,.86,.06]]}},
+ {id:'mirela',n:'Mirela Voss',role:'Night lamplighter',tags:['DRAFT look'],
+  p:'She lights the rented lamps of the old quarter every night. A brimmed hat against the wax, a long hooked pole with its own small lamp, a coat with a hundred patched pockets. Her lamp thread leads to the Chandler.',
+  l:['Silhouette: brimmed hat, very tall pole','The lamp on the pole is her signature','Lamp amber (#E8B060) is the only warm light she carries'],
+  f:{h:.97,cloth:'#4a4e63',cloth2:'#2e3040',coat:['#3c3f4e',1],hat:'brim',hatC:'#2b2a2e',hair:'long',hairC:'#2b1e18',prop:'pole'}},
+ {id:'cultist',n:'Cult rank and file',role:'Grey ranks',tags:['CANON almost civic, one wrong note, no horror robes','DRAFT wrong note'],
+  p:'They look like the people next door, because they are. Plain grey civic clothes. The wrong note: a band of white stone at the wrist and a grey sash, worn openly only when the ranks gather.',
+  l:['Almost civic, never horror robes','Grey sash is the gathering sign','White stone band at the wrist'],
+  f:{cloth:'#8a8884',cloth2:'#6b6966',sash:'#55534f',gloves:'#e8e2d2',hair:'short',hairC:'#4a3424'}},
+ {id:'veiled',n:'Knight of the Veiled Flame',role:'The King\'s secret order, Old Castle',tags:['CANON structured coat, simple dark half-mask','DRAFT colours'],
+  p:'In public the Old Castle is only the King\'s house. These are the knights who really live there. A structured dark coat, a simple dark half-mask, a single ember-coloured lining. No crest, no gold.',
+  l:['Structured coat, stiff shoulders','Simple dark half-mask','Ember lining is the only colour'],
+  f:{h:1.02,cloth:'#2b2a30',cloth2:'#1f1e24',coat:['#24232a',1.05,true],mask:'#141318',sash:'#8a3a22',hair:'short',hairC:'#1e1a18',prop:'sword',gloves:'#2b2a30'}}
+];
+const figs=[],home=[],sprites=[];const tt=SH(new THREE.Mesh(C(.55,.6,.12,32),mk('#967848',.4,.6)));tt.position.set(0,.06,3.6);tt.visible=false;scene.add(tt);const N=CAST.length;
+CAST.forEach((c,i)=>{const g=figure(c.f);const row=i<7?0:1,x=row?(i-10)*1.45:(i-3)*1.45,y0=row?.45:0,z0=row?-1.8:0;g.position.set(x,y0,z0);g.rotation.y=0;scene.add(g);figs.push(g);home.push(g.position.clone());
+ const pl=new THREE.Mesh(C(.42,.46,.08,24),mk('#5b4231',.7));pl.position.set(x,y0+.04,z0);pl.receiveShadow=true;scene.add(pl);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=96;const cx=cv.getContext('2d');cx.fillStyle='#e8d8b8';cx.font='bold 40px Georgia';cx.textAlign='center';cx.fillText(c.n.split(',')[0].replace(' (premade adult)',''),256,60);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sp.scale.set(1.3,.24,1);sp.position.set(x,y0+.25,z0+.62);scene.add(sp);sprites.push(sp)});
+let sel=-1;
+function show(i){if(sel>=0){figs[sel].position.copy(home[sel]);figs[sel].rotation.y=0}sel=i;tt.visible=i>=0;sprites.forEach(s=>s.visible=i<0);document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on',j===i+1));
+ if(i<0){cam.position.set(-2.6,3,16);ctl.target.set(-2.6,1.0,-.8);figs.forEach(f=>f.rotation.y=0);desc.innerHTML='<h2>The lineup</h2><p class="role">Left to right in story order</p><p>Fourteen first sketches: the player, Saiya both ways, Wade, Cassius, the Guard commander, Katrina, the three biome companions, a Rabbit Folk elder, the lamplighter, a Cult rank-and-filer and a knight of the Veiled Flame. All are built at the same scale, so heights compare.</p><ul><li>Canon details are kept exactly; the rest is my draft and easy to change</li><li>Power colours are the v2 look-sheet hexes</li><li>Gold appears only on Saiya\'s pin, the bells and brass fittings</li></ul>';ctl.update();return}
+ const c=CAST[i];figs[i].position.set(0,.12,3.6);cam.position.set(-1.2,1.6,7.9);ctl.target.set(-.65,1.12,3.6);ctl.update();
+ desc.innerHTML=`<h2>${c.n}</h2><p class="role">${c.role}</p><p>${c.p}</p><ul>${c.l.map(t=>'<li>'+t+'</li>').join('')}</ul>${c.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}`}
+const tabs=document.getElementById('tabs'),desc=document.getElementById('desc');
+[{n:'Lineup'}].concat(CAST).forEach((c,j)=>{const b=document.createElement('button');b.textContent=j?c.n.split(',')[0].replace(' (premade adult)','').replace('Knight of the ',''):'Lineup';if(c.id==='saiya2')b.textContent='Saiya revealed';b.onclick=()=>show(j-1);tabs.appendChild(b)});
+window.__show=show;window.__spin=false;
+show(+(location.hash.slice(1)||-1));
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;if(sel>=0&&!window.__still)figs[sel].rotation.y=Math.sin(t*.5)*.9;ctl.update();R.render(scene,cam)})();window.__ready=true;
+</script>
+</body>
+</html>

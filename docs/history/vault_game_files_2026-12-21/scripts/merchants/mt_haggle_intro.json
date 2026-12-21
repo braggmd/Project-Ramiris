@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The first haggle (teaches the haggle). Any stall-keeper, the first time the player buys something over 50 marks.
+  "id": "mt_haggle_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall-keeper",
+      "line": "That's the price on the tag. Of course, a tag's only an opening offer.",
+      "options": [
+        {
+          "text": "Then here's mine. Less.",
+          "goto": "b",
+          "set": [
+            "haggle.taught"
+          ]
+        },
+        {
+          "text": "The tag's fine.",
+          "goto": "c",
+          "set": [
+            "haggle.taught"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Stall-keeper",
+      "line": "Ha! You can try once. Do it well and you'll pay less. Do it badly and I remember your face."
+    },
+    {
+      "id": "c",
+      "who": "Stall-keeper",
+      "line": "An honest customer. My favourite kind, and the rarest."
+    }
+  ]
+}

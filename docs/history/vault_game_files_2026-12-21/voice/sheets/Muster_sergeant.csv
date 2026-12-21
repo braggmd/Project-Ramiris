@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+a1_job_brin_pay:pay,P1 slice,Prologue and Act 1,sc_1_05,Muster sergeant,"Message came in on time. Twelve marks, and don't spend it all on noodles.","clipped, official, tired of being asked",matter-of-fact,3,6.0,9,(opens the scene) Back at the north post with the message delivered,a1_job_brin_pay:pay,1/1,,Back at the north post with the message delivered,

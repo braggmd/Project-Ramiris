@@ -1,0 +1,2304 @@
+From 096445d4c02239102cf53fec047d2d184d4d76a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 21:25:36 +0000
+Subject: [PATCH 4/4] v9 systems (OPTION): Shelter, live Heart bands,
+ SystemsBoot autoload, save v2 lenient scan
+
+- Systems/Shelter.cs reads data/home/shelter.json (stages, rooms, residents, power jobs, sanctuary, raid)
+- Systems/HeartBands.cs keeps ws.heart.band live from Story.Heart and heart.<choice>=road picks (data/story/heart.json)
+- Systems/SystemsBoot.cs autoload hooks both, so game code needs no calls
+- SystemsData.Validate() for DevTools.ValidateData; flags.json regenerated (838 flags, 30 prefixes)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/home/shelter.json                 | 330 ++++++++++++++++
+ data/story/flags.json                  | 357 +++++++++++++----
+ data/story/heart.json                  | 521 +++++++++++++++++++++++++
+ project.godot                          |   1 +
+ scripts/Remiris/Systems/HeartBands.cs  | 195 +++++++++
+ scripts/Remiris/Systems/SaveV2.cs      |  12 +-
+ scripts/Remiris/Systems/Shelter.cs     | 390 ++++++++++++++++++
+ scripts/Remiris/Systems/SystemsBoot.cs |  14 +
+ scripts/Remiris/Systems/SystemsData.cs |  17 +
+ 9 files changed, 1757 insertions(+), 80 deletions(-)
+ create mode 100644 data/home/shelter.json
+ create mode 100644 data/story/heart.json
+ create mode 100644 scripts/Remiris/Systems/HeartBands.cs
+ create mode 100644 scripts/Remiris/Systems/Shelter.cs
+ create mode 100644 scripts/Remiris/Systems/SystemsBoot.cs
+ create mode 100644 scripts/Remiris/Systems/SystemsData.cs
+
+diff --git a/data/home/shelter.json b/data/home/shelter.json
+new file mode 100644
+index 0000000..1beb249
+--- /dev/null
++++ b/data/home/shelter.json
+@@ -0,0 +1,330 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Claude/systems/Home_base_v1_OPTION.md",
++  "decided": "Shape: both, shelter first [Oriid Direct - 15:45 - 12/02/2026]. Homes in every decent-sized settlement across the open world, gated by trust and Heart [Oriid Direct - 15:50 - 12/02/2026]. Every number is draft.",
++  "id": "lockdown_shelter",
++  "district": "warrenrow",
++  "neverBoughtNeverLost": true,
++  "residentCap": 12,
++  "stages": [
++    {
++      "id": "cots",
++      "opens": {
++        "act": 1,
++        "at": "lockdown_day1"
++      },
++      "rooms": [
++        "bunk",
++        "stash",
++        "households_corner"
++      ],
++      "cost": 0
++    },
++    {
++      "id": "kitchen_bench",
++      "opens": {
++        "flag": "labyrinth.pyre.keeper"
++      },
++      "rooms": [
++        "kitchen",
++        "workbench"
++      ],
++      "cost": 200,
++      "needs": [
++        [
++          "timber_seasoned",
++          4
++        ],
++        [
++          "ore_iron",
++          2
++        ]
++      ]
++    },
++    {
++      "id": "yard",
++      "opens": {
++        "act": 2
++      },
++      "rooms": [
++        "training_yard"
++      ],
++      "cost": 500,
++      "needs": [
++        [
++          "timber_seasoned",
++          6
++        ]
++      ]
++    },
++    {
++      "id": "rooms_by_people",
++      "opens": {
++        "act": 2
++      },
++      "rooms": "per_resident",
++      "cost": "per_room"
++    },
++    {
++      "id": "refuge",
++      "opens": {
++        "act": 4,
++        "flag": "ws.vow=shelter"
++      },
++      "rooms": [
++        "refuge_wall"
++      ],
++      "cost": 1500,
++      "effect": {
++        "districtDarkDelayDays": 1
++      }
++    }
++  ],
++  "rooms": [
++    {
++      "id": "bunk",
++      "does": [
++        "rest",
++        "save",
++        "change_clothes"
++      ],
++      "power": null
++    },
++    {
++      "id": "households_corner",
++      "does": [
++        "talk_to_household",
++        "household_jobs"
++      ],
++      "power": null
++    },
++    {
++      "id": "refuge_wall",
++      "does": [
++        "shelter_neighbours_in_act4"
++      ],
++      "power": null,
++      "effect": {
++        "districtDarkDelayDays": 1
++      }
++    },
++    {
++      "id": "stash",
++      "does": [
++        "store"
++      ],
++      "power": null,
++      "linkedToOwnedHomes": true
++    },
++    {
++      "id": "kitchen",
++      "does": [
++        "cook_buff_meals"
++      ],
++      "power": "Thermal",
++      "powerJob": "light_the_stove",
++      "withPower": {
++        "mealBuffMult": 1.25
++      },
++      "resident": "lockdown_household"
++    },
++    {
++      "id": "workbench",
++      "does": [
++        "field_kit",
++        "repair"
++      ],
++      "power": "Gravitational",
++      "powerJob": "work_the_hoist",
++      "withPower": {
++        "repairCostMult": 0.9
++      }
++    },
++    {
++      "id": "cold_store",
++      "does": [
++        "food_keeps"
++      ],
++      "power": "Kinetic",
++      "powerJob": "keep_it_cold",
++      "cost": 300,
++      "withPower": {
++        "foodSpoilDays": 7
++      }
++    },
++    {
++      "id": "lamps_and_lift",
++      "does": [
++        "light",
++        "lift_to_roof"
++      ],
++      "power": "Electrostatic",
++      "powerJob": "run_the_lamps",
++      "cost": 400
++    },
++    {
++      "id": "cistern",
++      "does": [
++        "water",
++        "wash_off_status"
++      ],
++      "power": "Aqua",
++      "powerJob": "fill_the_cistern",
++      "cost": 300
++    },
++    {
++      "id": "alarm_bell",
++      "does": [
++        "raid_warning"
++      ],
++      "power": "Resonant",
++      "powerJob": "ring_the_bell",
++      "cost": 250,
++      "withPower": {
++        "raidWarningSeconds": 60
++      }
++    },
++    {
++      "id": "glasshouse",
++      "does": [
++        "grow_herbs"
++      ],
++      "power": "Luminous",
++      "powerJob": "light_the_glasshouse",
++      "cost": 800,
++      "withPower": {
++        "herbsPerDay": 3
++      },
++      "withoutPower": {
++        "herbsPerDay": 1
++      }
++    },
++    {
++      "id": "training_yard",
++      "does": [
++        "ward_dummy_any_seen_ward",
++        "parry_drill",
++        "field_notes_board"
++      ],
++      "power": null
++    },
++    {
++      "id": "tunnel",
++      "does": [
++        "quiet_exit_to_warrenrow_digs"
++      ],
++      "resident": "rabbit_folk_digger",
++      "cost": 600
++    },
++    {
++      "id": "infirmary",
++      "does": [
++        "aqua_salves",
++        "faster_downed_recovery"
++      ],
++      "resident": "freed_cast_out",
++      "cost": 700
++    },
++    {
++      "id": "map_table",
++      "does": [
++        "read_field_grammar_fragments"
++      ],
++      "resident": "scholar_lost_pages",
++      "cost": 500
++    },
++    {
++      "id": "smithy_corner",
++      "does": [
++        "repair_discount",
++        "free_resonant_set_weekly"
++      ],
++      "resident": "smith_apprentice",
++      "cost": 900,
++      "effect": {
++        "repairCostMult": 0.8
++      }
++    },
++    {
++      "id": "companion_room",
++      "does": [
++        "banter",
++        "personal_quest_board"
++      ],
++      "resident": "companion",
++      "cost": 0
++    }
++  ],
++  "residents": [
++    {
++      "id": "lockdown_household",
++      "from": "household.<id> (rook, tovik, pell)",
++      "brings": "kitchen",
++      "then": "house_delicacy_recipes"
++    },
++    {
++      "id": "rabbit_folk_digger",
++      "needs": "ws.rf_state=open",
++      "brings": "tunnel"
++    },
++    {
++      "id": "freed_cast_out",
++      "needs": "heart.major.20=good",
++      "brings": "infirmary",
++      "note": "Vestal hunt, freed side"
++    },
++    {
++      "id": "scholar_lost_pages",
++      "needs": "campaign.priest.dead.reader|campaign.priest.spared.reader",
++      "brings": "map_table"
++    },
++    {
++      "id": "smith_apprentice",
++      "needs": "quest.sq_vein_shift.done",
++      "brings": "smithy_corner",
++      "note": "a worker saved in The Short Shift"
++    },
++    {
++      "id": "companion",
++      "needs": "companion.<id>.recruited",
++      "brings": "companion_room",
++      "count": 5
++    }
++  ],
++  "sanctuary": {
++    "belowWarrant": 4,
++    "atWarrant4": "searched_once",
++    "bountyHuntersEnter": false
++  },
++  "act4Raid": {
++    "times": 1,
++    "kind": "defence_fight",
++    "foes": [
++      [
++        "cultist",
++        4
++      ],
++      [
++        "cult_adept",
++        1
++      ],
++      [
++        "thrall_pack",
++        3
++      ]
++    ],
++    "ifLost": "residents_move_to_owned_home_or_digs_until_act5",
++    "destroyedForGood": false
++  },
++  "coop": {
++    "sharedStash": true,
++    "bothRest": true
++  },
++  "flags": {
++    "stage": "ws.home.stage",
++    "room": "home.<room>",
++    "resident": "home.resident.<id>",
++    "residents": "ws.home.residents"
++  }
++}
+diff --git a/data/story/flags.json b/data/story/flags.json
+index c269777..a10ba3c 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -168,6 +168,11 @@
+    "type": "flag",
+    "note": "co-op guest record, never on the host"
+   },
++  {
++   "prefix": "heart.",
++   "type": "flag",
++   "note": "heart.<major choice id>=good|evil|neither (Systems/HeartBands.cs; data/story/heart.json)"
++  },
+   {
+    "prefix": "save.",
+    "type": "flag",
+@@ -649,7 +654,10 @@
+     "a3_oath_kaelin"
+    ],
+    "read_by": [
+-    "data/items/items.json"
++    "data/items/items.json",
++    "data/dialogue/a5_choice.json",
++    "data/dialogue/companion_oath.json",
++    "data/dialogue/a3_oath_kaelin.json"
+    ],
+    "from": [
+     "quests",
+@@ -677,10 +685,12 @@
+     "q_main_sc_3_03"
+    ],
+    "read_by": [
+-    "ep_evening"
++    "ep_evening",
++    "data/dialogue/companion_recruit.json"
+    ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -712,7 +722,9 @@
+     "a3_oath_lirael"
+    ],
+    "read_by": [
+-    "data/items/items.json"
++    "data/items/items.json",
++    "data/dialogue/a5_choice.json",
++    "data/dialogue/a3_oath_lirael.json"
+    ],
+    "from": [
+     "quests",
+@@ -751,7 +763,9 @@
+     "a3_oath_rhen"
+    ],
+    "read_by": [
+-    "data/items/items.json"
++    "data/items/items.json",
++    "data/dialogue/a5_choice.json",
++    "data/dialogue/a3_oath_rhen.json"
+    ],
+    "from": [
+     "quests",
+@@ -794,7 +808,9 @@
+     "a3_oath_saiya"
+    ],
+    "read_by": [
+-    "data/items/items.json"
++    "data/items/items.json",
++    "data/dialogue/a5_choice.json",
++    "data/dialogue/a3_oath_saiya.json"
+    ],
+    "from": [
+     "quests",
+@@ -1672,9 +1688,12 @@
+    "set_by": [
+     "pro_ring_lamp"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/pro_ring_lamp.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -1683,9 +1702,12 @@
+    "set_by": [
+     "pro_spare"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/pro_spare.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -1695,9 +1717,12 @@
+     "pro_spare",
+     "q_main_sc_p_06"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/pro_spare.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -1708,10 +1733,14 @@
+    ],
+    "read_by": [
+     "a2_katrina_rumor",
+-    "a3_wade_thread"
++    "a3_wade_thread",
++    "data/dialogue/pro_stair.json",
++    "data/dialogue/a3_wade_thread.json",
++    "data/dialogue/a2_katrina_rumor.json"
+    ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -1721,10 +1750,13 @@
+     "pro_spare"
+    ],
+    "read_by": [
+-    "a1_varn_hall"
++    "a1_varn_hall",
++    "data/dialogue/a1_varn_hall.json",
++    "data/dialogue/pro_spare.json"
+    ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -1734,9 +1766,12 @@
+     "pro_stair",
+     "q_main_sc_p_07"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/pro_stair.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2334,6 +2369,28 @@
+     "data"
+    ]
+   },
++  {
++   "name": "home.raid.done",
++   "type": "flag",
++   "set_by": [
++    "Systems/Shelter.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "systems"
++   ]
++  },
++  {
++   "name": "home.raid.lost",
++   "type": "flag",
++   "set_by": [
++    "Systems/Shelter.cs"
++   ],
++   "read_by": [],
++   "from": [
++    "systems"
++   ]
++  },
+   {
+    "name": "house.ransom_paid",
+    "type": "flag",
+@@ -2386,9 +2443,12 @@
+    "set_by": [
+     "a1_door_brin"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_brin.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2397,9 +2457,12 @@
+    "set_by": [
+     "a2_who_you_house"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a2_who_you_house.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2408,22 +2471,30 @@
+    "set_by": [
+     "a1_door_pell"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_pell.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+    "name": "household.rook",
+    "type": "flag",
+    "set_by": [
+-    "a1_door_rook"
++    "a1_door_rook",
++    "scripts/Remiris/Systems/Shelter.cs"
+    ],
+    "read_by": [
+-    "a2_trophy_fence"
++    "a2_trophy_fence",
++    "data/dialogue/a2_trophy_fence.json",
++    "data/dialogue/a1_door_rook.json"
+    ],
+    "from": [
+-    "quests"
++    "quests",
++    "code",
++    "data"
+    ]
+   },
+   {
+@@ -2432,9 +2503,12 @@
+    "set_by": [
+     "a1_door_brin"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_brin.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2443,9 +2517,12 @@
+    "set_by": [
+     "a1_door_pell"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_pell.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2454,9 +2531,12 @@
+    "set_by": [
+     "a1_door_rook"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_rook.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2465,9 +2545,12 @@
+    "set_by": [
+     "a1_door_tovik"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_tovik.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2476,9 +2559,12 @@
+    "set_by": [
+     "a1_door_tovik"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_door_tovik.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -2490,9 +2576,15 @@
+     "a2_winter_rook",
+     "a2_winter_tovik"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a2_winter_rook.json",
++    "data/dialogue/a2_winter_pell.json",
++    "data/dialogue/a2_winter_tovik.json",
++    "data/dialogue/a2_winter_brin.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -3037,7 +3129,9 @@
+   {
+    "name": "labyrinth.pyre.keeper",
+    "type": "flag",
+-   "set_by": [],
++   "set_by": [
++    "scripts/Remiris/Systems/Shelter.cs"
++   ],
+    "read_by": [
+     "q_lab_pyre",
+     "data/bosses/keeper_cinder_warden.json",
+@@ -3046,6 +3140,7 @@
+    ],
+    "from": [
+     "quests",
++    "code",
+     "data"
+    ]
+   },
+@@ -3392,6 +3487,17 @@
+     "quests"
+    ]
+   },
++  {
++   "name": "lockdown.day1.started",
++   "type": "flag",
++   "set_by": [],
++   "read_by": [
++    "scripts/Remiris/Systems/Shelter.cs"
++   ],
++   "from": [
++    "code"
++   ]
++  },
+   {
+    "name": "lore.charter_half",
+    "type": "flag",
+@@ -6150,13 +6256,15 @@
+    "name": "quest.sq_vein_shift.done",
+    "type": "flag",
+    "set_by": [
+-    "q_sq_vein_shift"
++    "q_sq_vein_shift",
++    "scripts/Remiris/Systems/Shelter.cs"
+    ],
+    "read_by": [
+     "data/home/shelter.json"
+    ],
+    "from": [
+     "quests",
++    "code",
+     "data"
+    ]
+   },
+@@ -6309,9 +6417,12 @@
+    "set_by": [
+     "a1_awaken"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_awaken.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -6320,9 +6431,12 @@
+    "set_by": [
+     "a1_awaken"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_awaken.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -6331,9 +6445,12 @@
+    "set_by": [
+     "a1_varn_hall"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_varn_hall.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -6342,9 +6459,12 @@
+    "set_by": [
+     "a1_varn_hall"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a1_varn_hall.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -6417,9 +6537,12 @@
+     "pro_hooded",
+     "q_main_sc_p_05"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/pro_hooded.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -6429,10 +6552,13 @@
+     "pro_hooded"
+    ],
+    "read_by": [
+-    "a2_listening_well"
++    "a2_listening_well",
++    "data/dialogue/a2_listening_well.json",
++    "data/dialogue/pro_hooded.json"
+    ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -7765,6 +7891,17 @@
+     "quests"
+    ]
+   },
++  {
++   "name": "ws.heart",
++   "type": "value",
++   "set_by": [],
++   "read_by": [],
++   "from": [
++    "systems"
++   ],
++   "kind": "int",
++   "default": "0"
++  },
+   {
+    "name": "ws.heart.band",
+    "type": "value",
+@@ -7789,6 +7926,28 @@
+    ],
+    "default": "neutral"
+   },
++  {
++   "name": "ws.heart.evil",
++   "type": "value",
++   "set_by": [],
++   "read_by": [],
++   "from": [
++    "systems"
++   ],
++   "kind": "int",
++   "default": "0"
++  },
++  {
++   "name": "ws.heart.good",
++   "type": "value",
++   "set_by": [],
++   "read_by": [],
++   "from": [
++    "systems"
++   ],
++   "kind": "int",
++   "default": "0"
++  },
+   {
+    "name": "ws.heat",
+    "type": "value",
+@@ -7819,8 +7978,11 @@
+     "data/home/shelter.json"
+    ],
+    "from": [
+-    "data"
+-   ]
++    "data",
++    "systems"
++   ],
++   "kind": "int",
++   "default": "0"
+   },
+   {
+    "name": "ws.home.stage",
+@@ -7830,7 +7992,15 @@
+     "data/home/shelter.json"
+    ],
+    "from": [
+-    "data"
++    "data",
++    "systems"
++   ],
++   "values": [
++    "cots",
++    "kitchen_bench",
++    "yard",
++    "rooms_by_people",
++    "refuge"
+    ]
+   },
+   {
+@@ -7920,9 +8090,12 @@
+    "set_by": [
+     "a4_infected_district"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a4_infected_district.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -7942,9 +8115,12 @@
+    "set_by": [
+     "ep_crown_council"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/ep_crown_council.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -7972,9 +8148,12 @@
+   {
+    "name": "ws.money",
+    "type": "value",
+-   "set_by": [],
++   "set_by": [
++    "scripts/Remiris/Systems/Shelter.cs"
++   ],
+    "read_by": [],
+    "from": [
++    "code",
+     "systems"
+    ],
+    "kind": "int",
+@@ -9666,20 +9845,11 @@
+     "a2_listening_well"
+    ],
+    "read_by": [
+-    "a3_warrenkin",
+-    "data/home/shelter.json"
++    "a3_warrenkin"
+    ],
+    "from": [
+-    "quests",
+-    "data",
+-    "systems"
+-   ],
+-   "values": [
+-    "open",
+-    "closed",
+-    "still_hidden"
+-   ],
+-   "default": "still_hidden"
++    "quests"
++   ]
+   },
+   {
+    "name": "ws.rf.warren",
+@@ -9708,6 +9878,27 @@
+     "sentenced"
+    ]
+   },
++  {
++   "name": "ws.rf_state",
++   "type": "value",
++   "set_by": [],
++   "read_by": [
++    "data/home/shelter.json",
++    "data/dialogue/a2_listening_well.json",
++    "data/dialogue/a3_warrenkin.json"
++   ],
++   "from": [
++    "data",
++    "systems"
++   ],
++   "values": [
++    "open",
++    "closed",
++    "sold",
++    "still_hidden"
++   ],
++   "default": "still_hidden"
++  },
+   {
+    "name": "ws.sea_bell",
+    "type": "value",
+@@ -9725,9 +9916,12 @@
+    "set_by": [
+     "a4_district_price"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a4_district_price.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+@@ -9761,7 +9955,8 @@
+     "a3_vow"
+    ],
+    "read_by": [
+-    "data/home/shelter.json"
++    "data/home/shelter.json",
++    "data/dialogue/a3_vow.json"
+    ],
+    "from": [
+     "quests",
+@@ -9779,16 +9974,20 @@
+    "set_by": [
+     "a4_wade_door"
+    ],
+-   "read_by": [],
++   "read_by": [
++    "data/dialogue/a4_wade_door.json"
++   ],
+    "from": [
+-    "quests"
++    "quests",
++    "data"
+    ]
+   },
+   {
+    "name": "ws.wanted",
+    "type": "value",
+    "set_by": [
+-    "scripts/Remiris/Story/Law.cs"
++    "scripts/Remiris/Story/Law.cs",
++    "scripts/Remiris/Systems/Shelter.cs"
+    ],
+    "read_by": [],
+    "from": [
+diff --git a/data/story/heart.json b/data/story/heart.json
+new file mode 100644
+index 0000000..f4a940f
+--- /dev/null
++++ b/data/story/heart.json
+@@ -0,0 +1,521 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Systems_audit_v2_OPTION.md (the Heart) + Claude/story/Major_choices_v1_OPTION.md",
++  "notes": "Private Heart: only major choices count. Small deeds, tone and crimes never touch it (they feed the public Compass). Each pick writes heart.<choiceId>=good|evil|neither.",
++  "actWeight": {
++    "0": 1.0,
++    "1": 1.0,
++    "2": 1.0,
++    "3": 1.2,
++    "4": 1.4,
++    "5": 1.5,
++    "6": 1.5
++  },
++  "absoluteShare": 0.75,
++  "absoluteOpens": "last_10_percent_of_side_content",
++  "neverLocksDialogue": true,
++  "runs": {
++    "radiant": {
++      "goodShareAtLeast": 0.75
++    },
++    "hollow": {
++      "evilShareAtLeast": 0.75
++    }
++  },
++  "choices": [
++    {
++      "id": "major.01",
++      "act": 0,
++      "source": "Festival spare",
++      "choice": "The pinned cult runner",
++      "options": {
++        "good": "Help them up in public",
++        "neither": "Walk past; take the satchel"
++      }
++    },
++    {
++      "id": "major.02",
++      "act": 1,
++      "source": "Lockdown",
++      "choice": "A word given in the plaza",
++      "options": {
++        "good": "Keep it",
++        "evil": "Break it to profit when it costs someone else",
++        "neither": "Break it when it costs only you"
++      }
++    },
++    {
++      "id": "major.03",
++      "act": 1,
++      "source": "M1, Choke 2",
++      "choice": "How the Second Cascade is held",
++      "options": {
++        "evil": "Use the fleeing crowd as a shield",
++        "neither": "Shield the bunks (Lantern) or break the pack (Iron)"
++      }
++    },
++    {
++      "id": "major.04",
++      "act": 1,
++      "source": "Hoarfrost",
++      "choice": "The guide spirit's lantern",
++      "options": {
++        "good": "Carry it down",
++        "neither": "Drop it"
++      }
++    },
++    {
++      "id": "major.05",
++      "act": 2,
++      "source": "M2, Handler",
++      "choice": "The handler who believes",
++      "options": {
++        "good": "Talk him down",
++        "evil": "Break him and hand his sister to the Guard as leverage",
++        "neither": "Break him in public (Iron)"
++      }
++    },
++    {
++      "id": "major.06",
++      "act": 2,
++      "source": "Who You House",
++      "choice": "The ransom note",
++      "options": {
++        "good": "Rescue or pay, and save everyone in the house",
++        "evil": "Trade another family's location to the Cult",
++        "neither": "Trade a Cult lead (Deal)"
++      }
++    },
++    {
++      "id": "major.07",
++      "act": 2,
++      "source": "Aqua labyrinth",
++      "choice": "The Drowned Mercy",
++      "options": {
++        "good": "Cleanse it",
++        "neither": "Fight it down"
++      }
++    },
++    {
++      "id": "major.08",
++      "act": 2,
++      "source": "Listening Well",
++      "choice": "The Rabbit Folk secret",
++      "options": {
++        "good": "Keep it (Open)",
++        "evil": "Sell it to the Shepherd's buyers",
++        "neither": "Report it to the Guard (Closed); leave it (Still Hidden)"
++      }
++    },
++    {
++      "id": "major.09",
++      "act": 2,
++      "source": "M3, Choke 3",
++      "choice": "The Spine gate",
++      "options": {
++        "evil": "Close the gate on civilians to save the ground",
++        "neither": "Cover the evacuation (Lantern) or counter-charge (Iron)"
++      }
++    },
++    {
++      "id": "major.10",
++      "act": 2,
++      "source": "Rhen's test",
++      "choice": "Herd rights",
++      "options": {
++        "good": "Share them with the Clans",
++        "evil": "Take them and pay the Clans nothing",
++        "neither": "Take them and pay in credit (Iron)"
++      }
++    },
++    {
++      "id": "major.11",
++      "act": 3,
++      "source": "Kaelin's test",
++      "choice": "The Whisper Shard memory",
++      "options": {
++        "good": "Let it play through",
++        "evil": "Sell the shard to the Reader",
++        "neither": "Cut it short (Iron)"
++      }
++    },
++    {
++      "id": "major.12",
++      "act": 3,
++      "source": "Lirael's test",
++      "choice": "The Veil's Wound",
++      "options": {
++        "good": "Heal it slowly",
++        "evil": "Burn it with the Grove's people still inside",
++        "neither": "Burn it after warning them (Iron)"
++      }
++    },
++    {
++      "id": "major.13",
++      "act": 3,
++      "source": "Saiya's clock",
++      "choice": "The monastery",
++      "options": {
++        "good": "Go early",
++        "evil": "Sell the monastery's location to the Cult",
++        "neither": "Take the loot first"
++      }
++    },
++    {
++      "id": "major.14",
++      "act": 3,
++      "source": "Wade's thread",
++      "choice": "What Katrina is told",
++      "options": {
++        "good": "Finish and tell her",
++        "evil": "Use the name the Cult held him with against him",
++        "neither": "Keep his name from her (Ugly)"
++      }
++    },
++    {
++      "id": "major.15",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Almoner's Stand",
++      "options": {
++        "good": "Pay her debts and break her ranks",
++        "evil": "Keep her ledger to own her people",
++        "neither": "Use the ledger under new leadership (Iron)"
++      }
++    },
++    {
++      "id": "major.16",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Shepherd's Stand",
++      "options": {
++        "good": "Free the penned lines",
++        "evil": "Sell the pens back to the Cult",
++        "neither": "Take the pens as a convoy asset (Iron)"
++      }
++    },
++    {
++      "id": "major.17",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Mender's Stand",
++      "options": {
++        "good": "Cleanse the sludge",
++        "evil": "Field his hybrids",
++        "neither": "Take the formula and lock it away (Iron)"
++      }
++    },
++    {
++      "id": "major.18",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Reader's Stand",
++      "options": {
++        "good": "Return the clauses",
++        "evil": "Keep the clauses to break seals yourself",
++        "neither": "Keep them sealed in the Scholars' vault (Iron)"
++      }
++    },
++    {
++      "id": "major.19",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Chandler's Stand",
++      "options": {
++        "good": "Relight the true lamps",
++        "evil": "Keep the lamps burning people's light",
++        "neither": "Seize the network (Iron)"
++      }
++    },
++    {
++      "id": "major.20",
++      "act": 3,
++      "source": "Priest hunt",
++      "choice": "The Vestal's Stand",
++      "options": {
++        "good": "Free her cast-out",
++        "evil": "Use her rolls to purge your rivals",
++        "neither": "Take the rolls and hand them to the Guard (Iron)"
++      }
++    },
++    {
++      "id": "major.21",
++      "act": 3,
++      "source": "Faction, Guard",
++      "choice": "The Syndicate fence",
++      "options": {
++        "good": "Turn him in honestly",
++        "evil": "Take his ledger and frame a rival"
++      }
++    },
++    {
++      "id": "major.22",
++      "act": 3,
++      "source": "Faction, Lamp-Thieves",
++      "choice": "The last job",
++      "options": {
++        "good": "Give the light back to the lower city",
++        "evil": "Sell the ledger to the Cult's buyers"
++      }
++    },
++    {
++      "id": "major.23",
++      "act": 3,
++      "source": "Faction, Scholars",
++      "choice": "The seal fragment",
++      "options": {
++        "good": "Burn it",
++        "evil": "Keep it"
++      }
++    },
++    {
++      "id": "major.24",
++      "act": 3,
++      "source": "Companion oaths",
++      "choice": "Swearing back",
++      "options": {
++        "good": "Swear and keep it",
++        "evil": "Swear and break it later",
++        "neither": "Do not swear"
++      }
++    },
++    {
++      "id": "major.25",
++      "act": 3,
++      "source": "M4, the Vow",
++      "choice": "Shelter or Strike",
++      "options": {
++        "neither": "Both. The Vow is never good or evil"
++      }
++    },
++    {
++      "id": "major.26",
++      "act": 4,
++      "source": "Faction, Veiled Flame",
++      "choice": "The surrendered cultist",
++      "options": {
++        "good": "Refuse",
++        "evil": "Kill him"
++      }
++    },
++    {
++      "id": "major.27",
++      "act": 4,
++      "source": "Faction, Houses",
++      "choice": "The dark districts",
++      "options": {
++        "good": "Spend the House's credit on the poor",
++        "evil": "Keep only the House's districts lit"
++      }
++    },
++    {
++      "id": "major.28",
++      "act": 4,
++      "source": "M5, District Price",
++      "choice": "Which district to shield first",
++      "options": {
++        "good": "Shield the poor",
++        "evil": "Sell the shield to the highest bidder",
++        "neither": "Shield the key route (Iron)"
++      }
++    },
++    {
++      "id": "major.29",
++      "act": 4,
++      "source": "M6, Unknown Pressure",
++      "choice": "The infected district",
++      "options": {
++        "good": "Cleanse it",
++        "evil": "Burn it with people inside",
++        "neither": "Burn it after it is cleared (Iron)"
++      }
++    },
++    {
++      "id": "major.30",
++      "act": 4,
++      "source": "The edge Moment",
++      "choice": "The point of no return",
++      "options": {
++        "good": "Refuse the Cult prisoner's death wish",
++        "evil": "Trade one innocent for the Almoner's ledger",
++        "neither": "Walk away"
++      }
++    },
++    {
++      "id": "major.31",
++      "act": 4,
++      "source": "Choke 4, the door",
++      "choice": "Wade",
++      "options": {
++        "good": "Bring him home (Good branch)",
++        "evil": "Kill him after he yields",
++        "neither": "Duel him (Bad branch); let him go (Ugly)"
++      }
++    },
++    {
++      "id": "major.32",
++      "act": 5,
++      "source": "Tomb",
++      "choice": "Saiya's rite",
++      "options": {
++        "good": "Let her finish it",
++        "evil": "Take her Remiris for your own Dawnlight",
++        "neither": "Take Dawnlight as it is"
++      }
++    },
++    {
++      "id": "major.33",
++      "act": 5,
++      "source": "M7, the moon prison",
++      "choice": "Ascend or Seal, made by an act at a place (no menu) [Oriid Direct - 15:50 - 12/02/2026]",
++      "options": {
++        "good": "Light the seven-socket stair and climb (or hand Saiya the lamp); or hold the seal stone, or leave a sworn companion kneeling at it",
++        "evil": "Evil run: set a group's tokens in Cassius's iron ring (Iron Seal), or hold the lamp line until half the city is dark (Damnation)",
++        "neither": "Evil run: walk into the black seam with empty hands (Redemption)"
++      }
++    },
++    {
++      "id": "major.34",
++      "act": 6,
++      "source": "M8",
++      "choice": "Crown or Council",
++      "options": {
++        "evil": "Crown, keeping the Veiled Flame's knives for your enemies",
++        "neither": "Crown or Council"
++      }
++    },
++    {
++      "id": "major.35",
++      "act": 3,
++      "source": "Faction, sea groups",
++      "choice": "The shared wreck",
++      "options": {
++        "good": "Broker a truce that shares it",
++        "evil": "Sell the other two to the Legion's guns",
++        "neither": "Take one side fairly"
++      }
++    },
++    {
++      "id": "major.36",
++      "act": 4,
++      "source": "Faction, Grove Wardens",
++      "choice": "The Shards",
++      "options": {
++        "good": "Carry them to the Inkward archive for all to hear",
++        "evil": "Sell them to the Reader",
++        "neither": "Keep them hidden in the groves"
++      }
++    },
++    {
++      "id": "major.37",
++      "act": 4,
++      "source": "Faction, Windborne",
++      "choice": "The outskirts run",
++      "options": {
++        "good": "Ride for whoever is in more danger",
++        "evil": "Sell the Clans' route to the highest House",
++        "neither": "Pick either side honestly"
++      }
++    },
++    {
++      "id": "major.38",
++      "act": 1,
++      "source": "Region, ice range",
++      "choice": "The ice toll",
++      "options": {
++        "good": "Pay Brannoch's toll from your own goods",
++        "evil": "Take the cutters' ice and sell it",
++        "neither": "Let the cutters argue it out"
++      }
++    },
++    {
++      "id": "major.39",
++      "act": 2,
++      "source": "Region, Endless Reach",
++      "choice": "The deserter",
++      "options": {
++        "good": "Keep his secret",
++        "evil": "Sell his name to the bounty board",
++        "neither": "Report him to the Guard"
++      }
++    },
++    {
++      "id": "major.40",
++      "act": 2,
++      "source": "Region, Azure Expanse",
++      "choice": "The drowned bell",
++      "options": {
++        "good": "Give it to the Legion to call their dead",
++        "evil": "Sell it to the Chandler's buyers",
++        "neither": "Give it to the Stormcallers to silence"
++      }
++    },
++    {
++      "id": "major.41",
++      "act": 3,
++      "source": "Region, Frostshatter",
++      "choice": "The Warrenkin runner",
++      "options": {
++        "good": "Take him to the city and keep him hidden",
++        "evil": "Show him in the Daymarket for coin",
++        "neither": "Leave him"
++      }
++    },
++    {
++      "id": "major.42",
++      "act": 3,
++      "source": "Region, Frostshatter",
++      "choice": "The Warren's reckoning, after reaching the Draw gate by sneaking (heard) or by Nim's run",
++      "options": {
++        "good": "Hear the Warren out and serve the sentence, or take the blame and free Nim",
++        "evil": "Leave Nim to them, or fight the Warren",
++        "neither": "Run"
++      }
++    },
++    {
++      "id": "major.43",
++      "act": 2,
++      "source": "Region, Endless Reach",
++      "choice": "The Windborne riders' reckoning, after a back way into the camp",
++      "options": {
++        "good": "Fight Hadda one to one, or take the debt and spare Arlo",
++        "evil": "Leave Arlo to the Clan",
++        "neither": "Pay the blood-price, or ride off"
++      }
++    },
++    {
++      "id": "major.44",
++      "act": 2,
++      "source": "Region, Azure Shallows",
++      "choice": "Mother Sela's reckoning in the nets at low tide",
++      "options": {
++        "good": "Mend the nets by hand, or take Odo's month of rowing",
++        "evil": "Leave Odo to be put ashore",
++        "neither": "Pay for the nets, or swim for it"
++      }
++    },
++    {
++      "id": "major.45",
++      "act": 2,
++      "source": "City, Old Castle Town",
++      "choice": "The Veiled Flame's reckoning, after walking their halls uninvited",
++      "options": {
++        "good": "Swear their silence, or take Bram's debt",
++        "evil": "Leave Bram to them",
++        "neither": "Owe them a favour, or run"
++      }
++    },
++    {
++      "id": "major.46",
++      "act": 2,
++      "source": "City, Civic Heart",
++      "choice": "The vault sergeant's reckoning, after coming up out of the Council vaults",
++      "options": {
++        "good": "Go to the hearing, or take the warrant and clear the clerk",
++        "evil": "Leave the clerk to be charged",
++        "neither": "Bribe the sergeant, or run"
++      }
++    }
++  ]
++}
+diff --git a/project.godot b/project.godot
+index 2da5e0b..0bd45bc 100644
+--- a/project.godot
++++ b/project.godot
+@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+ 
+ SceneSwitcher="*res://scripts/Remiris/Core/SceneSwitcher.cs"
+ Playtest="*res://scripts/Remiris/Playtest/PlaytestLog.cs"
++Systems="*res://scripts/Remiris/Systems/SystemsBoot.cs"
+ 
+ [display]
+ 
+diff --git a/scripts/Remiris/Systems/HeartBands.cs b/scripts/Remiris/Systems/HeartBands.cs
+new file mode 100644
+index 0000000..29ef36b
+--- /dev/null
++++ b/scripts/Remiris/Systems/HeartBands.cs
+@@ -0,0 +1,195 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The private Heart's band and the major choices table (OPTION, systems thread; data/story/heart.json from the
++/// systems audit v2 and the story thread's major choices v1).
++/// The band lives in the world value ws.heart.band = absolute_good | good | neutral | evil | absolute_evil and is kept
++/// live: it listens to WorldState.Changed, so every Heart change (Story.Heart.Note from dialogue, or <see cref="Pick"/>)
++/// moves it at once, with no hook. The Rabbit Folk read it on every visit (story thread, 12/02).
++/// A major choice picked through <see cref="Pick"/> writes heart.&lt;choice id&gt;=good|evil|neither once (the first pick
++/// stands) and counts with its act's weight. Good and evil picks also call Story.Heart.Note, so Story.Heart stays the one
++/// counter for code that already reads it. Heart.Note calls that come from no table row count with weight 1.
++/// </summary>
++public static class HeartBands
++{
++    public const string DataPath = "res://data/story/heart.json";
++    public const string BandKey = "heart.band";
++    public const string PickPrefix = "heart.";
++    public static readonly string[] Bands = { "absolute_good", "good", "neutral", "evil", "absolute_evil" };
++
++    /// <summary>Share of (weighted) good among good + evil picks. Thresholds match data/home/property.json heartLevels.</summary>
++    public static double AbsoluteGood = 0.75, Good = 0.55, Evil = 0.45, AbsoluteEvil = 0.25;
++
++    public sealed class Choice { public string Id, Source, Text; public int Act; public Dictionary<string, string> Options = new(); }
++
++    public static List<Choice> Choices { get; private set; } = new();
++    public static Dictionary<int, double> ActWeight { get; private set; } = new();
++    static bool _loaded, _hooked, _busy;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        Choices = new(); ActWeight = new();
++        var text = FileAccess.FileExists(DataPath) ? FileAccess.GetFileAsString(DataPath) : "";
++        var v = string.IsNullOrEmpty(text) ? default : Json.ParseString(text);
++        _loaded = true;
++        if (v.VariantType != Variant.Type.Dictionary) { errs.Add($"{DataPath}: missing or not JSON"); return errs; }
++        var d = v.AsGodotDictionary();
++        if (d.ContainsKey("absoluteShare")) { AbsoluteGood = d["absoluteShare"].AsDouble(); AbsoluteEvil = 1.0 - AbsoluteGood; }
++        if (d.ContainsKey("actWeight"))
++            foreach (var kv in d["actWeight"].AsGodotDictionary())
++                if (int.TryParse(kv.Key.AsString(), out int a)) ActWeight[a] = kv.Value.AsDouble();
++        var seen = new HashSet<string>();
++        if (d.ContainsKey("choices"))
++            foreach (var row in d["choices"].AsGodotArray())
++            {
++                var o = row.AsGodotDictionary();
++                var c = new Choice
++                {
++                    Id = o.ContainsKey("id") ? o["id"].AsString() : "",
++                    Act = o.ContainsKey("act") ? o["act"].AsInt32() : 0,
++                    Source = o.ContainsKey("source") ? o["source"].AsString() : "",
++                    Text = o.ContainsKey("choice") ? o["choice"].AsString() : "",
++                };
++                if (o.ContainsKey("options")) foreach (var kv in o["options"].AsGodotDictionary()) c.Options[kv.Key.AsString()] = kv.Value.AsString();
++                if (string.IsNullOrEmpty(c.Id)) { errs.Add($"{DataPath}: a choice has no id"); continue; }
++                if (!seen.Add(c.Id)) errs.Add($"{DataPath}: choice {c.Id} is listed twice");
++                foreach (var road in c.Options.Keys) if (road is not ("good" or "evil" or "neither")) errs.Add($"{DataPath}: {c.Id} has road '{road}' (good, evil or neither)");
++                if (c.Options.Count == 0) errs.Add($"{DataPath}: {c.Id} has no options");
++                if (!ActWeight.ContainsKey(c.Act)) errs.Add($"{DataPath}: {c.Id} is in act {c.Act}, which has no weight");
++                Choices.Add(c);
++            }
++        return errs;
++    }
++
++    /// <summary>Safe to call many times. Loads the table and starts listening; the band is set at once.</summary>
++    public static void Hook()
++    {
++        if (!_loaded) foreach (var e in Load()) GD.PushWarning("[heart] " + e);
++        if (_hooked) return;
++        _hooked = true;
++        WorldState.Hook();
++        WorldState.Changed += (key, _) =>
++        {
++            if (key == BandKey || _busy) return;
++            if (key == Heart.Key || key == Heart.GoodKey || key == Heart.EvilKey || key.StartsWith(PickPrefix)) Refresh();
++        };
++        Refresh();
++    }
++
++    public static Choice Get(string id) { Hook(); return Choices.FirstOrDefault(c => c.Id == id); }
++
++    /// <summary>The road picked for a major choice, or null.</summary>
++    public static string Picked(string id)
++    {
++        string head = PickPrefix + id + "=";
++        foreach (var f in StoryFlags.All) if (f.StartsWith(head)) return f[head.Length..];
++        return null;
++    }
++
++    /// <summary>Records a major choice. The first pick stands; a second call returns false and changes nothing.</summary>
++    public static bool Pick(string id, string road)
++    {
++        Hook();
++        var c = Get(id);
++        if (c == null) { GD.PushWarning($"[heart] no major choice {id}"); return false; }
++        if (!c.Options.ContainsKey(road)) { GD.PushWarning($"[heart] {id} has no road {road}"); return false; }
++        if (Picked(id) != null) return false;
++        _busy = true;
++        try
++        {
++            StoryFlags.Set(PickPrefix + id + "=" + road);
++            if (road is "good" or "evil") Heart.Note(road == "good");
++        }
++        finally { _busy = false; }
++        Remiris.Playtest.PlaytestLog.Choice(id, road);
++        Refresh();
++        return true;
++    }
++
++    /// <summary>(weighted good, weighted evil, number of good or evil picks).</summary>
++    public static (double Good, double Evil, int Count) Tally()
++    {
++        double g = 0, e = 0;
++        int gTable = 0, eTable = 0;
++        foreach (var c in Choices)
++        {
++            var road = Picked(c.Id);
++            double w = ActWeight.TryGetValue(c.Act, out var x) ? x : 1.0;
++            if (road == "good") { g += w; gTable++; }
++            else if (road == "evil") { e += w; eTable++; }
++        }
++        // Heart.Note calls from outside the table (dialogue options tagged good or evil) count with weight 1.
++        int gFree = Math.Max(0, Heart.Good - gTable), eFree = Math.Max(0, Heart.Evil - eTable);
++        return (g + gFree, e + eFree, gTable + eTable + gFree + eFree);
++    }
++
++    /// <summary>The good share, weighted by act. 0.5 when nothing has been tagged.</summary>
++    public static double Share()
++    {
++        var (g, e, _) = Tally();
++        return g + e <= 0 ? 0.5 : g / (g + e);
++    }
++
++    /// <summary>The band for a share and a count. Absolute bands need enough picks (Constants.HeartMinChoices).</summary>
++    public static string BandFor(double share, int count)
++    {
++        bool enough = count >= Remiris.Shared.Constants.HeartMinChoices;
++        if (share >= AbsoluteGood && enough) return "absolute_good";
++        if (share <= AbsoluteEvil && enough) return "absolute_evil";
++        if (share >= Good) return "good";
++        if (share <= Evil) return "evil";
++        return "neutral";
++    }
++
++    public static string Band { get { Hook(); return WorldState.Get(BandKey, "neutral"); } }
++    public static bool AtLeast(string band) => Array.IndexOf(Bands, Band) <= Array.IndexOf(Bands, band);
++
++    public static void Refresh()
++    {
++        if (_busy) return;
++        _busy = true;
++        try
++        {
++            var (_, _, n) = Tally();
++            string b = BandFor(Share(), n);
++            if (WorldState.Get(BandKey) != b) WorldState.Set(BandKey, b);
++        }
++        finally { _busy = false; }
++    }
++
++    /// <summary>For --validate-data: the table loads clean, and a scratch run moves the band the right way (live flags
++    /// are put back afterwards).</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        Hook();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.Clear();
++            Refresh();
++            if (Band != "neutral") errs.Add($"heart self-test: a new game should be neutral, is {Band}");
++            var goods = Choices.Where(c => c.Options.ContainsKey("good")).Take(Remiris.Shared.Constants.HeartMinChoices).ToList();
++            foreach (var c in goods) Pick(c.Id, "good");
++            if (goods.Count >= Remiris.Shared.Constants.HeartMinChoices && Band != "absolute_good") errs.Add($"heart self-test: {goods.Count} good picks should be absolute_good, is {Band}");
++            if (goods.Count > 0 && Pick(goods[0].Id, "good")) errs.Add("heart self-test: a second pick on the same choice was accepted");
++            var evils = Choices.Where(c => c.Options.ContainsKey("evil") && Picked(c.Id) == null).Take(goods.Count + 2).ToList();
++            foreach (var c in evils) Pick(c.Id, "evil");
++            if (Array.IndexOf(Bands, Band) < 2) errs.Add($"heart self-test: after more evil than good picks the band is still {Band}");
++            Heart.Note(true); Heart.Note(true); Heart.Note(true);
++            if (WorldState.Get(BandKey) != BandFor(Share(), Tally().Count)) errs.Add("heart self-test: the band did not follow a Heart.Note from dialogue");
++            if (!StoryFlags.All.Any(f => f.StartsWith(WorldState.ValuePrefix + BandKey + "="))) errs.Add("heart self-test: ws.heart.band was never written");
++        }
++        finally { StoryFlags.Load(saved); Refresh(); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SaveV2.cs b/scripts/Remiris/Systems/SaveV2.cs
+index 8380214..ed6747e 100644
+--- a/scripts/Remiris/Systems/SaveV2.cs
++++ b/scripts/Remiris/Systems/SaveV2.cs
+@@ -222,7 +222,8 @@ public static class FlagRegistry
+         foreach (var file in DataFiles("res://data"))
+         {
+             if (file.EndsWith("/story/flags.json")) continue;
+-            var v = Json.ParseString(FileAccess.GetFileAsString(file));
++            var v = ParseLenient(FileAccess.GetFileAsString(file));
++            if (v.VariantType == Variant.Type.Nil) { errs.Add($"{file}: not JSON"); continue; }
+             Walk(v, s => { if (FlagLike.IsMatch(s) && !IsKnown(s)) unknown.Add($"{file}: {s}"); });
+         }
+         foreach (var u in unknown.Take(40)) errs.Add("unregistered flag " + u);
+@@ -230,6 +231,15 @@ public static class FlagRegistry
+         return errs;
+     }
+ 
++    /// <summary>JSON that may carry whole-line // comments, as the dialogue files do. Never prints engine errors.</summary>
++    public static Variant ParseLenient(string text)
++    {
++        if (string.IsNullOrEmpty(text)) return default;
++        var lines = text.Split('\n').Where(l => !l.TrimStart().StartsWith("//"));
++        var j = new Json();
++        return j.Parse(string.Join("\n", lines)) == Error.Ok ? j.Data : default;
++    }
++
+     static IEnumerable<string> DataFiles(string dir)
+     {
+         using var d = DirAccess.Open(dir);
+diff --git a/scripts/Remiris/Systems/Shelter.cs b/scripts/Remiris/Systems/Shelter.cs
+new file mode 100644
+index 0000000..84c2c94
+--- /dev/null
++++ b/scripts/Remiris/Systems/Shelter.cs
+@@ -0,0 +1,390 @@
++using Godot;
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The Lockdown shelter, the home base (OPTION, systems thread; data/home/shelter.json, home base doc v1;
++/// shape decided by Oriid: both, shelter first [15:45 12/02/2026]).
++/// All state is flags and world values, so it saves with the game and needs no save change:
++///   ws.home.stage=&lt;stage id&gt; (the last stage built), home.&lt;room&gt; (built rooms), home.resident.&lt;id&gt; (who lives there),
++///   ws.home.residents=&lt;n&gt;, ws.home.job.&lt;room&gt;=&lt;day&gt; (the power job done that day), home.raid.done / home.raid.lost.
++/// Free stages build themselves the moment they open (it listens to WorldState.Changed). Stages and rooms that cost
++/// money are built by <see cref="BuildStage"/> and <see cref="BuildRoom"/>. Money and materials go through the two
++/// hooks <see cref="TrySpend"/> and <see cref="TryTake"/>, so the game wires its own purse and inventory.
++/// </summary>
++public static class Shelter
++{
++    public const string DataPath = "res://data/home/shelter.json";
++    public const string StageKey = "home.stage", ResidentsKey = "home.residents", JobKey = "home.job.";
++    public const string RoomPrefix = "home.", ResidentPrefix = "home.resident.", RaidDone = "home.raid.done", RaidLost = "home.raid.lost";
++
++    public sealed class Stage { public string Id; public int Act; public string Flag, At; public string[] Rooms; public bool PerResident; public int Cost; public (string Item, int N)[] Needs = Array.Empty<(string, int)>(); }
++    public sealed class Room { public string Id, Power, PowerJob, Resident; public int Cost; public string[] Does = Array.Empty<string>(); public Dictionary<string, double> WithPower = new(), WithoutPower = new(), Effect = new(); }
++    public sealed class Resident { public string Id, Needs, Brings, From; public int Count = 1; }
++
++    public static List<Stage> Stages { get; private set; } = new();
++    public static List<Room> Rooms { get; private set; } = new();
++    public static List<Resident> Residents { get; private set; } = new();
++    public static int Cap { get; private set; } = 12;
++    public static int SanctuaryBelowWarrant { get; private set; } = 4;
++    public static (string Kind, int N)[] RaidFoes { get; private set; } = Array.Empty<(string, int)>();
++
++    /// <summary>Spend marks. Default: the world value "money". Return false if the player cannot pay.</summary>
++    public static Func<int, bool> TrySpend = cost =>
++    {
++        if (cost <= 0) return true;
++        int have = WorldState.GetInt("money");
++        if (have < cost) return false;
++        WorldState.Set("money", have - cost);
++        return true;
++    };
++    /// <summary>Take materials. Default: always true until the inventory is wired (one line for the game thread).</summary>
++    public static Func<string, int, bool> TryTake = (item, n) => true;
++    /// <summary>The current act. Default: the highest campaign.chapter.&lt;act&gt;.* flag, or ws.act if set.</summary>
++    public static Func<int> Act = () =>
++    {
++        int ws = WorldState.GetInt("act");
++        if (ws > 0) return ws;
++        int best = 0;
++        foreach (var f in StoryFlags.All)
++            if (f.StartsWith("campaign.chapter."))
++            {
++                var tail = f["campaign.chapter.".Length..];
++                int dot = tail.IndexOf('.');
++                if (int.TryParse(dot > 0 ? tail[..dot] : tail, out int a)) best = Math.Max(best, a);
++            }
++        return best;
++    };
++    /// <summary>The in-game day number, for once-a-day power jobs. Default: world value "days".</summary>
++    public static Func<int> Day = () => WorldState.GetInt("days");
++
++    static bool _loaded, _hooked;
++
++    public static List<string> Load()
++    {
++        var errs = new List<string>();
++        Stages = new(); Rooms = new(); Residents = new();
++        var text = FileAccess.FileExists(DataPath) ? FileAccess.GetFileAsString(DataPath) : "";
++        var v = string.IsNullOrEmpty(text) ? default : Json.ParseString(text);
++        if (v.VariantType != Variant.Type.Dictionary) { errs.Add($"{DataPath}: missing or not JSON"); _loaded = true; return errs; }
++        var d = v.AsGodotDictionary();
++        if (d.ContainsKey("residentCap")) Cap = d["residentCap"].AsInt32();
++        if (d.ContainsKey("sanctuary") && d["sanctuary"].AsGodotDictionary().ContainsKey("belowWarrant")) SanctuaryBelowWarrant = d["sanctuary"].AsGodotDictionary()["belowWarrant"].AsInt32();
++        foreach (var row in Arr(d, "stages"))
++        {
++            var o = row.AsGodotDictionary();
++            var op = o.ContainsKey("opens") ? o["opens"].AsGodotDictionary() : new Godot.Collections.Dictionary();
++            var s = new Stage
++            {
++                Id = S(o, "id"), Act = op.ContainsKey("act") ? op["act"].AsInt32() : 0, Flag = S(op, "flag", null), At = S(op, "at", null),
++                Cost = o.ContainsKey("cost") && o["cost"].VariantType != Variant.Type.String ? o["cost"].AsInt32() : 0,
++            };
++            if (o.ContainsKey("rooms") && o["rooms"].VariantType == Variant.Type.String) s.PerResident = true;
++            s.Rooms = o.ContainsKey("rooms") && o["rooms"].VariantType == Variant.Type.Array ? o["rooms"].AsGodotArray().Select(x => x.AsString()).ToArray() : Array.Empty<string>();
++            if (o.ContainsKey("needs")) s.Needs = o["needs"].AsGodotArray().Select(x => { var a = x.AsGodotArray(); return (a[0].AsString(), a[1].AsInt32()); }).ToArray();
++            Stages.Add(s);
++        }
++        foreach (var row in Arr(d, "rooms"))
++        {
++            var o = row.AsGodotDictionary();
++            var r = new Room { Id = S(o, "id"), Power = S(o, "power", null), PowerJob = S(o, "powerJob", null), Resident = S(o, "resident", null), Cost = o.ContainsKey("cost") ? o["cost"].AsInt32() : 0 };
++            if (o.ContainsKey("does")) r.Does = o["does"].AsGodotArray().Select(x => x.AsString()).ToArray();
++            Nums(o, "withPower", r.WithPower); Nums(o, "withoutPower", r.WithoutPower); Nums(o, "effect", r.Effect);
++            Rooms.Add(r);
++        }
++        foreach (var row in Arr(d, "residents"))
++        {
++            var o = row.AsGodotDictionary();
++            Residents.Add(new Resident { Id = S(o, "id"), Needs = S(o, "needs", null), Brings = S(o, "brings", null), From = S(o, "from", null), Count = o.ContainsKey("count") ? o["count"].AsInt32() : 1 });
++        }
++        if (d.ContainsKey("act4Raid") && d["act4Raid"].AsGodotDictionary().ContainsKey("foes"))
++            RaidFoes = d["act4Raid"].AsGodotDictionary()["foes"].AsGodotArray().Select(x => { var a = x.AsGodotArray(); return (a[0].AsString(), a[1].AsInt32()); }).ToArray();
++        // Cross-checks.
++        var roomIds = Rooms.Select(r => r.Id).ToHashSet();
++        var resIds = Residents.Select(r => r.Id).ToHashSet();
++        foreach (var s in Stages) foreach (var r in s.Rooms) if (!roomIds.Contains(r)) errs.Add($"{DataPath}: stage {s.Id} names room {r}, which is not in rooms");
++        foreach (var r in Rooms) if (r.Resident != null && !resIds.Contains(r.Resident)) errs.Add($"{DataPath}: room {r.Id} needs resident {r.Resident}, who is not in residents");
++        foreach (var r in Residents) if (r.Brings != null && !roomIds.Contains(r.Brings)) errs.Add($"{DataPath}: resident {r.Id} brings room {r.Brings}, which is not in rooms");
++        _loaded = true;
++        return errs;
++    }
++
++    static IEnumerable<Variant> Arr(Godot.Collections.Dictionary d, string k) => d.ContainsKey(k) ? d[k].AsGodotArray() : new Godot.Collections.Array();
++    static string S(Godot.Collections.Dictionary o, string k, string def = "") => o.ContainsKey(k) && o[k].VariantType != Variant.Type.Nil ? o[k].AsString() : def;
++    static void Nums(Godot.Collections.Dictionary o, string k, Dictionary<string, double> into)
++    {
++        if (!o.ContainsKey(k)) return;
++        foreach (var kv in o[k].AsGodotDictionary()) if (kv.Value.VariantType is Variant.Type.Int or Variant.Type.Float) into[kv.Key.AsString()] = kv.Value.AsDouble();
++    }
++
++    static void Ensure()
++    {
++        if (!_loaded) foreach (var e in Load()) GD.PushWarning("[shelter] " + e);
++        if (_hooked) return;
++        _hooked = true;
++        WorldState.Hook();
++        WorldState.Changed += (_, _) => AutoBuild();
++    }
++
++    // ---- reading the state ----
++
++    public static bool Has(string flag) => StoryFlags.Has(flag);
++    public static bool Built(string roomId) { Ensure(); return Has(RoomPrefix + roomId); }
++    public static bool Lives(string residentId) { Ensure(); return Has(ResidentPrefix + residentId) || Has(ResidentPrefix + residentId + ".1"); }
++    public static int ResidentCount => WorldState.GetInt(ResidentsKey);
++    public static string StageNow => WorldState.Get(StageKey);
++    public static bool StageBuilt(string stageId)
++    {
++        Ensure();
++        int at = Stages.FindIndex(s => s.Id == StageNow), want = Stages.FindIndex(s => s.Id == stageId);
++        return want >= 0 && at >= want;
++    }
++
++    /// <summary>Is this condition true now? "a|b" (any), "k=v" (a ws. value, with or without the ws.), a flag, or a
++    /// family with &lt;id&gt; (any id).</summary>
++    public static bool Check(string cond)
++    {
++        if (string.IsNullOrEmpty(cond)) return true;
++        foreach (var alt in cond.Split('|'))
++        {
++            string c = alt.Trim();
++            int eq = c.IndexOf('=');
++            if (eq > 0)
++            {
++                string key = c[..eq], val = c[(eq + 1)..];
++                if (key.StartsWith(WorldState.ValuePrefix)) key = key[WorldState.ValuePrefix.Length..];
++                if (WorldState.Get(key) == val || StoryFlags.Has(c)) return true;
++                continue;
++            }
++            int lt = c.IndexOf("<id>", StringComparison.Ordinal);
++            if (lt >= 0)
++            {
++                string head = c[..lt], tail = c[(lt + 4)..];
++                if (StoryFlags.All.Any(f => f.StartsWith(head) && f.EndsWith(tail) && f.Length > head.Length + tail.Length)) return true;
++                continue;
++            }
++            if (StoryFlags.Has(c)) return true;
++        }
++        return false;
++    }
++
++    public static bool StageOpen(Stage s)
++    {
++        if (s.Act > 0 && Act() < s.Act) return false;
++        if (s.At == "lockdown_day1" && !StoryFlags.Has("lockdown.day1.started") && Act() < 1) return false;
++        return s.Flag == null || Check(s.Flag);
++    }
++
++    /// <summary>The next stage in order, or null when all are built.</summary>
++    public static Stage NextStage()
++    {
++        Ensure();
++        int at = Stages.FindIndex(s => s.Id == StageNow);
++        return at + 1 < Stages.Count ? Stages[at + 1] : null;
++    }
++
++    // ---- building ----
++
++    /// <summary>Builds the next stage if it is open and paid for. Returns "" or the reason it cannot.</summary>
++    public static string BuildStage(string stageId)
++    {
++        Ensure();
++        var s = NextStage();
++        if (s == null || s.Id != stageId) return StageBuilt(stageId) ? "already built" : "an earlier stage comes first";
++        if (!StageOpen(s)) return "not open yet";
++        foreach (var (item, n) in s.Needs) if (!TryTake(item, n)) return $"needs {n} {item}";
++        if (!TrySpend(s.Cost)) return $"needs {s.Cost} marks";
++        WorldState.Set(StageKey, s.Id);
++        foreach (var r in s.Rooms) if (RoomResidentOk(r)) StoryFlags.Set(RoomPrefix + r);
++        Remiris.Playtest.PlaytestLog.Ev("home.stage", ("id", s.Id));
++        return "";
++    }
++
++    static bool RoomResidentOk(string roomId)
++    {
++        var r = Rooms.FirstOrDefault(x => x.Id == roomId);
++        return r == null || r.Resident == null || Lives(r.Resident);
++    }
++
++    /// <summary>Rooms the player can build now: rooms of built stages waiting on a resident who has arrived, rooms a
++    /// resident brings, and the extra rooms (in no stage, no resident) once the per-resident stage is built.</summary>
++    public static IEnumerable<Room> Buildable()
++    {
++        Ensure();
++        var inStage = Stages.SelectMany(s => s.Rooms).ToHashSet();
++        bool extrasOpen = Stages.Where(s => s.PerResident).Any(s => StageBuilt(s.Id));
++        foreach (var r in Rooms)
++        {
++            if (Built(r.Id)) continue;
++            if (r.Resident != null && !Lives(r.Resident)) continue;
++            if (inStage.Contains(r.Id)) { if (Stages.Any(s => s.Rooms.Contains(r.Id) && StageBuilt(s.Id))) yield return r; continue; }
++            if (r.Resident != null || extrasOpen) yield return r;
++        }
++    }
++
++    public static string BuildRoom(string roomId)
++    {
++        Ensure();
++        var r = Buildable().FirstOrDefault(x => x.Id == roomId);
++        if (r == null) return Built(roomId) ? "already built" : "not available yet";
++        if (!TrySpend(r.Cost)) return $"needs {r.Cost} marks";
++        StoryFlags.Set(RoomPrefix + r.Id);
++        Remiris.Playtest.PlaytestLog.Ev("home.room", ("id", r.Id));
++        return "";
++    }
++
++    /// <summary>Free stages build themselves when they open; free resident rooms appear when the resident arrives.</summary>
++    static bool _auto;
++    public static void AutoBuild()
++    {
++        Ensure();
++        if (_auto) return;
++        _auto = true;
++        try
++        {
++            for (var s = NextStage(); s != null && s.Cost == 0 && s.Needs.Length == 0 && !s.PerResident && StageOpen(s); s = NextStage())
++                BuildStage(s.Id);
++            foreach (var r in Buildable().Where(x => x.Cost == 0 && x.Resident != null).ToList()) BuildRoom(r.Id);
++        }
++        finally { _auto = false; }
++    }
++
++    // ---- residents ----
++
++    public static string CanJoin(string residentId)
++    {
++        Ensure();
++        var r = Residents.FirstOrDefault(x => x.Id == residentId);
++        if (r == null) return "unknown resident";
++        if (!StageBuilt(Stages.FirstOrDefault()?.Id ?? "")) return "the shelter is not open yet";
++        if (ResidentCount >= Cap) return "the shelter is full";
++        int here = Enumerable.Range(1, r.Count).Count(i => Has(ResidentPrefix + r.Id + (r.Count > 1 ? "." + i : "")));
++        if (here >= r.Count) return "already here";
++        if (r.Id == "lockdown_household") return Check("household.<id>") && !Has("household.none") ? "" : "no household";
++        return Check(r.Needs) ? "" : "not yet";
++    }
++
++    /// <summary>A resident moves in. Companions pass their id as the tag (home.resident.companion.&lt;id&gt;).</summary>
++    public static string Join(string residentId, string tag = null)
++    {
++        string why = CanJoin(residentId);
++        if (why != "") return why;
++        var r = Residents.First(x => x.Id == residentId);
++        string flag = ResidentPrefix + r.Id + (r.Count > 1 ? "." + (tag ?? (Enumerable.Range(1, r.Count).First(i => !Has(ResidentPrefix + r.Id + "." + i))).ToString(CultureInfo.InvariantCulture)) : "");
++        if (Has(flag)) return "already here";
++        StoryFlags.Set(flag);
++        if (r.Count > 1) StoryFlags.Set(ResidentPrefix + r.Id);   // "some companion lives here" for room checks
++        WorldState.Add(ResidentsKey);
++        AutoBuild();
++        Remiris.Playtest.PlaytestLog.Ev("home.resident", ("id", r.Id));
++        return "";
++    }
++
++    // ---- power jobs and bonuses ----
++
++    /// <summary>The player did a room's power job today (lit the stove, filled the cistern...). Returns false if the room
++    /// has no job, is not built, or the job was already done today.</summary>
++    public static bool DoPowerJob(string roomId)
++    {
++        Ensure();
++        var r = Rooms.FirstOrDefault(x => x.Id == roomId);
++        if (r?.PowerJob == null || !Built(roomId)) return false;
++        string key = JobKey + roomId;
++        int today = Day();
++        if (WorldState.Get(key) == today.ToString(CultureInfo.InvariantCulture)) return false;
++        WorldState.Set(key, today);
++        return true;
++    }
++
++    public static bool JobDoneToday(string roomId) => WorldState.Get(JobKey + roomId) == Day().ToString(CultureInfo.InvariantCulture);
++
++    /// <summary>One bonus value across all built rooms: multipliers multiply ("...Mult"), other numbers add. A room's
++    /// withPower counts only on days its power job was done; withoutPower counts on the other days.</summary>
++    public static double Bonus(string key, double start = double.NaN)
++    {
++        Ensure();
++        bool mult = key.EndsWith("Mult", StringComparison.Ordinal);
++        double v = double.IsNaN(start) ? (mult ? 1.0 : 0.0) : start;
++        foreach (var r in Rooms.Where(x => Built(x.Id)))
++        {
++            var src = new List<Dictionary<string, double>> { r.Effect, JobDoneToday(r.Id) ? r.WithPower : r.WithoutPower };
++            foreach (var d in src) if (d.TryGetValue(key, out double x)) v = mult ? v * x : v + x;
++        }
++        return v;
++    }
++
++    // ---- sanctuary and the Act 4 raid ----
++
++    /// <summary>Guards do not come in below this warrant. At the level itself the shelter is searched once.</summary>
++    public static bool Sanctuary => WorldState.GetInt("wanted") < SanctuaryBelowWarrant;
++    public static bool SearchedAtWarrant => WorldState.GetInt("wanted") == SanctuaryBelowWarrant;
++
++    /// <summary>The one Act 4 raid is due: act 4 or later, not run yet, the shelter is open.</summary>
++    public static bool RaidDue => Act() >= 4 && !Has(RaidDone) && StageBuilt(Stages.FirstOrDefault()?.Id ?? "");
++
++    /// <summary>Call when the raid fight ends. A lost raid sends residents away until Act 5; the shelter is never destroyed.</summary>
++    public static void RaidEnded(bool won)
++    {
++        StoryFlags.Set(RaidDone);
++        if (!won) StoryFlags.Set(RaidLost);
++        Remiris.Playtest.PlaytestLog.Ev("home.raid", ("won", won));
++    }
++
++    /// <summary>Residents are away after a lost raid until Act 5.</summary>
++    public static bool ResidentsAway => Has(RaidLost) && Act() < 5;
++
++    // ---- checks for --validate-data ----
++
++    /// <summary>Data cross-checks plus a run through the rules on a scratch flag set (the live flags are put back).</summary>
++    public static List<string> Validate()
++    {
++        var errs = Load();
++        var saved = StoryFlags.All.ToList();
++        var spend = TrySpend; var act = Act; var day = Day;
++        try
++        {
++            StoryFlags.Clear();
++            int money = 5000, actNow = 1, dayNow = 1;
++            TrySpend = c => { if (c > money) return false; money -= c; return true; };
++            Act = () => actNow; Day = () => dayNow;
++            AutoBuild();
++            if (StageNow != Stages.FirstOrDefault()?.Id) errs.Add("shelter self-test: the first stage did not build itself in Act 1");
++            if (!Built("bunk")) errs.Add("shelter self-test: the bunk is missing after the first stage");
++            if (BuildStage("kitchen_bench") == "") errs.Add("shelter self-test: the kitchen stage built before its flag");
++            StoryFlags.Set("labyrinth.pyre.keeper");
++            if (BuildStage("kitchen_bench") != "") errs.Add("shelter self-test: the kitchen stage did not build after the Pyre Keeper");
++            if (Built("kitchen")) errs.Add("shelter self-test: the kitchen was built with no household resident");
++            StoryFlags.Set("household.rook");
++            if (Join("lockdown_household") != "") errs.Add("shelter self-test: the household could not move in");
++            if (BuildRoom("kitchen") != "" && !Built("kitchen")) errs.Add("shelter self-test: the kitchen did not open with the household");
++            if (!DoPowerJob("kitchen") || DoPowerJob("kitchen")) errs.Add("shelter self-test: the power job should work once a day");
++            if (Math.Abs(Bonus("mealBuffMult") - 1.25) > 1e-6) errs.Add($"shelter self-test: mealBuffMult with the stove lit should be 1.25, got {Bonus("mealBuffMult")}");
++            dayNow = 2;
++            if (Math.Abs(Bonus("mealBuffMult") - 1.0) > 1e-6) errs.Add("shelter self-test: yesterday's power job still counted");
++            if (Join("smith_apprentice") == "") errs.Add("shelter self-test: the apprentice joined without their quest");
++            StoryFlags.Set("quest.sq_vein_shift.done");
++            actNow = 2;
++            if (Join("smith_apprentice") != "") errs.Add("shelter self-test: the apprentice could not join after their quest");
++            for (int i = 0; i < 3; i++) BuildStage(NextStage()?.Id ?? "");
++            if (!Buildable().Any(r => r.Id == "smithy_corner")) errs.Add("shelter self-test: the smithy corner is not buildable with the apprentice in");
++            WorldState.Set("wanted", 4);
++            if (Sanctuary || !SearchedAtWarrant) errs.Add("shelter self-test: warrant 4 should end the sanctuary");
++            actNow = 4;
++            if (!RaidDue) errs.Add("shelter self-test: the Act 4 raid is not due");
++            RaidEnded(false);
++            if (RaidDue || !ResidentsAway) errs.Add("shelter self-test: a lost raid should send residents away and not repeat");
++        }
++        finally
++        {
++            TrySpend = spend; Act = act; Day = day;
++            StoryFlags.Load(saved);
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsBoot.cs b/scripts/Remiris/Systems/SystemsBoot.cs
+new file mode 100644
+index 0000000..879aae1
+--- /dev/null
++++ b/scripts/Remiris/Systems/SystemsBoot.cs
+@@ -0,0 +1,14 @@
++using Godot;
++
++namespace Remiris.Systems;
++
++/// <summary>Autoload (one line in project.godot): starts the systems that listen to the world state, so they need no
++/// hooks in game code. The Heart band follows every Heart change; the shelter builds its free stages as they open.</summary>
++public partial class SystemsBoot : Node
++{
++    public override void _Ready()
++    {
++        HeartBands.Hook();
++        Shelter.AutoBuild();
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+new file mode 100644
+index 0000000..ab5753b
+--- /dev/null
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -0,0 +1,17 @@
++using System.Collections.Generic;
++
++namespace Remiris.Systems;
++
++/// <summary>One entry point for DevTools.ValidateData: every systems-thread check (flag registry and save v2, the
++/// shelter, the Heart bands). Empty = all good.</summary>
++public static class SystemsData
++{
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        errs.AddRange(FlagRegistry.ValidateData());
++        errs.AddRange(Shelter.Validate());
++        errs.AddRange(HeartBands.Validate());
++        return errs;
++    }
++}
+-- 
+2.43.0
+

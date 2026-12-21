@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+emb_seen_drunk:a,P2 main story,Embodiment,Anywhere with people,Tavern regular,I've seen that before. ...No I haven't. I'm going home.,natural and conversational; a real person at a real distance; a real pause at the dots,matter-of-fact,3,4.4,7,(opens the scene) Player embodied within 12 m of a tavern regular (crowd director),emb_seen_drunk:a,1/1,,Player embodied within 12 m of a tavern regular (crowd director),

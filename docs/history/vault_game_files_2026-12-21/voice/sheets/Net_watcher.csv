@@ -1,0 +1,2 @@
+line_id,priority,act,scene,speaker,text,direction,emotion,intensity_1to5,target_sec,max_sec,context_before,take,take_pos,file_title,plays_when,director_notes
+gate_reefborn_heard:heard,P3 side and world,Guarded places,azure_shallows,Net-watcher,The bells rang. They only ring for fish and fools.,"clipped, official, tired of being asked",matter-of-fact,3,4.4,7,(opens the scene) Detected while sneaking into the stilt houses and the net halls over the warm pools,gate_reefborn_heard:heard,1/1,,Detected while sneaking into the stilt houses and the net halls over the warm pools,

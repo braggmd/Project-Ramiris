@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md; who they are: Claude/story/Companion_arcs_v1_OPTION.md",
+  "id": "wade",
+  "name": "Wade Merrick",
+  "power": null,
+  "fightingStyle": "best_sword",
+  "stats": {
+    "health": 140,
+    "speed": 5.2,
+    "damage": 12
+  },
+  "trust": {
+    "start": {
+      "lantern": 20,
+      "iron": 40
+    },
+    "weights": {
+      "lantern": 0.5,
+      "iron": 1
+    }
+  },
+  "gifts": {
+    "likedGroups": [
+      "weapon",
+      "material",
+      "delicacy"
+    ],
+    "dislikedGroup": "street_food",
+    "loved": "whetstone",
+    "values": {
+      "loved": 6,
+      "liked": 4,
+      "neutral": 2,
+      "disliked": -2
+    },
+    "perDay": 1,
+    "cap": 30
+  },
+  "soulRest": "soulrest_citadel_stair",
+  "home": "citadel",
+  "rules": [
+    "good_branch_only",
+    "silent"
+  ],
+  "banter": "Claude/scripts/companion_banter/bk_wade_*.json"
+}

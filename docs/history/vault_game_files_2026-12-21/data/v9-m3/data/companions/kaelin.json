@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md; who they are: Claude/story/Companion_arcs_v1_OPTION.md",
+  "id": "kaelin",
+  "name": "Kaelin Windreed",
+  "power": "Resonant",
+  "fightingStyle": "quarterstaff",
+  "stats": {
+    "health": 140,
+    "speed": 5.2,
+    "damage": 12
+  },
+  "trust": {
+    "start": {
+      "lantern": 20,
+      "iron": 20
+    },
+    "weights": {
+      "lantern": 1,
+      "iron": 0.5
+    }
+  },
+  "gifts": {
+    "likedGroups": [
+      "status",
+      "healing",
+      "trade_good"
+    ],
+    "dislikedGroup": "weapon",
+    "loved": "grove_berries",
+    "values": {
+      "loved": 6,
+      "liked": 4,
+      "neutral": 2,
+      "disliked": -2
+    },
+    "perDay": 1,
+    "cap": 30
+  },
+  "soulRest": "soulrest_whispering_shrine",
+  "home": "whispering_groves",
+  "rules": [],
+  "banter": "Claude/scripts/companion_banter/bk_kaelin_*.json"
+}

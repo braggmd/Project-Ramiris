@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Celestial Final Fight</title>
+<style>:root{--bg:#14151c;--fg:#ece6da;--mut:#a9a294;--acc:#e8b060}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Georgia,serif;overflow:hidden}canvas{display:block}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;background:rgba(20,21,28,.84);padding:10px 12px;border-radius:8px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tabs button{font:inherit;font-size:12.5px;background:#2b2d3a;color:var(--fg);border:1px solid #4a4e63;border-radius:5px;padding:4px 8px;cursor:pointer}#tabs button.on{background:var(--acc);color:#1a1a1a}
+h2{margin:0 0 2px;font-size:16px}p{margin:0;color:var(--mut);font-size:13px}.role{color:var(--acc);font-size:12px;margin-bottom:3px}body.shot #ui{display:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script></head><body><div id="ui"><div id="tabs"></div><div id="desc"></div></div>
+<script>
+// Vertical slice places and pieces (Festival to the Pyre Keeper). Locked look: Workshop toon, dusk. DRAFT layouts. 1 unit = 1 m.
+const GRAD=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const T=(c,o={})=>new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:GRAD},o));
+const GL=(c,i=1)=>T(c,{emissive:c,emissiveIntensity:i});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x4a5072);scene.fog=new THREE.Fog(0x5a5a78,40,140);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,2000);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0x8090c8,0x3a2c22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xff9a58,.62);sun.position.set(-30,24,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:200});scene.add(sun);scene.add(sun.target);
+function SH(o){o.castShadow=true;o.receiveShadow=true;return o}
+function box(p,w,h,d,x,y,z,m,ry=0){const o=SH(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m));o.position.set(x,y+h/2,z);o.rotation.y=ry;p.add(o);return o}
+function cyl(p,r,h,x,y,z,m,s=12,r2){const o=SH(new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m));o.position.set(x,y+h/2,z);p.add(o);return o}
+function sph(p,r,x,y,z,m){const o=SH(new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m));o.position.set(x,y,z);p.add(o);return o}
+function pl(p,c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);p.add(l);return l}
+const M={brick:T(0x8a4e3a),brick2:T(0x6e3e30),stone:T(0xc7b99a),slate:T(0x4a4e63),basalt:T(0x2b2d3a),iron:T(0x2b2d3a),brass:T(0x967848),timber:T(0x655a48),plaster:T(0xd8ccb4),floor:T(0x7a6a58),cob:T(0x6d6559),cloth:T(0x7a6a55),wool:T(0x5d6a78),bread:T(0xc8964e),inh:T(0xe8e2d2),verd:T(0x5f8c80),dark:T(0x1a1820),wax:T(0x9a9088)};
+const LAMP=GL(0xe8b060,1.2),WIN=GL(0xd89040,.7);
+function lampPost(p,x,z,lit=true){cyl(p,.08,3.4,x,0,z,M.iron,8);box(p,.36,.5,.36,x,3.4,z,lit?LAMP:T(0x3a3a44));if(lit)pl(p,0xffb867,1,9,x,3.6,z)}
+function person(p,x,z,c=0x7a6a55,h=1.75){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);cyl(g,.22,h*.55,0,h*.05,0,T(c),10,.18);sph(g,.13,0,h*.88,0,T(0xd9b391));cyl(g,.09,h*.45,-.08,0,0,T(0x3a3430),8);cyl(g,.09,h*.45,.08,0,0,T(0x3a3430),8);return g}
+// Final boss visuals (DRAFT): stopped world, the Celestial's true shape, torn sky, crater, and Remiris options.
+let seed=21;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,far:800});sun.shadow.camera.updateProjectionMatrix();
+const W={};let wx=0;function world(k){const g=new THREE.Group();g.position.x=wx;wx+=6000;scene.add(g);W[k]=g;return g}
+const BASIC=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide});
+// stopped-world palette: desaturated, cool, everything held
+const F={ground:T(0x6a7078),field:T(0x7a8478),city:T(0x8a8c94),roof:T(0x60646e),lamp:GL(0xd8d0b8,.5),water:T(0x8aa8b8),cloud:T(0xb8bcc8),bird:T(0x40444e)};
+function frozenWorld(g){const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),F.field);gr.rotation.x=-Math.PI/2;g.add(gr);
+ for(let i=0;i<260;i++){const a=rnd()*Math.PI*2,r=rnd()*150;const h=4+rnd()*14;box(g,6+rnd()*6,h,6+rnd()*6,Math.cos(a)*r,0,-300+Math.sin(a)*r,rnd()<.6?F.city:F.roof)}
+ const wall=new THREE.Mesh(new THREE.TorusGeometry(160,4,6,60),F.city);wall.rotation.x=Math.PI/2;wall.position.set(0,4,-300);g.add(wall);
+ for(let i=0;i<80;i++){const a=rnd()*Math.PI*2,r=rnd()*150;sph(g,1.2,Math.cos(a)*r,16,-300+Math.sin(a)*r,F.lamp)}
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(1200,800),F.water);sea.rotation.x=-Math.PI/2;sea.position.set(700,.3,-250);g.add(sea)}
+function frozenRain(g,cx,cy,cz,n,spread){const m=BASIC(0xdde6ff,.55);for(let i=0;i<n;i++){const d=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.4,4),m);d.position.set(cx+(rnd()-.5)*spread,cy+(rnd()-.5)*spread*.6,cz+(rnd()-.5)*spread);g.add(d)}}
+function bolt(g,x,z,top,bot,c=0xeaf2ff,w=1.2){let px=x,py=top;const m=GL(c,2.5);while(py>bot){const nx=px+(rnd()-.5)*20,ny=py-12-rnd()*10;const len=Math.hypot(nx-px,ny-py);const s=new THREE.Mesh(new THREE.CylinderGeometry(w,w,len,5),m);s.position.set((px+nx)/2,(py+ny)/2,z);s.rotation.z=Math.atan2(px-nx,ny-py);g.add(s);px=nx;py=ny}}
+function ultra(g,x,y,z,s=1){const p=new THREE.Group();p.position.set(x,y,z);p.scale.setScalar(s);g.add(p);
+ const body=[[.22,.95,0,1.05,0],[.13,0,0,1.72,0],[.09,.8,-.12,.45,0],[.09,.8,.12,.45,0],[.07,.7,-.34,1.15,0],[.07,.7,.34,1.15,0]];
+ const cols=[0xff7a2e,0x96c4ff,0xc77dff,0x245cdc,0x3fe0b0,0x6b4fa8,0xffe296];
+ body.forEach(([r,h,bx,by,bz],i)=>{const geo=h?new THREE.CylinderGeometry(r,r,h,10):new THREE.SphereGeometry(r,14,10);const m=new THREE.Mesh(geo,T(0x8a6a4a));m.position.set(bx,by,bz);if(i>=4)m.rotation.z=bx<0?-1.1:1.1;p.add(m);
+  const o=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide}));o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.setScalar(1.35);p.add(o)});
+ for(let i=0;i<7;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.55+i*.05,.025,6,32),GL(cols[i],1.5));t.position.y=1;t.rotation.set(rnd()*3,rnd()*3,0);p.add(t)}
+ pl(p,0xffffff,1.2,12,0,1,0);return p}
+function celestial(g,x,y,z,s=1,face=true){const c=new THREE.Group();c.position.set(x,y,z);c.scale.setScalar(s);g.add(c);const vi=T(0x1e1428),vi2=T(0x2a1a36),vi3=T(0x140e1c);
+ [[0,0,0,10,1.2],[-7,-4,-2,7,1],[6,-6,1,6.5,1],[3,6,-3,6,1.1],[-4,7,-4,5,1]].forEach(([bx,by,bz,r,sy])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),vi);m.position.set(bx,by,bz);m.scale.set(1,sy,.85);c.add(m)});
+ for(let i=0;i<22;i++){let d=new THREE.Vector3(rnd()-.5,rnd()-.75,rnd()-.4).normalize();const pts=[];let p=d.clone().multiplyScalar(7);const L=8+Math.floor(rnd()*8);for(let k=0;k<L;k++){pts.push(p.clone());d.add(new THREE.Vector3((rnd()-.5)*.7,-.18+(rnd()-.5)*.5,(rnd()-.5)*.7)).normalize();p.add(d.clone().multiplyScalar(3.2+rnd()*1.5))}
+  const r0=.6+rnd()*1.6;const curve=new THREE.CatmullRomCurve3(pts);const mat=[vi,vi2,vi3][i%3];const n=4;for(let q=0;q<n;q++){const sub=new THREE.CatmullRomCurve3(curve.getPoints(40).slice(q*10,(q+1)*10+1));const t=new THREE.Mesh(new THREE.TubeGeometry(sub,12,r0*(1-q*.22),7),mat);c.add(t)}}
+ const eyeM=GL(0xe8e4ff,1.4);for(let i=0;i<11;i++){const a=-1.1+i*.22;const e=new THREE.Mesh(new THREE.SphereGeometry(.45+rnd()*.5,10,8),eyeM);e.position.set(Math.sin(a)*9.4,4+Math.cos(a*2)*1.5+rnd(),Math.cos(a)*7.8);c.add(e)}
+ for(let i=0;i<6;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),eyeM);e.position.set(-8+rnd()*16,-5+rnd()*12,6+rnd()*2);c.add(e)}
+ if(face){const fc=new THREE.Group();fc.position.set(2,-2,8);fc.rotation.set(.15,.25,-.15);fc.scale.setScalar(1.6);c.add(fc);const skin=T(0xb8aca8);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(3,20,16),skin);head.scale.set(.72,1,.55);fc.add(head);
+  const brow=new THREE.Mesh(new THREE.BoxGeometry(3.4,.5,1),skin);brow.position.set(0,.9,1.3);fc.add(brow);const nose=new THREE.Mesh(new THREE.ConeGeometry(.35,1.2,6),skin);nose.position.set(0,0,1.7);nose.rotation.x=Math.PI/2;fc.add(nose);
+  for(const sx of[-1,1]){const so=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),T(0x0a0810));so.position.set(sx*.85,.35,1.35);so.scale.z=.5;fc.add(so)}
+  const veil=new THREE.Mesh(new THREE.SphereGeometry(3.3,20,16,0,Math.PI*2,Math.PI*.55,Math.PI*.45),vi);veil.scale.set(.8,1,.65);veil.position.y=-.2;fc.add(veil)}
+ pl(c,0x9a7ac8,1.5,120,0,0,20);return c}
+function cloud(g,x,y,z,s,m=F.cloud){for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(s*(.5+rnd()*.5),10,8),m);b.position.set(x+(rnd()-.5)*s*2.5,y+(rnd()-.5)*s*.3,z+(rnd()-.5)*s);b.scale.y=.5;g.add(b)}}
+// 1 the stopped world: the arena
+{const g=world('stopped');frozenWorld(g);for(let i=0;i<14;i++)cloud(g,(rnd()-.5)*700,140+rnd()*60,-150-rnd()*400,30+rnd()*20);
+ frozenRain(g,0,170,-40,900,90);bolt(g,-120,-260,230,40);
+ const wave=new THREE.Mesh(new THREE.CylinderGeometry(30,30,140,24,1,true,0,Math.PI*.7),T(0x8ab8c8,{side:THREE.DoubleSide,transparent:true,opacity:.85}));wave.rotation.set(0,0,Math.PI/2);wave.position.set(260,30,-150);g.add(wave);
+ for(let i=0;i<30;i++){const b=new THREE.Group();b.position.set((rnd()-.5)*160,150+rnd()*40,-30-rnd()*120);g.add(b);for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),F.bird);w.material.side=THREE.DoubleSide;w.position.x=s*.8;w.rotation.z=s*.4;b.add(w)}}
+ ultra(g,-6,168,10,3);celestial(g,40,180,-90,1.6,false)}
+// 2 the true shape, rolling the horizon like paper
+{const g=world('shape');scene.add(g);const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),F.field);gr.rotation.x=-Math.PI/2;g.add(gr);for(let i=0;i<10;i++)cloud(g,(rnd()-.5)*600,90+rnd()*40,-200-rnd()*300,30,F.cloud);
+ celestial(g,0,120,-120,2.4,true);
+ // a strip of sky and horizon peeled up and rolled
+ const strip=new THREE.Mesh(new THREE.PlaneGeometry(300,70,40,1),T(0x9aa4b8,{side:THREE.DoubleSide}));const pa=strip.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),u=(x+150)/300;if(u>.6){const t=(u-.6)/.4*Math.PI*1.6;const r=24;pa.setX(i,30+Math.sin(t)*r);pa.setZ(i,r-Math.cos(t)*r)}}strip.geometry.computeVertexNormals();strip.position.set(-120,60,-300);g.add(strip);
+ const under=new THREE.Mesh(new THREE.PlaneGeometry(180,70),BASIC(0xf4eeff));under.position.set(-170,60,-301);g.add(under);ultra(g,-10,100,40,3)}
+// 3 the torn sky over the Reach
+{const g=world('tear');const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x8a8466));gr.rotation.x=-Math.PI/2;g.add(gr);
+ const sh=new THREE.Shape();sh.moveTo(-90,0);const top=[];for(let i=0;i<=20;i++){const x=-90+i*9;sh.lineTo(x,12+rnd()*22+Math.sin(i*.7)*8)}for(let i=20;i>=0;i--){const x=-90+i*9;sh.lineTo(x,-10-rnd()*20-Math.sin(i*.6)*6)}
+ const tear=new THREE.Mesh(new THREE.ShapeGeometry(sh),BASIC(0xfbf6ff));tear.position.set(0,190,-500);tear.rotation.z=-.15;g.add(tear);
+ const edge=new THREE.Mesh(new THREE.ShapeGeometry(sh),BASIC(0x8a6ab8,.6));edge.scale.set(1.08,1.4,1);edge.position.set(0,190,-501);edge.rotation.z=-.15;g.add(edge);
+ for(let i=0;i<10;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(14,10),T(0x5a6080,{side:THREE.DoubleSide}));f.position.set(-80+i*18,205+rnd()*20,-490);f.rotation.set(-.6-rnd()*.6,rnd()-.5,rnd()-.5);g.add(f)}
+ for(let i=0;i<20;i++)box(g,3,6+rnd()*6,3,(rnd()-.5)*400,0,-200-rnd()*300,T(0x8a8a78))}
+// 4 the crater on the Endless Reach with the cracked watchtower and frozen soldiers
+{const g=world('crater');const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x7e7a60));gr.rotation.x=-Math.PI/2;g.add(gr);
+ const cr=new THREE.Mesh(new THREE.SphereGeometry(200,48,16,0,Math.PI*2,Math.PI*.62,Math.PI*.38),T(0x4a4238,{side:THREE.DoubleSide}));cr.scale.y=.25;cr.position.set(0,40,-260);g.add(cr);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(160,14,8,60),T(0x6a6048));rim.rotation.x=Math.PI/2;rim.scale.z=.5;rim.position.set(0,2,-260);g.add(rim);
+ for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,r=150+rnd()*60;const b=box(g,4+rnd()*8,3+rnd()*6,4+rnd()*8,Math.cos(a)*r,0,-260+Math.sin(a)*r,T(0x5a5040));b.rotation.set(rnd(),rnd(),rnd())}
+ const glow=new THREE.Mesh(new THREE.CircleGeometry(30,32),GL(0xb08ad8,.5));glow.rotation.x=-Math.PI/2;glow.position.set(0,-8,-260);g.add(glow);
+ const tw=new THREE.Group();tw.position.set(-70,0,-60);g.add(tw);cyl(tw,7,30,0,0,0,M.stone,12,6);const top=cyl(tw,7.5,8,0,30,0,M.stone,12);top.rotation.z=.12;top.position.x=1.5;
+ const crk=new THREE.Shape();crk.moveTo(0,0);[[1,6],[-.5,12],[1.2,18],[0,24],[1,30],[1.8,30],[1.6,24],[2.4,18],[.6,12],[2,6],[1.2,0]].forEach(p=>crk.lineTo(p[0],p[1]));const cm=new THREE.Mesh(new THREE.ShapeGeometry(crk),T(0x1a1820));cm.position.set(-1,2,6.6);tw.add(cm);
+ for(let i=0;i<8;i++){const s=person(g,-20+i*6,-20-rnd()*10,0x6a6c74,1.8);s.rotation.y=rnd()*.6-.3}
+ frozenRain(g,0,20,-20,400,60);ultra(g,8,0,0,1.4);celestial(g,30,14,-140,.9,true)}
+// 5-7 Remiris: three ways she could appear
+{const g=world('remA');const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x7e7a60));gr.rotation.x=-Math.PI/2;g.add(gr);
+ for(let i=0;i<120;i++){const a=rnd()*Math.PI*2,r=40+rnd()*400;const y=2+rnd()*60;const L=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,40+rnd()*60,4),BASIC(0xffe8a8,.5));L.position.set(Math.cos(a)*r,y+20,-200+Math.sin(a)*r);L.lookAt(0,40,-240);L.rotateX(Math.PI/2);g.add(L);sph(g,.8,Math.cos(a)*r,y,-200+Math.sin(a)*r,GL(0xffe0a0,1.4))}
+ celestial(g,0,40,-260,1.4,true);ultra(g,-4,0,-10,1.4)}
+{const g=world('remB');const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x7e7a60));gr.rotation.x=-Math.PI/2;g.add(gr);
+ const lm=GL(0xffe8b0,1.3);const fig=new THREE.Group();fig.position.set(-60,0,-300);g.add(fig);
+ const pts=[];for(let i=0;i<900;i++){const t=rnd(),h=t*160;const w=(t<.15?18:t<.7?24-t*10:t<.8?12:9)*(1+Math.sin(t*9)*.05);const a=rnd()*Math.PI*2;const r=w*Math.sqrt(rnd());const p=new THREE.Mesh(new THREE.SphereGeometry(.7+rnd()*.6,6,4),lm);p.position.set(Math.cos(a)*r*(t>.8?1:1),h,Math.sin(a)*r*.6);fig.add(p)}
+ for(const s of[-1,1])for(let i=0;i<200;i++){const t=rnd();const p=new THREE.Mesh(new THREE.SphereGeometry(.7,6,4),lm);p.position.set(s*(20+t*60),110-t*10+rnd()*30*t,(rnd()-.5)*10);fig.add(p)}
+ pl(fig,0xffe0a0,3,500,0,100,40);celestial(g,80,50,-260,1.2,true);ultra(g,0,0,-10,1.4)}
+{const g=world('remC');const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),T(0x7e7a60));gr.rotation.x=-Math.PI/2;g.add(gr);
+ const her=new THREE.Group();her.position.set(-3,0,-14);g.add(her);const robe=new THREE.Mesh(new THREE.ConeGeometry(.7,1.9,16,1,true),T(0xf4ecd8,{side:THREE.DoubleSide}));robe.position.y=.95;her.add(robe);sph(her,.13,0,2.0,0,T(0xe8d4b8));cyl(her,.12,.35,0,1.75,0,T(0xf4ecd8));
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.35,.03,6,32),GL(0xffe8a0,1.5));halo.position.set(0,2.15,-.15);her.add(halo);
+ for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.RingGeometry(1.2+i*.9,1.25+i*.9,48),BASIC(0xfff0c0,.5-i*.08));r.rotation.x=-Math.PI/2;r.position.y=.05;her.add(r)}
+ for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(3,1.4),BASIC(0xfff4d0,.35));w.position.set(s*1.6,1.7,-.2);w.rotation.z=s*.35;her.add(w)}
+ pl(her,0xfff0c0,2,30,0,2,1);celestial(g,30,20,-140,.9,true);ultra(g,2,0,-8,1)}
+const V={
+ stopped:['Tier 2: the stopped world','Outside time, the world below is held in a single grey-blue instant: the city and its wall, lamps still lit, clouds, rain hanging in the air, a lightning bolt over the Reach and a wave off the Shallows standing still. Only the two fighters keep full colour. The player\'s ultra form is the one place a white outline is allowed in the game. The seven element rings move through it.',[-30,176,48],[10,165,-60],{bg:0x9aa4b8,fog:[0xa8b0c0,200,1400],sun:[0xe0e4f0,.55,[-200,300,200]],hemi:[0xc0c8d8,0x50545e,.6]}],
+ shape:['Tier 2: its true shape','Vast, many-limbed and dark violet, with the row of pale eyes from the moon concept. In the middle, a partly human face comes and goes. Behind it, a stretch of sky and horizon is peeled up and rolled like paper, with white showing underneath.',[-30,96,70],[-40,110,-150],{bg:0x9aa4b8,fog:[0xa8b0c0,200,1400],sun:[0xe0e4f0,.55,[-200,300,200]],hemi:[0xc0c8d8,0x50545e,.6]}],
+ tear:['After: the torn sky','The permanent scar over the Endless Reach. The tear shows pale white light, ringed in violet, with sky flaps hanging from its edges. It is visible from anywhere in the east of the world after the game.',[0,6,60],[0,120,-400],{bg:0x6a7898,fog:[0x8a90a0,200,1600],sun:[0xffb070,.7,[-300,80,100]],hemi:[0x8090c0,0x4a3a2a,.55]}],
+ crater:['Tier 3: the crater on the Reach','A crater about 400 m across, glowing faint violet at the bottom. The old watchtower on the Reach road is cracked top to bottom, and its crown is knocked askew. Frozen soldiers stand as cover, and rain hangs in the air. To everyone else it happens in a blink.',[30,10,40],[-20,12,-140],{bg:0x9aa4b8,fog:[0xa8b0c0,150,1400],sun:[0xe0e4f0,.6,[-200,200,200]],hemi:[0xc0c8d8,0x50545e,.6]}],
+ remA:['Remiris option A: no body','She is never seen. Every lamp, every healing light and every spark of magic in the world lifts and turns toward the Celestial at once, as threads of gold. She speaks once, from everywhere.',[12,8,30],[0,30,-200],{bg:0x9aa4b8,fog:[0xa8b0c0,200,1400],sun:[0xe0e4f0,.4,[-200,200,200]],hemi:[0xc0c8d8,0x50545e,.55]}],
+ remB:['Remiris option B: a giant of light','A vast figure woven from the world\'s lights, as tall as the clouds and faint enough to see through. There is no face, only a shape with open arms, standing between the Celestial and the world.',[20,20,60],[0,80,-260],{bg:0x9aa4b8,fog:[0xa8b0c0,200,1400],sun:[0xe0e4f0,.4,[-200,200,200]],hemi:[0xc0c8d8,0x50545e,.55]}],
+ remC:['Remiris option C: human-sized','A woman of human size in pale robes, with a thin halo and wings that are only light. She walks between the player and the Celestial and kneels. The smallest figure in the scene is the strongest one there.',[3,2.2,2],[-1,3,-30],{bg:0x9aa4b8,fog:[0xa8b0c0,200,1400],sun:[0xe0e4f0,.4,[-200,200,200]],hemi:[0xc0c8d8,0x50545e,.55]}]};
+const tabs=document.getElementById('tabs'),desc=document.getElementById('desc');
+window.__show=k=>{const v=V[k],o=W[k].position,e=v[4];cam.position.set(o.x+v[2][0],v[2][1],v[2][2]);ctl.target.set(o.x+v[3][0],v[3][1],v[3][2]);cam.far=5000;cam.updateProjectionMatrix();ctl.update();
+ scene.background.set(e.bg);scene.fog.color.set(e.fog[0]);scene.fog.near=e.fog[1];scene.fog.far=e.fog[2];sun.color.set(e.sun[0]);sun.intensity=e.sun[1];sun.position.set(o.x+e.sun[2][0],e.sun[2][1],e.sun[2][2]);sun.target.position.set(o.x,0,-80);
+ hemi.color.set(e.hemi[0]);hemi.groundColor.set(e.hemi[1]);hemi.intensity=e.hemi[2];
+ desc.innerHTML=`<h2>${v[0]}</h2><p>${v[1]}</p>`;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+Object.keys(V).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=V[k][0].replace('Remiris option','Remiris').split(':')[0]+(k.startsWith('rem')?'':': '+V[k][0].split(': ')[1]);b.onclick=()=>__show(k);tabs.appendChild(b)});
+__show('stopped');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();window.__ready=true;
+
+</script></body></html>

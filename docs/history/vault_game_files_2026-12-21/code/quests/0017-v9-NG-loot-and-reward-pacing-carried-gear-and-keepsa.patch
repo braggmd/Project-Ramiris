@@ -1,0 +1,270 @@
+From 10a9cb0c0c5f2b6de0608aa1ea34c7e7c8710e0b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 03:31:06 +0000
+Subject: [PATCH] v9: NG+ loot and reward pacing - carried gear and keepsake,
+ richer later lives [DRAFT]
+
+- NG+ carry: the weapons and armour in the pack go round the soul file with
+  their grades (ngplus.json soul.gear), plus one keepsake of the player's choice
+  (ws.ngplus.keepsake_pick; empty = the dearest non-gear item).
+- Later lives: drop chance x1.1 and marks x1.08 per run (to run 5), shards one
+  grade finer from run 2, two rare slots on every counter from run 1, and the
+  fresh NG+ items (items.json ngplusRun) sold at curio, general and relic counters.
+- gen_loot.py pacing check: each labyrinth's armour beats the best shop armour of
+  its act, and each act's new shop armour costs no more than ~1.25x the fight
+  income banked by then (drops + a keen hunter's bounties); table in
+  drop_tables.json "pacing".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHkgnMDNX5XbRfjRoZ
+---
+ data/economy/drop_tables.json                | 50 +++++++++++++++++++-
+ scripts/Remiris/Systems/Loot.cs              | 19 +++++---
+ scripts/Remiris/Systems/Merchants.cs         | 12 ++++-
+ scripts/Remiris/Systems/NgPlus.cs            | 27 ++++++++++-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  7 +++
+ tools/gen_loot.py                            | 18 +++++++
+ 6 files changed, 123 insertions(+), 10 deletions(-)
+
+diff --git a/data/economy/drop_tables.json b/data/economy/drop_tables.json
+index 3b1479e..4b65a74 100644
+--- a/data/economy/drop_tables.json
++++ b/data/economy/drop_tables.json
+@@ -612,5 +612,53 @@
+    2636
+   ],
+   "note": "a fighter who sells every drop at the shop rate; bounties ~14k-28k, trade far more"
+- }
++ },
++ "pacing": [
++  {
++   "act": 1,
++   "fightIncomeBanked": 726,
++   "bestShopGuard": 0.07,
++   "labyrinthArmour": {
++    "pyre": 0.09,
++    "hoarfrost": 0.1
++   },
++   "dearestNewShopArmour": 420
++  },
++  {
++   "act": 2,
++   "fightIncomeBanked": 5077,
++   "bestShopGuard": 0.1,
++   "labyrinthArmour": {
++    "volt": 0.12,
++    "aqua": 0.12
++   },
++   "dearestNewShopArmour": 1400
++  },
++  {
++   "act": 3,
++   "fightIncomeBanked": 12994,
++   "bestShopGuard": 0.13,
++   "labyrinthArmour": {
++    "thrum": 0.14,
++    "draw": 0.13
++   },
++   "dearestNewShopArmour": 4800
++  },
++  {
++   "act": 4,
++   "fightIncomeBanked": 23144,
++   "bestShopGuard": 0.15,
++   "labyrinthArmour": {},
++   "dearestNewShopArmour": 9000
++  },
++  {
++   "act": 5,
++   "fightIncomeBanked": 28780,
++   "bestShopGuard": 0.15,
++   "labyrinthArmour": {
++    "dawnlight": 0.18
++   },
++   "dearestNewShopArmour": 0
++  }
++ ]
+ }
+diff --git a/scripts/Remiris/Systems/Loot.cs b/scripts/Remiris/Systems/Loot.cs
+index 2e9e5dc..e25f07a 100644
+--- a/scripts/Remiris/Systems/Loot.cs
++++ b/scripts/Remiris/Systems/Loot.cs
+@@ -96,9 +96,16 @@ public static class Loot
+         return Items.Known(id) ? id : item;
+     }
+ 
++    /// <summary>12/04 NG+ loot: each later life drops a little more (chance x1.1 a run, marks x1.08 a run, both to run 5) and
++    /// from run 2 shards come one grade finer. The foes are tougher too (ngplus.json scaling), so it pays for itself.</summary>
++    public static Func<int> RunNow = () => DifficultyRows.Run;
++    public static float ChanceMult(int run) => 1f + 0.1f * Math.Clamp(run, 0, 5);
++    public static float MarksMult(int run) => 1f + 0.08f * Math.Clamp(run, 0, 5);
++
+     public static Drop Roll(string key, int act, string region = "", bool boss = false, string captain = "")
+     {
+         Ensure();
++        int run = RunNow?.Invoke() ?? 0;
+         var got = new List<(string, int)>();
+         int marks = 0;
+         if (Foes.TryGetValue(key, out var t))
+@@ -106,19 +113,19 @@ public static class Loot
+             int rolls = boss ? BossRolls : 1;
+             for (int n = 0; n < rolls; n++)
+             {
+-                if (t.Marks != null) { int top = t.Marks[Math.Clamp(act - 1, 0, t.Marks.Length - 1)]; marks += Rng.Next(top / 2, top + 1); }
+-                foreach (var r in t.Rows) Try(r, act, got);
++                if (t.Marks != null) { int top = t.Marks[Math.Clamp(act - 1, 0, t.Marks.Length - 1)]; marks += (int)MathF.Round(Rng.Next(top / 2, top + 1) * MarksMult(run)); }
++                foreach (var r in t.Rows) Try(r, act, got, run);
+             }
+         }
+-        if (region.Length > 0 && RegionExtras.TryGetValue(region, out var ex)) Try(ex, act, got);
++        if (region.Length > 0 && RegionExtras.TryGetValue(region, out var ex)) Try(ex, act, got, run);
+         if (captain.Length > 0 && Captains.TryGetValue(captain, out var cap) && !StoryFlags.Has(GivenPrefix + cap)) { StoryFlags.Set(GivenPrefix + cap); got.Add((cap, 1)); }
+         return new Drop(key, marks, got.GroupBy(x => x.Item1).Select(g => (g.Key, g.Sum(x => x.Item2))).ToList());
+     }
+ 
+-    static void Try(Row r, int act, List<(string, int)> got)
++    static void Try(Row r, int act, List<(string, int)> got, int run = 0)
+     {
+-        if (act < r.FromAct || Rng.NextDouble() >= r.Chance) return;
+-        got.Add((Graded(r.Item, act), Rng.Next(r.Lo, r.Hi + 1)));
++        if (act < r.FromAct || Rng.NextDouble() >= Math.Min(1f, r.Chance * ChanceMult(run))) return;
++        got.Add((Graded(r.Item, act + (run >= 2 ? 1 : 0)), Rng.Next(r.Lo, r.Hi + 1)));
+     }
+ 
+     /// <summary>Put a drop in the pack and the purse.</summary>
+diff --git a/scripts/Remiris/Systems/Merchants.cs b/scripts/Remiris/Systems/Merchants.cs
+index 0524828..99e1ce7 100644
+--- a/scripts/Remiris/Systems/Merchants.cs
++++ b/scripts/Remiris/Systems/Merchants.cs
+@@ -98,9 +98,17 @@ public static class Merchants
+         {
+             if (day < 0) day = Day;
+             int turn = Math.Max(0, day) / Math.Max(1, RotateDays);
+-            string rare = d.Rare[(int)((uint)(turn * 7919 + district.Length * 31) % (uint)d.Rare.Count)];
+-            if (!list.Contains(rare)) list.Add(rare);
++            int slots = DifficultyRows.Run >= 1 ? 2 : 1;   // 12/04 NG+ loot: a later life finds two rare things on the counter
++            for (int k = 0; k < slots; k++)
++            {
++                string rare = d.Rare[(int)((uint)(turn * 7919 + district.Length * 31 + k) % (uint)d.Rare.Count)];
++                if (!list.Contains(rare)) list.Add(rare);
++            }
+         }
++        // the fresh items of a later life (items.json ngplusRun) that are sold, here at the lamp-and-curio counters
++        if (d.Kind is "curio" or "general" or "relics")
++            foreach (var it in Items.Defs.Values.Where(x => x.NgPlusRun > 0 && x.NgPlusRun <= DifficultyRows.Run && x.Price > 0 && !x.Unsellable))
++                if (!list.Contains(it.Id)) list.Add(it.Id);
+         return list.Where(Items.Known).ToList();
+     }
+ 
+diff --git a/scripts/Remiris/Systems/NgPlus.cs b/scripts/Remiris/Systems/NgPlus.cs
+index d549e04..95ad0c3 100644
+--- a/scripts/Remiris/Systems/NgPlus.cs
++++ b/scripts/Remiris/Systems/NgPlus.cs
+@@ -141,7 +141,24 @@ public static class NgPlus
+ 
+     // ---------------------------------------------------------------- carry
+     static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey };
+-    sealed class CarryData { public Dictionary<string, string> Values { get; set; } = new(); public List<string> Remembered { get; set; } = new(); }
++    sealed class CarryData
++    {
++        public Dictionary<string, string> Values { get; set; } = new();
++        public List<string> Remembered { get; set; } = new();
++        /// <summary>12/04 loot: the weapons and armour in the pack (they keep their grades) and the one keepsake.</summary>
++        public List<string> Items { get; set; } = new();
++        public string Keepsake { get; set; } = "";
++    }
++    /// <summary>12/04: the one item the player chose to carry (ngplus.json soul.keepsake: "one item of the player's
++    /// choice from last life's pack, any kind"). The rebirth screen sets it; empty = the dearest thing in the pack.</summary>
++    public const string KeepsakeKey = "ngplus.keepsake_pick";
++    public static string KeepsakeNow()
++    {
++        string pick = WorldState.Get(KeepsakeKey);
++        if (pick.Length > 0 && Items.Has(pick)) return pick;
++        return Items.All().Select(x => Items.Get(x.Id)).Where(d => d != null && d.Kind is not ("key" or "weapon" or "armour") && !d.QuestItem)
++            .OrderByDescending(d => d.Price).ThenBy(d => d.Id).FirstOrDefault()?.Id ?? "";
++    }
+ 
+     /// <summary>Rebirth.GearCarry: the smith's grades, the weapon qualities, the worn armour, and the regions this life saw.</summary>
+     public static string GatherCarry()
+@@ -160,6 +177,9 @@ public static class NgPlus
+             foreach (var p in new[] { WorldMap.SeenPrefix, WorldMap.ChartedPrefix })
+                 if (f.StartsWith(p) && !c.Remembered.Contains(f[p.Length..])) c.Remembered.Add(f[p.Length..]);
+         c.Remembered.Sort();
++        foreach (var (id, n) in Items.All())
++            if (Items.Get(id) is { Kind: "weapon" or "armour" }) c.Items.Add(id);
++        c.Keepsake = KeepsakeNow();
+         return JsonSerializer.Serialize(c);
+     }
+ 
+@@ -173,6 +193,8 @@ public static class NgPlus
+         if (c == null) return;
+         foreach (var (k, v) in c.Values) WorldState.Set(k, v);
+         foreach (var r in c.Remembered) if (r != "lucendra") StoryFlags.Set(WorldMap.HeardPrefix + r);
++        foreach (var id in c.Items ?? new()) if (Items.Known(id) && !Items.Has(id)) Items.Give(id, 1);
++        if (!string.IsNullOrEmpty(c.Keepsake) && Items.Known(c.Keepsake)) Items.Give(c.Keepsake, 1);
+         WorldMap.Reload();
+     }
+ 
+@@ -236,9 +258,12 @@ public static class NgPlus
+             WorldState.Set(Smith.GradeKey + "knights_sword", 3); WorldState.Set(Growth.QualityKey + "knights_sword", "master"); Growth.Wear("plate_vest");
+             WorldState.Set(Smith.FreeKey, 2);
+             StoryFlags.Set(WorldMap.SeenPrefix + "endless_reach"); StoryFlags.Set(WorldMap.ChartedPrefix + "ice_range");
++            Items.Give("scale_hauberk", 1); Items.Give("knights_sword", 1); Items.Give("gilt_signet", 1); Items.Give("thrall_sludge", 3);
+             string carry = Remiris.Levels.Rebirth.GearCarry();
+             StoryFlags.Clear();
+             Remiris.Levels.Rebirth.GearRestore(carry);
++            if (Items.Known("scale_hauberk") && (!Items.Has("scale_hauberk") || !Items.Has("knights_sword") || !Items.Has("gilt_signet") || Items.Has("thrall_sludge")))
++                errs.Add("ng+: weapons, armour and the keepsake should carry, and nothing else");
+             if (Smith.Grade("knights_sword") != 3 || Growth.Quality("knights_sword") != "master" || Growth.Worn != "plate_vest") errs.Add("ng+: the smith's grades, quality or worn armour did not carry");
+             if (Smith.FreeGrades != 0) errs.Add("ng+: owed free grades carried (they belong to this life's trust)");
+             if (WorldMap.StateOf("endless_reach") != WorldMap.Known.Rumoured || WorldMap.StateOf("ice_range") != WorldMap.Known.Rumoured) errs.Add("ng+: remembered regions did not come back as outlines");
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index 600305d..49ec7d9 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -633,6 +633,13 @@ public partial class CoreLoopTest
+         bool pageOk = page.Rows.Any(r => r.Kind == "buy") && page.Rows.Any(r => r.Kind == "sell" && r.Id == "hulk_plate") && page.Act("sell", "hulk_plate") && Purse.Marks == before + 30;
+         page.Close(); page.QueueFree();
+         bool scale = Remiris.Systems.Items.Get("knights_sword").Price == 600 && Remiris.Systems.Items.Get("solari_sunsabre").Price >= 2000;
++        // NG+ loot: later lives drop more and find a second rare on the counter
++        int rares1 = Merchants.StockNow("warrenrow", 1, 0).Count;
++        WorldState.Set(DifficultyRows.RunKey, 1);
++        int rares2 = Merchants.StockNow("warrenrow", 1, 0).Count;
++        WorldState.Set(DifficultyRows.RunKey, 0);
++        bool ng = rares2 == rares1 + 1 && Loot.ChanceMult(3) > 1.2f && Loot.MarksMult(9) == Loot.MarksMult(5) && NgPlus.Validate().Count == 0;
++        scale = scale && ng;
+         Merchants.Here = here0; Loot.Rng = rng0; Growth.Wear(worn0);
+         StoryFlags.Load(flags0);
+         Check(errs.Count == 0 && keys && rolls && captain && death && lab && luxury && guard && sells && pageOk && scale,
+diff --git a/tools/gen_loot.py b/tools/gen_loot.py
+index fb07e5b..8e80d9d 100644
+--- a/tools/gen_loot.py
++++ b/tools/gen_loot.py
+@@ -288,6 +288,24 @@ def main():
+              "model": {"oneOfEachLuxuryRelicArmour": sink, "note": "buying one of everything the luxury, relic and armour counters sell is the long sink toward kingly (100,000)"}}
+     with open(P("data/economy/merchants.json"), "w", encoding="utf-8") as f:
+         json.dump(merch, f, indent=1, ensure_ascii=False); f.write("\n")
++    # pacing: a labyrinth's armour should beat the best armour a shop sells in that act, and the shop's new armour each
++    # act should cost no more than about the fight income banked so far (drops + a keen hunter's bounties)
++    bounty_keen_by_act = [400, 2000, 3500, 5000, 3000]   # tools/gen_bounties.py model, keen, rounded
++    shop_armour = {a: max([i["guard"] for i in ARMOUR if i["act"] <= a and i["price"] < 20000] or [0]) for a in range(1, 6)}
++    pacing, banked = [], 0
++    for a in range(1, 6):
++        banked += by_act[a - 1] + bounty_keen_by_act[a - 1]
++        labs = [(lid, g) for lid, act, _, (_, _, g, _), _ in LABS if act == a]
++        for lid, g in labs:
++            assert g >= shop_armour[a], f"{lid}'s armour ({g}) is worse than the shop's in act {a} ({shop_armour[a]})"
++        new_shop = [i for i in ARMOUR if i["act"] == a and i["price"] < 20000]
++        dear = max([i["price"] for i in new_shop] or [0])
++        assert dear <= banked * 1.25, f"act {a}: shop armour {dear} but only ~{banked} banked"
++        pacing.append({"act": a, "fightIncomeBanked": banked, "bestShopGuard": shop_armour[a], "labyrinthArmour": {lid: g for lid, g in labs}, "dearestNewShopArmour": dear})
++    drops["pacing"] = pacing
++    with open(P("data/economy/drop_tables.json"), "w", encoding="utf-8") as f:
++        json.dump(drops, f, indent=1, ensure_ascii=False); f.write("\n")
++    for row_ in pacing: print("  pacing", row_)
+     print(f"{len(NEW_ITEMS)} new items; drops: lifetime ~{lifetime} marks {by_act}; luxury+relic+armour sink {sink}")
+ 
+ 
+-- 
+2.43.0
+

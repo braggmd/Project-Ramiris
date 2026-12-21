@@ -1,0 +1,272 @@
+From 972efb9c64cce65d4b8bbe9c1a5038ff740b1878 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:39:00 +0000
+Subject: [PATCH] Route bot plays talks node by node with the route's options
+ and the ending's Heart lean (KI-26), Act 5 evil-run accounting and the full
+ Awakening at route end; Ascension.TryFull reads ascension.json seeds and sets
+ campaign.awakening.full (KI-27); slice matrix per household (KI-14) (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Systems/Ascension.cs     | 78 ++++++++++++++++++++++++
+ scripts/Remiris/Systems/QaRunner.cs      | 26 ++++----
+ scripts/Remiris/Systems/QuestCampaign.cs | 68 ++++++++++++++++++++-
+ scripts/Remiris/Systems/SystemsData.cs   |  1 +
+ 4 files changed, 160 insertions(+), 13 deletions(-)
+ create mode 100644 scripts/Remiris/Systems/Ascension.cs
+
+diff --git a/scripts/Remiris/Systems/Ascension.cs b/scripts/Remiris/Systems/Ascension.cs
+new file mode 100644
+index 00000000..0f3393f1
+--- /dev/null
++++ b/scripts/Remiris/Systems/Ascension.cs
+@@ -0,0 +1,78 @@
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Systems;
++
++/// <summary>
++/// The full Awakening gate (systems thread 12/03, DRAFT; KI-27). data/story/ascension.json names the flag
++/// (campaign.awakening.full), who it is for (campaign.awakening.by) and its seeds: every King's Trial, every own step and
++/// Field Grammar at 100. Nothing set the flag before, so the full Awakening and the Final King road could not open.
++/// The stair of seven's top step calls <see cref="TryFull"/> (one line, owed by the game thread); the route bot calls it
++/// at the end of a stair route.
++/// </summary>
++public static class Ascension
++{
++    public const string DataPath = "res://data/story/ascension.json";
++    public static string Flag = "campaign.awakening.full", ByFlag = "campaign.awakening.by";
++    static List<string> _seeds;
++    static int _grammar = 100;
++
++    static void Ensure()
++    {
++        if (_seeds != null) return;
++        _seeds = new();
++        if (!Godot.FileAccess.FileExists(DataPath)) return;
++        var root = Godot.Json.ParseString(Godot.FileAccess.GetFileAsString(DataPath)).AsGodotDictionary();
++        var full = root["awakening"].AsGodotDictionary()["full"].AsGodotDictionary();
++        if (full.TryGetValue("flag", out var f)) Flag = f.AsString();
++        if (full.TryGetValue("byFlag", out var b)) ByFlag = b.AsString();
++        var seeds = full["seeds"].AsGodotDictionary();
++        foreach (var list in new[] { "kingsTrials", "ownSteps" })
++            if (seeds.TryGetValue(list, out var l)) foreach (var x in l.AsGodotArray()) _seeds.Add(x.AsString());
++        if (seeds.TryGetValue("fieldGrammarPct", out var g)) _grammar = (int)g.AsDouble();
++    }
++
++    public static IReadOnlyList<string> Seeds { get { Ensure(); return _seeds; } }
++
++    /// <summary>The seeds still missing now (flags, then "field grammar N%").</summary>
++    public static List<string> Missing(int grammarPct)
++    {
++        Ensure();
++        var miss = _seeds.Where(s => !StoryFlags.Has(s)).ToList();
++        if (grammarPct < _grammar) miss.Add($"field grammar {grammarPct}% of {_grammar}%");
++        return miss;
++    }
++
++    /// <summary>At the top step: sets the full Awakening for <paramref name="by"/> (player or a companion id) when every
++    /// seed holds. Returns true when it is (or already was) set.</summary>
++    public static bool TryFull(int grammarPct, string by = "player")
++    {
++        if (StoryFlags.Has(Flag)) return true;
++        if (Missing(grammarPct).Count > 0) return false;
++        StoryFlags.Set(Flag);
++        WorldState.Set(ByFlag.StartsWith("campaign.") ? ByFlag["campaign.".Length..] : ByFlag, by);
++        return true;
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        _seeds = null; Ensure();
++        if (_seeds.Count != 14) errs.Add($"ascension: {_seeds.Count} seeds in {DataPath}, wanted 7 King's Trials + 7 own steps");
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            StoryFlags.ClearPrefix("labyrinth."); StoryFlags.ClearPrefix(Flag);
++            if (TryFull(100)) errs.Add("ascension self-test: woke with no seeds");
++            foreach (var s in _seeds.Skip(1)) StoryFlags.Set(s);
++            if (TryFull(100) || Missing(100).Count != 1) errs.Add("ascension self-test: one missing seed did not hold it shut");
++            StoryFlags.Set(_seeds[0]);
++            if (TryFull(99)) errs.Add("ascension self-test: woke below full Field Grammar");
++            if (!TryFull(100, "saiya") || !StoryFlags.Has(Flag)) errs.Add("ascension self-test: every seed did not wake it");
++        }
++        finally { StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/QaRunner.cs b/scripts/Remiris/Systems/QaRunner.cs
+index 47cc9669..b5889d69 100644
+--- a/scripts/Remiris/Systems/QaRunner.cs
++++ b/scripts/Remiris/Systems/QaRunner.cs
+@@ -23,6 +23,9 @@ public static class QaRunner
+     public static readonly string[] Origins = { "family", "orphan", "escaped" };
+     public static readonly string[] EndingRoutes = { "main", "saiya", "watch", "parting", "redemption", "evil", "damnation", "unmaking", "final_king" };
+     public const string SliceRoute = "slice_v1";
++    /// <summary>KI-14: the household talks (a1_door_*, a1_skip_*, a1_job_*_pay) are per household by design, so the slice
++    /// also runs once per household; together the runs cover every household's talks.</summary>
++    public static readonly string[] Households = { "brin", "pell", "rook", "tovik" };
+     public static int FuzzRuns = 200, FuzzSeed = 9001;
+ 
+     public static bool MatrixWanted => Godot.OS.GetCmdlineUserArgs().Contains("--qa-matrix");
+@@ -130,23 +133,24 @@ public static class QaRunner
+     /// <summary>Reached: the quest chain ran to its end and every expected end flag holds. ChainOk: the chain ran to its end
+     /// but some end flags did not hold; those are set by dialogue options or by levels, which this bot does not play (it ends
+     /// talks, it does not pick options, and it forces fights and rooms), so they are warnings for the in-game campaign bot.</summary>
+-    public sealed record Cell(string Route, string Origin, bool Reached, bool ChainOk, int Quests, int Talks, int Forced, int OtherHousehold, string Note);
++    public sealed record Cell(string Route, string Origin, string Household, bool Reached, bool ChainOk, int Quests, int Talks, int Forced, int OtherHousehold, string Note);
+ 
+     public static List<string> RouteMatrix(out List<Cell> cells)
+     {
+         var errs = new List<string>(); cells = new();
+-        var plan = EndingRoutes.Select(r => (r, "family")).Concat(Origins.Select(o => (SliceRoute, o)));
+-        foreach (var (route, origin) in plan)
++        var plan = EndingRoutes.Select(r => (r, "family", "brin")).Concat(Origins.Select(o => (SliceRoute, o, "brin")))
++            .Concat(Households.Skip(1).Select(h => (SliceRoute, "family", h)));
++        foreach (var (route, origin, household) in plan)
+         {
+             if (!Godot.FileAccess.FileExists(QuestData.RouteFolder + route + ".json")) { errs.Add($"qa matrix: route {route} is missing"); continue; }
+             QuestCampaign.PlayReport rep;
+-            try { rep = QuestCampaign.PlayRoute(route, "brin", origin); }
+-            catch (Exception e) { errs.Add($"qa matrix: {route}/{origin} threw {e.GetType().Name}: {e.Message}"); continue; }
++            try { rep = QuestCampaign.PlayRoute(route, household, origin); }
++            catch (Exception e) { errs.Add($"qa matrix: {route}/{origin}/{household} threw {e.GetType().Name}: {e.Message}"); continue; }
+             bool chain = rep.Problems.Count == 0 && rep.Quests > 0;
+             string note = rep.Problems.Count > 0 ? rep.Problems[0] : rep.Missing.Count > 0 ? "end flags from options or levels: " + string.Join(",", rep.Missing.Distinct()) : "";
+-            cells.Add(new Cell(route, origin, rep.Reached, chain, rep.Quests, rep.Talks, rep.NonTalkForced, rep.OtherHouseholdTalks, note));
+-            if (!chain) errs.Add($"qa matrix: {route}/{origin} quest chain did not finish ({rep.Quests} quests; {note})");
+-            else if (!rep.Reached) Godot.GD.Print($"[qa] warn: {route}/{origin} chain ok, {note}");
++            cells.Add(new Cell(route, origin, household, rep.Reached, chain, rep.Quests, rep.Talks, rep.NonTalkForced, rep.OtherHouseholdTalks, note));
++            if (!chain) errs.Add($"qa matrix: {route}/{origin}/{household} quest chain did not finish ({rep.Quests} quests; {note})");
++            else if (!rep.Reached) Godot.GD.Print($"[qa] warn: {route}/{origin}/{household} chain ok, {note}");
+         }
+         WriteMatrix(cells);
+         return errs;
+@@ -157,8 +161,8 @@ public static class QaRunner
+         Godot.DirAccess.MakeDirRecursiveAbsolute("user://qa");
+         using var f = Godot.FileAccess.Open("user://qa/matrix.txt", Godot.FileAccess.ModeFlags.Write);
+         if (f == null) return;
+-        f.StoreLine("route\torigin\treached\tchain\tquests\ttalks\tforced\tother_household\tnote");
+-        foreach (var c in cells) f.StoreLine($"{c.Route}\t{c.Origin}\t{(c.Reached ? "yes" : "no")}\t{(c.ChainOk ? "ok" : "BROKEN")}\t{c.Quests}\t{c.Talks}\t{c.Forced}\t{c.OtherHousehold}\t{c.Note}");
+-        Godot.GD.Print("[qa] matrix: " + string.Join(" ", cells.Select(c => $"{c.Route}/{c.Origin}={(c.Reached ? "ok" : c.ChainOk ? "chain" : "BROKEN")}")));
++        f.StoreLine("route\torigin\thousehold\treached\tchain\tquests\ttalks\tforced\tother_household\tnote");
++        foreach (var c in cells) f.StoreLine($"{c.Route}\t{c.Origin}\t{c.Household}\t{(c.Reached ? "yes" : "no")}\t{(c.ChainOk ? "ok" : "BROKEN")}\t{c.Quests}\t{c.Talks}\t{c.Forced}\t{c.OtherHousehold}\t{c.Note}");
++        Godot.GD.Print("[qa] matrix: " + string.Join(" ", cells.Select(c => $"{c.Route}/{c.Origin}/{c.Household}={(c.Reached ? "ok" : c.ChainOk ? "chain" : "BROKEN")}")));
+     }
+ }
+diff --git a/scripts/Remiris/Systems/QuestCampaign.cs b/scripts/Remiris/Systems/QuestCampaign.cs
+index 6f7402ca..d4447a44 100644
+--- a/scripts/Remiris/Systems/QuestCampaign.cs
++++ b/scripts/Remiris/Systems/QuestCampaign.cs
+@@ -170,10 +170,73 @@ public static class QuestCampaign
+     public sealed class PlayReport
+     {
+         public bool Reached;
+-        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps;
++        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps, OptionsPicked;
+         public readonly List<string> ActOrder = new(), QuestOrder = new(), Missing = new(), OtherHouseholdNeeded = new(), Problems = new();
+     }
+ 
++    /// <summary>KI-26 (12/03): the route bot walks each talk node by node like a player, so options' flags, standing and
++    /// Heart notes land. At a node the route's "choices" names (talk -> node -> goto) it takes that option; elsewhere the
++    /// first open one (a Heart-tagged node leans good, or evil on a route that expects an evil run). A talk with no
++    /// dialogue file just ends. Returns how many options were picked.</summary>
++    public static bool WalkTalks = true;
++
++    /// <summary>What the last scenes decide, which a quest route alone never runs: the Act 5 accounting
++    /// (mirrors Campaign.Act5Door: an evil run is more than half of the tagged choices) and, on a stair route, the full
++    /// Awakening at the top step (Field Grammar is not modelled by the bot, so it counts as full).</summary>
++    static void EndOfRouteRules()
++    {
++        if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set(Virtues.FlagEvilRun);
++        if (ReadEndingPlace() == "stair_of_seven") Ascension.TryFull(100);
++    }
++
++    static string ReadEndingPlace()
++    {
++        string path = QuestData.RouteFolder + WorldState.Get(RouteKey) + ".json";
++        if (!Godot.FileAccess.FileExists(path)) return "";
++        try
++        {
++            using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path),
++                new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
++            if (doc.RootElement.TryGetProperty("ending_act", out var ea) && ea.TryGetProperty("place", out var pl)) return pl.GetString() ?? "";
++        }
++        catch (System.Text.Json.JsonException) { }
++        return "";
++    }
++
++    static int PlayTalk(string talk)
++    {
++        if (!WalkTalks) { Dialogue.RaiseEnded(talk); return 0; }
++        var errs = new List<string>();
++        var script = Godot.FileAccess.FileExists(Dialogue.Folder + talk + ".json") ? Dialogue.Load(talk, errs) : null;
++        if (script == null || errs.Count > 0) { Dialogue.RaiseEnded(talk); return 0; }
++        var run = new Dialogue.Session(script);
++        if (run.Done) { Dialogue.RaiseEnded(talk); return 0; }
++        Dictionary<string, string> picks = null;
++        Route?.Choices.TryGetValue(talk, out picks);
++        int picked = 0;
++        // where the route names no option, a Heart-tagged node leans the way the route's ending needs
++        string lean = Route != null && Route.ExpectFlags.Contains(Virtues.FlagEvilRun) ? "evil" : "good";
++        for (int guard = 0; guard < 200 && !run.Done; guard++)
++        {
++            var opts = run.Options;
++            int i = 0;
++            if (opts.Count > 0)
++            {
++                int leaning = opts.FindIndex(o => o.Heart == lean);
++                if (leaning >= 0) i = leaning;
++                if (picks != null && picks.TryGetValue(run.Current.Id, out var want))
++                {
++                    int at = opts.FindIndex(o => o.Goto == want);
++                    if (at >= 0) i = at;
++                }
++                picked++;
++            }
++            run.Choose(i);
++        }
++        if (!run.Done) Dialogue.RaiseEnded(talk);
++        return picked;
++    }
++
+     /// <summary>Plays a route the way a player would: on each step it ends the talks <see cref="NextTalks"/> offers (this
+     /// household and origin first) through <see cref="Dialogue.Ended"/>, and sets only the non-talk checks that a level
+     /// or system owns. It reports where a step needed another household's talk (quest data a real player cannot meet).
+@@ -203,7 +266,7 @@ public static class QuestCampaign
+                         string t = talks[0];
+                         if (!ForThisPlayer(t)) { rep.OtherHouseholdTalks++; rep.OtherHouseholdNeeded.Add($"{q}: {t}"); }
+                         rep.Talks++;
+-                        Dialogue.RaiseEnded(t);
++                        rep.OptionsPicked += PlayTalk(t);
+                     }
+                     else
+                     {
+@@ -217,6 +280,7 @@ public static class QuestCampaign
+                     if (Current != q) rep.Steps++;
+                 }
+                 rep.Quests = rep.QuestOrder.Count;
++                EndOfRouteRules();
+                 rep.Missing.AddRange(MissingExpected());
+                 rep.Reached = Finished && rep.Missing.Count == 0;
+             }
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 4d94359a..004a6c7a 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -33,6 +33,7 @@ public static class SystemsData
+         errs.AddRange(Property.Validate());
+         errs.AddRange(RabbitFolk.Validate());
+         errs.AddRange(MusicRules.Validate());
++        errs.AddRange(Ascension.Validate());
+         errs.AddRange(QaRunner.Validate());
+         return errs;
+     }
+-- 
+2.43.0
+
