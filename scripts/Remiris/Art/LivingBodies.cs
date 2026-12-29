@@ -269,7 +269,10 @@ public static class LivingBodies
     public static bool ForceOldFolk;
     /// <summary>Jobs that only the rigged-body crowd dresses (no proxy glb): the Crown terraces' nobles, Flame members about the city.</summary>
     public static readonly HashSet<string> CrowdOnlyJobs = new() { "noble", "flame" };
-    static readonly StringName RigMeta = "living_rig";
+    static readonly StringName RigMeta = "living_rig", QuickMeta = "living_quick", PaceMeta = "living_pace";
+    /// <summary>12/29 body variety: how fast this townsperson covers ground (m/s): their own walk, or their own best run.
+    /// The street moves them at the speed their legs show.</summary>
+    public static float PaceOf(Node3D look, bool run) => run ? Remiris.Shared.Constants.LifePanicSpeed * (look?.GetMeta(QuickMeta, 1f).AsSingle() ?? 1f) : look?.GetMeta(PaceMeta, 1.4f).AsSingle() ?? 1.4f;
 
     /// <summary>A townsperson on the rigged body, facing +Z with feet at 0 (the holder turns the rig, which faces -Z).</summary>
     // the person a (job, district, seed) makes, kept while their body is waiting on its mesh (FolkReady asks every step)
@@ -288,13 +291,15 @@ public static class LivingBodies
         var inner = new Node3D { Name = "Turn", Rotation = new Vector3(0f, Mathf.Pi, 0f) };
         n.AddChild(inner);
         var rig = Remiris.Characters.HumanRig.MakeCrowd(inner, p.Height, p.Look, p.Shape);
-        rig.NpcStride = p.Stride; rig.NpcArmAmp = p.ArmAmp; rig.NpcHunch = p.Hunch; rig.NpcCarry = p.Carry;
+        rig.NpcStride = p.Stride; rig.NpcArmAmp = p.ArmAmp; rig.NpcHunch = p.Hunch; rig.NpcSway = p.Sway; rig.NpcCarry = p.Carry;
         rig.NpcIdleClip = p.Idle;
         uint h = (uint)seed * 2246822519u;
         rig.NpcIdleRate = 0.85f + (h % 300) / 1000f; rig.NpcIdlePhase = (h / 300 % 1000) / 100f;   // no two idle in step
         n.SetMeta("living", "folk");
         n.SetMeta("living_crowd", p.Class);
         n.SetMeta("living_speed", p.Speed);
+        n.SetMeta(QuickMeta, p.Quick);
+        n.SetMeta(PaceMeta, p.Speed * p.Height / 1.83f);
         n.SetMeta("living_idle", p.Idle ?? "");
         n.SetMeta("living_work", p.Work ?? "");
         n.SetMeta(RigMeta, rig);
@@ -385,7 +390,7 @@ public static class LivingBodies
         switch (word)
         {
             case "walk": rig.NpcGaitSpeed = speed; rig.NpcIdleClip = idle; break;
-            case "run": rig.NpcGaitSpeed = Remiris.Shared.Constants.LifePanicSpeed; rig.NpcIdleClip = idle; break;
+            case "run": rig.NpcGaitSpeed = Remiris.Shared.Constants.LifePanicSpeed * look.GetMeta(QuickMeta, 1f).AsSingle(); rig.NpcIdleClip = idle; break;
             case "work": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = string.IsNullOrEmpty(work) ? idle : work; break;
             case "cower": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = "HR_loco_crouch"; break;
             case "cry": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = "HR_EM_palm"; break;

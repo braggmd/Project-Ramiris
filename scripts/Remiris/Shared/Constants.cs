@@ -1890,4 +1890,16 @@ public static class Constants
     public const int SleepMinMinutes = 60;              // PROTOTYPE min: sleeping less than this from morning sleeps to the next one
     public const float WaitHealPerHour = 0.25f;         // PROTOTYPE share of max health back per hour waited (sleep heals fully)
     public const float CityStandingDrift = 2f;          // PROTOTYPE points a dawn: City standing drifts back toward Neutral
+
+    // ---- 12/29 body variety (Characters/PlayerBuild.cs, CrowdLooks): what a body's weight costs and buys
+    public const float BuildLevelsToFull = 10f;         // PROTOTYPE: skill levels to one side for a full light or heavy body
+    public const float BuildMusclePerPhysical = 0.006f; // PROTOTYPE: weight a Physical point adds
+    public const float BuildStepPerDay = 0.25f;         // PROTOTYPE: how far the body follows its training each day (1 = sturdy to heavy)
+    public const float BuildSpeedSpan = 0.06f;          // PROTOTYPE: move speed +/- share at a full light / heavy body
+    public const float BuildDodgeSpan = 0.12f;          // PROTOTYPE: dodge length +/- share
+    public const float BuildHeavySoak = 0.10f;          // PROTOTYPE: share of a blow a full heavy body shrugs off
+    public const float BuildLightFrail = 0.08f;         // PROTOTYPE: extra share a full light body takes
+    public const float BuildHeavyBlow = 0.08f;          // PROTOTYPE: extra melee damage at a full heavy body
+    public const float BuildAthleticsPerMagical = 0.0125f;   // PROTOTYPE: share of the weight's cost each Magical point takes away
+    public const float BuildAthleticsSuit = 0.3f;       // PROTOTYPE: the same from wearing the Flame suit
 }

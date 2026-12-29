@@ -208,7 +208,7 @@ public partial class SkillsPage : Control
         }
         int free = Remiris.Systems.Growth.Unspent;
         int fruit = Remiris.Systems.Growth.FruitFree;   // Design C (12/09 fold): a fruit a level for Oriid's tree
-        Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: skills learn x{Remiris.Systems.Growth.XpMult:0.00}, better prices";
+        Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: skills learn x{Remiris.Systems.Growth.XpMult:0.00}, better prices\n{Remiris.Characters.PlayerBuild.Line()}";
         PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;

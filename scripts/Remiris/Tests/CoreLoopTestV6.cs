@@ -34,6 +34,7 @@ public partial class CoreLoopTest
         if (TagOn("locklos")) await LockLineOfSightTest();
         if (TagOn("human")) await HumanTests();
         if (TagOn("human")) await SkinnedBodyTests();   // 12/13 rigged player body
+        if (TagOn("build")) await BuildTests();   // 12/29 body variety
         if (TagOn("lockdown")) await LockdownTests();
         if (TagOn("hints")) await HintTests();
         if (TagOn("campaign")) await CampaignTests();

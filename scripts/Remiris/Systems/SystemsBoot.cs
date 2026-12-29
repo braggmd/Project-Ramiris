@@ -11,7 +11,7 @@ public partial class SystemsBoot : Node
     public override void _Process(double delta)
     {
         _vitalsT -= (float)delta; if (_vitalsT > 0f) return; _vitalsT = 0.25f;
-        foreach (var n in GetTree().GetNodesInGroup("player")) if (n is Remiris.Player.PlayerController p) Growth.SyncVitals(p);
+        foreach (var n in GetTree().GetNodesInGroup("player")) if (n is Remiris.Player.PlayerController p) { Growth.SyncVitals(p); Remiris.Characters.PlayerBuild.Sync(p); }   // 12/29: the body follows training, a step a day
     }
 
     public override void _Ready()

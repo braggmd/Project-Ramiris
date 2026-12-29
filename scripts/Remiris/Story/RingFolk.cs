@@ -80,6 +80,23 @@ public partial class RingFolk : Node3D
         return f;
     }
 
+    // 12/29 body variety: the regulars wear the crowd's rigged bodies, each their own build and job outfit (DRAFT picks)
+    static readonly Dictionary<string, (string job, bool woman, int variant)> Bodies = new()
+    {
+        ["Hesper"] = ("lamp_trimmer", true, 0), ["Old Marn"] = ("bread_seller", false, 1), ["Ysolde"] = ("letter_runner", true, 2), ["Dace"] = ("guard", false, 3),
+        ["Perrin"] = ("guard", false, 4), ["Tam"] = ("sweeper", false, 5), ["Widow Ansel"] = ("stall_keeper", true, 0), ["Garrow"] = ("smith", false, 1),
+    };
+    static HumanRig Dress(Node3D body, Person p)
+    {
+        if (!SkinnedBody.On || !Bodies.TryGetValue(p.Name, out var b))
+            return HumanRig.MakeNpc(body, p.Role == "errand child" ? 1.3f : 1.72f, new HumanRig.Look { Shirt = p.Shirt, Pants = new Color("#2A2A30") });
+        var who = CrowdLooks.For(b.job, "lumen_ring", b.variant, b.woman);
+        who.Look.Shirt = p.Shirt; who.Look.CrowdKey += "|" + p.Name;   // their own colour, so their own mesh
+        var rig = HumanRig.MakeCrowd(body, who.Height, who.Look, who.Shape);
+        rig.NpcStride = who.Stride; rig.NpcArmAmp = who.ArmAmp; rig.NpcHunch = who.Hunch; rig.NpcSway = who.Sway; rig.NpcCarry = who.Carry; rig.NpcIdleClip = who.Idle;
+        return rig;
+    }
+
     static Vector3? Spot(Person p, DayPart part) => part switch { DayPart.Dawn => p.Dawn, DayPart.Day => p.Day, DayPart.Dusk => p.Dusk, _ => p.Night };
 
     public override void _EnterTree() => Instance = this;
@@ -91,7 +108,7 @@ public partial class RingFolk : Node3D
         {
             var body = new Node3D { Name = "Folk_" + p.Name.Replace(" ", "") };
             AddChild(body);
-            var rig = HumanRig.MakeNpc(body, p.Role == "errand child" ? 1.3f : 1.72f, new HumanRig.Look { Shirt = p.Shirt, Pants = new Color("#2A2A30") });
+            var rig = Dress(body, p);
             body.AddChild(new Label3D
             {
                 Text = $"{p.Name}\n{p.Role}",

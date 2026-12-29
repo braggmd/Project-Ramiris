@@ -79,7 +79,7 @@ public partial class CoreLoopTest
         bool kid = Mathf.IsEqualApprox(rig.Head.Scale.X, Constants.HumanChildHeadScale) && P.GetNode<Node3D>("Visual").Scale.X < 0.8f;
         P.SetChildMode(false);
         await Frames(5);
-        bool adultBack = Mathf.IsEqualApprox(rig.Head.Scale.X, 1f);
+        bool adultBack = Mathf.IsEqualApprox(rig.Head.Scale.X, rig.Skinned?.Shape.Head ?? 1f);
         Check(kid && adultBack, "human the child is the same rig at child scale with a bigger head; the adult head returns after",
             $"kid head={kid} adult head back={adultBack}", "human");
         ReleaseAll();

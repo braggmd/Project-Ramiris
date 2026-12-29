@@ -323,9 +323,9 @@ public static class Growth
         Dress?.Invoke(p, WornOf(p.Seat));   // the armour's look, every time (a wear, a load, a seat joining)
         if (p.Health == null || p.Combat == null || !_applied.Add(p.GetInstanceId())) return;
         var dmg = p.Combat.ExtraDamageMult;
-        p.Combat.ExtraDamageMult = () => (dmg?.Invoke() ?? 1f) * StatDamageMult(p.Combat.Weapon);
+        p.Combat.ExtraDamageMult = () => (dmg?.Invoke() ?? 1f) * StatDamageMult(p.Combat.Weapon) * Remiris.Characters.PlayerBuild.MeleeOf(p);
         var inc = p.Health.IncomingMultiplier;
-        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - GuardOf(p.Seat));
+        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - GuardOf(p.Seat)) * Remiris.Characters.PlayerBuild.IncomingOf(p);
     }
 
     // ---------------------------------------------------------------- trust payoffs

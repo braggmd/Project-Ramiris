@@ -24,6 +24,8 @@ public static class CrowdLooks
         public bool Woman, Old, Young;
         // the walk
         public float Speed = 1.4f, Stride = 1f, ArmAmp = 1f, Hunch;
+        /// <summary>12/29: the roll of a heavy walk (rad), and how fast they can run (1 = the usual panic run).</summary>
+        public float Sway, Quick = 1f;
         public int Carry;
         public string Idle, Work;
     }
@@ -76,7 +78,7 @@ public static class CrowdLooks
     static readonly string[] WomenHair = { "pinned", "tied", "long", "pinned" };
 
     /// <summary>A townsperson for a job in a district. Deterministic in (job, district, seed).</summary>
-    public static Person For(string job, string district, int seed)
+    public static Person For(string job, string district, int seed, bool? woman = null)
     {
         string cls = ClassOf(job);
         int variant = ((seed % Variants) + Variants) % Variants;
@@ -85,6 +87,7 @@ public static class CrowdLooks
         var w = new RandomNumberGenerator { Seed = (ulong)((uint)seed * 2654435761u + 7) };
         var p = new Person { Class = cls };
         p.Woman = cls switch { "guard" => r.Randf() < 0.25f, "porter" or "smith" => r.Randf() < 0.15f, "servant" => r.Randf() < 0.6f, _ => r.Randf() < 0.45f };
+        if (woman is { } wm) p.Woman = wm;   // a named person: who they are is known
         float age = r.Randf();
         p.Old = cls is not "guard" and not "runner" and not "flame" && age < 0.2f;
         p.Young = !p.Old && age > 0.75f;
@@ -128,29 +131,24 @@ public static class CrowdLooks
             Age = p.Old ? r.RandfRange(0.7f, 1f) : p.Young ? 0f : r.RandfRange(0f, 0.35f),
             Stubble = !p.Woman && look.Beard == null && cls is "porter" or "smith" or "beggar" or "farm" ? r.RandfRange(0.2f, 0.45f) : 0f,
         };
-        // the build
-        var b = p.Woman ? BodyShape.Slight : cls switch
+        // the build (12/29: dealt, not rolled, so the few variants of a job always differ in body)
+        var type = TypeFor(cls, p.Woman, variant + Hash(job + "|" + district) % Variants);
+        float girth = r.RandfRange(-0.05f, 0.06f);
+        p.Shape = type.Shape.Tuned($"{type.Shape.Id}~{job}~{district}~{variant}", x =>
         {
-            "porter" or "smith" => r.Randf() < 0.5f ? BodyShape.Heavy : BodyShape.Sturdy,
-            "guard" => BodyShape.Sturdy,
-            "runner" or "flame" => BodyShape.Athletic,
-            "beggar" or "sweeper" => r.Randf() < 0.5f ? BodyShape.Draft : BodyShape.Athletic,
-            "noble" => r.Randf() < 0.4f ? BodyShape.Heavy : BodyShape.Sturdy,
-            _ => r.Randf() < 0.3f ? BodyShape.Heavy : r.Randf() < 0.5f ? BodyShape.Sturdy : BodyShape.Athletic,
-        };
-        float girth = r.RandfRange(-0.08f, 0.1f);
-        p.Shape = b.Tuned($"{b.Id}~{job}~{district}~{variant}", x =>
-        {
-            x.Waist *= 1f + girth * (p.Old ? 1.6f : 1f); x.Chest *= 1f + girth * 0.5f;
-            if (p.Old) { x.Limb *= 0.92f; x.NeckLen *= 0.9f; }
-            if (p.Young) { x.Head *= 1.04f; x.Waist *= 0.95f; }
+            x.Waist *= 1f + girth; x.Chest *= 1f + girth * 0.5f;
+            if (p.Old) { x.Limb *= 0.93f; x.NeckLen *= 0.9f; }
+            if (p.Young) { x.Head *= 1.03f; x.Waist *= 0.96f; }
         });
-        look.CrowdKey = $"{job}|{district}|{variant}";
+        look.CrowdKey = $"{job}|{district}|{variant}" + (woman is { } kw ? kw ? "|w" : "|m" : "");
         p.Look = look;
         // height and walk: the whole seed
-        p.Height = (p.Woman ? w.RandfRange(1.56f, 1.72f) : w.RandfRange(1.66f, 1.88f)) - (p.Old ? 0.04f : 0f);
-        p.Speed = (p.Old ? w.RandfRange(0.85f, 1.1f) : cls == "runner" ? w.RandfRange(1.7f, 2.1f) : w.RandfRange(1.2f, 1.55f));
-        p.Stride = w.RandfRange(0.88f, 1.12f) * (p.Woman ? 0.94f : 1f) * (p.Old ? 0.85f : 1f);
+        p.Height = (p.Woman ? w.RandfRange(1.58f, 1.7f) : w.RandfRange(1.7f, 1.83f)) + type.Taller - (p.Old ? 0.04f : 0f);
+        p.Speed = (p.Old ? w.RandfRange(0.85f, 1.1f) : cls == "runner" ? w.RandfRange(1.7f, 2.1f) : w.RandfRange(1.2f, 1.55f)) * type.Pace;
+        p.Speed = Mathf.Max(p.Speed, 0.78f);
+        p.Stride = w.RandfRange(0.92f, 1.08f) * (p.Woman ? 0.94f : 1f) * (p.Old ? 0.85f : 1f) * type.Stride;
+        p.Sway = type.Sway;
+        p.Quick = Mathf.Clamp(type.Pace * (p.Old ? 0.85f : 1f), 0.75f, 1.15f);
         p.ArmAmp = cls is "noble" or "guard" ? w.RandfRange(0.5f, 0.8f) : w.RandfRange(0.8f, 1.25f);
         p.Hunch = p.Old ? w.RandfRange(0.12f, 0.28f) : cls is "beggar" or "porter" ? w.RandfRange(0.05f, 0.14f) : cls == "noble" ? -0.04f : w.RandfRange(-0.02f, 0.05f);
         p.Carry = cls switch
@@ -178,6 +176,40 @@ public static class CrowdLooks
             "scholar" or "clerk" => "HR_ID_browse", "noble" => "HR_EM_laugh", _ => "HR_ID_browse",
         };
         return p;
+    }
+
+    /// <summary>12/29 body variety: a body type and what it does to the walk. Pace and stride multiply, Taller is metres.</summary>
+    public sealed record BodyType(BodyShape Shape, float Pace, float Stride, float Taller, float Sway);
+    static readonly BodyType
+        Stout = new(BodyShape.Stout, 0.76f, 0.82f, -0.05f, 0.075f), Burly = new(BodyShape.Burly, 0.92f, 1.0f, 0.1f, 0.045f),
+        Lanky = new(BodyShape.Lanky, 1.14f, 1.16f, 0.13f, 0f), Gaunt = new(BodyShape.Gaunt, 0.98f, 0.94f, -0.02f, 0f),
+        Stocky = new(BodyShape.Stocky, 1.0f, 0.84f, -0.12f, 0.035f), Fit = new(BodyShape.Athletic, 1.12f, 1.04f, 0f, 0f),
+        Plain = new(BodyShape.Sturdy, 1.0f, 1.0f, 0f, 0f), Heavyset = new(BodyShape.Heavy, 0.86f, 0.92f, 0.03f, 0.05f),
+        Matron = new(BodyShape.Matron, 0.8f, 0.84f, -0.03f, 0.065f), Curvy = new(BodyShape.Curvy, 1.0f, 0.96f, 0f, 0.03f),
+        Willow = new(BodyShape.Willow, 1.12f, 1.12f, 0.1f, 0f), Strong = new(BodyShape.Strong, 1.04f, 1.0f, 0.05f, 0.015f),
+        Slight = new(BodyShape.Slight, 1.06f, 0.96f, -0.04f, 0f), Thin = new(BodyShape.Gaunt, 1.04f, 0.94f, -0.05f, 0f);
+    // one hand of six a class: neighbours in the hand are opposites, so any two or three people of a job already differ
+    static readonly BodyType[]
+        TownMen = { Stout, Lanky, Plain, Stocky, Gaunt, Heavyset }, TownWomen = { Matron, Willow, Curvy, Strong, Slight, Thin },
+        LabourMen = { Burly, Stocky, Lanky, Heavyset, Plain, Fit }, LabourWomen = { Strong, Matron, Willow, Strong, Curvy, Slight },
+        GuardMen = { Plain, Burly, Fit, Stocky, Lanky, Heavyset }, GuardWomen = { Strong, Willow, Strong, Slight, Curvy, Strong },
+        QuickMen = { Fit, Lanky, Gaunt, Fit, Stocky, Lanky }, QuickWomen = { Slight, Willow, Strong, Slight, Curvy, Willow },
+        PoorMen = { Gaunt, Lanky, Plain, Gaunt, Stocky, Gaunt }, PoorWomen = { Thin, Slight, Matron, Thin, Willow, Slight },
+        RichMen = { Stout, Lanky, Heavyset, Plain, Stout, Fit }, RichWomen = { Matron, Willow, Curvy, Slight, Matron, Willow };
+
+    /// <summary>The body a class deals to its <paramref name="k"/>th person.</summary>
+    public static BodyType TypeFor(string cls, bool woman, int k)
+    {
+        var hand = cls switch
+        {
+            "porter" or "smith" or "farm" => woman ? LabourWomen : LabourMen,
+            "guard" => woman ? GuardWomen : GuardMen,
+            "runner" or "flame" => woman ? QuickWomen : QuickMen,
+            "beggar" or "sweeper" => woman ? PoorWomen : PoorMen,
+            "noble" => woman ? RichWomen : RichMen,
+            _ => woman ? TownWomen : TownMen,
+        };
+        return hand[(k % hand.Length + hand.Length) % hand.Length];
     }
 
     static int Hash(string s)

@@ -62,6 +62,8 @@ public partial class ParkourMovement : Node
     public bool IsSprinting { get; private set; }
     public bool SprintAllowed = true;
     public float SpeedMultiplier = 1f;
+    /// <summary>12/29: the dodge's length for the body's weight (PlayerBuild).</summary>
+    public float DodgeMultiplier = 1f;
     public float JumpMultiplier = 1f;
     public float GravityMultiplier = 1f;   // e.g. operator weight while their own hill stands; Resonant Embodied float
     /// <summary>v5 Embodied: Electrostatic / Luminous wall-run has no timer and no sink (you stay on the wall).</summary>
@@ -253,7 +255,7 @@ public partial class ParkourMovement : Node
         if (_dodgeT > 0f)
         {   // v5.7 slide dodge: fixed direction and speed, no steering
             _dodgeT -= d;
-            var dv = _dodgeDir * LiveTuning.DodgeSpeed;
+            var dv = _dodgeDir * LiveTuning.DodgeSpeed * DodgeMultiplier;
             vel.X = dv.X; vel.Z = dv.Z;
             if (!onFloor) vel.Y -= Constants.Gravity * GravityMultiplier * d;
             _body.Velocity = vel; _body.MoveAndSlide();

@@ -44,12 +44,14 @@ public partial class CoreLoopTest
         var a0 = new float[HumanRig.Joint.Count];
         Vector3 fl0 = default, fr0 = default, rp0 = default, rr0 = default, h0 = default, h1 = default;
         float pl0 = 0f, pr0 = 0f, standHip = float.NaN;
-        bool have = false; int hn = 0, steps0 = rig.Steps;
+        bool have = false; int hn = 0;
+        float cycle = 0f, phase0 = rig.GaitPhase;   // steps as a fraction (half a cycle each): whole steps in a one-second window read 4 or 5 by luck of the start
         float speedSum = 0f;
         for (int f = 0; f < frames; f++)
         {
             each?.Invoke(f);
             await Frame();
+            cycle += Mathf.Abs(Mathf.AngleDifference(phase0, rig.GaitPhase)); phase0 = rig.GaitPhase;
             if (f < skip) continue;
             var xf = sk.GlobalTransform;
             var fl = xf * sk.GetBoneGlobalPose(SkinnedBody.BFootL).Origin;
@@ -92,7 +94,7 @@ public partial class CoreLoopTest
             speedSum += new Vector2(P.Velocity.X, P.Velocity.Z).Length();
         }
         seg.Speed = seg.Frames > 0 ? speedSum / seg.Frames : 0f;
-        seg.StepRate = frames > skip ? (rig.Steps - steps0) / (frames / 60f) : 0f;
+        seg.StepRate = frames > skip ? cycle / Mathf.Pi / (frames / 60f) : 0f;
         return seg;
     }
 

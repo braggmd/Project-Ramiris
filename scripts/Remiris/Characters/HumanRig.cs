@@ -75,6 +75,7 @@ public partial class HumanRig : Node3D
         rig._p = p;
         rig._visual = vis;
         vis.AddChild(rig);
+        if (p.Seat != 0) rig._shape = BodyShape.Sturdy;   // 12/29: training shapes seat 1's body only
         rig.Build();
         return rig;
     }
@@ -153,6 +154,8 @@ public partial class HumanRig : Node3D
     public float NpcGaitSpeed = -1f;
     /// <summary>Stride length and arm swing (1 = the default walk), and a forward stoop in radians (the old, the tired).</summary>
     public float NpcStride = 1f, NpcArmAmp = 1f, NpcHunch;
+    /// <summary>12/29: a heavy body rolls from foot to foot as it walks (radians of side-to-side sway).</summary>
+    public float NpcSway;
     /// <summary>Standing still: a looping clip (browse, lean and wait, warm hands, nods), at this rate and phase.</summary>
     public string NpcIdleClip; public float NpcIdleRate = 1f, NpcIdlePhase;
     /// <summary>Arms while walking or standing: 0 free, 1 hands behind the back, 2 a load on the right shoulder,
@@ -171,7 +174,7 @@ public partial class HumanRig : Node3D
         // 12/13 lane C: the Veiled Flame armor lives on the rigged body, so Flame members wear it (other folk keep the pieces)
         rig._noBody = SkinnedBody.On && look != null && (look.Flame != null || look.FlameCloak > 0 || look.Cast != null);
         // 12/13: the named cast wear the rigged body too, each in their own build (BodyShape.ForCast)
-        if (rig._noBody && look.Cast != null) rig._shape = BodyShape.ForCast(look.Cast);
+        if (rig._noBody) rig._shape = BodyShape.ForCast(look.Cast) ?? BodyShape.Sturdy;   // 12/29: never the player's own (changing) build
         rig.Build(look);
         return rig;
     }
@@ -473,6 +476,20 @@ public partial class HumanRig : Node3D
     {
         if (Skinned == null) return;
         Skinned.Rebuild(PlayerLook(_shape ?? BodyShape.Current, PlayerFlameNow));
+    }
+
+    /// <summary>12/29 body variety: the player's rigged body in other proportions (training, PlayerBuild). Weapons, orbs and
+    /// props stay on the joints; the shirt keeps its material; worn armour is put on the new skeleton. No-op when it is
+    /// already this shape.</summary>
+    public bool Reshape(BodyShape shape)
+    {
+        if (_p == null || Skinned == null || shape == null || Skinned.Shape.Id == shape.Id) return false;
+        var old = Skinned;
+        RemoveChild(old);
+        Skinned = SkinnedBody.Make(this, PlayerLook(shape, PlayerFlameNow), old.ShirtMaterial, shape);
+        old.QueueFree();
+        Remiris.Systems.Growth.Dress?.Invoke(_p, Remiris.Systems.Growth.WornOf(_p.Seat));
+        return true;
     }
 
     static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
@@ -846,7 +863,7 @@ public partial class HumanRig : Node3D
         // squash compensation: crouch / prone shrink Visual's Y. The rig poses instead of squashing.
         float sq = _visual.Scale.X > 0.0001f ? _visual.Scale.Y / _visual.Scale.X : 1f;
         Scale = new Vector3(1f, prone ? 1f : 1f / Mathf.Max(0.2f, sq), 1f);
-        Head.Scale = Vector3.One * (_p.ChildMode ? Constants.HumanChildHeadScale : 1f);
+        Head.Scale = Vector3.One * (_p.ChildMode ? Constants.HumanChildHeadScale : Skinned?.Shape.Head ?? 1f);   // 12/29: the build's own head size (it was reset to 1)
 
         // gait phase: advances with ground distance; backwards walking plays the cycle in reverse
         // body feel 12/16: standing-up gaits take their stride from a step rate (GaitShape); crouch, crawl and walls keep the old one
@@ -1099,6 +1116,12 @@ public partial class HumanRig : Node3D
                 for (int i = 0; i < Joint.Count; i++) if (!float.IsNaN(_s0[i])) _target[i] = _s0[i];
                 if (ic.RootY != null) _rootPosT = new Vector3(0f, RootYAt(ic, Mathf.PosMod(_t * NpcIdleRate + NpcIdlePhase, ic.Length)), 0f);
             }
+        }
+        if (NpcSway != 0f && walkN > 0f)
+        {
+            _rootRotT.Z += s * NpcSway * walkN;
+            Set(Joint.SpineZ, _target[Joint.SpineZ] - s * NpcSway * 0.8f * walkN);
+            Set(Joint.ShLZ, _target[Joint.ShLZ] - NpcSway * walkN); Set(Joint.ShRZ, _target[Joint.ShRZ] + NpcSway * walkN);
         }
         if (NpcHunch != 0f) { Set(Joint.SpineX, _target[Joint.SpineX] - NpcHunch); Set(Joint.HeadX, _target[Joint.HeadX] + NpcHunch * 0.6f); }
         switch (NpcCarry)

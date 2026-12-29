@@ -358,9 +358,10 @@ public partial class HumanRig
         float ahead = half * (1f - Constants.GaitStanceShift), heel = Constants.GaitHeelLift * Mathf.Clamp(half / 0.3f, 0f, 1f);
         float h0 = Mathf.Sqrt(top * top - ahead * ahead);                 // hip height at touch-down (leg nearly straight)
         float pace = Mathf.Clamp((hs - 1f) / Mathf.Max(1f, Constants.SprintSpeed - 1f), 0f, 1f);
-        float lift = Mathf.Lerp(Constants.GaitLiftWalk, Constants.GaitLiftSprint, pace * pace), trail = Mathf.Lerp(0.02f, Constants.GaitTrailSprint, pace);
+        float size = Mathf.Clamp(len / (ThighLen + ShinLen), 0.7f, 1.2f);   // shorter legs lift and rise less (12/29 body variety)
+        float lift = size * Mathf.Lerp(Constants.GaitLiftWalk, Constants.GaitLiftSprint, pace * pace), trail = Mathf.Lerp(0.02f, Constants.GaitTrailSprint, pace);
         // the hips: one height for both legs (at most one is planted)
-        float h = h0 + FlightArc() * Constants.GaitFlightRise * (1f - 2f * _duty);
+        float h = h0 + FlightArc() * size * Constants.GaitFlightRise * (1f - 2f * _duty);
         float cs = _legCL < _duty ? _legCL : _legCR < _duty ? _legCR : -1f;
         if (cs >= 0f) h = h0 - Constants.GaitStanceDip * Mathf.Sin(Mathf.Pi * cs / _duty) * Mathf.Clamp(half / 0.3f, 0f, 1f);
         foreach (var (c, th, kn) in new[] { (_legCL, Joint.ThLX, Joint.KnL), (_legCR, Joint.ThRX, Joint.KnR) })

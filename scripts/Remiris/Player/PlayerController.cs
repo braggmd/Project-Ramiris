@@ -884,6 +884,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             Movement.SpeedMultiplier = AfflictionSpeedMult * HoldSpeedMult * Embodied.SpeedMult * Combat.Profile.MobilityMult * Temperature.SpeedMult * (ChildMode ? StealthTuning.ChildSpeedMult : 1f)
                 * (ChildMode && IsBlocking ? StealthTuning.BlockMoveMult : 1f) * (CorruptedT > 0f ? StealthTuning.CorruptedSlowMult : 1f) * Remiris.World.Ground.PlayerSpeedAt(GlobalPosition);   // v6 mud
+            Movement.SpeedMultiplier *= Remiris.Characters.PlayerBuild.SpeedOf(this); Movement.DodgeMultiplier = Remiris.Characters.PlayerBuild.DodgeOf(this);   // 12/29: the body's weight
             // v5.7 Defense: forward x0.90, backward / sideways x1.20 (Constants)
             Movement.DirectionalSpeed = InCombat && Combat.Guard == Guard.Defense
                 ? v => v.Y < -0.2f && Mathf.Abs(v.Y) >= Mathf.Abs(v.X) ? Constants.DefenseForwardMult : v.LengthSquared() > 0.01f ? Constants.DefenseBackSideMult : 1f

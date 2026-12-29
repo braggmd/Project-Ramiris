@@ -624,11 +624,12 @@ public partial class SkinnedBody : Node3D
             R(new(0, 0.885f, 0.005f), 0.152f * hp, 0.094f * hp, 0.11f * hp, BHips),
             R(new(0, 0.95f, 0.005f), 0.156f * wa, 0.097f * wa, 0.107f * wa, BHips),
         }, 20, true, false);
+        float hem = vest ? 0f : 0.062f;   // 12/29: a plain shirt is tucked in at the belt; a waistcoat hangs over it
         Loft(coat, new[]
         {
-            R(new(0, 0.872f, 0.004f), 0.158f * hp, 0.1f * hp, 0.114f * hp, BHips),
-            R(new(0, 0.878f, 0.004f), 0.166f * hp, 0.106f * hp, 0.12f * hp, BHips),
-            R(new(0, 0.92f, 0.004f), 0.166f * Mathf.Lerp(hp, wa, 0.3f), 0.106f * hp, 0.118f * hp, BHips),
+            R(new(0, 0.872f + hem, 0.004f), 0.158f * hp, 0.1f * hp, 0.114f * hp, BHips),
+            R(new(0, 0.878f + hem, 0.004f), 0.166f * Mathf.Lerp(hp, wa, vest ? 0f : 0.35f), 0.106f * hp, 0.12f * hp, BHips),
+            R(new(0, Mathf.Max(0.92f, 0.885f + hem), 0.004f), 0.166f * Mathf.Lerp(hp, wa, 0.3f), 0.106f * hp, 0.118f * hp, BHips),
             R(new(0, 1.00f, 0.004f), 0.16f * wa, 0.104f * wa, 0.112f * wa, BHips, BSpine, 0.5f),
             R(new(0, 1.10f, 0.004f), 0.152f * wa, 0.104f * wa, 0.106f * wa, BSpine),
             R(new(0, 1.20f, 0.004f), 0.166f * cw, 0.116f * ch, 0.11f * ch, BSpine, BChest, 0.5f),
@@ -642,7 +643,7 @@ public partial class SkinnedBody : Node3D
         {
             int st = linen.V.Count;
             float[] ys = { 1.22f, 1.31f, 1.40f, 1.48f }; float[] hw = { 0.012f, 0.035f, 0.05f, 0.045f };
-            float[] zs = { -0.115f * wa - 0.004f, -0.127f * ch - 0.004f, -0.12f * ch - 0.004f, -0.1f - 0.004f };
+            float[] zs = { -0.119f * ch - 0.005f, -0.127f * ch - 0.005f, -0.119f * ch - 0.006f, -0.1f * cw - 0.004f };
             for (int i = 0; i < ys.Length; i++)
             {
                 int bone = ys[i] < 1.25f ? BSpine : BChest;
@@ -669,7 +670,7 @@ public partial class SkinnedBody : Node3D
         // belt and buckle
         Loft(leather, new[]
         {
-            R(new(0, 0.935f, 0.004f), 0.176f * hp, 0.112f * hp, 0.126f * hp, BHips),
+            R(new(0, 0.935f, 0.004f), 0.176f * Mathf.Lerp(hp, wa, 0.35f), 0.112f * hp, 0.126f * hp, BHips),
             R(new(0, 0.975f, 0.004f), 0.168f * wa, 0.11f * wa, 0.118f * wa, BHips),
         }, 20, false, false);
         Box(brass, new(0, 0.955f, -0.112f * hp - 0.006f), new(0.024f, 0.018f, 0.006f), BHips);
@@ -688,8 +689,8 @@ public partial class SkinnedBody : Node3D
         }, 14, false, false);
         if (openFront)
         {
-            Box(cloth, new(0, 1.49f, -0.072f), new(0.034f, 0.026f, 0.014f), BNeck);
-            Box(cloth, new(0, 1.445f, -0.082f), new(0.018f, 0.035f, 0.008f), BChest, new Basis(Vector3.Right, 0.15f));
+            Box(cloth, new(0, 1.49f, -0.062f * nk - 0.012f), new(0.034f, 0.026f, 0.014f), BNeck);
+            Box(cloth, new(0, 1.445f, -0.1f * cw - 0.004f), new(0.018f, 0.035f, 0.008f), BChest, new Basis(Vector3.Right, 0.15f));
         }
 
         // ---- arms: linen sleeves, coat-cloth cuffs, hands
@@ -698,7 +699,7 @@ public partial class SkinnedBody : Node3D
             float x = ShoulderHalfW * s;
             Loft(sleeve, new[]
             {
-                R(new(x - 0.012f * s, 1.5f, 0.004f), 0.042f * lb, 0.042f * lb, 0.042f * lb, cl, ua, 0.15f),
+                R(new(x - 0.03f * s, 1.497f, 0.004f), 0.034f * lb, 0.038f * lb, 0.038f * lb, cl, ua, 0.15f),
                 R(new(x + 0.004f * s, 1.455f, 0.0f), 0.06f * lb, 0.06f * lb, 0.06f * lb, ua, cl, 0.35f),
                 R(new(x + 0.004f * s, 1.35f, 0.0f), 0.058f * lb, 0.058f * lb, 0.058f * lb, ua),
                 R(new(x, 1.25f, 0.0f), 0.052f * lb, 0.052f * lb, 0.052f * lb, ua),
@@ -762,9 +763,15 @@ public partial class SkinnedBody : Node3D
         foreach (var (s, ul, ll, ft, to) in new[] { (-1f, BUpperLegL, BLowerLegL, BFootL, BToesL), (1f, BUpperLegR, BLowerLegR, BFootR, BToesR) })
         {
             float x = HipHalfW * s;
+            // 12/29: the top of the thigh meets the hip (it stood out past the belt like a shelf on the thicker builds)
+            float hipR = Mathf.Clamp(0.166f * hp + 0.018f - (0.101f + 0.5f * HipHalfW * (hp * sh.Stance - 1f)), 0.05f, 0.086f * hp * th);
+            if (look.Skirt != null) hipR *= 0.8f;   // under a skirt: the striding thigh stays inside it
+            float bootR = Mathf.Min(lb, sh.Boot * 1.04f);   // the cloth goes into the boot, not over it
             Loft(trousers, new[]
             {
-                R(new(x + 0.006f * s, 0.9f, 0.005f), 0.086f * hp * th, 0.088f * hp * th, 0.092f * hp * th, BHips, ul, 0.5f),
+                R(new(x + 0.002f * s, 0.94f, 0.005f), hipR * 0.72f, 0.074f * hp, 0.078f * hp, BHips, ul, 0.4f),
+                R(new(x + 0.006f * s, 0.9f, 0.005f), hipR, 0.088f * hp * Mathf.Lerp(1f, th, 0.5f), 0.094f * hp * Mathf.Lerp(1f, th, 0.5f), BHips, ul, 0.5f),
+                R(new(x + 0.005f * s, 0.855f, 0.004f), Mathf.Lerp(hipR, 0.08f * th, 0.62f) + 0.002f, 0.084f * Mathf.Lerp(1f, th, 0.8f), 0.089f * Mathf.Lerp(1f, th, 0.8f), ul, BHips, 0.2f),
                 R(new(x + 0.004f * s, 0.8f, 0.004f), 0.08f * th, 0.08f * th, 0.084f * th, ul),
                 R(new(x, 0.66f, 0.0f), 0.068f * th, 0.068f * th, 0.07f * th, ul),
                 R(new(x, 0.55f, -0.002f), 0.06f * lb, 0.062f * lb, 0.058f * lb, ul, ll, 0.2f),
@@ -773,10 +780,10 @@ public partial class SkinnedBody : Node3D
                 R(new(x, 0.495f, 0.0f), 0.057f * lb, 0.06f * lb, 0.05f * lb, ul, ll, 0.55f),
                 R(new(x, 0.475f, 0.0f), 0.056f * lb, 0.058f * lb, 0.055f * lb, ll, ul, 0.3f),
                 // stacked folds where the trousers go into the boot
-                R(new(x, 0.43f, 0.0f), 0.058f * lb, 0.06f * lb, 0.06f * lb, ll),
-                R(new(x, 0.415f, 0.0f), 0.055f * lb, 0.056f * lb, 0.056f * lb, ll),
-                R(new(x, 0.4f, 0.0f), 0.059f * lb, 0.06f * lb, 0.061f * lb, ll),
-                R(new(x, 0.38f, 0.0f), 0.054f * lb, 0.054f * lb, 0.058f * lb, ll),
+                R(new(x, 0.43f, 0.0f), 0.058f * bootR, 0.06f * bootR, 0.06f * bootR, ll),
+                R(new(x, 0.415f, 0.0f), 0.055f * bootR, 0.056f * bootR, 0.056f * bootR, ll),
+                R(new(x, 0.4f, 0.0f), 0.059f * bootR, 0.06f * bootR, 0.061f * bootR, ll),
+                R(new(x, 0.38f, 0.0f), 0.054f * bootR, 0.054f * bootR, 0.058f * bootR, ll),
             }, 16, false, false);
             float bt = sh.Boot;
             Loft(leatherWorn, new[]
@@ -844,7 +851,7 @@ public partial class SkinnedBody : Node3D
         CastKit(look, sh, surfs);
         if (_crowd) CrowdHead(look, sh, surfs);
         if (look.Flame != null || look.FlameCloak > 0) FlameKit(look, sh, surfs);
-        foreach (var x in surfs) Warp(x);
+        foreach (var x in surfs) { Swell(x); Warp(x); }
 
         // ---- commit: the shirt on its own surface (it swaps tints), the rest merged with vertex colours
         var am = new ArrayMesh();
@@ -893,6 +900,47 @@ public partial class SkinnedBody : Node3D
         Mesh.Skeleton = Mesh.GetPathTo(Skeleton);
         VertexCount = 0; foreach (var s in surfs) VertexCount += s.V.Count;
         if (_shirtSurface >= 0 && _shirt != null) Mesh.SetSurfaceOverrideMaterial(_shirtSurface, _shirt);
+    }
+
+    /// <summary>12/29 body variety: how far the belly and the bust push a torso point forward (m) at (x, y) of the base
+    /// frame. <paramref name="hang"/>: cloth on the tail bones falls from the belly's edge instead of tucking back under it.</summary>
+    float SwellAt(float x, float y, bool hang)
+    {
+        static float Bell(float d, float s) => Mathf.Exp(-d * d / (2f * s * s));
+        float b = 0f;
+        if (Shape.Belly > 0f)
+        {
+            float f = y >= 1.05f ? Bell(y - 1.05f, 0.115f) : Bell(y - 1.05f, 0.085f);
+            if (hang && y < 1.0f) f = Mathf.Max(f, 0.8f * Mathf.Clamp((y - 0.1f) / 0.9f, 0f, 1f));
+            b += Shape.Belly * f * Bell(x, 0.16f);
+        }
+        if (Shape.Bust > 0f) b += Shape.Bust * Bell(y - 1.3f, 0.06f) * Bell(Mathf.Max(0f, Mathf.Abs(x) - 0.055f), 0.055f);
+        return b;
+    }
+
+    /// <summary>12/29 body variety: round the front of the torso out (Belly, Bust) through every layer at once, so any
+    /// outfit, apron, belt or plate sits on the body under it. Runs in the base frame, before <see cref="Warp"/>.</summary>
+    void Swell(Surf s)
+    {
+        if (Shape.Belly <= 0f && Shape.Bust <= 0f) return;
+        for (int i = 0; i < s.V.Count; i++)
+        {
+            int b0 = s.B[i * 4], b1 = s.W[i * 4 + 1] > 0f ? s.B[i * 4 + 1] : b0;
+            bool hang = b0 is BTailL or BTailR || b1 is BTailL or BTailR;
+            if (!(hang || b0 is BHips or BSpine or BChest)) continue;
+            var v = s.V[i];
+            float front = Mathf.Clamp((0.02f - v.Z) / 0.09f, 0f, 1f);   // the back stays, the sides carry a little
+            if (front <= 0f) continue;
+            front = front * front * (3f - 2f * front);
+            const float e = 0.01f;
+            float d = SwellAt(v.X, v.Y, hang);
+            float dx = (SwellAt(v.X + e, v.Y, hang) - SwellAt(v.X - e, v.Y, hang)) / (2f * e) * front;
+            float dy = (SwellAt(v.X, v.Y + e, hang) - SwellAt(v.X, v.Y - e, hang)) / (2f * e) * front;
+            s.V[i] = v with { Z = v.Z - d * front };
+            var n = s.N[i];
+            n = new Vector3(n.X + dx * n.Z, n.Y + dy * n.Z, n.Z);   // the normal of z' = z - d(x, y)
+            if (n.LengthSquared() > 1e-8f) s.N[i] = n.Normalized();
+        }
     }
 
     /// <summary>Re-proportion the modelled mesh (base frame) to this body's bones: each vertex goes with its bones, limb
@@ -1074,7 +1122,7 @@ public partial class SkinnedBody : Node3D
 
     /// <summary>Half-width and half-depth that clear both thighs at the hip (the skirts and long coats start out from here).</summary>
     static (float rx, float rz) HipClear(BodyShape sh) =>
-        (HipHalfW * sh.Hip * sh.Stance + 0.006f + 0.088f * sh.Hip * sh.Thigh + 0.012f, 0.094f * sh.Hip * sh.Thigh + 0.03f);
+        (HipHalfW * sh.Hip * sh.Stance + 0.004f + 0.08f * sh.Thigh + 0.016f, 0.094f * sh.Hip * Mathf.Lerp(1f, sh.Thigh, 0.6f) + 0.03f);
 
     void CastKit(HumanRig.Look look, BodyShape sh, List<Surf> surfs)
     {
@@ -1096,16 +1144,15 @@ public partial class SkinnedBody : Node3D
         // a skirt (or a coat's skirts) from the waist down: two halves on the tail bones, so a stride opens a slit
         void Skirt(Surf m, float bottom, float flare, float a0 = 0f, float a1 = Mathf.Pi, float top = 0.975f, float extra = 0f)
         {
+            if (a1 >= Mathf.Pi - 0.001f) { a0 -= 0.12f; a1 += 0.24f; }   // 12/29: a closed skirt's halves overlap, front and back
             foreach (var (s, tail) in new[] { (-1f, BTailL), (1f, BTailR) })
-                Wrap(m, Steps(top, bottom, 10), a0 * s, a1 * s, 13, y =>
+                Wrap(m, Steps(top, bottom, 12), a0 * s, a1 * s, 15, y =>
                 {
-                    if (y >= 0.9f)
-                    {
-                        float k = Mathf.Clamp((y - 0.9f) / 0.075f, 0f, 1f);
-                        return (Mathf.Lerp(hx0, 0.172f * wa + 0.008f, k) + extra, Mathf.Lerp(hz0, 0.116f * wa + 0.008f, k) + extra, 0.006f);
-                    }
-                    float u = Mathf.Clamp((0.9f - y) / (0.9f - bottom), 0f, 1f);
-                    return (hx0 + flare * u + extra, hz0 + flare * 0.8f * u + extra, 0.006f);
+                    // 12/29: out over the hip in one curve (it stepped out flat below the belt on wide hips)
+                    float k = Mathf.Clamp((y - 0.8f) / 0.175f, 0f, 1f), u = Mathf.Clamp((0.9f - y) / (0.9f - bottom), 0f, 1f), lap = s > 0f ? 0.004f : 0f;
+                    k *= k;
+                    float bx = y < 0.965f ? 0.178f * Mathf.Lerp(hp, wa, 0.35f) + 0.006f : 0f, bz = y < 0.965f ? 0.128f * hp + 0.004f : 0f;   // never inside the belt
+                    return (Mathf.Max(bx, Mathf.Lerp(hx0, 0.172f * wa + 0.008f, k)) + flare * u + extra + lap, Mathf.Max(bz, Mathf.Lerp(hz0, 0.116f * wa + 0.008f, k)) + flare * 0.8f * u + extra + lap, 0.006f);
                 }, y => TorsoBones(y, tail));
         }
         // a band round the waist (belt, sash)
@@ -1199,7 +1246,11 @@ public partial class SkinnedBody : Node3D
             Box(m, gripR + bs * new Vector3(0f, (up - down) * 0.5f, 0f), new Vector3(half, (up + down) * 0.5f, half), BHandR, bs);
         }
         Vector3 PoleAt(float y, float tilt = 1.1f) => gripR + new Basis(Vector3.Right, -tilt) * new Vector3(0f, y, 0f);
-        void Kerchief(Surf m) => HeadLoft(m, new[] { (0.06f, 0.1f, 0.122f), (0.14f, 0.124f, 0.13f), (0.22f, 0.112f, 0.118f), (0.245f, 0.05f, 0.05f) }, true);
+        void Kerchief(Surf m)
+        {   // 12/29: tied above the brow with a knot at the nape (it used to come down over the eyes)
+            HeadLoft(m, new[] { (0.158f, 0.124f, 0.13f), (0.2f, 0.12f, 0.126f), (0.235f, 0.08f, 0.086f), (0.248f, 0.03f, 0.03f) }, true);
+            Box(m, HeadAt(0f, 0.12f, 0.125f), new(0.03f, 0.045f, 0.012f), BHead, new Basis(Vector3.Right, 0.2f));
+        }
         // an apron from the waist (or the chest, a bib) to <bottom>; width as a share of the front
         void Apron(Surf m, float bottom, float width, bool bib = false)
         {
@@ -1212,7 +1263,7 @@ public partial class SkinnedBody : Node3D
             ys.Add(bottom);
             Wrap(m, ys.ToArray(), Mathf.Pi - half, Mathf.Pi + half, 6, y => y > 1.25f ? (0.19f * ch + 0.012f, 0.134f * ch + 0.012f, 0f)
                 : y > 0.95f ? (Mathf.Lerp(0.172f * wa, 0.19f * ch, (y - 0.95f) / 0.3f) + 0.014f, Mathf.Lerp(0.118f * wa, 0.134f * ch, (y - 0.95f) / 0.3f) + 0.014f, 0f)
-                : (hx0 + 0.012f, hz0 + 0.014f + (0.93f - y) * 0.05f, 0f),
+                : (hx0 + 0.02f + (0.93f - y) * 0.1f, hz0 + 0.022f + (0.93f - y) * 0.08f, 0f),
                 y => y >= 0.92f ? TorsoBones(y, BTailL) : (BTailL, BTailR, 0.5f));
         }
 
@@ -1484,11 +1535,12 @@ public partial class SkinnedBody : Node3D
                 var braces = T(new Color("#3A2A20")); var pad = T(new Color("#5A4030")); var sack = T(new Color("#7E6A48")); var cap = T(new Color("#4A3E36"));
                 foreach (var sx in new[] { -1f, 1f })
                 {
-                    Box(braces, new(sx * 0.07f, 1.2f, -0.128f * ch), new(0.012f, 0.25f, 0.004f), BChest);
+                    for (int k = 0; k < 8; k++)   // 12/29: short lengths, so they follow a chest or a belly
+                        Box(braces, new(sx * 0.07f, 0.98f + 0.0625f * k, -0.128f * ch), new(0.012f, 0.0325f, 0.004f), BChest);
                     Box(braces, new(sx * 0.07f, 1.2f, 0.12f * ch), new(0.012f, 0.25f, 0.004f), BChest);
                 }
                 Box(pad, new(0.17f * shd, 1.47f, 0f), new(0.07f, 0.014f, 0.08f), BChest, new Basis(Vector3.Back, -0.3f));
-                HeadLoft(cap, new[] { (0.12f, 0.122f, 0.126f), (0.2f, 0.12f, 0.124f), (0.24f, 0.06f, 0.07f) }, true);
+                HeadLoft(cap, new[] { (0.152f, 0.124f, 0.13f), (0.205f, 0.12f, 0.125f), (0.245f, 0.06f, 0.07f) }, true);
                 Loft(sack, new[] { R(new(0.19f * shd, 1.55f, -0.24f), 0.08f, 0.07f, 0.07f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.62f, -0.02f), 0.14f, 0.12f, 0.12f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.6f, 0.22f), 0.11f, 0.1f, 0.1f, BChest, -1, 0f, true) }, 12, true, true);
                 foreach (var s in new[] { -1f, 1f }) Shin(T(new Color("#6A5A44")), s, 0.42f, 0.2f, 0.068f);
                 break;
@@ -1776,8 +1828,8 @@ public partial class SkinnedBody : Node3D
     }
 }
 
-/// <summary>Body proportions for <see cref="SkinnedBody"/>. DRAFT placeholders until Oriid picks from the
-/// three-silhouette sheet; the pick becomes <see cref="Current"/>. <c>--body=a|b|c</c> previews one.</summary>
+/// <summary>Body proportions for <see cref="SkinnedBody"/>. The player is Sturdy by default (Oriid 12/21) and moves toward
+/// Nimble or Heavy with training (<see cref="PlayerBuild"/>); <c>--body=sturdy|heavy|nimble|athletic|draft|a|b|c</c> previews one.</summary>
 public sealed class BodyShape
 {
     public string Id = "draft";
@@ -1790,6 +1842,9 @@ public sealed class BodyShape
     /// <summary>Proportions (12/13 rethink): leg and arm length, shoulder half-width (m), neck length, arms hung out (rad).</summary>
     public float Stance = 1f, LegLen = 1f, ArmLen = 1f, ShoulderW = 0.19f, NeckLen = 1f, ArmOut = 0f, Neck = 1f, Thigh = 1f;
 
+    /// <summary>12/29 body variety: a belly and a bust, metres pushed forward (<c>SkinnedBody.Swell</c>).</summary>
+    public float Belly, Bust;
+
     public static readonly BodyShape Draft = new();
 
     // ---- 12/13 rethink after Oriid's note ("lanky, really thin and stringy"; stylized but detailed and believable).
@@ -1800,6 +1855,41 @@ public sealed class BodyShape
     public static readonly BodyShape Heavy = new() { Id = "heavy", Stance = 1.3f, LegLen = 0.86f, ArmLen = 0.98f, ShoulderW = 0.24f, Shoulder = 1.28f, Chest = 1.5f, Waist = 1.36f, Hip = 1.2f, Limb = 1.62f, Thigh = 1.48f, Neck = 1.5f, NeckLen = 0.58f, Hand = 1.34f, Boot = 1.3f, Head = 1.1f, ArmOut = 0.1f };
     /// <summary>[DRAFT] Athletic runner: lighter, V-shaped, narrow waist, still big hands and feet.</summary>
     public static readonly BodyShape Athletic = new() { Id = "athletic", Stance = 1.1f, LegLen = 0.94f, ArmLen = 0.97f, ShoulderW = 0.218f, Shoulder = 1.16f, Chest = 1.2f, Waist = 0.86f, Hip = 0.98f, Limb = 1.22f, Thigh = 1.16f, Neck = 1.2f, NeckLen = 0.78f, Hand = 1.22f, Boot = 1.2f, Head = 1.18f, ArmOut = 0.05f };
+
+    /// <summary>12/29 the player's light end (never thin or stringy, Oriid 12/21): a dancer's or knife fighter's body, trim
+    /// at the waist and long in the leg, but with real shoulders and muscle on the limbs.</summary>
+    public static readonly BodyShape Nimble = new() { Id = "nimble", Stance = 1.1f, LegLen = 0.95f, ArmLen = 0.97f, ShoulderW = 0.214f, Shoulder = 1.13f, Chest = 1.2f, Waist = 0.88f, Hip = 1.0f, Limb = 1.28f, Thigh = 1.22f, Neck = 1.22f, NeckLen = 0.78f, Hand = 1.22f, Boot = 1.2f, Head = 1.15f, ArmOut = 0.05f };
+
+    // ---- 12/29 townsfolk types (Oriid 12/21: heavy, light, thin, fast, slow; PS2-era shapes you know at a glance).
+    // Each pushes one idea well past the player's range, so a street reads as different people in black silhouette.
+    /// <summary>Round: a big belly on short legs, small feet, hardly any neck.</summary>
+    public static readonly BodyShape Stout = new() { Id = "stout", Stance = 1.22f, LegLen = 0.83f, ArmLen = 0.93f, ShoulderW = 0.226f, Shoulder = 1.14f, Chest = 1.4f, Waist = 1.46f, Hip = 1.3f, Limb = 1.42f, Thigh = 1.42f, Neck = 1.5f, NeckLen = 0.5f, Hand = 1.16f, Boot = 1.1f, Head = 1.16f, ArmOut = 0.17f, Belly = 0.1f };
+    /// <summary>Hulking: a wall of shoulder and arm over a smaller waist (docks, forge, Guard).</summary>
+    public static readonly BodyShape Burly = new() { Id = "burly", Stance = 1.24f, LegLen = 0.9f, ArmLen = 1.05f, ShoulderW = 0.262f, Shoulder = 1.44f, Chest = 1.56f, Waist = 1.2f, Hip = 1.1f, Limb = 1.72f, Thigh = 1.36f, Neck = 1.62f, NeckLen = 0.5f, Hand = 1.46f, Boot = 1.3f, Head = 1.02f, ArmOut = 0.13f, Belly = 0.02f };
+    /// <summary>Lanky: all leg and arm, narrow, a long neck.</summary>
+    public static readonly BodyShape Lanky = new() { Id = "lanky", Stance = 0.96f, LegLen = 1.1f, ArmLen = 1.09f, ShoulderW = 0.186f, Shoulder = 0.96f, Chest = 0.96f, Waist = 0.82f, Hip = 0.9f, Limb = 0.98f, Thigh = 0.94f, Neck = 0.96f, NeckLen = 1.25f, Hand = 1.16f, Boot = 1.16f, Head = 1.04f, ArmOut = 0.02f };
+    /// <summary>Gaunt: worn thin, narrow-shouldered, the head large on the frame.</summary>
+    public static readonly BodyShape Gaunt = new() { Id = "gaunt", Stance = 0.94f, LegLen = 0.97f, ArmLen = 1.02f, ShoulderW = 0.176f, Shoulder = 0.9f, Chest = 0.86f, Waist = 0.74f, Hip = 0.86f, Limb = 0.86f, Thigh = 0.84f, Neck = 0.86f, NeckLen = 1.08f, Hand = 1.14f, Boot = 1.08f, Head = 1.18f, ArmOut = 0.03f };
+    /// <summary>Stocky: short and square.</summary>
+    public static readonly BodyShape Stocky = new() { Id = "stocky", Stance = 1.24f, LegLen = 0.8f, ArmLen = 0.94f, ShoulderW = 0.24f, Shoulder = 1.26f, Chest = 1.4f, Waist = 1.18f, Hip = 1.14f, Limb = 1.5f, Thigh = 1.38f, Neck = 1.5f, NeckLen = 0.55f, Hand = 1.34f, Boot = 1.28f, Head = 1.18f, ArmOut = 0.1f, Belly = 0.025f };
+    /// <summary>Matronly: broad hips, a full bust and a soft middle.</summary>
+    public static readonly BodyShape Matron = new() { Id = "matron", Stance = 1.12f, LegLen = 0.86f, ArmLen = 0.93f, ShoulderW = 0.206f, Shoulder = 1.08f, Chest = 1.26f, Waist = 1.26f, Hip = 1.42f, Limb = 1.34f, Thigh = 1.4f, Neck = 1.18f, NeckLen = 0.64f, Hand = 1.08f, Boot = 1.06f, Head = 1.16f, ArmOut = 0.13f, Belly = 0.055f, Bust = 0.055f };
+    /// <summary>Full-figured: a waist between a bust and wide hips.</summary>
+    public static readonly BodyShape Curvy = new() { Id = "curvy", Stance = 1.08f, LegLen = 0.92f, ArmLen = 0.95f, ShoulderW = 0.196f, Shoulder = 1.02f, Chest = 1.12f, Waist = 0.94f, Hip = 1.28f, Limb = 1.18f, Thigh = 1.28f, Neck = 1.04f, NeckLen = 0.82f, Hand = 1.06f, Boot = 1.06f, Head = 1.16f, ArmOut = 0.07f, Bust = 0.045f };
+    /// <summary>Willowy: tall, long-legged and slim.</summary>
+    public static readonly BodyShape Willow = new() { Id = "willow", Stance = 0.96f, LegLen = 1.07f, ArmLen = 1.03f, ShoulderW = 0.178f, Shoulder = 0.94f, Chest = 0.94f, Waist = 0.76f, Hip = 0.98f, Limb = 0.94f, Thigh = 0.96f, Neck = 0.88f, NeckLen = 1.15f, Hand = 1.06f, Boot = 1.04f, Head = 1.1f, ArmOut = 0.03f, Bust = 0.02f };
+    /// <summary>A strong working woman: shoulders and arms on a full hip.</summary>
+    public static readonly BodyShape Strong = new() { Id = "strong", Stance = 1.12f, LegLen = 0.91f, ArmLen = 0.98f, ShoulderW = 0.216f, Shoulder = 1.18f, Chest = 1.22f, Waist = 1.02f, Hip = 1.2f, Limb = 1.38f, Thigh = 1.3f, Neck = 1.2f, NeckLen = 0.72f, Hand = 1.2f, Boot = 1.16f, Head = 1.12f, ArmOut = 0.08f, Bust = 0.035f };
+
+    /// <summary>Part of the way from this body to another (0 = this one, 1 = the other), under its own id.</summary>
+    public BodyShape Toward(BodyShape o, float t, string id) => Tuned(id, b =>
+    {
+        float M(float x, float y) => Mathf.Lerp(x, y, t);
+        b.Shoulder = M(Shoulder, o.Shoulder); b.Chest = M(Chest, o.Chest); b.Waist = M(Waist, o.Waist); b.Hip = M(Hip, o.Hip); b.Limb = M(Limb, o.Limb);
+        b.Hand = M(Hand, o.Hand); b.CoatLen = M(CoatLen, o.CoatLen); b.Boot = M(Boot, o.Boot); b.Head = M(Head, o.Head); b.Stance = M(Stance, o.Stance);
+        b.LegLen = M(LegLen, o.LegLen); b.ArmLen = M(ArmLen, o.ArmLen); b.ShoulderW = M(ShoulderW, o.ShoulderW); b.NeckLen = M(NeckLen, o.NeckLen);
+        b.ArmOut = M(ArmOut, o.ArmOut); b.Neck = M(Neck, o.Neck); b.Thigh = M(Thigh, o.Thigh); b.Belly = M(Belly, o.Belly); b.Bust = M(Bust, o.Bust);
+    });
 
     /// <summary>This body in another outfit (and that outfit's hair).</summary>
     public BodyShape With(string outfit, string hair = null)
@@ -1847,14 +1937,14 @@ public sealed class BodyShape
         return b;
     }
 
-    public static BodyShape Current
+    static readonly BodyShape _forced = ReadForced();
+    static BodyShape ReadForced()
     {
-        get
-        {
-            foreach (var a in OS.GetCmdlineUserArgs())
-                if (a.StartsWith("--body="))
-                    return a[7..].ToLowerInvariant() switch { "a" => A, "b" => B, "c" => C, "sturdy" => Sturdy, "heavy" => Heavy, "athletic" => Athletic, _ => Draft };
-            return Draft;
-        }
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--body="))
+                return a[7..].ToLowerInvariant() switch { "a" => A, "b" => B, "c" => C, "heavy" => Heavy, "nimble" => Nimble, "athletic" => Athletic, "draft" => Draft, _ => Sturdy };
+        return null;
     }
+    /// <summary>The player's body now: Sturdy, moved toward Nimble or Heavy by training (<see cref="PlayerBuild"/>), or the --body preview.</summary>
+    public static BodyShape Current => _forced ?? PlayerBuild.Shape;
 }

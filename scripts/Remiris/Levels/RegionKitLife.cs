@@ -340,7 +340,7 @@ public partial class RegionKit
             else
             {
                 var to = target - n.Pos; to.Y = 0;
-                float step = (Panicking(n) ? Constants.LifePanicSpeed : 1.4f) * d;
+                float step = LivingBodies.PaceOf(n.Body.GetNodeOrNull<Node3D>(LookPath), Panicking(n)) * d;   // 12/29: each body at its own pace
                 bool moving = to.Length() > 0.05f;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;

@@ -344,6 +344,64 @@ public partial class ScreenshotDirector
         GD.Print($"[cast-sheet] done -> {dir}");
     }
 
+    /// <summary>12/29 body variety: the player's range (nimble, sturdy, heavy) and the townsfolk types, in colour and as
+    /// black shapes, plus one job's six people. godot --path . res://tests/screenshots.tscn -- --build-sheet. Frames go to
+    /// user://build_sheet/.</summary>
+    async Task BuildSheet()
+    {
+        var size = new Vector2I(1600, 900);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var dir = ProjectSettings.GlobalizePath("user://build_sheet");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        Remiris.Art.LivingBodies.Immediate = true;
+        var root = new Node3D(); AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#8a8f9a"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.6f, 0.62f), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 1.0f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, 200f, 0f), LightEnergy = 0.35f, LightColor = new Color("#9fb4d8") });
+        root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#5a564e"), Roughness = 1f } });
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal }; root.AddChild(cam);
+        var ink = new StandardMaterial3D { AlbedoColor = new Color("#141414"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var made = new List<Node3D>();
+        async Task Row(string name, int n, float gap, bool black, System.Func<int, Node3D, string> put, float yaw)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var h = new Node3D { Position = new Vector3((i - (n - 1) * 0.5f) * gap, 0f, 0f), RotationDegrees = new Vector3(0f, yaw, 0f) };
+                root.AddChild(h); made.Add(h);
+                var lab = new Label3D { Text = put(i, h), FontSize = 36, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), OutlineSize = 10, Position = h.Position + Vector3.Up * 2.25f };
+                root.AddChild(lab); made.Add(lab);
+            }
+            cam.Size = Mathf.Max(3.0f, n * gap * 9f / 16f + 0.1f);
+            cam.GlobalPosition = new Vector3(0f, 2.8f, 14f); cam.LookAt(new Vector3(0f, 1.1f, 0f), Vector3.Up); cam.MakeCurrent();
+            await Frames(8);
+            if (black) foreach (var m in made) foreach (var x in m.FindChildren("*", "MeshInstance3D", true, false)) ((MeshInstance3D)x).MaterialOverride = ink;
+            await Frames(3);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{name}.png");
+            foreach (var m in made) m.QueueFree(); made.Clear();
+        }
+        var masses = new[] { -1f, -0.5f, 0f, 0.5f, 1f };
+        string Player(int i, Node3D h) { HumanRig.MakePlayerBody(h, PlayerBuild.ShapeFor(masses[i])); return PlayerBuild.Name(masses[i]); }
+        await Row("1_player_front", 5, 1.1f, false, Player, 200f);
+        await Row("1_player_side", 5, 1.1f, false, Player, 270f);
+        await Row("1_player_black", 5, 1.1f, true, Player, 180f);
+        System.Func<int, Node3D, string> Town(string job, string district, bool woman, string word) => (i, h) =>
+        {
+            var p = CrowdLooks.For(job, district, i, woman);
+            var rig = HumanRig.MakeCrowd(h, p.Height, p.Look, p.Shape);
+            rig.NpcStride = p.Stride; rig.NpcHunch = p.Hunch; rig.NpcSway = p.Sway; rig.NpcCarry = p.Carry; rig.NpcGaitSpeed = word == "walk" ? p.Speed : 0f;
+            return $"{p.Shape.Id.Split('~')[0]} {p.Speed * p.Height / 1.83f:0.0} m/s";
+        };
+        foreach (var (job, dis) in new[] { ("clerk", "civic_heart"), ("stall_keeper", "lumen_ring"), ("dock_porter", "veinworks"), ("noble", "crown_terraces"), ("guard", "citadel_spine") })
+            foreach (var woman in new[] { false, true })
+            {
+                string nm = $"2_{job}_{(woman ? "women" : "men")}";
+                await Row(nm, 6, 1.1f, false, Town(job, dis, woman, "idle"), 25f + 180f);
+                if (job is "stall_keeper" or "noble") { await Row(nm + "_side", 6, 1.1f, false, Town(job, dis, woman, "walk"), 270f); await Row(nm + "_black", 6, 1.1f, true, Town(job, dis, woman, "idle"), 205f); }
+            }
+        GD.Print($"[build-sheet] done -> {dir}");
+    }
+
     /// <summary>12/13: the crowd (tier 1) on a street, by district and class: before/after sheet and draw/frame numbers.
     /// godot --path . res://tests/screenshots.tscn -- --street-sheet [--old-folk]. Frames go to user://street_sheet/.</summary>
     async Task StreetSheet()
