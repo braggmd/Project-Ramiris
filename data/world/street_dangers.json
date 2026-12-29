@@ -1,0 +1,45 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT - Claude",
+ "source": "Oriid's card 12/29 'Open streets, real danger'. Read by scripts/Remiris/Levels/StreetDangers.cs.",
+ "notes": {
+  "place": "toRing: degrees turned from the side of the district that faces the Ring (0 = that side, 180 = its far side); dist: metres from the district's centre. In lumen_ring: angle (atan2 z,x) and dist from the plaza's middle.",
+  "when": "always, day or night (night = dusk and night)",
+  "walk": "metres: the radius of the round they walk; 0 = they stand",
+  "foes": "a body, or body:tag",
+  "keepOut": "ground another builder owns: x and z from the plaza's middle, radius in metres"
+ },
+ "guarded": ["crown_terraces", "citadel_spine"],
+ "keepOut": [
+  { "id": "warrenrow_rebuilt_block", "x": -216, "z": -225, "radius": 32 },
+  { "id": "ring_guardhouse", "x": 57, "z": 88, "radius": 20 },
+  { "id": "warrenrow_soup_hall", "x": -330, "z": -140, "radius": 22 }
+ ],
+ "packs": [
+  { "id": "ring_back_lane", "district": "lumen_ring", "angle": -62, "dist": 108, "when": "always", "walk": 7, "foes": ["cultist:raider", "cultist:raider"] },
+  { "id": "ring_west_row", "district": "lumen_ring", "angle": -125, "dist": 112, "when": "night", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "ring_cellars", "district": "lumen_ring", "angle": 58, "dist": 112, "when": "night", "walk": 9, "foes": ["thrall", "thrall", "thrall_pack"] },
+
+  { "id": "warren_lookouts", "district": "warrenrow", "toRing": 100, "dist": 62, "when": "always", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "warren_crew", "district": "warrenrow", "toRing": 175, "dist": 60, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "warren_warden", "district": "warrenrow", "toRing": 225, "dist": 78, "when": "always", "walk": 10, "foes": ["thrall_warden", "thrall_pack", "thrall_pack", "thrall_pack"] },
+  { "id": "warren_night_pack", "district": "warrenrow", "toRing": 300, "dist": 66, "when": "night", "walk": 10, "foes": ["thrall", "thrall", "thrall", "thrall_pack"] },
+  { "id": "warren_hulk", "district": "warrenrow", "toRing": 140, "dist": 84, "when": "night", "walk": 6, "foes": ["thrall_hulk", "thrall", "thrall"] },
+
+  { "id": "dust_stalkers", "district": "dustveil", "toRing": 130, "dist": 65, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "dust_night", "district": "dustveil", "toRing": 230, "dist": 65, "when": "night", "walk": 10, "foes": ["thrall_pack", "thrall_pack", "thrall_pack"] },
+  { "id": "vein_cell", "district": "veinworks", "toRing": 150, "dist": 65, "when": "always", "walk": 8, "foes": ["cultist", "cultist", "handler"] },
+  { "id": "vein_hulk", "district": "veinworks", "toRing": 220, "dist": 72, "when": "night", "walk": 6, "foes": ["thrall_hulk_shield"] },
+  { "id": "ink_cell", "district": "inkward", "toRing": 140, "dist": 65, "when": "always", "walk": 8, "foes": ["cultist", "cultist"] },
+  { "id": "ink_binder", "district": "inkward", "toRing": 215, "dist": 75, "when": "night", "walk": 6, "foes": ["binder"] },
+  { "id": "heart_skirlers", "district": "civic_heart", "toRing": 180, "dist": 70, "when": "night", "walk": 7, "foes": ["skirler", "skirler", "skirler"] },
+  { "id": "park_pack", "district": "parkside", "toRing": 170, "dist": 62, "when": "night", "walk": 11, "foes": ["thrall", "thrall", "thrall"] }
+ ],
+ "watch": [
+  { "id": "crown_post", "district": "crown_terraces", "at": "mouth", "guards": 4, "walk": 0 },
+  { "id": "crown_round_a", "district": "crown_terraces", "toRing": 110, "dist": 55, "guards": 2, "walk": 12 },
+  { "id": "crown_round_b", "district": "crown_terraces", "toRing": 240, "dist": 55, "guards": 2, "walk": 12 },
+  { "id": "citadel_post", "district": "citadel_spine", "at": "mouth", "guards": 4, "walk": 0 },
+  { "id": "citadel_round", "district": "citadel_spine", "toRing": 60, "dist": 55, "guards": 2, "walk": 10 }
+ ]
+}

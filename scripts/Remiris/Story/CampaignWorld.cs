@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Shared;
@@ -9,17 +10,17 @@ namespace Remiris.Story;
 
 /// <summary>[DRAFT - Claude] Design audit 12/16, blocker 1 (Oriid's card: "move the story into the open-world level now, one
 /// district at a time"). The campaign's world: the `world` level stands round the Lumen Ring plaza (Levels/WorldHome.cs)
-/// from the first chapter on, and its districts open one at a time as the story reaches them.
+/// from the first chapter on.
 ///
-/// The order follows the act routes: the Lumen Ring is open from the start (it is the plaza and the streets round it);
-/// a district opens the first time a quest set there is under way or done (Act 1 reaches Warrenrow, the Citadel Spine,
-/// Inkward and Veinworks; Act 2 Dustveil); the city's middle (Civic Heart, Parkside) opens with Act 2; the land past the
-/// wall opens with the first quest set out there that is not a labyrinth (Act 2's Endless Reach); from Chapter 3 the whole
-/// city and the land are open. Opened places stay open (a story flag per place, so saves keep them).
+/// Oriid's card 12/29, "Open streets, real danger", replaced the districts that turned the player back: the whole city can
+/// be walked from Chapter 1, and guards, locks and street packs hold the player (Levels/StreetDangers.cs). The story
+/// flags world.open.&lt;id&gt; stayed, with a new meaning: the player has business there. For a guarded district (Crown
+/// Terraces, Citadel Spine) the watch stands aside; for "land" (outside the wall) the wall's gates open. They are set the first time a quest set there is under way or done (for the guarded
+/// districts and the land, a main story quest); the city's middle with
+/// Act 2; the land with the first main quest out there; all of it from Chapter 3.
 ///
-/// A closed district turns the player back at its edge with a line, and the wall's gates do the same until the land is
-/// open. A quest talk set in an opened district is met at that district's edge on the side facing the Ring (the speaker
-/// waits there under the place marker), not at a plaza gate.</summary>
+/// A quest talk set in a district is met at that district's edge on the side facing the Ring (the speaker waits there
+/// under the place marker), not at a plaza gate.</summary>
 public partial class Campaign
 {
     public const string FlagPlaceOpen = "world.open.";
@@ -29,7 +30,7 @@ public partial class Campaign
     public static readonly string[] WorldDistrictOrder = { "lumen_ring", "warrenrow", "citadel_spine", "inkward", "veinworks", "civic_heart", "parkside", "dustveil", "crown_terraces" };
     static readonly string[] CityMiddle = { "civic_heart", "parkside" };
 
-    /// <summary>Is a district (or <see cref="Land"/>) open to walk into?</summary>
+    /// <summary>Has the player business in a district (the watch lets them by), or are the wall's gates open (<see cref="Land"/>)?</summary>
     public static bool PlaceOpen(string id) => id is "" or "lumen_ring" or "lucendra" || StoryFlags.Has(FlagPlaceOpen + id);
 
     /// <summary>Places opened this session, in order (tests).</summary>
@@ -41,7 +42,10 @@ public partial class Campaign
         StoryFlags.Set(FlagPlaceOpen + id);
         OpenedThisRun.Add(id);
         if (Instance is { } c && IsInstanceValid(c) && c._kid != null && IsInstanceValid(c._kid) && WorldHome.Open)
-            c._kid.Post(StoryDraft.WorldOpened.Replace("{place}", PlaceName(id)));
+        {
+            if (id == Land) c._kid.Post(StoryDraft.WorldLandOpened);
+            else if (StreetDangers.Instance?.Guarded.Contains(id) == true) c._kid.Post(StoryDraft.WorldOpened.Replace("{place}", PlaceName(id)));
+        }
     }
 
     public static string PlaceName(string id)
@@ -70,8 +74,13 @@ public partial class Campaign
         {
             var st = QuestLog.State(q.Id);
             if (st != "active" && st != "done") continue;
-            if (IsCityDistrict(q.Where)) OpenPlace(q.Where);
-            else if (q.Where is not ("" or "lucendra") && q.Kind != "labyrinth" && !q.Id.StartsWith("q_lab_")) OpenPlace(Land);
+            // the watch and the wall's gates answer to the main story only: standings, hunts and street events run quietly from
+            // Chapter 1 and used to open the wall and the Crown Terraces within the first hours (12/29)
+            // An unfinished main quest can also read as active long before the story gets to it, so only a finished one counts
+            // here; WalkToPlace opens the place the moment the story really sends the player there.
+            bool story = st == "done" && q.Kind == "main" && !q.Id.StartsWith("q_main_sc_p_");
+            if (IsCityDistrict(q.Where)) { if (story || !StreetDangers.IsGuarded(q.Where)) OpenPlace(q.Where); }
+            else if (story && q.Where is not ("" or "lucendra")) OpenPlace(Land);
         }
     }
 
@@ -81,6 +90,8 @@ public partial class Campaign
     {
         if (!WorldHome.On || Signs() == null || _root == null || _kid == null) return;
         WorldHome.Build(_root, _kid);
+        if (WorldHome.Kit is { } k && (StreetDangers.Instance == null || !IsInstanceValid(StreetDangers.Instance)))
+            StreetDangers.Attach(k, _kid, StreetFoe, () => Fighting || Talking);
         // dev: --world-at=X,Z,YAW stands the player there a moment after the start (pictures of the streets round the plaza)
         var arg = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--world-at="));
         var v = arg?["--world-at=".Length..].Split(',').Select(t => float.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : float.NaN).ToArray();
@@ -88,14 +99,17 @@ public partial class Campaign
             GetTree().CreateTimer(2.5).Timeout += () => { if (IsInstanceValid(_kid)) _kid.TeleportTo(GroundAt(_kid.GetWorld3D().DirectSpaceState, new() { _kid.GetRid() }, new Vector3(v[0], 60f, v[1]), 80f) + Vector3.Up * 0.1f, Mathf.DegToRad(v[2])); };
     }
 
-    // ------------------------------------------------------------------ the tick: put the world away, turn back at closed places
+    // ------------------------------------------------------------------ the tick: put the world away, keep a near place to come back to
     float _openT;
-    Vector3 _lastOpen;
-    bool _lastOpenSet;
-    float _turnT;
-    /// <summary>Times the player was turned back from a closed place (tests).</summary>
-    public int TurnedBack { get; private set; }
-    public string LastTurnedBack { get; private set; } = "";
+    string _backFor = "";
+
+    /// <summary>A foe of the streets: not on the story's enemy list, its blows land like any other's.</summary>
+    EnemyAI StreetFoe(string def, string tag, Vector3 at, float yaw, List<Vector3> loop)
+    {
+        var e = EnemyAI.Spawn(WorldHome.Level, def, at, yaw, loop, tag);
+        HookThrallHits(e, def);
+        return e;
+    }
 
     /// <summary>Is the world round the plaza here now (open, and the player not up in a pocket place)? Read from the
     /// player's height on the spot: the story goes on in the same frame a labyrinth sets the player back down, before the
@@ -112,59 +126,31 @@ public partial class Campaign
         if (!WorldHome.Open || _kid == null || !IsInstanceValid(_kid)) return;
         var p = _kid.GlobalPosition;
         WorldHome.SetAway(p.Y > Constants.WorldAwayHeight);
-        if (WorldHome.Away) { _lastOpenSet = false; return; }
+        if (WorldHome.Away) { _backFor = ""; return; }
         _openT -= d;
-        if (_openT <= 0f) { _openT = 0.5f; OpenReached(Chapter); }
-        _turnT -= d;
-        string closed = ClosedPlaceAt(p);
-        if (closed == "")
-        {
-            _lastOpen = p; _lastOpenSet = true;
-            return;
-        }
-        // back to where they last stood in the open (a step away), or straight back toward the Ring
-        var back = _lastOpenSet && Flat(_lastOpen - p) < Constants.WorldTurnBackStep * 5f ? _lastOpen : TurnBackPoint(p, closed);
-        var dir = (back - p) with { Y = 0f };
-        if (dir.LengthSquared() > 0.01f) back += dir.Normalized() * 0.5f;
-        _kid.GlobalPosition = back with { Y = Mathf.Max(back.Y, p.Y) };
-        _kid.Velocity = Vector3.Zero;
-        TurnedBack++; LastTurnedBack = closed;
-        if (_turnT <= 0f)
-        {
-            _turnT = 6f;
-            _kid.Post(closed == Land ? StoryDraft.WorldClosedLand : StoryDraft.WorldClosed.Replace("{place}", PlaceName(closed)));
-        }
+        if (_openT > 0f) return;
+        _openT = 0.5f;
+        OpenReached(Chapter);
+        ComeBackNear(p);
     }
 
-    /// <summary>The closed place a point stands in, or "". The Ring's own disc and the plaza are always open.</summary>
-    public static string ClosedPlaceAt(Vector3 p)
+    /// <summary>A defeat out in the streets sets the player down at the mouth of the district it happened in (or in the
+    /// plaza), not wherever the last labyrinth left the return point.</summary>
+    void ComeBackNear(Vector3 p)
     {
-        var k = WorldHome.Kit;
-        if (k == null || k.CityRadius <= 0f) return "";
-        var flat = p with { Y = 0f };
-        var centre = k.CityCentre with { Y = 0f };
-        float fromCentre = flat.DistanceTo(centre);
-        if (fromCentre > k.CityRadius - Constants.WorldWallTurnBack) return PlaceOpen(Land) ? "" : Land;
-        if (fromCentre < Constants.WorldRingRadius) return "";
-        foreach (var (id, _, _, _) in RegionKit.DistrictRing)
-        {
-            if (id == "lumen_ring" || PlaceOpen(id) || !k.CityDistricts.TryGetValue(id, out var c)) continue;
-            if (flat.DistanceTo(c with { Y = 0f }) < Constants.WorldDistrictRadius) return id;
-        }
-        return "";
+        if (Fighting || Talking || _kid.ChildMode || _kid.EnemyPursuing || StreetDangers.Instance is not { } s || !IsInstanceValid(s)) return;
+        string d = WorldHome.Kit.CityDistrictOf(p);
+        if (d == "" || d == _backFor) return;
+        _backFor = d;
+        var at = d == "lumen_ring" ? Clear(Center + Vector3.Back * Constants.WorldRingSpotIn) : s.StandingRoom(s.MouthOf(d));
+        var to = d == "lumen_ring" ? Center - at : WorldHome.Kit.CityDistricts[d] - at;
+        _kid.SetReturnPoint(at + Vector3.Up * 0.05f, Mathf.Atan2(-to.X, -to.Z));
     }
 
-    /// <summary>Where a player found in a closed place is set back to (just outside it, or inside the wall).</summary>
-    public static Vector3 TurnBackPoint(Vector3 p, string closed)
-    {
-        var k = WorldHome.Kit;
-        var centre = k.CityCentre with { Y = 0f };
-        var flat = p with { Y = 0f };
-        if (closed == Land) return centre + (flat - centre).Normalized() * (k.CityRadius - Constants.WorldWallTurnBack - Constants.WorldTurnBackStep) + Vector3.Up * p.Y;
-        var c = k.CityDistricts[closed] with { Y = 0f };
-        var outv = flat - c; if (outv.LengthSquared() < 0.01f) outv = centre - c;
-        return c + outv.Normalized() * (Constants.WorldDistrictRadius + Constants.WorldTurnBackStep) + Vector3.Up * p.Y;
-    }
+    /// <summary>The first floor under a point of the world, and whether something stands on it (StreetDangers).</summary>
+    public static Vector3 GroundUnder(Vector3 from, float depth) => GroundAt(WorldHome.Kit?.GetWorld3D()?.DirectSpaceState, SkipPlayer(), from, depth);
+    public static bool StreetBlocked(Vector3 feet, float r) => Blocked(WorldHome.Kit?.GetWorld3D()?.DirectSpaceState, SkipPlayer(), feet, r);
+    static Godot.Collections.Array<Rid> SkipPlayer() => WorldHome.Level?.Player is { } pl && IsInstanceValid(pl) ? new() { pl.GetRid() } : new();
 
     // ------------------------------------------------------------------ story talks at the real place
     /// <summary>Where a quest talk set in <paramref name="where"/> is met in the world: where its high street comes into the
@@ -204,7 +190,7 @@ public partial class Campaign
         {
             var at = k.Level.ToGlobal(new Vector3(land.X, 0f, land.Y)) with { Y = 0f };
             hub = centre; toward = (at - centre).Normalized();
-            dist = k.CityRadius - Constants.WorldWallTurnBack - Constants.WorldStorySpotIn;
+            dist = k.CityRadius - Constants.WorldWallInset - Constants.WorldStorySpotIn;
         }
         else return null;
         // the first open patch of street near that point (houses stand in the districts): turn round the hub a little at a time

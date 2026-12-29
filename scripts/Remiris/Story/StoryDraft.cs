@@ -227,10 +227,16 @@ public static class StoryDraft
     /// <summary>[DRAFT - Claude] Hint ladder step 3, the journal sketch: a line the journal shows as a child's drawing.</summary>
     public const string HintSketch = "A scrawl in the margin: an arrow, and under it \"{goal}\".";
 
-    // [DRAFT - Claude] 12/16 world home (Story/CampaignWorld.cs): the city's districts open one at a time as the story reaches them.
-    public const string WorldClosed = "The watch has {place} shut. Your business there hasn't started yet.";
-    public const string WorldClosedLand = "The gate watch turns you back. Nobody of yours walks out past the wall yet.";
-    public const string WorldOpened = "{place} is open to you now.";
+    // [DRAFT - Claude] 12/29 open streets (Story/CampaignWorld.cs, Levels/StreetDangers.cs): the watch, its locks and the wall.
+    public const string WorldOpened = "The watch will let you through to {place} now.";
+    public const string WorldLandOpened = "The gate watch has your name. The wall gates will open for you.";
+    public const string WatchWarn = "\"That's far enough. Nobody goes into {place} without business there.\"";
+    public const string WatchSeen = "\"You there! Stop!\"";
+    public const string WatchStruck = "\"Strike the watch, will you? Take them!\"";
+    public const string WatchTaken = "The watch puts you down, walks you out and leaves you in the street.";
+    public const string WatchCitadelLocked = "Barred and locked. The watch at the road's foot carries the key.";
+    public const string WatchWallShut = "The gate is down. Nobody walks out past the wall without the city's leave.";
+    public const string WatchKey = "A ring of keys drops from the guard's belt. One fits the Citadel road.";
     public const string WorldLandName = "The land past the wall";
 
     /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>

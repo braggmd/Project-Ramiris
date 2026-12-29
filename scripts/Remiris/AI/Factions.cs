@@ -19,6 +19,7 @@ public static class Factions
     public static WorldSide Of(EnemyAI e)
     {
         if (e?.Def == null) return WorldSide.Corrupted;
+        if ((e.Tag ?? "").Contains(Remiris.Levels.StreetDangers.GuardTag)) return WorldSide.Townsfolk;   // 12/29: the city watch wears a cultist's body plan, not its side
         if (e.IsHandler || e.Def.Id == "cultist") return WorldSide.Cult;
         return WorldSide.Corrupted;
     }

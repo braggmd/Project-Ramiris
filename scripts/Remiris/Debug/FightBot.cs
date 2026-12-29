@@ -100,7 +100,7 @@ public sealed partial class FightBot
     public void ReleaseAll() { foreach (var a in _held.ToList()) Hold(a, false); }
 
     static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible;
-    static bool Hostile(EnemyAI e) => Factions.Of(e) is not (WorldSide.Townsfolk or WorldSide.Wild) || e.Target?.Body is PlayerController;
+    static bool Hostile(EnemyAI e) => Factions.Of(e) is not (WorldSide.Townsfolk or WorldSide.Wild) || e.Target?.Body is PlayerController && !e.Blind;   // (a watch guard with nothing against the player is no foe)
 
     /// <summary>A boss stays the fight wherever it stands (the bot walks off to a brazier and back).</summary>
     static bool Boss(EnemyAI e) => e.GetNodeOrNull("BossRunner") != null;
@@ -270,6 +270,7 @@ public sealed partial class FightBot
 
     /// <summary>One frame of fighting with the player's own buttons.</summary>
     /// <summary>Tests: fight one foe with the bot's hands (the Festival stair fight's skilled and careless players).</summary>
+    public void PilotFor(PlayerController p, List<EnemyAI> foes, float dt) => Pilot(p, foes, dt);
     public void PilotFor(PlayerController p, EnemyAI foe, float dt) => Pilot(p, new List<EnemyAI> { foe }, dt);
 
     void Pilot(PlayerController p, List<EnemyAI> foes, float dt)

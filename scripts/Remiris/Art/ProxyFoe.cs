@@ -27,7 +27,7 @@ public partial class ProxyFoe : Node3D
         string file = CaptainFile(e) ?? look.file;   // a named captain wears its own body on the Warden clips
         var model = CombatAnim.LoadModel(file);
         if (model == null) return null;
-        if (e.Tag == "yard" && Reskin(model, "cast/yard_knight.glb", "knights_sword")) file = "cast/yard_knight.glb";
+        if ((e.Tag == "yard" || Remiris.Levels.StreetDangers.IsGuard(e)) && Reskin(model, "cast/yard_knight.glb", "knights_sword")) file = "cast/yard_knight.glb";
         return Put(e, model, file);
     }
 

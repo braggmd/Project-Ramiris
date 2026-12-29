@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
+using Remiris.Systems;
+using Remiris.World;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Story;
@@ -9,7 +12,7 @@ using Remiris.Story;
 namespace Remiris.Tests;
 
 /// <summary>Design audit 12/16, blocker 1: the story moves into the open world. The world level stands round the Lumen
-/// Ring plaza (Levels/WorldHome.cs) and its districts open as the story reaches them (Story/CampaignWorld.cs).
+/// Ring plaza (Levels/WorldHome.cs) and the whole city is open, held by its watch, locks and street packs (Levels/StreetDangers.cs).
 /// Tag: worldhome. Builds a stand-in plaza (the real one's six exit roads and signs) far from the test room.</summary>
 public partial class CoreLoopTest
 {
@@ -206,35 +209,38 @@ public partial class CoreLoopTest
             "worldhome labyrinths, arenas and trial courses stand high over the map while the world is open, and the world is hidden and stilled while the player is up in one",
             $"lift={lift} arenaUp={arenaUp} away={away} back={back}", "worldhome");
 
-        // ---- districts open one at a time: the Ring from the start, a district when a quest set there is under way
+        // ---- the whole city can be walked from the first chapter: nothing sets the player back, and the story's reach only
+        // decides where the player has business (the watch stands aside, the wall's gates open)
         var c = k.CityCentre;
         Vector3 In(string d) => k.CityDistricts[d] with { Y = c.Y } + Vector3.Up * 1f;
-        var outside = c + new Vector3(k.CityRadius - 5f, 1f, 0f);
-        bool startShut = Campaign.ClosedPlaceAt(c + new Vector3(20f, 1f, 90f)) == "" && Campaign.ClosedPlaceAt(In("inkward")) == "inkward"
-            && Campaign.ClosedPlaceAt(In("veinworks")) == "veinworks" && Campaign.ClosedPlaceAt(outside) == Campaign.Land;
-        var tb = Campaign.TurnBackPoint(In("inkward"), "inkward");
-        var tbWall = Campaign.TurnBackPoint(outside, Campaign.Land);
-        bool turnBack = Campaign.ClosedPlaceAt(tb) == "" && Campaign.ClosedPlaceAt(tbWall) == "";
-        // a quest under way in Veinworks opens Veinworks; a labyrinth out in the land does not open the land
+        bool startShut = Campaign.PlaceOpen("lumen_ring") && !Campaign.PlaceOpen("inkward") && !Campaign.PlaceOpen("veinworks") && !Campaign.PlaceOpen(Campaign.Land);
         string vq = QuestLog.All.Values.FirstOrDefault(q => q.Where == "veinworks")?.Id ?? "";
         string lab = QuestLog.All.Values.FirstOrDefault(q => q.Id.StartsWith("q_lab_") && q.Where == "verdant_crowns")?.Id ?? "";
-        string landQ = QuestLog.All.Values.FirstOrDefault(q => q.Where == "endless_reach" && !q.Id.StartsWith("q_lab_"))?.Id ?? "";
-        var ws0 = new[] { vq, lab, landQ }.Where(id => id != "").ToDictionary(id => id, QuestLog.State);
+        string landQ = QuestLog.All.Values.FirstOrDefault(q => q.Kind == "main" && q.Where is "endless_reach" or "w_old_castle")?.Id ?? "";
+        string[] quiet = { "q_faction_guard", "q_faction_houses", "q_hunt_shepherd" };   // run from Chapter 1 on: never the watch's or the wall's business
+        var ws0 = new[] { vq, lab, landQ }.Concat(quiet).Where(id => id != "").ToDictionary(id => id, QuestLog.State);
+        // in a full run the debug test room from an earlier group still stands, and puts the player back inside it every tick
+        var room = Remiris.Debugging.TestRoom.Live; bool roomOn = IsInstanceValid(room) && room.IsPhysicsProcessing();
+        if (roomOn) room.SetPhysicsProcess(false);
+        await StreetDangerTests(k, c);
+        if (roomOn && IsInstanceValid(room)) room.SetPhysicsProcess(true);
         if (vq != "") WorldState.Set(QuestLog.Key(vq), "active");
         if (lab != "") WorldState.Set(QuestLog.Key(lab), "active");
+        foreach (var id in quiet) WorldState.Set(QuestLog.Key(id), "active");
         Campaign.OpenReached("1.1");
-        bool byQuest = vq != "" && Campaign.PlaceOpen("veinworks") && Campaign.ClosedPlaceAt(In("veinworks")) == "" && !Campaign.PlaceOpen("inkward") && !Campaign.PlaceOpen(Campaign.Land);
+        bool byQuest = !Campaign.PlaceOpen("citadel_spine") && !Campaign.PlaceOpen("crown_terraces") && vq != "" && Campaign.PlaceOpen("veinworks") && !Campaign.PlaceOpen("inkward") && !Campaign.PlaceOpen(Campaign.Land);
         Campaign.OpenReached("2.1");
+        if (landQ != "") { WorldState.Set(QuestLog.Key(landQ), "active"); Campaign.OpenReached("2.1"); byQuest &= !Campaign.PlaceOpen(Campaign.Land); }   // not reached yet: only WalkToPlace or its end opens the wall
         bool middle = Campaign.PlaceOpen("civic_heart") && Campaign.PlaceOpen("parkside") && !Campaign.PlaceOpen("dustveil");
         if (landQ != "") WorldState.Set(QuestLog.Key(landQ), "done");
         Campaign.OpenReached("2.1");
-        bool land = landQ != "" && Campaign.PlaceOpen(Campaign.Land) && Campaign.ClosedPlaceAt(outside) == "";
+        bool land = landQ != "" && Campaign.PlaceOpen(Campaign.Land);
         Campaign.OpenReached("3");
-        bool all = Campaign.WorldDistrictOrder.All(Campaign.PlaceOpen) && Campaign.ClosedPlaceAt(In("crown_terraces")) == "";
+        bool all = Campaign.WorldDistrictOrder.All(Campaign.PlaceOpen);
         foreach (var (id, st) in ws0) WorldState.Set(QuestLog.Key(id), st);
-        Check(startShut && turnBack && byQuest && middle && land && all && StoryFlags.Has(Campaign.FlagPlaceOpen + "veinworks"),
-            "worldhome the districts open one at a time: the Ring from the start; a district once a quest set there is under way; Civic Heart and Parkside with Act 2; the land past the wall with its first quest out there (not a labyrinth); all from Chapter 3; a closed place turns the player back to just outside it",
-            $"startShut={startShut} turnBack={turnBack} byQuest={byQuest} ({vq}) middle={middle} land={land} ({landQ}) all={all} opened=[{string.Join(",", Campaign.OpenedThisRun)}]", "worldhome");
+        Check(startShut && byQuest && middle && land && all && StoryFlags.Has(Campaign.FlagPlaceOpen + "veinworks"),
+            "worldhome the story gives the player business in one place after another: a district once a quest set there is under way; Civic Heart and Parkside with Act 2; the land past the wall with its first main quest out there (background quests open neither the wall nor a guarded district); all from Chapter 3",
+            $"startShut={startShut} byQuest={byQuest} ({vq}) middle={middle} land={land} ({landQ}) all={all} opened=[{string.Join(",", Campaign.OpenedThisRun)}]", "worldhome");
 
         // ---- story talks set in a district are met in the district: on its street at the edge facing the Ring, clear of houses
         var spots = new List<string>(); bool spotsOk = true;
@@ -302,6 +308,147 @@ public partial class CoreLoopTest
         StoryFlags.Clear(); foreach (var f in flags0) StoryFlags.Set(f);
         Campaign.OpenedThisRun.Clear();
     }
+
+    /// <summary>Oriid's card 12/29, "Open streets, real danger" (Levels/StreetDangers.cs).</summary>
+    async Task StreetDangerTests(RegionKit k, Vector3 c)
+    {
+        var home = P.GlobalPosition; float yaw0 = P.Rotation.Y; bool child0 = P.ChildMode; var rp = P.ReturnPoint; float rpy = P.ReturnYaw;
+        var guard0 = P.Health.LethalGuard;
+        if (child0) P.SetChildMode(false);
+        P.Health.Revive();
+        CityClock.SkipTo(12f);
+        var stand = c + new Vector3(20f, 0.3f, 20f);
+        P.TeleportTo(stand, 0f);
+        bool busy = false, night = false; int day = 10;
+        var s = StreetDangers.Attach(k, P, (def, tag, at, yaw, loop) => EnemyAI.Spawn(k.Level, def, at, yaw, loop, tag), () => busy);
+        s.Night = () => night; s.Today = () => day;
+        s.SetPhysicsProcess(false);
+        void Run(float seconds) { for (float t = 0f; t < seconds; t += 0.1f) s.Tick(0.1f); }
+        Run(6f);
+        await Frames(2);
+
+        // every pack and post has its ground: open, off the high streets, away from where story talks are met
+        var bad = new List<string>();
+        foreach (var p in s.Posts)
+        {
+            if (!p.Placed || p.Shut) { bad.Add(p.Id + ":no ground"); continue; }
+            if (p.Mouth) continue;
+            if (WorldBodyAt(k.Level, p.At + Vector3.Up * 1.3f, 0.8f)) bad.Add(p.Id + ":blocked");
+            if (p.Loop.Append(p.At).Any(q => WorldFlat(q - c - new Vector3(-216f, 0f, -225f)) < 32f)) bad.Add(p.Id + ":on the rebuilt block");
+            if (p.Walk > 0f && p.Loop.Count < 3) bad.Add(p.Id + ":no round");
+            if (!p.Watch && p.District != "lumen_ring" && Campaign.WorldSpot(p.District) is { } sp && WorldFlat(sp - p.At) < Shared.Constants.StreetStoryClear) bad.Add(p.Id + ":on the story's spot");
+        }
+        bool early = s.Posts.Count(p => p.District == "lumen_ring") >= 3 && s.Posts.Count(p => p.District == "warrenrow") >= 5;
+        Check(bad.Count == 0 && early, "worldhome streets: every pack and watch post stands on open ground with a round to walk, off the spots where story talks are met, the Lumen Ring and Warrenrow the busiest",
+            $"posts={s.Posts.Count} bad=[{string.Join(",", bad)}] early={early}", "worldhome");
+
+        // a pack: there when the player comes near, unaware of one out of its sight, hunting one it sees, gone when far
+        var crew = s.Posts.First(p => p.Id == "warren_crew");
+        var off = (crew.At - k.CityDistricts["warrenrow"]) with { Y = 0f };
+        P.TeleportTo(crew.At + off.Normalized() * 60f + Vector3.Up * 0.2f, 0f);
+        Run(0.3f); await Frames(3);
+        int outNow = crew.Live.Count(StreetUp);
+        bool calm = crew.Live.All(e => e.State is AiState.Patrol or AiState.Idle) && crew.Live.Count(e => e.HasPosture) == 1;   // its lead duels
+        var one = crew.Live.FirstOrDefault();
+        bool seen = false;
+        if (one != null)
+        {
+            var before = P.GlobalPosition;
+            P.TeleportTo(one.GlobalPosition + one.Forward * 5f + Vector3.Up * 0.2f, 0f);
+            for (int i = 0; i < 180 && !seen; i++) { P.Health.Heal(999f); await Frame(); seen = crew.Live.Any(e => StreetUp(e) && e.State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup); }
+        }
+        busy = true; Run(0.2f); await Frames(2);
+        bool steppedBack = crew.Live.Count == 0;
+        busy = false; P.TeleportTo(crew.At + off.Normalized() * 60f + Vector3.Up * 0.2f, 0f); Run(9f); await Frames(2);
+        bool cameBack = crew.Live.Count(StreetUp) == crew.Foes.Length;
+        foreach (var e in crew.Live.ToList()) e.Health.Damage(9999f);
+        Run(0.2f);
+        bool beaten = crew.Live.Count == 0 && crew.Beaten == day; Run(1f); beaten &= crew.Live.Count == 0;
+        day += Shared.Constants.StreetPackDays; Run(1f); await Frames(2);
+        bool nextDays = crew.Live.Count(StreetUp) == crew.Foes.Length;
+        P.TeleportTo(stand, 0f); Run(0.2f); await Frames(2);
+        bool gone = crew.Live.Count == 0;
+        Check(outNow == crew.Foes.Length && calm && seen && steppedBack && cameBack && beaten && nextDays && gone,
+            "worldhome streets: a Warrenrow crew walks its round until it sees the player, hunts them, steps back for a story talk or fight, stays gone for days once beaten and is not kept while the player is far",
+            $"out={outNow} calm={calm} seen={seen} steppedBack={steppedBack} cameBack={cameBack} beaten={beaten} nextDays={nextDays} gone={gone}", "worldhome");
+
+        // night brings its own
+        var nightPack = s.Posts.First(p => p.Id == "ring_cellars");
+        P.TeleportTo(nightPack.At * 1f + (c - nightPack.At).Normalized() * 45f + Vector3.Up * 0.3f, 0f);
+        Run(0.5f); bool dayQuiet = nightPack.Live.Count == 0;
+        night = true; Run(0.5f); bool nightOut = nightPack.Live.Count == 3; night = false;
+        Check(dayQuiet && nightOut, "worldhome streets: thralls come up in the Ring's back streets after dark, not by day", $"day={dayQuiet} night={nightOut}", "worldhome");
+
+        // the watch: a word at the mouth, after a trespasser inside, a beating walks them out alive; business there lets them by
+        var post = s.Posts.First(p => p.Id == "crown_post");
+        var crown = k.CityDistricts["crown_terraces"] with { Y = c.Y };
+        P.TeleportTo(s.MouthOf("crown_terraces") + (c - crown).Normalized() * 40f + Vector3.Up * 0.2f, 0f);
+        Run(0.5f); await Frames(2);
+        P.TeleportTo(post.At + (c - crown).Normalized() * 12f + Vector3.Up * 0.2f, 0f);
+        Run(0.2f); await Frames(30);
+        bool warned = post.Live.Count == post.Foes.Length && s.Warned == 1 && P.LastMessage.Contains("Crown Terraces") && post.Live.All(e => e.Blind && e.HasPosture && StreetDangers.IsGuard(e) && Factions.Of(e) == WorldSide.Townsfolk);
+        P.TeleportTo(post.At - (c - crown).Normalized() * 14f + Vector3.Up * 0.2f, 0f);
+        bool trespass = s.TrespassAt(P.GlobalPosition) == "crown_terraces";
+        Run(0.2f);
+        bool after = post.Live.All(e => !e.Blind);
+        var before2 = P.GlobalPosition;
+        P.Health.SetCurrent(5f);
+        P.Health.Damage(50f, post.Live[0]);
+        bool alive = !P.Health.IsDead;
+        await Frames(3);
+        bool walkedOut = s.TakenIn == 1 && s.TrespassAt(P.GlobalPosition) == "" && P.GlobalPosition.DistanceTo(before2) > 20f && P.Health.Current > P.Health.MaxHealth * 0.4f;
+        StoryFlags.Set(Campaign.FlagPlaceOpen + "crown_terraces");
+        P.TeleportTo(post.At - (c - crown).Normalized() * 14f + Vector3.Up * 0.2f, 0f);
+        Run(0.3f);
+        bool by = s.TrespassAt(P.GlobalPosition) == "" && post.Live.All(e => e.Blind);
+        post.Live[0].Health.Damage(5f, P);
+        Run(0.2f);
+        bool struck = post.Live.All(e => !e.Blind);
+        StoryFlags.Clear(Campaign.FlagPlaceOpen + "crown_terraces");
+        LawDriver.Clean();
+        Check(warned && trespass && after && alive && walkedOut && by && struck,
+            "worldhome streets: the watch at the Crown Terraces warns the player off, comes after a trespasser, walks one it beats back out alive, stands aside for one with business there, and answers a blow",
+            $"warned={warned} trespass={trespass} after={after} alive={alive} walkedOut={walkedOut} by={by} struck={struck} msg='{P.LastMessage}'", "worldhome");
+
+        // the wall's gates: five, down, solid; up for someone outside and once the land opens. The Citadel road's: the key
+        P.TeleportTo(stand, 0f); Run(0.2f); await Frames(3);
+        bool Solid(StreetDangers.Gate g)
+        {
+            var q = PhysicsRayQueryParameters3D.Create(g.At - g.Out * 3f + Vector3.Up * 3f, g.At + g.Out * 3f + Vector3.Up * 3f);
+            q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+            var hit = _main.GetWorld3D().DirectSpaceState.IntersectRay(q);
+            return hit.Count > 0 && hit["collider"].AsGodotObject() is Node n && n.Name == "GateBody";
+        }
+        var walls = s.Gates.Where(g => g.Id.StartsWith("wall_")).ToList();
+        bool down = walls.Count == 5 && walls.All(Solid);
+        P.TeleportTo(walls[0].At + walls[0].Out * 10f + Vector3.Up * 0.3f, 0f); Run(1.5f); await Frames(3);
+        bool fromOutside = !Solid(walls[0]);
+        P.TeleportTo(stand, 0f); Run(1.5f); await Frames(3);
+        bool downAgain = Solid(walls[0]);
+        StoryFlags.Set(Campaign.FlagPlaceOpen + Campaign.Land); Run(1.5f); await Frames(3);
+        bool open = walls.All(g => !Solid(g));
+        StoryFlags.Clear(Campaign.FlagPlaceOpen + Campaign.Land);
+        var cit = s.Gates.First(g => g.Id == "citadel_road");
+        bool citDown = Solid(cit);
+        var cp = s.Posts.First(p => p.Id == "citadel_post");
+        P.TeleportTo(cp.At + (c - cp.At).Normalized() * 40f + Vector3.Up * 0.3f, 0f); Run(0.5f); await Frames(2);
+        if (cp.Live.Count > 0) cp.Live[0].Health.Damage(9999f);
+        Run(1.5f); await Frames(3);
+        bool key = StoryFlags.Has(StreetDangers.FlagKey + "citadel_spine") && !Solid(cit);
+        Check(down && fromOutside && downAgain && open && citDown && key,
+            "worldhome streets: the wall's five gates are down and solid until the land opens (one lifts for someone outside); the Citadel road's gate is locked until its guard drops the key",
+            $"down={down} ({walls.Count}) fromOutside={fromOutside} downAgain={downAgain} open={open} citadel={citDown} key={key} guards={cp.Live.Count}", "worldhome");
+
+        s.QueueFree(); await Frames(2);
+        P.Health.LethalGuard = guard0;
+        StoryFlags.Clear(StreetDangers.FlagKey + "citadel_spine");
+        LawDriver.Clean();
+        foreach (var p in s.Posts) WorldState.Set($"street.{p.Id}.beaten", -99);
+        P.Health.Revive(); P.TeleportTo(home, yaw0); P.SetReturnPoint(rp, rpy);
+        if (child0) P.SetChildMode(true);
+        await Frames(2);
+    }
+    static bool StreetUp(EnemyAI e) => IsInstanceValid(e) && !e.Health.IsDead;
 
     static float WorldFlat(Vector3 v) => new Vector2(v.X, v.Z).Length();
 }
