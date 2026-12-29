@@ -23,6 +23,7 @@
     },
     {
       "id": "errand",
+      "where": "warrenrow",
       "goal": "Lift the Almoner's book from behind the ovens of her Warrenrow soup hall.",
       "done": [
         "scene:vf_tithe_book"

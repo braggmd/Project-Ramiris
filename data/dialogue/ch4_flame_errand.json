@@ -7,13 +7,13 @@
     {
       "id": "hall",
       "who": "Narration",
-      "line": "The Old Castle sits behind its own outer wall with half its windows dark. A knight in grey lets you in by the side door without asking your name. Dame Ysra Vale is in the map room with Orren Mask, who doesn't look up from the pins.",
+      "line": "A knight in grey lets you into the Old Castle by the side door without asking your name. Dame Ysra Vale is in the map room with Orren Mask, who doesn't look up from the pins.",
       "next": "vale"
     },
     {
       "id": "vale",
       "who": "Dame Ysra Vale",
-      "line": "The Test comes in two parts, and the first is an errand the Flame can't run from inside. Ysolde Varn, the Almoner, feeds half of Warrenrow from her soup hall. She keeps a book of every bowl she has ever poured. Beside some of the names there is a small sheaf drawn in brown ink. Bring me that book.",
+      "line": "The Test comes in two parts. First, an errand. Ysolde Varn, the Almoner, feeds half of Warrenrow from her soup hall, and she keeps a book of every bowl she has poured. Beside some of the names there is a small sheaf in brown ink. Bring me that book.",
       "options": [
         {
           "text": "Why can't the Flame take it itself?",
@@ -64,7 +64,7 @@
     {
       "id": "why",
       "who": "Dame Ysra Vale",
-      "line": "Because the moment a knight walks into a soup hall, every family in it is on a list by nightfall. Hers or ours. You're a stranger in a grey cloak with an empty bowl. Nobody writes down strangers.",
+      "line": "Because the moment a knight walks into a soup hall, every family in it is on a list by nightfall. You're a stranger in a grey cloak with an empty bowl. Nobody writes down strangers.",
       "next": "close"
     },
     {
@@ -88,7 +88,7 @@
     {
       "id": "close",
       "who": "Narration",
-      "line": "Orren moves one pin from the Veinworks to Warrenrow. Vale turns the lamp down, which seems to be how the Flame says goodbye."
+      "line": "Orren moves one pin to Warrenrow. Vale turns the lamp down, which seems to be how the Flame says goodbye."
     }
   ]
 }

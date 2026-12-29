@@ -163,7 +163,7 @@ public partial class Campaign : Node3D
 
     bool OnKidDied()
     {
-        if (!Fighting) return false;   // outside a fight the normal respawn runs
+        if (!Fighting && CurrentBreakIn is not { Live: true }) return false;   // outside a fight (or a break-in) the normal respawn runs
         _died = true; Deaths++;
         return true;
     }
@@ -295,6 +295,8 @@ public partial class Campaign : Node3D
     /// <summary>Story lane 12/10 (audit gap 1): every act runs from quest files (routes act1 to act5). The old chapter code was
     /// removed once the full suite passed with them; git history keeps it.</summary>
     public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4", Act5Route = "act5";
+    /// <summary>12/29: the two-hour slice, Lumen Ring and Warrenrow (data/tests/routes/slice_ring.json; --slice).</summary>
+    public const string SliceRingRoute = "slice_ring";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
@@ -365,7 +367,9 @@ public partial class Campaign : Node3D
     bool SliceRoute => RunRoute == Remiris.Systems.QaRunner.SliceRoute;
     public bool PyreExitPlayed { get; private set; }
 
-    Task QuestRun(int g) => QuestRun(g, QuestRoute, "");
+    /// <summary>--slice-from=QUEST: start a --quest-campaign route part way in (the quests before count as done).</summary>
+    public static string QuestFrom = "";
+    Task QuestRun(int g) => QuestRun(g, QuestRoute, QuestFrom);
     async Task QuestRun(int g, string route, string startAt)
     {
         RunRoute = route;
@@ -373,7 +377,8 @@ public partial class Campaign : Node3D
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
         bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
-        if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
+        if (Past("q_main_sc_1_04") || route == SliceRingRoute) StoryFlags.Set("aging.teen");    // the years are behind
+        if (route == SliceRingRoute && Past("q_lab_pyre")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (Past("q_main_ch1_writ")) StoryFlags.Set(StoryChapters.FlagRemember);   // 12/13: a start past Chapter 1 (a chapter jump) has had the dream
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
@@ -509,7 +514,9 @@ public partial class Campaign : Node3D
                 }
                 if (pick.StartsWith("a1_skip_")) await TheYears(g);   // story lane 12/09: the three frames and the montage first
                 if (!Alive(g)) break;
-                if (!StoryFlags.Has("scene." + pick)) await WalkToPlace(g, quest, pick);   // 12/13: a talk in another district waits at its gate
+                if (!StoryFlags.Has("scene." + pick) && BreakInFor(pick) is { } breakIn) await PlayBreakIn(g, breakIn);   // 12/29 slice: the talk is inside a place with several ways in
+                else if (!StoryFlags.Has("scene." + pick) && BreakInTalks.TryGetValue(pick, out var broken) && WorldHere() && Remiris.Levels.BreakIn.Of(broken) is { } known) await BackToBreakIn(g, known);   // got in already (a save loaded before the duel): the talk is still in there
+                else if (!StoryFlags.Has("scene." + pick) && !StayTalks.Contains(pick)) await WalkToPlace(g, quest, pick);   // 12/13: a talk in another district waits at its gate
                 if (!Alive(g)) break;
                 if (!StoryFlags.Has("scene." + pick) && SetPieces.TryGetValue(pick, out var piece) && piece.Before != null) await piece.Before(this, g);   // story lane 12/10: the chapter's fight around its talk
                 if (!Alive(g)) break;
@@ -928,9 +935,12 @@ public partial class Campaign : Node3D
     /// who hands the Guardsman his coin stands between the player and the cellar; the writ talk follows (ch1_writ).</summary>
     async Task TrialDuel(int g)
     {
+        // 12/29 slice: the duel is in the cellar itself when the player has just got into it
+        var cellar = Remiris.Levels.BreakIn.Of("guardhouse");
+        bool inCellar = cellar != null && StoryFlags.Has("breakin.guardhouse.done") && Flat(_kid.GlobalPosition - cellar.GlobalPosition) < cellar.D.Radius;
         await Fight(g, "Under the guardhouse: bring down the paymaster", () => new[]
         {
-            Boss("handler", Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
+            Boss("handler", inCellar ? cellar.W(cellar.D.Goal + new Vector3(-2.2f, 0.05f, -2.2f)) : Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
         });
     }
 

@@ -16,7 +16,7 @@ namespace Remiris.Levels;
 /// - Roots: heat burns one through in its burnSeconds; fire jumps to roots close by; a blade swing cuts a hanging
 ///   strand; a root with onBurnt drops the named collapse.
 /// - The oil line: lighting the lamp at either end runs fire along it at the file's speed; each wick it passes opens its door.
-/// - The cold lamps: the seal door opens when every cage has exactly one lamp lit.
+/// - The cold lamps: the seal door opens when every cage has exactly one lamp lit, or when heat held on the wax melts it.
 /// - Smoke bales: a burning bale smokes for its smokeSeconds; three at once choke the player back to the room's entry.
 /// - The sealed store: heat held on it for 3 s blows it, raises the rubble ramp and sets pyre_store_burned.
 /// Numbers come from the file where it gives them; the rest are PROTOTYPE [GUESS] in PyreTuning.</summary>
@@ -131,6 +131,14 @@ public partial class PyreKit : Node3D
             }
             else { d.Body.UseCollision = true; d.Body.Visible = true; }
         }
+        // 12/29 slice: the seals are wax. Counting the lamps is one way through; heat held on the door itself is another
+        if (_sealDoor.Length > 0 && Level.Doors.TryGetValue(_sealDoor, out var sd) && sd.Body != null)
+        {
+            _sealHost = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
+            sd.Body.AddChild(_sealHost);
+            _sealGlow = new OmniLight3D { Name = "SealGlow", LightColor = new Color("#FF8A2A"), OmniRange = 4f, LightEnergy = 0f, Position = Vector3.Forward * 0.6f };
+            sd.Body.AddChild(_sealGlow);
+        }
         // the lamps at the two ends of the oil line start it
         var line = Lamps.Where(l => l.Room == _lineRoom && l.Cage == "").OrderBy(l => l.Node.Position.X).ToList();
         if (line.Count >= 2) { _lineW = line[0].Id; _lineE = line[^1].Id; }
@@ -162,6 +170,10 @@ public partial class PyreKit : Node3D
         CheckSeals();
     }
 
+    StatusHost _sealHost; OmniLight3D _sealGlow;
+    /// <summary>Seconds of heat the wax on the cold lamps' door has taken; the door opens when it runs.</summary>
+    public float SealHeat { get; private set; }
+    public bool SealsMelted { get; private set; }
     void CheckSeals()
     {
         if (_sealDoor.Length == 0) return;
@@ -228,6 +240,12 @@ public partial class PyreKit : Node3D
             if (LineFront > Mathf.Max(_lineFrom, _lineTo) + 0.5f || LineFront < Mathf.Min(_lineFrom, _lineTo) - 0.5f) LineBurning = false;
         }
 
+        if (_sealHost != null && IsInstanceValid(_sealHost) && !SealsMelted && Level.Doors.TryGetValue(_sealDoor, out var seal) && !seal.Open)
+        {
+            SealHeat = Hot(_sealHost) ? SealHeat + d : Mathf.Max(0f, SealHeat - d * 0.5f);
+            _sealGlow.LightEnergy = 2.4f * SealHeat / PyreTuning.SealMeltSeconds;
+            if (SealHeat >= PyreTuning.SealMeltSeconds) { SealsMelted = true; Level.SetState("r4_seals_melted"); Level.OpenDoor(_sealDoor); }
+        }
         if (_storeHost != null && !StoreBlown)
         {
             if (Hot(_storeHost)) StoreHeat += d; else StoreHeat = Mathf.Max(0f, StoreHeat - d);
@@ -292,6 +310,7 @@ public static class PyreTuning
     public const float SpreadReach = 3.2f;       // PROTOTYPE [GUESS] fire jumps between roots this close
     public const float SpreadAfter = 1.5f;       // PROTOTYPE [GUESS] seconds a root burns before fire jumps on
     public const float BaleBurnSeconds = 6f;     // PROTOTYPE [GUESS]
+    public const float SealMeltSeconds = 3f;     // PROTOTYPE 12/29: Pyre held on the wax seals this long runs them off the door
     public const int ChokeBales = 3;             // pyre_blockout r5: three bales burning at once choke the player
     public const float StoreHeatSeconds = 3f;    // pyre_blockout r6: Pyre on the doors for 3 s
 }

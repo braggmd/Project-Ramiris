@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Godot;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Levels;
+
+/// <summary>12/29, the two-hour slice [DRAFT - Claude]: a building in the open city with something in it the story wants
+/// and more than one way to it (data/world/break_ins.json). The rules are few, and the same for everybody:
+///   - The foes inside walk their rounds and start unaware. Being seen never fails anything; it brings the fight.
+///   - A barrier (boards, a grate) opens quietly and slowly by hand (hold Use), at once and loudly by blade, and boards
+///     burn to anything hot.
+///   - "Cover" (a bowl from the soup table) makes the player one of the crowd in the public room until they crouch,
+///     swing, or walk out of it into the back.
+///   - What was wanted cannot be lifted while somebody is hunting the player close by.
+/// The building always stands; its people step in only while the story wants it (<see cref="Begin"/>).
+/// Story/CampaignBreakIns.cs plays it. It reads the foes' own senses and changes none of them.</summary>
+public partial class BreakIn : Node3D
+{
+    public const string DataPath = "res://data/world/break_ins.json";
+
+    public sealed class Foe { public string Def = "", Name = ""; public bool Public, Spotter; public List<Vector3> Loop = new(); }
+    public sealed class Step { public Vector3 At; public string Act = ""; }
+    public sealed class Way { public string Id = ""; public Vector3 Via; public readonly List<Step> Walk = new(); }
+    public sealed class Shape { public string Mat = ""; public bool Cut; public Vector3 At, Size; public Vector3? From, To; public float Width; }
+    public sealed class BarrierDef { public string Id = "", Kind = ""; public Vector3 At, Size; public float Hold; }
+    public sealed class Data
+    {
+        public string Id = "", Name = "", District = "";
+        public Vector3 At, Face, Front, Goal; public float Radius, GoalReach, Height, Roof; public float[] WindowRows = Array.Empty<float>(); public string Board = ""; public Vector2 Half; public bool GoalUse;
+        public Vector3? Cover; public float CoverReach; public Aabb CoverRoom;
+        public readonly List<Shape> Shapes = new(); public readonly List<BarrierDef> Barriers = new(); public readonly List<Vector3> Lamps = new();
+        public readonly List<Foe> Foes = new(); public readonly List<Way> Ways = new(); public readonly List<Vector3> Folk = new();
+    }
+    public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; }
+
+    static List<Data> _all;
+    public static IReadOnlyList<Data> All => _all ??= Load();
+    public static Data Get(string id) => All.FirstOrDefault(d => d.Id == id);
+
+    static Vector3 V3(JsonElement e) => new(e[0].GetSingle(), e[1].GetSingle(), e[2].GetSingle());
+    static List<Data> Load()
+    {
+        var list = new List<Data>();
+        if (!FileAccess.FileExists(DataPath)) return list;
+        using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(DataPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        foreach (var p in doc.RootElement.GetProperty("places").EnumerateArray())
+        {
+            string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
+            bool B(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
+            var d = new Data { Id = S(p, "id"), Name = S(p, "name"), District = S(p, "district") };
+            var at = p.GetProperty("at"); d.At = new Vector3(at[0].GetSingle(), 0f, at[1].GetSingle());
+            var face = p.GetProperty("face"); d.Face = new Vector3(face[0].GetSingle(), 0f, face[1].GetSingle());
+            d.Radius = p.GetProperty("radius").GetSingle(); d.Height = p.GetProperty("height").GetSingle();
+            var half = p.GetProperty("half"); d.Half = new Vector2(half[0].GetSingle(), half[1].GetSingle());
+            var goal = p.GetProperty("goal"); d.Goal = V3(goal.GetProperty("at")); d.GoalReach = goal.GetProperty("reach").GetSingle(); d.GoalUse = B(goal, "use");
+            d.Front = V3(p.GetProperty("front"));
+            if (p.TryGetProperty("look", out var lk))
+            {   // how it looks from the street only: a gable this high (0 = flat), rows of lit windows, a painted board over the door
+                d.Roof = lk.GetProperty("roof").GetSingle(); d.WindowRows = lk.GetProperty("windows").EnumerateArray().Select(w => w.GetSingle()).ToArray(); d.Board = S(lk, "board");
+            }
+            foreach (var s in p.GetProperty("shapes").EnumerateArray())
+            {
+                var sh = new Shape { Mat = S(s, "mat"), Cut = B(s, "cut") };
+                if (s.TryGetProperty("ramp", out var r)) { sh.From = V3(r.GetProperty("from")); sh.To = V3(r.GetProperty("to")); sh.Width = r.GetProperty("width").GetSingle(); }
+                else { sh.At = V3(s.GetProperty("at")); sh.Size = V3(s.GetProperty("size")); }
+                d.Shapes.Add(sh);
+            }
+            foreach (var b in p.GetProperty("barriers").EnumerateArray())
+                d.Barriers.Add(new BarrierDef { Id = S(b, "id"), Kind = S(b, "kind"), At = V3(b.GetProperty("at")), Size = V3(b.GetProperty("size")), Hold = b.GetProperty("hold").GetSingle() });
+            foreach (var l in p.GetProperty("lamps").EnumerateArray()) d.Lamps.Add(V3(l));
+            foreach (var f in p.GetProperty("foes").EnumerateArray())
+                d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList() });
+            if (p.TryGetProperty("folk", out var folk)) foreach (var f in folk.EnumerateArray()) d.Folk.Add(new Vector3(f[0].GetSingle(), 0f, f[1].GetSingle()));
+            if (p.TryGetProperty("cover", out var c))
+            {
+                d.Cover = V3(c.GetProperty("at")); d.CoverReach = c.GetProperty("reach").GetSingle();
+                var a = V3(c.GetProperty("room")[0]); d.CoverRoom = new Aabb(a, V3(c.GetProperty("room")[1]) - a);
+            }
+            foreach (var w in p.GetProperty("ways").EnumerateArray())
+            {
+                var way = new Way { Id = S(w, "id"), Via = V3(w.GetProperty("via")) };
+                foreach (var st in w.GetProperty("walk").EnumerateArray()) way.Walk.Add(new Step { At = V3(st), Act = st.GetArrayLength() > 3 ? st[3].GetString() ?? "" : "" });
+                d.Ways.Add(way);
+            }
+            list.Add(d);
+        }
+        return list;
+    }
+
+    // ------------------------------------------------------------------ the building
+    public Data D { get; private set; }
+    /// <summary>The buildings standing now, by id.</summary>
+    public static readonly Dictionary<string, BreakIn> Standing = new();
+    public static BreakIn Of(string id) => Standing.TryGetValue(id, out var b) && IsInstanceValid(b) && b.IsInsideTree() ? b : null;
+
+    public readonly List<Barrier> Barriers = new();
+    public Vector3 W(Vector3 local) => ToGlobal(local);
+
+    /// <summary>Raise a building under <paramref name="parent"/>; <paramref name="centre"/> is the plaza's middle at street height.</summary>
+    public static BreakIn Build(Node parent, Data d, Vector3 centre)
+    {
+        var b = new BreakIn { Name = "BreakIn_" + d.Id, D = d };
+        parent.AddChild(b);
+        b.GlobalPosition = centre + d.At;
+        var f = d.Face - d.At;
+        b.GlobalRotation = new Vector3(0f, Mathf.Atan2(-f.X, -f.Z), 0f);   // local -z looks along f
+        b.Raise();
+        Standing[d.Id] = b;
+        return b;
+    }
+
+    static readonly Dictionary<string, StandardMaterial3D> _mats = new();
+    static StandardMaterial3D MatOf(string id)
+    {
+        if (_mats.TryGetValue(id, out var m)) return m;
+        string hex = id switch { "timber" => "#6B4F35", "brick" => "#7A4A38", "cloth" => "#B8A888", "grate" => "#3C4048", "frame" => "#2E2620", "roof" => "#6E3A34", "plaster" => "#B8AC94", _ => "#7D7468" };
+        return _mats[id] = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.95f, Metallic = id == "grate" ? 0.5f : 0f };
+    }
+
+    void Raise()
+    {
+        var shell = new CsgCombiner3D { Name = "Shell", UseCollision = true };   // one mesh and one collider for the whole building
+        AddChild(shell);
+        foreach (var s in D.Shapes)
+        {
+            var box = new CsgBox3D { Material = MatOf(s.Mat.Length > 0 ? s.Mat : "stone"), Operation = s.Cut ? CsgShape3D.OperationEnum.Subtraction : CsgShape3D.OperationEnum.Union };
+            if (s.From is { } a && s.To is { } b)
+            {   // a ramp's walking face runs exactly from one point to the other; its body hangs under it
+                var along = (b - a).Normalized();
+                var basis = Basis.LookingAt(-along, Vector3.Up);
+                box.Size = new Vector3(s.Width, 0.25f, (b - a).Length());
+                box.Transform = new Transform3D(basis, (a + b) * 0.5f - basis.Y * 0.125f);
+            }
+            else { box.Size = s.Size; box.Position = s.At; }
+            shell.AddChild(box);
+        }
+        foreach (var l in D.Lamps)
+        {
+            var lamp = new OmniLight3D { Name = "Lamp", Position = l, LightColor = new Color("#BFE0D6"), LightEnergy = 1.1f, OmniRange = 7f };
+            lamp.AddToGroup(StealthWorld.LightGroup);
+            AddChild(lamp);
+        }
+        foreach (var b in D.Barriers) Barriers.Add(new Barrier { Def = b });
+        ShutBarriers();
+        DressOutside();
+    }
+
+    /// <summary>Timber framing and lit windows on the four faces, so the building belongs to the street. No bodies: two
+    /// multimeshes and a roof. Whatever a cut (a door, a window to climb through, a drain) opens stays bare.</summary>
+    void DressOutside()
+    {
+        var beams = new List<Transform3D>(); var panes = new List<Transform3D>();
+        var cuts = D.Shapes.Where(s => s.Cut).Select(s => new Aabb(s.At - s.Size * 0.5f, s.Size)).Concat(D.Barriers.Select(b => new Aabb(b.At - b.Size * 0.5f, b.Size))).ToList();
+        void Put(List<Transform3D> to, Vector3 at, Vector3 size, float room)
+        {
+            if (!cuts.Any(c => c.Grow(room).Intersects(new Aabb(at - size * 0.5f, size)))) to.Add(new Transform3D(Basis.FromScale(size), at));
+        }
+        for (int side = 0; side < 4; side++)
+        {
+            bool endOn = side >= 2;   // 0/1 = front/back (faces z), 2/3 = the two sides (face x)
+            float sign = side % 2 == 0 ? -1f : 1f, run = endOn ? D.Half.Y : D.Half.X, face = (endOn ? D.Half.X : D.Half.Y) * sign;
+            Vector3 At(float along, float y, float off) => endOn ? new Vector3(face + off * sign, y, along) : new Vector3(along, y, face + off * sign);
+            Vector3 Size(float along, float y, float deep) => endOn ? new Vector3(deep, y, along) : new Vector3(along, y, deep);
+            int bays = Mathf.Max(2, Mathf.RoundToInt(run * 2f / 2.7f));
+            for (int i = 0; i <= bays; i++) Put(beams, At(Mathf.Lerp(-run, run, i / (float)bays), D.Height * 0.5f, 0.04f), Size(0.22f, D.Height, 0.1f), 0f);
+            for (int i = 0; i < bays; i++)
+            {
+                float mid = Mathf.Lerp(-run, run, (i + 0.5f) / bays), wide = run * 2f / bays;
+                foreach (float y in new[] { 0.12f, D.Height * 0.5f, D.Height - 0.12f }) Put(beams, At(mid, y, 0.04f), Size(wide, 0.2f, 0.1f), 0f);
+                if ((i + side) % 3 != 1) foreach (float y in D.WindowRows) Put(panes, At(mid, y, 0.03f), Size(0.9f, 1.05f, 0.06f), 0.3f);
+            }
+        }
+        void Many(string name, List<Transform3D> at, Material mat)
+        {
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh { Material = mat }, InstanceCount = at.Count };
+            for (int i = 0; i < at.Count; i++) mm.SetInstanceTransform(i, at[i]);
+            AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm });
+        }
+        Many("Frame", beams, MatOf("frame"));
+        Many("Windows", panes, new StandardMaterial3D { AlbedoColor = new Color("#E8B45A"), EmissionEnabled = true, Emission = new Color("#E0A048"), EmissionEnergyMultiplier = 0.8f });
+        if (D.Roof > 0f)
+            AddChild(new MeshInstance3D { Name = "Roof", Mesh = new PrismMesh { Size = new Vector3(D.Half.Y * 2f + 1.6f, D.Roof, D.Half.X * 2f + 1.2f), Material = MatOf("roof") }, Position = new Vector3(0f, D.Height + D.Roof * 0.5f, 0f), Rotation = new Vector3(0f, Mathf.Pi * 0.5f, 0f) });
+        if (D.Board.Length > 0)
+        {
+            var door = D.Shapes.Where(s => s.Cut).OrderBy(s => s.At.Z).First();
+            var at = new Vector3(door.At.X, door.At.Y + door.Size.Y * 0.5f + 0.5f, -D.Half.Y - 0.16f);
+            AddChild(new MeshInstance3D { Name = "Board", Mesh = new BoxMesh { Size = new Vector3(3.4f, 0.7f, 0.1f), Material = MatOf("timber") }, Position = at });
+            AddChild(new Label3D { Name = "BoardText", Text = D.Board, FontSize = 64, PixelSize = 0.006f, Modulate = new Color("#E8DDC0"), Position = at + Vector3.Forward * 0.07f, Rotation = new Vector3(0f, Mathf.Pi, 0f) });
+        }
+    }
+
+    void ShutBarriers()
+    {
+        foreach (var b in Barriers)
+        {
+            if (b.Body != null && IsInstanceValid(b.Body)) b.Body.QueueFree();
+            b.Open = false; b.Held = 0f; b.How = "";
+            b.Body = new CsgBox3D { Name = "Barrier_" + b.Def.Id, Size = b.Def.Size, Position = b.Def.At, Material = MatOf(b.Def.Kind == "boards" ? "timber" : "grate"), UseCollision = true };
+            AddChild(b.Body);
+            b.Host = new StatusHost { Name = "StatusHost", Material = b.Def.Kind == "boards" ? MaterialKind.Timber : MaterialKind.Stone };
+            b.Body.AddChild(b.Host);
+        }
+    }
+
+    // ------------------------------------------------------------------ a visit
+    public PlayerController P;
+    public bool Live { get; private set; }
+    /// <summary>The campaign's foe maker (thrall blows land on the player); null spawns a plain foe.</summary>
+    public Func<string, Vector3, IEnumerable<Vector3>, EnemyAI> SpawnFoe;
+    public Action<string> Prompt;
+    public readonly List<EnemyAI> Foes = new();
+    readonly List<EnemyAI> _public = new();
+    readonly List<Node3D> _folk = new();
+    /// <summary>The way in the player took (the last time they stepped inside), or "".</summary>
+    public string WayIn { get; private set; } = "";
+    public bool Inside { get; private set; }
+    /// <summary>Somebody inside or on watch has seen the player for sure.</summary>
+    public bool Seen { get; private set; }
+    public int Down { get; private set; }
+    public bool Covered { get; private set; }
+    public bool Reached { get; private set; }
+    /// <summary>Tests and the bot: Use is held this tick.</summary>
+    public bool DebugUse;
+    string _prompt = "";
+
+    public static bool Hunts(EnemyAI e) => IsInstanceValid(e) && !e.Health.IsDead
+        && e.State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover;
+    /// <summary>Someone who has seen the player is close enough to stop them.</summary>
+    public bool Hunted => P != null && Foes.Any(e => Hunts(e) && e.GlobalPosition.DistanceTo(P.GlobalPosition) < Constants.BreakInHuntedReach);
+
+    public void Begin(PlayerController p)
+    {
+        P = p;
+        End();
+        ShutBarriers();
+        Live = true; WayIn = ""; Inside = Seen = Covered = Reached = false; Down = 0;
+        foreach (var f in D.Foes)
+        {
+            var loop = f.Loop.Select(W).ToList();
+            var e = SpawnFoe != null ? SpawnFoe(f.Def, loop[0], loop) : EnemyAI.Spawn(GetParent(), f.Def, loop[0], 0f, loop, "breakin");
+            if (f.Spotter) e.SetMeta("spotter", true);
+            if (f.Name.Length > 0) e.SetMeta("role_name", f.Name);
+            Foes.Add(e);
+            if (f.Public) _public.Add(e);
+        }
+        for (int i = 0; i < D.Folk.Count; i++)
+        {
+            var n = new Node3D { Name = "Diner" + i };
+            AddChild(n);
+            n.Position = D.Folk[i];
+            n.Rotation = new Vector3(0f, i % 2 == 0 ? -Mathf.Pi * 0.5f : Mathf.Pi * 0.5f, 0f);
+            HumanRig.MakeNpc(n, 1.62f + 0.05f * (i % 4), new HumanRig.Look { Shirt = new Color(i % 2 == 0 ? "#6B6252" : "#5A5F63"), Pants = new Color("#3A3632") });
+            _folk.Add(n);
+        }
+        AiNav.EnsureAround(this, GlobalPosition, Constants.BreakInNavHalf);
+    }
+
+    /// <summary>The visit is over. Those still hunting the player stay in the fight unless <paramref name="all"/>.</summary>
+    public void End(bool all = true)
+    {
+        foreach (var e in Foes.ToList())
+            if (all || !Hunts(e)) { if (IsInstanceValid(e)) e.QueueFree(); Foes.Remove(e); }
+        _public.Clear();
+        if (all) { foreach (var n in _folk) if (IsInstanceValid(n)) n.QueueFree(); _folk.Clear(); }
+        SetPrompt("");
+        Live = false; Covered = false;
+    }
+
+    public override void _ExitTree()
+    {
+        End();
+        if (Standing.TryGetValue(D.Id, out var b) && b == this) Standing.Remove(D.Id);
+    }
+
+    void SetPrompt(string s) { if (s == _prompt) return; _prompt = s; Prompt?.Invoke(s); }
+
+    bool InsideAt(Vector3 l) => Mathf.Abs(l.X) < D.Half.X && Mathf.Abs(l.Z) < D.Half.Y && l.Y < D.Height - 0.3f;
+
+    public override void _PhysicsProcess(double delta) => Tick((float)delta);
+
+    /// <summary>One slice of the visit (tests call it).</summary>
+    public void Tick(float d)
+    {
+        if (!Live || P == null || !IsInstanceValid(P)) return;
+        var l = ToLocal(P.GlobalPosition);
+        bool use = DebugUse || Input.IsActionPressed(InputActions.Use);
+        DebugUse = false;
+
+        bool inside = InsideAt(l);
+        if (inside && !Inside) WayIn = D.Ways.OrderBy(w => w.Via.DistanceSquaredTo(l)).First().Id;
+        Inside = inside;
+        Down = Foes.Count(e => !IsInstanceValid(e) || e.Health.IsDead);
+        if (!Seen && Foes.Any(Hunts)) Seen = true;
+
+        string prompt = "";
+        foreach (var b in Barriers)
+        {
+            if (b.Open) continue;
+            float gap = (l - b.Def.At with { Y = l.Y }).Length();
+            if (b.Def.Kind == "boards" && (b.Host.Has(StatusIds.Heated) || b.Host.Has(StatusIds.Smolder) || b.Host.Has(StatusIds.Burn))) { OpenBarrier(b, "fire"); continue; }
+            if (gap > Constants.BreakInBarrierReach) { b.Held = 0f; continue; }
+            if (P.BladeInMotion) { OpenBarrier(b, "blade"); continue; }
+            b.Held = use ? b.Held + d : 0f;
+            if (b.Held >= b.Def.Hold) { OpenBarrier(b, "hand"); continue; }
+            prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {(b.Def.Kind == "boards" ? Remiris.Story.StoryDraft.BreakInBoards : Remiris.Story.StoryDraft.BreakInGrate)}";
+        }
+
+        if (D.Cover is { } cover)
+        {
+            bool room = D.CoverRoom.HasPoint(l with { Y = Mathf.Clamp(l.Y, 0.1f, 3f) });
+            if (Covered && (!room && l.Z > D.CoverRoom.Position.Z || P.Movement.IsCrouching || P.BladeInMotion)) Covered = false;
+            else if (!Covered && !Seen && room && !P.Movement.IsCrouching && (l - cover with { Y = l.Y }).Length() <= D.CoverReach)
+            {
+                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {Remiris.Story.StoryDraft.BreakInBowl}";
+                if (use) Covered = true;
+            }
+            if (Covered) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;   // one more grey cloak with a bowl
+        }
+
+        if (!Reached && (l - D.Goal).Length() <= D.GoalReach)
+        {
+            if (!D.GoalUse) Reached = true;
+            else if (Hunted) prompt = Remiris.Story.StoryDraft.BreakInHunted;
+            else
+            {
+                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {Remiris.Story.StoryDraft.BreakInTake}";
+                if (use) Reached = true;
+            }
+        }
+        SetPrompt(prompt);
+    }
+
+    void OpenBarrier(Barrier b, string how)
+    {
+        b.Open = true; b.How = how;
+        if (IsInstanceValid(b.Body)) b.Body.QueueFree();
+        b.Body = null; b.Host = null;
+        if (how == "blade") WorldNoise.Emit(GetTree(), W(b.Def.At), Constants.BreakInBarrierNoise, "breakin");
+    }
+}

@@ -89,6 +89,8 @@ public static class DevTools
             if (a == "--no-ending-places") Campaign.EndingsAtPlaces = false;   // design audit 12/16: places are on by default
             if (a == "--labyrinth-rooms") Campaign.LabyrinthRooms = true;
             if (a.StartsWith("--quest-skip-to=")) Campaign.QuestSkipTo = a["--quest-skip-to=".Length..];
+            if (a.StartsWith("--slice-from=")) Campaign.QuestFrom = a["--slice-from=".Length..];
+            if (a == "--slice") Campaign.QuestRoute = Campaign.SliceRingRoute;   // 12/29: the two-hour slice
             if (a == "--quest-campaign") Campaign.QuestRoute = "slice_v1";
             if (a == "--quest-demo") Campaign.QuestDemoPace = Constants.QuestDemoCardSeconds;
             if (a.StartsWith("--quest-demo=") && float.TryParse(a["--quest-demo=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var qd)) Campaign.QuestDemoPace = qd;
@@ -182,6 +184,9 @@ public static class DevTools
                 if (!_toonDusk) { Remiris.Art.ToonKit.UseDusk(tree.CurrentScene); _toonDusk = true; }
             }
         }
+        // 12/29: --shot-fast draws nothing until just before the picture (a machine with no graphics card spends its time on
+        // frames nobody sees). Needs --fixed-fps 60, and is not for pictures of GPU particles, which only move on drawn frames.
+        if (ShotFast && ShotPath.Length > 0) RenderingServer.RenderLoopEnabled = _shotDone || _t >= ShotAfter - 0.1f;
         if (ShotPath.Length > 0 && !_shotDone && _t >= ShotAfter)
         {
             _shotDone = true;

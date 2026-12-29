@@ -7,13 +7,13 @@
     {
       "id": "fire",
       "who": "Narration",
-      "line": "Two days after the Awakening, a censer goes up in the Lumen Ring at the hour of the evening bells. It is small next to the Festival: one stall burnt out, three people taken to the healers, a smell of wrong smoke that hangs in the arcade until morning. By noon the Guard has a table outside the Ring guardhouse and a queue in front of it: everyone who woke to Ramiri this season, to be written down.",
+      "line": "Two days after the Awakening a censer goes up in the Lumen Ring. One stall burnt out, three people at the healers. By noon the Guard has a table outside the guardhouse, to write down everyone who woke to Ramiri.",
       "next": "clerk"
     },
     {
       "id": "clerk",
       "who": "Guard clerk",
-      "line": "Your name and your house, and the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then I can write you down as a person of no standing who claims a gift, and that paper will open exactly no doors. Next.",
+      "line": "Name, house, and the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then you're a person of no standing who claims a gift, and that paper opens exactly no doors. Next.",
       "options": [
         {
           "text": "The temple keeper was standing right there when the stone went warm under my hand. He wrote it down himself. Send a runner up the hill and ask him what he saw.",
@@ -76,13 +76,13 @@
     {
       "id": "cut",
       "who": "Guard clerk",
-      "line": "And I was at this table, writing down every one of you who says the same thing. Person of no standing, claims a gift. I'll add that you raised your voice to the Guard. There. Next.",
+      "line": "So does everyone else in this queue. Person of no standing, claims a gift. I'll add that you raised your voice to the Guard. Next.",
       "next": "crowd"
     },
     {
       "id": "crowd",
       "who": "Narration",
-      "line": "On the way out of the queue, people step back to let you past. Not out of respect. A woman pulls her boy in by the collar. In the Ring, the city has already decided what you are: one more stray with a gift and nobody to answer for it."
+      "line": "People step back to let you past. Not out of respect. A woman pulls her boy in by the collar."
     }
   ]
 }

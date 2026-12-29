@@ -8,7 +8,7 @@
     {
       "id": "lamp",
       "who": "Mathilde Saur",
-      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks, and they burn sweet, so the street smells of something besides ash. After the Festival nobody wants a dark street, and the Houses are buying them by the crate for every arcade below the Crown.",
+      "line": "New lamps for the lower Ring. Cheap tallow, and they burn sweet. After the Festival nobody wants a dark street, so the Houses buy them by the crate.",
       "options": [
         {
           "text": "That flame is the wrong colour. I've been down where fire comes from, and it doesn't burn like that.",
@@ -36,7 +36,7 @@
     {
       "id": "wrong",
       "who": "Narration",
-      "line": "She trims the wick shorter and won't look at you. The flame leans your way, as if it's listening, and the smoke off it is the same sweet smoke that hung in the arcade the night the censer went up.",
+      "line": "She trims the wick shorter and won't look at you. It is the same sweet smoke that hung in the arcade the night the censer went up.",
       "next": "ledger"
     },
     {
@@ -48,7 +48,7 @@
     {
       "id": "ledger",
       "who": "Narration",
-      "line": "When she turns to serve a woman with a basket, her ledger lies open on the counter. Forty censers on credit, signed for by a Guardsman, to be fetched from the cellar under the Ring guardhouse. The book is in your coat before she turns back.",
+      "line": "She turns to serve someone, and her ledger lies open. Forty censers on credit, signed for by a Guardsman, to be fetched from the cellar under the Ring guardhouse. The book is in your coat before she turns back.",
       "options": [
         {
           "text": "Go. The cellar under the guardhouse.",

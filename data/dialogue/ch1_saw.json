@@ -7,13 +7,13 @@
     {
       "id": "saw",
       "who": "Narration",
-      "line": "You keep seeing it when you close your eyes: the censer, the hand that set it down, the grey Guard coat sleeve with the cuff turned back. Not a cultist in a hood. A Guardsman, walking away at a Guardsman's pace while the smoke went up behind him.",
+      "line": "You keep seeing it: the hand that set the censer down, and the grey Guard sleeve with the cuff turned back. Not a cultist in a hood. A Guardsman, walking away at a Guardsman's pace.",
       "next": "sergeant"
     },
     {
       "id": "sergeant",
       "who": "Sergeant Holm",
-      "line": "A Guard coat. On a man you didn't see the face of, in a crowd, in smoke. Listen to me. I believe you saw a coat. I can't take a coat to the Captain, and if you say it to anyone else in this city, they'll hear a stray who got turned away at the table and wants to get even.",
+      "line": "A Guard coat, on a man whose face you didn't see. I believe you. But I can't take a coat to the Captain, and anyone else will hear a stray who got turned away at the table and wants to get even.",
       "options": [
         {
           "text": "Then I'll bring you more than a coat. A face and a name, and whoever paid for the smoke. You don't stick your neck out until I've got something that holds.",
@@ -70,13 +70,13 @@
     {
       "id": "cuff",
       "who": "Sergeant Holm",
-      "line": "Red thread on the cuff. That's the Ring night watch. That narrows it to forty men, and I drink with half of them. Don't say it again where anyone can hear you. Find who sells that kind of smoke, and do it quietly.",
+      "line": "Red thread. That's the Ring night watch. Forty men, and I drink with half of them. Don't say it where anyone can hear you. Find who sells that kind of smoke, and do it quietly.",
       "next": "trail"
     },
     {
       "id": "trail",
       "who": "Narration",
-      "line": "Censers like that are not sold in the Ring. They come up from the chandlers' row, the same lamp trade that lights half the city on credit."
+      "line": "Nobody sells censers like that in the Ring. They come up from the chandlers' row."
     }
   ]
 }

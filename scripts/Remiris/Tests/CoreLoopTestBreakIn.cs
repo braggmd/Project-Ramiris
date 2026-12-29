@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Debugging;
+using Remiris.Levels;
+
+namespace Remiris.Tests;
+
+/// <summary>12/29, the two-hour slice: break-ins (data/world/break_ins.json, Levels/BreakIn.cs). Tag: breakin.</summary>
+public partial class CoreLoopTest
+{
+    async Task BreakInTests()
+    {
+        ReleaseAll();
+        var ids = BreakIn.All.Select(d => d.Id).ToList();
+        Check(ids.Contains("guardhouse") && ids.Contains("soup_hall") && BreakIn.All.All(d => d.Ways.Count >= 3 && d.Foes.Count >= 3 && d.Ways.All(w => w.Walk.Count > 2)),
+            "breakin the guardhouse and the soup hall load, each with three ways in and people inside", string.Join(",", ids), "breakin");
+        var floor = new CsgBox3D { Name = "BreakInFloor", Size = new Vector3(90f, 1f, 90f), UseCollision = true };
+        _main.AddChild(floor);
+        float x = 4000f;
+        foreach (var d in BreakIn.All)
+        {
+            var c = new Vector3(x, 300f, 4000f); x += 200f;
+            floor.GlobalPosition = c + Vector3.Down * 0.5f;
+            var b = BreakIn.Build(_main, d, c - d.At);
+            await Frames(4);
+
+            // a body takes every way in on its own buttons, with nobody home
+            foreach (var way in d.Ways)
+            {
+                var first = b.W(way.Walk[0].At);
+                b.Begin(P);
+                foreach (var e in b.Foes) { e.Freeze_(true); e.GlobalPosition += Vector3.Up * 60f; }
+                P.TeleportTo(first + Vector3.Up * 0.1f, 0f);
+                await Frames(4);
+                P.ClearCrouch();
+                var w = StepWalker.For(b, way.Id);
+                bool ok = true;
+                for (int i = 0; i < 60 * 60 && ok && !w.Done && !b.Reached; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); }
+                w.Release();
+                if (d.GoalUse) { b.DebugUse = true; b.Tick(0.016f); }
+                Check(ok && b.Reached && b.WayIn == way.Id, $"breakin {d.Id}: a player walks in by the {way.Id} with their own buttons and reaches what they came for",
+                    $"ok={ok} reached={b.Reached} way='{b.WayIn}' {w.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={w.Seconds:0.0}s", "breakin");
+                b.End();
+                await Frames(2);
+            }
+
+            // a barrier: slow and quiet by hand, at once by blade with a noise, boards by heat
+            b.Begin(P);
+            foreach (var e in b.Foes) e.Freeze_(true);
+            var bar = b.Barriers[0];
+            P.TeleportTo(b.W(d.Ways.First(w => w.Walk.Any(s => s.Act == "open")).Walk.First(s => s.Act == "open").At) + Vector3.Up * 0.05f, 0f);
+            await Frames(2);
+            b.DebugUse = true; b.Tick(bar.Def.Hold * 0.5f); bool half = !bar.Open;
+            b.DebugUse = true; b.Tick(bar.Def.Hold * 0.6f); bool hand = bar.Open && bar.How == "hand";
+            Check(half && hand, $"breakin {d.Id}: the {bar.Def.Kind} come loose by hand if Use is held long enough", $"half={half} hand={hand}", "breakin");
+
+            // somebody hunting the player close by: what they came for stays on its shelf
+            if (d.GoalUse)
+            {
+                P.TeleportTo(b.W(d.Goal) + Vector3.Up * 0.05f, 0f);
+                await Frames(2);
+                b.DebugUse = false;
+                b.Foes[0].GlobalPosition = b.W(d.Goal + new Vector3(3f, 0.05f, 0f));
+                b.Foes[0].DebugForceWindup();
+                b.DebugUse = true; b.Tick(0.016f);
+                bool stopped = !b.Reached && b.Seen && b.Hunted;
+                b.Foes[0].DebugGoTo(b.W(d.Front));
+                b.DebugUse = true; b.Tick(0.016f);
+                Check(stopped && b.Reached, $"breakin {d.Id}: it cannot be taken with a hunter close by, and can once they are off the trail", $"stopped={stopped} after={b.Reached}", "breakin");
+            }
+            b.End();
+            b.QueueFree();
+            await Frames(3);
+        }
+        floor.QueueFree();
+
+        // the slice's puzzle rule: anything that ought to work does. Fire held on the wax seals opens the cold lamps' door
+        PyreKit.Register();
+        var pyre = Blockout.Build(_main, "pyre", new Vector3(4000f, 340f, 5000f), null, spawnFoes: false);
+        await Frames(4);
+        var pk = pyre.Kit as PyreKit;
+        pk.SetPhysicsProcess(false);
+        var door = pyre.Doors["r4_seals"];
+        var wax = door.Body?.FindChild("StatusHost", true, false) as Remiris.World.StatusHost;
+        void Melt(float t) { for (float i = 0f; i < t; i += 0.25f) { wax?.Apply(Remiris.World.StatusIds.Heated); pk.Step(0.25f); } }
+        Melt(PyreTuning.SealMeltSeconds * 0.5f); bool holds = wax != null && !door.Open && pk.SealHeat > 0f;
+        Melt(PyreTuning.SealMeltSeconds); bool melts = door.Open && pk.SealsMelted && pk.Lamps.Where(l => l.Cage.Length > 0).All(l => !l.Lit);
+        Check(holds && melts, "breakin Pyre: heat held on the wax seals melts the cold lamps' door open without a lamp lit (counting them still works)", $"wax={wax != null} holds={holds} melts={melts} heat={pk.SealHeat:0.0}", "breakin");
+        pyre.QueueFree();
+
+        // the slice route loads clean, and people speak to how each break-in went
+        var errs = new List<string>();
+        var route = Remiris.Story.QuestData.LoadRoute(Remiris.Story.Campaign.SliceRingRoute, errs, null);
+        bool talksOk = true; var said = new List<string>();
+        foreach (var (talk, node, place) in new[] { ("ch1_writ", "vale", "guardhouse"), ("ch4_flame_verdict", "book", "soup_hall") })
+        {
+            StoryFlags.Clear();
+            var n = Remiris.Story.Dialogue.Load(talk, errs).Nodes[node];
+            string plain = Remiris.Story.Dialogue.LineNow(n);
+            StoryFlags.Set($"breakin.{place}.ghost"); string ghost = Remiris.Story.Dialogue.LineNow(n);
+            StoryFlags.Clear(); StoryFlags.Set($"breakin.{place}.loud"); string loud = Remiris.Story.Dialogue.LineNow(n);
+            talksOk &= plain != ghost && ghost != loud && plain != loud; said.Add($"{talk}: {plain != ghost}/{loud != plain}");
+        }
+        StoryFlags.Clear();
+        Check(route != null && route.Quests.Contains("q_main_ch1_writ") && errs.Count == 0 && talksOk,
+            "breakin the slice route loads clean, and Dame Vale speaks to a quiet break-in and a loud one differently", $"route={route?.Quests.Length} errs={string.Join(";", errs.Take(3))} {string.Join(" ", said)}", "breakin");
+        ReleaseAll();
+        await Frames(2);
+    }
+}

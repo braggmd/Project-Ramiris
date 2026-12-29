@@ -132,6 +132,45 @@ public partial class CoreLoopTest
             "worldhome a high street runs from the Ring to each outer district with houses down both sides, and nothing stands in the way itself",
             $"streets={streets} houses={k.HeartStreetHouses} blocked={streetBlocked.Count} ({string.Join(",", streetBlocked.Take(4))})", "worldhome");
 
+        // ---- 12/29 slice: the break-in buildings stand clear of the streets and roads, with room to walk round them
+        Campaign.RaiseBreakIns();
+        await Frames(4);
+        foreach (var d in BreakIn.All)
+        {
+            var b = BreakIn.Of(d.Id);
+            if (b == null) { Check(false, $"worldhome {d.Id} stands in the city", "missing", "worldhome"); continue; }
+            var bad = new List<string>();
+            foreach (var (id, path) in k.HeartStreetPaths)
+                for (int seg = 0; seg + 1 < path.Count; seg++)
+                {
+                    var near = Geometry3D.GetClosestPointToSegment(b.GlobalPosition, path[seg] with { Y = b.GlobalPosition.Y }, path[seg + 1] with { Y = b.GlobalPosition.Y });
+                    var ln = b.ToLocal(near);
+                    if (Mathf.Abs(ln.X) < d.Half.X + Shared.Constants.WorldStreetHalf && Mathf.Abs(ln.Z) < d.Half.Y + Shared.Constants.WorldStreetHalf) bad.Add($"street {id} at {ln.Snapped(0.1f)}");
+                }
+            foreach (var (name, dir) in WorldHome.Lanes)
+            {
+                var rel = (b.GlobalPosition - at) with { Y = 0f };
+                if (rel.Dot(dir) > 0f && rel.Length() < 140f && (rel - dir * rel.Dot(dir)).Length() < d.Half.Length() + 9f) bad.Add($"lane {name} at {(rel - dir * rel.Dot(dir)).Length():0}");
+            }
+            for (float x = -d.Half.X - 3.5f; x <= d.Half.X + 3.5f; x += 1.5f)
+                for (float z = -d.Half.Y - 9f; z <= d.Half.Y + 5f; z += 1.5f)
+                {
+                    if (Mathf.Abs(x) < d.Half.X + 0.6f && Mathf.Abs(z) < d.Half.Y + 0.6f) continue;
+                    var pt = b.W(new Vector3(x, 1.5f, z));
+                    if (WorldBodyNameAt(world, pt, 0.5f) is { } nm && !nm.Contains("Shell") && !nm.Contains("BreakIn_") || WorldRoofName(world, pt) is { } rf && !rf.Contains("Shell") && !rf.Contains("BreakIn_")) bad.Add($"({x:0},{z:0}):{WorldBodyNameAt(world, pt, 0.5f) ?? WorldRoofName(world, pt)}");
+                }
+            foreach (var st in d.Ways.Select(w => w.Walk[0].At).Append(d.Front))
+            {
+                var pt = b.W(st);
+                var q = PhysicsRayQueryParameters3D.Create(pt + Vector3.Up * 20f, pt + Vector3.Down * 5f); q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+                var hit = _main.GetWorld3D().DirectSpaceState.IntersectRay(q);
+                float y = hit.Count > 0 ? ((Vector3)hit["position"]).Y - b.GlobalPosition.Y : -99f;
+                if (Mathf.Abs(y) > 0.35f) bad.Add($"ground {y:0.00} at {st}");
+            }
+            Check(bad.Count == 0, $"worldhome {d.Id} stands in the city clear of the streets and the plaza's roads, with open ground round it for every way in",
+                $"bad={bad.Count} ({string.Join("; ", bad.Take(12))})", "worldhome");
+        }
+
         // ---- a road climbs the Citadel's hill: walkable slope, a clear way up its middle, onto the hilltop
         var roadFoot = k.CitadelRoadFoot; var roadTop = k.CitadelRoadTop;
         var roadBad = new List<string>(); float slope = 0f;

@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] 12/29, the two-hour slice (Oriid 12/29: make one slice great first): Lumen Ring and Warrenrow, from the
+  // Awakening to the Flame's Test, cut from act1.json in its own order. Everything in it is the main game's own content, so what
+  // is made better here is better in New Game too. Start it with --slice (tests, bots, a play link for Oriid).
+
+ "id": "route_slice_ring",
+ "draft": true,
+ "about": "The two-hour slice: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), the Flame's errand (the Almoner's soup hall in Warrenrow) and the Flame's Test.",
+ "choices": {},
+ "quests": [
+  "q_main_sc_1_06",
+  "q_main_ch1_papers",
+  "q_main_ch1_saw",
+  "q_lab_pyre",
+  "q_main_sc_1_08",
+  "q_main_ch1_writ",
+  "q_main_ch4_flame_errand",
+  "q_main_ch4_flame_test"
+ ],
+ "ending_act": {
+  "place": "old_castle",
+  "stop_after": "q_main_ch4_flame_test"
+ },
+ "expect": {
+  "flags": [
+   "labyrinth.pyre.cleared",
+   "power.pyre",
+   "breakin.guardhouse.done",
+   "breakin.soup_hall.done",
+   "remember.unlocked",
+   "quest.main_ch4_flame_test.done"
+  ]
+ }
+}

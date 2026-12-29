@@ -1353,6 +1353,15 @@ public static class Constants
     public const float WorldRoofProbe = 40f;            // PROTOTYPE m: a street spot is open only if nothing stands over it up to this height
     public const float WorldFightRing = 11f;            // PROTOTYPE m: a story fight in the streets needs open ground this far round its centre (the spawn ring)
     public const float WorldFightSearch = 40f;          // PROTOTYPE m: how far from the player a street fight's centre may move to find open ground
+    public const float SliceBotTimeLimit = 3600f;       // PROTOTYPE game seconds: the slice bot gives up after this
+    // 12/29 slice: break-ins (Levels/BreakIn.cs)
+    public const float BreakInBarrierReach = 1.9f;      // PROTOTYPE m: boards or a grate can be opened from this close
+    public const float BreakInBarrierNoise = 14f;       // PROTOTYPE m: how far a barrier smashed by a blade is heard
+    public const float BreakInHuntedReach = 18f;        // PROTOTYPE m: a hunter this close stops the player taking what they came for
+    public const float BreakInWakeReach = 70f;          // PROTOTYPE m: the place's people step in when the player is this near
+    public const float BreakInSleepReach = 95f;         // PROTOTYPE m: and settle again when the player has walked this far off
+    public const float BreakInNavHalf = 24f;            // PROTOTYPE m: half the square of walkable ground baked round the place for its foes
+    public const float BreakInFloorLift = 0f;           // PROTOTYPE m: the building's floor over the street
     public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
     public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring
     public const float PlazaEdgeHeight = 40f;           // PROTOTYPE m: height of the unseen walls round the Lumen Ring plaza's rim and its six exit roads

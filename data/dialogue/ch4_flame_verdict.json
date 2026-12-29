@@ -14,6 +14,7 @@
       "id": "book",
       "who": "Dame Ysra Vale",
       "line": "You came back. Most do, actually. It's coming back with the thing I asked for that's rare.",
+      "alts": [{"need": ["breakin.soup_hall.ghost"], "line": "The hall opened this morning and nobody there can say when the book went. Orren asked me twice if I'd sent a knight. I told him I'd sent a stranger."}, {"need": ["breakin.soup_hall.loud"], "line": "Half of Warrenrow is talking about a fight in a soup hall. You came back with the thing I asked for. We'll call that a yes, and work on the rest."}],
       "options": [
         {
           "text": "Hand her the book, every page of it.",
@@ -104,7 +105,7 @@
     {
       "id": "refused",
       "who": "Dame Ysra Vale",
-      "line": "I heard. You told a knight of the Flame no to her face, over a man who'd have killed you a week ago. Good. Some of us would have done it. There used to be fewer of those.",
+      "line": "I heard. You told a knight of the Flame no to her face, over a man who'd have killed you a week ago. Good. There used to be fewer of those.",
       "next": "refused_orren"
     },
     {
@@ -128,7 +129,7 @@
     {
       "id": "close",
       "who": "Dame Ysra Vale",
-      "line": "You stood where most people run. The Flame doesn't thank anyone, so consider this the nearest thing. The right hand guards the King you can see. We guard the one you can't. There has been an empty place at our table since the autumn. Come to the great hall at midnight."
+      "line": "The Flame doesn't thank anyone, so consider this the nearest thing. The right hand guards the King you can see. We guard the one you can't. There has been an empty place at our table since the autumn. Come to the great hall at midnight."
     }
   ]
 }

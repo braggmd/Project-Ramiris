@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Levels;
+using Remiris.Player;
+using Remiris.Story;
+
+namespace Remiris.Debugging;
+
+/// <summary>12/29: the fight bot also WALKS the two-hour slice. Where the plain fight bot skips every walk, this one goes to the
+/// story's mark on foot through the streets, takes a break-in by one of its ways with the player's own buttons, leaves
+/// people who have not noticed it alone, and fights whoever hunts it. It writes down where it stuck, how long each walk
+/// took, and how each break-in went. The labyrinth's puzzle rooms are still skipped (its fights are not).
+///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-loud]</summary>
+public sealed partial class FightBot
+{
+    public bool Walks;
+    /// <summary>The way to take into each break-in (the first of the place's ways that is on this list; else its first).</summary>
+    public readonly List<string> Ways = new();
+    public readonly List<string> WalkStucks = new(), BreakInLog = new();
+    public float WalkSeconds, WalkMetres;
+    StepWalker _walker; BreakIn _walkIn, _gaveUp; int _walkDeaths = -1;
+    Vector3 _walkTo; List<Vector3> _path; int _pathAt; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
+    static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
+
+    /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
+    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && Now is { } b && GodotObject.IsInstanceValid(b) && b.Foes.Contains(e) && !BreakIn.Hunts(e);
+
+    /// <summary>One frame of walking. False when there is nothing to walk to (then the story is moved on as before).</summary>
+    bool SliceWalk(Campaign c, PlayerController p, float dt)
+    {
+        if (p.Health.IsDead || p.IsStone || p.Downed || p.CutsceneLock || p.ChildMode) { _walker?.Release(); return false; }
+        // a place comes alive while the player is still well off: walk the streets to it first
+        if (Now is { Live: true } b && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(b.D.Front) < 12f || _gaveUp == b))
+        {
+            if (_gaveUp == b) return false;
+            _path = null;
+            if (_walkIn != b || _walkDeaths != Deaths || _walker == null)
+            {
+                _walker?.Release(); ReleaseAll();   // the street walk lets go of its own buttons first
+                _walkIn = b; _walkDeaths = Deaths;
+                string way = b.D.Ways.Select(w => w.Id).FirstOrDefault(Ways.Contains) ?? b.D.Ways[0].Id;
+                _walker = StepWalker.For(b, way);
+                _walker.Sneak = way != "front";
+                Note($"break-in {b.D.Id}: going by the {way}");
+            }
+            WalkSeconds += dt;
+            if (_walker.Done) { if (b.D.GoalUse) _walker.HoldUse(true); return true; }
+            if (_walker.Tick(p, dt)) return true;
+            string at = $"{b.D.Id}: stuck at {_walker.Where(p)} (local {b.ToLocal(p.GlobalPosition).Snapped(0.1f)})";
+            WalkStucks.Add(at); Note("STUCK " + at);
+            _walker = null; _gaveUp = b;
+            return false;   // the story moves on; the report keeps the fault
+        }
+        if (_walker != null) { _walker.Release(); _walker = null; p.ClearCrouch(); }
+        if ((Now is { Live: true } far ? far.W(far.D.Front) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
+        if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = StreetPath(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
+        WalkSeconds += dt;
+        WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;
+        var to = _path[_pathAt];
+        float d = (to - p.GlobalPosition).Slide(Vector3.Up).Length();
+        if (d < (_pathAt + 1 < _path.Count ? 4f : 0.6f)) { if (_pathAt + 1 < _path.Count) { _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
+        if (d < _walkBest - 0.5f) { _walkBest = d; _walkStuck = 0f; }
+        else if ((_walkStuck += dt) > 12f)
+        {
+            string at = $"street: {d:0} m short of {(to - WorldHome.Kit.CityCentre).Snapped(1f)} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)} ('{c.Objective}')";
+            WalkStucks.Add(at); Note("STUCK " + at);
+            p.TeleportTo(to + Vector3.Up * 0.5f, p.Rotation.Y); Teleports++; _walkBest = 1e9f; _walkStuck = 0f;
+            return true;
+        }
+        // a player who meets a wall slides along it
+        float off = _walkStuck > 1.5f ? (((int)((_walkStuck - 1.5f) / 2f)) % 2 == 0 ? 1.2f : -1.2f) : 0f;
+        var dir = (to - p.GlobalPosition).Slide(Vector3.Up).Rotated(Vector3.Up, off);
+        Steer(p, p.GlobalPosition + dir, 0.3f, dt, false);
+        Hold(InputActions.Sprint, d > 12f);
+        return true;
+    }
+
+    /// <summary>Along the high street that serves the trip best, or straight there when it is near.</summary>
+    static List<Vector3> StreetPath(Vector3 from, Vector3 to)
+    {
+        // the plaza's terraces are walls: leave it and come into it by one of its roads
+        if (WorldHome.Kit is { } kit)
+        {
+            float rf = (from - kit.CityCentre).Slide(Vector3.Up).Length(), rt = (to - kit.CityCentre).Slide(Vector3.Up).Length();
+            const float In = 40f, Out = 88f;
+            if ((rf < Out - 6f) != (rt < Out - 6f))
+            {
+                var far = rf < rt ? to : from;
+                List<Vector3> trip = null; float tripLen = 1e9f;
+                foreach (var (name, lane) in WorldHome.Lanes)
+                {
+                    if (name == "RoofRun") continue;
+                    Vector3 inner = kit.CityCentre + lane * In, outer = kit.CityCentre + lane * Out;
+                    var way = StreetPath(outer, far);
+                    way.InsertRange(0, new[] { inner, outer });
+                    float len = Length(rf < rt ? from : to, way);
+                    if (len < tripLen) { tripLen = len; trip = way; }
+                }
+                if (rf < rt) return trip;
+                trip.Reverse(); trip.RemoveAt(0); trip.Add(to);
+                return trip;
+            }
+        }
+        var direct = new List<Vector3> { to };
+        float straight = (to - from).Slide(Vector3.Up).Length();
+        if (straight < 110f || WorldHome.Kit is not { } k) return direct;
+        List<Vector3> best = null; float bestLen = 1e9f;
+        foreach (var (id, path) in k.HeartStreetPaths)
+        {
+            if (id == "citadel_road" || path.Count < 2) continue;
+            int a = Nearest(path, from), b = Nearest(path, to);
+            var mid = a <= b ? path.Skip(a).Take(b - a + 1).ToList() : path.Skip(b).Take(a - b + 1).Reverse().ToList();
+            var all = new List<Vector3> { from }; all.AddRange(mid); all.Add(to);
+            float off = (all[^1] - all[^2]).Slide(Vector3.Up).Length();
+            float len = off; for (int i = 1; i < all.Count; i++) len += (all[i] - all[i - 1]).Slide(Vector3.Up).Length();   // the last leg off the street counts double
+            if (len < bestLen) { bestLen = len; best = all.Skip(1).ToList(); }
+        }
+        return best != null && bestLen < straight * 2.5f ? best : direct;
+    }
+    static float Length(Vector3 from, List<Vector3> path) { float l = 0f; foreach (var q in path) { l += (q - from).Slide(Vector3.Up).Length(); from = q; } return l; }
+    static int Nearest(List<Vector3> path, Vector3 at) => Enumerable.Range(0, path.Count).OrderBy(i => (path[i] - at).Slide(Vector3.Up).LengthSquared()).First();
+
+    void SliceReport()
+    {
+        _walker?.Release();
+        foreach (var d in BreakIn.All)
+            Note($"break-in {d.Id}: way={WorldState.Get($"breakin.{d.Id}.way")} unseen={StoryFlags.Has($"breakin.{d.Id}.ghost")} down={WorldState.GetInt($"breakin.{d.Id}.down")} done={StoryFlags.Has($"breakin.{d.Id}.done")}");
+        Note($"walked {WalkMetres:0} m in {WalkSeconds:0} s, stuck {WalkStucks.Count}: {string.Join(" | ", WalkStucks)}");
+        Note($"reading {CardWords} words on {Cards} cards, about {CardWords / ReadWordsPerMinute:0.0} min; forced: {string.Join("; ", Campaign.Instance?.QuestForced ?? new List<string>())}");
+    }
+}

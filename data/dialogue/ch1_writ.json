@@ -7,7 +7,7 @@
     {
       "id": "cornered",
       "who": "Narration",
-      "line": "With Pyre in your hands and Mathilde Saur's ledger in your coat, the trail ends in a cellar under the Ring guardhouse. The paymaster who brought the coin lies on the flagstones where you put him. The man in the grey coat has his back to the wall and a censer at his feet, unlit. He is younger than you expected, and more afraid.",
+      "line": "The paymaster lies on the flagstones where you put him. The man in the grey coat has his back to the wall and an unlit censer at his feet. He is younger than you expected, and more afraid.",
       "next": "choice"
     },
     {
@@ -57,25 +57,26 @@
     {
       "id": "talk",
       "who": "Narration",
-      "line": "He talks: a name he was paid by, a warehouse in the Veinworks, a mark like a closed eye on the coin. Then he slides down the wall and doesn't get up for a while.",
+      "line": "He gives you a warehouse in the Veinworks, and a mark like a closed eye on the coin. Then he slides down the wall and doesn't get up for a while.",
       "next": "cloak"
     },
     {
       "id": "kick",
       "who": "Narration",
-      "line": "Your boot gets there first. The censer skids into the corner and cracks, and whatever was in it spills out as a grey powder that doesn't catch. He looks at it, then at you, and the fight goes out of him.",
+      "line": "Your boot gets there first. The censer cracks in the corner, and the fight goes out of him.",
       "next": "talk"
     },
     {
       "id": "cloak",
       "who": "Narration",
-      "line": "Someone has been standing in the cellar doorway the whole time. A cloak, a hood, no footsteps on the stair. The figure throws the cloak back, and under it is armor like nothing the Guard owns: slim plates that fit like a second skin, seams that glow faintly with Ramiri, a helm that folds back into the collar as you watch.",
+      "line": "Someone has been standing in the cellar doorway the whole time. The cloak falls back, and under it is armor like nothing the Guard owns: slim plates, seams that glow faintly with Ramiri, a helm folding back into the collar.",
       "next": "vale"
     },
     {
       "id": "vale",
       "who": "Dame Ysra Vale",
-      "line": "You did in three days what the Guard could not do in three months, and you did it with no house behind you and no reason to be believed. The Veiled Flame does not recruit heroes. We recruit people who act when nobody gave them the right to. This is a candidate's writ, and it is the right. It answers to the Crown and nobody below it. Doors open. Sergeants step aside. And when it goes wrong, nobody comes for you.",
+      "line": "Three days, no house behind you, and no reason to be believed. The Guard has had three months. The Veiled Flame wants people who act when nobody gave them the right to. This writ is the right. Doors open. Sergeants step aside. And when it goes wrong, nobody comes for you.",
+      "alts": [{"need": ["breakin.guardhouse.ghost"], "line": "A cellar full of the Cult's carters, and not one of them knew you were under their feet. The Veiled Flame wants people who act when nobody gave them the right to. This writ is the right. Doors open. Sergeants step aside. And when it goes wrong, nobody comes for you."}, {"need": ["breakin.guardhouse.loud"], "line": "I heard you come in from the far side of the street. So did everyone in that guardhouse, and you're the one still standing. The Veiled Flame wants people who act when nobody gave them the right to. This writ is the right. Doors open. Sergeants step aside. And when it goes wrong, nobody comes for you."}],
       "options": [
         {
           "text": "If it means the next person who sees something gets believed, I'll take it. I know what it's like to stand at that table with nobody to vouch for you.",
@@ -147,7 +148,7 @@
     {
       "id": "taken",
       "who": "Narration",
-      "line": "The writ is a strip of grey vellum with a seal you have only seen on the backs of coins. It weighs nothing. When you look up, the doorway is empty."
+      "line": "A strip of grey vellum, with a seal you have only seen on the backs of coins. When you look up, the doorway is empty."
     },
     {
       "id": "later",

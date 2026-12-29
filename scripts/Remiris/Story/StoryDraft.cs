@@ -239,6 +239,18 @@ public static class StoryDraft
     public const string WatchKey = "A ring of keys drops from the guard's belt. One fits the Citadel road.";
     public const string WorldLandName = "The land past the wall";
 
+    // [DRAFT - Claude] 12/29 the two-hour slice: break-ins (Levels/BreakIn.cs, Story/CampaignBreakIns.cs)
+    public const string BreakInBoards = "Hold to work the boards loose (quiet)";
+    public const string BreakInGrate = "Hold to lift the grate (quiet)";
+    public const string BreakInBowl = "Take a bowl and look hungry";
+    public const string BreakInTake = "Take the book down";
+    public const string BreakInHunted = "Not with them on your heels.";
+    public static string BreakInGo(string id) => id == "guardhouse" ? "Find the cellar under the Ring guardhouse" : "Go to the Almoner's soup hall in Warrenrow";
+    public static string BreakInGoal(string id) => id == "guardhouse" ? "Get into the guardhouse cellar" : "Get the book from behind the ovens";
+    public static string BreakInHint(string id) => id == "guardhouse"
+        ? "Front stair, side window, or the drain in the side wall. Your choice."
+        : "The front door is open to anyone hungry. There's a skylight, and boards round the back.";
+
     /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>
     public static readonly Dictionary<string, (string, string)> Barks = new()
     {
