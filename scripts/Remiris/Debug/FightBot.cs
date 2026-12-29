@@ -34,7 +34,7 @@ public sealed partial class FightBot
     /// <summary>The Keeper fell to the bot's own blows (KeeperDown alone is also true when a stuck fight was skipped).</summary>
     /// <summary>The regression bar: reached Pyre, won its room fights by hand, no fight skipped but a boss given up on
     /// (that loss is reported, not hidden), inside the time limit. Winning the Keeper is reported as keeper_fought.</summary>
-    public bool Passed => UntilFlag.Length > 0 ? (UntilFlag == UntilFinished ? StoryDone : StoryFlags.Has(UntilFlag)) && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp
+    public bool Passed => Walks ? StoryDone && !TimedOut && WalkStucks.Count == 0 && SkipsInFight == BossesGivenUp : UntilFlag.Length > 0 ? (UntilFlag == UntilFinished ? StoryDone : StoryFlags.Has(UntilFlag)) && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp
                                                  && (DuelSaved.Length == 0 || DuelSaveSafe && DuelReplayed.Length > 0 && BossKills.Any(b => b.StartsWith(DuelSaved)))
                                                : ReachedPyre && KeeperDown && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp;
     /// <summary>12/13: play New Game's own route (Chapters 1 and 2: the trial duel, the writ, the warehouse job) and stop

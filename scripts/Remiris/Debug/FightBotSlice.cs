@@ -29,12 +29,14 @@ public sealed partial class FightBot
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
     static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && Now is { } b && GodotObject.IsInstanceValid(b) && b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth;
 
+    BreakIn.Way WayFor(BreakIn b) => b.D.Ways.FirstOrDefault(w => Ways.Contains(w.Id)) ?? b.D.Ways[0];
+
     /// <summary>One frame of walking. False when there is nothing to walk to (then the story is moved on as before).</summary>
     bool SliceWalk(Campaign c, PlayerController p, float dt)
     {
         if (p.Health.IsDead || p.IsStone || p.Downed || p.CutsceneLock || p.ChildMode) { _walker?.Release(); return false; }
         // a place comes alive while the player is still well off: walk the streets to it first
-        if (Now is { Live: true } b && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(b.D.Front) < 12f || _gaveUp == b))
+        if (Now is { Live: true } b && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
         {
             if (_gaveUp == b) return false;
             _path = null;
@@ -42,7 +44,7 @@ public sealed partial class FightBot
             {
                 _walker?.Release(); ReleaseAll();   // the street walk lets go of its own buttons first
                 _walkIn = b; _walkDeaths = Deaths;
-                string way = b.D.Ways.Select(w => w.Id).FirstOrDefault(Ways.Contains) ?? b.D.Ways[0].Id;
+                string way = WayFor(b).Id;
                 _walker = StepWalker.For(b, way);
                 _walker.Sneak = way != "front";
                 Note($"break-in {b.D.Id}: going by the {way}");
@@ -57,7 +59,7 @@ public sealed partial class FightBot
             return false;   // the story moves on; the report keeps the fault
         }
         if (_walker != null) { _walker.Release(); _walker = null; p.ClearCrouch(); }
-        if ((Now is { Live: true } far ? far.W(far.D.Front) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
+        if ((Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
         if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
         WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;
