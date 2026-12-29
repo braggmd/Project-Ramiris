@@ -186,7 +186,6 @@ public static class DevTools
         }
         // 12/29: --shot-fast draws nothing until just before the picture (a machine with no graphics card spends its time on
         // frames nobody sees). Needs --fixed-fps 60, and is not for pictures of GPU particles, which only move on drawn frames.
-        if (ShotFast && ShotPath.Length > 0) RenderingServer.RenderLoopEnabled = _shotDone || _t >= ShotAfter - 0.1f;
         if (ShotPath.Length > 0 && !_shotDone && _t >= ShotAfter)
         {
             _shotDone = true;
