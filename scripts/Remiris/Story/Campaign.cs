@@ -375,6 +375,12 @@ public partial class Campaign : Node3D
         RunRoute = route;
         // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
+        if (startAt.Length > 0 && !order.Contains(startAt))
+        {   // "ch1_writ" is enough; a name the route lacks used to count every quest as done and end the run at once
+            var full = "q_main_" + startAt;
+            if (!order.Contains(full)) GD.PushError($"[quest campaign] {route} has no quest '{startAt}'; starting from its first");
+            startAt = order.Contains(full) ? full : "";
+        }
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
         bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04") || route == SliceRingRoute) StoryFlags.Set("aging.teen");    // the years are behind
