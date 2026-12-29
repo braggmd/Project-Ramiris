@@ -13,6 +13,7 @@ public partial class CoreLoopTest
     async Task EliteTests()
     {
         ReleaseAll();
+        await AliveAgain();
         var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
         var floor = EliteFloor(home, 60f);   // a floor under the test spot, so no foe falls out of the world mid-check (AI thread's fall guard, 12/04)

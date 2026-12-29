@@ -13,14 +13,21 @@ namespace Remiris.Tests;
 /// <summary>12/29 rebuilding districts: Tallow Lane in Warrenrow (Systems/CityWorksBlocks, Levels/DistrictBlock, UI/BlockPage).</summary>
 public partial class CoreLoopTest
 {
+    /// <summary>Some checks leave the player dead, or revive them with the respawn timer still running; it then pulls them
+    /// away in the middle of the next check. Respawning on the spot clears both.</summary>
+    async Task AliveAgain()
+    {
+        P.RespawnAt(P.GlobalPosition, P.GlobalRotation.Y);
+        await Frames(2);
+        P.Health.Heal(999f);
+    }
+
     async Task DistrictBlockTests()
     {
         if (P == null) return;
         ReleaseAll();
-        // the world checks before this one leave the player dead past the map's edge: let the respawn run out, or it takes them off the lane midway
-        for (int i = 0; i < 600 && P.Health.IsDead; i++) await Frame();
-        await Frames(120);
-        P.Health.Heal(999f); P.CutsceneLock = false;
+        await AliveAgain();
+        P.CutsceneLock = false;
         var flags0 = StoryFlags.All.ToList(); var pos0 = P.GlobalPosition; float yaw0 = P.GlobalRotation.Y;
         StoryFlags.Clear();
         const string B = "tallow_lane";
