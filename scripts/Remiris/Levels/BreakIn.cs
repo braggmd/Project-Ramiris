@@ -322,6 +322,8 @@ public partial class BreakIn : Node3D
                 prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {Remiris.Story.StoryDraft.BreakInBowl}";
                 if (use) Covered = true;
             }
+            // the door is open to anyone hungry: the hands serving in the hall think nothing of a face that walks in upright
+            if (!Covered && !Seen && (room || l.Z < -D.Half.Y) && !P.Movement.IsCrouching && !P.BladeInMotion) foreach (var e in _public) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
             if (Covered) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;   // one more grey cloak with a bowl
         }
 

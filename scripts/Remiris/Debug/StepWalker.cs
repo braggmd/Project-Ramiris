@@ -35,7 +35,7 @@ public sealed class StepWalker
         w.ActDone = act => act switch
         {
             "open" => b.Barriers.All(x => x.Open || x.Def.At.DistanceTo(b.ToLocal(w.Steps[w.At].At)) > 3f),
-            "cover" => b.Covered,
+            "cover" => b.Covered || b.Seen,   // once seen, no bowl hides anybody
             _ => true,
         };
         return w;

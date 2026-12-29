@@ -48,6 +48,26 @@ public partial class CoreLoopTest
                 await Frames(2);
             }
 
+            // the open door, with everybody awake: a hungry face with a bowl crosses the hall and nobody turns
+            if (d.Cover != null)
+            {
+                var front = d.Ways.First(w => w.Id == "front");
+                b.Begin(P);
+                P.ClearCrouch();
+                P.TeleportTo(b.W(d.Front) + Vector3.Up * 0.1f, 0f);
+                await Frames(4);
+                var w = StepWalker.For(b, "front");
+                int table = front.Walk.FindIndex(s => s.Act == "cover");
+                for (int i = 0; i < 60 * 20 && w.At <= table; i++) { if (!w.Tick(P, 1f / 60f)) break; await Frames(1); }
+                w.Release();
+                bool bowl = b.Covered;
+                await Frames(120);
+                Check(bowl && !b.Seen && b.WayIn == "front", $"breakin {d.Id}: walk in upright, take a bowl, and the hands serving in the hall think nothing of it", $"bowl={bowl} seen={b.Seen} {w.Where(P)} states={string.Join(",", b.Foes.Select(e => e.State))}", "breakin");
+                P.DebugCrouch(true); await Frames(20);
+                Check(!b.Covered, $"breakin {d.Id}: crouching with the bowl gives it away", $"covered={b.Covered}", "breakin");
+                P.ClearCrouch(); b.End(); await Frames(2);
+            }
+
             // a barrier: slow and quiet by hand, at once by blade with a noise, boards by heat
             b.Begin(P);
             foreach (var e in b.Foes) e.Freeze_(true);

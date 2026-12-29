@@ -26,7 +26,7 @@ public sealed partial class FightBot
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
-    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && Now is { } b && GodotObject.IsInstanceValid(b) && b.Foes.Contains(e) && !BreakIn.Hunts(e);
+    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && Now is { } b && GodotObject.IsInstanceValid(b) && b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth;
 
     /// <summary>One frame of walking. False when there is nothing to walk to (then the story is moved on as before).</summary>
     bool SliceWalk(Campaign c, PlayerController p, float dt)
@@ -56,12 +56,12 @@ public sealed partial class FightBot
         }
         if (_walker != null) { _walker.Release(); _walker = null; p.ClearCrouch(); }
         if ((Now is { Live: true } far ? far.W(far.D.Front) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
-        if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = StreetPath(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
+        if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
         WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;
         var to = _path[_pathAt];
         float d = (to - p.GlobalPosition).Slide(Vector3.Up).Length();
-        if (d < (_pathAt + 1 < _path.Count ? 4f : 0.6f)) { if (_pathAt + 1 < _path.Count) { _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
+        if (d < (_pathAt + 1 >= _path.Count ? 0.6f : (_path[_pathAt + 1] - to).Length() < 12f ? 0.7f : 4f)) { if (_pathAt + 1 < _path.Count) { _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
         if (d < _walkBest - 0.5f) { _walkBest = d; _walkStuck = 0f; }
         else if ((_walkStuck += dt) > 12f)
         {
@@ -76,6 +76,18 @@ public sealed partial class FightBot
         Steer(p, p.GlobalPosition + dir, 0.3f, dt, false);
         Hold(InputActions.Sprint, d > 12f);
         return true;
+    }
+
+    /// <summary>From inside a break-in's building, out by its first way (the door) before the streets.</summary>
+    static List<Vector3> WayOut(Vector3 from, Vector3 to)
+    {
+        var b = BreakIn.Standing.Values.FirstOrDefault(x => GodotObject.IsInstanceValid(x) && x.ToLocal(from) is var l && Mathf.Abs(l.X) < x.D.Half.X && Mathf.Abs(l.Z) < x.D.Half.Y);
+        if (b == null) return StreetPath(from, to);
+        var steps = b.D.Ways[0].Walk.Select(s => b.W(s.At)).ToList();
+        int at = Enumerable.Range(0, steps.Count).OrderBy(i => steps[i].DistanceSquaredTo(from)).First();
+        var path = steps.Take(at + 1).Reverse().Append(b.W(b.D.Front)).ToList();
+        path.AddRange(StreetPath(path[^1], to));
+        return path;
     }
 
     /// <summary>Along the high street that serves the trip best, or straight there when it is near.</summary>
