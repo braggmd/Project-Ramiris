@@ -337,7 +337,7 @@ public partial class BodyMerge : Node
         if (p.Out) return;
         if (Debug) GD.Print($"[bodymerge] out {b.Root?.Name}/{(IsInstanceValid(p.Mi) ? p.Mi.Name : "freed")} restore={restore}");
         p.Out = true; b.Force = true;   // its bone collapses this frame
-        if (restore && IsInstanceValid(p.Mi)) { p.Mi.Layers = p.Layers; p.Mi.CastShadow = p.Shadow; }
+        if (restore && IsInstanceValid(p.Mi)) { LayerSwap.Set(p.Mi, p.Layers); p.Mi.CastShadow = p.Shadow; }
         if (!b.Dirty) { b.Dirty = true; b.Due = Mathf.Max(b.Due, RebuildGap); }
     }
 
@@ -535,7 +535,7 @@ public partial class BodyMerge : Node
         foreach (var p in b.Pieces)
         {
             var pp = p;
-            p.Mi.Layers = 0;
+            LayerSwap.Set(p.Mi, 0);   // not p.Mi.Layers: that crashed Vulkan when the body was freed (12/29)
             p.Mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             p.OnVis = () => { if (IsInstanceValid(pp.Mi)) { pp.Hidden = !pp.Mi.IsVisibleInTree(); b.Force = true; } };   // shown or hidden: pose this frame
             p.OnExit = () => Out(b, pp, true);
@@ -554,7 +554,7 @@ public partial class BodyMerge : Node
             if (!IsInstanceValid(p.Mi)) continue;
             if (p.OnVis != null) p.Mi.VisibilityChanged -= p.OnVis;
             if (p.OnExit != null) p.Mi.TreeExiting -= p.OnExit;
-            if (!p.Out) { p.Mi.Layers = p.Layers; p.Mi.CastShadow = p.Shadow; }
+            if (!p.Out) { LayerSwap.Set(p.Mi, p.Layers); p.Mi.CastShadow = p.Shadow; }
         }
         b.Pieces.Clear();
         b.Pal = null; b.Toon = null;

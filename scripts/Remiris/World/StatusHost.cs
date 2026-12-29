@@ -110,6 +110,7 @@ public partial class StatusHost : Node
         _rimMat.CullMode = BaseMaterial3D.CullModeEnum.Front;   // back faces only -> reads as a rim outline
         foreach (var mi in body.GetChildren().OfType<MeshInstance3D>().ToList())
         {
+            if (mi.Name == "SightCone") continue;   // 12/29: a burning or frozen foe painted its whole 25 m sight cone on the ground
             var o = new MeshInstance3D { Mesh = mi.Mesh, Transform = mi.Transform, MaterialOverride = _overlayMat, Visible = false };
             o.Scale = mi.Scale * 1.05f;
             body.AddChild(o);

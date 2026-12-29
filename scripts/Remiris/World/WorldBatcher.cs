@@ -197,7 +197,7 @@ public partial class WorldBatcher : Node3D
             if (!_byChunk.TryGetValue(s.Chunk, out var inChunk)) _byChunk[s.Chunk] = inChunk = new();
             inChunk.Add(s);
             if (s.Band != Never) { var fk = FarKey(s); if (!_byFar.TryGetValue(fk, out var inFar)) _byFar[fk] = inFar = new(); inFar.Add(s); }
-            g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // the merged copy draws it now
+            LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // the merged copy draws it now
             // 12/16: only the block itself (or a part of the level under the batcher) hidden counts. When the whole level is
             // hidden (WorldHome.SetAway while the player is in a pocket place) the merged copies hide with it; counting
             // that as lost un-merged the entire world on the first trip to the Festival or a labyrinth, for good.
@@ -315,7 +315,7 @@ void fragment() {
         if (s.Gone) return;
         s.Gone = true;
         _dirtyNear.Add(s.Chunk); if (s.Band != Never) _dirtyFar.Add(FarKey(s));
-        if (IsInstanceValid(s.Node) && s.Node.IsInsideTree() && !s.Node.IsQueuedForDeletion()) { s.Node.Layers = s.Layers; s.Node.CastShadow = s.Shadow; }   // draws itself again
+        if (IsInstanceValid(s.Node) && s.Node.IsInsideTree() && !s.Node.IsQueuedForDeletion()) { LayerSwap.Set(s.Node, s.Layers); s.Node.CastShadow = s.Shadow; }   // draws itself again
         SetProcess(true);
     }
 

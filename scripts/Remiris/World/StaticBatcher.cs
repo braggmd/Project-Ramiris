@@ -108,7 +108,7 @@ public static class StaticBatcher
                     if (mi.Mesh is ArrayMesh am) rep.Triangles += am.SurfaceGetArrayLen(s) / 3;
                 }
                 // hiding a parent would hide its children before they are read (the stalls' awnings hang under the frame)
-                if (mi.GetChildCount() > 0) { mi.Layers = 0; mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+                if (mi.GetChildCount() > 0) { LayerSwap.Set(mi, 0); mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
                 else mi.Visible = false;
                 rep.ArtMeshes++;
             }
