@@ -205,7 +205,7 @@ public sealed partial class FightBot
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;
-            _walker?.Release();   // the walk lets go of the buttons before the fight takes them
+            _walker?.Release(); _rejoin = true;   // the walk lets go of the buttons before the fight takes them
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
             if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"teaching before fight {Fights}: stage {Remiris.Story.KitTeaching.Stage} ({Remiris.Story.KitTeaching.StageNames[Remiris.Story.KitTeaching.Stage]}), fight cards shown={Remiris.Story.CombatPrompts.Shown}, last={Remiris.Story.CombatPrompts.LastId}, kept back so far={Remiris.Story.KitTeaching.Held} ({Remiris.Story.KitTeaching.LastHeld}) clock={Remiris.Story.KitTeaching.Clock:0}s seen={string.Join(",", Remiris.Core.StoryFlags.All.Where(f => f.StartsWith("prompt.")).Select(f => f[7..]))}"); Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
             _fightT += dt; FightSeconds += dt;

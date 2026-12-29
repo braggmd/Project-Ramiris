@@ -48,6 +48,19 @@ public sealed class StepWalker
         if (on) { if (_held.Add(action)) Input.ActionPress(action); }
         else if (_held.Remove(action)) Input.ActionRelease(action);
     }
+    /// <summary>After a fight has pulled the body off its line: carry on from the nearest step still ahead on this floor.</summary>
+    public void Rejoin(PlayerController p)
+    {
+        if (Done) return;
+        int best = At; float bestD = 1e9f;
+        for (int i = At; i < Steps.Count; i++)
+        {
+            var to = Steps[i].At - p.GlobalPosition;
+            if (Mathf.Abs(to.Y) < 0.8f && to.Length() < bestD) { bestD = to.Length(); best = i; }
+            if (Steps[i].Act is "open") break;   // a shut barrier is not walked round
+        }
+        At = best; _best = 1e9f; Stuck = 0f;
+    }
     public void HoldUse(bool on) => Hold(InputActions.Use, on);
     public void Release() { foreach (var a in _held.ToList()) Hold(a, false); }
 

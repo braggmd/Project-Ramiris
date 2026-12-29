@@ -17,6 +17,7 @@ namespace Remiris.Levels;
 ///   - The foes inside walk their rounds and start unaware. Being seen never fails anything; it brings the fight.
 ///   - A barrier (boards, a grate) opens quietly and slowly by hand (hold Use), at once and loudly by blade, and boards
 ///     burn to anything hot.
+///   - Walking past upright in the street is nobody's business. Close to the walls, sneaking, or blade out, it is.
 ///   - "Cover" (a bowl from the soup table) makes the player one of the crowd in the public room until they crouch,
 ///     swing, or walk out of it into the back.
 ///   - What was wanted cannot be lifted while somebody is hunting the player close by.
@@ -299,6 +300,10 @@ public partial class BreakIn : Node3D
         Inside = inside;
         Down = Foes.Count(e => !IsInstanceValid(e) || e.Health.IsDead);
         if (!Seen && Foes.Any(Hunts)) Seen = true;
+
+        // the street is anybody's: a passer-by who walks upright and keeps off the walls is nobody's business
+        bool offWalls = Mathf.Abs(l.X) > D.Half.X + Constants.BreakInPasserBy || Mathf.Abs(l.Z) > D.Half.Y + Constants.BreakInPasserBy;
+        if (offWalls && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
 
         string prompt = "";
         foreach (var b in Barriers)

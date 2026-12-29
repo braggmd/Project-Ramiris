@@ -21,6 +21,7 @@ public sealed partial class FightBot
     public readonly List<string> Ways = new();
     public readonly List<string> WalkStucks = new(), BreakInLog = new();
     public float WalkSeconds, WalkMetres;
+    bool _rejoin;
     StepWalker _walker; BreakIn _walkIn, _gaveUp; int _walkDeaths = -1;
     Vector3 _walkTo; List<Vector3> _path; int _pathAt; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
@@ -47,6 +48,7 @@ public sealed partial class FightBot
                 Note($"break-in {b.D.Id}: going by the {way}");
             }
             WalkSeconds += dt;
+            if (_rejoin) { _rejoin = false; _walker.Rejoin(p); }
             if (_walker.Done) { if (b.D.GoalUse) _walker.HoldUse(true); return true; }
             if (_walker.Tick(p, dt)) return true;
             string at = $"{b.D.Id}: stuck at {_walker.Where(p)} (local {b.ToLocal(p.GlobalPosition).Snapped(0.1f)})";

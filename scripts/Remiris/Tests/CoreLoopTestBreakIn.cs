@@ -68,6 +68,24 @@ public partial class CoreLoopTest
                 P.ClearCrouch(); b.End(); await Frames(2);
             }
 
+            // a passer-by: upright and off the walls, straight past the lookout, is nobody's business
+            {
+                b.Begin(P);
+                var look = b.Foes.First(e => e.HasMeta("spotter"));
+                P.ClearCrouch();
+                var beat = d.Foes.First(f => f.Spotter).Loop; var mid = (beat[0] + beat[^1]) * 0.5f;   // beside the middle of the beat
+                float outBy = Remiris.Shared.Constants.BreakInPasserBy + 1.5f;
+                var off = Mathf.Abs(mid.X) > d.Half.X ? new Vector3(Mathf.Sign(mid.X) * (d.Half.X + outBy), 0.1f, mid.Z) : new Vector3(mid.X, 0.1f, Mathf.Sign(mid.Z) * (d.Half.Y + outBy));
+                P.TeleportTo(b.W(off), 0f);
+                await Frames(150);
+                bool passes = !b.Seen && look.Sense.Awareness < 0.5f;
+                P.TeleportTo(b.W(mid - (off - mid).Normalized() * 1.2f + Vector3.Up * 0.1f), 0f);   // up by the wall, on the lookout's own beat
+                bool noticed = false; var trail = new List<string>();
+                for (int i = 0; i < 1300 && !noticed; i++) { await Frames(1); if (i % 60 == 0) trail.Add($"{b.ToLocal(look.GlobalPosition).X:0},{b.ToLocal(look.GlobalPosition).Z:0}:{look.Sense.Blocked}"); noticed = look.Sense.Awareness > 0.3f || b.Seen; }
+                Check(passes && noticed, $"breakin {d.Id}: a passer-by in the street is nobody's business; the same stranger up by the wall is", $"passes={passes} noticed={noticed} aware={look.Sense.Awareness:0.00} gap={look.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} state={look.State} trail={string.Join(" ", trail)} sees={look.Sense.Sees} target={look.Target != null} at={b.ToLocal(look.GlobalPosition).Snapped(0.1f)} me={b.ToLocal(P.GlobalPosition).Snapped(0.1f)}", "breakin");
+                P.ClearCrouch(); b.End(); await Frames(2);
+            }
+
             // a barrier: slow and quiet by hand, at once by blade with a noise, boards by heat
             b.Begin(P);
             foreach (var e in b.Foes) e.Freeze_(true);
