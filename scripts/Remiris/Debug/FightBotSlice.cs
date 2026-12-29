@@ -118,7 +118,7 @@ public sealed partial class FightBot
                 return trip;
             }
         }
-        var direct = new List<Vector3> { to };
+        var direct = RoundBuilding(from, to);
         float straight = (to - from).Slide(Vector3.Up).Length();
         if (straight < 110f || WorldHome.Kit is not { } k) return direct;
         List<Vector3> best = null; float bestLen = 1e9f;
@@ -134,6 +134,32 @@ public sealed partial class FightBot
         }
         return best != null && bestLen < straight * 2.5f ? best : direct;
     }
+    /// <summary>Straight there, or round the corners of a break-in's building that stands in the line.</summary>
+    static List<Vector3> RoundBuilding(Vector3 from, Vector3 to)
+    {
+        foreach (var b in BreakIn.Standing.Values.Where(GodotObject.IsInstanceValid))
+        {
+            Vector3 a = b.ToLocal(from), z = b.ToLocal(to);
+            float hx = b.D.Half.X + 3f, hz = b.D.Half.Y + 3f;
+            bool Crosses(Vector3 s, Vector3 e) => Enumerable.Range(1, 39).Select(i => s.Lerp(e, i / 40f)).Any(q => Mathf.Abs(q.X) < hx && Mathf.Abs(q.Z) < hz);
+            if (!Crosses(a, z)) continue;
+            float cx = b.D.Half.X + 7f, cz = b.D.Half.Y + 7f;
+            var corners = new[] { new Vector3(-cx, 0f, -cz), new Vector3(cx, 0f, -cz), new Vector3(cx, 0f, cz), new Vector3(-cx, 0f, cz) };
+            List<Vector3> best = null; float bestLen = 1e9f;
+            for (int start = 0; start < 4; start++)
+                foreach (int turn in new[] { 1, 3 })
+                    for (int n = 1; n <= 3; n++)
+                    {
+                        var way = Enumerable.Range(0, n).Select(i => corners[(start + turn * i) % 4]).Append(z).ToList();
+                        if (Crosses(a, way[0]) || Enumerable.Range(1, n).Any(i => Crosses(way[i - 1], way[i]))) continue;
+                        float len = Length(a, way);
+                        if (len < bestLen) { bestLen = len; best = way; }
+                    }
+            if (best != null) return best.Select(b.W).ToList();
+        }
+        return new List<Vector3> { to };
+    }
+
     static float Length(Vector3 from, List<Vector3> path) { float l = 0f; foreach (var q in path) { l += (q - from).Slide(Vector3.Up).Length(); from = q; } return l; }
     static int Nearest(List<Vector3> path, Vector3 at) => Enumerable.Range(0, path.Count).OrderBy(i => (path[i] - at).Slide(Vector3.Up).LengthSquared()).First();
 

@@ -13,7 +13,7 @@
     {
       "id": "clerk",
       "who": "Guard clerk",
-      "line": "Name, house, and the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then you're a person of no standing who claims a gift, and that paper opens exactly no doors. Next.",
+      "line": "Your name, then the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then you're a person of no standing who claims a gift, and that paper opens exactly no doors. Next.",
       "options": [
         {
           "text": "The temple keeper was standing right there when the stone went warm under my hand. He wrote it down himself. Send a runner up the hill and ask him what he saw.",
