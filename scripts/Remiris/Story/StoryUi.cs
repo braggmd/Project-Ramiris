@@ -148,11 +148,14 @@ public partial class StoryUi : CanvasLayer
     /// ACCESS tab sets its size, its backing and whether the speaker's name shows ("Name: line").</summary>
     public void Subtitle(string line)
     {
-        if (!Remiris.Core.GameOptions.Subtitles) { _subtitle.Text = ""; return; }
+        if (!Remiris.Core.GameOptions.Subtitles) { ShowSubtitle(""); return; }
         StyleSubtitle();
-        _subtitle.Text = Remiris.Core.AccessOptions.SpeakerNames ? line : StripSpeaker(line);
+        ShowSubtitle(Remiris.Core.AccessOptions.SpeakerNames ? line : StripSpeaker(line));
         _subT = Remiris.Shared.Constants.SubtitleSeconds;
     }
+
+    /// <summary>12/29: the line and its backing go together; an empty line used to leave a dark bar across the screen.</summary>
+    void ShowSubtitle(string text) { _subtitle.Text = text; _subtitle.Visible = !string.IsNullOrEmpty(text); }
 
     /// <summary>"Holm: \"Up.\"" becomes "\"Up.\"" when speaker names are off.</summary>
     public static string StripSpeaker(string line)
@@ -363,7 +366,7 @@ public partial class StoryUi : CanvasLayer
 
     public override void _Process(double delta)
     {
-        if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) _subtitle.Text = ""; }
+        if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) ShowSubtitle(""); }
         if (_promptRaw.Length > 0 && _prompt.Visible) { var live = Remiris.UI.Keys.Live(_promptRaw); if (_prompt.Text != live) _prompt.Text = live; }   // UI rework 12/10: follows a device swap
         if (!_panel.Visible) return;
         if (_fadeT < 1f)

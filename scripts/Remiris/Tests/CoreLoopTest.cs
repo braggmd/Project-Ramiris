@@ -80,6 +80,7 @@ public partial class CoreLoopTest : Node
             }
             else if (OS.GetCmdlineUserArgs().Contains("--v57-only")) { await Frames(30); await V57Tests(); }   // dev fast path: v5.7 block only (yard)
             else if (TagFilter != null || OS.GetCmdlineUserArgs().Contains("--v6-only")) { await Frames(30); await V6Tests(); }   // v6: -- --tag <name> runs the tagged v6 groups
+            else if (OS.GetCmdlineUserArgs().Contains("--legacy-only")) await Run();   // 12/29: the untagged half, so a full run can be split over several processes (scripts/dev/suite_split.sh)
             else { await Run(); await V6Tests(); }
         }
         catch (Exception e) { Check(false, "Unhandled exception", e.ToString()); }

@@ -32,6 +32,7 @@ tools/fetch_proxy_art.sh && godot --headless --path . --import    # proxy models
 dotnet build RemirisTest.sln
 bash scripts/dev/check.sh            # build, format, data check, the tags for files you changed; last line RESULT: PASS|FAIL
 bash scripts/dev/test.sh             # full suite (about 16 to 30 minutes); --tag <name> for one tag
+scripts/dev/suite_split.sh          # the same checks over four processes at once, sooner on a box with 4 cores and 16 GB
 ```
 
 Known in a cloud box: the anim/castanim/lefthand tags fail when `art/anim/*.glb` are LFS pointers; `openai`
@@ -46,6 +47,7 @@ Known in a cloud box: the anim/castanim/lefthand tags fail when `art/anim/*.glb`
 | Dev text and menus | `--dev` |
 | The open world level | `--level=world` |
 | Bots | `--crash-bot=r.json [--crash-bot-mix --crash-bot-until=FLAG]`, `--fight-bot=r.json --fight-bot-until=FLAG`, `--campaign-bot` |
+| The two-hour slice | `--new-game --origin=family --slice` (start later: `--slice-from=QUEST`); a bot walks it: `--slice-bot=r.json --slice-ways=drain,hatch` |
 | A picture | `scripts/dev/shot.sh`; state as JSON: `scripts/dev/state.sh` |
 
 Every run writes `logs/run_*.log` next to the game (and `CRASH_*.txt` after a crash).

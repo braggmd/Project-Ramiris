@@ -84,6 +84,7 @@ public partial class AccessibilityTest : Node
             if (ui.SubtitleText != "Holm: \"Up.\"") errs.Add("speaker names on lost the name");
             GameOptions.Subtitles = false; ui.Subtitle("Holm: \"Up.\"");
             if (ui.SubtitleText != "") errs.Add("subtitles off still showed a line");
+            if (ui.SubtitleLabel.Visible) errs.Add("an empty subtitle still shows its dark backing");
             GameOptions.Subtitles = true; AccessOptions.SubtitleSize = 1;
             ui.QueueFree();
             int cs0 = CombatAssists.ColourSet; CombatAssists.ColourSet = 0;
