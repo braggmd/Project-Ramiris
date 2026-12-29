@@ -10,6 +10,7 @@ public partial class SystemsBoot : Node
     /// <summary>12/09 three stats: seat 1's health max follows Physical (four times a second; cheap).</summary>
     public override void _Process(double delta)
     {
+        Builds.Tick((float)delta);   // 12/29: the perks that are rules
         _vitalsT -= (float)delta; if (_vitalsT > 0f) return; _vitalsT = 0.25f;
         foreach (var n in GetTree().GetNodesInGroup("player")) if (n is Remiris.Player.PlayerController p) { Growth.SyncVitals(p); Remiris.Characters.PlayerBuild.Sync(p); }   // 12/29: the body follows training, a step a day
     }

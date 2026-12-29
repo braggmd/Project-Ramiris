@@ -34,7 +34,7 @@ public partial class ScreenshotDirector
         // 12/09 plan job 8: the fruit tree, a few perks taken and a few ready
         Remiris.Skills.SoulProgress.Restore(Remiris.Systems.Growth.Levels[5]);
         foreach (var id in new[] { "ignite", "repel", Remiris.Skills.Skills.LooseGrip }) { Remiris.Skills.Skills.Learn(id); Remiris.Skills.Skills.Of(id).Xp = Remiris.Shared.Constants.SkillLevelXp[5]; }
-        Remiris.Systems.FruitTree.Take("pyre.kindle"); Remiris.Systems.FruitTree.Take("loose_grip.easy_swing");
+        Remiris.Systems.FruitTree.Take("pyre.kindling"); Remiris.Systems.FruitTree.Take("loose_grip.open_hand");
         await Shot("10_fruit_tree", () => { pm.SkillsUi.Open(); pm.SkillsUi.OpenTree(); }, () => { pm.SkillsUi.TreeUi?.Close(); pm.SkillsUi.Close(); });
     }
 }

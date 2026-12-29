@@ -21,7 +21,7 @@ public partial class PlayerController
         if (!HandHasWeapon(other) || Combat.Weapon == null) return false;
         var p = Caster.SelectedFor(h);
         if (!WeaveArts.Table.ContainsKey(p)) return false;
-        if (!DebugSettings.UnlimitedPowers && !Energy.TrySpendEnergy(LiveTuning.Get("combat.weave_cost", Constants.WeaveEnergyCost)))
+        if (!DebugSettings.UnlimitedPowers && !Remiris.Systems.Builds.FreeWeave(this) && !Energy.TrySpendEnergy(LiveTuning.Get("combat.weave_cost", Constants.WeaveEnergyCost), p))
         { WeaveRefusals++; Refuse("Not enough energy to weave"); return false; }
         if (!Combat.QueueWeave(p)) { WeaveRefusals++; return false; }
         Weaves++;

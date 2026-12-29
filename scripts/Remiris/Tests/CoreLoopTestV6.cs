@@ -115,6 +115,7 @@ public partial class CoreLoopTest
         if (TagOn("chapters")) ChapterTests();   // direction rethink 12/13: chapters over the act ids (Oriid card)
         if (TagOn("ambient")) await AmbientLineTests();   // systems lane 12/10: barks, walking banter, law and street lines
         if (TagOn("rulings")) { await RulingsTests(); await RingCrowdTests(); await TalkWheelTests(); }   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
+        if (TagOn("builds")) await BuildsTests();   // 12/29: the fruit perks as build choices (Systems/Builds)
         if (TagOn("phase2")) { await Phase2SaveTests(); await Phase2CoopLockdownTests(); }   // plan phase 2 (12/09): saves and settings
         if (TagOn("traversal")) { var tf = Remiris.Core.StoryFlags.All.ToList(); await TraversalTests(); await TraversalLevelTests(); await RooftopRunTests(); Remiris.Core.StoryFlags.Load(tf); }   // the runs win a focus and pick up glints: put the save back (traversal lane 12/10)
         if (TagOn("foci")) { await FociTests(); await GlintSinkTests(); await OwnCastTests(); }   // plan phase 2 12/10: foci, collectibles, glint sinks

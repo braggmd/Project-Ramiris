@@ -39,6 +39,8 @@ public partial class PlayerAfflictions : Node
     public bool Chilled => ChillT > 0f;
     public bool Dazzled => DazzleT > 0f;
     public bool Wet => WetT > 0f;
+    /// <summary>12/29: soaks the clothes for a while with no other effect (Rain Child: your own Aqua cast).</summary>
+    public void Soak(float seconds) => WetT = Mathf.Max(WetT, seconds);
     /// <summary>Oriid 12/03 wasp: Binder venom. Each sting adds a stack (up to BinderVenomMaxStacks) and refreshes the
     /// clock; it burns health per stack and a full load slows. Rolling does not shake it; it wears off.</summary>
     public int VenomStacks { get; private set; }

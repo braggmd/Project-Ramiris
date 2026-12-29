@@ -36,7 +36,7 @@ Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEM
 | Powers and foci | Powers/ (PolarityCaster*, PowerFlair, PowerAura), Systems/Foci.cs |
 | Build your own casts (12/29 prototype) | Systems/Casts.cs, data/items/casts.json, Powers/PolarityCasterTwists.cs, UI/CastPage.cs; pictures: `--own-casts` |
 | Foes and AI | AI/ (EnemyAI, Morale, EnemyWard, AI director), Story/Encounters.cs + data/encounters/ |
-| Progression | Systems/Growth.cs, Systems/FruitTree.cs, Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py) |
+| Progression | Systems/Growth.cs, Systems/FruitTree.cs, Systems/Builds.cs (what each fruit perk does), Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py, tools/gen_fruit_tree.py) |
 | Money | Systems/Purse.cs, Systems/Wealth.cs (cargo runs shelved: Wealth.CargoTrade), Systems/QuestRewards.cs + data/economy/quest_rewards.json |
 | Meters (City standing, Bonds, Heart) | Systems/Meters.cs, Systems/HeartBands.cs |
 | Co-op | Coop/ |

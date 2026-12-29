@@ -61,6 +61,11 @@ public static class PowerSync
         return true;
     }
 
+    /// <summary>12/29 perks (Systems/Builds): the mark stays on the foe after it pays (Twin Marks), and a payoff landed
+    /// (player, foe, payoff id, the weapon hit's damage, charge stacks it had).</summary>
+    public static System.Func<PlayerController, bool> KeepsMark;
+    public static event System.Action<PlayerController, StatusHost, string, float, int> Struck;
+
     /// <summary>Called for every weapon hit the player lands. Returns the payoff id, or null when the foe had no mark.</summary>
     public static string Strike(PlayerController p, Node target, float dmg)
     {
@@ -73,6 +78,10 @@ public static class PowerSync
         if (pay == null && host.Has(StatusIds.Detuned)) pay = Ring;
         if (pay == null) return null;
         float bonus = 0f; int spread = 0;
+        string markId = pay.Id switch { "discharge" => StatusIds.Charged, "blindside" => StatusIds.Dazzled, _ => null };   // the marks a strike spends
+        int markStacks = host.Stacks(StatusIds.Charged);
+        float markLeft = markId != null && host.Active.TryGetValue(markId, out var mark) ? mark.Remaining : 0f;
+        int keepStacks = markId != null ? host.Stacks(markId) : 0;
         float radius = Constants.SyncStrikeRadius + Remiris.Story.Affinity.SyncRadiusAdd(pay.Power);
         switch (pay.Id)
         {
@@ -112,6 +121,12 @@ public static class PowerSync
         if (bonus > 0f) hp.Damage(bonus, p);
         p?.Energy?.Restore(Constants.SyncStrikeRefund + Remiris.Story.Affinity.SyncRefundAdd(pay.Power));
         Remiris.Story.Affinity.NoteSync(pay.Power, p);
+        if (KeepsMark?.Invoke(p) == true && !hp.IsDead)
+        {
+            if (markId != null && markLeft > 0.05f) host.SetTimed(markId, keepStacks, markLeft);   // only what was left of it
+            else if (pay.Id == "slam") Grip(host);
+        }
+        Struck?.Invoke(p, host, pay.Id, dmg, markStacks);
         Strikes++; Last = pay.Id; LastBonus = bonus; LastSpread = spread;
         PowerFinishers.Open(pay.Power, host);
         Counts[pay.Id] = Counts.TryGetValue(pay.Id, out var n) ? n + 1 : 1;

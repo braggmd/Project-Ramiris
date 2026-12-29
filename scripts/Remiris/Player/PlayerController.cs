@@ -50,6 +50,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         : Movement.IsCrouching ? 0.6f : 1.25f);
     /// <summary>Hidden = crouched with the feet inside a hide spot (stall / footing / dais lip / fountain rim).</summary>
     public bool Hidden => Movement.IsCrouching && HideSpot.At(GlobalPosition) != null;
+    /// <summary>To the foes' senses only: a perk can hide the body for a moment (Systems/Builds), with no crouch or hide spot.</summary>
+    bool IStealthTarget.Hidden => Hidden || Remiris.Systems.Builds.Unseen(this);
     /// <summary>Left over for checks. Crouch is the quiet move now, so this stays false. Reversed by Oriid direct, Nov 14, 2026.</summary>
     public bool StealthHeld { get; private set; }
     public int StealthHolds { get; private set; }
@@ -73,7 +75,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
             if (n > 0f && Remiris.World.StatusHost.FindOn(this) is { } wet && wet.Has(Remiris.World.StatusIds.Wet))
                 n *= Remiris.Tuning.LiveTuning.Get("status.wet_noise", 1.2f);
-            return n * (1f - Remiris.Combat.SmithHooks.WornOf(this, "stealth"));   // smith: rag-wrapped armour
+            return Remiris.Systems.Builds.Noise(this, n * (1f - Remiris.Combat.SmithHooks.WornOf(this, "stealth")));   // smith: rag-wrapped armour
         }
     }
     /// <summary>v5.3: stunned by a Thrall lunge (no input) - the only time a Thrall can grab.</summary>
@@ -125,9 +127,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (peril != Peril.None) PerilousTaken++;
         if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
         else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); NoteDeflectAchievement(peril); AudioHooks.Play(peril == Peril.Thrust ? "deflect" : "parry"); Remiris.Audio.Stingers.Play("perfect_parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
-            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(ParryStaggerOn(source as EnemyAI)); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
+            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(ParryStaggerOn(source as EnemyAI)); Remiris.Systems.Builds.Parried(this, source, damage); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
         if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
-        else if (IsBlocking)
+        else if (IsBlocking && Remiris.Systems.Builds.BlockHolds(this))   // 12/29: Mirror Guard pays for a block or has none
         {
             GuardBlocks++;   // v9 M1: block stamina is dropped (Oriid 11/30). A block costs nothing; BreakGuard is the only way a guard opens.
             damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
@@ -135,6 +137,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             HitStop.BeginKind("block");
             Remiris.Feedback.CombatJuice.Rumble(this, "block");
         }
+        if (Remiris.Systems.Builds.Braced(this)) { damage *= Constants.PerkOvercommitTaken; knockback = Vector3.Zero; }
         if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);
         ApplyKnockback(knockback);

@@ -11,11 +11,12 @@ namespace Remiris.Systems;
 /// <summary>Oriid's skill tree as fruit perks (Design C, plan job 8, 12/09): soul at the core, branches Physical, Magical,
 /// Intelligence. Each line opens perks as it grows (a skill's level, a power's best skill level, or the Intelligence stat);
 /// a fruit (Growth: one a Soul Level, one a relic set) takes one. Data: data/progression/fruit_tree.json
-/// (tools/gen_fruit_tree.py, [DRAFT - Claude]). Effects are summed by kind and read in one place each (Growth binds them).</summary>
+/// (tools/gen_fruit_tree.py, [DRAFT - Claude]). Rebuilt 12/29: a perk is a rule (Systems/Builds.cs, by perk id), a trade
+/// (its mods, summed by kind and read in one place each; a minus is the price paid), or both.</summary>
 public static class FruitTree
 {
     public const string DataPath = "res://data/progression/fruit_tree.json";
-    public sealed record Perk(string Id, string Name, string Effect, float Value, string Text, int At, Line Line);
+    public sealed record Perk(string Id, string Name, string Text, int At, Line Line, bool Rule, IReadOnlyDictionary<string, float> Mods, IReadOnlyList<string> Pairs);
     public sealed class Line
     {
         public string Id = "", Name = "", Kind = "", Source = "", Branch = "";
@@ -64,8 +65,9 @@ public static class FruitTree
                     foreach (var p in l.GetProperty("perks").EnumerateArray())
                     {
                         var perk = new Perk(p.GetProperty("id").GetString() ?? "", p.GetProperty("name").GetString() ?? "",
-                            p.GetProperty("effect").GetString() ?? "", (float)p.GetProperty("value").GetDouble(),
-                            p.GetProperty("text").GetString() ?? "", p.GetProperty("at").GetInt32(), line);
+                            p.GetProperty("text").GetString() ?? "", p.GetProperty("at").GetInt32(), line, p.GetProperty("rule").GetBoolean(),
+                            p.GetProperty("mods").EnumerateObject().ToDictionary(m => m.Name, m => (float)m.Value.GetDouble()),
+                            p.GetProperty("pairs").EnumerateArray().Select(x => x.GetString() ?? "").ToList());
                         line.Perks.Add(perk);
                         if (!Perks.TryAdd(perk.Id, perk)) errs.Add($"fruit_tree: perk {perk.Id} twice");
                     }
@@ -80,7 +82,8 @@ public static class FruitTree
     static void Ensure() { if (!_loaded) Load(); }
     public static void EnsureLoaded() => Ensure();
 
-    public static readonly string[] Kinds = { "weapon_damage", "guard", "max_health", "power_damage", "power_cost", "pool", "refill", "stealth", "price", "skill_xp" };
+    public static readonly string[] Kinds = { "weapon_damage", "guard", "max_health", "health_mult", "power_damage", "power_cost", "pool", "refill", "stealth", "price", "sell", "skill_xp", "companion_damage",
+        "body_heavier", "body_lighter", "athletics" };   // the last three are read by the body lane (Characters/PlayerBuild)
 
     public static bool Taken(string perk) => Growth.HasPerk(perk);
     /// <summary>The line has grown far enough for this perk.</summary>
@@ -97,12 +100,12 @@ public static class FruitTree
     }
     public static bool Take(string id) { Ensure(); return WhyNot(id) == "" && Growth.TakeFruit(id); }
 
-    /// <summary>The summed effect of every taken perk of this kind, capped where the data caps it.</summary>
+    /// <summary>The summed shift of every taken perk of this kind (can be below 0: a price paid), capped where the data caps it.</summary>
     public static float Bonus(string kind)
     {
         Ensure();
         float v = 0f;
-        foreach (var id in Growth.FruitTaken) if (Perks.TryGetValue(id, out var p) && p.Effect == kind) v += p.Value;
+        foreach (var id in Growth.FruitTaken) if (Perks.TryGetValue(id, out var p) && p.Mods.TryGetValue(kind, out var m)) v += m;
         return Caps.TryGetValue(kind, out var cap) ? Math.Min(cap, v) : v;
     }
 
@@ -120,8 +123,10 @@ public static class FruitTree
                 for (int i = 1; i < l.Perks.Count; i++) if (l.Perks[i].At < l.Perks[i - 1].At) errs.Add($"fruit_tree: line {l.Id} opens out of order");
                 foreach (var p in l.Perks)
                 {
-                    if (!Kinds.Contains(p.Effect)) errs.Add($"fruit_tree: perk {p.Id} has unknown effect {p.Effect}");
-                    if (p.Value <= 0f) errs.Add($"fruit_tree: perk {p.Id} gives nothing");
+                    foreach (var (k, v) in p.Mods) { if (!Kinds.Contains(k)) errs.Add($"fruit_tree: perk {p.Id} shifts unknown kind {k}"); if (v == 0f) errs.Add($"fruit_tree: perk {p.Id} shifts {k} by nothing"); }
+                    if (p.Rule != Builds.Rules.Contains(p.Id)) errs.Add($"fruit_tree: perk {p.Id} rule={p.Rule}, but Builds has it={Builds.Rules.Contains(p.Id)}");
+                    if (!p.Rule && !(p.Mods.Values.Any(v => v > 0f) && (p.Mods.Values.Any(v => v < 0f) || p.Mods.ContainsKey("body_heavier")))) errs.Add($"fruit_tree: perk {p.Id} is a plain bonus (no rule and no price)");
+                    foreach (var q in p.Pairs) if (q == p.Id || !Perks.ContainsKey(q)) errs.Add($"fruit_tree: perk {p.Id} pairs with unknown {q}");
                     if (p.Id.Contains(',')) errs.Add($"fruit_tree: perk id {p.Id} has a comma");
                 }
             }

@@ -534,7 +534,7 @@ public partial class PolarityCaster
         if (!held) { _flameSpent = false; StopFlame(); return; }
         if (_flameT >= limit) { StopFlame(true); return; }
         float pct = LiveTuning.Get("volt.lightning_pool", Constants.VoltLightningPool);
-        if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
+        if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d, Polarity.Electrostatic))
         {
             StopFlame();
             Say("Force lightning stops. Not enough Ramiri.");

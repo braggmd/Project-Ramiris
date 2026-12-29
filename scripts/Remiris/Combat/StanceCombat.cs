@@ -69,6 +69,14 @@ public partial class StanceCombat : Node
     /// <summary>(target, damage, hit point, swing direction) for feedback.</summary>
     public event Action<Node, float, Vector3, Vector3> OnHitDetail;
     public event Action OnSwing;
+    /// <summary>12/29 perks (Systems/Builds binds these): a share per target on each weapon hit, targets with no front, and
+    /// every weapon hit landed (after the hit's own effects).</summary>
+    public static System.Func<StanceCombat, Node, float> TargetMult;
+    public static System.Func<StanceCombat, Node, bool> NoFront;
+    public static event Action<StanceCombat, Node, float> Landed;
+    public Node3D Wielder => _owner;
+    /// <summary>The swing under way ends its string, or is a two-handed heavy.</summary>
+    public bool IsFinishing => CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
 
     CharacterBody3D _owner;
     Node3D _weaponPivot;
@@ -308,6 +316,7 @@ public partial class StanceCombat : Node
             float broken = Remiris.AI.EnemyAI.BrokenDamageMult(n, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy);
             float dmg = BaseNow * partDmg * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken
                 * (CurrentWeave == Polarity.Thermal ? (Remiris.World.StatusHost.FindOn(n)?.FireDamageScale ?? 1f) : 1f)   // a Flame arc does half on a wet or steaming foe (elements thread)
+                * (TargetMult?.Invoke(this, n) ?? 1f)   // 12/29 perks
                 * SmithMult(n)   // smith works: wet_bonus, finisher
                 * Remiris.AI.EnemyAI.FodderDamageMult(n, _owner);   // v10 RAM-12: fodder drops in a few hits, elites duel
             if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
@@ -340,6 +349,7 @@ public partial class StanceCombat : Node
             OnHit?.Invoke(n, applied);
             var tgt = n is Node3D n3 ? n3.GlobalPosition + Vector3.Up * 1.1f : center;
             OnHitDetail?.Invoke(n, applied, tgt - fwd * 0.3f, fwd);
+            Landed?.Invoke(this, n, applied);
         }
     }
 
@@ -666,6 +676,7 @@ public partial class StanceCombat : Node
 
     bool IsBackstab(Node n)
     {
+        if (NoFront?.Invoke(this, n) == true) return true;   // 12/29: No Shadow, any weapon
         if (Weapon?.Class != Remiris.Items.WeaponClass.Jab || n is not Node3D foe || _owner == null) return false;
         var facing = foe is Remiris.AI.EnemyAI ai ? ai.Forward : -foe.GlobalBasis.Z; facing.Y = 0f;
         var to = foe.GlobalPosition - _owner.GlobalPosition; to.Y = 0f;

@@ -108,6 +108,9 @@ public static class Purse
         return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value * works * crowd * (PlaceMult?.Invoke() ?? 1f)));
     }
 
+    /// <summary>12/29: what the player's perks do to every sale (Growth binds it; 1 when unbound).</summary>
+    public static Func<float> SellMult;
+
     /// <summary>What a shop (or a fence) pays. Bought back the same day loses a further 10%. Never below the floor.</summary>
     public static int SellPrice(int basePrice, bool fence = false, bool sameDay = false)
     {
@@ -116,7 +119,7 @@ public static class Purse
         float r = fence ? FenceBuyRate : ShopBuyRate;
         if (sameDay) r -= SameDayResaleDrop;
         r = Math.Max(r, ResaleFloor);
-        return Math.Max(1, Mathf.RoundToInt(basePrice * r * (PlaceMult?.Invoke() ?? 1f)));
+        return Math.Max(1, Mathf.RoundToInt(basePrice * r * (PlaceMult?.Invoke() ?? 1f) * (SellMult?.Invoke() ?? 1f)));
     }
 
     /// <summary>Buys an item: pays and gives it. False (nothing changes) if the price can't be paid or the stack is full.</summary>

@@ -129,6 +129,8 @@ public partial class EnemyAI
         }
     }
 
+    /// <summary>12/29 perks: any foe's guard broke.</summary>
+    public static event System.Action<EnemyAI> GuardBroke;
     void BreakPosture()
     {
         PostureBreaks++;
@@ -138,6 +140,7 @@ public partial class EnemyAI
         if (Kind != ThrallKind.Hulk) CounterOpenT = Mathf.Max(CounterOpenT, t);
         if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);
         React("posture broken", t);
+        GuardBroke?.Invoke(this);
         Remiris.Audio.AudioHooks.Play("posture_break", GlobalPosition);   // audio thread: its own break sound
         if (!Remiris.Story.CombatBarks.Foe(this, "foe_broken")) Remiris.Story.CombatBarks.Companion("foe_broken");   // v9 combat voice
     }

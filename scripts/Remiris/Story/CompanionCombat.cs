@@ -162,7 +162,7 @@ public partial class CompanionCombat : Node
     void Strike(EnemyAI t)
     {
         _swing = R.SwingEvery; _swingN++; Strikes++; Me.CountStrike();
-        float dmg = R.Damage, post = R.Posture;
+        float dmg = R.Damage * (1f + Remiris.Systems.FruitTree.Bonus("companion_damage")), post = R.Posture;   // 12/29: Captain's Voice
         bool broken = t.PostureBroken;
         if (Who == "saiya")
         {

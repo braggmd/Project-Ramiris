@@ -647,7 +647,7 @@ public partial class PolarityCaster
         float pct = _flameWater
             ? LiveTuning.Get("aqua.hose_pool_percent", Constants.AquaHosePoolPercent)
             : LiveTuning.Get(stem + ".flame_pool_percent", _flameCold ? Constants.HoarfrostFlamePoolPercent : Constants.PyreFlamePoolPercent);
-        if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
+        if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d, _flameWater ? Polarity.Aqua : _flameCold ? Polarity.Kinetic : Polarity.Thermal))
         {
             StopFlame();
             Say(_flameCold ? "Frost thrower stops. Not enough Ramiri." : "Flamethrower stops. Not enough Ramiri.");

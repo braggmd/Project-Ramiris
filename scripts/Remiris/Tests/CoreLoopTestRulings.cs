@@ -131,20 +131,20 @@ public partial class CoreLoopTest
         var learned0 = Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Learned; float lgXp0 = Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp;
         WorldState.Set(Growth.FruitTakenKey, "");
         SoulProgress.Restore(0f);
-        bool noFruit = FruitTree.WhyNot("loose_grip.easy_swing") != "";
+        bool noFruit = FruitTree.WhyNot("loose_grip.open_hand") != "";
         SoulProgress.Restore(Growth.Levels[3]);   // Soul Level 4: three fruit
         Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.LooseGrip); Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp = Remiris.Shared.Constants.SkillLevelXp[2];
-        bool gated = FruitTree.WhyNot("loose_grip.running_cuts").StartsWith("Needs");
+        bool gated = FruitTree.WhyNot("loose_grip.red_thread").StartsWith("Needs");
         float dmg0 = Growth.StatDamageMult(null);
         var skills = P.PauseUi.SkillsUi; P.PauseUi.Open(); await Frames(2); skills.Open(); await Frames(2);
         skills.OpenTree(); await Frames(3);
         var tree = skills.TreeUi;
         bool built = tree != null && tree.Visible && tree.PerkButtons.Count == FruitTree.Perks.Count && tree.PerkButtons.Count >= 40;
-        bool took = tree != null && tree.TakePerk("loose_grip.easy_swing") && !tree.TakePerk("loose_grip.easy_swing") && Growth.FruitFree == 2;
-        bool dmgUp = Mathf.IsEqualApprox(Growth.StatDamageMult(null), dmg0 * 1.04f);
+        bool took = tree != null && tree.TakePerk("loose_grip.open_hand") && !tree.TakePerk("loose_grip.open_hand") && Growth.FruitFree == 2;
+        bool dmgUp = Mathf.IsEqualApprox(Growth.StatDamageMult(null), dmg0);   // 12/29: a perk is a rule now, never a plain damage bonus (tag builds tests the rules)
         Remiris.Skills.Skills.Attrs.Base[Attr.Intelligence] = 12;
         float disc0 = Growth.PresenceDiscount;
-        bool price = FruitTree.Take("speech.fair_word") && Mathf.IsEqualApprox(Growth.PresenceDiscount, disc0 + 0.03f);
+        bool price = FruitTree.Take("speech.hard_bargain") && Mathf.IsEqualApprox(Growth.PresenceDiscount, disc0 + 0.2f) && Purse.SellPrice(1000) < Mathf.RoundToInt(1000 * Purse.ShopBuyRate * (Purse.PlaceMult?.Invoke() ?? 1f));
         tree?.Close(); await Frames(2); skills.Close(); P.PauseUi.Close(); await Frames(2);
         WorldState.Set(Growth.RespecKey + Growth.ActNum, 0); Purse.Earn(Growth.RespecPrice, "test");
         bool refund = Growth.Respec(out _) && Growth.FruitTaken.Length == 0 && Growth.FruitFree == 3;
@@ -152,7 +152,7 @@ public partial class CoreLoopTest
         WorldState.Set(Growth.FruitTakenKey, taken0);
         Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp = lgXp0; Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Learned = learned0;
         Check(treeErrs.Count == 0 && noFruit && gated && built && took && dmgUp && price && refund,
-            "rulings job 8: the fruit tree (Physical, Magical, Intelligence) opens perks as a line grows, a fruit takes one once, taken perks feed the game (weapon damage, prices), and the shrine's respec gives the fruit back",
+            "rulings job 8: the fruit tree (Physical, Magical, Intelligence) opens perks as a line grows, a fruit takes one once, a taken trade works both ways (Hard Bargain: cheaper to buy, worse to sell) with no plain damage bonus, and the shrine's respec gives the fruit back",
             $"errs=[{string.Join("; ", treeErrs.Take(3))}] noFruit={noFruit} gated={gated} built={built} took={took} dmg={dmgUp} price={price} refund={refund}", "rulings");
 
         StoryFlags.Load(flags0); SoulProgress.Restore(xp0);

@@ -131,10 +131,12 @@ public static class Growth
         Smith.PriceMult = () => 1f - PresenceDiscount;
         Remiris.Field.RemirisEnergy.PoolMult = e => SeatOf(e) == 0 ? PoolMult : 1f;
         Remiris.Field.RemirisEnergy.RegenMult = e => SeatOf(e) == 0 ? RegenMult : 1f;
-        Remiris.Field.RemirisEnergy.CostMult = e => SeatOf(e) == 0 ? 1f - FruitTree.Bonus("power_cost") : 1f;
-        Remiris.Field.PolarityCaster.PowerMult = c => SeatOf(c) == 0 ? 1f + FruitTree.Bonus("power_damage") : 1f;
+        Remiris.Field.RemirisEnergy.CostMult = e => SeatOf(e) == 0 ? (1f - FruitTree.Bonus("power_cost")) * Builds.CostMult(e) : 1f;
+        Remiris.Field.PolarityCaster.PowerMult = c => SeatOf(c) == 0 ? Math.Max(0.1f, 1f + FruitTree.Bonus("power_damage")) * Builds.PowerMult(c) : 1f;
         Remiris.Skills.Skills.XpMult = () => XpMult;
-        Remiris.AI.Perception.HiddenMult = () => 1f - FruitTree.Bonus("stealth");
+        Remiris.AI.Perception.HiddenMult = () => (1f - FruitTree.Bonus("stealth")) * Builds.NoticeMult();
+        Purse.SellMult = () => 1f + FruitTree.Bonus("sell");
+        Builds.Install();   // 12/29: the perks that are rules
         if (!_installed) { CompanionRules.TrackChanged += OnTrack; WorldState.Changed += OnWorldChanged; _installed = true; }
     }
 
@@ -173,13 +175,26 @@ public static class Growth
     public const string FruitTakenKey = "soul.fruit.taken", FruitBonusKey = "soul.fruit.bonus", RelicSetKey = "relic.set.";
     /// <summary>Fruit earned: one a Soul Level past the first, plus one for each finished relic set.</summary>
     public static int FruitEarned => Math.Max(0, SoulProgress.Level - 1) * FruitPerLevel + WorldState.GetInt(FruitBonusKey);
-    /// <summary>The perks taken with fruit, in order (ids on Oriid's tree; the tree screen is a later build).</summary>
-    public static string[] FruitTaken => WorldState.Get(FruitTakenKey).Split(',', StringSplitOptions.RemoveEmptyEntries);
+    /// <summary>The perks taken with fruit, in order (ids on Oriid's tree).
+    /// Ids no longer on the tree (a save from before the 12/29 rebuild) are dropped, which gives their fruit back.</summary>
+    public static string[] FruitTaken
+    {
+        get
+        {
+            var raw = WorldState.Get(FruitTakenKey) ?? "";
+            if (_takenRaw == raw) return _taken;   // asked on every hit: split once per change
+            FruitTree.EnsureLoaded();
+            _taken = raw.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(FruitTree.Perks.ContainsKey).ToArray();
+            _takenRaw = raw;
+            return _taken;
+        }
+    }
+    static string _takenRaw; static string[] _taken = Array.Empty<string>();
     public static int FruitFree => Math.Max(0, FruitEarned - FruitTaken.Length);
     /// <summary>Spends one fruit on a perk. False with no fruit free, or the perk already taken.</summary>
     public static bool TakeFruit(string perk)
     {
-        if (string.IsNullOrWhiteSpace(perk) || perk.Contains(',') || FruitFree <= 0 || FruitTaken.Contains(perk)) return false;
+        if (string.IsNullOrWhiteSpace(perk) || !FruitTree.Perks.ContainsKey(perk) || FruitFree <= 0 || FruitTaken.Contains(perk)) return false;
         WorldState.Set(FruitTakenKey, string.Join(",", FruitTaken.Append(perk)));
         Remiris.Playtest.PlaytestLog.Ev("soul.fruit", ("perk", perk));
         return true;
@@ -218,11 +233,11 @@ public static class Growth
 
     static int Above(Attr a) => Math.Max(0, Remiris.Skills.Skills.Attrs.Combined(a) - AttrStart);
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
-    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * (1f + FruitTree.Bonus("weapon_damage")) * SmithWork.DamageMult(w?.Id); }
+    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * Math.Max(0.1f, 1f + FruitTree.Bonus("weapon_damage")) * SmithWork.DamageMult(w?.Id); }
     /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
     public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical) + FruitTree.Bonus("max_health") + GlintSinks.HealthGift; } }   // 12/10: + shrine offerings
-    public static float PoolMult { get { Ensure(); return (1f + PoolPerPoint * Above(Attr.Magical)) * (1f + FruitTree.Bonus("pool")) * (1f + GlintSinks.PoolGift); } }
-    public static float RegenMult => 1f + FruitTree.Bonus("refill");
+    public static float PoolMult { get { Ensure(); return (1f + PoolPerPoint * Above(Attr.Magical)) * Math.Max(0.25f, 1f + FruitTree.Bonus("pool")) * (1f + GlintSinks.PoolGift); } }
+    public static float RegenMult => Math.Max(0.25f, 1f + FruitTree.Bonus("refill"));
     public static float XpMult { get { Ensure(); return (1f + Math.Min(XpCap, XpPerPoint * Above(Attr.Intelligence))) * (1f + FruitTree.Bonus("skill_xp")); } }
     const string BaseHpMeta = "growth_base_hp";
     /// <summary>Seat 1's health max follows Physical (the stats are seat 1's; a partner keeps its own). Keeps the fraction left,
@@ -231,7 +246,7 @@ public static class Growth
     {
         if (p?.Health == null || !Godot.GodotObject.IsInstanceValid(p) || p.Seat != 0) return;
         if (!p.HasMeta(BaseHpMeta)) p.SetMeta(BaseHpMeta, p.Health.MaxHealth);
-        float want = (float)p.GetMeta(BaseHpMeta) + HealthBonus;
+        float want = ((float)p.GetMeta(BaseHpMeta) + HealthBonus) * Math.Max(0.25f, 1f + FruitTree.Bonus("health_mult"));   // 12/29: perks can cost health
         if (!Godot.Mathf.IsEqualApprox(p.Health.MaxHealth, want)) p.Health.Rescale(want);
     }
     public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)) + FruitTree.Bonus("price"); } }
@@ -390,7 +405,7 @@ public static class Growth
             string taken0 = WorldState.Get(FruitTakenKey); int bonus0 = WorldState.GetInt(FruitBonusKey);
             WorldState.Set(FruitTakenKey, ""); WorldState.Set(FruitBonusKey, 0);
             if (FruitFree != 9 * FruitPerLevel) errs.Add($"growth: level 10 has {FruitFree} fruit, expected {9 * FruitPerLevel}");
-            if (!TakeFruit("selftest_perk") || TakeFruit("selftest_perk") || FruitFree != 9 * FruitPerLevel - 1) errs.Add("growth: a fruit did not buy a perk once");
+            if (!TakeFruit("draw.gather_in") || TakeFruit("draw.gather_in") || FruitFree != 9 * FruitPerLevel - 1) errs.Add("growth: a fruit did not buy a perk once");
             int rs0 = WorldState.GetInt(RelicSetKey + "selftest");
             if (!RelicSetDone("selftest") || RelicSetDone("selftest") || FruitFree != 9 * FruitPerLevel) errs.Add("growth: a relic set did not pay one extra fruit, once");
             WorldState.Set(FruitTakenKey, taken0); WorldState.Set(FruitBonusKey, bonus0); WorldState.Set(RelicSetKey + "selftest", rs0);

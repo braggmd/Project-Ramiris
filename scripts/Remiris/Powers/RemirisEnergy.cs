@@ -38,6 +38,15 @@ public partial class RemirisEnergy : Node
     public static Func<RemirisEnergy, float> PoolMult, RegenMult, CostMult;
 
 
+    /// <summary>12/29 perks (Systems/Builds binds these): one power's own price on top of CostMult; a power paid with something
+    /// other than Ramiri (asks for the plain cost; "" = can pay, null = pays Ramiri as usual, else why not); the payment;
+    /// and every cast paid for.</summary>
+    public static Func<RemirisEnergy, Polarity, float> PowerCostMult;
+    public static Func<RemirisEnergy, Polarity, float, string> OtherPrice;
+    public static Action<RemirisEnergy, Polarity, float> PayOther;
+    public static event Action<RemirisEnergy, Polarity> CastPaid;
+    float PoolCostOf(Polarity p, float cost) => PoolCost(cost) * (PowerCostMult?.Invoke(this, p) ?? 1f);
+
     public bool MagazineInstalled { get; private set; } = true;
     public Polarity MagazinePolarity { get; private set; } = Polarity.Kinetic;
     public float MagazineCharge { get; private set; } = Constants.MagazineCapacity;
@@ -74,9 +83,10 @@ public partial class RemirisEnergy : Node
     public bool CanSpend(Polarity p, float cost)
     {
         if (DebugSettings.UnlimitedPowers) { LastFail = ""; return true; }
+        if (OtherPrice?.Invoke(this, p, cost) is { } other) { LastFail = other; return other.Length == 0; }
         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
         if (!RamirisCrystalEquipped() && RackCharge(p) < cost) { LastFail = $"{Elements.Name(p)} magazine empty - press E to install a fresh one"; return false; }
-        float pool = PoolCost(cost);
+        float pool = PoolCostOf(p, cost);
         if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
         LastFail = "";
         return true;
@@ -85,24 +95,37 @@ public partial class RemirisEnergy : Node
     public bool TrySpend(Polarity p, float cost)
     {
         if (!CanSpend(p, cost)) return false;
-        if (DebugSettings.UnlimitedPowers) return true;   // F2: no energy / magazine cost
+        if (DebugSettings.UnlimitedPowers) { CastPaid?.Invoke(this, p); return true; }   // F2: no energy / magazine cost
+        if (OtherPrice?.Invoke(this, p, cost) != null) { PayOther?.Invoke(this, p, cost); CastPaid?.Invoke(this, p); return true; }
         if (!RamirisCrystalEquipped())
         {
             if (p == MagazinePolarity) MagazineCharge -= cost; else _rack[p] = RackCharge(p) - cost;
         }
-        Energy -= PoolCost(cost);
+        Energy -= PoolCostOf(p, cost);
+        CastPaid?.Invoke(this, p);
         return true;
     }
 
     /// <summary>v7.0: both magazines and the shared energy pool are checked against the sum before either side is reduced.</summary>
     public bool TrySpendTogether(Polarity a, float ca, Polarity b, float cb)
     {
-        if (DebugSettings.UnlimitedPowers) { LastFail = ""; return true; }
+        if (DebugSettings.UnlimitedPowers) { LastFail = ""; CastPaid?.Invoke(this, a); CastPaid?.Invoke(this, b); return true; }
+        // 12/29: a side paid with something else (Fever's health) leaves the pool only the other side's price
+        string oa = OtherPrice?.Invoke(this, a, ca), ob = OtherPrice?.Invoke(this, b, cb);
+        if (!string.IsNullOrEmpty(oa) || !string.IsNullOrEmpty(ob)) { LastFail = !string.IsNullOrEmpty(oa) ? oa : ob; return false; }
+        if (oa != null || ob != null)
+        {
+            var (paid, pc) = oa != null ? (a, ca) : (b, cb);
+            if (oa != null && ob != null) { PayOther?.Invoke(this, a, ca + cb); CastPaid?.Invoke(this, a); CastPaid?.Invoke(this, b); return true; }
+            if (!TrySpend(oa != null ? b : a, oa != null ? cb : ca)) return false;
+            PayOther?.Invoke(this, paid, pc); CastPaid?.Invoke(this, paid);
+            return true;
+        }
         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
         bool ramiris = RamirisCrystalEquipped();
         if (!ramiris && RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
         if (!ramiris && RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
-        float pool = PoolCost(ca + cb);
+        float pool = PoolCostOf(a, ca) + PoolCostOf(b, cb);
         if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
         if (!ramiris)
         {
@@ -111,13 +134,22 @@ public partial class RemirisEnergy : Node
         }
         Energy -= pool;
         LastFail = "";
+        CastPaid?.Invoke(this, a); CastPaid?.Invoke(this, b);
         return true;
     }
 
-    public bool TrySpendEnergy(float cost)
+    /// <summary>Energy only, no magazine: streams, weaves, Embodiment. <paramref name="p"/> = the power it is spent on, when it is one.</summary>
+    public bool TrySpendEnergy(float cost, Polarity? p = null)
     {
         if (DebugSettings.UnlimitedPowers) return true;
-        float pool = PoolCost(cost);
+        if (p is Polarity q && OtherPrice?.Invoke(this, q, cost) is { } other)
+        {
+            LastFail = other;
+            if (other.Length > 0) return false;
+            PayOther?.Invoke(this, q, cost);
+            return true;
+        }
+        float pool = p is Polarity r ? PoolCostOf(r, cost) : PoolCost(cost);
         if (Energy < pool) { LastFail = "Not enough Ramiri."; return false; }
         Energy -= pool;
         return true;

@@ -224,6 +224,14 @@ public partial class EnemyAI
         if (BlockFlashT <= 0f && _blockFlash != null) _blockFlash.Visible = false;
     }
 
+    /// <summary>12/29: thrown through the air by a pull (Gather In), off its feet for a moment.</summary>
+    public void Hauled(Vector3 velocity, float seconds)
+    {
+        if (State == AiState.Dead) return;
+        React("hauled", seconds);
+        Sleeping = false; LinearVelocity = velocity;
+    }
+
     /// <summary>12/16: a plain blade cut neither staggers nor shoves this body (a parry and its counter still do).</summary>
     public bool BladeProof;
     /// <summary>v5.5: hit by the kid's short blade - a short stagger and a shove back (not called for Hulks).</summary>

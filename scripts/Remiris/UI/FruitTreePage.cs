@@ -12,7 +12,7 @@ namespace Remiris.UI;
 public partial class FruitTreePage : Control
 {
     public event System.Action Back;
-    public Label SoulLabel, Say, Detail;
+    public Label SoulLabel, Say, Detail, Pairs;
     public readonly Dictionary<string, Button> PerkButtons = new();
     readonly Dictionary<string, Label> _lineLabels = new();
     public string Selected { get; private set; } = "";
@@ -37,7 +37,7 @@ public partial class FruitTreePage : Control
         var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 28); v.AddChild(head);
         head.AddChild(UiKit.Text("THE TREE", 40, UiKit.Gold, true));
         SoulLabel = UiKit.Text("", 26, UiKit.Ink, true); head.AddChild(SoulLabel);
-        v.AddChild(UiKit.Text("The soul is the root. Each Soul Level grows one fruit; spend it on a perk whose branch has grown far enough.", 17, UiKit.Muted));
+        v.AddChild(UiKit.Text("The soul is the root. Each Soul Level grows one fruit; spend it on a perk whose branch has grown far enough. Many perks ask a price.", 17, UiKit.Muted));
         v.AddChild(new HSeparator());
         var cols = new HBoxContainer(); cols.AddThemeConstantOverride("separation", 24); v.AddChild(cols);
         FruitTree.EnsureLoaded();
@@ -61,7 +61,8 @@ public partial class FruitTreePage : Control
             }
         }
         v.AddChild(new HSeparator());
-        Detail = UiKit.Text("", 20, UiKit.Ink); v.AddChild(Detail);
+        Detail = UiKit.Text("", 20, UiKit.Ink); Detail.AutowrapMode = TextServer.AutowrapMode.WordSmart; Detail.CustomMinimumSize = new Vector2(1420, 60); v.AddChild(Detail);
+        Pairs = UiKit.Text("", 17, UiKit.Muted); v.AddChild(Pairs);
         Say = UiKit.Text("", 17, UiKit.GoldDim); v.AddChild(Say);
         var back = UiKit.MenuButton("BACK", new Vector2(240, 56), 22); back.Pressed += Close; v.AddChild(back);
     }
@@ -86,6 +87,7 @@ public partial class FruitTreePage : Control
         if (!FruitTree.Perks.TryGetValue(id, out var p)) return;
         string state = FruitTree.Taken(id) ? "taken" : FruitTree.Open(p) ? "ready" : (p.Line.Kind == "stat" ? $"opens at {p.Line.Source} {p.At}" : $"opens at {p.Line.Name} level {p.At}");
         Detail.Text = $"{p.Name}: {p.Text}  ({state})";
+        Pairs.Text = p.Pairs.Count == 0 ? "" : "Works well with " + string.Join(" and ", p.Pairs.Where(FruitTree.Perks.ContainsKey).Select(q => $"{FruitTree.Perks[q].Name} ({FruitTree.Perks[q].Line.Name}{(FruitTree.Taken(q) ? ", taken" : "")})")) + ".";
     }
 
     public void Refresh()

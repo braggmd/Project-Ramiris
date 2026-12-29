@@ -133,7 +133,7 @@ public partial class PlayerController
             if (SwingActive || Combat.Phase != CombatPhase.Idle || IFrameT > 0f || stag) GuardLatched = false;
         }
         if (Remiris.Core.CombatAssists.GuardToggle) ctxHeld = GuardLatched;
-        IsBlocking = GuardBrokenT <= 0f && ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
+        IsBlocking = !Remiris.Systems.Builds.NoBlock(this) && GuardBrokenT <= 0f && ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
         BlockHeldFor = IsBlocking ? BlockHeldFor + d : 0f;
         float buffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
         if (AttackBuffer > 0f)

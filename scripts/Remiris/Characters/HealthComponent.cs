@@ -45,6 +45,15 @@ public partial class HealthComponent : Node
     /// companion pull-up happens here, before death is confirmed).</summary>
     public Func<float, Node, bool> LethalGuard;
     public int LethalCaught { get; private set; }
+    /// <summary>12/29 perks (Systems/Builds binds these): a second word on a killing blow, a share on healing, healing that
+    /// had no room, and any damage anywhere (body, amount, who did it).</summary>
+    public static Func<HealthComponent, Node, bool> LastWord;
+    public static Func<HealthComponent, float> HealMult;
+    public static event Action<HealthComponent, float> Overhealed;
+    public static Func<HealthComponent, float> TakenMult;
+    /// <summary>A blow is about to land (body, who swings), before anything reacts to it.</summary>
+    public static event Action<HealthComponent, Node> Striking;
+    public static event Action<HealthComponent, float, Node> AnyDamage;
     public event Action<float> OnHealed;
 
     public override void _Ready() => Current = MaxHealth;
@@ -67,15 +76,16 @@ public partial class HealthComponent : Node
     {
         if (IsDead || amount <= 0f) return 0f;
         var body = GetParent();
+        Striking?.Invoke(this, source);
         if (source != null && body != null && (Intercept?.Invoke(source, body, amount) ?? false)) { DamageIgnored++; return 0f; }
         if (GodMode || (Invulnerable?.Invoke() ?? false)) { DamageIgnored++; return 0f; }
         float resist = ResistanceOf(kind);
         if (resist <= 0f) { DamageIgnored++; return 0f; }
-        float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist * (SourceMultiplier?.Invoke(source) ?? 1f);
+        float mult = (IncomingMultiplier?.Invoke() ?? 1f) * (TakenMult?.Invoke(this) ?? 1f) * resist * (SourceMultiplier?.Invoke(source) ?? 1f);
         float applied = Mathf.Min(Current, amount * mult);
         if (HitCap > 0f) applied = Mathf.Min(applied, HitCap);   // 12/16: no single blow takes more than this (the stair's counter)
         // v10 job 5: a lethal hit a guard catches leaves the body downed at 1, not dead (the companion pull-up)
-        if (Current - applied <= 0f && (LethalGuard?.Invoke(applied, source) ?? false)) { applied = Mathf.Max(0f, Current - 1f); LethalCaught++; }
+        if (Current - applied <= 0f && ((LethalGuard?.Invoke(applied, source) ?? false) || (LastWord?.Invoke(this, source) ?? false))) { applied = Mathf.Max(0f, Current - 1f); LethalCaught++; }
         Current -= applied;
         TotalDamageTaken += applied;
         LastKind = kind;
@@ -94,6 +104,7 @@ public partial class HealthComponent : Node
             AnyDeath?.Invoke(this, source);
             EmitSignal(SignalName.Died);
         }
+        AnyDamage?.Invoke(this, applied, source);
         return applied;
     }
 
@@ -101,11 +112,13 @@ public partial class HealthComponent : Node
     public float Heal(float amount)
     {
         if (IsDead || amount <= 0f) return 0f;
+        amount *= HealMult?.Invoke(this) ?? 1f;
         float before = Current;
         Current = Mathf.Min(MaxHealth, Current + amount);
         float gained = Current - before;
         TotalHealed += gained;
         if (gained > 0f) OnHealed?.Invoke(gained);
+        if (amount - gained > 0.001f) Overhealed?.Invoke(this, amount - gained);
         return gained;
     }
 
