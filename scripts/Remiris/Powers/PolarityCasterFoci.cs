@@ -65,10 +65,12 @@ public partial class PolarityCaster
         LastCastFrom = muzzle;
         LastFocusShape = f.Shape;
         LastFocusHits = 0;
+        LastTwistHits = 0;
+        _twistHand = muzzle;
         switch (f.Shape)
         {
-            case "scatter": FocusLanded(f, Scatter(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
-            case "lance": FocusLanded(f, Lance(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
+            case "scatter": FocusLanded(f, Scatter(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => Scatter(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
+            case "lance": FocusLanded(f, Lance(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => Lance(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
             case "lob":
             {
                 var lob = new FocusLob { Caster = this, Def = f, Damage = dmg, Potency = potency, Target = aim.Hit ? aim.End : aim.From + aim.Dir * f.Range, TopLevel = true };
@@ -94,10 +96,11 @@ public partial class PolarityCaster
     }
 
     /// <summary>A shaped cast landed (now, or when a lob or a mine bursts).</summary>
-    internal void FocusLanded(Foci.Def f, int hits)
+    internal void FocusLanded(Foci.Def f, int hits, float potency = 0f)
     {
         LastFocusHits = hits;
         if (hits <= 0) return;
+        Drink(f, hits, potency);
         if (Foci.Used(f.Id)) (_owner as PlayerController)?.Post($"{f.Name} reached level {Foci.Level(f.Id)}.");
     }
 
@@ -131,6 +134,7 @@ public partial class PolarityCaster
         if (hp == null || hp.IsDead) return false;
         hp.Damage(dmg * Remiris.AI.EnemyAI.FodderPowerMult(body, _owner), _owner);   // audit 12/16: fodder bonus on powers
         if (host != null) FocusMark(host, f.Polarity);
+        if (f.Twist != null && (host?.Body ?? body as Node3D) is { } struck) TwistHit(struck, dmg, f);   // built casts (12/29)
         return true;
     }
 
@@ -344,7 +348,13 @@ public partial class FocusLob : Node3D
             foreach (var b in Caster.FociFoesNear(GlobalPosition, r)) if (Caster.FocusHurt(b, Damage, Def)) hits++;
             Caster.FocusTouchWorld(_landedOn, GlobalPosition, _landNormal, Potency, Def.Polarity);
             Caster.FocusGround(Def, GlobalPosition, r);
-            Caster.FocusLanded(Def, hits);
+            Caster.FocusLanded(Def, hits, Potency);
+            var (caster, def, at, dmg) = (Caster, Def, GlobalPosition, Damage);
+            Caster.LeaveEcho(Def, at + Vector3.Up * 0.3f, () =>
+            {
+                foreach (var b in caster.FociFoesNear(at, r)) caster.FocusHurt(b, dmg * def.Twist.Keep, def);
+                caster.FocusGround(def, at, r);
+            });
         }
         QueueFree();
     }

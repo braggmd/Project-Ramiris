@@ -23,6 +23,8 @@ public static class Foci
         public Remiris.Shared.Polarity Polarity => PolarityOf(Power);
         public float Damage = 1f, Spread = 12f, Range = 20f, Radius = 3f;
         public int Count = 1, Price;
+        /// <summary>Set on a cast the player built (Casts.cs, Oriid 12/29); null on a found focus.</summary>
+        public Casts.Twist Twist;
     }
 
     static readonly Dictionary<string, Def> _defs = new();
@@ -52,7 +54,7 @@ public static class Foci
         }
     }
 
-    public static Def Get(string id) { Load(); return id != null && _defs.TryGetValue(id, out var d) ? d : null; }
+    public static Def Get(string id) { Load(); return id != null && _defs.TryGetValue(id, out var d) ? d : Casts.IsBuilt(id) ? Casts.DefOf(id[Casts.IdPrefix.Length..]) : null; }
     /// <summary>The power id a focus names for a polarity: its labyrinth's id ("pyre" for Thermal).</summary>
     public static string PowerOf(Remiris.Shared.Polarity p) => Labyrinths.Of(p).Id;
     public static Remiris.Shared.Polarity PolarityOf(string power) => Labyrinths.All.FirstOrDefault(d => d.Id == power)?.Power ?? Remiris.Shared.Polarity.Thermal;
@@ -60,7 +62,7 @@ public static class Foci
     public static IEnumerable<Def> For(string power) { Load(); return _defs.Values.Where(d => d.Power == power); }
 
     /// <summary>Owned: found, bought, or waiting in a labyrinth already cleared (an old save picks it up on load).</summary>
-    public static bool Owns(string id) => WorldState.GetInt("focus.own." + id) > 0 || (Get(id) is { Labyrinth: not "" } d && Labyrinths.Cleared(d.Labyrinth));
+    public static bool Owns(string id) => Casts.IsBuilt(id) ? Get(id) != null : WorldState.GetInt("focus.own." + id) > 0 || (Get(id) is { Labyrinth: not "" } d && Labyrinths.Cleared(d.Labyrinth));
 
     /// <summary>Clearing a labyrinth gives the focus waiting in its Keeper room. Call once at boot; safe to call again.</summary>
     public static System.Action<string> Post;

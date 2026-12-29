@@ -17,7 +17,7 @@ namespace Remiris.Debugging;
 ///   --dump-state=PATH      write the game state as JSON, then quit (works headless)
 ///   --dump-after=SECONDS   wait this long first (default Constants.DevDumpAfterSeconds)
 ///   --dev                  show the developer-only bits in normal play (Remiris.Core.DevFlag; also REMIRIS_DEV=1)
-///   --open-ui=SCREEN       with --shot: open pause, pack, map, skills, notebook or inventory a second before the picture
+///   --open-ui=SCREEN       with --shot: open pause, pack, map, skills, foci, casts, notebook or inventory a second before the picture
 ///   --new-game             start as NEW GAME does (the Festival opening), for pictures of the first minutes
 ///   --save-bot[=REPORT]    with --new-game: save, fight-save, quick save, wait, boss Retreat, Remember and Clean load, checked
 ///   --crash-bot[=REPORT]   with --new-game: visit, talk to and rough-handle every person through the chapters, list errors and hitches
@@ -143,6 +143,8 @@ public static class DevTools
                 case "pack": pm?.Open(); pm?.OpenPack(); break;
                 case "map": pm?.Open(); pm?.MapUi?.Open(); break;
                 case "skills": pm?.Open(); pm?.SkillsUi?.Open(); break;
+                case "casts": pm?.Open(); pm?.SkillsUi?.Open(); pm?.SkillsUi?.OpenFoci(); pm?.SkillsUi?.FociUi?.OpenCast(); break;
+                case "foci": pm?.Open(); pm?.SkillsUi?.Open(); pm?.SkillsUi?.OpenFoci(); break;
                 case "notebook": pm?.Open(); pm?.NotebookUi?.Open(); break;
                 case "inventory": up.Hud?.Inventory?.Open(); break;
             }

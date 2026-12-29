@@ -76,7 +76,7 @@ public partial class TestRoom : Node3D
         PlacePlayer(SetupPad, SpawnYaw);
         StanceMode.ArmCombat();
         // Playtest 12/10 (Oriid): the test world is for testing, so God mode and unlimited powers start on. F2 turns them off.
-        if (DisplayServer.GetName() != "headless") { DebugSettings.GodMode = true; DebugSettings.UnlimitedPowers = true; }
+        if (DisplayServer.GetName() != "headless") { DebugSettings.GodMode = true; DebugSettings.UnlimitedPowers = true; Remiris.Systems.Casts.AllKnown = true; }   // 12/29: every cast shape open to build with here
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
             ThermalBar.Spawn(this, new Vector3(PowersBar.X, FloorTop + 0.4f, PowersBar.Z));   // 12/11 layout: POWERS & ELEMENTS
@@ -165,7 +165,7 @@ public partial class TestRoom : Node3D
         return artifacts ? "/opt/cursor/artifacts" : ProjectSettings.GlobalizePath("user://screenshots");
     }
 
-    public override void _ExitTree() { if (Live == this) Live = null; }
+    public override void _ExitTree() { if (Live == this) { Live = null; Remiris.Systems.Casts.AllKnown = false; } }
 
     public override void _PhysicsProcess(double _)
     {

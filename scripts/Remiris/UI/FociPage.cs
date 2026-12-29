@@ -14,7 +14,8 @@ public partial class FociPage : Control
     public event System.Action Back;
     public Label Glints, Say, Detail;
     public readonly Dictionary<string, Button> Rows = new();
-    public Button BareButton;
+    public Button BareButton, OwnButton;   // OwnButton 12/29: build your own cast (CastPage)
+    public CastPage CastUi { get; private set; }
     public readonly Dictionary<string, Button> Tabs = new();
     public string Power { get; private set; } = "pyre";
     Label _powerHead;
@@ -53,6 +54,9 @@ public partial class FociPage : Control
         BareButton = UiKit.MenuButton("", new Vector2(1100, 46), 18); BareButton.Pressed += () => { Foci.Equip(Power, ""); Say.Text = "Bare hand: the plain cast."; Refresh(); };
         BareButton.FocusEntered += () => Detail.Text = "The plain cast, no focus.";
         v.AddChild(BareButton);
+        OwnButton = UiKit.MenuButton("", new Vector2(1100, 46), 18); OwnButton.Name = "OwnCast"; OwnButton.Pressed += OpenCast;
+        OwnButton.FocusEntered += () => Detail.Text = Foci.Get(Casts.IdOf(Power)) is { } own ? $"{own.Name}. {own.Text}  {LevelLine(own.Id)}" : "Your own mix: a power, a shape and a twist.";
+        v.AddChild(OwnButton);
         foreach (var f in Foci.All.Values)
         {
             var b = UiKit.MenuButton("", new Vector2(1100, 46), 18); b.Name = "Focus_" + f.Id; b.ClipText = true;
@@ -66,6 +70,15 @@ public partial class FociPage : Control
         Say = UiKit.Text("", 17, UiKit.GoldDim); v.AddChild(Say);
         var back = UiKit.MenuButton("BACK", new Vector2(240, 56), 22); back.Pressed += Close; v.AddChild(back);
     }
+
+    /// <summary>12/29: the build-your-own page for the power shown.</summary>
+    public void OpenCast()
+    {
+        if (CastUi == null) { CastUi = CastPage.Make(); CastUi.Back += () => { Refresh(); OwnButton.GrabFocus(); }; AddChild(CastUi); }
+        CastUi.Open(Power);
+    }
+
+    static string LevelLine(string id) => $"Level {Foci.Level(id)}/{Foci.MaxLevel}" + (Foci.ToNext(id) > 0 ? $", {Foci.ToNext(id)} more hits to the next." : ", the top.");
 
     public bool IsOpen => Visible;
     public void Open() { Visible = true; Say.Text = ""; ShowPower(Shown(Power) ? Power : "pyre"); }
@@ -105,7 +118,7 @@ public partial class FociPage : Control
     {
         var f = Foci.Get(id);
         if (f == null) return;
-        string lvl = Foci.Owns(id) ? $"Level {Foci.Level(id)}/{Foci.MaxLevel}" + (Foci.ToNext(id) > 0 ? $", {Foci.ToNext(id)} more hits to the next." : ", the top.") : f.Found;
+        string lvl = Foci.Owns(id) ? LevelLine(id) : f.Found;
         Detail.Text = $"{f.Name} ({ShapeName(f.Shape)}). {f.Text}  {lvl}";
     }
 
@@ -119,6 +132,9 @@ public partial class FociPage : Control
         if (_powerHead != null) _powerHead.Text = Remiris.Shared.Elements.Table[pol].DisplayName.ToUpperInvariant();
         foreach (var (pw, t) in Tabs) { t.Visible = Shown(pw); t.Modulate = pw == Power ? UiKit.Gold : Colors.White; }
         BareButton.Text = (held == null ? "HELD  " : "") + "Bare hand: the plain cast";
+        OwnButton.Visible = Casts.Buildable(Power);
+        var mine = Foci.Get(Casts.IdOf(Power));
+        OwnButton.Text = mine == null ? "Build your own cast" : $"Your own: {mine.Name}   {(held?.Id == mine.Id ? "HELD" : "CHANGE OR HOLD")}   level {Foci.Level(mine.Id)}";
         foreach (var (id, b) in Rows)
         {
             var f = Foci.Get(id);
@@ -132,7 +148,7 @@ public partial class FociPage : Control
 
     public override void _Input(InputEvent e)
     {
-        if (!Visible) return;
+        if (!Visible || CastUi is { Visible: true }) return;
         if (e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack) { Close(); GetViewport().SetInputAsHandled(); }
     }
 }
