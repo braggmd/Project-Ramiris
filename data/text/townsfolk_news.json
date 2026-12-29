@@ -219,6 +219,26 @@
    ],
    "about": "Townsfolk news when CityWorks.Finished fires for archive (any stage). good: a known-hero player."
   },
+  "lane_home": {
+   "any": [
+    "{what} is back on the old corrupted lane in Warrenrow. In a house. I saw the door.",
+    "They said nothing would ever stand on that lane again. {what} slept there last night."
+   ],
+   "good": [
+    "You're the one who found {what}, aren't you? Bless you for that."
+   ],
+   "about": "12/29 rebuilding districts: someone moves back onto a corrupted block. {what} is their name."
+  },
+  "lane_full": {
+   "any": [
+    "Have you walked down {what} lately? There's bread and there's a school. There are people arguing about barrels.",
+    "Every house on {what} is lived in. A year ago you couldn't pay me to walk past it."
+   ],
+   "good": [
+    "{what} is alive because of you. My cousin wants to know if you're coming to our street next."
+   ],
+   "about": "12/29 rebuilding districts: a corrupted block is full. {what} is the block's name."
+  },
   "sludge": {
    "any": [
     "Someone burned out the black pools by the road. The air's better already.",

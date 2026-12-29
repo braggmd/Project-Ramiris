@@ -1,0 +1,33 @@
+{
+  "id": "wb_janek_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Janek Tull, cooper",
+      "line": "Loaded a cart this morning in the time it takes to swear at one. Straight out the door and off down the street.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Janek Tull, cooper",
+      "line": "First week's profit. Half of it's yours, since half of the walking used to be mine.",
+      "options": [
+        {
+          "text": "Fair is fair.",
+          "goto": "z"
+        },
+        {
+          "text": "Put it back into the yard.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Janek Tull, cooper",
+      "line": "Already did, with my half. Go on, take it."
+    }
+  ]
+}

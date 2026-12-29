@@ -1,0 +1,33 @@
+{
+  "id": "wb_wilma_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wilma Crake, midwife",
+      "line": "A girl was born last night, a little before the bell. She slept through till morning and so did her mother. Do you know how rare that is?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wilma Crake, midwife",
+      "line": "They wanted to pay me and I said pay the one who picked the plot. So here.",
+      "options": [
+        {
+          "text": "What did they name her?",
+          "goto": "z"
+        },
+        {
+          "text": "Give it back to the mother.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Wilma Crake, midwife",
+      "line": "They named her Dawn. I told them it was a bit obvious. They were very tired."
+    }
+  ]
+}

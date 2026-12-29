@@ -1,0 +1,33 @@
+{
+  "id": "wb_perrin_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Perrin Sloe, candle maker",
+      "line": "The vats were full. Clean tallow, still soft. It gave me back a day's work I'd forgotten I'd done.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Perrin Sloe, candle maker",
+      "line": "I've put a candle in my window. It's an old custom here. One for each of us who isn't home yet.",
+      "options": [
+        {
+          "text": "How many are you still burning?",
+          "goto": "z"
+        },
+        {
+          "text": "That's a lot of candles.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Perrin Sloe, candle maker",
+      "line": "Fewer than last week. That's the only number I care about."
+    }
+  ]
+}

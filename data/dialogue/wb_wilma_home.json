@@ -1,0 +1,33 @@
+{
+  "id": "wb_wilma_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wilma Crake, midwife",
+      "line": "My herbs came back dried and tied. I tie them left over right. The dawn ties left over right.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wilma Crake, midwife",
+      "line": "It frightens me a little, that something knows my hands that well. Then I think it only knows because somebody came and fetched me.",
+      "options": [
+        {
+          "text": "It needed you here to do it.",
+          "goto": "z"
+        },
+        {
+          "text": "Does it frighten you enough to leave?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Wilma Crake, midwife",
+      "line": "Leave? I've two women due before the month is out. Sit down. Let me see that side."
+    }
+  ]
+}

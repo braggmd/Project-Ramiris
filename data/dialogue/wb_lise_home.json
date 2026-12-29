@@ -1,0 +1,33 @@
+{
+  "id": "wb_lise_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lise Amberly, teacher",
+      "line": "Eight came this morning. Eight. One of the two I couldn't find was sleeping in a cooper's cart in the Veinworks. He heard there was a school.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lise Amberly, teacher",
+      "line": "The last slate is hanging by the door. I'm leaving it up.",
+      "options": [
+        {
+          "text": "She'll see it.",
+          "goto": "z"
+        },
+        {
+          "text": "Who does it belong to?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lise Amberly, teacher",
+      "line": "Her name is Oda. She can't spell it yet. I'd like to be there when she can."
+    }
+  ]
+}

@@ -75,7 +75,8 @@ public partial class WorksPage : CanvasLayer
     void Fill()
     {
         _head.Text = "The city's works, Council Hall";
-        _purse.Text = $"Purse: {Purse.Marks:N0} marks   ·   given to the works: {CityWorks.Given:N0} of {CityWorks.Total:N0}";
+        _purse.Text = $"Purse: {Purse.Marks:N0} marks   ·   given to the works: {CityWorks.GivenToWorks:N0} of {CityWorks.Total:N0}"
+            + string.Concat(CityWorks.Blocks.Where(b => CityWorks.PlotsClear(b.Id) > 0).Select(b => $"   ·   {b.Name}: {CityWorks.HomesFilled(b.Id)} of {b.Plots.Count} homes filled"));
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
         foreach (var w in CityWorks.Works)

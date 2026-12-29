@@ -28,6 +28,7 @@ public partial class PauseMenu : CanvasLayer
     public MerchantPage MerchantUi { get; private set; }
     /// <summary>12/04: the city's works ledger, at the Council Hall (Oriid's gold sink).</summary>
     public WorksPage WorksUi { get; private set; }
+    public BlockPage BlockUi { get; private set; }   // 12/29 rebuilding districts
     public PackPage PackUi { get; private set; }
     public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
@@ -137,6 +138,8 @@ public partial class PauseMenu : CanvasLayer
         AddChild(PackUi);
         WorksUi = new WorksPage { Name = "Works" };
         AddChild(WorksUi);
+        BlockUi = new BlockPage { Name = "BlockPage" };
+        AddChild(BlockUi);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>

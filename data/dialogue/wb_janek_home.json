@@ -1,0 +1,33 @@
+{
+  "id": "wb_janek_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Janek Tull, cooper",
+      "line": "Same crooked doorframe. I hung it crooked myself, nineteen years ago, and I swore I'd fix it. The dawn put it back crooked.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Janek Tull, cooper",
+      "line": "I'm leaving it. You can tell a man lives here.",
+      "options": [
+        {
+          "text": "It suits the place.",
+          "goto": "z"
+        },
+        {
+          "text": "I could straighten it for you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Janek Tull, cooper",
+      "line": "Touch it and I'll put you in a barrel. If you want to spend marks, I could use a real yard."
+    }
+  ]
+}

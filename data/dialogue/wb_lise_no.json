@@ -1,0 +1,33 @@
+{
+  "id": "wb_lise_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lise Amberly, teacher",
+      "line": "I taught letters on Tallow Lane, in my own front room. Nine children. I know where seven of them sleep now.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lise Amberly, teacher",
+      "line": "I won't ask them to walk down a dark street to a single lit window. Bring two households home first. Then there's a lane, and I can tell their parents so.",
+      "options": [
+        {
+          "text": "Two households. I'll be back.",
+          "goto": "z"
+        },
+        {
+          "text": "And the other two children?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lise Amberly, teacher",
+      "line": "I'm still asking. I ask everybody. Now I've asked you."
+    }
+  ]
+}

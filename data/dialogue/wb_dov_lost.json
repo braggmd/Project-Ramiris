@@ -1,0 +1,39 @@
+{
+  "id": "wb_dov_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dov Harrow, night watchman",
+      "line": "Stop there. This is Tallow Lane, what's left of it. Black root came up through the floors one night and I got people out. I've stood here since, so nobody wanders in.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dov Harrow, night watchman",
+      "line": "You'll be thinking the King's Restoration should have mended it. So did I. I sat up for eleven dawns. It mends what's broken. It won't touch what's corrupted, and it won't raise a house nobody is coming home to.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Dov Harrow, night watchman",
+      "line": "Break the root on a plot and that ground is clean. Find the person and tell me who lives where. The dawn will do the rest. Betka the baker went to the Lumen Ring. The others scattered further.",
+      "options": [
+        {
+          "text": "I'll break the roots and find them.",
+          "goto": "z"
+        },
+        {
+          "text": "You stayed here alone the whole time?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dov Harrow, night watchman",
+      "line": "It's my lane. I'd like a door on it again, one day. Near the mouth, so I can hear who comes in."
+    }
+  ]
+}

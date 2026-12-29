@@ -1,0 +1,33 @@
+{
+  "id": "wb_lise_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lise Amberly, teacher",
+      "line": "There are lamps on Tallow Lane. A boy told me so. He spelled it on his slate to prove he'd seen it, and he got every letter right.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lise Amberly, teacher",
+      "line": "I've packed the slates. I had them packed before you turned the corner, if I'm honest.",
+      "options": [
+        {
+          "text": "Then come home, Lise.",
+          "goto": "z"
+        },
+        {
+          "text": "How did he spell Tallow?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lise Amberly, teacher",
+      "line": "Two Ls. I nearly wept. If I can be next door to Betka, do it. They listen better when they've eaten."
+    }
+  ]
+}

@@ -38,6 +38,7 @@ Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEM
 | Foes and AI | AI/ (EnemyAI, Morale, EnemyWard, AI director), Story/Encounters.cs + data/encounters/ |
 | Progression | Systems/Growth.cs, Systems/FruitTree.cs, Systems/Builds.cs (what each fruit perk does), Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py, tools/gen_fruit_tree.py) |
 | Money | Systems/Purse.cs, Systems/Wealth.cs (cargo runs shelved: Wealth.CargoTrade), Systems/QuestRewards.cs + data/economy/quest_rewards.json |
+| Rebuilt city blocks | Systems/CityWorksBlocks.cs (rules, state under works.block.*), Levels/DistrictBlock.cs + RegionKitBlocks.cs (the lane in the world city), UI/BlockPage.cs, data/economy/district_blocks.json and data/dialogue/wb_*.json from tools/gen_district_blocks.py; tests tag `block`; pictures: `--block-demo=N` homes filled |
 | Meters (City standing, Bonds, Heart) | Systems/Meters.cs, Systems/HeartBands.cs |
 | Co-op | Coop/ |
 

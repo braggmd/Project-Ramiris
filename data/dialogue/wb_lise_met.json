@@ -1,0 +1,33 @@
+{
+  "id": "wb_lise_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lise Amberly, teacher",
+      "line": "Betka passes rolls through the window at midmorning. We've stopped calling it a break. It's arithmetic. How many rolls and how many children, and who had two.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lise Amberly, teacher",
+      "line": "The parents took up a collection. I don't need it, I have a school. It should go to whoever made the lane possible.",
+      "options": [
+        {
+          "text": "Thank you, Lise.",
+          "goto": "z"
+        },
+        {
+          "text": "Buy more slates with it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lise Amberly, teacher",
+      "line": "I did think of that. There's enough for both."
+    }
+  ]
+}

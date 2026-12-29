@@ -109,6 +109,7 @@ public partial class RegionKit : SliceKit
         ReadRegion();
         BuildKeepers();
         PlaceTalkSpots();   // 12/04 v10: speakers for the quest talks and the city works people (RegionKitTalkSpots)
+        PlaceBlocks();       // 12/29 rebuilding districts: Tallow Lane in Warrenrow (RegionKitBlocks)
         FarCull();
         // v9 regional art: climate-zone dress and the ground look of the weather
         if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });
@@ -507,8 +508,9 @@ public partial class RegionKit : SliceKit
         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }
         if (_lifeOn && real) TickLife(d, me);
         if (real) { foreach (var (_, (light, flag)) in Keepers) light.Visible = !StoryFlags.Has(flag); TickPlace(d, me); }
+        if (real) TickBlocks(d, me);
         if (!real || Talk.Running || HoldTalks) return;
-        if (UsePressed && UseLife()) return;
+        if (UsePressed && (UseBlocks(me) || UseLife())) return;
         foreach (var dr in Doors)
             if (_doorCooldown <= 0f && Near(dr.At, dr.Reach)) { _doorCooldown = 3f; if (!DoorAllowed(dr)) return; Say(dr.Name + "."); GoingThrough(dr); ToLevel?.Invoke(dr.Level); return; }
         if (!UsePressed) return;

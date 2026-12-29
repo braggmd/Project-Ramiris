@@ -1,0 +1,371 @@
+{
+ "about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]",
+ "draft": true,
+ "blocks": [
+  {
+   "id": "tallow_lane",
+   "name": "Tallow Lane",
+   "district": "warrenrow",
+   "at": [
+    -216,
+    -225
+   ],
+   "yaw": 150,
+   "size": [
+    46,
+    34
+   ],
+   "rootHp": 90,
+   "plots": [
+    {
+     "id": "n1",
+     "name": "the north plot at the lane's mouth",
+     "x": -14,
+     "z": -11,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "n2",
+      "s1"
+     ],
+     "guards": [
+      "thrall"
+     ],
+     "wall": "timber",
+     "roof": "thatch"
+    },
+    {
+     "id": "n2",
+     "name": "the north plot by the well",
+     "x": 0,
+     "z": -11,
+     "tags": [
+      "well"
+     ],
+     "next": [
+      "n1",
+      "n3",
+      "s2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "plaster",
+     "roof": "tile"
+    },
+    {
+     "id": "n3",
+     "name": "the north plot at the quiet end",
+     "x": 14,
+     "z": -11,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "n2",
+      "s3"
+     ],
+     "guards": [
+      "thrall_warden"
+     ],
+     "wall": "wood",
+     "roof": "thatch"
+    },
+    {
+     "id": "s1",
+     "name": "the south plot at the lane's mouth",
+     "x": -14,
+     "z": 11,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "s2",
+      "n1"
+     ],
+     "guards": [
+      "thrall"
+     ],
+     "wall": "wood",
+     "roof": "tile"
+    },
+    {
+     "id": "s2",
+     "name": "the south plot by the well",
+     "x": 0,
+     "z": 11,
+     "tags": [
+      "well"
+     ],
+     "next": [
+      "s1",
+      "s3",
+      "n2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "timber",
+     "roof": "slate"
+    },
+    {
+     "id": "s3",
+     "name": "the south plot at the quiet end",
+     "x": 14,
+     "z": 11,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "s2",
+      "n3"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "plaster",
+     "roof": "thatch"
+    }
+   ],
+   "people": [
+    {
+     "id": "dov",
+     "name": "Dov Harrow",
+     "trade": "night watchman",
+     "job": "guard",
+     "seed": 41,
+     "look": "post",
+     "at": {
+      "district": "",
+      "x": -27,
+      "z": 3,
+      "says": "at the mouth of Tallow Lane"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "mouth",
+      "says": "Wants a door at the lane's mouth, where he can hear who comes in."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a watch post",
+      "cost": 200,
+      "days": 2,
+      "effect": {
+       "night_crime": 0.95
+      },
+      "says": "Fewer knives in the streets after dark."
+     },
+     "lines": {
+      "wait": "I've slept on worse than cobbles. Give me a plot when you have one.",
+      "home": "Quiet night. I heard every boot on it.",
+      "unmet": "It's a good roof. I just can't hear the street from here.",
+      "met": "Nobody walks onto this lane without me knowing."
+     }
+    },
+    {
+     "id": "betka",
+     "name": "Betka Rowe",
+     "trade": "baker",
+     "job": "bread_seller",
+     "seed": 12,
+     "look": "oven",
+     "at": {
+      "district": "lumen_ring",
+      "x": -92,
+      "z": -40,
+      "says": "in the Lumen Ring, on the side facing Warrenrow"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "well",
+      "says": "Wants to be by the well. Dough drinks more water than people do."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a proper oven",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "buy": 0.98
+      },
+      "says": "Bread gets cheaper, and shop prices follow it."
+     },
+     "lines": {
+      "wait": "I can smell the yeast already. Which one is mine?",
+      "home": "Take a heel of the brown. It's still warm.",
+      "unmet": "Eleven trips to the well before sunup. I counted.",
+      "met": "Two steps to the well and two steps back. Look at that crust."
+     }
+    },
+    {
+     "id": "janek",
+     "name": "Janek Tull",
+     "trade": "cooper",
+     "job": "dockhand",
+     "seed": 27,
+     "look": "barrels",
+     "at": {
+      "district": "veinworks",
+      "x": 24,
+      "z": 30,
+      "says": "in the Veinworks, near the cranes"
+     },
+     "need": "home:betka",
+     "wish": {
+      "kind": "tag",
+      "of": "mouth",
+      "says": "Wants the lane's mouth, so a cart can get to his door."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a cooper's yard",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "income": 1.03
+      },
+      "says": "Good barrels mean less spoils. Your businesses earn a little more."
+     },
+     "lines": {
+      "wait": "Point me at a plot and I'll bring my own hammer.",
+      "home": "Hear that ring? That's a tight hoop.",
+      "unmet": "Rolling barrels the length of the lane. My back has opinions.",
+      "met": "Cart to the door and gone again before the horse gets bored."
+     }
+    },
+    {
+     "id": "perrin",
+     "name": "Perrin Sloe",
+     "trade": "candle maker",
+     "job": "servant",
+     "seed": 33,
+     "look": "candles",
+     "at": {
+      "district": "dustveil",
+      "x": -26,
+      "z": 24,
+      "says": "in Dustveil, near the relief hall"
+     },
+     "need": "",
+     "wish": {
+      "kind": "away",
+      "of": "betka",
+      "says": "Doesn't want to live beside the baker. Tallow stink gets into bread."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a boiling shed",
+      "cost": 250,
+      "days": 2,
+      "effect": {
+       "fire_douse": 1.05
+      },
+      "says": "Perrin keeps sand and buckets by the vats. City fires go out sooner."
+     },
+     "lines": {
+      "wait": "I'll take any plot that's downwind of somebody patient.",
+      "home": "Mind the vat. It's hotter than it looks.",
+      "unmet": "Betka says her rye tastes of candle. She isn't wrong.",
+      "met": "Nobody has complained about the smell in days. I almost miss it."
+     }
+    },
+    {
+     "id": "wilma",
+     "name": "Wilma Crake",
+     "trade": "midwife",
+     "job": "servant",
+     "seed": 58,
+     "look": "herbs",
+     "at": {
+      "district": "parkside",
+      "x": 28,
+      "z": -22,
+      "says": "in Parkside, by the gardens"
+     },
+     "need": "",
+     "wish": {
+      "kind": "away",
+      "of": "janek",
+      "says": "Doesn't want to live beside the cooper. New mothers need sleep, and he hammers at dawn."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a birthing room",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "death_cost": 0.95
+      },
+      "says": "Somebody on the lane knows how to stop bleeding. A fall in the city costs you less."
+     },
+     "lines": {
+      "wait": "Babies won't wait for you to decide, you know.",
+      "home": "Sit down before you fall down. When did you last eat?",
+      "unmet": "Hammering before sunrise again. I've had two mothers in tears.",
+      "met": "Listen to that. A sleeping street. I could cry."
+     }
+    },
+    {
+     "id": "lise",
+     "name": "Lise Amberly",
+     "trade": "teacher",
+     "job": "scholar",
+     "seed": 64,
+     "look": "books",
+     "at": {
+      "district": "inkward",
+      "x": 26,
+      "z": 26,
+      "says": "in Inkward, on the academy side"
+     },
+     "need": "homes:2",
+     "wish": {
+      "kind": "near",
+      "of": "betka",
+      "says": "Wants to live beside the baker. Children learn better with something in their stomachs."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a schoolroom",
+      "cost": 400,
+      "days": 3,
+      "effect": {
+       "lore": 1
+      },
+      "says": "The lane's children copy old pages for practice. The archive gains one it had lost."
+     },
+     "lines": {
+      "wait": "I have nine slates and nowhere to hang them.",
+      "home": "Four of them can write their names now. One can write mine.",
+      "unmet": "They fall asleep by midmorning. I don't think it's my teaching.",
+      "met": "Bread first and letters after. It works every time."
+     }
+    }
+   ],
+   "says": {
+    "dead": "Black root holds this ground. Cut it down or burn it.",
+    "clear": "The root dies and the ground lets go. Somebody could live here again.",
+    "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
+    "home": "The dawn found somebody to rebuild for. {who} is home on {block}.",
+    "swap": "They carry their things across before you've finished asking.",
+    "found": "{who} is on the way back to {block}. Give them a plot.",
+    "fit": "{who} has {fit} now. {says}",
+    "full": "{block} is full. Six lit windows, on ground the city had given up on.",
+    "guard": "The root stirs. Something gets up out of the ground."
+   },
+   "changes": {
+    "2": "The lamps on Tallow Lane are lit again.",
+    "3": "The well on Tallow Lane runs clear.",
+    "4": "Washing hangs across Tallow Lane, and there is a stall by the well.",
+    "6": "Every door on Tallow Lane has somebody behind it."
+   }
+  }
+ ]
+}

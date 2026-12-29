@@ -1974,4 +1974,14 @@ public static class Constants
     public const float PerkFoeStudy = 0.01f;            // PROTOTYPE share per kill of a kind
     public const int PerkFoeStudyMax = 50;              // PROTOTYPE kills
     public const float PerkPolymath = 0.05f;            // PROTOTYPE share per line with a fruit
+    // ---- 12/29 rebuilding districts (Oriid's cards 12/29: a corrupted block is cleared, its people come home)
+    public const float BlockWakeRange = 120f;           // PROTOTYPE m: the block's people, lights and guards only run while the player is this near
+    public const float BlockGuardRange = 17f;           // PROTOTYPE m: a dead plot's guards rise when the player comes this near
+    public const float BlockGuardClear = 5f;            // PROTOTYPE m: and never on top of a player who is already at the root
+    public const float BlockGuardLeave = 70f;           // PROTOTYPE m: guards sink back into the ground when the player is this far off
+    public const float BlockUseReach = 2.6f;            // PROTOTYPE m: how near a stake, a door or a neighbour Use works
+    public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
+    public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop
+    public const float BlockUpHour = 6.5f, BlockBedHour = 20.5f;  // PROTOTYPE hour: neighbours are out between these
+    public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
 }

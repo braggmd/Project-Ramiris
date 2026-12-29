@@ -1,0 +1,33 @@
+{
+  "id": "wb_perrin_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Perrin Sloe, candle maker",
+      "line": "Betka brought me a loaf this morning. She sniffed it first, in front of me. Then she smiled.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Perrin Sloe, candle maker",
+      "line": "I've been short of friends and long on candles for a good while. Take this. I'd only spend it on wick.",
+      "options": [
+        {
+          "text": "I'm glad you came home.",
+          "goto": "z"
+        },
+        {
+          "text": "She really sniffed it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Perrin Sloe, candle maker",
+      "line": "Twice. It was the best morning I've had in a year."
+    }
+  ]
+}

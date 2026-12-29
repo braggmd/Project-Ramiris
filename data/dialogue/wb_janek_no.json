@@ -1,0 +1,33 @@
+{
+  "id": "wb_janek_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Janek Tull, cooper",
+      "line": "Tallow Lane? I cleared out with one hammer and a wet shirt. I haul crates for the cranes now and I hate every crate.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Janek Tull, cooper",
+      "line": "I'm not going back to sit in the dark with Dov. A street needs bread before it needs barrels. Tell me Betka is baking there again and I'll carry my own tools down.",
+      "options": [
+        {
+          "text": "I'll bring her home first.",
+          "goto": "z"
+        },
+        {
+          "text": "Barrels first would be faster.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Janek Tull, cooper",
+      "line": "You've never tried to work beside an empty street. Bread first."
+    }
+  ]
+}

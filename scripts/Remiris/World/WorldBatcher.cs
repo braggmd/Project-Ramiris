@@ -427,6 +427,34 @@ void fragment() {
         if (tints != null) { tints.Finish(); _tints[c2] = tints; }
     }
 
+    static readonly Dictionary<string, Material> _loose = new();
+    /// <summary>12/29 (rebuilding districts): merge what stands under one node now, for scenery built or changed during
+    /// play. The pieces are freed; the merged mesh is added under <paramref name="root"/> with an optional overlay. Plain
+    /// colours share a material as in the chunks. Keep the root in "no_batch", or the chunks would take it too.</summary>
+    public static MeshInstance3D MergeUnder(Node3D root, Material overlay = null, float range = 450f)
+    {
+        var groups = new Dictionary<string, (Acc acc, Material mat)>();
+        var into = root.GlobalTransform.AffineInverse();
+        foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (n is not MeshInstance3D m || m.Mesh == null || !m.IsVisibleInTree()) continue;
+            for (int i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+            {
+                var (key, mat, tint, colour) = SharedIn(_loose, m.GetActiveMaterial(i) ?? NoMaterial);
+                if (!groups.TryGetValue(key, out var g)) groups[key] = g = (new Acc(), mat);
+                g.acc.Append(m.Mesh, i, into * m.GlobalTransform, tint ? colour : null, 0, false, 0);
+            }
+            m.Visible = false; m.QueueFree();
+        }
+        Acc.Cache.Clear();
+        if (groups.Count == 0) return null;
+        var am = new ArrayMesh();
+        foreach (var (acc, mat) in groups.Values) { acc.Commit(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
+        var one = new MeshInstance3D { Name = "Merged", Mesh = am, MaterialOverlay = overlay, VisibilityRangeEnd = range };
+        root.AddChild(one);
+        return one;
+    }
+
     /// <summary>12/16 (world home): one merged surface built in plain arrays. The SurfaceTool took one engine call per
     /// vertex attribute and then re-indexed the lot: the open world's 7.5 million vertices took 6 s. The source surfaces'
     /// own indices are kept (offset), and a channel only some sources carry is filled with a neutral value for the rest.</summary>
@@ -523,19 +551,20 @@ void fragment() {
 
     /// <summary>Plain colour StandardMaterial3Ds (no textures, opaque) with the same settings share one material that
     /// takes its albedo from the vertices; anything else keeps its own material.</summary>
-    (string key, Material mat, bool tint, Color colour) Shared(Material m)
+    (string key, Material mat, bool tint, Color colour) Shared(Material m) => SharedIn(_shared, m);
+    static (string key, Material mat, bool tint, Color colour) SharedIn(Dictionary<string, Material> shares, Material m)
     {
         if (m is StandardMaterial3D s && s.AlbedoTexture == null && s.Transparency == BaseMaterial3D.TransparencyEnum.Disabled
             && !s.VertexColorUseAsAlbedo && s.EmissionEnabled == false && s.NormalTexture == null && s.DetailEnabled == false)
         {
             string key = $"tint|{s.ShadingMode}|{s.Roughness:0.00}|{s.Metallic:0.00}|{s.CullMode}|{s.DiffuseMode}|{s.SpecularMode}|{s.Uv1Triplanar}";
-            if (!_shared.TryGetValue(key, out var shared))
+            if (!shares.TryGetValue(key, out var shared))
             {
                 var d = (StandardMaterial3D)s.Duplicate();
                 d.AlbedoColor = Colors.White;
                 d.VertexColorUseAsAlbedo = true;
                 d.VertexColorIsSrgb = true;
-                _shared[key] = shared = d;
+                shares[key] = shared = d;
             }
             return (key, shared, true, s.AlbedoColor);
         }

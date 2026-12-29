@@ -1,0 +1,33 @@
+{
+  "id": "wb_betka_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Betka Rowe, baker",
+      "line": "Do you know what it is to have the well right there? I used to have shoulders like a dockhand from the carrying. I'm going to lose my shoulders and I'm delighted.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Betka Rowe, baker",
+      "line": "I put a little aside from the morning's sales. It's yours. Take it before I spend it on currants.",
+      "options": [
+        {
+          "text": "Thank you, Betka.",
+          "goto": "z"
+        },
+        {
+          "text": "Spend it on currants.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Betka Rowe, baker",
+      "line": "I bought the currants too. Come by tomorrow, early."
+    }
+  ]
+}

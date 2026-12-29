@@ -1,0 +1,33 @@
+{
+  "id": "wb_dov_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dov Harrow, night watchman",
+      "line": "I woke up under a roof. I lay there an hour listening to it not leak.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dov Harrow, night watchman",
+      "line": "Go easy on the others when you choose their plots. They'll tell you any house is fine. They all have one thing they want, and they're all too tired to say it twice.",
+      "options": [
+        {
+          "text": "I'll listen for it.",
+          "goto": "z"
+        },
+        {
+          "text": "And your one thing?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dov Harrow, night watchman",
+      "line": "A door near the mouth. But a door is a door. I won't make a speech about it."
+    }
+  ]
+}

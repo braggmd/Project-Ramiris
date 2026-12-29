@@ -1,0 +1,39 @@
+{
+  "id": "wb_dov_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dov Harrow, night watchman",
+      "line": "Six doors. I walked it twice last night to be sure. Six lamps in six windows, and somebody snoring behind the third one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dov Harrow, night watchman",
+      "line": "People in Warrenrow have started coming down here to look. They think the Restoration changed its mind about us. I tell them it was waiting for a reason, and somebody went out and found six.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Dov Harrow, night watchman",
+      "line": "There are other dead blocks in this city. I don't know who is standing at the mouth of them.",
+      "options": [
+        {
+          "text": "Then I'll go and see.",
+          "goto": "z"
+        },
+        {
+          "text": "Tonight I just want to sit by the well.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dov Harrow, night watchman",
+      "line": "Either way, you've a seat on this lane. Betka has already put your name on a loaf."
+    }
+  ]
+}

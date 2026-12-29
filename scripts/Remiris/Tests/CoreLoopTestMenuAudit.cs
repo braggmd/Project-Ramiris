@@ -111,6 +111,7 @@ public partial class CoreLoopTest
             reports.Add(await AuditPage("WORK BOARD", pause.BoardUi, () => pause.BoardUi.Open(P), () => pause.BoardUi.IsOpen));
             reports.Add(await AuditPage("TRADE", pause.MerchantUi, () => pause.MerchantUi.Open(P), () => pause.MerchantUi.IsOpen));
             reports.Add(await AuditPage("CITY WORKS", pause.WorksUi, () => pause.WorksUi.Open(P), () => pause.WorksUi.IsOpen));
+            reports.Add(await AuditPage("REBUILT BLOCK", pause.BlockUi, () => pause.BlockUi.Open(P, "tallow_lane", "n1"), () => pause.BlockUi.IsOpen));
             reports.Add(await AuditPage("PAUSE", pause, () => pause.Open(), () => pause.IsOpen));
         }
         var smith = new SmithPage { Name = "AuditSmith" }; AddChild(smith); await Frames(1);

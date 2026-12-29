@@ -20,7 +20,7 @@ namespace Remiris.Systems;
 /// Effects read by other systems: <see cref="Mult"/> (buy, income, rail, night_crime, fire_douse, death_cost) and
 /// <see cref="AddUp"/> (rebuild_days, siege_wall, lore).
 /// </summary>
-public static class CityWorks
+public static partial class CityWorks
 {
     public const string DataPath = "res://data/economy/city_works.json";
     public sealed record Stage(int Cost, int Days, int Act, string Says, Dictionary<string, float> Effect);
@@ -136,6 +136,7 @@ public static class CityWorks
         PlaceWatch.Arrived += place => OnArrive(place);
         Finished += (id, _) => FirstSight(id);
         StoryFlags.FlagSet += f => { if (f == "works.patron") FirstSight("patron"); };
+        InstallBlocks();   // 12/29 rebuilding districts (CityWorksBlocks)
     }
 
     // ---------------------------------------------------------------- the people (story thread's talks, 12/04)
@@ -207,7 +208,10 @@ public static class CityWorks
     public static int BuildDays(string id) => WorldState.GetInt("works." + id + ".build");
     public static bool Building(string id) => BuildDays(id) > 0;
     public static bool Complete(string id) { var w = Get(id); return w != null && StageOf(id) >= w.Stages.Count; }
-    public static int Given { get { Ensure(); return Works.Sum(w => Paid(w.Id)); } }
+    /// <summary>Marks given to the eight works alone (the hall's ledger counts these against <see cref="Total"/>).</summary>
+    public static int GivenToWorks { get { Ensure(); return Works.Sum(w => Paid(w.Id)); } }
+    /// <summary>Every mark given to the city: the works, and the rebuilt blocks' trades.</summary>
+    public static int Given => GivenToWorks + BlocksGiven;
     public static int CostTo(Work w, int n) => w.Stages.Take(Math.Clamp(n, 0, w.Stages.Count)).Sum(s => s.Cost);
     /// <summary>The stage the money goes toward now (1-based): the first one not fully paid. 0 when all are paid.</summary>
     public static int PayingToward(string id)
@@ -263,6 +267,7 @@ public static class CityWorks
     public static List<string> Dawn()
     {
         Ensure();
+        BlocksDawn();
         var done = new List<string>();
         foreach (var w in Works)
         {
@@ -300,10 +305,10 @@ public static class CityWorks
         return st > 0 && w.Stages[Math.Min(st, w.Stages.Count) - 1].Effect.TryGetValue(key, out var v) ? v : none;
     }
 
-    /// <summary>The product of every standing work's multiplier for <paramref name="key"/> (1 when none).</summary>
-    public static float Mult(string key) { Ensure(); float m = 1f; foreach (var w in Works) m *= ValueOf(w, key, 1f); return m; }
-    /// <summary>The sum of every standing work's value for <paramref name="key"/> (0 when none).</summary>
-    public static int AddUp(string key) { Ensure(); float a = 0; foreach (var w in Works) a += ValueOf(w, key, 0f); return (int)MathF.Round(a); }
+    /// <summary>The product of every standing work's and fitted trade's multiplier for <paramref name="key"/> (1 when none).</summary>
+    public static float Mult(string key) { Ensure(); float m = 1f; foreach (var w in Works) m *= ValueOf(w, key, 1f); foreach (var v in BlockEffects(key)) m *= v; return m; }
+    /// <summary>The sum of every standing work's and fitted trade's value for <paramref name="key"/> (0 when none).</summary>
+    public static int AddUp(string key) { Ensure(); float a = 0; foreach (var w in Works) a += ValueOf(w, key, 0f); foreach (var v in BlockEffects(key)) a += v; return (int)MathF.Round(a); }
 
     // ---------------------------------------------------------------- the ledger page's lines
     public static string Line(string id)
@@ -360,6 +365,7 @@ public static class CityWorks
             if (!Plaques.TryGetValue(w.Id, out var pl) || pl.Length != w.Stages.Count) errs.Add($"works {w.Id}: needs a plaque for each stage");
             if (!CompanionLines.ContainsKey(w.Id)) errs.Add($"works {w.Id}: no companion lines");
         }
+        errs.AddRange(ValidateBlocks(keys));
         return errs;
     }
 }

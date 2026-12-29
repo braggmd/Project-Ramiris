@@ -14,6 +14,8 @@ namespace Remiris.Debugging;
 /// Launch switches that let a person or an AI agent look at the running game without playing it by hand (docs/dev/).
 ///   --shot=PATH            save one PNG of the screen, then quit (needs a display; use scripts/dev/shot.sh on a server)
 ///   --shot-after=SECONDS   wait this long first (default Constants.DevShotAfterSeconds)
+///   --shot-clean           hide the HUD, cards and menus in the picture
+///   --shot-fast            draw only the last half second before the picture (no GPU: several times sooner; run Godot with --fixed-fps 60)
 ///   --dump-state=PATH      write the game state as JSON, then quit (works headless)
 ///   --dump-after=SECONDS   wait this long first (default Constants.DevDumpAfterSeconds)
 ///   --dev                  show the developer-only bits in normal play (Remiris.Core.DevFlag; also REMIRIS_DEV=1)
@@ -39,6 +41,7 @@ namespace Remiris.Debugging;
 public static class DevTools
 {
     public static string ShotPath = "", DumpPath = "";
+    public static bool ShotFast, ShotClean;
     public static float ShotAfter = Constants.DevShotAfterSeconds, DumpAfter = Constants.DevDumpAfterSeconds;
     public static bool Toon;
     public static int ToonConverted;
@@ -67,6 +70,8 @@ public static class DevTools
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--shot=")) ShotPath = a.Substring(7);
+            if (a == "--shot-fast") ShotFast = true;
+            if (a == "--shot-clean") ShotClean = true;
             if (a.StartsWith("--shot-after=") && float.TryParse(a.Substring(13), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)) ShotAfter = s;
             if (a.StartsWith("--dump-state=")) DumpPath = a.Substring(13);
             if (a.StartsWith("--dump-after=") && float.TryParse(a.Substring(13), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) DumpAfter = d;
@@ -134,6 +139,9 @@ public static class DevTools
     public static void Tick(SceneTree tree, float dt)
     {
         _t += dt;
+        // needs --fixed-fps 60, or undrawn frames pass too fast to count; GPU particles would not advance while it is off
+        if (ShotFast && ShotPath.Length > 0) RenderingServer.RenderLoopEnabled = _t >= ShotAfter - 0.5f;
+        if (ShotClean && ShotPath.Length > 0 && _t >= ShotAfter - 0.2f) foreach (var n in tree.Root.FindChildren("*", "CanvasLayer", true, false)) if (n is CanvasLayer c) c.Visible = false;
         if (OpenUi != "" && !_uiOpened && _t >= ShotAfter - 1.2f && FindPlayer(tree) is { } up)
         {
             _uiOpened = true;
@@ -142,6 +150,7 @@ public static class DevTools
             {
                 case "pause": pm?.Open(); break;
                 case "pack": pm?.Open(); pm?.OpenPack(); break;
+                case "block": pm?.BlockUi?.Open(up, "tallow_lane", "n2"); break;   // with --block-demo=N
                 case "map": pm?.Open(); pm?.MapUi?.Open(); break;
                 case "skills": pm?.Open(); pm?.SkillsUi?.Open(); break;
                 case "casts": pm?.Open(); pm?.SkillsUi?.Open(); pm?.SkillsUi?.OpenFoci(); pm?.SkillsUi?.FociUi?.OpenCast(); break;

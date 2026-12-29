@@ -1,0 +1,33 @@
+{
+  "id": "wb_janek_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Janek Tull, cooper",
+      "line": "A crane man came past with a loaf under his arm. I knew that crust from across the yard. She's back, isn't she?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Janek Tull, cooper",
+      "line": "I told the foreman what I thought of his crates. So I'll be needing that plot now.",
+      "options": [
+        {
+          "text": "Come home, Janek.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you tell the foreman?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Janek Tull, cooper",
+      "line": "Something I can't take back. Put me near the mouth if you can. A cart won't turn halfway down that lane."
+    }
+  ]
+}
