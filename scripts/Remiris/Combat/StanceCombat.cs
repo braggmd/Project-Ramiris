@@ -319,6 +319,8 @@ public partial class StanceCombat : Node
                 * (TargetMult?.Invoke(this, n) ?? 1f)   // 12/29 perks
                 * SmithMult(n)   // smith works: wet_bonus, finisher
                 * Remiris.AI.EnemyAI.FodderDamageMult(n, _owner);   // v10 RAM-12: fodder drops in a few hits, elites duel
+            var (ambushed, ambush) = Remiris.AI.EnemyAI.Ambush(n, _owner, dmg, hp);   // 12/29: a blow on a foe that has not seen you
+            dmg = ambush;
             if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
             float applied = hp.Damage(dmg, _owner);
             LastHitBackstab = back; if (back) Backstabs++;
@@ -326,6 +328,7 @@ public partial class StanceCombat : Node
             if (CurrentStep.Finisher) { FinishersLanded++; if (_owner is Remiris.Player.PlayerController) { Remiris.Audio.MusicLayers.Cue("finisher"); Remiris.Systems.Achievements.Note("finisher_landed"); } }   // v9 audio: downbeat slam; 12/04 fight record (RunStats)
             if (broken > 1f) BrokenHits++;
             LastHitPosture = SwingPosture() * partPost * (back ? WeaponMovesets.BackstabMult : 1f) * (StrikeSwing ? 1f : 1f + SmithHooks.Of(Weapon, "posture"));
+            if (ambushed != null) LastHitPosture += ambushed.AmbushLanded(_owner);
             float poison = SmithHooks.Of(Weapon, "poison_on_hit");
             if (poison > 0f && !hp.IsDead && GD.Randf() < poison && SmithHooks.Poison(n, _owner)) SmithPoisons++;
             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);

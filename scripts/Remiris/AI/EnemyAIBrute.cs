@@ -151,12 +151,17 @@ public partial class EnemyAI
             if (Brute != BrutePhase.Off) { BruteTellOff(); if (PostureBroken || State is AiState.Stunned or AiState.Staggered) Brute = BrutePhase.Advance; else Brute = BrutePhase.Off; }
             return false;
         }
+        if (!Sense.Sees && Sense.SinceSeen > Def.LoseSightTime && Brute is BrutePhase.Off or BrutePhase.Advance && !Sense.ForceSight)
+        {   // 12/29: it lost sight of the player: it searches like any other foe (it used to know the way through walls)
+            AccelOverride = 0f; Brute = BrutePhase.Off; BruteTellOff();
+            return false;
+        }
         if (State != AiState.Chase) Enter(AiState.Chase);   // the brute keeps its own rhythm (the thrall lunge is the child's)
         if (Brute == BrutePhase.Off) { Brute = BrutePhase.Advance; _bruteChargeCd = Constants.BruteChargeOpen; }
         var tb = Target.Body;
         var to = Flat(tb.GlobalPosition - GlobalPosition);
         float dist = to.Length();
-        Sense.Awareness = 1f; Sense.LastKnown = tb.GlobalPosition; Sense.HasLastKnown = true; Sense.SinceSeen = 0f;
+        Sense.Awareness = 1f;
         _bruteSmashCd -= d; _bruteChargeCd -= d; _handCd -= d;
         _drive = true;
         AccelOverride = Brute == BrutePhase.Charge ? Constants.BruteChargeAccel : 0f;

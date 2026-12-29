@@ -31,7 +31,7 @@ public partial class EnemyAI
     /// goes if the point is inside its leash. Busy (chasing / attacking / staggered) = no.</summary>
     public bool HearNoise(Vector3 at, float radius, string kind)
     {
-        if (Def == null || (!Def.IsThrall && !IsHandler) || State == AiState.Dead || Dormant || _frozenByDirector || Blind || Holding) return false;
+        if (Def == null || (!Def.IsThrall && !IsHandler && !HearsAsGrown) || State == AiState.Dead || Dormant || _frozenByDirector || Blind || Holding) return false;
         if (Flat(at - GlobalPosition).Length() > radius * Def.HearingMult) return false;
         if (Kind == ThrallKind.Hulk && Leashed && Flat(at - ChainedTo.GlobalPosition).Length() > StealthTuning.HulkLeashRadius) { NoiseIgnored++; return false; }
         if (State is AiState.Chase or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Stunned or AiState.Staggered or AiState.Circle or AiState.Approach) return false;

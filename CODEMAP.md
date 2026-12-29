@@ -35,6 +35,7 @@ Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEM
 | Melee | Combat/ (StanceCombat, martial styles, damage types) |
 | Powers and foci | Powers/ (PolarityCaster*, PowerFlair, PowerAura), Systems/Foci.cs |
 | Build your own casts (12/29 prototype) | Systems/Casts.cs, data/items/casts.json, Powers/PolarityCasterTwists.cs, UI/CastPage.cs; pictures: `--own-casts` |
+| Stealth and awareness (watch openings, search, lose track, ambush, slip) | AI/Perception.cs, AI/EnemyAIAwareness.cs, AI/StealthWorld.cs, Story/StoryAwareness.cs, data/stealth/story_fights.json, UI/HudArcs.cs |
 | Foes and AI | AI/ (EnemyAI, Morale, EnemyWard, AI director), Story/Encounters.cs + data/encounters/ |
 | Progression | Systems/Growth.cs, Systems/FruitTree.cs, Systems/Builds.cs (what each fruit perk does), Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py, tools/gen_fruit_tree.py) |
 | Money | Systems/Purse.cs, Systems/Wealth.cs (cargo runs shelved: Wealth.CargoTrade), Systems/QuestRewards.cs + data/economy/quest_rewards.json |

@@ -24,6 +24,10 @@ public partial class CoreLoopTest
         bool lock0 = P.CutsceneLock; P.CutsceneLock = false;
         P.Health.Heal(P.Health.MaxHealth);
         float taken0 = P.Health.TotalDamageTaken;
+        await AliveAgain();
+        var back0 = P.GlobalPosition; float backYaw0 = P.GlobalRotation.Y;
+        var hitFloor = EliteFloor(new Vector3(5200f, 200f, 5200f), 40f);   // 12/29: its own ground (an earlier group's had been freed, and both fell past each other)
+        await Place(new Vector3(5200f, 200f, 5200f), 0f, 8);
         var fwd = -P.GlobalBasis.Z; fwd.Y = 0f;
         var foe = EnemyAI.Spawn(GetTree().CurrentScene, "thrall", P.GlobalPosition + fwd.Normalized() * 2.2f + Vector3.Up * 0.1f, 0f, null, "stagefight");
         foe.DebugGoTo(P.GlobalPosition);
@@ -34,6 +38,7 @@ public partial class CoreLoopTest
         foe.QueueFree();
         P.Health.Heal(P.Health.MaxHealth);
         await Frames(2);
+        await Place(back0, backYaw0, 2); hitFloor.QueueFree();
         Check(onDef && !child && took > 0f,
             "thrall damage: a thrall's blow on a grown player is on the foe definition (Hulks their own number, other bodies none), and a thrall no campaign spawned still hurts",
             $"onDef={onDef} thrall={thrall.ThrallHit} hulk={hulk.ThrallHit} child={child} hits={hits} took={took:0.#}", tag);

@@ -275,6 +275,33 @@ public static class Constants
     /// <summary>v10 fix (12/10): a foe already in the fight senses its quarry all round inside this many metres (Perception.Engaged).
     /// Walls and hiding still block it.</summary>
     public static float EngagedSenseRadius = 6f;       // PROTOTYPE
+    // 12/29 stealth and awareness (AI/EnemyAIAwareness.cs, Story/StoryAwareness.cs, EncounterStage watch openings)
+    public const float CrouchNearSense = 0.7f;         // PROTOTYPE m: an unwarned foe feels a crouching grown player at its back only this close
+    public const float SneakProvokeRadius = 1.2f;      // PROTOTYPE m: a Warden senses a crouching grown player behind it only this close (4 m walking)
+    public const int SearchPoints = 3;                 // PROTOTYPE: places a foe checks round where it lost the grown player
+    public const float SearchLookSeconds = 1.5f;       // PROTOTYPE s: it looks round at each
+    public const float SearchLegSeconds = 5f;          // PROTOTYPE s: the longest it walks to one
+    public const float SearchSpread = 3.5f;            // PROTOTYPE m: how much wider each next place is
+    public const float SearchLead = 3f;                // PROTOTYPE m: it searches this far on the way the player was running
+    public const float SearchHideReach = 9f;           // PROTOTYPE m: it walks up to a hide spot this near (it never finds a hidden player there)
+    public const float AmbushUnseenSeconds = 1f;       // PROTOTYPE s: a searching foe that has not seen you this long can be ambushed
+    public const float AmbushFrontMult = 1.75f;        // PROTOTYPE: a blow on an unwarned foe, standing in front of it
+    public const float AmbushEliteMult = 2.25f;        // PROTOTYPE: from behind or from a crouch, on an elite (fodder drops outright)
+    public const float AmbushBossMult = 1.5f;          // PROTOTYPE: on a boss or a captain
+    public const float AmbushPostureShare = 0.6f;      // PROTOTYPE: share of an elite's break bar an ambush fills
+    public const float AmbushNoise = 5f;               // PROTOTYPE m: a silent kill is still heard this close
+    public const float WatchDistance = 25f;            // PROTOTYPE m: how far ahead of the player an unwarned group stands
+    public const float WatchDistanceMin = 19f;         // PROTOTYPE m: no nearer (else the fight opens the old way)
+    public const float WatchRing = 5.5f;               // PROTOTYPE m: the group stands and walks this far round its middle
+    public const float WatchWaveRing = 12f;            // PROTOTYPE m: a later group walks in from this far, if nobody has raised the alarm
+    public const float SlipBeyond = 20f;               // PROTOTYPE m: the way past ends this far beyond the group
+    public const float SlipReach = 4f;                 // PROTOTYPE m
+    public const float SlipQuietSeconds = 1f;          // PROTOTYPE s: nobody may be hunting you as you go
+    public const float LostLeadEvery = 12f;            // PROTOTYPE s: with nobody on the player, a story fight's foes try a new area this often
+    public const float LostLeadError = 9f;             // PROTOTYPE m: how wrong that guess is
+    public const float NoticeRange = 32f;              // PROTOTYPE m: foes noticing you this near show on the HUD ring
+    public const float NoticeMin = 0.06f;              // PROTOTYPE: awareness below this shows nothing
+    public const float SpottedMarkSeconds = 0.9f;      // PROTOTYPE s: the "!" over a foe that has just seen you
     public static float AiCorpseSight = 12f;            // PROTOTYPE [GUESS] m. A patrolling foe notices a fallen kin this close (in its cone).
     public static float AiCorpseSeconds = 90f;          // PROTOTYPE [GUESS] s. A body stays news this long.
     public static float AiDirectorPeakBonus = 0.5f;     // PROTOTYPE [GUESS]. Ticket weight added in the director's Peak.

@@ -237,6 +237,13 @@ public static class StoryDraft
     public const string WatchCitadelLocked = "Barred and locked. The watch at the road's foot carries the key.";
     public const string WatchWallShut = "The gate is down. Nobody walks out past the wall without the city's leave.";
     public const string WatchKey = "A ring of keys drops from the guard's belt. One fits the Citadel road.";
+    // 12/29 stealth and awareness [DRAFT - Claude]
+    public const string WatchHint = "They haven't seen you. {crouch} to go quietly: one blow from behind drops the weak ones.";
+    public const string WatchUnseen = "they haven't seen you";
+    public const string WatchSlip = "fight, or slip past unseen";
+    public const string WatchLost = "they've lost you";
+    public const string WatchSlipped = "You got past, and nobody is looking for you.";
+    public const string SlipMarker = "The way past";
     public const string WorldLandName = "The land past the wall";
 
     // [DRAFT - Claude] 12/29 the two-hour slice: break-ins (Levels/BreakIn.cs, Story/CampaignBreakIns.cs)

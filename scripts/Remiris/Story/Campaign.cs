@@ -179,7 +179,7 @@ public partial class Campaign : Node3D
         WorldState.Hook(); MigratePriestFlags();
         // sound pass 12/10: the bed and the score run from the first scene (they used to start only at Act 3's city)
         Remiris.Audio.SceneSound.Scene = SoundScene;
-        if (_root != null && _kid != null) Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);
+        if (_root != null && _kid != null) Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting && !Unseen, () => Talking);
         Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
         if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
         CatchUpLabyrinths(chapter);
@@ -1056,7 +1056,7 @@ public partial class Campaign : Node3D
         if (Law.Enabled && Law.Current == null) Law.Attach(this, _kid).Notice += line => Ui?.Subtitle(line);
         Remiris.City.CityLife.AttachIfEnabled(_root, _kid, Center, "lumen_ring", () => Fighting || Talking);   // v9.0 M4 city life, --city-life
         Remiris.Systems.CityWorks.LookAll(_root);   // integration glue: the funded works stand in the city at their stage
-        Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);   // v9 audio runtime
+        Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting && !Unseen, () => Talking);   // v9 audio runtime
         if (!StoryFlags.Has("campaign.board.seen"))
         {
             GoHome();
@@ -2120,6 +2120,7 @@ public partial class Campaign : Node3D
             Objective = objective;
             ClearEnemies();
             var wave = spawn();
+            StoryAwareness.NewFight(_kid);
             Fighting = true; _died = false;
             while (Alive(g) && !_died && Enemies.Any(e => IsInstanceValid(e) && !e.Health.IsDead))
             {
@@ -2141,7 +2142,7 @@ public partial class Campaign : Node3D
         while (Alive(g))
         {
             ClearEnemies();
-            Fighting = true; _died = false;
+            Fighting = true; _died = false; HuntAll = true;
             float t = 0f, next = 0f; int n = 0;
             while (Alive(g) && !_died && t < seconds)
             {
@@ -2153,7 +2154,7 @@ public partial class Campaign : Node3D
                 Objective = $"{objective} ({Mathf.CeilToInt(seconds - t)} s)";
                 await Frame();
             }
-            Fighting = false;
+            Fighting = false; HuntAll = false;
             if (!_died) break;
             await Retry(g, start);
         }
@@ -2166,7 +2167,7 @@ public partial class Campaign : Node3D
         ClearEnemies(); ClearMarkers();
         Marker(gate, new Color("#FFFFFF"), "Citadel gate");
         DefendGate = 100f; _gatePos = gate;
-        Fighting = true; _died = false;
+        Fighting = true; _died = false; HuntAll = true;
         float t = 0f, next = 0f; int n = 0; bool held = true;
         var outward = (gate - source).Normalized();
         var right = outward.Cross(Vector3.Up);
@@ -2189,7 +2190,7 @@ public partial class Campaign : Node3D
             Objective = $"{objective} · gate {Mathf.Max(0, DefendGate):0}% · {Mathf.CeilToInt(Constants.CampaignDefendSeconds - t)} s";
             await Frame();
         }
-        Fighting = false;
+        Fighting = false; HuntAll = false;
         ClearEnemies(); ClearMarkers();
         return held;
     }
@@ -2736,12 +2737,17 @@ public partial class Campaign : Node3D
 
     SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
+    /// <summary>A timed stand (hold the plaza, hold the gate): the attackers keep coming at the player.</summary>
+    public bool HuntAll { get; private set; }
+
     public override void _Process(double delta)
     {
         if (Ui != null && IsInstanceValid(Ui)) BossTick();
         ZoneTick((float)delta);   // 12/13: zones, their autosaves and play time
         WorldTick((float)delta);   // 12/16: the world put away under pocket places; closed districts turn the player back
-        // campaign enemies are an army on the hunt: they always know roughly where the player is (stealth is the Festival's)
+        // 12/29: story foes use their own eyes and ears (StoryAwareness); only story bosses, captains and a held gate's
+        // attackers are told where the player is
+        if (Fighting && !Unseen && !HuntAll && _kid != null && IsInstanceValid(_kid)) StoryAwareness.Tick(Enemies, _kid, (float)delta);
         _huntT -= (float)delta;
         if (Fighting && _huntT <= 0f && _kid != null && IsInstanceValid(_kid))
         {
@@ -2754,6 +2760,7 @@ public partial class Campaign : Node3D
                     if (e.State is not (AiState.Chase or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Circle or AiState.Approach)) e.DebugGoTo(_gatePos);
                     continue;
                 }
+                if (!HuntAll && !StoryAwareness.AlwaysKnows(e)) continue;
                 e.Sense.Awareness = 1f; e.Sense.LastKnown = _kid.GlobalPosition; e.Sense.HasLastKnown = true;
                 if (e.State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.GiveUp) e.DebugGoTo(_kid.GlobalPosition);
             }

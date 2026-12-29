@@ -1358,7 +1358,7 @@ public partial class CoreLoopTest
         bool wetMore = wetHit > dryHit * 1.25f && wetHit < dryHit * 1.8f;
         Check(arcLight && scales && splash && wetMore,
             "v7.4 Arc flash damage rises with charge, splashes above 80% of the bar, and a wet target takes extra shock",
-            $"light={softHit:0.0} hard={hardHit:0.0} splash={splashed}/{splashDrop:0.0} wet={wetHit:0.0}/{wetDrop:0.0} dry={dryHit:0.0} wetOn={wasWet} at={c.LastTarget?.Name}", "powers");
+            $"light={softHit:0.0} hard={hardHit:0.0} splash={splashed}/{splashDrop:0.0} wet={wetHit:0.0}/{wetDrop:0.0} dry={dryHit:0.0} wetOn={wasWet} at={(IsInstanceValid(c.LastTarget) ? c.LastTarget.Name : "gone")}", "powers");
         foreach (var d in new[] { wetBody, dryBody }) if (GodotObject.IsInstanceValid(d)) d.QueueFree();
 
         var bolt = MakeDummy("VoltBolt", origin + new Vector3(0f, 0f, 6f), 40f);

@@ -574,6 +574,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         OnEnterV55(from, s);
         OnEnterV56(from, s);
+        OnEnterAware(from, s);
     }
 
     void React(string why, float stagger)
@@ -623,6 +624,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     void Timed_PhysicsProcess(double delta)
     {
         FallGuard((float)delta);
+        AwareTick((float)delta);
         PartTick((float)delta);   // combat overhaul: hobbled legs, weakened arm
         Morale.Of(this).Pump((float)delta);
         DotNumbers_((float)delta);
@@ -681,7 +683,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
         if (Kind == ThrallKind.Warden && !Blind && Target != null && IsInstanceValid(Target.Body) && Target.Catchable && !Target.Hidden
             && State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp
-            && Flat(Target.Body.GlobalPosition - GlobalPosition).Length() <= ProvokeRadius)
+            && Flat(Target.Body.GlobalPosition - GlobalPosition).Length() <= (Target.SneaksUp && !Sense.Sees ? Constants.SneakProvokeRadius : ProvokeRadius))
         {   // v5.4: the Warden is provoked inside its radius (sprinting nearby = 10 m, else 4 m), cone or not
             Provoked++;
             Sense.Awareness = 1f; Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; Sense.SinceSeen = 0f;
@@ -733,6 +735,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Search:
                 if (Sense.Awareness >= 1f && Sense.Sees || PullingOut) { Enter(AiState.Chase); break; }
                 if (InspectTick(d, sf)) break;   // v5.5: checking a hide spot near the noise
+                if (SweepTick(d, sf)) break;     // 12/29: hunting a grown player it lost (EnemyAIAwareness.cs)
                 if (Sense.Sees || Sense.Hears && !(Kind == ThrallKind.PackHunter && _lostSight)) _moveTarget = Sense.LastKnown;   // v5.5: a Hunter that lost sight searches the last-seen spot
                 if (Flat(_moveTarget - GlobalPosition).Length() > 1.0f && StateTime < 14f) MoveTo(_moveTarget, Def.SearchSpeed * sf);
                 else { _searchLook += d; _yaw += d * 1.6f; _t -= d; }
@@ -759,6 +762,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 break;
             case AiState.GiveUp:
                 if (Loop.Count > 0) MoveTo(Loop[_wp], Def.PatrolSpeed * sf);
+                EdgeStop();
                 if (Loop.Count == 0 || Flat(Loop[_wp] - GlobalPosition).Length() < 1.0f) Enter(Loop.Count > 1 ? AiState.Patrol : AiState.Idle);
                 else if (Sense.Awareness >= Def.SuspiciousAt) Enter(AiState.Suspicious);
                 break;

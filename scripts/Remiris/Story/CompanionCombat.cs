@@ -92,7 +92,8 @@ public partial class CompanionCombat : Node
     public IEnumerable<EnemyAI> Foes()
     {
         var p = Player;
-        bool sneak = Sneaking(p);   // r7: while the player sneaks she holds back from foes that have not seen them (CompanionLife)
+        bool sneak = Sneaking(p) || Campaign.Instance is { Unseen: true };   // 12/29: nor does she start a fight nobody has noticed yet
+        // r7: while the player sneaks she holds back from foes that have not seen them (CompanionLife)
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
             if (n is EnemyAI e && Live(e) && e.Target != null && !Excluded(e) && (!sneak || e.State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover) && Flat(e.GlobalPosition - p.GlobalPosition).Length() <= Constants.CompanionSight) yield return e;   // v9 AI: honour, the spared and the routed are left alone
     }

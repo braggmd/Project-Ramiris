@@ -83,15 +83,39 @@ public partial class EncounterStage : Node
         _ => (kind, ""),
     };
 
+    // ---- 12/29 awareness: a fight may open with its foes unwarned (Story/StoryAwareness.cs)
+    public Vector3 Centre => _centre;
+    /// <summary>The foes were set on watch round <see cref="Centre"/> instead of round the player.</summary>
+    public bool Watching { get; private set; }
+    /// <summary>Somebody has seen the player (always true for a fight that opened the old way). Stays true.</summary>
+    public bool Hot { get; private set; } = true;
+    /// <summary>Getting here with nobody hunting the player wins too.</summary>
+    public Vector3? Slip { get; private set; }
+    /// <summary>The player got past without the fight being fought out.</summary>
+    public bool Slipped { get; private set; }
+    float _calm;
+
     public static EncounterStage Begin(Node root, string id, Vector3 centre, PlayerController p)
     {
         var d = Encounters.Get(id);
         return d == null ? null : Begin(root, d, centre, p);
     }
 
-    public static EncounterStage Begin(Node root, Encounters.Def d, Vector3 centre, PlayerController p)
+    /// <summary>The fight's group stands watch at <paramref name="camp"/> and does not know the player is near.</summary>
+    public static EncounterStage BeginWatch(Node root, Encounters.Def d, Vector3 camp, PlayerController p, Vector3? slip = null) => Begin(root, d, camp, p, true, slip);
+
+    /// <summary>A bounty or roadside fight: its foes are unwarned when the player is still far enough off to choose.</summary>
+    public static EncounterStage BeginNear(Node root, string id, Vector3 at, PlayerController p)
     {
-        var s = new EncounterStage { Name = "Encounter_" + d.Id, Def = d, _p = p, _centre = centre };
+        var d = Encounters.Get(id);
+        if (d == null) return null;
+        bool far = p != null && (p.GlobalPosition - at) is var v && new Vector2(v.X, v.Z).Length() >= Constants.WatchDistanceMin;
+        return Begin(root, d, at, p, far && StoryAwareness.Watches(d));
+    }
+
+    public static EncounterStage Begin(Node root, Encounters.Def d, Vector3 centre, PlayerController p, bool watch = false, Vector3? slip = null)
+    {
+        var s = new EncounterStage { Name = "Encounter_" + d.Id, Def = d, _p = p, _centre = centre, Watching = watch, Hot = !watch, Slip = slip };
         root.AddChild(s);
         Remiris.AI.AiNav.EnsureAround(s, centre);   // v9 AI r10: a navigation mesh round the fight (off the main thread)
         var waves = Encounters.Plan(d.Id);
@@ -99,7 +123,7 @@ public partial class EncounterStage : Node
         OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
         if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
         s.SpawnNext(force: true);
-        s.Talk("in");
+        if (!watch) s.Talk("in");   // on watch: the line waits until they see the player
         return s;
     }
 
@@ -137,6 +161,36 @@ public partial class EncounterStage : Node
         e.Sense.Awareness = 1f; e.Sense.LastKnown = _p.GlobalPosition; e.Sense.HasLastKnown = true; e.Sense.SinceSeen = 0f;
         if (e.Temper != WildTemper.None) e.Provoke();
         else e.Enter(AiState.Chase);
+    }
+
+    /// <summary>On watch: one in three walks a round of the camp, the rest stand looking different ways.</summary>
+    void Watch(EnemyAI e, int n, int total)
+    {
+        e.TakesTurns = !e.Def.IsThrall && !e.HasMeta("boss");
+        float at = (float)n / total;
+        bool walks = total > 1 && n % 3 == 0;
+        var post = walks ? Enumerable.Range(0, 4).Select(i => Ring(at + i * 0.25f, Constants.WatchRing)) : new[] { Ring(at, Constants.WatchRing * 0.8f) };
+        var outward = Ring(at, 1f) - _centre;
+        e.StandWatch(_p, post, Mathf.Atan2(-outward.X, -outward.Z) + (n % 2 == 0 ? 0.9f : -0.9f));
+    }
+
+    /// <summary>Has anyone seen the player? Has the player got past?</summary>
+    void WatchTick(float d)
+    {
+        bool hunted = Live(Spawned).Any(e => e.Hunting);
+        if (!Hot && hunted)
+        {
+            Hot = true;
+            Talk("in");
+            AiDecisionLog.Note("stealth", $"{Id}: seen");
+        }
+        _calm = hunted ? 0f : _calm + d;
+        if (Slip is not { } s || _calm < Constants.SlipQuietSeconds) return;
+        if (new Vector2(_p.GlobalPosition.X - s.X, _p.GlobalPosition.Z - s.Z).Length() > Constants.SlipReach) return;
+        Slipped = true;
+        StoryFlags.Set($"encounter.{Id}.slipped");
+        AiDecisionLog.Note("stealth", $"{Id}: slipped past");
+        End("won");
     }
 
     IEnumerable<EnemyAI> Live(IEnumerable<EnemyAI> list) => list.Where(e => e != null && IsInstanceValid(e) && !e.Health.IsDead);
@@ -190,7 +244,7 @@ public partial class EncounterStage : Node
                 var (def, tag) = BodyFor(f.Kind);
                 if (!EnemyDefs.Table.ContainsKey(def)) { GD.PushWarning($"[encounter] {Id}: no body for {f.Kind}"); continue; }
                 var at = near is Vector3 h ? h + new Vector3(Mathf.Sin(n * 2.4f) * 2.5f, 0.05f, Mathf.Cos(n * 2.4f) * 2.5f)
-                    : Ring((WavesSpawned * 0.37f + (float)n / total) % 1f, Constants.EncounterSpawnRadius);
+                    : Ring((WavesSpawned * 0.37f + (float)n / total) % 1f, Hot ? Constants.EncounterSpawnRadius : WavesSpawned == 1 ? Constants.WatchRing : Constants.WatchWaveRing);
                 n++;
                 var e = EnemyAI.Spawn(GetParent(), def, at, 0f, null, tag);
                 e.SetMeta("kind", f.Kind);   // quests thread Loot: drops key by the encounter's foe kind
@@ -200,7 +254,7 @@ public partial class EncounterStage : Node
                 if (f.ChainedTo.Length > 0) Chain(e, f.ChainedTo);
                 if (WardOf?.Invoke(f) is Polarity wp) EnemyWard.Attach(e, wp, 2);   // a ward named in the encounter file (quests thread: Provings, bounties)
                 else if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
-                Engage(e);
+                if (Hot) Engage(e); else Watch(e, n, total);
             }
         // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)
         // AI r9: a captain's own pack follows the captain when the wave has no Warden of its own; Hulks are led too (a fallen
@@ -259,6 +313,8 @@ public partial class EncounterStage : Node
         float d = (float)delta;
         _t += d;
         SpawnNext();
+        if (Watching) WatchTick(d);
+        if (Ended) return;
         if (_p.Health.IsDead) { End("lost"); return; }
         if (Captain != null && !_sparedBefore && !string.IsNullOrEmpty(Def.CaptainWarden) && StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player")) { End("spared"); return; }   // 12/16: only a spare in this fight (a captain met again has spent its mercy)
         if (Captain != null && IsInstanceValid(Captain) && Captain.Bested) { End("won"); return; }   // 12/16: the honour duel is won; it calls the pack off

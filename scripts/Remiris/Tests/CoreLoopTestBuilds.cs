@@ -76,15 +76,19 @@ public partial class CoreLoopTest
             "Builds: Glass Edge hits 60% harder with no block, No Shadow stabs any dazzled or revealed foe in the back, Glass Winter doubles hits on frozen foes",
             $"plain={plain:0.0} glass={glass:0.0} noBlock={noBlock} backstab={front} iced={icedPlain:0.0}->{iced:0.0}", T);
 
-        // First Blood / Vanish
-        Perks("stealth.first_blood", "stealth.vanish"); foe.Sense.Reset(); float first = await OneBlow(foe);
+        // First Blood (on top of the ambush every player has, EnemyAI.Ambush) / Vanish
+        var post = await Foe(new Vector3(20f, 0f, -1.7f), "thrall_warden"); post.Freeze_(false); post.StandWatch(P, new[] { post.GlobalPosition }, 0f);
+        float Ambush(params string[] perks) { Perks(perks); return EnemyAI.Ambush(post, P, 10f, post.Health) is { foe: not null } a ? a.damage : 0f; }
+        float ambush = Ambush(), first = Ambush("stealth.first_blood");   // the rule itself: a swing lands on the head or the body by chance
+        post.QueueFree();
+        Perks("stealth.first_blood", "stealth.vanish");
         See(foe); float seen = await OneBlow(foe);
         var quiet = await Foe(new Vector3(6f, 0f, 0f)); quiet.Sense.Reset(); quiet.Health.Damage(99999f, P);
         bool gone = Builds.Unseen(P) && ((IStealthTarget)P).Hidden && !P.Hidden;
         await Frames((int)(Constants.PerkVanishSeconds * 60f) + 30); bool back = !Builds.Unseen(P);
-        Check(first / plain >= 3.9f && Near(seen, plain, 1f) && gone && back,
-            "Builds: First Blood hits a foe that hasn't noticed you four times as hard, and Vanish hides you for a moment after an unseen kill",
-            $"unaware={first:0.0} aware={seen:0.0} gone={gone} back={back}", T);
+        Check(ambush > 10f && Near(first / ambush, Constants.PerkFirstBlood, 0.01f) && Near(seen, plain, 1f) && gone && back,
+            "Builds: First Blood makes an ambush four times as hard, and Vanish hides you for a moment after an unseen kill",
+            $"ambush={ambush:0.0} with First Blood={first:0.0} aware={seen:0.0}/{plain:0.0} gone={gone} back={back}", T);
 
         // Red Thread, Know Thy Foe, Polymath
         WorldState.Set(Builds.FoeStudyKey + "cultist", 0);

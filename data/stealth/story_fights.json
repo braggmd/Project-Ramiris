@@ -1,0 +1,18 @@
+// 12/29 stealth and awareness [DRAFT - Claude]. How story fights open (scripts/Remiris/Story/StoryAwareness.cs).
+// Every all_down / boss_down / reach encounter opens with its foes unwarned ("watch") unless it is listed under "open".
+// survive, protect, spar, captain duels and fights with wild animals are always open. "name*" matches a prefix.
+{
+  // the foes are attacking, or came for the player: they know
+  "open": [
+    "enc_2_01", "enc_2_14", "enc_4_01", "enc_4_02_*", "enc_4_04", "enc_4_06", "enc_1_12",
+    "enc_ngp_*", "enc_lab_*", "enc_3_08_*", "enc_sq_gate_*", "enc_az_*",
+    "enc_sq_rc_dam", "enc_sq_sq_ink_reading", "enc_sq_rq_reach_deserter"
+  ],
+  // the job is to get through or past: reaching the far side unhunted wins it too
+  "slip": [
+    "enc_1_06", "enc_2_02", "enc_2_12", "enc_3_04", "enc_3_12", "enc_4_07", "enc_5_04",
+    "enc_sq_region_crowns", "enc_sq_region_sea", "enc_sq_region_veil",
+    "enc_sq_faction_syndicates", "enc_sq_faction_scholars",
+    "enc_sq_rc_lake", "enc_sq_rc_road", "enc_sq_sq_lumen_halo", "enc_sq_sq_warren_bread", "enc_sq_sq_vein_shift", "enc_sq_rf_earn"
+  ]
+}

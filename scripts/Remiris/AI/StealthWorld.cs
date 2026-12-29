@@ -60,13 +60,37 @@ public static class StealthWorld
     {
         get
         {
-            if (Remiris.Levels.PlazaBoot.Instance is { } pb && GodotObject.IsInstanceValid(pb) && pb.IsInsideTree()) return true;
-            if (LightOwned()) return true;   // a level's own light (the prologue's LightSystem, the festival course)
+            // 12/29: the campaign lives in the plaza scene with the world built round it, so the plaza alone no longer pauses the
+            // layer (it had been off for the whole campaign). The plaza's own lamps then feed Lit() and LightSystem stands aside.
+            bool story = StoryLight;
+            if (!story && Remiris.Levels.PlazaBoot.Instance is { } pb && GodotObject.IsInstanceValid(pb) && pb.IsInsideTree()) return true;
+            if (!(story && LightIsPlazas) && LightOwned()) return true;   // a level's own light (the prologue's LightSystem, the festival course)
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
             return false;
         }
     }
+
+    /// <summary>12/29: the grown player's campaign is running under the city's own clock and sky: day, night and lamps come from there.</summary>
+    public static bool StoryLight => Weather.Active && Remiris.Story.Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.IsInsideTree() && !c.IsQueuedForDeletion() && !ChildNear();
+    static bool LightIsPlazas => Perception.LightLevelAt?.Method.DeclaringType == typeof(LightSystem);
+    static bool ChildNear()
+    {
+        foreach (var a in Remiris.Coop.PlayableRoster.All)
+            if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
+        return false;
+    }
+    /// <summary>StoryLight as of this frame (LightSystem asks for every look).</summary>
+    public static bool StoryLightNow
+    {
+        get
+        {
+            ulong f = Engine.GetPhysicsFrames();
+            if (f != _storyFrame) { _storyFrame = f; _storyLight = StoryLight; }
+            return _storyLight;
+        }
+    }
+    static ulong _storyFrame = ulong.MaxValue; static bool _storyLight;
 
     /// <summary>The prologue's lamps or the festival course own the light hook. v10 polish (AI r11): an owner that is gone (its
     /// scene was freed without its clean-up) hands the hook back, so open-world stealth never stays paused after the opening.</summary>
@@ -113,6 +137,7 @@ public static class StealthWorld
             if (b.Burning && GodotObject.IsInstanceValid(b) && b.IsInsideTree() && b.Center.DistanceTo(at) <= LitFireReach + 3f) return true;
         foreach (var l in BreakableLamp.All)   // a field lamp lights its pool until it is doused or shattered
             if (GodotObject.IsInstanceValid(l) && l.IsInsideTree() && l.LitRadius > 0f && !l.Doused && Flat(l.PoolCenter - at).Length() <= l.LitRadius) return true;
+        if (LightSystem.StaticLit(at)) return true;   // 12/29: the plaza's fixed lights
         tree ??= Engine.GetMainLoop() as SceneTree;
         if (tree != null)
             foreach (var n in tree.GetNodesInGroup(LightGroup))

@@ -25,9 +25,9 @@ public partial class SystemsBoot : Node
         Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
         Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size
         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
-        Bounties.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // combat 0034 glue
+        Bounties.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.BeginNear(root, enc, at, p as Remiris.Player.PlayerController);   // combat 0034 glue
         Remiris.Story.EncounterStage.WardOf = f => f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol) ? pol : null;   // combat 0034 glue
-        RoadEvents.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // quests 0022 glue: road fights on the combat stage
+        RoadEvents.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.BeginNear(root, enc, at, p as Remiris.Player.PlayerController);   // quests 0022 glue: road fights on the combat stage
         RoadEvents.Scene = (parent, id, at, yaw) => Remiris.Art.ProxyProps.RoadScene(parent, id, at, yaw);   // verge art glue: the road event's scene
         RoadEvents.Look = (scene, word) => { if (scene is Node3D n) Remiris.Art.ProxyProps.SetAll(n, word); };   // verge art glue: doused, burnt, fixed ...
         var talkBeats = new Remiris.Levels.LevelBeats { Name = "CompanionTalkBeats", Player = () => GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController };

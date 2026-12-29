@@ -301,6 +301,7 @@ public partial class PlayerController
     /// <summary>Tests / directors: latch the crouch on or off directly (like a tap).</summary>
     public void DebugCrouch(bool on) { _crouchLatched = on; if (!on) _prone = false; _duckHold = -1f; }
     public void ClearCrouch() { _crouchLatched = false; _prone = false; _duckHold = -1f; }
+    bool IStealthTarget.SneaksUp => !ChildMode && Movement.IsCrouching;
     float IStealthTarget.Visibility => Movement.IsProne ? LiveTuning.Get("stealth.prone_visibility", StealthTuning.ProneVisibility)
         : Movement.IsCrouching ? LiveTuning.Get("stealth.crouch_visibility", StealthTuning.CrouchVisibility) : 1f;
 

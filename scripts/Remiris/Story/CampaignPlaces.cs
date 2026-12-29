@@ -202,9 +202,13 @@ public partial class Campaign
         {
             Objective = d.Title;
             ClearEnemies();
-            var stage = Stage = EncounterStage.Begin(_root, d, centre, _kid);
+            Vector3? past = null; var camp = centre;
+            bool watch = StoryAwareness.Watches(d) && FindWatch(start, StoryAwareness.CanSlip(d), out camp, out past);   // 12/29: they have not seen the player yet
+            StoryAwareness.NewFight(_kid);
+            var stage = Stage = watch ? EncounterStage.BeginWatch(_root, d, camp, _kid, past) : EncounterStage.Begin(_root, d, centre, _kid);
+            if (watch) { WatchOpenings++; ShowWatch(stage); }
             stage.Quiet = true;   // the campaign reports the win itself; a defeat here is a retry, not a lost encounter
-            Fighting = true; _died = false;
+            Fighting = true; _died = false; HuntAll = d.Win == "survive";
             bool skipped = false;
             while (Alive(g) && !_died && IsInstanceValid(stage) && !stage.Ended)
             {
@@ -216,12 +220,14 @@ public partial class Campaign
                     foreach (var e in Enemies.Where(IsInstanceValid)) e.Health.Damage(1e6f);
                     break;
                 }
-                RescueFallen(centre);
+                RescueFallen(watch ? camp : centre);
+                if (watch && stage.Hot && stage.Slip == null && _markers.Count > 0) ClearMarkers();   // seen: the camp's light goes (the way past stays lit)
                 int left = Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead);
-                Objective = d.Win == "survive" ? $"{d.Title}: hold out" : $"{d.Title} ({left} left)";
+                Objective = d.Win == "survive" ? $"{d.Title}: hold out" : watch && !stage.Hot ? $"{d.Title}: {(stage.Slip != null ? StoryDraft.WatchSlip : StoryDraft.WatchUnseen)}"
+                    : StoryAwareness.Quiet > 3f ? $"{d.Title} ({left} left): {StoryDraft.WatchLost}" : $"{d.Title} ({left} left)";
                 await Frame();
             }
-            Fighting = false;
+            Fighting = false; HuntAll = false;
             bool won = Alive(g) && !_died && (skipped || IsInstanceValid(stage) && stage.Outcome != "lost");
             if (IsInstanceValid(stage))
             {   // a wave that came in on the fight's last tick is the campaign's to clear too (it stayed for the retry)
@@ -229,7 +235,10 @@ public partial class Campaign
                     if (e != null && IsInstanceValid(e) && !Enemies.Contains(e)) Enemies.Add(e);
                 stage.QueueFree();
             }
+            bool slipped = IsInstanceValid(stage) && stage.Slipped;
             Stage = null;
+            if (watch) ClearMarkers();
+            if (won && slipped) { SlippedPast++; _kid.Post(StoryDraft.WatchSlipped); }
             if (won) { StagedFights++; LastStagedFight = d.Id; BossWon(); break; }
             if (!Alive(g)) break;
             await Retry(g, start);

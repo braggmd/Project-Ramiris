@@ -21,6 +21,9 @@ public interface IStealthTarget
     /// <summary>v5.7 (Oriid): how easy the body is to spot (1 standing / crouching, StealthTuning.ProneVisibility prone).
     /// Scales sight range and how fast sight raises awareness.</summary>
     float Visibility => 1f;
+    /// <summary>12/29 awareness: a grown player moving in a crouch. A foe senses them at its back only from very close
+    /// (Constants.CrouchNearSense), so a careful player can get behind it.</summary>
+    bool SneaksUp => false;
 }
 
 /// <summary>
@@ -100,7 +103,7 @@ public sealed class Perception
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
         if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
-        float near = Engaged ? Mathf.Max(def.NearSense, Constants.EngagedSenseRadius) : def.NearSense;
+        float near = Engaged ? Mathf.Max(def.NearSense, Constants.EngagedSenseRadius) : t.SneaksUp ? Mathf.Min(def.NearSense, Constants.CrouchNearSense) : def.NearSense;
         bool inCone = dist <= near || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);
         if (!inCone) { Blocked = "cone"; return false; }
         if (t.Hidden) { Blocked = "hidden"; return false; }

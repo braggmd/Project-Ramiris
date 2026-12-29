@@ -285,7 +285,9 @@ public partial class CoreLoopTest
             var to = k.GlobalPosition - holm; to.Y = 0f;
             var near = k.GlobalPosition + new Vector3(0f, 0f, 1.3f);
             var far = k.GlobalPosition + new Vector3(4.5f, 0f, 3.5f);
+            var stand = k.GlobalPosition;
             if (who == P) await PlaceBoth(near, far, k.GlobalPosition); else await PlaceBoth(far, near, k.GlobalPosition);
+            k.LinearVelocity = Vector3.Zero; k.GlobalPosition = stand;   // 12/29: a body teleported up against him passes on its jump as speed (3.6 m in a frame = 216 m/s) and flung him off the yard
             who.AimAt(k.GlobalPosition + Vector3.Up);
         }
         foreach (var st in r.Steps)

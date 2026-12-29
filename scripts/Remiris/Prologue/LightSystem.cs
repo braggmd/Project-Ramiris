@@ -94,12 +94,24 @@ public static class LightSystem
     public static float LevelAt(Vector3 p)
     {
         if (!Active) return 1f;
+        // 12/29: in the campaign the city's clock, weather and lamps decide (StealthWorld). Read here, everything past the
+        // plaza's own lamps was "dark", so foes out in the streets saw half as far at noon.
+        if (StealthWorld.StoryLightNow) return InShadowPool(p) && Remiris.World.CityClock.Part != Remiris.World.DayPart.Day ? 0f : 1f;
         if (InShadowPool(p)) return 0f;
         foreach (var l in BreakableLamp.All)
             if (GodotObject.IsInstanceValid(l) && l.IsInsideTree() && l.LitRadius > 0f && Flat(p - l.PoolCenter).Length() <= l.LitRadius) return 1f;
         foreach (var s in Statics)
             if (GodotObject.IsInstanceValid(s.Light) && s.Light.Visible && Flat(p - s.Light.GlobalPosition).Length() <= s.Radius) return 1f;
         return 0f;
+    }
+
+    /// <summary>Inside one of the plaza's fixed lights (not its breakable lamps).</summary>
+    public static bool StaticLit(Vector3 p)
+    {
+        if (!Active) return false;
+        foreach (var s in Statics)
+            if (GodotObject.IsInstanceValid(s.Light) && s.Light.IsVisibleInTree() && Mathf.Abs(p.Y - s.Light.GlobalPosition.Y) < 12f && Flat(p - s.Light.GlobalPosition).Length() <= s.Radius) return true;
+        return false;
     }
 
     public static bool Lit(Vector3 p) => LevelAt(p) >= 0.5f;

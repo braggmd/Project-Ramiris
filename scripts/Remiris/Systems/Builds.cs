@@ -99,6 +99,8 @@ public static class Builds
         PowerSync.KeepsMark = p => Me(p) != null && Has("dual_wield.twin_marks") && TwoWeapons(p);
         PowerSync.Struck += OnSyncStruck;
         EnemyAI.GuardBroke += OnGuardBroke;
+        EnemyAI.AmbushBonus = p => Me(p) != null && Has("stealth.first_blood") ? Constants.PerkFirstBlood : 1f;   // on top of the ambush every player has
+        EnemyAI.Ambushed += (foe, _) => { if (Has("stealth.first_blood") && foe.Target?.Body is PlayerController { Seat: 0 }) Show(foe, "FIRST BLOOD", Polarity.Luminous); };
     }
 
     // ---------------------------------------------------------------- weapon hits
@@ -113,7 +115,6 @@ public static class Builds
         m *= PolymathMult;
         if (FoeOf(n) is { } foe)
         {
-            if (Has("stealth.first_blood") && Unaware(foe)) { m *= Constants.PerkFirstBlood; Show(foe, "FIRST BLOOD", Polarity.Luminous); }
             if (Has("study.know_thy_foe")) m *= 1f + Constants.PerkFoeStudy * Math.Min(Constants.PerkFoeStudyMax, Studied(foe));
         }
         return m;

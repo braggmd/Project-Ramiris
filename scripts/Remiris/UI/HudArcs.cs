@@ -15,6 +15,9 @@ namespace Remiris.UI;
 ///   Threat arc  a foe within ThreatArcRange is winding up a blow where the view can't see it (behind, or off the edge):
 ///               a thinner bone-pale arc on that side, amber when the blow can't be blocked, growing with the wind-up
 ///               (the same clock as the ground ring and the foe's glint). Nothing is drawn for a foe that is on screen.
+///   Notice arc  12/29: a foe that is beginning to notice the player, or is looking for them, shows on a smaller ring: pale and
+///               short at first, longer and amber as it grows sure. Over its head a small diamond fills the same way; it turns
+///               to a red "!" for a moment when it sees them, and "?" marks one that is searching. Gone once the fight is on.
 /// Quiet rule: both are gone when nothing is happening. No words, no numbers. Reduce flashes: no widening pop, same fade.
 /// The hurt arc hides with Settings > INTERFACE > health bars off. [DRAFT - Claude, PROTOTYPE numbers]
 /// </summary>
@@ -26,6 +29,12 @@ public partial class HudArcs : Control
     struct Hurt { public Vector3 From; public Node3D Source; public float T; public float Weight; }
     readonly List<Hurt> _hurts = new();
     readonly List<(float angle, float k, bool peril)> _threats = new();
+    public static bool NoticeOn = true;
+    public static readonly Color SureColour = new("#E0A23C"), SpottedColour = new("#D8442F");
+    readonly List<(float angle, float k, bool search, bool spotted, Vector2? head)> _notices = new();
+    public int NoticesNow => _notices.Count;
+    /// <summary>How sure the surest foe is (0 to 1).</summary>
+    public float LastNotice { get; private set; }
     PlayerController _p;
     Remiris.Characters.HealthComponent _wired;   // the HUD is built before the fighter's own parts: listen once they exist
 
@@ -80,7 +89,7 @@ public partial class HudArcs : Control
         if (_wired == null && _p.Health != null) { _wired = _p.Health; _wired.OnDamaged += OnHurt; }
         if (_wired == null) return;
         float d = (float)delta;
-        bool any = _hurts.Count > 0 || _threats.Count > 0;
+        bool any = _hurts.Count > 0 || _threats.Count > 0 || _notices.Count > 0;
         for (int i = _hurts.Count - 1; i >= 0; i--)
         {
             var h = _hurts[i];
@@ -106,7 +115,54 @@ public partial class HudArcs : Control
                 LastThreatAngle = a; LastThreatPeril = e.TellPeril;
             }
         }
-        if (any || _threats.Count > 0) QueueRedraw();
+        Notices(cam);
+        if (any || _threats.Count > 0 || _notices.Count > 0) QueueRedraw();
+    }
+
+    void Notices(Camera3D cam)
+    {
+        _notices.Clear(); LastNotice = 0f;
+        if (!NoticeOn || cam == null || _p.ChildMode || _p.Health.IsDead || _p.CutsceneLock) return;
+        foreach (var n in GetTree().GetNodesInGroup("enemy"))
+        {
+            if (n is not EnemyAI e || e.Dormant || e.State == AiState.Dead || e.Target?.Body != _p || !e.IsVisibleInTree()) continue;
+            if (e.GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.NoticeRange) continue;
+            bool spotted = e.SpottedT > 0f, search = e.State == AiState.Search || e.NoiseActive;
+            if (!spotted && (e.Hunting || !search && e.Sense.Awareness < Constants.NoticeMin)) continue;
+            if (e.State is AiState.Stunned or AiState.Staggered) continue;
+            var at = e.GlobalPosition + Vector3.Up * (e.Def.Height + 0.45f);
+            Vector2? head = cam.IsPositionBehind(at) ? null : cam.UnprojectPosition(at);
+            float k = spotted ? 1f : Mathf.Clamp(e.Sense.Awareness, 0f, 1f);
+            _notices.Add((AngleTo(e.GlobalPosition), k, search, spotted, head));
+            LastNotice = Mathf.Max(LastNotice, k);
+        }
+    }
+
+    void DrawNotices(Vector2 c, float r, float px)
+    {
+        var font = GetThemeDefaultFont();
+        foreach (var t in _notices)
+        {
+            var col = t.spotted ? SpottedColour : ThreatColour.Lerp(SureColour, t.search ? 1f : t.k);
+            col.A = t.spotted ? 0.95f : 0.35f + 0.5f * t.k;
+            Arc(c, r * 0.8f, t.angle, Mathf.DegToRad(4f + 13f * t.k), col, 2.2f * px);
+            if (t.head is not { } h) continue;
+            if (t.spotted || t.search)
+            {
+                int size = Mathf.RoundToInt(22f * px); string s = t.spotted ? "!" : "?";
+                var w = font.GetStringSize(s, HorizontalAlignment.Left, -1, size).X;
+                DrawStringOutline(font, h - new Vector2(w * 0.5f, 0f), s, HorizontalAlignment.Left, -1, size, Mathf.RoundToInt(5f * px), new Color(0f, 0f, 0f, 0.6f * col.A));
+                DrawString(font, h - new Vector2(w * 0.5f, 0f), s, HorizontalAlignment.Left, -1, size, col);
+                continue;
+            }
+            float d = 7f * px;
+            Vector2 top = h + new Vector2(0f, -d), right = h + new Vector2(d * 0.7f, 0f), low = h + new Vector2(0f, d), left = h + new Vector2(-d * 0.7f, 0f);
+            float y = Mathf.Lerp(d, -d, t.k), half = d * 0.7f * (1f - Mathf.Abs(y) / d);   // it fills from the bottom
+            if (t.k > 0.08f && t.k < 0.5f) DrawColoredPolygon(new[] { low, h + new Vector2(half, y), h + new Vector2(-half, y) }, col);
+            else if (t.k is >= 0.5f and < 0.97f) DrawColoredPolygon(new[] { low, right, h + new Vector2(half, y), h + new Vector2(-half, y), left }, col);
+            else if (t.k >= 0.97f) DrawColoredPolygon(new[] { low, right, top, left }, col);
+            DrawPolyline(new[] { top, right, low, left, top }, col, 1.4f * px, true);
+        }
     }
 
     public override void _Draw()
@@ -122,6 +178,7 @@ public partial class HudArcs : Control
             col.A = Constants.ThreatArcAlpha * (0.35f + 0.65f * t.k);
             Arc(c, r * 1.06f, t.angle, half, col, 2.5f * px);
         }
+        DrawNotices(c, r, px);
         if (!AccessOptions.HudVitals) return;
         foreach (var h in _hurts)
         {

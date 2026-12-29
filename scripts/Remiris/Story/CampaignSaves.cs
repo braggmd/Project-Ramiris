@@ -202,7 +202,7 @@ public partial class Campaign
         _kid.RespawnAt(door + Vector3.Up * 0.05f, _kid.Rotation.Y);
         string back = StoryDraft.Get("boss.retreat_back").Body.Replace("{name}", _doorName);
         Objective = back;
-        Fighting = false;
+        Fighting = false; HuntAll = false;
         float backAt = Mathf.Max(2f, Mathf.Min(Constants.RetreatBackRadius, Flat(_doorBossAt - door) - 3f));   // a step toward the boss
         while (Alive(g))
         {   // free to rest, save, change the kit; walking back toward the boss starts it again

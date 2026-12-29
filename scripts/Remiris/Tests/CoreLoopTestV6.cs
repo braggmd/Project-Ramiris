@@ -225,6 +225,7 @@ public partial class CoreLoopTest
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
         if (TagOn("comphooks")) await CompanionHookTests();   // recruited flag joins; test_lantern / test_iron grants the Test
         if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
+        if (TagOn("aware")) await AwareTests();   // 12/29: stealth and enemy awareness
         if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
         if (TagOn("bossai")) await BossAddsTests();   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon
         if (TagOn("aitune")) await AiTuningTests();   // v9 AI r10: the AI tuning file
