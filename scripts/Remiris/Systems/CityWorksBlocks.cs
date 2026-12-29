@@ -98,7 +98,12 @@ public static partial class CityWorks
     // ---------------------------------------------------------------- state
     static string PlotKey(string b, string plot) => $"works.block.{b}.{plot}";
     static string PersonKey(string b, string who) => $"works.block.{b}.p.{who}";
-    static void Tell(string b, string what, string id) => BlockChanged?.Invoke(b, what, id);
+    static void Tell(string b, string what, string id)
+    {
+        StoryFlags.Set($"works.block.{b}.first.{what}");   // the first of each kind of thing done here: what a quest's step waits on (q_tallow_lane)
+        BlockChanged?.Invoke(b, what, id);
+        QuestCampaign.Poke();
+    }
 
     public static bool PlotClear(string b, string plot) => StoryFlags.Has(PlotKey(b, plot) + ".clear");
     /// <summary>The house stands (it stays standing when its person moves to another plot).</summary>

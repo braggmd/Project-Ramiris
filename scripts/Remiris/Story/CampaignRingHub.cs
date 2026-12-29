@@ -19,7 +19,7 @@ public partial class Campaign
 
     bool HubDue(string route) => (Hub == null || !IsInstanceValid(Hub)) && (Signs() != null || HubAnywhere)
         && FestivalLevel == null && SliceLevel == null && !SliceRoute && (route is not (Act1Route or SliceRingRoute) || Labyrinths.Cleared("pyre"))
-        && route is Act1Route or Act2Route or Act3Route or Act4Route or Act5Route;
+        && route is Act1Route or SliceRingRoute or Act2Route or Act3Route or Act4Route or Act5Route;
 
     void OpenRingHub()
     {

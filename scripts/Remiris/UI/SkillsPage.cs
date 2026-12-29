@@ -211,6 +211,9 @@ public partial class SkillsPage : Control
         Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: skills learn x{Remiris.Systems.Growth.XpMult:0.00}, better prices\n{Remiris.Characters.PlayerBuild.Line()}";
         PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
+        // left and right walk the three + buttons in a row: by distance alone the D-pad could skip one of them
+        var plus = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(RaiseButtons.Values, b => b.Visible && !b.Disabled && b.IsInsideTree()));
+        for (int i = 0; i < plus.Count; i++) { plus[i].FocusNeighborLeft = plus[(i + plus.Count - 1) % plus.Count].GetPath(); plus[i].FocusNeighborRight = plus[(i + 1) % plus.Count].GetPath(); }
         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
         RespecButton.Visible = shrine;
         RespecButton.Text = Remiris.Systems.Growth.RespecUsed ? "The shrine has heard you this act" : $"Start over at the shrine ({Remiris.Systems.Growth.RespecPrice} marks)";

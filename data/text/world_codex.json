@@ -721,6 +721,17 @@
    }
   },
   {
+   "id": "tallow_lane",
+   "name": "Tallow Lane",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Six houses in Warrenrow that the Restoration passed over. Black root holds the ground, and nothing rises on it.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.tallow_lane>=seen"
+   }
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

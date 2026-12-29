@@ -47,7 +47,7 @@ Known in a cloud box: the anim/castanim/lefthand tags fail when `art/anim/*.glb`
 | Dev text and menus | `--dev` |
 | The open world level | `--level=world` |
 | Bots | `--crash-bot=r.json [--crash-bot-mix --crash-bot-until=FLAG]`, `--fight-bot=r.json --fight-bot-until=FLAG`, `--campaign-bot` |
-| The two-hour slice | `--new-game --origin=family --slice` (start later: `--slice-from=QUEST`); a bot walks it: `--slice-bot=r.json --slice-ways=drain,hatch` |
+| The two-hour slice | `--new-game --origin=family --slice` (start later: `--slice-from=QUEST`); a bot walks it: `--slice-bot=r.json --slice-ways=drain,hatch --slice-lane` |
 | A picture | `scripts/dev/shot.sh`; state as JSON: `scripts/dev/state.sh` |
 
 Every run writes `logs/run_*.log` next to the game (and `CRASH_*.txt` after a crash).

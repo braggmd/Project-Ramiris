@@ -1,0 +1,61 @@
+{
+  // [DRAFT - Claude] 12/29, the slice: leads a player to the first rebuilt block (Oriid's cards 12/29: rebuilding districts is the heart
+  // of the people sim). It opens once the soup hall is behind, or at once for a player who found the lane alone. One house is enough.
+  "id": "q_tallow_lane",
+  "draft": true,
+  "kind": "district",
+  "title": "Six dead houses",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "tallow_lane",
+  "heard": [],
+  "start": [
+    "breakin.soup_hall.done|works.block.tallow_lane.first.clear|works.block.tallow_lane.first.found"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "cut",
+      "goal": "Break the root on one of the dead houses in Tallow Lane, with a blade or with fire.",
+      "done": [
+        "works.block.tallow_lane.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Tallow Lane.",
+      "done": [
+        "works.block.tallow_lane.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.tallow_lane.first.promise|works.block.tallow_lane.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.tallow_lane.first.home"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.tallow_lane.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

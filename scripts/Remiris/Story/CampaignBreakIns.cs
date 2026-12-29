@@ -112,6 +112,7 @@ public partial class Campaign
             BreakInsPlayed++;
             GD.Print($"[break-in] {id} way={way} seen={b.Seen} down={b.Down}/{b.Foes.Count}");
             _atPlace = PlaceOf(Remiris.Systems.QuestCampaign.Current);
+            if (id == "soup_hall" && Remiris.Systems.CityWorks.PlotsClear("tallow_lane") == 0) Say(StoryDraft.TallowLaneNear);
             if (IsInstanceValid(b) && b.Live) b.End(all: false);   // the calm ones have not noticed; whoever hunts the player still does
         }
         finally

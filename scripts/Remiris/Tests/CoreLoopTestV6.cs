@@ -235,16 +235,13 @@ public partial class CoreLoopTest
         if (TagOn("ftread")) await FirstTwoHoursReadTests();   // boss card reader, pacing targets, music left off
         if (TagOn("finale")) await FinaleTests();   // design audit 12/16 job 9: story bosses on their files, the moon places, the Celestial, one ending rule
         if (TagOn("ringhub")) await RingHubTests();   // design audit 12/16 job 8: the Chapter 1 hub on the Lumen Ring
-        if (TagOn("breakin"))
-        {   // the powers yard left standing by the input checks puts anyone who leaves it back on its pad
-            var yard = Remiris.Debugging.TestRoom.Live;
-            bool keeps = yard != null && IsInstanceValid(yard);
-            if (keeps) yard.SetPhysicsProcess(false);
-            await BreakInTests();
-            if (keeps && IsInstanceValid(yard)) yard.SetPhysicsProcess(true);
-        }   // 12/29 slice: the guardhouse and the soup hall, three ways in each
+        // the practice room the input checks leave standing puts anyone who leaves it back on its pad: off for the checks out in the world
+        var pad = Remiris.Debugging.TestRoom.Live; bool padOn = IsInstanceValid(pad) && pad.IsPhysicsProcessing();
+        if (padOn) pad.SetPhysicsProcess(false);
+        if (TagOn("breakin")) await BreakInTests();   // 12/29 slice: the guardhouse and the soup hall, three ways in each
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
+        if (padOn && IsInstanceValid(pad)) pad.SetPhysicsProcess(true);
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

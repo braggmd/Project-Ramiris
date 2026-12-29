@@ -251,6 +251,9 @@ public static class StoryDraft
         ? "Front stair, side window, or the drain in the side wall. Your choice."
         : "The front door is open to anyone hungry. There's a skylight, and boards round the back.";
 
+    /// <summary>After the soup hall: the way to the first block the player can rebuild.</summary>
+    public const string TallowLaneNear = "Black root shines at the end of the next street. Tallow Lane, where nothing gets mended.";
+
     /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>
     public static readonly Dictionary<string, (string, string)> Barks = new()
     {

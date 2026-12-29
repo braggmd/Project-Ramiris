@@ -6,6 +6,7 @@ using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Player;
 using Remiris.Story;
+using Remiris.Systems;
 
 namespace Remiris.Debugging;
 
@@ -13,7 +14,7 @@ namespace Remiris.Debugging;
 /// story's mark on foot through the streets, takes a break-in by one of its ways with the player's own buttons, leaves
 /// people who have not noticed it alone, and fights whoever hunts it. It writes down where it stuck, how long each walk
 /// took, and how each break-in went. The labyrinth's puzzle rooms are still skipped (its fights are not).
-///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-loud]</summary>
+///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane]</summary>
 public sealed partial class FightBot
 {
     public bool Walks;
@@ -59,6 +60,7 @@ public sealed partial class FightBot
             return false;   // the story moves on; the report keeps the fault
         }
         if (_walker != null) { _walker.Release(); _walker = null; p.ClearCrouch(); }
+        if (LaneWalk(c, p, dt)) return true;
         if ((Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
         if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
@@ -81,6 +83,48 @@ public sealed partial class FightBot
         Hold(InputActions.Sprint, d > 12f);
         return true;
     }
+
+    // ---- the rebuilt block on the way home (--slice-lane): cut a root, bring the watchman home, give him the plot
+    public bool Lane;
+    int _laneAt; float _laneT, _laneAll; bool _laneOver; List<Vector3> _lanePath;
+    bool LaneWalk(Campaign c, PlayerController p, float dt)
+    {
+        if (!Lane || _laneOver || c.Fighting || c.Talking || Now != null || !StoryFlags.Has("breakin.soup_hall.done") || WorldHome.Away || WorldHome.Kit is not { } kit || kit.CityBlocks.FirstOrDefault() is not { } b) return false;
+        var plot = b.Plots.First(n => n.Def.Id == "s1"); var dov = b.People[0];
+        string id = b.Data.Id;
+        bool cut = CityWorks.PlotClear(id, "s1"), found = CityWorks.Found(id, dov.Def.Id);
+        int at = !cut ? 0 : !found ? 1 : 2;
+        if (_lanePath == null || at != _laneAt) { _laneAt = at; _laneT = 0f; _lanePath = WayOut(p.GlobalPosition, b.ToGlobal(new Vector3(-24f, 0f, 0f))); if (at > 0) _lanePath.Clear(); }
+        WalkSeconds += dt; _laneT += dt; _laneAll += dt;
+        if (_laneT > 90f) { WalkStucks.Add($"lane: step {at} not done in 90 s at {b.ToLocal(p.GlobalPosition).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); return LaneDone(); }
+        if (_lanePath.Count > 0 && b.ToLocal(p.GlobalPosition).Length() > 30f)
+        {
+            var next = _lanePath[0]; var way = (next - p.GlobalPosition).Slide(Vector3.Up);
+            if (way.Length() < (_lanePath.Count > 1 && (_lanePath[1] - next).Length() < 12f ? 0.7f : 2f) && _lanePath.Count > 1) { _lanePath.RemoveAt(0); return true; }
+            float swerve = _laneT % 8f > 6.5f ? 1.1f : 0f;
+            Steer(p, p.GlobalPosition + way.Rotated(Vector3.Up, swerve), 0.3f, dt, false); Hold(InputActions.Sprint, true);
+            return true;
+        }
+        Hold(InputActions.Sprint, false);
+        if (at == 0)
+        {   // the root, with the player's own blade
+            var root = plot.Holder.GlobalTransform * new Vector3(0f, 0f, plot.Face * 5.9f);
+            Steer(p, root, 1.9f, dt);
+            return true;
+        }
+        if (at == 1)
+        {
+            Steer(p, dov.Spot.At, 1.4f, dt, false);
+            Hold(InputActions.Use, p.GlobalPosition.DistanceTo(dov.Spot.At) < 2.2f && _laneT % 1f < 0.2f);
+            return true;
+        }
+        Hold(InputActions.Use, false);
+        CityWorks.Settle(id, "s1", dov.Def.Id, out var why);   // the page's own call: the bot does not read menus
+        Note($"lane: cut the root, met {dov.Def.Name}, gave the plot {(why.Length > 0 ? "NOT (" + why + ")" : "")} in {_laneAll:0} s; quest {QuestLog.State("q_tallow_lane")} at {QuestLog.Current("q_tallow_lane")?.Id}");
+        if (why.Length > 0) WalkStucks.Add("lane: " + why);
+        return LaneDone();
+    }
+    bool LaneDone() { _laneOver = true; Hold(InputActions.Use, false); Hold(InputActions.Sprint, false); ReleaseAll(); _path = null; return true; }
 
     /// <summary>From inside a break-in's building, out by its first way (the door) before the streets.</summary>
     static List<Vector3> WayOut(Vector3 from, Vector3 to)

@@ -173,6 +173,16 @@
  ],
  "places": [
   {
+   "id": "tallow_lane",
+   "name": "Tallow Lane",
+   "kind": "street",
+   "at": [
+    -216,
+    -225
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

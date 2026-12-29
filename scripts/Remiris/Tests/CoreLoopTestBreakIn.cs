@@ -6,6 +6,8 @@ using Remiris.AI;
 using Remiris.Core;
 using Remiris.Debugging;
 using Remiris.Levels;
+using Remiris.Story;
+using Remiris.Systems;
 
 namespace Remiris.Tests;
 
@@ -18,6 +20,23 @@ public partial class CoreLoopTest
         var ids = BreakIn.All.Select(d => d.Id).ToList();
         Check(ids.Contains("guardhouse") && ids.Contains("soup_hall") && BreakIn.All.All(d => d.Ways.Count >= 3 && d.Foes.Count >= 3 && d.Ways.All(w => w.Walk.Count > 2)),
             "breakin the guardhouse and the soup hall load, each with three ways in and people inside", string.Join(",", ids), "breakin");
+        {   // the soup hall behind them opens the way to Tallow Lane, and one house brought home closes that quest
+            var kept = StoryFlags.All.ToList(); string act = QuestLog.Act; const string Q = "q_tallow_lane", B = "tallow_lane";
+            if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+            StoryFlags.Clear(); QuestLog.Act = "1"; CityWorks.Install();
+            var seen = new List<string>();
+            void Look() { QuestLog.Refresh(); seen.Add(QuestLog.State(Q) == "active" ? QuestLog.Current(Q)?.Id ?? "" : QuestLog.State(Q)); }
+            Look();
+            StoryFlags.Set("breakin.soup_hall.done"); Look();
+            CityWorks.ClearPlot(B, "s1"); Look();
+            CityWorks.Find(B, "dov"); Look();
+            CityWorks.Settle(B, "s1", "dov", out _); Look();
+            CityWorks.Dawn(); Look();
+            var pin = WorldMap.Resolve(QuestLog.All[Q].Where);
+            QuestLog.Act = act; StoryFlags.Load(kept);
+            Check(string.Join(",", seen) == "heard,cut,find,give,home,done" && pin is { place: true, name: "Tallow Lane" },
+                "breakin the soup hall leads on to Tallow Lane: its quest opens there, follows root, person, plot and dawn, and the map knows the lane", $"{string.Join(",", seen)} pin={pin?.name}", "breakin");
+        }
         var floor = new CsgBox3D { Name = "BreakInFloor", Size = new Vector3(90f, 1f, 90f), UseCollision = true };
         _main.AddChild(floor);
         float x = 4000f;

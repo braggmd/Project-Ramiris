@@ -11,10 +11,16 @@ parts="${1:-2}"; out="${2:-/tmp/suite}"; mkdir -p "$out"; rm -f "$out"/part_*.lo
 mapfile -t tags < <(grep -ohE 'TagOn\("[A-Za-z0-9_]+"\)' scripts/Remiris/Tests/CoreLoopTestV6.cs $(ls scripts/Remiris/Tests/*.cs | grep -v TestV6.cs) | sed 's/.*"\(.*\)".*/\1/' | awk '!s[$0]++')
 run() { XDG_DATA_HOME="$out/data_$1" godot --headless --path . --fixed-fps 60 res://tests/core_loop_test.tscn -- "${@:2}" > "$out/part_$1.log" 2>&1; }
 run legacy --legacy-only &
-# "powers" and what follows want a fresh practice yard (a long run before them leaves it without its dummies), so they get their own
-last=("${tags[@]}"); n=0
-while [ "$n" -lt "${#tags[@]}" ] && [ "${tags[$n]}" != powers ]; do n=$((n + 1)); last=("${tags[@]:n}"); done
-[ "${#last[@]}" -gt 0 ] && run powers --tag "$(IFS=,; echo "${last[*]}")" &
+# "powers", "hud" and what follows them run the practice-yard checks, which want a fresh yard (a long run before them leaves it
+# without its dummies), so they get their own process
+last=(hud); rest=(); past=0
+for t in "${tags[@]}"; do
+  [ "$t" = powers ] && past=1
+  [ "$t" = hud ] && continue
+  if [ "$past" = 1 ]; then last+=("$t"); else rest+=("$t"); fi
+done
+tags=("${rest[@]}"); n=${#tags[@]}
+run powers --tag "$(IFS=,; echo "${last[*]}")" &
 for ((p = 0; p < parts; p++)); do
   from=$((n * p / parts)); to=$((n * (p + 1) / parts))
   run "$p" --tag "$(IFS=,; echo "${tags[*]:from:to-from}")" &
