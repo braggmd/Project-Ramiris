@@ -56,9 +56,12 @@ public partial class CastPage : Control
     {
         var h = new HBoxContainer(); h.AddThemeConstantOverride("separation", 12); v.AddChild(h);
         var l = UiKit.Text(head, 20, UiKit.Muted, true); l.CustomMinimumSize = new Vector2(130, 0); h.AddChild(l);
-        foreach (var (id, name, text) in parts)
+        var list = parts.ToList();
+        bool many = list.Count > 4;   // 12/30: seven powers share the row the shapes have
+        float wide = Mathf.Min(300f, (1100f - 130f - 12f * list.Count) / list.Count);
+        foreach (var (id, name, text) in list)
         {
-            var b = UiKit.MenuButton(name, new Vector2(300, 56), 20); b.Name = head + "_" + id; b.TooltipText = text;
+            var b = UiKit.MenuButton(name, new Vector2(wide, 56), many ? 17 : 20); b.Name = head + "_" + id; b.TooltipText = text;
             b.Pressed += () => pick(id);
             b.MouseEntered += () => b.GrabFocus();
             h.AddChild(b); into[id] = b;

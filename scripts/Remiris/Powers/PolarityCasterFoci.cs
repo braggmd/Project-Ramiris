@@ -69,8 +69,8 @@ public partial class PolarityCaster
         _twistHand = muzzle;
         switch (f.Shape)
         {
-            case "scatter": FocusLanded(f, Scatter(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => Scatter(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
-            case "lance": FocusLanded(f, Lance(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => Lance(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
+            case "scatter": FocusLanded(f, ThrowShape(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => ThrowShape(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
+            case "lance": FocusLanded(f, ThrowShape(f, aim, dmg, muzzle), potency); LeaveEcho(f, muzzle, () => ThrowShape(f, aim, dmg * f.Twist.Keep, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
             case "lob":
             {
                 var lob = new FocusLob { Caster = this, Def = f, Damage = dmg, Potency = potency, Target = aim.Hit ? aim.End : aim.From + aim.Dir * f.Range, TopLevel = true };
@@ -83,7 +83,7 @@ public partial class PolarityCaster
                 var at = aim.Hit && aim.Normal.Y > 0.5f ? aim.End : GroundBelow(aim.Hit ? aim.End - aim.Dir * 0.3f : aim.From + aim.Dir * Mathf.Min(6f, f.Range));
                 _mines.RemoveAll(m => !IsInstanceValid(m));
                 while (_mines.Count >= Mathf.Max(1, f.Count)) { var old = _mines[0]; _mines.RemoveAt(0); old.QueueFree(); }
-                var mine = new FocusMine { Caster = this, Def = f, Damage = dmg, TopLevel = true };
+                var mine = new FocusMine { Caster = this, Def = f, Damage = dmg, Potency = potency, TopLevel = true };
                 World.AddChild(mine);
                 mine.GlobalPosition = at;
                 _mines.Add(mine);
@@ -188,11 +188,17 @@ public partial class PolarityCaster
         }
         else if (p == Polarity.Gravitational)
         {
-            FocusWells++;
-            var tug = new DrawTug { PullRadius = r * 1.4f, Life = Constants.FocusWellSeconds, Charge = 0.6f, OwnerBody = _owner, TopLevel = true };
-            World.AddChild(tug);
-            tug.GlobalPosition = at + Vector3.Up * 0.6f;
+            FocusWell(at + Vector3.Up * 0.6f, r * 1.4f, f.Twist != null);
         }
+    }
+
+    void FocusWell(Vector3 at, float r, bool built)
+    {
+        FocusWells++;
+        var tug = new DrawTug { PullRadius = r, Life = Constants.FocusWellSeconds, Charge = 0.6f, OwnerBody = _owner, TopLevel = true };
+        World.AddChild(tug);
+        tug.GlobalPosition = at;
+        if (built) BuiltDrag(at, r);
     }
 
     /// <summary>Every foe body whose chest is within <paramref name="r"/> of <paramref name="at"/>.</summary>
@@ -345,6 +351,7 @@ public partial class FocusLob : Node3D
         float r = Def.Radius * (1f + 0.05f * (Foci.Level(Def.Id) - 1));
         if (Caster != null && IsInstanceValid(Caster))
         {
+            Caster.ShapeFrom = GlobalPosition;
             foreach (var b in Caster.FociFoesNear(GlobalPosition, r)) if (Caster.FocusHurt(b, Damage, Def)) hits++;
             Caster.FocusTouchWorld(_landedOn, GlobalPosition, _landNormal, Potency, Def.Polarity);
             Caster.FocusGround(Def, GlobalPosition, r);
@@ -352,6 +359,7 @@ public partial class FocusLob : Node3D
             var (caster, def, at, dmg) = (Caster, Def, GlobalPosition, Damage);
             Caster.LeaveEcho(Def, at + Vector3.Up * 0.3f, () =>
             {
+                caster.ShapeFrom = at;
                 foreach (var b in caster.FociFoesNear(at, r)) caster.FocusHurt(b, dmg * def.Twist.Keep, def);
                 caster.FocusGround(def, at, r);
             });
@@ -368,6 +376,7 @@ public partial class FocusMine : Node3D
     public PolarityCaster Caster;
     public Foci.Def Def;
     public float Damage;
+    public float Potency;
     public bool Burst { get; private set; }
     public float Age { get; private set; }
 
@@ -394,9 +403,17 @@ public partial class FocusMine : Node3D
         if (Burst) return;
         Burst = true;
         int hits = 0;
+        Caster.ShapeFrom = GlobalPosition;
         foreach (var b in Caster.FociFoesNear(GlobalPosition, Def.Radius)) if (Caster.FocusHurt(b, Damage, Def)) hits++;
         Caster.FocusGround(Def, GlobalPosition, Def.Radius);
-        Caster.FocusLanded(Def, hits);
+        Caster.FocusLanded(Def, hits, Potency);
+        var (caster, def, at, dmg) = (Caster, Def, GlobalPosition, Damage);   // 12/30: a built snare can echo, like the lob
+        Caster.LeaveEcho(Def, at + Vector3.Up * 0.3f, () =>
+        {
+            caster.ShapeFrom = at;
+            foreach (var b in caster.FociFoesNear(at, def.Radius)) caster.FocusHurt(b, dmg * def.Twist.Keep, def);
+            caster.FocusGround(def, at, def.Radius);
+        });
         QueueFree();
     }
 }

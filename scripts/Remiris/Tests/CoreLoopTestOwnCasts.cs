@@ -29,12 +29,12 @@ public partial class CoreLoopTest
         bool none = !Casts.AnyKnown && Casts.Build("pyre", "scatter", "echo") != "" && Foci.Equipped("pyre") == null;
         Foci.Give("rime_scatter");
         bool taught = Casts.Knows("scatter") && !Casts.Knows("lance") && Casts.Build("pyre", "scatter", "echo") == "" && Foci.Equipped("pyre") is { Id: "own_pyre", Name: "Echoing Fire Fan" };
-        bool refused = Casts.Build("pyre", "lance", "echo").Contains("focus") && Casts.Build("volt", "scatter", "echo") != "";
+        bool refused = Casts.Build("pyre", "lance", "echo").Contains("focus") && Casts.Build("shadow", "scatter", "echo") != "" && Casts.Build("volt", "scatter", "echo") == "" && Foci.Equipped("volt")?.Name == "Echoing Lightning Fan";
         bool apart = Foci.Equipped("hoarfrost")?.Id == "rime_scatter";
-        Check(errs.Count == 0 && Casts.Powers.Count == 2 && Casts.Shapes.Count == 3 && Casts.Twists.Count == 3 && none && taught && refused && apart,
-            "own casts: two powers, three shapes, three twists; a focus of any power teaches its shape; an unknown shape or a power outside the prototype is refused",
+        Check(errs.Count == 0 && Casts.Powers.Count == 7 && Labyrinths.All.All(l => Casts.Buildable(l.Id)) && Casts.Shapes.Count == 4 && Casts.Twists.Count == 3 && none && taught && refused && apart,
+            "own casts: all seven powers, four shapes, three twists; a focus of any power teaches its shape to every power; an unknown shape or power is refused",
             $"errs=[{string.Join(" | ", errs)}] none={none} taught={taught} refused={refused} apart={apart}", "foci");
-        Foci.Give("kiln_lob"); Foci.Give("cinder_lance");
+        Foci.Give("kiln_lob"); Foci.Give("cinder_lance"); Foci.Give("ash_mine");
 
         var C = new Vector3(-300f, 0.05f, 300f);
         var floor = PerfFloor(C, 60f);
@@ -54,7 +54,7 @@ public partial class CoreLoopTest
         EnemyAI.GlintsOff = true;
         float Lost(EnemyAI e) => 5000f - e.Health.Current;
 
-        // ---- all eighteen mixes throw their shape, hurt the foe aimed at and do their twist
+        // ---- all 84 mixes throw their shape, hurt the foe aimed at and do their twist
         // the front foe is the target; the second stands to the side, out of every shape, for leaps
         var bad = new List<string>();
         foreach (var pw in Casts.Powers)
@@ -65,7 +65,7 @@ public partial class CoreLoopTest
                     await Frames(4);
                     string built = Casts.Build(pw.Id, sh.Id, tw.Id);
                     int echo0 = cast.EchoesFired;
-                    await CastAs(P, Foci.PolarityOf(pw.Id), front.GlobalPosition + Vector3.Up * (sh.Id == "lob" ? 0.2f : 1f));
+                    await CastAs(P, Foci.PolarityOf(pw.Id), front.GlobalPosition + Vector3.Up * (sh.Id is "lob" or "mine" ? 0.2f : 1f));
                     for (int i = 0; i < 120 && cast.LastFocusHits < 1; i++) await Frame();
                     float first = Lost(front);
                     bool ok = built == "" && cast.LastFocusShape == sh.Id && cast.LastFocusHits == 1 && first > 0f;
@@ -82,8 +82,49 @@ public partial class CoreLoopTest
                     foreach (var h in HeatWave.All.ToArray()) if (IsInstanceValid(h)) h.QueueFree();
                     await Frames(2);
                 }
-        Check(bad.Count == 0, "own casts: all eighteen mixes throw their shape and do their twist (leaps reach a foe the shape missed, echoes go off once more, drinks pay back)",
+        Check(bad.Count == 0, "own casts: all 84 mixes throw their shape and do their twist (leaps reach a foe the shape missed, echoes go off once more, drinks pay back)",
             $"bad=[{string.Join(" | ", bad)}]", "foci");
+
+        // ---- the gravity powers move bodies (12/30): Thrum throws a foe back from the hand, Draw drags the line onto the first body
+        Casts.Build("thrum", "lance", "drink");
+        var thrown = Foe(new Vector3(0f, 0f, -6f));
+        await Frames(4);
+        float z0 = thrown.GlobalPosition.Z; int throws0 = cast.BuiltThrows;
+        await CastAs(P, Polarity.Resonant, thrown.GlobalPosition + Vector3.Up);
+        float far = 0f; for (int i = 0; i < 40; i++) { await Frame(); far = Mathf.Max(far, z0 - thrown.GlobalPosition.Z); }
+        bool pushed = cast.BuiltThrows > throws0 && far > 1f;
+        await Clear();
+        Casts.Build("draw", "lance", "drink");
+        var near = Foe(new Vector3(0f, 0f, -6f)); var back = Foe(new Vector3(0f, 0f, -9f));
+        await Frames(4);
+        float gap0 = near.GlobalPosition.DistanceTo(back.GlobalPosition), gap = gap0; int wells0 = cast.FocusWells;
+        await CastAs(P, Polarity.Gravitational, near.GlobalPosition + Vector3.Up);
+        for (int i = 0; i < 70; i++) { await Frame(); gap = Mathf.Min(gap, near.GlobalPosition.DistanceTo(back.GlobalPosition)); }
+        bool drawn = cast.FocusWells == wells0 + 1 && gap < gap0 - 1f;
+        await Clear();
+        Check(pushed && drawn, "own casts: a built Thrum cast throws the foe back; a built Draw lance opens a well on the first body and drags the next one onto it",
+            $"back={far:0.00} throws={cast.BuiltThrows - throws0} | gap {gap0:0.00}->{gap:0.00} wells={cast.FocusWells - wells0}", "foci");
+
+        // ---- in normal play (12/30): clearing the Pyre is enough to start building, and a card says where, once
+        {
+            var keep = StoryFlags.All.ToList(); bool mutedWas = CombatPrompts.Muted; CombatPrompts.Muted = true;
+            Labyrinths.Gating = true;
+            StoryFlags.Load(keep.Where(f => !f.StartsWith("ws.focus.") && !f.StartsWith("ws.cast.") && !f.StartsWith(Labyrinths.Prefix) && f != "prompt.cast_build").ToList());
+            await Frames(8);
+            bool quiet = !Casts.Untried && !CombatPrompts.Seen("cast_build") && Casts.Build("pyre", "scatter", "leap") != "";
+            Labyrinths.Clear("pyre");
+            bool fan = Casts.Knows("scatter") && Casts.Untried;
+            KitTeaching.ResetPace();
+            for (int i = 0; i < 30 && !CombatPrompts.Seen("cast_build"); i++) await Frame();
+            bool told = CombatPrompts.Seen("cast_build");
+            bool built = Casts.Build("pyre", "scatter", "leap") == "" && Casts.Build("volt", "scatter", "leap").StartsWith("Needs") && !Casts.Untried;
+            Labyrinths.Clear("volt");
+            built &= Casts.Build("volt", "scatter", "leap") == "" && Casts.Build("volt", "lance", "leap") == "";
+            Labyrinths.Gating = false; CombatPrompts.Muted = mutedWas;
+            StoryFlags.Load(keep);
+            Check(quiet && fan && told && built, "own casts in normal play: nothing to build before a focus; clearing the Pyre teaches the Fan, a card points at the page, and each power opens with its labyrinth",
+                $"quiet={quiet} fan={fan} told={told} built={built}", "foci");
+        }
 
         // ---- a leap never goes through a wall
         Casts.Build("pyre", "lance", "leap");
@@ -139,20 +180,21 @@ public partial class CoreLoopTest
             var cp = fp.CastUi;
             bool open = cp is { Visible: true, Power: "hoarfrost" } && cp.IsAncestorOf(GetViewport().GuiGetFocusOwner());
             cp.Press(cp.ShapeButtons, "lob"); cp.Press(cp.TwistButtons, "leap");
+            var last = cp.PowerButtons.Values.Last(); bool fits = cp.PowerButtons.Count == 7 && cp.PowerButtons.Values.All(b => b.Size.X >= b.GetMinimumSize().X - 0.5f) && last.GlobalPosition.X + last.Size.X <= cp.HoldButton.GlobalPosition.X + 1110f;
             string name = cp.NameLabel.Text;
             cp.HoldButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(1);
             bool heldNow = Foci.Equipped("hoarfrost")?.Name == "Leaping Frost Bell" && cp.HoldButton.Text == "HELD";
             cp.Close(); await Frames(2);
             bool rowHeld = fp.Visible && fp.OwnButton.Text.Contains("Leaping Frost Bell") && fp.OwnButton.Text.Contains("HELD");
-            fp.ShowPower("volt"); bool hidden = !fp.OwnButton.Visible;
+            fp.ShowPower("volt"); bool every = fp.OwnButton.Visible;
             fp.ShowPower("pyre");
             fp.Close(); skills.Close(); P.PauseUi.Close(); await Frames(3);
             var saved = StoryFlags.All.ToList();
             Foci.Equip("hoarfrost", "");
             StoryFlags.Load(saved);
             bool kept = Foci.Equipped("hoarfrost")?.Name == "Leaping Frost Bell";
-            page = rowOk && open && name == "Leaping Frost Bell" && heldNow && rowHeld && hidden && kept;
-            gd = $"row={rowOk} open={open} name='{name}' held={heldNow} rowHeld={rowHeld} hidden={hidden} kept={kept}";
+            page = rowOk && open && name == "Leaping Frost Bell" && heldNow && rowHeld && every && fits && kept;
+            gd = $"row={rowOk} open={open} name='{name}' held={heldNow} rowHeld={rowHeld} every={every} fits={fits} kept={kept}";
         }
         Check(page, "own casts page: Skills > Foci > your own cast; pick a shape and a twist, HOLD it, and the foci page and a save keep it", gd, "foci");
 

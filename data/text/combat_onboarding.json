@@ -452,6 +452,17 @@
    "hook": "watch: EnemyWard.FreeCastReady first true"
   },
   {
+   "id": "cast_build",
+   "where": "after the first focus found",
+   "trigger": "first cast shape known",
+   "text": "A focus taught you its shape. Build your own casts with it: pause, SKILLS, FOCI, then Build your own cast.",
+   "teaches": "build your own casts",
+   "inputs": [
+    "ReleaseMouse"
+   ],
+   "hook": "watch: a cast shape known and none built yet"
+  },
+  {
    "id": "tp_switch",
    "where": "after the second power",
    "trigger": "second power owned",

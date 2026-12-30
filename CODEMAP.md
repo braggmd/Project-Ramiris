@@ -34,7 +34,7 @@ Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEM
 | Player, input, pad | Player/PlayerController*.cs, Core/InputActions.cs, Core/PadMap.cs (all pad bindings), UI/Keys.cs (button names on screen) |
 | Melee | Combat/ (StanceCombat, martial styles, damage types) |
 | Powers and foci | Powers/ (PolarityCaster*, PowerFlair, PowerAura), Systems/Foci.cs |
-| Build your own casts (12/29 prototype) | Systems/Casts.cs, data/items/casts.json, Powers/PolarityCasterTwists.cs, UI/CastPage.cs; pictures: `--own-casts` |
+| Build your own casts (12/29; every power 12/30) | Systems/Casts.cs, data/items/casts.json, Powers/PolarityCasterTwists.cs, UI/CastPage.cs; pictures: `--own-casts` |
 | Stealth and awareness (watch openings, search, lose track, ambush, slip) | AI/Perception.cs, AI/EnemyAIAwareness.cs, AI/StealthWorld.cs, Story/StoryAwareness.cs, data/stealth/story_fights.json, UI/HudArcs.cs |
 | Foes and AI | AI/ (EnemyAI, Morale, EnemyWard, AI director), Story/Encounters.cs + data/encounters/ |
 | Progression | Systems/Growth.cs, Systems/FruitTree.cs, Systems/Builds.cs (what each fruit perk does), Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py, tools/gen_fruit_tree.py) |

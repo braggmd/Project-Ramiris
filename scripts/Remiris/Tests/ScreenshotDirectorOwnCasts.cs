@@ -40,7 +40,8 @@ public partial class ScreenshotDirector
             (await View()).SavePng($"{dir}/{file}");
         }
         string only = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--own-only="))?["--own-only=".Length..] ?? "";   // e.g. lob, or pyre_lob_echo
-        foreach (var (pw, sh, tw) in new[] { ("pyre", "scatter", "leap"), ("pyre", "lob", "echo"), ("pyre", "lance", "drink"), ("hoarfrost", "scatter", "echo"), ("hoarfrost", "lob", "drink"), ("hoarfrost", "lance", "leap") })
+        foreach (var (pw, sh, tw) in new[] { ("pyre", "scatter", "leap"), ("pyre", "lob", "echo"), ("pyre", "lance", "drink"), ("hoarfrost", "scatter", "echo"), ("hoarfrost", "lob", "drink"), ("hoarfrost", "lance", "leap"),
+            ("volt", "scatter", "leap"), ("aqua", "lob", "drink"), ("thrum", "mine", "echo"), ("draw", "lance", "leap"), ("dawnlight", "scatter", "echo"), ("pyre", "mine", "leap") })
         {
             if (!$"{pw}_{sh}_{tw}".Contains(only)) continue;
             var foes = new List<EnemyAI>();
@@ -54,7 +55,7 @@ public partial class ScreenshotDirector
             var pol = Foci.PolarityOf(pw);
             P.Caster.Assign(pol, Remiris.Field.Hand.Right, true); P.Energy.DebugRefill(); P.Caster.CancelCharge();
             await Frames(10);
-            var aim = foes[0].GlobalPosition + Vector3.Up * (sh == "lob" ? 0.2f : 1f);
+            var aim = foes[0].GlobalPosition + Vector3.Up * (sh is "lob" or "mine" ? 0.2f : 1f);
             int f0 = P.Caster.CastsFired;
             Input.ActionPress(InputActions.HandRight);
             for (int n = 0; n < 240 && P.Caster.ChargeFor(Remiris.Field.Hand.Right) < 0.6f; n++) { P.AimAt(aim); await Frames(1); }
@@ -62,7 +63,7 @@ public partial class ScreenshotDirector
             for (int n = 0; n < 60 && P.Caster.CastsFired == f0; n++) { P.AimAt(aim); await Frames(1); }
             string id = $"{pw}_{sh}_{tw}";
             await Frames(1); await Snap($"{id}_1.png");
-            if (sh == "lob") for (int n = 0; n < 120 && P.Caster.LastFocusHits == 0; n++) await Frames(1); else await Frames(5);
+            if (sh is "lob" or "mine") for (int n = 0; n < 120 && P.Caster.LastFocusHits == 0; n++) await Frames(1); else await Frames(5);
             await Frames(1); await Snap($"{id}_2.png");
             int e0 = P.Caster.EchoesFired;
             if (tw == "echo") for (int n = 0; n < 120 && P.Caster.EchoesFired == e0; n++) await Frames(1); else await Frames(6);

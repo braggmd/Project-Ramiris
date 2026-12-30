@@ -8,9 +8,9 @@
   "levelBonus": 0.08,
   "foci": [
     {
-      "id": "ember_scatter", "name": "Ember Fan", "power": "pyre", "shape": "scatter",
+      "id": "ember_scatter", "name": "Ember Fan", "power": "pyre", "shape": "scatter", "labyrinth": "pyre",
       "damage": 1.15, "count": 5, "spread": 14, "range": 16,
-      "found": "The Pyre cellars: the smoke hall's balcony.",
+      "found": "The Pyre cellars: the smoke hall's balcony, or the Keeper's room once the Pyre is cleared.",
       "text": "A fan of brass ribs. Fire held through it leaves as a spray of embers: wide, short, best up close."
     },
     {

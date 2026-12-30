@@ -99,10 +99,11 @@ public static class Foci
     {
         var d = Get(id);
         if (d == null || WorldState.GetInt("focus.own." + id) > 0) return false;
+        bool newShape = !Casts.Knows(d.Shape);   // 12/30: a first focus of a shape opens it for every power
         WorldState.Set("focus.own." + id, 1);
         bool first = Equipped(d.Power) == null;
         if (first) WorldState.Set("focus.on." + d.Power, id);
-        post?.Invoke($"Focus found: {d.Name}. {(first ? "Held in the casting hand." : "Change foci in Skills > Foci.")}");
+        post?.Invoke($"Focus found: {d.Name}. {(first ? "Held in the casting hand." : "Change foci in Skills > Foci.")}{(newShape && Casts.GetShape(d.Shape) is { } sh ? $" You can build your own casts with the {sh.Name} now." : "")}");
         Changed?.Invoke();
         return true;
     }

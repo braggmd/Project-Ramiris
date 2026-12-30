@@ -37,6 +37,7 @@ public static class KitTeaching
         ["pp_spread"] = 3, ["pp_wet"] = 3, ["pp_burning"] = 3, ["pp_count"] = 3, ["pp_smoke"] = 3, ["tp_wall"] = 3,
         ["tp_peril_thrust"] = 4, ["tp_peril_sweep"] = 4, ["tp_peril_grab"] = 4, ["pp_weave"] = 4, ["tp_parry_cast"] = 4,
         ["pp_ward"] = 4, ["pp_blade_ward"] = 4, ["tp_switch"] = 4,
+        ["cast_build"] = 3,
     };
 
     /// <summary>A card that builds on another waits for it (lock after the first swing, the finish after the break).</summary>

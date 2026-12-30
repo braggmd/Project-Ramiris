@@ -1,23 +1,29 @@
 {
   // [DRAFT - Claude] build your own casts (Oriid's card 12/29: a cast = power + shape + twist; overpowered mixes stay in).
-  // Prototype: two powers, three shapes, three twists. A built cast is held like a focus (Systems/Casts.cs, Foci.cs) and is
+  // Every power (12/30; Pyre and Hoarfrost came first), four shapes, three twists: 84 mixes. A built cast is held like a focus (Systems/Casts.cs, Foci.cs) and is
   // thrown by the same code (PolarityCasterFoci.cs); the twists live in PolarityCasterTwists.cs.
   // powers: labyrinth ids. shapes: numbers read as in foci.json; a shape is known once any focus of that shape is owned.
   "powers": [
     { "id": "pyre", "word": "Fire", "text": "Fire burns what it hits." },
-    { "id": "hoarfrost", "word": "Frost", "text": "Frost chills what it hits. Hit it again before it thaws and it freezes." }
+    { "id": "hoarfrost", "word": "Frost", "text": "Frost chills what it hits. Hit it again before it thaws and it freezes." },
+    { "id": "volt", "word": "Lightning", "text": "Lightning charges what it hits." },
+    { "id": "aqua", "word": "Water", "text": "Water soaks what it hits, and lightning bites a wet foe harder. Where a Bell or a Snare breaks, friends in the splash mend a little." },
+    { "id": "thrum", "word": "Thrum", "text": "Thrum throws back what it hits." },
+    { "id": "draw", "word": "Draw", "text": "Draw opens a short well where it lands and drags loose bodies into it." },
+    { "id": "dawnlight", "word": "Dawn", "text": "Dawnlight dazzles what it hits and shows what hides." }
   ],
   "shapes": [
     { "id": "scatter", "name": "Fan", "damage": 1.1, "count": 5, "spread": 14, "range": 16, "text": "A wide, short spray. Up close, one body takes all of it." },
     { "id": "lob", "name": "Bell", "damage": 1.0, "radius": 3.0, "range": 22, "text": "A heavy arc that goes over cover and bursts where it lands." },
-    { "id": "lance", "name": "Lance", "damage": 0.95, "range": 30, "text": "One straight line through every body in it. Walls stop it." }
+    { "id": "lance", "name": "Lance", "damage": 0.95, "range": 30, "text": "One straight line through every body in it. Walls stop it." },
+    { "id": "mine", "name": "Snare", "damage": 1.2, "radius": 3.0, "count": 2, "range": 14, "text": "It waits on the ground and bursts when a foe walks in. Two at most." }
   ],
   // twists. leap: jumps from each body hit to the next nearest, "jumps" times, "keep" of the damage each jump, within
   // "range" m and never through a wall. echo: the cast goes off again from the same spot after "delay" s at "keep" of the
   // damage. drink: "refund" of the cast's cost back and "heal" health for each foe hit (three foes pay for the cast).
   "twists": [
     { "id": "leap", "name": "Leaping", "jumps": 3, "range": 7, "keep": 0.6, "text": "Each hit jumps on to the next nearest foe, three times." },
-    { "id": "echo", "name": "Echoing", "delay": 0.9, "keep": 0.7, "text": "It goes off again a moment later, from the spot where you cast it." },
+    { "id": "echo", "name": "Echoing", "delay": 0.9, "keep": 0.7, "text": "It goes off again a moment later, from the same spot." },
     { "id": "drink", "name": "Drinking", "refund": 0.4, "heal": 3, "text": "Each foe hit gives back Ramiri and a little health. Hit three and the cast pays for itself." }
   ]
 }

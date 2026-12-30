@@ -7,10 +7,10 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>Build your own casts (Oriid's card 12/29): a cast = power + shape + twist, and overpowered mixes stay in.
-/// Prototype: two powers, three shapes, three twists (data/items/casts.json [DRAFT - Claude]). A built cast is a focus the
+/// Every power (12/30), four shapes, three twists (data/items/casts.json [DRAFT - Claude]). A built cast is a focus the
 /// player made: it is held in the same slot (ws.focus.on.&lt;power&gt; = own_&lt;power&gt;), grows with use the same way and is thrown by
 /// the same code (PolarityCasterFoci.cs, twists in PolarityCasterTwists.cs). A shape is known once any focus of that shape is
-/// owned, for every buildable power; every twist is open from the start. Saved as ws.cast.shape.&lt;power&gt; and ws.cast.twist.&lt;power&gt;.</summary>
+/// owned, for every power; every twist is open from the start. Saved as ws.cast.shape.&lt;power&gt; and ws.cast.twist.&lt;power&gt;.</summary>
 public static class Casts
 {
     public const string DataPath = "res://data/items/casts.json";
@@ -49,12 +49,16 @@ public static class Casts
     public static Twist GetTwist(string id) => Twists.FirstOrDefault(t => t.Id == id);
     public static string IdOf(string power) => IdPrefix + power;
     public static bool IsBuilt(string id) => id != null && id.StartsWith(IdPrefix) && Buildable(id[IdPrefix.Length..]);
-    /// <summary>Can this power be built with (the prototype has two)?</summary>
+    /// <summary>Can this power be built with (all seven, 12/30)?</summary>
     public static bool Buildable(string power) => Powers.Any(p => p.Id == power);
 
     /// <summary>A shape is known once any focus of that shape is owned, whatever its power.</summary>
     public static bool Knows(string shape) => GetShape(shape) != null && (AllKnown || Foci.All.Values.Any(f => f.Shape == shape && Foci.Owns(f.Id)));
     public static bool AnyKnown => Shapes.Any(s => Knows(s.Id));
+
+    /// <summary>Shapes known, and a power held to throw them with, but no cast built yet: time for the card that tells the
+    /// player the page is there (CombatPromptWatch).</summary>
+    public static bool Untried => !AllKnown && AnyKnown && Powers.Any(p => Labyrinths.Holds(Foci.PolarityOf(p.Id))) && Powers.All(p => ShapeOf(p.Id) == "");
 
     public static string ShapeOf(string power) => WorldState.Get("cast.shape." + power);
     public static string TwistOf(string power) => WorldState.Get("cast.twist." + power);
@@ -102,9 +106,10 @@ public static class Casts
         var errs = new List<string>();
         if (Powers.Count == 0 || Shapes.Count == 0 || Twists.Count == 0) errs.Add("casts: needs powers, shapes and twists in " + DataPath);
         foreach (var p in Powers) if (!Foci.KnownPower(p.Id) || p.Word == "") errs.Add($"casts: power '{p.Id}' is unknown or has no word");
+        foreach (var lab in Labyrinths.All) if (!Buildable(lab.Id)) errs.Add($"casts: {lab.Id} can't be built with");
         foreach (var s in Shapes)
         {
-            if (s.Id is not ("scatter" or "lob" or "lance") || s.Name == "" || s.Text == "") errs.Add($"casts: shape '{s.Id}' is unknown or needs a name and text");
+            if (s.Id is not ("scatter" or "lob" or "lance" or "mine") || s.Name == "" || s.Text == "") errs.Add($"casts: shape '{s.Id}' is unknown or needs a name and text");
             if (!Foci.All.Values.Any(f => f.Shape == s.Id)) errs.Add($"casts: no focus teaches the shape '{s.Id}'");
         }
         foreach (var t in Twists)

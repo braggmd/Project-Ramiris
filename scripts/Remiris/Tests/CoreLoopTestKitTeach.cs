@@ -25,8 +25,8 @@ public partial class CoreLoopTest
         var noRow = KitTeaching.RowCard.Keys.Where(r => MoveList.Rows.All(x => x.Id != r)).ToList();
         var backwards = KitTeaching.After.Where(kv => KitTeaching.StageOf(kv.Value) > KitTeaching.StageOf(kv.Key)).Select(kv => kv.Key).ToList();
         int[] per = Enumerable.Range(1, KitTeaching.Stages).Select(s => KitTeaching.CardsIn(s).Count()).ToArray();
-        Check(noCard.Count == 0 && noRow.Count == 0 && backwards.Count == 0 && CombatPrompts.Text.Count == 51 && MoveList.Rows.Count == 64 && per[0] + per[1] <= 12 && per[0] <= 4,
-            "Kit teaching: every staged card and moves row exists, no move was cut (51 cards, 64 rows), and at most 12 fight cards can show before the Awakening",
+        Check(noCard.Count == 0 && noRow.Count == 0 && backwards.Count == 0 && CombatPrompts.Text.Count == 52 && MoveList.Rows.Count == 64 && per[0] + per[1] <= 12 && per[0] <= 4,
+            "Kit teaching: every staged card and moves row exists, no move was cut (52 cards, 64 rows), and at most 12 fight cards can show before the Awakening",
             $"missing cards={string.Join(",", noCard)} rows={string.Join(",", noRow)} backwards={string.Join(",", backwards)} per stage={string.Join("/", per)}", T);
 
         // ---- off outside a campaign: a test room shows every card at once, as before

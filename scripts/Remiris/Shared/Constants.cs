@@ -1172,6 +1172,9 @@ public static class Constants
     public const float PyreGroundSeconds = 4f;         // PROTOTYPE [GUESS]: and it burns this long
     public const float FocusAquaMend = 6f;            // PROTOTYPE [GUESS] 12/10: health a Tide Gourd splash gives each friend in it
     public const float FocusWellSeconds = 1.2f;       // PROTOTYPE [GUESS] 12/10: how long a Draw focus's well pulls
+    public const float BuiltThrumImpulse = 60f;       // PROTOTYPE [GUESS] 12/30: N*s a built Thrum cast throws a body with (a strong plain Thrum gives about 70)
+    public const float BuiltDrawImpulse = 30f;        // PROTOTYPE [GUESS] 12/30: N*s of the yank a built Draw well opens with
+    public const float BuiltDrawWellRadius = 4f;      // PROTOTYPE [GUESS] 12/30: reach of the short well a built Draw fan or lance opens on the first body
     public const float FocusFrostDrop = 0.3f;         // PROTOTYPE [GUESS] 12/10: how far one Hoarfrost focus hit draws a body's temperature down (chill at -0.2)
     public const float FocusFrostRadius = 1.2f;       // PROTOTYPE [GUESS] 12/10: the rime a Hoarfrost focus hit leaves round a body
     public const float FocusFrostSeconds = 2.5f;      // PROTOTYPE [GUESS] 12/10: and how long it holds the chill

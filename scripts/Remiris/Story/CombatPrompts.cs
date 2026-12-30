@@ -236,6 +236,7 @@ public partial class CombatPromptWatch : Node
         if (Engine.GetProcessFrames() % 6 != 0) return;
         if (OwnedPowers() >= 2) CombatPrompts.Show(_p, "tp_switch");
         NoteGates();
+        if (!CombatPrompts.Seen("cast_build") && Remiris.Systems.Casts.Untried) CombatPrompts.Show(_p, "cast_build");   // 12/30: the build-your-own page, once there is something to build
         if (CombatPrompts.Seen("cp_tandem_went")) CombatPrompts.Show(_p, "cp_tandem_call");
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
         {
