@@ -404,6 +404,21 @@ public partial class Blockout : Node3D
 
     /// <summary>A site: a round pad at the centre's height (raised sites get a ramp down toward the previous site), a
     /// faint edge ring, and a reset stone at the edge facing the way the player came.</summary>
+    public readonly Dictionary<string, Vector3> RampDir = new();
+    /// <summary>Where a raised site's ramp meets the ground, in the level's frame (null = the site is flat).</summary>
+    public Vector3? RampFoot(string id) => RampDir.TryGetValue(id, out var d) && Data.RoomById(id) is { } r ? r.At + d * (r.Radius + Mathf.Max(6f, (r.At.Y - _groundY) * LevelTuning.SiteRampRun)) - Vector3.Up * (r.At.Y - _groundY) : null;
+    /// <summary>12/30: toward the site before it, turned just far enough that the ramp does not start inside a neighbouring hill
+    /// (Stormheart's last two did, so from the heath nobody could walk up them).</summary>
+    Vector3 ClearRamp(BlockoutData.Room r, Vector3 dir, float run)
+    {
+        foreach (float deg in new[] { 0f, 20f, -20f, 40f, -40f, 60f, -60f, 80f, -80f, 100f })
+        {
+            var d = dir.Rotated(Vector3.Up, Mathf.DegToRad(deg)); var foot = r.At + d * (r.Radius + run);
+            if (!Data.AllRooms.Any(o => o != r && o.Open && o.At.Y - _groundY > 0.3f && ((o.At - foot) with { Y = 0f }).Length() < o.Radius + 4f)) return d;
+        }
+        return dir;
+    }
+
     void MakeSite(BlockoutData.Room r, BlockoutData.Room prev)
     {
         var node = new Node3D { Name = "Site_" + r.Id };
@@ -418,13 +433,14 @@ public partial class Blockout : Node3D
             node.AddChild(pad);
             pad.Position = new Vector3(0, -(y + 0.5f) * 0.5f + 0.0f, 0);
             float run = Mathf.Max(6f, y * LevelTuning.SiteRampRun);
-            var top = dir * (rad - 0.5f); var foot = dir * (rad + run) - Vector3.Up * y;
+            dir = ClearRamp(r, dir, run); RampDir[r.Id] = dir;
+            var top = dir * rad * Mathf.Cos(Mathf.Pi / 32f); var foot = dir * (rad + run) - Vector3.Up * y;
             Slab(node, "Ramp", top, foot, LevelTuning.SiteRampWidth, 0.6f, _floor);
         }
         var ring = new MeshInstance3D { Name = "Edge", Mesh = new TorusMesh { InnerRadius = rad - 0.15f, OuterRadius = rad + 0.15f, Rings = 48 }, MaterialOverride = _mark };
         node.AddChild(ring);
         ring.Position = Vector3.Up * 0.03f;
-        var stone = Marker("reset_" + r.Id, "reset_stone", r.Id, r.At + dir * (rad - 1f) + Vector3.Up * 0.02f, new Vector3(0.6f, 1f, 0.6f), _prop, false);
+        var stone = Marker("reset_" + r.Id, "reset_stone", r.Id, r.At + dir * (rad - 1f) + dir.Rotated(Vector3.Up, Mathf.Pi / 2f) * (y > 0.05f ? LevelTuning.SiteRampWidth * 0.5f + 0.6f : 0f) + Vector3.Up * 0.02f, new Vector3(0.6f, 1f, 0.6f), _prop, false);
         stone.AddToGroup("reset_stone");
         _exitY[r.Id] = 0f;
         _bounds[r.Id] = (r.At + new Vector3(-rad, -3f, -rad), r.At + new Vector3(rad, 30f, rad));

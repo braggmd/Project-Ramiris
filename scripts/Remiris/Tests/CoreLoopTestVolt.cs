@@ -32,6 +32,7 @@ public partial class CoreLoopTest
         vk?.Throw(vk.Order[1]); vk?.Step(0.05f);
         bool beats = vk != null && vk.Beats.Played.Contains("sv_r1") && vk.Beats.Played.Contains("sv_r3") && vk.Beats.Played.Contains("sv_r3_reset");
         vk?.Step(0.05f);
+        await VoltLinesTest(origin + new Vector3(900f, 0f, 0f));
         bool once = vk != null && vk.Beats.Played.Count(x => x == "sv_r1") == 1;
 
         // the Linesman
@@ -94,6 +95,70 @@ public partial class CoreLoopTest
         Check(water && metal && beats && once && feeds && mends && stopped && wet && frozen && dark && keeperBeats && errs.Count == 0,
             "volt: Stormheart's pools are water and its wire is metal; room scripts play once on the kit's events; the Linesman's live posts feed his ward, he mends a cut line and a hit stops the mend, wet ground carries his whip and frozen water stops it, all six dark drops the ward and opens the finisher",
             $"water={water} metal={metal} beats={beats} ({string.Join(",", vk?.Beats.Played ?? new())}) once={once} feeds={feeds} mends={mends} stopped={stopped} wet={wet} frozen={frozen} dark={dark} (fin {fin}, stunned {va.Stunned}, inOrder {va.InOrder}) keeperBeats={keeperBeats} ({string.Join(",", lf.Beats.Played)}) ward={ward != null} {wetWhy}", "volt");
+    }
+
+    /// <summary>12/30: Stormheart's sites feed the lines, three drop the fence, the rest take posts; a load keeps them; the storm goes for bare steel.</summary>
+    async Task VoltLinesTest(Vector3 origin)
+    {
+        StoryFlags.ClearPrefix("labyrinth.volt.");
+        var lvl = Blockout.Build(this, "volt", origin, null, spawnFoes: false);
+        await Frames(3);
+        var vk = (VoltKit)lvl.Kit; var va = lvl.Arena;
+        var hill = va.Centre; var space = P.GetWorld3D().DirectSpaceState;
+        bool Shut() { using var ray = PhysicsRayQueryParameters3D.Create(hill + new Vector3(5f, 1f, -26f), hill + new Vector3(5f, 1f, -12f), 1); return space.IntersectRay(ray).Count > 0; }
+        bool shut = vk.FenceUp && Shut();
+        // 12/30 bot: nobody could walk up a raised site's ramp, its top was a lip a foot too low
+        float lip = 0f; string where = ""; var open6 = lvl.Data.AllRooms.Where(x => x.Open).ToList();
+        for (int i = 1; i < open6.Count; i++)
+        {
+            var r = open6[i]; if (r.At.Y < 0.5f) continue;
+            var dir = lvl.RampDir[r.Id]; float last = float.NaN;
+            var foot = lvl.RampFoot(r.Id) ?? Vector3.Zero; if (open6.Any(o => o != r && o.At.Y > 0.3f && ((o.At - foot) with { Y = 0f }).Length() < o.Radius)) { lip = 9f; where = r.Id + " foot inside a hill"; }
+            for (float s = r.Radius + Mathf.Max(6f, r.At.Y * LevelTuning.SiteRampRun) - 1f; s > r.Radius - 2f; s -= 0.1f)
+            {
+                var at = lvl.World(r, dir * s); using var ray = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 3f, at + Vector3.Down * 20f, 1);
+                var hit = space.IntersectRay(ray); if (hit.Count == 0) { lip = 9f; where = r.Id + " no ground"; break; }
+                float y = hit["position"].AsVector3().Y; if (!float.IsNaN(last) && y - last > lip) { lip = y - last; where = $"{r.Id} at {s - r.Radius:0.0}"; }
+                last = y;
+            }
+        }
+        Check(lip < 0.12f, "volt: every raised site's ramp can be walked up, with no lip at its top", $"worst step {lip:0.00} m, {where}", "volt");
+        vk.Feet = origin; vk.Step(0.05f);
+        lvl.SetState("v3_board.done"); vk.Step(0.05f); lvl.SetState("v6_circuit.done"); vk.Step(0.05f);
+        bool two = vk.FenceUp && vk.Lines.Count == 2 && vk.Goal.Contains("2 of 3");
+        lvl.SetState("v2_switch.closed"); vk.Step(0.05f);
+        await Frames(3);
+        bool open = !vk.FenceUp && !Shut() && va.HealingSwitches == 6;
+        lvl.SetState("v4_adept.down"); vk.Step(0.05f);
+        int k = va.Taken.Count == 1 ? va.Taken.First() : -1; va.BossClose(k);
+        bool post = va.HealingSwitches == 5 && k >= 0;
+        lvl.QueueFree(); await Frames(2);
+        // a load: what was finished stands finished
+        lvl = Blockout.Build(this, "volt", origin, null, spawnFoes: false);
+        await Frames(3);
+        vk = (VoltKit)lvl.Kit; vk.Feet = origin; vk.Step(0.05f);
+        bool kept = !vk.FenceUp && vk.Lines.Count == 4 && vk.WireLive && lvl.Arena.HealingSwitches == 5 && !vk.Lines.Contains("volt_r5");
+        // the ridge: a charge from the hand runs out, three quick ones do it
+        lvl.Entered.Add("volt_r5"); vk.Feet = origin;
+        vk.Hit(Polarity.Electrostatic, vk.RidgeAt(0)); bool took = vk.RidgeSwitches[0];
+        for (int i = 0; i < 100; i++) vk.Step(0.1f);
+        bool leaks = took && !vk.RidgeSwitches[0];
+        // and a bolt brought to a foe
+        var foe = EnemyAI.Spawn(_main, "thrall", vk.RidgeAt(1) + Vector3.Up * 0.05f, 0f);
+        await Frames(2); foe.Freeze_(true);
+        vk.DebugBare = true; float hp = foe.Health.Current;
+        for (int i = 0; i < 60 && vk.FoesStruck == 0; i++) { vk.Feet = vk.RidgeAt(1) + (vk.Warned ? Vector3.Back * 5f : Vector3.Back); vk.Step(0.1f); }
+        bool struck = vk.FoesStruck == 1 && (foe.Health.IsDead || foe.Health.Current < hp) && vk.RidgeSwitches[1];
+        vk.DebugBare = false; foe.QueueFree();
+        for (int i = 0; i < 3; i++) vk.Hit(Polarity.Electrostatic, vk.RidgeAt(i));
+        vk.Step(0.05f);
+        bool quick = lvl.States.Contains("v5_switches.done") && vk.Lines.Count == 5 && vk.PostsTaken == 2;
+        lvl.QueueFree(); StoryFlags.ClearPrefix("labyrinth.volt.");
+        await Frames(2);
+        Check(shut && two && open && post && kept, "volt: a live fence stands round the Linesman's ring until any three sites are finished; a fourth takes one of his posts for good, and a load keeps what was finished",
+            $"shut={shut} two={two} open={open} post={post} kept={kept}", "volt");
+        Check(leaks && struck && quick, "volt: on the storm ridge the bolt falls where bare steel stood, on a switch or a foe; a charge from the hand leaks away, and three quick ones still do it",
+            $"leaks={leaks} struck={struck} ({vk.FoesStruck}) quick={quick}", "volt");
     }
 
     async Task HoarBeatsTests()

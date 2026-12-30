@@ -15,7 +15,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "The first polarity puzzle under pressure",
+      "goal": "Meet the scholar at the Preview Chamber under the Crucible",
       "done": [
         "scene:a2_preview_scholar"
       ]
@@ -31,5 +31,5 @@
     "main": "do",
     "evil": "do"
   },
-  "where": "w_lab_volt"
+  "where": "civic_heart"
 }

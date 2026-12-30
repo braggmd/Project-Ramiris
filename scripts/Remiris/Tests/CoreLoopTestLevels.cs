@@ -403,8 +403,15 @@ public partial class CoreLoopTest
         foreach (var k in vk.Order) vk.Throw(k);
         bool board = v.States.Contains("v3_board.done");
         vk.Feet = v.World(v.Data.RoomById("volt_r5"), Vector3.Zero); v.Track(vk.Feet.Value + Vector3.Up, 0.1f);
-        for (int i = 0; i < 40 && !v.States.Contains("v5_switches.done"); i++) vk.Step(0.5f);
-        bool ridge = v.States.Contains("v5_switches.done");
+        for (int i = 0; i < 60; i++) vk.Step(0.5f);
+        bool ridge = !v.States.Contains("v5_switches.done") && vk.RidgeSwitches.All(x => !x);   // left alone, the sky never does it for you
+        vk.DebugBare = true;
+        for (int k = 0; k < 3; k++)
+        {   // steel out beside each switch until the ground lights, then away
+            for (int i = 0; i < 80 && !vk.RidgeSwitches[k]; i++) { vk.Feet = vk.RidgeAt(k) + Vector3.Back * (vk.Warned ? 4f : 1f); vk.Step(0.1f); }
+        }
+        vk.DebugBare = false;
+        ridge &= v.States.Contains("v5_switches.done") && vk.StrikesTaken == 0 && vk.Lured >= 3;
         // the circuit: hold break 0 with Volt for 4 s, leave break 1 early (drops), then Aqua's wet bridge carries it
         var r6 = v.Data.RoomById("volt_r6");
         var breaks = vk.Pieces.Where(p => p.Kind == "circuit_break").Select(p => p.At).ToList();

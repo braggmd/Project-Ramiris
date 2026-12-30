@@ -337,6 +337,7 @@ public partial class Campaign : Node3D
         ["a2_winter_rook"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_tovik"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_crane_runner"] = (null, (c, g) => c.CraneYard(g)),
+        [ChamberTalk] = ((c, g) => c.ChamberOpens(g), (c, g) => c.ChamberTrial(g)),   // 12/30: the Preview Chamber (CampaignChamber.cs)
         [SpineTalk] = ((c, g) => c.SpineOpens(g), (c, g) => c.SpineHold(g)),   // 12/30: the road below the gate (CampaignSpine.cs)
         ["a3_scout_groves"] = (null, (c, g) => c.ScoutFight(g)),   // read-through 12/10: the scouts on the roads to Kaelin and Lirael (pacing fix P1)
         ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
@@ -392,6 +393,7 @@ public partial class Campaign : Node3D
         bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04") || Sliced(route)) StoryFlags.Set("aging.teen");    // the years are behind
         if (Sliced(route) && Past("q_lab_pyre")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
+        if (route == SliceNextRoute && Past("q_lab_volt")) { int volt = System.Array.FindIndex(Labyrinths.All, l => l.Id == "volt"); StoryFlags.Set(FlagTrial + volt); Labyrinths.ClearTrial(volt); }
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (route == SliceNextRoute && Past("q_main_ch4_oath") && !StoryFlags.Has("scene.vf_oath")) foreach (var f in new[] { "scene.vf_oath", "veiled_flame.sworn", "quest.faction_veiled_flame.oath", "flame.armor.yours" }) StoryFlags.Set(f);
         if (Past("q_main_ch1_writ")) StoryFlags.Set(StoryChapters.FlagRemember);   // 12/13: a start past Chapter 1 (a chapter jump) has had the dream
@@ -1509,13 +1511,13 @@ public partial class Campaign : Node3D
         if (first != null) _kid.GlobalPosition = level.Entry(first.Id);
         _kid.Velocity = Vector3.Zero;
         Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth " + lab.Id);
-        bool granted = false;
+        bool granted = false; string goal;
         if (level.Kit is Remiris.Levels.PyreKit pyre) pyre.SourceTook += () => granted = true;
         var (keeperAt, _) = level.KeeperSpot;
-        Objective = $"{StoryDraft.Trials[i]}: find the flame, then the way through";
+        Objective = $"{StoryDraft.Trials[i]}: {StoryDraft.LabFind(lab.Id)}, then the way through";
         while (Alive(g) && IsInstanceValid(level))
         {
-            if (_skip) { _skip = false; granted = true; _kid.GlobalPosition = keeperAt + level.GlobalBasis * new Vector3(0f, 0.5f, -10f); _kid.Velocity = Vector3.Zero; }   // 12/16: on the entry side, as a walk in arrives (the far side is outside the Rime Bride's round hall: the skip dropped the player down the shaft's outside)
+            if (_skip) { _skip = false; granted = true; (level.Kit as Remiris.Levels.VoltKit)?.DropFence(); _kid.GlobalPosition = keeperAt + level.GlobalBasis * new Vector3(0f, 0.5f, -10f); _kid.Velocity = Vector3.Zero; }   // 12/16: on the entry side, as a walk in arrives (the far side is outside the Rime Bride's round hall: the skip dropped the player down the shaft's outside)
             if (!StoryFlags.Has(FlagTrial + i) && (granted || StoryFlags.Has("power." + lab.Id)))
             {   // the power is taken inside the labyrinth
                 StoryFlags.Set(FlagTrial + i);
@@ -1524,6 +1526,7 @@ public partial class Campaign : Node3D
                 await PowerCard(g, i);
                 Objective = $"{StoryDraft.Trials[i]}: find the way through";
             }
+            if (StoryFlags.Has(FlagTrial + i) && level.Kit is Remiris.Levels.SiteKit { Goal.Length: > 0 } sk && Objective != (goal = $"{StoryDraft.Trials[i]}: {sk.Goal}")) Objective = goal;
             if (StoryFlags.Has(FlagTrial + i) && Flat(keeperAt - _kid.GlobalPosition) <= 14f && Mathf.Abs(keeperAt.Y - _kid.GlobalPosition.Y) < 6f) break;
             await Frame();
         }

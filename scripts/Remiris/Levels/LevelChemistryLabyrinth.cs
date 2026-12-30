@@ -201,17 +201,16 @@ public partial class LevelChemistry
         var r5 = Level.Data.RoomById("volt_r5");
         var o = Level.Data.AllRooms.SelectMany(r => r.Objects).FirstOrDefault(x => x.Id == "v5_strikes");
         if (r5 == null || o == null || !Level.Entered.Contains("volt_r5")) return;
-        int spots = (int)o.Num("spots", 8f); float beat = o.Num("beatSeconds", 2f);
-        Vector3 Spot(int i) => Level.World(r5, new Vector3(i % 2 == 0 ? -3f : 3f, 0, -r5.Radius * 0.8f + i * (r5.Radius * 1.6f / Mathf.Max(1, spots - 1))));
-        if (!_hummed && k.BeatT >= beat * 0.6f)
+        float beat = o.Num("beatSeconds", 2f);
+        if (!_hummed && k.Warned)
         {
             _hummed = true;
-            ElementWorld.StormWarn(Spot((k.Strike + 1 + spots) % spots) + Vector3.Up * 0.05f, beat * 0.4f);
+            ElementWorld.StormWarn(k.NextAt + Vector3.Up * 0.05f, beat * 0.4f);
         }
         if (k.Strike != _stormWas && k.Strike >= 0)
         {
             _stormWas = k.Strike; _hummed = false;
-            var at = Spot(k.Strike) + Vector3.Up * 0.05f;
+            var at = k.StrikeAt + Vector3.Up * 0.05f;
             ElementWorld.ApplyStimulusAt(at, Stimulus.Shock, 1.5f, 1.5f, Level);
             ElementWorld.ApplyStimulusAt(at, Stimulus.Heat, 1.2f, 0.8f, Level);
         }

@@ -195,7 +195,7 @@ public partial class LinesmanFight : Node
         int best = -1; float bd = float.MaxValue;
         for (int i = 0; i < Arena.Switches.Count; i++)
         {
-            if (Arena.Switches[i] == KeeperArena.Hold.Boss) continue;
+            if (Arena.Switches[i] == KeeperArena.Hold.Boss || Arena.Taken.Contains(i)) continue;
             float dd = Arena.SwitchAt(i).DistanceTo(Body.GlobalPosition);
             if (dd < bd) { bd = dd; best = i; }
         }

@@ -1496,6 +1496,22 @@ public static class Constants
     public const float ChargePace = 0.9f, ChargeStay = 6f;                             // times its chase speed; s they stay in sight once it is won
     public const int ChargeWhole = 70, ChargeTrust = 4;                                // % left that counts as whole; trust it earns with a companion
 
+
+    // ---- 12/30: Stormheart's lines, fence and lightning (Levels/VoltLines.cs)
+    public const int VoltLinesNeeded = 3;                                // PROTOTYPE finished sites that drop the fence (of five)
+    public const float VoltFenceRadius = 20.5f;                          // PROTOTYPE m: between the Linesman's posts and the edge of his hill
+    public const float VoltBareSeconds = 2.5f;                           // PROTOTYPE s a swung blade stays bare to the sky
+    public const float VoltStrikeReach = 2.2f, VoltStrikeHurt = 18f, VoltStrikeFoe = 60f;   // PROTOTYPE m from the bolt; what it does to the player and to a foe
+    public const float VoltHandCharge = 8f;                              // PROTOTYPE s a ridge switch keeps a charge from the hand
+    // ---- 12/30: the Preview Chamber under the Crucible (Levels/CrucibleChamber.cs)
+    public const float ChamberCarry = 12f, ChamberLoad = 0.8f, ChamberLoadWet = 1.6f, ChamberHitLoses = 3f;   // PROTOTYPE s a plate's sign stays in the hands; s to load, dry and under water; s a blow costs
+    public const float ChamberReach = 2.6f, ChamberCastReach = 2.4f, ChamberPostHold = 20f;                   // PROTOTYPE m to give by hand, m from a cast's end, s a door post keeps a sign
+    public const float ChamberWaterPer = 0.24f, ChamberRise = 0.06f, ChamberDrain = 0.12f;                   // PROTOTYPE m of water for each open vent, m/s up and down
+    public const float ChamberDoorWater = 0.3f, ChamberWade = 0.45f, ChamberWadeSpeed = 0.72f, ChamberIsleHigh = 0.95f;   // PROTOTYPE m the door still folds in, m that slows a walker, x pace, m of the dry island
+    public const int ChamberHunterCap = 3;                                                                    // PROTOTYPE pack hunters up at once
+    public const float ChamberHunterEvery = 6f, ChamberHunterBlow = 0.5f, ChamberHunterHealth = 0.7f;         // PROTOTYPE s between hunters, from all the open vents in turn; x blow; x health
+    public const float ChamberWardenAfter = 7f, ChamberWardenBlow = 0.7f, ChamberWardenHealth = 1f;         // PROTOTYPE s from the third vent shut to the Warden
+    public const float ChamberBurstReach = 4f, ChamberBurstHurt = 160f, ChamberBurstSelf = 22f;               // PROTOTYPE m and damage of a vent given its opposite
     // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once
     public const float SpineCartHits = 100f, SpineCartEvery = 14f, SpineCartPace = 1.9f;   // PROTOTYPE a cart's strength, s between carts, m/s
