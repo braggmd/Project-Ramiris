@@ -141,7 +141,7 @@ public partial class CoreLoopTest
             var act2 = QuestData.LoadRoute(Campaign.Act2Route, errs, null)?.Quests.ToList() ?? new List<string>();
             var next = QuestData.LoadRoute(Campaign.SliceNextRoute, errs, null)?.Quests.ToList() ?? new List<string>();
             var ring = QuestData.LoadRoute(Campaign.SliceRingRoute, errs, null)?.Quests.ToList() ?? new List<string>();
-            bool order = act2.IndexOf("q_main_ch3_market") == act2.IndexOf("q_main_ch3_orders") + 1 && next.Take(ring.Count).SequenceEqual(ring) && next[^1] == "q_main_ch3_market" && next.Contains(Campaign.SliceNextFrom);
+            bool order = act2.IndexOf("q_main_ch3_market") == act2.IndexOf("q_main_ch3_orders") + 1 && next.Take(ring.Count).SequenceEqual(ring) && next.IndexOf("q_main_ch3_market") == next.IndexOf("q_main_ch3_orders") + 1 && next.Contains(Campaign.SliceNextFrom);
             Check(before == 0 && after == 3 && walked.Contains("decoy") && !walked.Contains("held") && sworn.Contains("held") && !sworn.Contains("decoy") && order && errs.Count == 0,
                 "market quest: the houses wake once Joan has told the rule; a sworn player can use the writ, one who walked out can have a bell rung; it follows the winter writ", $"open {before}->{after} walked={string.Join(",", walked)} sworn={string.Join(",", sworn)} order={order} errs={string.Join(";", errs.Take(3))}", "market");
 

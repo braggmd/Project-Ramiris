@@ -66,6 +66,19 @@
       "alts": [
         {
           "need": [
+            "scene.ch3_market_book",
+            "!origin.family"
+          ],
+          "line": "The note is pinned to the house door with a fish-hook. Whoever raised you, for the Shepherd's map, the one out of the buyer's book. Tonight, at the cold door. Come alone, and come without the grey cloak."
+        },
+        {
+          "need": [
+            "scene.ch3_market_book"
+          ],
+          "line": "The note is pinned to the house door with a fish-hook. Your parent for the Shepherd's map, the one out of the buyer's book. Tonight, at the cold door. Come alone, and come without the grey cloak."
+        },
+        {
+          "need": [
             "!origin.family"
           ],
           "line": "The note is pinned to the house door with a fish-hook. Whoever raised you, for the Shepherd's map. Tonight, at the cold door. Come alone, and come without the grey cloak."
@@ -88,7 +101,7 @@
     {
       "id": "rescue",
       "who": "Narration",
-      "line": "The cold door is guarded by two thralls and a man with a lamp. You go in anyway."
+      "line": "You leave the map on the table and take your coat. Past the Veinworks there's one set of cart tracks in the snow, and they stop at a hill with a door in its side."
     },
     {
       "id": "deal",

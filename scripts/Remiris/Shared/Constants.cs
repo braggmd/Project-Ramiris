@@ -1431,6 +1431,13 @@ public static class Constants
     // 12/30: the street duels (Levels/StreetDuels.cs)
     public const int DuelCrewStrikes = 5; public const float DuelStrikeGap = 1f;   // PROTOTYPE: a blade that slips in a duel is shouted at; this many blows on the crew (this many s apart) and they all come in
     public const float DuelWake = 45f, DuelSleep = 70f, DuelCallReach = 4.5f, DuelVoidPast = 14f;   // PROTOTYPE m: they stand about this near; gone this far; called out from; this far past the ring is walking away
+    // 12/30: the hill with the cold door (Levels/BreakInCold.cs)
+    public const float ColdBrazierReach = 1.9f, ColdSmotherHold = 1.4f;   // PROTOTYPE m, s of holding Use to put a brazier out
+    public const float ColdBrazierLight = 7f;            // PROTOTYPE m of light a brazier gives the keepers
+    public const float ColdNoticeSeconds = 3f;           // PROTOTYPE s before a keeper feels that a fire has gone out
+    public const float ColdRelightReach = 1.8f, ColdRelightSeconds = 3f;   // PROTOTYPE m, s to light it again
+    public const float ColdMeltSeconds = 3f;             // PROTOTYPE s from tipped coals to a melted pen: time to get out of the way
+    public const float ColdFollowGap = 1.8f, ColdFollowSpeed = 4.6f;     // PROTOTYPE m, m/s: the one you came for, behind you
     public const float BreakInFloorLift = 0f;           // PROTOTYPE m: the building's floor over the street
     public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
     public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring

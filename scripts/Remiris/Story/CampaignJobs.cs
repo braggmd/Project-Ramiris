@@ -56,10 +56,12 @@ public partial class Campaign
     void JobsTick()
     {
         if (_jobBack || _kid == null || !IsInstanceValid(_kid)) return;
+        WadeGone();
         if (CurrentJob is { } b)
         {
             if (!IsInstanceValid(b)) { CurrentJob = null; CurrentBreakIn = null; return; }
             if (_died) { JobRetry(_gen, b); return; }
+            if (b.D.Id == "cold_pens" && b.Reached) WadeOnTheHill(b);
             if (b.Finished) { JobWon(b); return; }
             if (Fighting || Talking || !WorldHere() || DuelOn && !AtWork(b) || Flat(_kid.GlobalPosition - b.GlobalPosition) > Constants.JobSleepReach) LeaveJob();
             else if (!b.Inside && !b.Foes.Any(BreakIn.Hunts) && NearestJob() is { } nearer && nearer != b) LeaveJob();   // two stand within a street of each other: the nearer one is awake
@@ -82,6 +84,33 @@ public partial class Campaign
             string arrive = ((_jobHinted.Add(next.D.Id) ? next.D.Hint + " " : "") + next.ArriveLine()).Trim();
             if (arrive.Length > 0) Say(arrive);
         }
+    }
+
+    /// <summary>12/30: once they are cut loose, Wade stands on top of the hill (Katrina's talk: "I saw him there at the cold door"). He
+    /// never speaks, and he raises no alarm.</summary>
+    Node3D _hillWade; bool _wadeTold;
+    public bool WadeSeen => _wadeTold;
+    void WadeOnTheHill(BreakIn b)
+    {
+        if (_hillWade == null || !IsInstanceValid(_hillWade))
+        {
+            if (Stand("wade") is not { } w) return;
+            _hillWade = w; _wadeTold = false;
+            w.GlobalPosition = b.W(new Vector3(0f, b.D.Height + 0.02f, -9f));
+        }
+        var to = _kid.GlobalPosition - _hillWade.GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() > 1f) _hillWade.LookAt(_hillWade.GlobalPosition + (_wadeTold ? -to : to), Vector3.Up);
+        if (!b.Inside && !_wadeTold) { _wadeTold = true; Say(StoryDraft.ColdWade); }
+    }
+    void WadeGone()
+    {
+        if (_hillWade == null) return;
+        if (IsInstanceValid(_hillWade))
+        {
+            if (CurrentJob is { } b && IsInstanceValid(b) && b.D.Id == "cold_pens" || Flat(_kid.GlobalPosition - _hillWade.GlobalPosition) < 45f) return;
+            Speakers.Remove(_hillWade); _hillWade.QueueFree();
+        }
+        _hillWade = null;
     }
 
     /// <summary>Walked off, or the story wants the player: the place settles and starts fresh next time.</summary>
@@ -112,7 +141,7 @@ public partial class Campaign
         StoryFlags.Set($"breakin.{id}.done");
         StoryFlags.Set($"breakin.{id}." + (b.Seen ? "loud" : "ghost"));
         Deeds.Note("breakin_" + id, b.D.District, b.Seen || b.WatchHolds ? Deeds.Know.Known : Deeds.Know.Secret);
-        Purse.Earn(b.D.Pay, "job " + id);
+        if (b.D.Pay > 0) Purse.Earn(b.D.Pay, "job " + id);
         JobsPlayed++;
         GD.Print($"[break-in] {id} way={b.WayIn} seen={b.Seen} down={b.Down}/{b.Foes.Count} bell={(b.RopeCut ? "cut" : b.RungBy)} beast={b.BeastLoose}");
         foreach (var f in JobGives.GetValueOrDefault(id, System.Array.Empty<string>())) StoryFlags.Set(f);
@@ -126,11 +155,12 @@ public partial class Campaign
     bool JobCheck(string check) => JobQuestOf(check) is { } q && WorldHere() && BreakIn.Of(q.Final) != null;
 
     /// <summary>A quest that waits on a house, the houses that bear on it, and what the player is told while it waits.</summary>
-    public sealed record JobQuest(string Final, string[] Houses, System.Func<int, string> Left);
+    public sealed record JobQuest(string Quest, string Final, string[] Houses, System.Func<int, string> Left);
     public static readonly JobQuest[] JobQuests =
     {
-        new("tally_house", new[] { "weigh_house", "dye_yard", "pens", "tally_house" }, StoryDraft.JobsLeft),
-        new("buyers_rooms", new[] { "horn_loft", "toll_house", "buyers_rooms" }, StoryDraft.MarketLeft),
+        new("q_tally_house", "tally_house", new[] { "weigh_house", "dye_yard", "pens", "tally_house" }, StoryDraft.JobsLeft),
+        new("q_main_ch3_market", "buyers_rooms", new[] { "horn_loft", "toll_house", "buyers_rooms" }, StoryDraft.MarketLeft),
+        new("q_main_sc_2_11", "cold_pens", new[] { "cold_pens" }, StoryDraft.ColdLeft),
     };
     static JobQuest JobQuestOf(string check) => JobQuests.FirstOrDefault(q => check.Contains($"breakin.{q.Final}.done"));
     /// <summary>What a robbed house leaves true, besides its own flags.</summary>

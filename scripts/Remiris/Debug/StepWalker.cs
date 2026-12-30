@@ -68,7 +68,12 @@ public sealed class StepWalker
     {
         var walk = b.D.Ways.First(x => x.Id == way).Walk;
         if (walk.Any(s => s.Act == "climb")) return null;
-        return new StepWalker(walk.AsEnumerable().Reverse().Select(s => (b.W(s.At), s.Act == "open" ? "duck" : s.Act is "via" or "duck" ? s.Act : ""))) { _in = b, Sneak = true };
+        var back = walk.AsEnumerable().Reverse().Select(s => (b.W(s.At), s.Act == "open" ? "duck" : s.Act is "via" or "duck" ? s.Act : "")).ToList();
+        int gate = back.Count - 1 - walk.FindIndex(s => s.Act == "open");   // in by another way: this one is still shut, and opens from the inside too
+        if (gate > 0 && gate < back.Count && !b.Barriers.Any(x => x.Open && b.W(x.Def.At).DistanceTo(back[gate].Item1) < 2.5f)) back[gate - 1] = (back[gate - 1].Item1, "open");
+        var w = new StepWalker(back) { _in = b, Sneak = true };
+        w.ActDone = act => act != "open" || b.Barriers.All(x => x.Open || x.Def.At.DistanceTo(b.ToLocal(w.Steps[w.At].At)) > 3f);
+        return w;
     }
 
     public string Where(PlayerController p) => Done ? "done" : $"step {At + 1}/{Steps.Count} '{Steps[At].Act}' gap={(Steps[At].At - p.GlobalPosition).Snapped(0.1f)}";

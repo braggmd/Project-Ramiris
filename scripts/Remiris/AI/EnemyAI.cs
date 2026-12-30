@@ -53,6 +53,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public event Action<EnemyAI, FoeMove, Node3D, bool> OnMoveHit;
     /// <summary>Added to the steering goal each physics step (a Skirler's erratic darts).</summary>
     public Vector3 SteerAdd;
+    /// <summary>12/30: a beast the Cult has caught and not yet corrupted: nothing keeps it off cultists.</summary>
+    public bool Unturned;
+    /// <summary>12/30: asleep in the cold (Levels/BreakInCold.cs): nobody's quarry until it wakes.</summary>
+    public bool Asleep;
     /// <summary>A Cult human (cultist, handler): corrupted beasts and thralls never turn on it (Oriid 12/04).</summary>
     public bool CultKin => Def != null && !Def.IsThrall && Def.Id is "cultist" or "handler" && !(Tag ?? "").Contains("raider") && !(Tag ?? "").Contains("guard");
     /// <summary>When above 0, replaces the body's acceleration (a Hulk's charge launches hard).</summary>
@@ -705,6 +709,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (Unleashed) WorldRamTick(d);   // v9 world chemistry (OPTION): a rampaging Hulk smashes the structures it charges into
             if (Unleashed && Errand is null && RampageTick(d, sf)) { UpdateLook(); return; }
         }
+        else if (Unturned && Unleashed && !Asleep && Errand is null && RampageTick(d, sf)) { UpdateLook(); return; }   // 12/30: a stolen beast out of its pen goes for the nearest body
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
         if (DuelTick(d)) { UpdateLook(); return; }   // 12/30: an elite behind its guard (EnemyAIDuellist.cs)
@@ -885,7 +890,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Target != null && IsInstanceValid(Target.Body) && !Blind && !Target.Hidden)
         { float k = Flat(Target.Body.GlobalPosition - GlobalPosition).Length(); if (k < bd) { bd = k; best = Target.Body; } }
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
-            if (n is EnemyAI e && e != this && IsInstanceValid(e) && e.State != AiState.Dead && !e.Dormant && !e.CultKin)   // Oriid 12/04: the Cult's corruption keeps its beasts off cultists
+            if (n is EnemyAI e && e != this && IsInstanceValid(e) && e.State != AiState.Dead && !e.Dormant && !e.Asleep && (!e.CultKin || Unturned))   // Oriid 12/04: the Cult's corruption keeps its beasts off cultists
             { float k = Flat(e.GlobalPosition - GlobalPosition).Length(); if (k < bd) { bd = k; best = e; bestE = e; } }
         RampageTarget = best;
         if (best == null) return false;

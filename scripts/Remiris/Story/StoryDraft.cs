@@ -132,6 +132,7 @@ public static class StoryDraft
         ["quest.choose"] = new("Your Choice", "Which way does this go?"),
         ["slice.end_sworn"] = new("Sworn", "The side door shuts behind you without a sound. The city is asleep under the hill, and not one lamp down there knows your name. You are its business now, and it is yours. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
+        ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
         ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
@@ -296,8 +297,25 @@ public static class StoryDraft
     public static string MarketLeft(int open) => "Take the buyer's book. " + (Remiris.Levels.BreakIn.SquadLeft("dust") == 0 ? "The squad is beaten."
         : Remiris.Core.StoryFlags.Has("squad.dust.held." + Remiris.Levels.BreakIn.SquadAt("dust")) ? "The watch is keeping the squad out of his street."
         : $"The squad is at {Remiris.Levels.BreakIn.Get(Remiris.Levels.BreakIn.SquadAt("dust"))?.Name.ToLowerInvariant()}.");
+    // [DRAFT - Claude] 12/30, Chapter 3: the hill with the cold door (Levels/BreakInCold.cs)
+    public const string BreakInIce = "Hold to chip the ice away (quiet)";
+    public const string BrazierSmother = "Hold to smother the coals (quiet)";
+    public const string BrazierOut = "The fire goes out, and the cold comes in. One of the keepers won't stand for that.";
+    public const string BrazierTipped = "The coals roll up against the ice. It won't last long.";
+    public const string BrazierSpilt = "The coals scatter and die on the stone.";
+    public const string ColdInside = "Beasts are asleep in the ice. The cold keeps them that way. A chalk ring marks the one that is already the Shepherd's.";
+    public const string SleeperWoke = "It's awake, and it remembers who put it in there. Don't be the closest one.";
+    public const string SleeperTurned = "The chalked one is awake. It walks past the keepers as if they weren't there.";
+    public const string SleeperDown = "The frost takes hold. It folds up where it stands and goes back to sleep.";
+    public const string ColdWade = "Wade is standing on top of the hill. He looks at who you have with you, and then he turns his back so he won't have seen it.";
+    public static string ColdLeft(int open) => "Go past the Veinworks to the hill with the cold door, and get them out.";
+    public static string ColdWon => (Flag("origin.family") ? "Your parent" : "The one who raised you")
+        + " doesn't let go of your sleeve until the streets start. Up on the hill a big man in black plate watches you both leave. He could have stopped you.";
+    static bool Flag(string f) => Remiris.Core.StoryFlags.Has(f);
+
     public static string JobWon(string id) => id switch
     {
+        "cold_pens" => ColdWon,
         "horn_loft" => "{n} marks, and sixty pairs of horns with the Clans' marks still burned into them. Somebody out in the Reach will want those back.",
         "toll_house" => "{n} marks and the road seals. The map with them shows which stones on the north road are still safe to pass.",
         "buyers_rooms" => "{n} marks and the buyer's book. Every horn in it stands next to the name of a road.",

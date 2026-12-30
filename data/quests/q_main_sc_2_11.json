@@ -1,4 +1,4 @@
-// [DRAFT - Claude] sc_2_11, Talk, The household. From the Act scene breakdown.
+// [DRAFT - Claude] sc_2_11, The household. From the Act scene breakdown. 12/30: refusing the deal is played (Levels/BreakInCold.cs); the other answers go straight on.
 {
   "id": "q_main_sc_2_11",
   "draft": true,
@@ -16,9 +16,23 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "A parent or companion is endangered on purpose. Wade is reported at the Shepherd's side",
+      "goal": "Somebody has left a note on your door.",
       "done": [
-        "scene:a2_who_you_house",
+        "scene:a2_who_you_house"
+      ]
+    },
+    {
+      "id": "cold",
+      "goal": "Get them out of the hill with the cold door, past the Veinworks.",
+      "done": [
+        "breakin.cold_pens.done|house.ransom_paid|house.traded_lead|house.traded_family"
+      ],
+      "where": "cold_pens"
+    },
+    {
+      "id": "after",
+      "goal": "Find Katrina. She has heard something about Wade.",
+      "done": [
         "scene:a2_katrina_rumor"
       ]
     }

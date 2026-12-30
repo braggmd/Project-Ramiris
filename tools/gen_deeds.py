@@ -126,6 +126,15 @@ KINDS = {
         "pair": [["Is the north road open?", "It is if nobody can prove it's shut."]],
         "old": ["We had salt all week. I still thank you for that when I cook."],
     },
+    "breakin_cold_pens": {
+        "bad": False, "opinion": 3, "nerves": 2, "city": False,
+        "known": ["You went into that hill for one of your own and you came out with them. I'd want you living on my street.", "I saw the tracks. Two sets going in, and yours was the only one that came out holding somebody up."],
+        "guardKnown": ["There's a hill on my round I've been told not to look at. I hear you looked at it."],
+        "secret": ["The carts that go out to the hill came back empty today. The men with them looked worse than the horses.", "Something got loose behind the Veinworks last night. We could hear it from the pump."],
+        "guardSecret": ["Somebody opened that hill from the inside. I don't know what was in there, and I've asked to not be told."],
+        "pair": [["Did you hear it last night?", "I heard it. I put the cupboard against the door."]],
+        "old": ["Nobody's carts go out to the hill now. The snow's covered the ruts."],
+    },
     "breakin_buyers_rooms": {
         "bad": False, "opinion": 3, "nerves": 0, "city": False,
         "known": ["You walked off with the buyer's own book. He's been in the street all morning asking who can write.", "So it was you who got into the buyer's house. I sweep that step. I'd have left you the key."],

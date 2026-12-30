@@ -776,6 +776,17 @@
    }
   },
   {
+   "id": "cold_pens",
+   "name": "The hill with the cold door",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The Shepherd keeps his beasts asleep in here until he has time to break them. It has to stay cold, so nobody who works here is ever warm.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.cold_pens>=seen"
+   }
+  },
+  {
    "id": "horn_loft",
    "name": "The horn yard",
    "kind": "street",

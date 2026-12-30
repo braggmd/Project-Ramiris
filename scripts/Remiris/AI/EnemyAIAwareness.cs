@@ -209,6 +209,8 @@ public partial class EnemyAI
         Health.OnDamaged += (amt, _) => { if (amt > 0f) Errand = null; };
     }
     public void DropErrand() => Errand = null;
+    /// <summary>12/30: the errand is done: calm again, and back to its beat.</summary>
+    public void ReturnToPost() { Errand = null; if (!Hunting && !Health.IsDead) Enter(AiState.GiveUp); }
     bool ErrandTick(float sf)
     {
         if (Errand is not { } at || State is AiState.Stunned or AiState.Staggered or AiState.Dead) return false;
