@@ -1371,7 +1371,17 @@ public static class Constants
     public const float StreetWarnReach = 20f;           // PROTOTYPE m: the watch at a shut district speaks up this near
     public const float StreetGateOutside = 40f;         // PROTOTYPE m: a shut gate lifts for someone this near on its far side
     public const float StreetGuardHealth = 4f;          // PROTOTYPE x a robed cultist's health: the watch duels (posture bar) and is no easy beating
-    public const float StreetLeadHealth = 2.5f;         // PROTOTYPE x: a raider crew's lead, who duels too
+    public const float StreetLeadHealth = 5f;           // PROTOTYPE x (12/30, was 2.5): a raider crew's lead, who duels too
+    // 12/30: how an elite duels (AI/EnemyAIDuellist.cs)
+    public const int DuelRunBlows = 2, DuelAnswerAfter = 2;      // PROTOTYPE: blows in a row before the guard goes up; blows into it before it answers
+    public const float DuelRunGap = 1.3f;              // PROTOTYPE s between blows that still count as one run
+    public const float DuelGuardSeconds = 1.3f, DuelGuardAgain = 1.6f;   // PROTOTYPE s: how long it holds; before it can guard again
+    public const float DuelGuardThrough = 0.12f, DuelGuardPosture = 0.35f;   // PROTOTYPE x: a blade's damage and posture through the raised guard
+    public const float DuelWardenPosture = 0.6f;       // PROTOTYPE x: how fast a Warden's break bar fills (one parry and a string broke it)
+    public const float DuelGuardArc = 0.1f;            // PROTOTYPE dot: in front of it (a little under a half circle)
+    public const float DuelAnswerWindup = 0.8f;        // PROTOTYPE x its windup: the answer comes a little quicker, still a readable tell
+    public const float StreetLeadPoise = 20f, StreetLeadPostureTaken = 0.7f;   // PROTOTYPE (12/30): what it takes to flinch one, and how fast its guard goes
+    public const float StreetLeadSpeed = 1.15f, StreetLeadBlow = 1.6f;   // PROTOTYPE x (12/30): and moves and hits like somebody who has done it before
     public const float StreetGuardAnger = 45f;          // PROTOTYPE s a struck post keeps after the player
     public const float WorldStreetHalf = 10f;           // PROTOTYPE m: half the width of a high street from the Ring to an outer district (houses stand past it)
     public const float WorldCitadelHillRadius = 95f;    // m: the Citadel hill's cylinder (RegionKit builds it this size)
@@ -1408,6 +1418,18 @@ public static class Constants
     public const float BreakInEyeRise = 0.9f;           // m: an eye's middle over its body's foot, where casts and leaps aim on any body
     public const float BreakInEyePrompt = 9f;           // PROTOTYPE m: the lock says what it wants from this near
     public const float BreakInCastShows = 1f;           // PROTOTYPE s: this long after a cast the player is no passer-by
+    // 12/30: the jobs' rules (Levels/BreakInRules.cs, Story/CampaignJobs.cs)
+    public const float JobWakeReach = 48f, JobSleepReach = 74f;   // PROTOTYPE m: a job's people step in this near, and settle this far off
+    public const float JobClearOut = 14f;              // PROTOTYPE m past the walls: out of a house that has to be left with the goods
+    public const float BellReach = 1.9f, BellRingReach = 1.7f;    // PROTOTYPE m: the player at the rope; a guard at the rope
+    public const float BellCutHold = 1.8f;             // PROTOTYPE s of holding Use to cut the rope quietly
+    public const float BellRunDelay = 2.5f;            // PROTOTYPE s of being hunted before a guard thinks of the bell
+    public const float BellRunAgain = 7f, BellRunGiveUp = 14f;    // PROTOTYPE s: before the next one tries; one who can't get there stops trying
+    public const float BellAnswerSeconds = 6f;         // PROTOTYPE s from the bell to the squad in the street
+    public const float CoatReach = 1.6f, CoatKnownReach = 5f;     // PROTOTYPE m: to put a coat on; how close someone who knows the crew has to be
+    // 12/30: the street duels (Levels/StreetDuels.cs)
+    public const int DuelCrewStrikes = 5; public const float DuelStrikeGap = 1f;   // PROTOTYPE: a blade that slips in a duel is shouted at; this many blows on the crew (this many s apart) and they all come in
+    public const float DuelWake = 45f, DuelSleep = 70f, DuelCallReach = 4.5f, DuelVoidPast = 14f;   // PROTOTYPE m: they stand about this near; gone this far; called out from; this far past the ring is walking away
     public const float BreakInFloorLift = 0f;           // PROTOTYPE m: the building's floor over the street
     public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
     public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring
@@ -1524,7 +1546,7 @@ public static class Constants
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
     public const float EliteFlinchCooldown = 2.5f;     // PROTOTYPE (12/10): s before a posture elite can be flinched out of a windup again
-    public const float WardenGrownDamageMult = 0.6f;  // PROTOTYPE (12/10): the grown player's weapon damage on a Warden (its health stays for the child's Prologue)
+    public const float WardenGrownDamageMult = 0.45f;  // PROTOTYPE (12/30, was 0.6; 12/10): the grown player's weapon damage on a Warden (its health stays for the child's Prologue)
     public const float WardenPoise = 20f;              // PROTOTYPE (12/10, was 14): the hit that flinches a Warden's windup (a string's light steps don't; a heavy does)
     public const float EliteParryStagger = 0.6f;       // PROTOTYPE (12/10): s a grown player's parry reels a posture elite (fodder keep StealthTuning.ParryStagger 1.5 s)
     public const float PostureParryShare = 0.4f;       // PROTOTYPE [GUESS]: share of max posture a parry deals

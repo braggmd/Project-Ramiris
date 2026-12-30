@@ -14,7 +14,9 @@ namespace Remiris.Debugging;
 /// story's mark on foot through the streets, takes a break-in by one of its ways with the player's own buttons, leaves
 /// people who have not noticed it alone, and fights whoever hunts it. It writes down where it stuck, how long each walk
 /// took, and how each break-in went. The labyrinth's puzzle rooms are still skipped (its fights are not).
-///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane] [--slice-patient] [--slice-morning]</summary>
+///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane] [--slice-duels] [--slice-patient] [--slice-morning]
+/// 12/30: it robs the jobs in the order the story marks them (the small houses, then the Counting house) and, with --slice-duels,
+/// calls out the three named fighters.</summary>
 public sealed partial class FightBot
 {
     public bool Walks;
@@ -30,7 +32,8 @@ public sealed partial class FightBot
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
-    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && Now is { } b && GodotObject.IsInstanceValid(b) && b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth;
+    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && (e.Blind && (e.Tag ?? "").Contains("duel") || InBreakIn(e));
+    static bool InBreakIn(EnemyAI e) => Now is { } b && GodotObject.IsInstanceValid(b) && (b.Beast == e && !b.BeastLoose || b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth);
 
     BreakIn.Way WayFor(BreakIn b) => b.D.Ways.FirstOrDefault(w => Ways.Contains(w.Id)) ?? b.D.Ways[0];
 
@@ -40,14 +43,17 @@ public sealed partial class FightBot
         HearStreet(p);
         if (p.Health.IsDead || p.IsStone || p.Downed || p.CutsceneLock || p.ChildMode) { _walker?.Release(); return false; }
         // a place comes alive while the player is still well off: walk the streets to it first
-        if (Now is { Live: true } b && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
+        if (_backing != null && (Now != _backing || _backDeaths != Deaths || _backing.ToLocal(p.GlobalPosition).DistanceTo(WayFor(_backing).Walk[0].At) < 3f)) _backing = null;
+        // the three small houses before the big one, as the quest asks
+        var small = QuestCampaign.Current == "q_tally_house" ? Campaign.OpenJobs.Where(x => x.D.Id != "tally_house" && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
+        if (_backing == null && Now is { Live: true } b && (small == null || b == small || b.Inside) && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
         {
             if (_gaveUp == b) return false;
             _path = null;
             if (_walkIn != b || _walkDeaths != Deaths || _walker == null)
             {
                 _walker?.Release(); ReleaseAll();   // the street walk lets go of its own buttons first
-                _walkIn = b; _walkDeaths = Deaths;
+                _walkIn = b; _walkDeaths = Deaths; _outPath = null;
                 string way = WayFor(b).Id;
                 if (WayFor(b).Walk.Any(s => s.Act == "cast"))
                 {   // 12/30: a crystal lock wants a cast the player built (the page's own call; the bot does not read menus)
@@ -61,9 +67,16 @@ public sealed partial class FightBot
                 Note($"break-in {b.D.Id}: going by the {way}");
             }
             WalkSeconds += dt;
+            if (b.Reached && b.D.Leave) return LeaveWith(b, p, dt);
             if (_rejoin) { _rejoin = false; _walker.Rejoin(p); }
             if (_walker.Done) { if (b.D.GoalUse) _walker.HoldUse(true); return true; }
             if (_walker.Tick(p, dt)) return true;
+            if (_backs.GetValueOrDefault(b.D.Id) < 3)
+            {   // a fight has pulled it off its way in: out, round, and in again from the start
+                _backs[b.D.Id] = _backs.GetValueOrDefault(b.D.Id) + 1; _backing = b; _backDeaths = Deaths; _walker.Release(); _walker = null; _walkIn = null; p.ClearCrouch(); _path = null;
+                Note($"  lost its way in ({b.ToLocal(p.GlobalPosition).Snapped(0.1f)}): back round to the start of the {WayFor(b).Id}");
+                return true;
+            }
             string at = $"{b.D.Id}: stuck at {_walker.Where(p)} (local {b.ToLocal(p.GlobalPosition).Snapped(0.1f)})";
             WalkStucks.Add(at); Note("STUCK " + at);
             _walker = null; _gaveUp = b;
@@ -73,7 +86,8 @@ public sealed partial class FightBot
         if (LaneWalk(c, p, dt)) return true;
         if (MorningWalk(c, p, dt)) return true;
         if (c.Hall is { } hall && GodotObject.IsInstanceValid(hall) && c.MarkAt is { } spot) { _path = null; WalkSeconds += dt; Steer(p, spot, 0.3f, dt, false); return true; }   // the oath's hall: straight up it, and out again
-        if ((Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
+        if (DuelWalk(c, p, dt)) return true;
+        if ((small != null ? small.W(WayFor(small).Walk[0].At) : Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
         if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
         WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;
@@ -81,7 +95,7 @@ public sealed partial class FightBot
         float d = (to - p.GlobalPosition).Slide(Vector3.Up).Length();
         if (d < (_pathAt + 1 >= _path.Count ? 0.6f : (_path[_pathAt + 1] - to).Length() < 12f ? 0.7f : 4f)) { if (_pathAt + 1 < _path.Count) { _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
         if (d < _walkBest - 0.5f) { _walkBest = d; _walkStuck = 0f; }
-        else if ((_walkStuck += dt) > 12f)
+        else if ((_walkStuck += dt) > 30f)
         {
             string at = $"street: {d:0} m short of {(to - WorldHome.Kit.CityCentre).Snapped(1f)} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)} ('{c.Objective}')";
             WalkStucks.Add(at); Note("STUCK " + at);
@@ -89,10 +103,76 @@ public sealed partial class FightBot
             return true;
         }
         // a player who meets a wall slides along it
-        float off = _walkStuck > 1.5f ? (((int)((_walkStuck - 1.5f) / 2f)) % 2 == 0 ? 1.2f : -1.2f) : 0f;
-        var dir = (to - p.GlobalPosition).Slide(Vector3.Up).Rotated(Vector3.Up, off);
+        var dir = Around(p, to, dt);
         Steer(p, p.GlobalPosition + dir, 0.3f, dt, false);
-        Hold(InputActions.Sprint, d > 12f);
+        Hold(InputActions.Sprint, d > 12f && _aroundT <= 1f);
+        return true;
+    }
+
+    BreakIn _backing; int _backDeaths; readonly Dictionary<string, int> _backs = new();
+
+    // ---- 12/30: a player who meets a building keeps a hand on its wall until the way is nearer than it was
+    Vector3 _aroundTo; float _aroundBest, _aroundT, _aroundSide = 1f, _aroundLook, _aroundOff;
+    Vector3 Around(PlayerController p, Vector3 to, float dt)
+    {
+        var way = (to - p.GlobalPosition).Slide(Vector3.Up);
+        if (_aroundTo.DistanceTo(to) > 1f) { _aroundTo = to; _aroundBest = 1e9f; _aroundT = 0f; _aroundSide = 1f; }
+        if (way.Length() < _aroundBest - 0.5f) { _aroundBest = way.Length(); _aroundT = 0f; }
+        else if ((_aroundT += dt) > 1f && (int)((_aroundT - dt) / 14f) != (int)(_aroundT / 14f)) _aroundSide = -_aroundSide;   // that way round leads nowhere
+        if (_aroundT <= 1f) return way;
+        if ((_aroundLook -= dt) <= 0f)
+        {
+            _aroundLook = 0.2f; _aroundOff = 0f;
+            for (float a = 0f; a <= 2.9f; a += 0.3f)
+                if (StepWalker.ClearLine(p, p.GlobalPosition, p.GlobalPosition + way.Normalized().Rotated(Vector3.Up, a * _aroundSide) * 2.5f)) { _aroundOff = a * _aroundSide; break; }
+        }
+        return way.Rotated(Vector3.Up, _aroundOff);
+    }
+
+    // ---- 12/30: out of a house with the goods, by the front
+    List<Vector3> _outPath; BreakIn _backOut; int _outAt; float _outT;
+    bool LeaveWith(BreakIn b, PlayerController p, float dt)
+    {
+        if (_outPath == null && _backOut != b && Patient && !b.Seen && WayFor(b).Id != "front" && StepWalker.Back(b, WayFor(b).Id) is { } same)
+        {   // nobody has seen it: out the way it came
+            _backOut = b; _walker?.Release(); _walker = same; _walker.Watch = b;
+            Note($"  got it unseen ({b.D.Id}); back out by the {WayFor(b).Id}");
+        }
+        if (_outPath == null && _backOut == b && !b.Seen && _walker is { Done: false } && _walker.Tick(p, dt)) return true;
+        if (_outPath == null) { _walker?.Release(); p.ClearCrouch(); _outPath = WayOut(p.GlobalPosition, b.W(b.D.Front + new Vector3(0f, 0f, -8f))); _outAt = 0; _outT = 0f; Note($"  got it ({b.D.Id}, bell '{b.RungBy}', rope cut={b.RopeCut}); out by the front"); }
+        _outT += dt;
+        if (_outT > 40f) { WalkStucks.Add($"{b.D.Id}: not out in 40 s at {b.ToLocal(p.GlobalPosition).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); p.TeleportTo(_outPath[^1] + Vector3.Up * 0.3f, p.Rotation.Y); Teleports++; _outT = 0f; return true; }
+        var to = (_outPath[Mathf.Min(_outAt, _outPath.Count - 1)] - p.GlobalPosition).Slide(Vector3.Up);
+        if (to.Length() < 0.7f && _outAt + 1 < _outPath.Count) { _outAt++; return true; }
+        Steer(p, p.GlobalPosition + Around(p, _outPath[Mathf.Min(_outAt, _outPath.Count - 1)], dt), 0.3f, dt, false); Hold(InputActions.Sprint, false);
+        return true;
+    }
+
+    // ---- 12/30: the three named fighters (--slice-duels), once the story waits on the jobs
+    public bool DuelsOn;
+    public readonly List<string> DuelLog = new();
+    readonly HashSet<string> _duelGone = new(); string _duelAt = ""; int _duelDied, _duelTries; float _duelT, _duelFrom, _duelHurt; List<Vector3> _duelPath;
+    bool DuelWalk(Campaign c, PlayerController p, float dt)
+    {
+        if (!DuelsOn || c.Fighting || c.Talking || Now is { } job && (job != c.CurrentJob || job.Inside || job.Foes.Any(BreakIn.Hunts)) || WorldHome.Away || StreetDuels.Instance is not { } sd || !GodotObject.IsInstanceValid(sd) || QuestCampaign.Current != "q_tally_house") return false;
+        foreach (var w in sd.Sites.Where(x => x.Won && _duelGone.Add(x.Id))) { DuelLog.Add($"{w.Id}: won in {RunSeconds - _duelFrom:0.0} s, {DamageTaken - _duelHurt:0} damage taken"); Note("  duel " + DuelLog[^1]); _duelAt = ""; }
+        var s = sd.Sites.Where(x => !x.Won && !_duelGone.Contains(x.Id)).OrderBy(x => sd.W(x).DistanceTo(p.GlobalPosition)).FirstOrDefault();
+        if (s == null) return false;
+        if (_duelAt != s.Id) { _duelAt = s.Id; _duelT = 0f; _duelTries = 0; _duelPath = WayOut(p.GlobalPosition, sd.W(s)); Note($"to {s.Name}'s ground"); }
+        if (_duelDied != Deaths || _duelPath.Count <= 1 && sd.W(s).DistanceTo(p.GlobalPosition) > 60f) { if (_duelDied != Deaths && _duelTries++ < 5) _duelT = 0f; _duelDied = Deaths; _duelPath = WayOut(p.GlobalPosition, sd.W(s)); }   // set down at a district's mouth after a defeat
+        WalkSeconds += dt; _duelT += dt;
+        if (_duelT > 170f || s.Now == StreetDuels.Phase.Over) { WalkStucks.Add($"duel {s.Id}: not settled ({s.Now}) at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)}, {_duelPath.Count} points left, next {(_duelPath[0] - WorldHome.Kit.CityCentre).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); _duelGone.Add(s.Id); _duelAt = ""; return true; }
+        var man = s.Fighters.FirstOrDefault(e => GodotObject.IsInstanceValid(e) && !e.Health.IsDead);
+        if (man == null || p.GlobalPosition.DistanceTo(man.GlobalPosition) > 12f && _duelPath.Count > 1)
+        {
+            var next = _duelPath[0]; var way = (next - p.GlobalPosition).Slide(Vector3.Up);
+            if (way.Length() < 1.5f && _duelPath.Count > 1) { _duelPath.RemoveAt(0); return true; }
+            Steer(p, p.GlobalPosition + Around(p, next, dt), 0.3f, dt, false); Hold(InputActions.Sprint, true);
+            return true;
+        }
+        Hold(InputActions.Sprint, false);
+        if (p.GlobalPosition.DistanceTo(man.GlobalPosition) > 3.2f) { Steer(p, man.GlobalPosition, 3f, dt, false); return true; }
+        if (s.Now == StreetDuels.Phase.Waiting) { ReleaseAll(); _duelFrom = RunSeconds; _duelHurt = DamageTaken; sd.DebugUse = true; Note($"  calling out {s.Name}"); }
         return true;
     }
 
@@ -101,7 +181,7 @@ public sealed partial class FightBot
     int _laneAt; float _laneT, _laneAll; bool _laneOver; List<Vector3> _lanePath;
     bool LaneWalk(Campaign c, PlayerController p, float dt)
     {
-        if (!Lane || _laneOver || c.Fighting || c.Talking || Now != null || !StoryFlags.Has("breakin.soup_hall.done") || WorldHome.Away || WorldHome.Kit is not { } kit || kit.CityBlocks.FirstOrDefault() is not { } b) return false;
+        if (!Lane || _laneOver || c.Fighting || c.Talking || Now is { } job && (job != c.CurrentJob || job.Inside || job.Foes.Any(BreakIn.Hunts)) || !StoryFlags.Has("breakin.soup_hall.done") || WorldHome.Away || WorldHome.Kit is not { } kit || kit.CityBlocks.FirstOrDefault() is not { } b) return false;
         var plot = b.Plots.First(n => n.Def.Id == "s1"); var dov = b.People[0];
         string id = b.Data.Id;
         bool cut = CityWorks.PlotClear(id, "s1"), found = CityWorks.Found(id, dov.Def.Id);
@@ -113,8 +193,7 @@ public sealed partial class FightBot
         {
             var next = _lanePath[0]; var way = (next - p.GlobalPosition).Slide(Vector3.Up);
             if (way.Length() < (_lanePath.Count > 1 && (_lanePath[1] - next).Length() < 12f ? 0.7f : 2f) && _lanePath.Count > 1) { _lanePath.RemoveAt(0); return true; }
-            float swerve = _laneT % 8f > 6.5f ? 1.1f : 0f;
-            Steer(p, p.GlobalPosition + way.Rotated(Vector3.Up, swerve), 0.3f, dt, false); Hold(InputActions.Sprint, true);
+            Steer(p, p.GlobalPosition + Around(p, next, dt), 0.3f, dt, false); Hold(InputActions.Sprint, true);
             return true;
         }
         Hold(InputActions.Sprint, false);
@@ -168,10 +247,37 @@ public sealed partial class FightBot
     {
         var b = BreakIn.Standing.Values.FirstOrDefault(x => GodotObject.IsInstanceValid(x) && x.ToLocal(from) is var l && Mathf.Abs(l.X) < x.D.Half.X && Mathf.Abs(l.Z) < x.D.Half.Y);
         if (b == null) return StreetPath(from, to);
-        var steps = b.D.Ways[0].Walk.Select(s => b.W(s.At)).ToList();
-        int at = Enumerable.Range(0, steps.Count).OrderBy(i => steps[i].DistanceSquaredTo(from)).First();
-        var path = steps.Take(at + 1).Reverse().Append(b.W(b.D.Front)).ToList();
+        var path = Through(b, from).Append(b.W(b.D.Front)).ToList();
         path.AddRange(StreetPath(path[^1], to));
+        return path;
+    }
+
+    /// <summary>From where it stands to the front step, along the lines the ways in are drawn on: a shelf in between is walked round.</summary>
+    static List<Vector3> Through(BreakIn b, Vector3 from)
+    {
+        var at = new List<Vector3>(); var next = new List<HashSet<int>>();
+        foreach (var way in b.D.Ways)
+        {
+            int last = -1;
+            foreach (var s in way.Walk)
+            {
+                if (s.Act == "climb") { last = -1; continue; }
+                at.Add(b.W(s.At)); next.Add(new());
+                if (last >= 0 && s.Act != "open") { next[last].Add(at.Count - 1); next[at.Count - 1].Add(last); }
+                last = s.Act == "open" ? -1 : at.Count - 1;
+            }
+        }
+        for (int i = 0; i < at.Count; i++) for (int j = 0; j < i; j++) if (Mathf.Abs(at[i].Y - at[j].Y) < 0.5f && at[i].DistanceTo(at[j]) < 9f && StepWalker.ClearLine(b, at[i], at[j])) { next[i].Add(j); next[j].Add(i); }
+        var cost = Enumerable.Range(0, at.Count).Select(i => Mathf.Abs(from.Y - at[i].Y) < 0.8f && StepWalker.ClearLine(b, from, at[i]) ? from.DistanceTo(at[i]) : 1e9f).ToArray();
+        if (cost.All(c => c > 1e8f)) { int near = Enumerable.Range(0, at.Count).OrderBy(i => at[i].DistanceSquaredTo(from)).First(); cost[near] = 0f; }
+        var came = Enumerable.Repeat(-1, at.Count).ToArray(); var left = Enumerable.Range(0, at.Count).ToHashSet();
+        while (left.Count > 0)
+        {
+            int n = left.OrderBy(i => cost[i]).First(); left.Remove(n);
+            foreach (int m in next[n]) if (cost[n] + at[n].DistanceTo(at[m]) is var c && c < cost[m]) { cost[m] = c; came[m] = n; }
+        }
+        var path = new List<Vector3>();
+        for (int n = 0; n >= 0; n = came[n]) path.Insert(0, at[n]);   // the front's first step
         return path;
     }
 
@@ -289,6 +395,7 @@ public sealed partial class FightBot
         }
         Note($"deeds: {string.Join("; ", Deeds.Log().Select(e => $"day {e.Day} {e.Kind} in {e.District} x{e.Count} {e.State}"))}; streets: {string.Join("; ", Deeds.Lines())}; City standing {Meters.CityStanding()}; heard {StreetLog.Count}, {StreetLog.Count(x => x.StartsWith("deed.") || x.StartsWith("rumour.") || x.StartsWith("overheard."))} of them about deeds");
         Note(CrowdLine());
+        if (DuelLog.Count > 0) Note("duels: " + string.Join("; ", DuelLog));
         foreach (var d in BreakIn.All)
             Note($"break-in {d.Id}: way={WorldState.Get($"breakin.{d.Id}.way")} unseen={StoryFlags.Has($"breakin.{d.Id}.ghost")} down={WorldState.GetInt($"breakin.{d.Id}.down")} done={StoryFlags.Has($"breakin.{d.Id}.done")}");
         Note($"walked {WalkMetres:0} m in {WalkSeconds:0} s, stuck {WalkStucks.Count}: {string.Join(" | ", WalkStucks)}");

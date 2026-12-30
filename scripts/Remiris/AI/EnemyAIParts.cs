@@ -21,7 +21,7 @@ public partial class EnemyAI
     public void RockHead()
     {
         HeadRocks++;
-        if (State is AiState.Strike or AiState.Dead or AiState.Stunned) return;
+        if (State is AiState.Strike or AiState.Dead or AiState.Stunned || DuelSteady) return;
         React("head_rocked", Constants.PartHeadRock);
     }
 

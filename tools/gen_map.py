@@ -67,6 +67,7 @@ EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless
                 ("cr_dome_path", "The path below the dome", -2550, -150, "verdant_crowns"),   # q_rq_crowns_kids
                 ("fp_anchor_stone", "The cracked anchor stone", 3850, 2050, "frostshatter_peaks"),   # q_rq_peaks_anchor
                 ("er_lightning_tree", "The lightning tree", 2500, -2400, "endless_reach")]   # q_rq_reach_birds
+DUELS = {"hale": "Hale's corner", "bassett": "Bassett's yard", "arkwright": "The twins' ground"}   # data/world/street_duels.json
 HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
 
 DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),
@@ -111,6 +112,9 @@ def main():
     places, waystones = [], []
     for b in load("data/economy/district_blocks.json")["blocks"]:   # the corrupted blocks (tools/gen_district_blocks.py)
         places.append({"id": b["id"], "name": b["name"], "kind": "street", "at": b["at"], "region": "lucendra"})
+    for b in load("data/world/break_ins.json")["places"]:   # houses anybody may rob (Story/CampaignJobs.cs)
+        if b.get("job"): places.append({"id": b["id"], "name": b["name"], "kind": "street", "at": b["at"], "region": "lucendra"})
+    for b in load("data/world/street_duels.json")["duels"]: places.append({"id": "duel_" + b["id"], "name": DUELS[b["id"]], "kind": "street", "at": b["at"], "region": "lucendra"})
     for s in WB["sites"]:
         if s["id"] in HIDDEN or not s.get("name"): continue
         x, _, z = s["centre"]

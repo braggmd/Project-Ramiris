@@ -20,6 +20,7 @@ public sealed class StepWalker
     public float Seconds { get; private set; }
     /// <summary>Seconds without getting nearer to the current step.</summary>
     public float Stuck { get; private set; }
+    int _slips;
     public bool Done => At >= Steps.Count;
     /// <summary>Extra "this step is finished" tests for acts that wait on the world (a barrier open, the bowl in hand).</summary>
     public System.Func<string, bool> ActDone;
@@ -35,6 +36,8 @@ public sealed class StepWalker
     float _waitT, _lookT; bool _go, _stay; int _planTo = -1, _plannedAt = -1;
     readonly List<(Vector3 Pos, int At)> _trail = new();   // the way it came, to step back along
     const float Near = 0.45f, High = 1.0f, TurnRate = 9f, GiveUp = 8f;   // PROTOTYPE walker numbers (test tooling)
+    BreakIn _in;   // the building, for its coat
+    bool Coated => _in != null && GodotObject.IsInstanceValid(_in) && _in.Coated;
     readonly HashSet<string> _held = new();
     float _best = 1e9f, _jumpT, _duckT;
 
@@ -43,12 +46,14 @@ public sealed class StepWalker
     /// <summary>The walk list of one way into a break-in, in the world.</summary>
     public static StepWalker For(BreakIn b, string way)
     {
-        var w = new StepWalker(b.D.Ways.First(x => x.Id == way).Walk.Select(s => (b.W(s.At), s.Act)));
+        var w = new StepWalker(b.D.Ways.First(x => x.Id == way).Walk.Select(s => (b.W(s.At), s.Act))) { _in = b };
         w.ActDone = act => act switch
         {
             "open" => b.Barriers.All(x => x.Open || x.Def.At.DistanceTo(b.ToLocal(w.Steps[w.At].At)) > 3f),
             "cast" => b.Barriers.All(x => x.Open || x.Def.Eyes.Count == 0 || x.Def.At.DistanceTo(b.ToLocal(w.Steps[w.At].At)) > 12f),
             "cover" => b.Covered || b.Seen,   // once seen, no bowl hides anybody
+            "coat" => b.Coated || b.Seen,
+            "cut" => b.RopeCut || b.RungBy.Length > 0,
             _ => true,
         };
         w.CastAt = at => b.Barriers.Where(x => !x.Open && x.Def.Eyes.Count > 0).OrderBy(x => b.W(x.Def.At).DistanceTo(at)).Select(x => (Vector3?)b.W(x.Def.Eyes[0])).FirstOrDefault();
@@ -57,6 +62,14 @@ public sealed class StepWalker
     /// <summary>What a "cast" step aims at, from where the step stands.</summary>
     public System.Func<Vector3, Vector3?> CastAt;
     float _castT;
+
+    /// <summary>The same way out again, for a player nobody has seen. Null for a way that drops in from a roof.</summary>
+    public static StepWalker Back(BreakIn b, string way)
+    {
+        var walk = b.D.Ways.First(x => x.Id == way).Walk;
+        if (walk.Any(s => s.Act == "climb")) return null;
+        return new StepWalker(walk.AsEnumerable().Reverse().Select(s => (b.W(s.At), s.Act == "open" ? "duck" : s.Act is "via" or "duck" ? s.Act : ""))) { _in = b, Sneak = true };
+    }
 
     public string Where(PlayerController p) => Done ? "done" : $"step {At + 1}/{Steps.Count} '{Steps[At].Act}' gap={(Steps[At].At - p.GlobalPosition).Snapped(0.1f)}";
 
@@ -80,6 +93,18 @@ public sealed class StepWalker
             for (int i = At - 1; i >= 0; i--) if (Mathf.Abs(Steps[i].At.Y - p.GlobalPosition.Y) < floor && ClearLine(p, Steps[i].At)) { best = i; break; }
         if (best == At && floor > 0.8f) return;
         At = best; _best = 1e9f; Stuck = 0f;
+    }
+    /// <summary>Room for a body between two points: three rays, a body's width apart.</summary>
+    public static bool ClearLine(Node3D world, Vector3 a, Vector3 b)
+    {
+        var side = (b - a).Slide(Vector3.Up).Normalized().Rotated(Vector3.Up, Mathf.Pi / 2f) * 0.35f;
+        foreach (float k in new[] { -1f, 0f, 1f })
+        {
+            using var ray = PhysicsRayQueryParameters3D.Create(a + side * k + Vector3.Up * 0.7f, b + side * k + Vector3.Up * 0.7f, 1);
+            var hit = world.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            if (hit.Count > 0 && !(hit["collider"].AsGodotObject() is Node n && (n.IsInGroup("enemy") || n is PlayerController))) return false;
+        }
+        return true;
     }
     static bool ClearLine(PlayerController p, Vector3 to)
     {
@@ -132,6 +157,8 @@ public sealed class StepWalker
         foreach (var e in foes)
         {
             if (Watch.Covered) break;
+            bool blindToCoat = Coated && !e.HasMeta("knows");
+            if (blindToCoat) continue;
             float aware = e.Sense.Awareness; var f = e.GlobalPosition; var fwd = e.Forward; int wp = e.LoopAt; bool turned = e.Loop.Count < 2 || e.Forward.Dot(((e.Loop[wp] - f) with { Y = 0f }).Normalized()) > 0.6f;
             float stand = e.BeatLeft > 0f || !turned ? Mathf.Max(0f, e.BeatLeft) + TurnLag : 0f;   // a body takes a moment to come about
             for (int i = 0; i < n; i++)
@@ -142,6 +169,7 @@ public sealed class StepWalker
                     if (stand > 0f) stand -= Dt;
                     else { fwd = ((e.Loop[wp] - f) with { Y = 0f }).Normalized(); f += fwd * e.Def.PatrolSpeed * e.BeatPace * Dt; }
                 }
+                if (Coated && me[i].DistanceTo(f) > Constants.CoatKnownReach + 1f) continue;   // too far off to know the face
                 if ((casts[i] || !Watch.OffWalls(me[i])) && Sees(Watch, e, f, fwd, me[i], out var share)) aware += Dt * Mathf.Lerp(e.Def.SightRateNear, e.Def.SightRateFar, share);
                 else if (i > 0 && me[i].DistanceTo(me[i - 1]) > 0.1f && me[i].DistanceTo(f) < (me[i].Y < me[i - 1].Y - 1f ? DropHeard : climbs[i] && me[i].Y > me[i - 1].Y + 0.2f ? ClimbHeard : StepHeard)) aware += Dt * e.Def.HearRate;
                 if (aware >= e.Def.SuspiciousAt) { Blocker = $"foe {Watch.Foes.IndexOf(e)} at {Watch.ToLocal(f).Snapped(0.1f)} would notice at {Watch.ToLocal(me[i]).Snapped(0.1f)} in {i * Dt:0.0}s (going to step {stop + 1})"; return false; }
@@ -193,7 +221,7 @@ public sealed class StepWalker
         if (there && (ActDone?.Invoke(act) ?? true)) { At++; _best = 1e9f; Stuck = 0f; Hold(InputActions.Use, false); Hold(InputActions.Jump, false); if (Done) Release(); return true; }
         // Duck is a tap that latches (held, it goes prone): tap when the body is not as low as it should be
         _duckT -= d;
-        bool low = act == "duck" || Sneak && !(act == "cast" && there) && (act != "climb" || gap > 1.6f) && !(Watch?.OffWalls(p.GlobalPosition) ?? false);
+        bool low = act == "duck" || Sneak && !Coated && !(act == "cast" && there) && (act != "climb" || gap > 1.6f) && !(Watch?.OffWalls(p.GlobalPosition) ?? false);
         if (_held.Contains(InputActions.Duck)) { if (_duckT < 0.3f) Hold(InputActions.Duck, false); }
         else if (p.CrouchLatched != low && _duckT <= 0f) { Hold(InputActions.Duck, true); _duckT = 0.4f; }
         if (Watch != null && act != "cover" && p.IsOnFloor() && Wait(p, d)) return true;
@@ -201,6 +229,10 @@ public sealed class StepWalker
         if (there) Stuck += d * 0.5f;   // a held Use takes its seconds
         else if (total < _best - 0.1f) { _best = total; Stuck = 0f; }
         else Stuck += d;
+        if (act == "climb" && rise > 1.9f && p.IsOnFloor() && Stuck > 1f && _slips < 4 && At > 0 && Steps[At - 1].Act == "climb")
+        {   // slid off the first of two crates: up that one again
+            _slips++; At--; _best = 1e9f; Stuck = 0f; return true;
+        }
         if (act == "climb" && rise > High && Stuck > GiveUp * 0.4f) { int was = At; Rejoin(p, 1.6f); if (At != was) return true; }   // already dropped past the sill
         if (Stuck > GiveUp) { Release(); return false; }
         if (gap > 0.05f)
@@ -210,7 +242,7 @@ public sealed class StepWalker
             Hold(InputActions.MoveForward, !there && Mathf.Abs(diff) < 0.6f);
         }
         else Hold(InputActions.MoveForward, false);
-        Hold(InputActions.Use, there && act is ("open" or "cover"));
+        Hold(InputActions.Use, there && act is ("open" or "cover" or "coat" or "cut"));
         if (act == "cast" && there && CastAt?.Invoke(at) is { } target)
         {   // up on its feet (a crouched cast is another cast), eyes on the crystal, hold and let go
             Hold(InputActions.MoveForward, false);

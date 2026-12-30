@@ -92,7 +92,8 @@ public partial class Campaign
         WorldHome.Build(_root, _kid);
         if (WorldHome.Kit is { } k && (StreetDangers.Instance == null || !IsInstanceValid(StreetDangers.Instance)))
             StreetDangers.Attach(k, _kid, StreetFoe, () => Fighting || Talking);
-        RaiseBreakIns();   // 12/29 slice: the guardhouse and the soup hall
+        RaiseBreakIns();   // 12/29 slice: the guardhouse and the soup hall; 12/30: the jobs
+        RaiseDuels();
         // dev: --world-at=X,Z,YAW stands the player there a moment after the start (pictures of the streets round the plaza)
         var arg = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--world-at="));
         var v = arg?["--world-at=".Length..].Split(',').Select(t => float.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : float.NaN).ToArray();

@@ -707,9 +707,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
+        if (DuelTick(d)) { UpdateLook(); return; }   // 12/30: an elite behind its guard (EnemyAIDuellist.cs)
         if (EliteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03-04: Wardens as proud leaders (EnemyAIElite.cs)
         if (BruteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03: the Hulk as an armoured brute (EnemyAIBrute.cs)
         if (WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
+        if (ErrandTick(sf)) { UpdateLook(); return; }   // 12/30: a guard on the way to the bell
         if (FleeTick(d, sf)) { UpdateLook(); return; }
         switch (State)
         {
@@ -938,7 +940,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Id == "spine_rattle" ? 181f : CurMove?.Peril == Peril.Sweep ? 80f : 50f))   // the Rimeback's antlers sweep all round
         {
             Hits++;
-            float dmg = Def.AttackDamage * PartDamageMult * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
+            float dmg = Def.AttackDamage * BlowScale * PartDamageMult * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
             var hpOf = (Target.Body as Remiris.Player.PlayerController)?.Health;
             float hp0 = hpOf?.Current ?? 0f;

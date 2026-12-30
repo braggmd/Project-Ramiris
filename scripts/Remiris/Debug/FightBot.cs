@@ -87,7 +87,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
                 Campaign.QuestRoute = Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
@@ -289,6 +289,7 @@ public sealed partial class FightBot
         CastRelease();
         // stuck check: no hit landed and no ground gained for a while -> put the fighter beside its target (and say so)
         var near = foes[0];
+        _guardMan = near;
         float gap = near.GlobalPosition.DistanceTo(p.GlobalPosition);
         int hits = p.Combat?.HitsLanded ?? 0;
         if (hits != _lastHits || gap < _bestGap - 0.5f) { _lastHits = hits; _bestGap = gap; _stuckT = 0f; }
@@ -451,6 +452,7 @@ public sealed partial class FightBot
 
     /// <summary>Turn toward a point as a stick would, walk in until within reach, then tap the weapon hand (the string's
     /// buffer carries the follow-ups). The lock drops when the camera loses sight; the bot still faces its mark.</summary>
+    EnemyAI _guardMan; int _guardSeen = -1; bool _guardWait;
     void Steer(PlayerController p, Vector3 at, float reach, float dt, bool swing = true)
     {
         var to = (at - p.GlobalPosition) with { Y = 0f };
@@ -461,6 +463,11 @@ public sealed partial class FightBot
             p.RotateY(Mathf.Clamp(diff, -Constants.FightBotTurnRate * dt, Constants.FightBotTurnRate * dt));
         }
         bool close = to.Length() <= reach;
+        if (swing && _guardMan is { } gm && GodotObject.IsInstanceValid(gm) && gm.GuardUp)
+        {   // 12/30: a raised guard: a player who reads it holds the string and waits for the answer
+            if (_guardSeen != gm.GuardsRaised) { _guardSeen = gm.GuardsRaised; _guardWait = _rng.Randf() <= Skill; }
+            if (_guardWait) swing = false;
+        }
         Hold(InputActions.MoveForward, !close);
         _pressT -= dt;
         if (swing && close && _pressT <= 0f)

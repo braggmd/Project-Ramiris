@@ -20,6 +20,13 @@
   "q_vellum_court": {"title": "What comes up after dark", "goal": "Go to Vellum Court in Inkward after dark, when the roots come up, and clear them.", "start": "Another dead street, in Inkward. By day there is nothing there to cut. The papermaker at the gate says to come back at night.", "done": "Vellum Court is clean. They leave one window dark at the end of it, and they do it on purpose.", "extra": []},
   "q_orchard_end": {"title": "Both sides of the lane", "goal": "Break the roots on Orchard End in Parkside, two at a time, and bring somebody home.", "start": "The roots on Orchard End grow in pairs, one on each side of the lane. Each one keeps the other alive.", "done": "Orchard End is clean from the gate to the garden wall. The pear tree made it through.", "extra": []},
   "q_hammer_yard": {"title": "All of us or none", "goal": "Find the whole crew of Hammer Yard in the Veinworks, and give every one of them a plot.", "start": "Greta Stannard is still standing at the gate of Hammer Yard. Five of them went out, and she won't go back in with four.", "done": "Five out and five in. Greta still counts me when I leave.", "extra": []},
+  "q_tally_house": {
+   "title": "What Warrenrow owes",
+   "goal": "Take the Tally out of the Counting house.",
+   "start": "The Almoner's book points at a second one. The Tally lists every debt in Warrenrow, and the house that keeps it borrows its strength from three others.",
+   "done": "I burned the Tally. By morning nobody in Warrenrow could say what they owed, or who to.",
+   "extra": []
+  },
   "q_after_morning": {"title": "The morning after", "goal": "Go to the bookbinder's in Inkward and hear what the Flame does now.", "start": "The city came through the night. The Flame will want to know what comes next, and so do I.", "done": "Ida has three jobs for the writ, and the Flame's door stays as open as the city lets it.", "extra": []},
   "q_after_job_house": {"title": "House Veyra's ground", "goal": "Go to House Veyra's gate in the Crown Terraces and get it opened.", "start": "House Veyra has chained its terrace gate and says the writ stops at the Crown.", "done": "The cold room under the garden was scrubbed bare, except for one closed eye scratched low on the wall. Ida has it now.", "extra": []},
   "q_after_job_cell": {"title": "The cistern cell", "goal": "Find the Cult cell meeting under the Warrenrow and break it up.", "start": "A Cult cell missed the ending. It meets in a flooded cistern under the Warrenrow.", "done": "The reader's book is ash and the cistern is empty. Somebody taught them words the priests never used.", "extra": []},

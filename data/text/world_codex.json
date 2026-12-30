@@ -732,6 +732,83 @@
    }
   },
   {
+   "id": "weigh_house",
+   "name": "The weigh-house",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Every sack into the Ring is weighed here, and the toll box fills faster than the scales explain. The bell on its roof calls the same squad for four different houses.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.weigh_house>=seen"
+   }
+  },
+  {
+   "id": "dye_yard",
+   "name": "The dyers' yard",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Where the grey cloth comes from. Nobody looks twice at a grey coat in there, unless it's a foreman looking.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.dye_yard>=seen"
+   }
+  },
+  {
+   "id": "pens",
+   "name": "The beast pens",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The crews keep a Hulk behind one iron bar and hire it out by the night. It has never cared who pays.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.pens>=seen"
+   }
+  },
+  {
+   "id": "tally_house",
+   "name": "The Counting house",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The Almoner's people keep the book of what Warrenrow owes here. It borrows its guards from three other houses.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.tally_house>=seen"
+   }
+  },
+  {
+   "id": "duel_hale",
+   "name": "Hale's corner",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Corrin Hale stands here most days with a crew about, waiting for somebody quick.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.duel_hale>=seen"
+   }
+  },
+  {
+   "id": "duel_bassett",
+   "name": "Bassett's yard",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Old Bassett hits once, slowly. People remember it.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.duel_bassett>=seen"
+   }
+  },
+  {
+   "id": "duel_arkwright",
+   "name": "The twins' ground",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The Arkwright twins have never lost, and they have never fought apart.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.duel_arkwright>=seen"
+   }
+  },
+  {
    "id": "hemp_walk",
    "name": "Hemp Walk",
    "kind": "street",

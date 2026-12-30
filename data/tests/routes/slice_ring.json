@@ -5,7 +5,7 @@
 
  "id": "route_slice_ring",
  "draft": true,
- "about": "The two-hour slice, in New Game's own order: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), Ida Ambry's room, House Veyra's warehouse and the tally house in the Veinworks, the Flame's errand (the Almoner's soup hall in Warrenrow), the Flame's Test, and the oath at midnight in the great hall (12/30). New Game puts the Hoarfrost labyrinth and the Second Cascade between the tally house and the errand.",
+ "about": "The two-hour slice, in New Game's own order: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), Ida Ambry's room, House Veyra's warehouse and the tally house in the Veinworks, the Flame's errand (the Almoner's soup hall in Warrenrow), the Counting house (with three smaller houses to rob first, or not, and three street duels on the way), the Flame's Test, and the oath at midnight in the great hall (12/30). New Game puts the Hoarfrost labyrinth and the Second Cascade between the tally house and the errand.",
  "choices": {},
  "quests": [
   "q_main_sc_1_06",
@@ -18,6 +18,7 @@
   "q_main_ch2_first_job",
   "q_main_ch2_carts",
   "q_main_ch4_flame_errand",
+   "q_tally_house",
   "q_main_ch4_flame_test",
   "q_main_ch4_oath"
  ],
@@ -31,6 +32,7 @@
    "power.pyre",
    "breakin.guardhouse.done",
    "breakin.soup_hall.done",
+   "breakin.tally_house.done",
    "breakin.vein_warehouse.done",
    "breakin.vein_tally.done",
    "remember.unlocked",

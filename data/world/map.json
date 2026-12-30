@@ -243,6 +243,76 @@
    "region": "lucendra"
   },
   {
+   "id": "weigh_house",
+   "name": "The weigh-house",
+   "kind": "street",
+   "at": [
+    -74,
+    118
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "dye_yard",
+   "name": "The dyers' yard",
+   "kind": "street",
+   "at": [
+    -360,
+    -99
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "pens",
+   "name": "The beast pens",
+   "kind": "street",
+   "at": [
+    -400,
+    -138
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "tally_house",
+   "name": "The Counting house",
+   "kind": "street",
+   "at": [
+    -288,
+    -248
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "duel_hale",
+   "name": "Hale's corner",
+   "kind": "street",
+   "at": [
+    -106,
+    -78
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "duel_bassett",
+   "name": "Bassett's yard",
+   "kind": "street",
+   "at": [
+    -272,
+    -194
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "duel_arkwright",
+   "name": "The twins' ground",
+   "kind": "street",
+   "at": [
+    -380,
+    -178
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

@@ -194,5 +194,28 @@ public partial class EnemyAI
         return HasPosture && !Health.IsDead ? PostureMax * Constants.AmbushPostureShare : 0f;
     }
 
+    // ------------------------------------------------------------------ an errand (12/30: a guard who runs for the bell)
+    /// <summary>It drops the fight and runs here. A blow that lands on it ends that (Levels/BreakInRules.cs sets it).</summary>
+    public Vector3? Errand { get; private set; }
+    bool _errandHooked;
+    public void RunTo(Vector3 at)
+    {
+        Errand = at;
+        if (HasToken) AttackToken.Release(this);
+        if (_errandHooked) return;
+        _errandHooked = true;
+        Health.OnDamaged += (amt, _) => { if (amt > 0f) Errand = null; };
+    }
+    public void DropErrand() => Errand = null;
+    bool ErrandTick(float sf)
+    {
+        if (Errand is not { } at || State is AiState.Stunned or AiState.Staggered or AiState.Dead) return false;
+        MoveTo(at, Def.ChaseSpeed * sf);
+        return true;
+    }
+
+    /// <summary>12/30: how hard this one hits, times its own blow (the named fighters and crew leads; 1 = as the data says).</summary>
+    public float BlowScale = 1f;
+
     void AwareTick(float d) { if (SpottedT > 0f) SpottedT -= d; }
 }

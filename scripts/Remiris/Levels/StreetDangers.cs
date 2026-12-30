@@ -36,7 +36,7 @@ public partial class StreetDangers : Node3D
 
     public sealed class Post
     {
-        public string Id = "", District = "", When = "always";
+        public string Id = "", District = "", When = "always", GoneWith = "";   // GoneWith: a flag after which nobody stands here any more
         public bool Watch, Mouth, Placed, Shut;   // Shut: no open ground found, nobody comes
         public string[] Foes = Array.Empty<string>();
         public float Turn, Dist, Walk, Angry;
@@ -120,6 +120,7 @@ public partial class StreetDangers : Node3D
                     Watch = watch,
                     Mouth = e.TryGetProperty("at", out var at) && at.GetString() == "mouth",
                     When = e.TryGetProperty("when", out var w) ? w.GetString() : "always",
+                    GoneWith = e.TryGetProperty("goneWith", out var gw) ? gw.GetString() : "",
                     Turn = e.TryGetProperty("angle", out _) ? N(e, "angle") : N(e, "toRing"),
                     Dist = N(e, "dist"),
                     Walk = N(e, "walk"),
@@ -344,6 +345,7 @@ public partial class StreetDangers : Node3D
                 p.Live.Clear();
                 continue;
             }
+            if (p.GoneWith != "" && StoryFlags.Has(p.GoneWith) && !p.Live.Any(Hunting)) { Free(p); continue; }   // 12/30: robbed or beaten for good
             bool here = (p.When == "always" || p.When == "night" == night) && (p.Watch || !CityWorks.PackGone(p.District, p.Id));   // 12/30: packs leave a district that is lived in again
             if (far > Constants.StreetForget || (busy && !p.Watch) || (!here && far > 40f && !p.Live.Any(Hunting))) { Free(p); continue; }
             if (p.Live.Count == 0 && here && !busy && _calm <= 0f && Today() - p.Beaten >= Constants.StreetPackDays && far < Constants.StreetWake && far > Constants.StreetPopIn) StepOut(p);
@@ -403,9 +405,11 @@ public partial class StreetDangers : Node3D
     }
 
     /// <summary>An elite of the streets: it duels (posture bar, no reel on every blow), it takes more, and it never waits its turn.</summary>
-    static void Tough(EnemyAI e, float health)
+    public static void Tough(EnemyAI e, float health)
     {
-        e.PostureOverride = true;
+        e.BossSpeed = Constants.StreetLeadSpeed; e.BlowScale = Constants.StreetLeadBlow;
+        e.PostureOverride = true; e.DuelsAsElite = true;
+        e.PoiseOverride = Constants.StreetLeadPoise; e.PostureTakenMult = Constants.StreetLeadPostureTaken;   // 12/30: a light string no longer holds it in its windup
         e.TakesTurns = false;
         e.Health.MaxHealth *= health;
         e.Health.Heal(e.Health.MaxHealth);

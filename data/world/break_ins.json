@@ -213,6 +213,216 @@
         { "id": "drain", "via": [-9, 0, 3], "walk": [[-6, 0, 14], [-10.3, 0, 8.4, "via"], [-10.3, 0, 3, "open"], [-7.6, 0, 3, "duck"], [-2, 0, 3.4], [4, 0, 4.2], [7.2, 0, 4.6], [7.4, 0, 6.3], [-2, 3.2, 6.3], [-3.6, 3.2, 3], [-3.6, 3.2, -3], [-5, 3.2, -4]] },
         { "id": "crystal", "via": [9, 0, 3.4], "walk": [[15, 0, -10], [15.4, 0, 3, "cast"], [10.4, 0, 3.4], [7.2, 0, 3.6], [7.4, 0, 6.3], [-2, 3.2, 6.3], [-3.6, 3.2, 3], [-3.6, 3.2, -3], [-5, 3.2, -4]] }
       ]
+    },
+    // ---- 12/30: jobs ("job": open to anyone, no talk waits for them; Story/CampaignJobs.cs). Extra keys, all optional (Levels/BreakInRules.cs):
+    //   bell    a guard who has seen the player runs for it ("at", inside); rung, "answer" comes to "front". "ropes" = where it can be cut or struck.
+    //   coats   grey coats to put on; a foe with "knows" still looks at the face
+    //   pen     a chained Hulk behind the barrier named "door"
+    //   leave   the goal is only half of it: the player has to get out again; "wakes" = lifting the goal rings the bell if it can still ring
+    //   unless  (on a foe, "answer", "pen") not there once that flag is set. "pay" = marks. All numbers PROTOTYPE.
+    {
+      "id": "weigh_house", "name": "The weigh-house", "district": "lumen_ring", "job": true, "pay": 120,
+      "at": [-74, 118], "face": [0, 0], "radius": 17, "half": [9, 8], "height": 4.2,
+      "goal": { "at": [-6.6, 0, 6.4], "reach": 1.9, "use": true },
+      "front": [0, 0, -16],
+      "words": { "go": "Go to the weigh-house in the Lumen Ring", "hint": "The weigh-house. A bell on the roof calls the squad that guards every house like it, and its rope hangs in the hall.",
+        "goal": "Take the toll box from the weigh-house", "take": "Take the toll box" },
+      "look": { "roof": 0, "windows": [2.0], "board": "WEIGH-HOUSE" },
+      "bell": { "at": [6.6, 0, -1], "ropes": [[6.6, 0, -1], [6.6, 4.5, -1]], "from": [[-6, 0, -19], [0, 0, -20], [6, 0, -19]], "answer": ["cultist", "cultist", "cultist"] },
+      "shapes": [
+        { "mat": "brick", "at": [0, 2.1, 0], "size": [18, 4.2, 16] },
+        { "cut": true, "at": [0, 2.0, -3.1], "size": [17.2, 4.0, 9] },
+        { "cut": true, "at": [-4.2, 2.0, 4.7], "size": [8.8, 4.0, 5.8] },
+        { "cut": true, "at": [4.6, 2.0, 4.7], "size": [8, 4.0, 5.8] },
+        { "mat": "timber", "at": [0, 4.35, 0], "size": [18.8, 0.3, 16.8] },
+        { "cut": true, "at": [6.8, 4.2, 4.6], "size": [2.4, 1.4, 2.4] },
+        { "cut": true, "at": [0, 1.4, -8], "size": [3, 2.8, 1.4] },
+        { "cut": true, "at": [-7.6, 1.3, 1.6], "size": [1.7, 2.6, 1.4] },
+        { "cut": true, "at": [0.4, 1.3, 6.4], "size": [1.4, 2.6, 2.0] },
+        { "cut": true, "at": [-9, 0.72, -5.6], "size": [1.4, 1.44, 1.7] },
+        { "mat": "timber", "at": [0, 0.9, -2.6], "size": [3, 1.8, 1.6] },
+        { "mat": "timber", "at": [2.4, 0.5, -5.6], "size": [2.4, 1.0, 0.8] },
+        { "mat": "cloth", "at": [-5.6, 0.85, -2.4], "size": [1, 1.7, 5] },
+        { "mat": "cloth", "at": [2.4, 0.8, 3.6], "size": [1, 1.6, 3.4] },
+        { "mat": "timber", "at": [-3.4, 0.85, 3.6], "size": [0.6, 1.7, 3.2] },
+        { "mat": "timber", "at": [-2.1, 0.85, 4.6], "size": [2.4, 1.7, 0.4] },
+        { "mat": "timber", "at": [10.4, 0.75, -4.2], "size": [2, 1.5, 2] },
+        { "mat": "timber", "at": [10.4, 1.5, -2], "size": [2, 3, 2.4] }
+      ],
+      "barriers": [{ "id": "chute", "kind": "grate", "at": [-9, 0.72, -5.6], "size": [0.16, 1.4, 1.66], "hold": 2.5 }],
+      "lamps": [[2, 3.4, -4], [3, 3.4, 5]],
+      "foes": [
+        { "def": "cultist", "name": "Weigher", "loop": [[0.2, 0, -4.4]], "look": [0.6, 0, -9] },
+        { "def": "cultist", "name": "Weigher", "loop": [[4.6, 0, 0.4], [-3.6, 0, 0.4], [-3.6, 0, -6.4], [4.6, 0, 0.4]] },
+        { "def": "cultist", "name": "Weigher", "loop": [[5, 0, 6.4], [5.4, 0, 2.8], [5, 0, 6.4], [-5.6, 0, 6.6], [-5.6, 0, 3.4], [-5.6, 0, 6.6]] },
+        { "def": "cultist", "name": "Lookout", "spotter": true, "loop": [[-8, 0, 12], [5, 0, 12]] }
+      ],
+      "ways": [
+        { "id": "front", "via": [0, 0, -8], "walk": [[0, 0, -11], [0, 0, -6], [-3.6, 0, -5.6], [-3.6, 0, 0.4], [-7.6, 0, 0.2], [-7.6, 0, 3], [-6.4, 0, 5.6]] },
+        { "id": "roof", "via": [6.8, 4.2, 4.6], "walk": [[15.5, 0, -8], [10.4, 1.5, -4.4, "climb"], [10.4, 3, -2.2, "climb"], [7.8, 4.5, -2, "climb"], [6.6, 4.5, -0.4, "cut"], [6.8, 0, 4.6], [6.4, 0, 2.4], [3.4, 0, 6.2, "via"], [1.4, 0, 5.8, "via"], [1.4, 0, 3.2], [1.4, 0, 6, "via"], [-0.2, 0, 6, "via"], [-0.2, 0, 3.2, "via"], [-2, 0, 3.1], [-0.2, 0, 3.4, "via"], [-0.4, 0, 6.4, "via"], [-5.6, 0, 6.4]] },
+        { "id": "chute", "via": [-9, 0, -5.6], "walk": [[-14.6, 0, -11], [-10.2, 0, -5.6, "open"], [-7.6, 0, -5.4, "duck"], [-7.5, 0, -2.4], [-7.6, 0, 0.2], [-7.6, 0, 3], [-6.4, 0, 5.6]] }
+      ]
+    },
+    {
+      "id": "dye_yard", "name": "The dyers' yard", "district": "warrenrow", "job": true, "pay": 140,
+      "at": [-360, -99], "face": [-300, -160], "radius": 20, "half": [14, 12], "height": 3.2,
+      "goal": { "at": [12.2, 0, 10.2], "reach": 1.9, "use": true },
+      "front": [0, 0, -19],
+      "words": { "go": "Go to the dyers' yard in Warrenrow", "hint": "The dyers' yard. Everyone in there wears the same grey coat, and more of them hang on the pegs.",
+        "goal": "Take the wage box from the dyers' yard", "take": "Take the wage box" },
+      "look": { "roof": 0, "windows": [], "board": "GREY CLOTH" },
+      "coats": [[-12.4, 0, 6], [-3.2, 0, -10.6]],
+      "shapes": [
+        { "mat": "brick", "at": [0, 1.6, 0], "size": [28, 3.2, 24] },
+        { "cut": true, "at": [0, 1.95, 0], "size": [27.2, 3.9, 23.2] },
+        { "cut": true, "at": [0, 1.6, -12], "size": [3.6, 3.3, 1.4] },
+        { "mat": "timber", "at": [0, 3.0, -12], "size": [4.4, 0.4, 0.5] },
+        { "mat": "plaster", "at": [9, 1.6, 7.6], "size": [9.2, 3.2, 8.4] },
+        { "cut": true, "at": [9, 1.4, 7.6], "size": [8.4, 2.8, 7.6] },
+        { "cut": true, "at": [4.6, 1.25, 6], "size": [1.4, 2.5, 2.2] },
+        { "cut": true, "at": [6.4, 0.72, 11.8], "size": [1.7, 1.44, 1.8] },
+        { "mat": "timber", "at": [9.6, 0.9, 7.6], "size": [4.4, 1.8, 0.5] },
+        { "mat": "cloth", "at": [-9.6, 2.1, -4], "size": [0.15, 4.2, 7] },
+        { "mat": "cloth", "at": [-9.6, 2.1, 3.6], "size": [0.15, 4.2, 8] },
+        { "mat": "cloth", "at": [-5.6, 1.2, -3], "size": [0.15, 2.0, 6] },
+        { "mat": "cloth", "at": [-5.6, 1.2, 5], "size": [0.15, 2.0, 6] },
+        { "mat": "cloth", "at": [-1.6, 1.2, -4], "size": [0.15, 2.0, 6] },
+        { "mat": "cloth", "at": [-1.6, 1.2, 4], "size": [0.15, 2.0, 6] },
+        { "mat": "stone", "at": [4.6, 0.55, -6], "size": [2.6, 1.1, 2.6] },
+        { "mat": "stone", "at": [9, 0.55, -6], "size": [2.6, 1.1, 2.6] },
+        { "mat": "stone", "at": [6.8, 0.55, -1.4], "size": [2.6, 1.1, 2.6] },
+        { "mat": "cloth", "at": [3.4, 0.9, 13.4], "size": [1, 1.8, 2.2] },
+        { "mat": "timber", "at": [-15.4, 0.75, -0.5], "size": [2.4, 1.5, 2.8] },
+        { "mat": "timber", "at": [-15.4, 1.2, 2.2], "size": [2, 2.4, 2.6] }
+      ],
+      "barriers": [{ "id": "boards", "kind": "boards", "at": [6.4, 0.72, 11.95], "size": [1.66, 1.4, 0.16], "hold": 2.5 }],
+      "lamps": [[9, 2.5, 6], [-3.6, 3, 0]],
+      "foes": [
+        { "def": "cultist", "name": "Dyer", "loop": [[2.8, 0, -9.8]], "look": [0, 0, -16] },
+        { "def": "cultist", "name": "Dyer", "loop": [[-3.6, 0, -8.6], [-3.6, 0, 9.4]] },
+        { "def": "cultist", "name": "Dyer", "loop": [[1.4, 0, 9.4], [1.4, 0, -8.6]] },
+        { "def": "cultist", "name": "Dyer", "loop": [[6.8, 0, -8.6], [11.6, 0, -3.6], [6.8, 0, 1.6], [2.4, 0, -3.6]] },
+        { "def": "cultist", "name": "Foreman", "knows": true, "loop": [[-7.6, 0, 9.6], [-7.6, 0, -9.6], [-7.6, 0, 0]] },
+        { "def": "cultist", "name": "Clerk", "knows": true, "loop": [[12.6, 0, 5], [9, 0, 5]] },
+        { "def": "cultist", "name": "Lookout", "spotter": true, "loop": [[-10, 0, 15.4], [-2, 0, 15.4]] }
+      ],
+      "ways": [
+        { "id": "front", "via": [0, 0, -12], "walk": [[0, 0, -15], [0, 0, -9.6], [0.4, 0, 6], [3, 0, 6], [5.8, 0, 6], [5.8, 0, 9.6], [11.6, 0, 10]] },
+        { "id": "wall", "via": [-14, 3.2, 2.2], "walk": [[-20, 0, -5], [-15.4, 1.5, -0.4, "climb"], [-15.4, 2.4, 2, "climb"], [-14, 3.2, 2.2, "climb"], [-12, 0, 2.6], [-12.2, 0, 5.8, "coat"], [-10.8, 0, 9.2], [-3.6, 0, 9.4], [2.6, 0, 9], [3, 0, 6, "via"], [5.8, 0, 6], [5.8, 0, 9.6], [11.6, 0, 10]] },
+        { "id": "hatch", "via": [6.4, 0, 12], "walk": [[20.5, 0, 17.6], [6.4, 0, 13.6, "open"], [6.4, 0, 10.6, "duck"], [8, 0, 9.8], [11.6, 0, 10]] }
+      ]
+    },
+    {
+      "id": "pens", "name": "The beast pens", "district": "warrenrow", "job": true, "pay": 160, "raiders": true,
+      "at": [-400, -138], "face": [-286, -165], "radius": 19, "half": [13, 12], "height": 3.2,
+      "goal": { "at": [-11.2, 0, 10], "reach": 1.9, "use": true },
+      "front": [0, 0, -19],
+      "words": { "go": "Go to the beast pens in Warrenrow", "hint": "The beast pens. They keep a Hulk chained in the yard behind one iron bar.",
+        "goal": "Take the crew's cut from the beast pens", "take": "Take the crew's cut" },
+      "look": { "roof": 0, "windows": [], "board": "KEEP OUT" },
+      "pen": { "door": "cage", "at": [1.5, 0, 0], "half": [2.6, 2.6], "def": "thrall_hulk" },
+      "shapes": [
+        { "mat": "timber", "at": [0, 1.6, 0], "size": [26, 3.2, 24] },
+        { "cut": true, "at": [0, 1.95, 0], "size": [25.2, 3.9, 23.2] },
+        { "cut": true, "at": [0, 1.6, -12], "size": [3.6, 3.3, 1.4] },
+        { "mat": "timber", "at": [0, 3.0, -12], "size": [4.4, 0.4, 0.5] },
+        { "mat": "plaster", "at": [-8.6, 1.6, 7.8], "size": [8.8, 3.2, 8] },
+        { "cut": true, "at": [-8.6, 1.4, 7.8], "size": [8, 2.8, 7.2] },
+        { "cut": true, "at": [-4.2, 1.25, 6], "size": [1.4, 2.5, 2.2] },
+        { "cut": true, "at": [8.6, 0.72, 12], "size": [1.7, 1.44, 1.4] },
+        { "mat": "timber", "at": [-8.8, 0.9, 7.8], "size": [5.2, 1.8, 0.5] },
+        { "mat": "cloth", "at": [6.4, 0.85, 7.8], "size": [1.2, 1.7, 3.4] },
+        { "mat": "cloth", "at": [1.4, 0.85, 7.4], "size": [4.4, 1.7, 1.2] },
+        { "mat": "cloth", "at": [-7.4, 0.85, -4.4], "size": [1.2, 1.7, 5] },
+        { "mat": "cloth", "at": [8.6, 0.85, -5], "size": [4, 1.7, 1.2] },
+        { "mat": "timber", "at": [8.2, 2.1, -1.4], "size": [0.8, 4.2, 5.6] },
+        { "mat": "cloth", "at": [8.2, 0.85, 3.8], "size": [0.8, 1.7, 5] },
+        { "mat": "cloth", "at": [5.6, 0.9, 14], "size": [1, 1.8, 3.4] },
+        { "mat": "timber", "at": [14.4, 0.75, -4.7], "size": [2.4, 1.5, 2.8] },
+        { "mat": "timber", "at": [14.4, 1.2, -2], "size": [2, 2.4, 2.6] }
+      ],
+      "barriers": [
+        { "id": "boards", "kind": "boards", "at": [8.6, 0.72, 12], "size": [1.66, 1.4, 0.16], "hold": 2.5 },
+        { "id": "cage", "kind": "cage", "at": [1.5, 1.4, -2.6], "size": [2.4, 2.8, 0.16], "hold": 1.6 }
+      ],
+      "lamps": [[-8, 2.5, 6], [4, 3, -6]],
+      "foes": [
+        { "def": "cultist", "name": "Pen hand", "loop": [[-2.6, 0, -8.6]], "look": [0, 0, -16] },
+        { "def": "cultist", "name": "Pen hand", "loop": [[5.1, 0, -9.2], [0.6, 0, -9.6]] },
+        { "def": "cultist", "name": "Pen hand", "loop": [[-2.6, 0, -5], [-2.6, 0, 4.6], [2.4, 0, 5], [-2.6, 0, 4.6]] },
+        { "def": "cultist", "name": "Pen master", "lead": true, "loop": [[-11.4, 0, 5.4], [-6, 0, 5.4]] },
+        { "def": "cultist", "name": "Lookout", "spotter": true, "loop": [[-10, 0, 15.6], [-2, 0, 15.6]] }
+      ],
+      "ways": [
+        { "id": "front", "via": [0, 0, -12], "walk": [[0, 0, -15], [-1.4, 0, -9.6], [-3, 0, -4], [-3, 0, 6], [-5.4, 0, 6], [-5.4, 0, 9.8], [-10.6, 0, 10]] },
+        { "id": "wall", "via": [13, 3.2, -2], "walk": [[19.5, 0, -9], [14.4, 1.5, -4.6, "climb"], [14.4, 2.4, -2.2, "climb"], [13, 3.2, -2, "climb"], [11, 0, -1.6], [10.4, 0, 4], [8.8, 0, 9.6], [4, 0, 10.5, "via"], [-3, 0, 9.4], [-3, 0, 6, "via"], [-5.4, 0, 6], [-5.4, 0, 9.8], [-10.6, 0, 10]] },
+        { "id": "hatch", "via": [8.6, 0, 12], "walk": [[19.5, 0, 17.6], [8.6, 0, 13.5, "open"], [8.8, 0, 10.4, "duck"], [4, 0, 10.5, "via"], [-3, 0, 9.4], [-3, 0, 6, "via"], [-5.4, 0, 6], [-5.4, 0, 9.8], [-10.6, 0, 10]] }
+      ]
+    },
+    {
+      "id": "tally_house", "name": "The Counting house", "district": "warrenrow", "job": true, "pay": 400, "leave": true, "wakes": true,
+      "at": [-288, -248], "face": [-286, -165], "radius": 21, "half": [14, 12], "height": 4.2,
+      "goal": { "at": [-12, 0, 10.4], "reach": 1.9, "use": true },
+      "front": [0, 0, -20],
+      "words": { "go": "Go to the Counting house in Warrenrow", "hint": "The Counting house. Whatever the smaller houses still have, this one borrows.",
+        "goal": "Take the Tally and get out with it", "take": "Take the Tally" },
+      "look": { "roof": 0, "windows": [2.0], "board": "THE TALLY" },
+      "bell": { "at": [2.6, 0, 0], "ropes": [[2.6, 0, 0], [2.6, 4.5, 0]], "from": [[-6, 0, -22], [0, 0, -23], [6, 0, -22]], "answer": ["cultist", "cultist", "cultist", "cultist"], "unless": "breakin.weigh_house.done" },
+      "coats": [[-12.6, 0, -1.6]],
+      "pen": { "door": "cage", "at": [9.4, 0, 1], "half": [0, 0], "def": "thrall_hulk_claw", "unless": "breakin.pens.done" },
+      "shapes": [
+        { "mat": "plaster", "at": [0, 2.1, 0], "size": [28, 4.2, 24] },
+        { "cut": true, "at": [0, 2.0, -7.5], "size": [27.2, 4.0, 8.2] },
+        { "cut": true, "at": [-9.4, 2.0, 0.5], "size": [8.4, 4.0, 7] },
+        { "cut": true, "at": [0, 2.0, 0.5], "size": [9.6, 4.0, 7] },
+        { "cut": true, "at": [9.4, 2.0, 0.5], "size": [8.4, 4.0, 7] },
+        { "cut": true, "at": [-4.8, 2.0, 8], "size": [17.6, 4.0, 7.2] },
+        { "cut": true, "at": [9, 2.0, 8], "size": [9.2, 4.0, 7.2] },
+        { "mat": "timber", "at": [0, 4.35, 0], "size": [28.8, 0.3, 24.8] },
+        { "cut": true, "at": [-3, 4.2, -0.8], "size": [2.4, 1.4, 2.4] },
+        { "cut": true, "at": [0, 1.4, -12], "size": [3, 2.8, 1.4] },
+        { "cut": true, "at": [-9.4, 1.3, -3.2], "size": [2.2, 2.6, 1.4] },
+        { "cut": true, "at": [0, 1.3, -3.2], "size": [2.4, 2.6, 1.4] },
+        { "cut": true, "at": [9.4, 1.6, -3.2], "size": [3, 3.2, 1.4] },
+        { "cut": true, "at": [-9.4, 1.3, 4.2], "size": [2.2, 2.6, 1.4] },
+        { "cut": true, "at": [0, 1.3, 4.2], "size": [2.4, 2.6, 1.4] },
+        { "cut": true, "at": [4.2, 1.3, 9.6], "size": [1.4, 2.6, 2.2] },
+        { "cut": true, "at": [-14, 0.72, 2.6], "size": [1.4, 1.44, 1.7] },
+        { "cut": true, "at": [11, 0.72, 12], "size": [1.7, 1.44, 1.4] },
+        { "mat": "timber", "at": [-6, 0.45, -8], "size": [6, 0.9, 1.4] },
+        { "mat": "timber", "at": [6, 0.45, -8], "size": [6, 0.9, 1.4] },
+        { "mat": "timber", "at": [-4.4, 1, 8], "size": [10, 2.0, 0.6] },
+        { "mat": "timber", "at": [-10, 0.85, 0.7], "size": [3.4, 1.7, 0.6] },
+        { "mat": "cloth", "at": [-11.1, 0.9, 3.2], "size": [0.4, 1.8, 1.7] },
+        { "mat": "cloth", "at": [7.6, 0.85, 8.6], "size": [1.2, 1.7, 4] },
+        { "mat": "cloth", "at": [10.2, 0.85, 8], "size": [4.2, 1.7, 0.5] },
+        { "mat": "timber", "at": [0.8, 0.9, 0.5], "size": [0.6, 1.8, 4.2] },
+        { "mat": "cloth", "at": [7.8, 0.9, 13.4], "size": [1, 1.8, 2.2] },
+        { "mat": "timber", "at": [15.4, 0.75, -5.2], "size": [2, 1.5, 2] },
+        { "mat": "timber", "at": [15.4, 1.5, -3], "size": [2, 3, 2.4] }
+      ],
+      "barriers": [
+        { "id": "drain", "kind": "grate", "at": [-14, 0.72, 2.6], "size": [0.16, 1.4, 1.66], "hold": 3.0 },
+        { "id": "boards", "kind": "boards", "at": [11, 0.72, 12], "size": [1.66, 1.4, 0.16], "hold": 2.5 },
+        { "id": "cage", "kind": "cage", "at": [9.4, 1.6, -3.2], "size": [2.96, 3.2, 0.2], "hold": 1.6 }
+      ],
+      "lamps": [[0, 3.4, -7], [-4, 3.4, 9.6], [0, 3.4, 0]],
+      "foes": [
+        { "def": "cultist", "name": "Tally hand", "loop": [[3, 0, -6.6]], "look": [0, 0, -14] },
+        { "def": "cultist", "name": "Tally hand", "loop": [[11, 0, -9.8], [-11, 0, -9.8], [-11, 0, -5.4], [-4, 0, -9.8]] },
+        { "def": "cultist", "name": "Bell hand", "loop": [[4, 0, 2.6], [4, 0, -1.8]] },
+        { "def": "cultist", "name": "The Tallyman", "lead": true, "loop": [[-7, 0, 6], [0.2, 0, 6]] },
+        { "def": "cultist", "name": "Tally hand", "loop": [[11.6, 0, 5.4], [5.6, 0, 5.4]] },
+        { "def": "cultist", "name": "Foreman", "knows": true, "unless": "breakin.dye_yard.done", "loop": [[-12.6, 0, -1.4], [-10.2, 0, -1.4]] },
+        { "def": "cultist", "name": "Foreman", "knows": true, "unless": "breakin.dye_yard.done", "loop": [[-8, 0, 10], [-4, 0, 6.6]] },
+        { "def": "cultist", "name": "Lookout", "spotter": true, "loop": [[-11, 0, 15.6], [-1, 0, 15.6]] }
+      ],
+      "ways": [
+        { "id": "front", "via": [0, 0, -12], "walk": [[0, 0, -15], [0, 0, -5.4], [0, 0, 5.4], [-9.4, 0, 6], [-11.4, 0, 9.8]] },
+        { "id": "roof", "via": [-3, 4.2, -0.8], "walk": [[20.5, 0, -9], [15.4, 1.5, -5.4, "climb"], [15.4, 3, -3.2, "climb"], [12.6, 4.5, -3, "climb"], [2.8, 4.5, -0.8, "cut"], [-3, 0, -0.8], [-2, 0, 2.6], [-0.6, 0, 3.4, "via"], [0.2, 0, 5.4, "via"], [1.8, 0, 7, "via"], [1.8, 0, 9.8], [-5, 0, 10], [-11.4, 0, 9.8]] },
+        { "id": "drain", "via": [-14, 0, 2.6], "walk": [[-19, 0, 9], [-15.2, 0, 2.6, "open"], [-12.4, 0, 2.7, "duck"], [-12.2, 0, 1.7, "via"], [-9.8, 0, 1.8], [-9.6, 0, 5.4], [-12.2, 0, 7], [-11.6, 0, 9.8]] },
+        { "id": "hatch", "via": [11, 0, 12], "walk": [[20.5, 0, 17.6], [11, 0, 13.5, "open"], [11, 0, 10.4, "duck"], [6, 0, 11], [4.2, 0, 9.8, "via"], [1, 0, 10], [-5, 0, 10], [-11.4, 0, 10]] }
+      ]
     }
   ]
 }

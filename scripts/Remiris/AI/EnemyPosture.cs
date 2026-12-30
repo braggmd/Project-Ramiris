@@ -107,6 +107,7 @@ public partial class EnemyAI
             else if (source != null) Reel();   // fightfeel 12/16: every landed blow stops fodder for a beat
             return;
         }
+        if (GuardUp && source is Remiris.Player.PlayerController gp && Fronts(gp)) amount *= Constants.DuelGuardPosture;   // 12/30: a blade on a raised guard
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
         mult *= BrutePostureMult(source) * PostureTakenMult;
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
@@ -121,7 +122,7 @@ public partial class EnemyAI
         // v10 (12/10): a posture elite (not a boss) is flinched only by a hit past its poise, and not again for a while, so
         // a mashed string can't hold it in its windup for good (the fight bot never let a Warden swing)
         bool elite = GetNodeOrNull("BossRunner") == null;
-        if (State == AiState.Windup && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite))
+        if (State == AiState.Windup && !DuelSteady && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite))
         {
             Flinches++;
             if (elite) _flinchCd = Constants.EliteFlinchCooldown;

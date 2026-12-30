@@ -260,6 +260,53 @@ public static class StoryDraft
     public const string BreakInEyesBuild = "A cast you build yourself could do it (Skills, Foci).";
     public const string BreakInHunted = "Not with them on your heels.";
     // (what each place says is in data/world/break_ins.json, "words")
+    public const string BreakInCage = "Hold to lift the cage bar (quiet)";
+    // [DRAFT - Claude] 12/30: the jobs (Levels/BreakInRules.cs, Story/CampaignJobs.cs)
+    public const string BellRope = "Hold to cut the bell rope (your blade would ring it)";
+    public const string BellCut = "The rope comes down in your hands. Nobody rings that bell tonight.";
+    public const string BellRunner = "One of them breaks off and runs for the bell!";
+    public const string BellStopped = "That one won't reach the bell.";
+    public const string BellRung = "The bell rings. A squad is on its way to the front door.";
+    public const string BellFooled = "The bell rings, and every head turns. Nobody is looking at you.";
+    public const string CoatTake = "Put on the grey coat";
+    public const string CoatOn = "One more grey coat. Walk upright and keep away from the foremen, who know every face.";
+    public const string CoatSpoilt = "They've seen the face over the coat. It won't work until they lose you.";
+    public const string BeastLoose = "The Hulk is out, and it goes for whoever stands closest.";
+    public const string BeastSent = "Iron drags somewhere inside. They've opened the kennel.";
+    public const string HouseWakes = "The shelf was wired. The bell rings by itself. Get out!";
+    public const string HouseSleeps = "The wire on the shelf pulls at a dead rope. Walk out.";
+    public static string JobsLeft(int open) => open > 1
+        ? $"Rob the Counting house in Warrenrow. {(open == 2 ? "One smaller house still lends it strength" : $"{open - 1} smaller houses still lend it their strength")}."
+        : "Rob the Counting house in Warrenrow. It has nobody left to call on.";
+    public static string JobWon(string id) => id switch
+    {
+        "weigh_house" => "{n} marks in the toll box. The bell squad was paid from it, so no bell brings them now.",
+        "dye_yard" => "{n} marks of wages. The foremen who know every face won't work for nothing.",
+        "pens" => "{n} marks, and the crew has lost its beast trade. No more Hulks for hire in Warrenrow.",
+        "tally_house" => "{n} marks and the whole Tally: every debt the Almoner's people hold over Warrenrow. It burns well.",
+        _ => "{n} marks.",
+    };
+
+    // [DRAFT - Claude] 12/30: the street duels (Levels/StreetDuels.cs)
+    public static string DuelCall(string id) => id == "arkwright" ? "Call them both out" : "Call them out";
+    public static string DuelMeet(string id) => id switch
+    {
+        "hale" => "Corrin Hale's corner. Quick hands, people say, and quicker the moment you miss.",
+        "bassett" => "That's Old Bassett, who has broken more guards than the watch has.",
+        _ => "The Arkwright twins. Nobody has ever fought just the one.",
+    };
+    public static string DuelOpen(string id) => id switch
+    {
+        "hale" => "Hale: \"Give us room. Nobody touches this one but me.\"",
+        "bassett" => "Bassett: \"Put your guard up, then. Let's see how long it lasts.\"",
+        _ => "The twins: \"Both of us, then. You were warned.\"",
+    };
+    public const string DuelSlip = "\"Mind where you swing! Your quarrel's over there.\"";
+    public const string DuelBroken = "\"Dirty blade! All of you, in!\"";
+    public const string DuelVoid = "You walked off. They're laughing, and nothing is settled.";
+    public const string DuelWon = "The crew picks its fighter up and pays what was bet: {n} marks.";
+    public const string DuelMastered = "Word goes round. The crews of the Ring and Warrenrow will step out of your way from now on.";
+
 
     /// <summary>After the soup hall: the way to the first block the player can rebuild.</summary>
     public const string TallowLaneNear = "Black root shines at the end of the next street. Tallow Lane, where nothing gets mended.";

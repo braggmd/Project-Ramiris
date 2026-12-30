@@ -7,6 +7,7 @@
   "when": "always, day or night (night = dusk and night)",
   "walk": "metres: the radius of the round they walk; 0 = they stand",
   "foes": "a body, or body:tag",
+  "goneWith": "a story flag: once it is set this pack is gone for good (12/30: a robbed house, or the three named fighters beaten)",
   "keepOut": "ground another builder owns: x and z from the plaza's middle, radius in metres"
  },
  "guarded": ["crown_terraces", "citadel_spine"],
@@ -21,18 +22,25 @@
   { "id": "ring_guardhouse", "x": 57, "z": 88, "radius": 20 },
   { "id": "warrenrow_soup_hall", "x": -330, "z": -140, "radius": 22 },
   { "id": "veinworks_warehouse", "x": 62, "z": 318, "radius": 24 },
-  { "id": "veinworks_tally", "x": -58, "z": 346, "radius": 21 }
+  { "id": "veinworks_tally", "x": -58, "z": 346, "radius": 21 },
+  { "id": "ring_weigh_house", "x": -74, "z": 118, "radius": 22 },
+  { "id": "warrenrow_dye_yard", "x": -360, "z": -99, "radius": 24 },
+  { "id": "warrenrow_pens", "x": -400, "z": -138, "radius": 23 },
+  { "id": "warrenrow_tally_house", "x": -288, "z": -248, "radius": 26 },
+  { "id": "duel_ring", "x": -106, "z": -78, "radius": 14 },
+  { "id": "duel_square", "x": -272, "z": -194, "radius": 14 },
+  { "id": "duel_far", "x": -380, "z": -178, "radius": 14 }
  ],
  "packs": [
-  { "id": "ring_back_lane", "district": "lumen_ring", "angle": -62, "dist": 108, "when": "always", "walk": 7, "foes": ["cultist:raider", "cultist:raider"] },
-  { "id": "ring_west_row", "district": "lumen_ring", "angle": -125, "dist": 112, "when": "night", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "ring_back_lane", "district": "lumen_ring", "angle": -62, "dist": 108, "goneWith": "duel.mastered", "when": "always", "walk": 7, "foes": ["cultist:raider", "cultist:raider"] },
+  { "id": "ring_west_row", "district": "lumen_ring", "angle": -125, "dist": 112, "goneWith": "breakin.weigh_house.done", "when": "night", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
   { "id": "ring_cellars", "district": "lumen_ring", "angle": 58, "dist": 112, "when": "night", "walk": 9, "foes": ["thrall", "thrall", "thrall_pack"] },
 
-  { "id": "warren_lookouts", "district": "warrenrow", "toRing": 100, "dist": 62, "when": "always", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
-  { "id": "warren_crew", "district": "warrenrow", "toRing": 175, "dist": 60, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "warren_lookouts", "district": "warrenrow", "toRing": 100, "dist": 62, "goneWith": "breakin.dye_yard.done", "when": "always", "walk": 8, "foes": ["cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "warren_crew", "district": "warrenrow", "toRing": 175, "dist": 60, "goneWith": "duel.mastered", "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider", "cultist:raider"] },
   { "id": "warren_warden", "district": "warrenrow", "toRing": 225, "dist": 78, "when": "always", "walk": 10, "foes": ["thrall_warden", "thrall_pack", "thrall_pack", "thrall_pack"] },
   { "id": "warren_night_pack", "district": "warrenrow", "toRing": 300, "dist": 66, "when": "night", "walk": 10, "foes": ["thrall", "thrall", "thrall", "thrall_pack"] },
-  { "id": "warren_hulk", "district": "warrenrow", "toRing": 140, "dist": 84, "when": "night", "walk": 6, "foes": ["thrall_hulk", "thrall", "thrall"] },
+  { "id": "warren_hulk", "district": "warrenrow", "toRing": 140, "dist": 84, "goneWith": "breakin.pens.done", "when": "night", "walk": 6, "foes": ["thrall_hulk", "thrall", "thrall"] },
 
   { "id": "dust_stalkers", "district": "dustveil", "toRing": 130, "dist": 65, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider"] },
   { "id": "dust_night", "district": "dustveil", "toRing": 230, "dist": 65, "when": "night", "walk": 10, "foes": ["thrall_pack", "thrall_pack", "thrall_pack"] },

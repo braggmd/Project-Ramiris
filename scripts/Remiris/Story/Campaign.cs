@@ -129,6 +129,7 @@ public partial class Campaign : Node3D
     {
         if (Instance == this) { Instance = null; Remiris.Audio.SceneSound.Scene = () => ""; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
+        LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
         CloseOathHall();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
@@ -573,6 +574,12 @@ public partial class Campaign : Node3D
             {
                 // A person following the Pyre Echo sets labyrinth.pyre.echo by reaching him. A headless skip still forces it, and says so.
                 if (open.All(c => c.Contains("labyrinth.pyre.echo")) && !_skip) { await Frame(); guard--; continue; }   // waiting on the player, not stuck
+                if (open.All(JobCheck) && !_skip)
+                {   // 12/30: the player robs it when and how they like (CampaignJobs.cs)
+                    await WaitForJobs(g);
+                    if (!Alive(g)) break;
+                    if (StoryFlags.Has("breakin.tally_house.done")) { Remiris.Systems.QuestCampaign.Poke(); guard--; continue; }
+                }
                 foreach (var c in open)
                 {
                     if (!_skip && c.Contains("labyrinth.pyre.echo")) continue;
@@ -2759,6 +2766,7 @@ public partial class Campaign : Node3D
         if (Ui != null && IsInstanceValid(Ui)) BossTick();
         ZoneTick((float)delta);   // 12/13: zones, their autosaves and play time
         WorldTick((float)delta);   // 12/16: the world put away under pocket places; closed districts turn the player back
+        JobsTick();   // 12/30: the houses anyone can rob (CampaignJobs.cs)
         SkyTick((float)delta);   // 12/30: day, night and weather over the open city
         // 12/29: story foes use their own eyes and ears (StoryAwareness); only story bosses, captains and a held gate's
         // attackers are told where the player is

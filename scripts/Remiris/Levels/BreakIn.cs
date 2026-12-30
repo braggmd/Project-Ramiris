@@ -29,7 +29,7 @@ public partial class BreakIn : Node3D
 {
     public const string DataPath = "res://data/world/break_ins.json";
 
-    public sealed class Foe { public string Def = "", Name = ""; public bool Public, Spotter; public List<Vector3> Loop = new(); public Vector3? Look; }   // Look: where one who stands still faces (local)
+    public sealed class Foe { public string Def = "", Name = ""; public bool Public, Spotter, Knows, Lead; public string Unless = ""; public List<Vector3> Loop = new(); public Vector3? Look; }   // Look: where one who stands still faces (local)
     public sealed class Step { public Vector3 At; public string Act = ""; }
     public sealed class Way { public string Id = ""; public Vector3 Via; public readonly List<Step> Walk = new(); }
     public sealed class Shape { public string Mat = ""; public bool Cut; public Vector3 At, Size; public Vector3? From, To; public float Width; }
@@ -42,6 +42,7 @@ public partial class BreakIn : Node3D
         public Vector3 At, Face, Front, Goal; public float Radius, GoalReach, Height, Roof; public float[] WindowRows = Array.Empty<float>(); public string Board = ""; public Vector2 Half; public bool GoalUse;
         public Vector3? Cover; public float CoverReach; public Aabb CoverRoom;
         public readonly List<Shape> Shapes = new(); public readonly List<BarrierDef> Barriers = new(); public readonly List<Vector3> Lamps = new();
+        public bool Job, Raiders, Leave, Wakes; public int Pay; public BellDef Bell; public PenDef Pen; public readonly List<Vector3> Coats = new();   // 12/30, BreakInRules.cs
         public readonly List<Foe> Foes = new(); public readonly List<Way> Ways = new(); public readonly List<Vector3> Folk = new();
     }
     public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; public readonly List<Eye> Eyes = new(); public int Lit => Eyes.Count(e => e.Left > 0f); }
@@ -89,7 +90,7 @@ public partial class BreakIn : Node3D
             }
             foreach (var l in p.GetProperty("lamps").EnumerateArray()) d.Lamps.Add(V3(l));
             foreach (var f in p.GetProperty("foes").EnumerateArray())
-                d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList(), Look = f.TryGetProperty("look", out var gaze) ? V3(gaze) : null });
+                d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Knows = B(f, "knows"), Lead = B(f, "lead"), Unless = S(f, "unless"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList(), Look = f.TryGetProperty("look", out var gaze) ? V3(gaze) : null });
             if (p.TryGetProperty("folk", out var folk)) foreach (var f in folk.EnumerateArray()) d.Folk.Add(new Vector3(f[0].GetSingle(), 0f, f[1].GetSingle()));
             if (p.TryGetProperty("cover", out var c))
             {
@@ -102,6 +103,7 @@ public partial class BreakIn : Node3D
                 foreach (var st in w.GetProperty("walk").EnumerateArray()) way.Walk.Add(new Step { At = V3(st), Act = st.GetArrayLength() > 3 ? st[3].GetString() ?? "" : "" });
                 d.Ways.Add(way);
             }
+            LoadRules(p, d);
             list.Add(d);
         }
         return list;
@@ -163,6 +165,7 @@ public partial class BreakIn : Node3D
         foreach (var b in D.Barriers) Barriers.Add(new Barrier { Def = b });
         ShutBarriers();
         DressOutside();
+        RaiseRules();
     }
 
     /// <summary>Timber framing and lit windows on the four faces, so the building belongs to the street. No bodies: two
@@ -266,7 +269,8 @@ public partial class BreakIn : Node3D
     /// <summary>The player is casting, or has just cast: no passer-by does that.</summary>
     public bool Casting => P?.Caster is { } c && (_castT > 0f || c.ChargeFor(Remiris.Field.Hand.Left) > 0.05f || c.ChargeFor(Remiris.Field.Hand.Right) > 0.05f);
     /// <summary>Tests and the bot: Use is held this tick.</summary>
-    public bool DebugUse;
+    public bool DebugUse, DebugBlade;
+    bool Blade => DebugBlade || P.BladeInMotion;
     string _prompt = "";
 
     public static bool Hunts(EnemyAI e) => IsInstanceValid(e) && !e.Health.IsDead
@@ -280,19 +284,8 @@ public partial class BreakIn : Node3D
         End();
         ShutBarriers();
         Live = true; WayIn = ""; Inside = Seen = Covered = Reached = false; Down = 0;
-        foreach (var f in D.Foes)
-        {
-            var loop = f.Loop.Select(W).ToList();
-            var e = SpawnFoe != null ? SpawnFoe(f.Def, loop[0], loop) : EnemyAI.Spawn(GetParent(), f.Def, loop[0], 0f, loop, "breakin");
-            // 12/30: each stands and looks the way the plan says, whichever way the building is turned in the street
-            var face = W(f.Look ?? (f.Loop.Count > 1 ? f.Loop[1] : f.Loop[0] + Vector3.Forward)) - loop[0];
-            e.StandWatch(p, loop, Mathf.Atan2(-face.X, -face.Z));
-            e.BeatPace = Constants.BreakInBeatPace; e.BeatStand = Constants.BreakInBeatStand;
-            if (f.Spotter) e.SetMeta("spotter", true);
-            if (f.Name.Length > 0) e.SetMeta("role_name", f.Name);
-            Foes.Add(e);
-            if (f.Public) _public.Add(e);
-        }
+        BeginRules();
+        foreach (var f in D.Foes) if (!Gone(f.Unless)) Man(f);
         for (int i = 0; i < D.Folk.Count; i++)
         {
             var n = new Node3D { Name = "Diner" + i };
@@ -305,11 +298,30 @@ public partial class BreakIn : Node3D
         AiNav.EnsureAround(this, GlobalPosition, Constants.BreakInNavHalf);
     }
 
+    EnemyAI Man(Foe f)
+    {
+        var loop = f.Loop.Select(W).ToList();
+        var e = SpawnFoe != null ? SpawnFoe(f.Def, loop[0], loop) : EnemyAI.Spawn(GetParent(), f.Def, loop[0], 0f, loop, D.Raiders ? "raider" : "breakin");
+        // 12/30: each stands and looks the way the plan says, whichever way the building is turned in the street
+        var face = W(f.Look ?? (f.Loop.Count > 1 ? f.Loop[1] : f.Loop[0] + Vector3.Forward)) - loop[0];
+        e.StandWatch(P, loop, Mathf.Atan2(-face.X, -face.Z));
+        e.BeatPace = Constants.BreakInBeatPace; e.BeatStand = Constants.BreakInBeatStand;
+        if (f.Spotter) e.SetMeta("spotter", true);
+        if (f.Knows) e.SetMeta("knows", true);
+        if (f.Lead) { e.SetMeta("lead", true); StreetDangers.Tough(e, Constants.StreetLeadHealth); }
+        if (f.Name.Length > 0) e.SetMeta("role_name", f.Name);
+        e.Health.OnDeath += _ => Fell(e);
+        Foes.Add(e);
+        if (f.Public) _public.Add(e);
+        return e;
+    }
+
     /// <summary>The visit is over. Those still hunting the player stay in the fight unless <paramref name="all"/>.</summary>
     public void End(bool all = true)
     {
         foreach (var e in Foes.ToList())
             if (all || !Hunts(e)) { if (IsInstanceValid(e)) e.QueueFree(); Foes.Remove(e); }
+        EndRules(all);
         _public.Clear();
         if (all) { foreach (var n in _folk) if (IsInstanceValid(n)) n.QueueFree(); _folk.Clear(); }
         SetPrompt("");
@@ -368,11 +380,13 @@ public partial class BreakIn : Node3D
             float gap = (l - b.Def.At with { Y = l.Y }).Length() + Mathf.Max(0f, Mathf.Abs(l.Y + 0.9f - b.Def.At.Y) - 1.4f);   // (a loft's boards are not worked from the street under them)
             if (b.Def.Kind == "boards" && (b.Host.Has(StatusIds.Heated) || b.Host.Has(StatusIds.Smolder) || b.Host.Has(StatusIds.Burn))) { OpenBarrier(b, "fire"); continue; }
             if (gap > Constants.BreakInBarrierReach) { b.Held = 0f; continue; }
-            if (P.BladeInMotion) { OpenBarrier(b, "blade"); continue; }
+            if (Blade) { OpenBarrier(b, "blade"); continue; }
             b.Held = use ? b.Held + d : 0f;
             if (b.Held >= b.Def.Hold) { OpenBarrier(b, "hand"); continue; }
-            prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {(b.Def.Kind == "boards" ? Remiris.Story.StoryDraft.BreakInBoards : Remiris.Story.StoryDraft.BreakInGrate)}";
+            prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {b.Def.Kind switch { "boards" => Remiris.Story.StoryDraft.BreakInBoards, "cage" => Remiris.Story.StoryDraft.BreakInCage, _ => Remiris.Story.StoryDraft.BreakInGrate }}";
         }
+
+        if (RulesTick(d, l, use) is { Length: > 0 } asked) prompt = asked;
 
         if (D.Cover is { } cover)
         {
@@ -398,6 +412,7 @@ public partial class BreakIn : Node3D
                 if (use) Reached = true;
             }
         }
+        DebugBlade = false;
         SetPrompt(prompt);
     }
 

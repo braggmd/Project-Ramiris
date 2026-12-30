@@ -70,6 +70,7 @@ public partial class Campaign
     async Task PlayBreakIn(int g, BreakIn b)
     {
         string id = b.D.Id;
+        LeaveJob();   // 12/30: a house by the way settles while the story breaks in here
         FreeWaiter(); ClearMarkers();
         var front = b.W(b.D.Front);
         Marker(front, new Color("#F2C94C"), b.D.Name);

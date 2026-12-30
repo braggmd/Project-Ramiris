@@ -79,6 +79,9 @@ public partial class CoreLoopTest
                 await Frames(2);
             }
 
+            // (a house that borrows from others is walked with the others robbed; its full strength is counted further down)
+            var borrowed = d.Foes.Select(f => f.Unless).Append(d.Bell?.Unless ?? "").Append(d.Pen?.Unless ?? "").Where(u => u.Length > 0).Distinct().ToList();
+            foreach (var u in borrowed) StoryFlags.Set(u);
             // everybody awake: a patient player who waits for backs to turn gets there by every quiet way without being seen
             foreach (var way in d.Ways.Where(w => w.Id != "front"))
             {
@@ -98,6 +101,8 @@ public partial class CoreLoopTest
                 b.End(); P.ClearCrouch();
                 await Frames(2);
             }
+
+            foreach (var u in borrowed) StoryFlags.Clear(u);
 
             // the open door, with everybody awake: a hungry face with a bowl crosses the hall and nobody turns
             if (d.Cover != null)

@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] 12/30, the slice: the big house at the end of the jobs (Story/CampaignJobs.cs). The steps are met by doing it, in any order.
+  "id": "q_tally_house",
+  "draft": true,
+  "kind": "district",
+  "title": "What Warrenrow owes",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "tally_house",
+  "heard": [],
+  "start": [
+    "breakin.soup_hall.done|breakin.weigh_house.done|breakin.dye_yard.done|breakin.pens.done|breakin.tally_house.done"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "rob",
+      "goal": "Take the Tally out of the Counting house in Warrenrow. The weigh-house bell, the dyers' foremen and the pens' Hulk all serve it, and each can be robbed first.",
+      "done": [
+        "breakin.tally_house.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.tally_house.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

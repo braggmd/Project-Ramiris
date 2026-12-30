@@ -106,7 +106,10 @@ public sealed partial class FightBot
         p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
         p.SetReturnPoint(_home + Vector3.Up * 0.1f, 0f);
         p.Health.SetCurrent(p.Health.MaxHealth);
-        _elite = EnemyAI.Spawn(tree.CurrentScene, _foe, _home + new Vector3(0f, 0.1f, -10f), Mathf.Pi);   // facing the player: a fair fight, no sneak hits
+        _elite = EnemyAI.Spawn(tree.CurrentScene, _foe is "lead" or "guard" || _foe.StartsWith("duel:") ? "cultist" : _foe, _home + new Vector3(0f, 0.1f, -10f), Mathf.Pi);   // facing the player: a fair fight, no sneak hits
+        // 12/30: the streets' own elites, dressed as they stand there: lead, guard, duel:hale, duel:arkwright:1
+        if (_foe is "lead" or "guard") Remiris.Levels.StreetDangers.Tough(_elite, _foe == "lead" ? Constants.StreetLeadHealth : Constants.StreetGuardHealth);
+        else if (_foe.StartsWith("duel:")) { var f = _foe.Split(':'); Remiris.Levels.StreetDuels.Dress(_elite, Remiris.Levels.StreetDuels.Read()[f[1]].Leads[f.Length > 2 ? int.Parse(f[2]) : 0]); }
         _elite.Target = p;
         _elite.Enter(AiState.Chase);
         DefeatRules.NewFight();
