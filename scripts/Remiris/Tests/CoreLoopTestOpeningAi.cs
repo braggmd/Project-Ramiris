@@ -166,7 +166,7 @@ public partial class CoreLoopTest
         FrameCost.On = false;
         r.Seconds = t; r.Outcome = st.Outcome;
         if (st.Outcome != "won") GD.Print($"[openai] {id}: still up at the end: " + string.Join(", ", hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead).Select(e => $"{e.Def.Id} {e.State} {e.Stance} {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0}m hp {e.Health.Current:0}")));
-        r.NeverEngaged = hooked.Count(e => !engaged.Contains(e));
+        r.NeverEngaged = hooked.Count(e => !engaged.Contains(e) && !(IsInstanceValid(e) && e.HasMeta(EncounterStage.OwnMeta)));
         foreach (var e in hooked) if (IsInstanceValid(e) && e.Health.IsDead) dead.Add(e);
         r.Killed = dead.Count;
         r.GotAway = hooked.Count(e => !dead.Contains(e) && (!IsInstanceValid(e) || e.IsQueuedForDeletion()));

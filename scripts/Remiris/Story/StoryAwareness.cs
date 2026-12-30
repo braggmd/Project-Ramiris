@@ -52,7 +52,7 @@ public static class StoryAwareness
         if (d.Win is not ("all_down" or "boss_down" or "reach")) return false;
         if (d.CaptainRole == "duel" && Encounters.CaptainPresent(d)) return false;
         // wild animals keep their own tempers, and the beasts' cue waves belong to an open fight
-        return !Encounters.Plan(d.Id).SelectMany(w => w.Foes).Any(f => f.Kind.StartsWith("wl_"));
+        return !Encounters.Plan(d.Id).SelectMany(w => w.Foes).Any(f => f.Kind.StartsWith("wl_") && !f.Own);
     }
 
     public static bool CanSlip(Encounters.Def d) { Load(); return d != null && _slip.Contains(d.Id); }
@@ -76,7 +76,7 @@ public static class StoryAwareness
     /// <summary>Each frame of a hot fight (Campaign._Process). A player far off or hidden is not given away.</summary>
     public static void Tick(IEnumerable<EnemyAI> foes, PlayerController p, float d)
     {
-        var up = foes.Where(e => Up(e) && !e.Dormant && !e.HasMeta("spine")).ToList();
+        var up = foes.Where(e => Up(e) && !e.Dormant && !e.HasMeta("spine") && !e.HasMeta(EncounterStage.OwnMeta)).ToList();
         if (up.Count == 0) return;
         if (up.FirstOrDefault(e => e.Hunting && e.Sense.SinceSeen < 0.5f) is { } eyes) _lastSeen = eyes.Sense.LastKnown;
         if (up.Any(e => e.Hunting)) { Quiet = 0f; _lead = Constants.LostLeadEvery; return; }

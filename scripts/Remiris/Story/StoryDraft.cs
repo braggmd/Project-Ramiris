@@ -285,6 +285,17 @@ public static class StoryDraft
     public const string SquadIn = "The squad is in there.";
     public const string SquadAway = "The squad is at {0}. A bell here would bring them.";
     public const string SquadGone = "There's nobody left to answer the bell.";
+    // 12/30 the archive's shelves (ShelfWatch.cs). [DRAFT - Claude]
+    public const string ShelfTorch = "One of them has a torch. He's going for the shelves.";
+    public const string ShelfLit = "A shelf is burning. You can still beat it out.";
+    public const string ShelfBeat = "Hold {use} to beat the fire out", ShelfBeating = "Beating the fire out...";
+    public const string ShelfSaved = "Out. The spines are black, the pages aren't.";
+    public const string ShelfLost = "A shelf comes down. Still standing: {n}.";
+    public const string ShelvesGone = "The last shelf goes. Nobody will read any of it now.";
+    public const string ShelvesAll = "Every shelf is standing. Between two ledgers there are pages of Field Grammar nobody had missed.";
+    public const string ShelvesSome = "Shelves standing: {n}. There's a page of Field Grammar in what's left.";
+    public const string ShelvesFew = "One shelf is standing. The scholar reads the titles that burned out loud, so somebody will have heard them.";
+
     public const string SquadHeld = "The watch has this street. The squad can't get through.";
     public const string SquadAlready = "The squad is already here, and now it's awake.";
     public const string SquadStopped = "The bell rings. Down the street the watch turns the squad around.";

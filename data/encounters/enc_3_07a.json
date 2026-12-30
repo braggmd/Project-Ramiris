@@ -7,7 +7,7 @@
   "scene": "sc_3_07",
   "quest": "q_lab_draw",
   "order": "before",
-  "goal": "Win the fight: The deepest warren's entry.",
+  "goal": "The snow in front of the warren's mouth is breathing.",
   "win": "all_down",
   "ends_on": "The Rimeback ambush (the Draw Keeper has no fight).",
   "waves": [

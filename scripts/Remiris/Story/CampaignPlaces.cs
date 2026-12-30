@@ -193,21 +193,24 @@ public partial class Campaign
 
     /// <summary>Play one encounter file as a story fight: EncounterStage spawns its bodies (Heralds, Pavisers, bosses, wards,
     /// waves on cue) and rules the win; the campaign keeps its own defeat, retry, skip and save rules round it.</summary>
-    async Task StageFight(int g, Encounters.Def d)
+    async Task StageFight(int g, Encounters.Def d, Arena road = null)
     {
         FightObjective = d.Title;
         var start = _kid.GlobalPosition;
-        var centre = FightCentre(start);
+        var centre = road?.Camp is { } held ? road.W(held) : FightCentre(start);
         int turn = 0;   // 12/30: a defeat after an elite turn starts at that turn
         while (Alive(g))
         {
             Objective = d.Title;
             ClearEnemies();
             Vector3? past = null; var camp = centre;
-            bool watch = turn == 0 && StoryAwareness.Watches(d) && FindWatch(start, StoryAwareness.CanSlip(d), out camp, out past);   // 12/29: they have not seen the player yet
+            bool watch = turn == 0 && StoryAwareness.Watches(d);   // 12/29: they have not seen the player yet
+            if (watch && road?.Camp == null) watch = FindWatch(start, StoryAwareness.CanSlip(d), out camp, out past);
+            else if (watch && StoryAwareness.CanSlip(d) && road.Past is { } beyond) past = road.W(beyond);
             StoryAwareness.NewFight(_kid);
             var stage = Stage = watch ? EncounterStage.BeginWatch(_root, d, camp, _kid, past) : EncounterStage.BeginAt(_root, d, centre, _kid, turn);
             if (watch) { WatchOpenings++; ShowWatch(stage); }
+            if (stage.Shelves is { } books) { books.Tell = line => Say(line); books.Prompt = line => { if (Ui != null) Ui.Prompt = line; }; }
             stage.Quiet = true;   // the campaign reports the win itself; a defeat here is a retry, not a lost encounter
             Fighting = true; _died = false; HuntAll = d.Win == "survive";
             bool skipped = false;
@@ -223,12 +226,14 @@ public partial class Campaign
                 }
                 RescueFallen(watch ? camp : centre);
                 if (watch && stage.Hot && stage.Slip == null && _markers.Count > 0) ClearMarkers();   // seen: the camp's light goes (the way past stays lit)
-                int left = Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead);
+                int left = Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead && !e.HasMeta(EncounterStage.OwnMeta));
                 Objective = d.Win == "survive" ? $"{d.Title}: hold out" : watch && !stage.Hot ? $"{d.Title}: {(stage.Slip != null ? StoryDraft.WatchSlip : StoryDraft.WatchUnseen)}"
                     : StoryAwareness.Quiet > 3f ? $"{d.Title} ({left} left): {StoryDraft.WatchLost}" : $"{d.Title} ({left} left)";
+                if (stage.Shelves is { } still) Objective += $"\nShelves standing: {still.Standing} of {still.Shelves.Count}";
                 await Frame();
             }
             Fighting = false; HuntAll = false;
+            int shelves = IsInstanceValid(stage) && stage.Shelves != null ? stage.Shelves.Standing : -1;
             bool won = Alive(g) && !_died && (skipped || IsInstanceValid(stage) && stage.Outcome != "lost");
             if (IsInstanceValid(stage))
             {   // a wave that came in on the fight's last tick is the campaign's to clear too (it stayed for the retry)
@@ -241,11 +246,25 @@ public partial class Campaign
             Stage = null;
             if (watch) ClearMarkers();
             if (won && slipped) { SlippedPast++; _kid.Post(StoryDraft.WatchSlipped); }
+            if (won && shelves >= 0) ShelvesPay(shelves);
             if (won) { StagedFights++; LastStagedFight = d.Id; BossWon(); break; }
             if (!Alive(g)) break;
             await Retry(g, start);
         }
         ClearEnemies();
+    }
+
+    /// <summary>12/30: what the archive's shelves were worth saving for. Pages of the Field Grammar, which the endings ask about.</summary>
+    public static int ShelfPages(int standing) => standing >= Remiris.Shared.Constants.ShelvesForTwoPages ? 2 : standing >= Remiris.Shared.Constants.ShelvesForOnePage ? 1 : 0;
+    void ShelvesPay(int standing)
+    {
+        WorldState.Set("archive.shelves", standing);
+        GD.Print($"[shelves] {standing} standing");
+        int pages = ShelfPages(standing);
+        for (int i = 0; i < GrammarFragments && pages > 0; i++)
+            if (!StoryFlags.Has(FlagGrammar + i)) { StoryFlags.Set(FlagGrammar + i); pages--; }
+        Say(standing >= Remiris.Shared.Constants.ShelvesForTwoPages ? StoryDraft.ShelvesAll : standing >= Remiris.Shared.Constants.ShelvesForOnePage ? StoryDraft.ShelvesSome.Replace("{n}", standing.ToString()) : StoryDraft.ShelvesFew);
+        _kid?.Post($"Field Grammar {GrammarPct()}%");
     }
 
     /// <summary>Off in tests that count a route's fights by hand.</summary>
@@ -270,8 +289,18 @@ public partial class Campaign
     {
         foreach (var d in RouteEncounters(quest, order))
         {
-            if (d.Goal.Length > 0) Say(d.Goal);
-            await StageFight(g, d);
+            if (FightRooms.TryGetValue(d.Id, out var room))
+            {
+                var here = _kid.GlobalPosition;
+                await FightAt(g, d, room, 0f);
+                if (!Alive(g)) return;
+                Place(here);
+            }
+            else
+            {
+                if (d.Goal.Length > 0) Say(d.Goal);
+                await StageFight(g, d);
+            }
             if (!Alive(g)) return;
             Encounters.Report(d.Id, "won");
             RouteEncountersPlayed++;

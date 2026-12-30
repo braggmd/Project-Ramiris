@@ -7,28 +7,25 @@
   "scene": "sc_1_07",
   "quest": "q_lab_pyre",
   "order": "before",
-  "goal": "Win the fight: The Crowns and the Lamp Cellars.",
-  "win": "reach",
-  "teaches": "Pyre, and when fire does nothing.",
-  "ends_on": "The cellar mouth cleared; the Cinder Warden is the labyrinth's Keeper fight.",
+  "goal": "A thrall pack holds the lamp cellars' mouth, and a bear is eating on the slope beside the path. Give the bear room.",
+  "win": "all_down",
+  "teaches": "Go round what you need not fight; cut the props and the lintel falls.",
+  "ends_on": "The cellar mouth cleared, or slipped past; the Cinder Warden is the labyrinth's Keeper fight.",
   "waves": [
     {
+      "note": "12/30: one group at the cellar mouth, unwarned. The bear minds its berries (own) unless the player comes close; it was a wave of its own and charged at once.",
       "foes": [
         {
           "kind": "wl_bear",
-          "count": 1
-        }
-      ],
-      "note": "berry slope; it warns before it charges"
-    },
-    {
-      "foes": [
+          "count": 1,
+          "own": true,
+          "at": [17, 27]
+        },
         {
           "kind": "thrall_pack",
           "count": 4
         }
-      ],
-      "note": "two packs at the cellar mouth"
+      ]
     }
   ]
 }

@@ -7,7 +7,7 @@
   "scene": "sc_1_10",
   "quest": "q_lab_hoarfrost",
   "order": "before",
-  "goal": "Win the fight: The Ice Dungeon approach.",
+  "goal": "Wolves are crossing the tarn ice. Put the cliff at your back.",
   "win": "all_down",
   "teaches": "Keep a wall at your back; kill the first one in.",
   "ends_on": "The wolf pack; the Rime Bride is the Keeper fight.",
@@ -20,6 +20,15 @@
         }
       ],
       "note": "snow at dusk"
+    },
+    {
+      "foes": [
+        {
+          "kind": "wl_grey_wolf",
+          "count": 3
+        }
+      ],
+      "note": "12/30: the rest of the pack, over the ice behind the player (five alone lasted 5 s against the fight bot)"
     }
   ]
 }
