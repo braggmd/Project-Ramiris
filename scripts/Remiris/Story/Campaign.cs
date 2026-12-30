@@ -140,7 +140,7 @@ public partial class Campaign : Node3D
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
-    public void Shutdown() { _gen++; if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
+    public void Shutdown() { _gen++; Remiris.World.CitySky.End(); if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
 
     static void NotebookToast(Remiris.Systems.GrammarNotebook.Page p)
     {
@@ -414,7 +414,7 @@ public partial class Campaign : Node3D
         if (WorldState.GetInt("quest_campaign.started") == 0)
         {   // the Equinox Festival is a morning (story: sc_p_02); a fresh route starts the clock there
             WorldState.Set("quest_campaign.started", 1);
-            Remiris.World.CityClock.SkipTo(Constants.QuestCampaignStartHour);
+            if (Remiris.World.CityClock.StartOverride == null) Remiris.World.CityClock.SkipTo(Constants.QuestCampaignStartHour);   // (--clock=HOUR stages another)
         }
         bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_")
                           || !Remiris.Systems.QuestCampaign.Current.StartsWith("q_main_sc_p_");   // story lane 12/10: a later chapter start
@@ -487,6 +487,7 @@ public partial class Campaign : Node3D
             if (talks.Count > 0)
             {
                 string pick = talks[0];
+                KeepStoryHour(pick);   // 12/30: an hour the talk's own words fix (midnight at the Old Castle)
                 var either = Alternatives(pick);
                 if (!either.Any(t => StoryFlags.Has("scene." + t)) && LastTalkOf(quest, either))
                 {   // 12/16 audit: the quest's own encounter, in front of its last talk
@@ -524,6 +525,7 @@ public partial class Campaign : Node3D
                 else if (!StoryFlags.Has("scene." + pick) && BreakInTalks.TryGetValue(pick, out var broken) && WorldHere() && Remiris.Levels.BreakIn.Of(broken) is { } known) await BackToBreakIn(g, known);   // got in already (a save loaded before the duel): the talk is still in there
                 else if (!StoryFlags.Has("scene." + pick) && !StayTalks.Contains(pick)) await WalkToPlace(g, quest, pick);   // 12/13: a talk in another district waits at its gate
                 if (!Alive(g)) break;
+                KeepStoryHour(pick);
                 if (!StoryFlags.Has("scene." + pick) && SetPieces.TryGetValue(pick, out var piece) && piece.Before != null) await piece.Before(this, g);   // story lane 12/10: the chapter's fight around its talk
                 if (!Alive(g)) break;
                 bool firstTime = !StoryFlags.Has("scene." + pick);
@@ -1142,9 +1144,10 @@ public partial class Campaign : Node3D
                     var ev = StreetEvents.FirstOrDefault(e => !StoryFlags.Has("scene." + e.Id) && (!e.NightOnly || Remiris.World.CityClock.Part == Remiris.World.DayPart.Night));
                     if (ev.Id != null) await Scene(g, ev.Id, ev.Speaker);
                 }
-                if (Remiris.World.CityClock.Tick((float)GetProcessDeltaTime()))
+                bool ours = !Remiris.World.CitySky.Running;   // 12/30: over the open city the sky runs both already
+                if (ours ? Remiris.World.CityClock.Tick((float)GetProcessDeltaTime()) : Remiris.World.CitySky.MinuteTurned)
                     Objective = $"{board}\n{Remiris.World.CityClock.Label} · {Remiris.World.Weather.Label}";
-                Remiris.World.Weather.Tick((float)GetProcessDeltaTime());
+                if (ours) Remiris.World.Weather.Tick((float)GetProcessDeltaTime());
                 await Frame();
             }
             Ui.Prompt = "";
@@ -2745,6 +2748,7 @@ public partial class Campaign : Node3D
         if (Ui != null && IsInstanceValid(Ui)) BossTick();
         ZoneTick((float)delta);   // 12/13: zones, their autosaves and play time
         WorldTick((float)delta);   // 12/16: the world put away under pocket places; closed districts turn the player back
+        SkyTick((float)delta);   // 12/30: day, night and weather over the open city
         // 12/29: story foes use their own eyes and ears (StoryAwareness); only story bosses, captains and a held gate's
         // attackers are told where the player is
         if (Fighting && !Unseen && !HuntAll && _kid != null && IsInstanceValid(_kid)) StoryAwareness.Tick(Enemies, _kid, (float)delta);

@@ -218,7 +218,10 @@ public partial class SkyDriver : Node3D
         new(24f,   NightSun, 0.28f, new Color(0.06f, 0.10f, 0.22f), new Color(0.17f, 0.22f, 0.36f), 0.5f),
     };
 
-    Key Authored(Key k) => _sun != null && k.H == 19f ? k with { Sun = _sunColWas, E = Mathf.Max(0.3f, _sunWas) } : k;
+    /// <summary>12/30: the plaza's sun has been turned to the story's night moonlight (LightSystem.Build), so it is not the
+    /// scene's own dusk: the keyed dusk stands, else every campaign evening went blue.</summary>
+    bool SunIsNight => Remiris.AI.LightSystem.Active && Remiris.AI.LightSystem.Root == GetParent();
+    Key Authored(Key k) => _sun != null && k.H == 19f && !SunIsNight ? k with { Sun = _sunColWas, E = Mathf.Max(0.3f, _sunWas) } : k;
 
     /// <summary>The look for an hour (sun colour and energy, sky top and horizon, ambient), before weather.</summary>
     public (Color sun, float energy, Color top, Color hor, float amb) LookAt(float hour)

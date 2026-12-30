@@ -127,9 +127,14 @@ public static class Climate
         _ => r,
     };
 
+    /// <summary>12/30: the campaign's first city day is clear over the city's own land (the table had a storm on the first
+    /// morning and fog over the dusk the player walks out of Pyre into). World/CitySky.cs sets it while it runs.</summary>
+    public static bool FirstDayClear;
+
     public static WeatherKind At(ClimateZone zone, int day, float hour)
     {
         if (zone == ClimateZone.Indoors) return WeatherKind.Clear;
+        if (FirstDayClear && day <= 1 && zone == ClimateZone.Heartland) return WeatherKind.Clear;
         float h = hour + FrontLead(zone);
         uint r = SpellRoll(Roll(day, h), day);
         bool midday = hour >= 10f && hour < 17f, night = hour < 5f || hour >= 21f, dawn = hour >= 5f && hour < 8f, dusk = hour >= 18f && hour < 21f;

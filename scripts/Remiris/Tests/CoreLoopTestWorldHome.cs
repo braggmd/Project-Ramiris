@@ -262,6 +262,7 @@ public partial class CoreLoopTest
         var room = Remiris.Debugging.TestRoom.Live; bool roomOn = IsInstanceValid(room) && room.IsPhysicsProcessing();
         if (roomOn) room.SetPhysicsProcess(false);
         await StreetDangerTests(k, c);
+        CitySkyTests(plaza);
         if (roomOn && IsInstanceValid(room)) room.SetPhysicsProcess(true);
         if (vq != "") WorldState.Set(QuestLog.Key(vq), "active");
         if (lab != "") WorldState.Set(QuestLog.Key(lab), "active");
@@ -363,6 +364,52 @@ public partial class CoreLoopTest
     }
 
     /// <summary>Oriid's card 12/29, "Open streets, real danger" (Levels/StreetDangers.cs).</summary>
+    /// <summary>12/30: day, night and weather over the open city from Chapter 1 (World/CitySky.cs, Story/CampaignSky.cs).</summary>
+    void CitySkyTests(Node plaza)
+    {
+        bool active0 = Weather.Active; var forced0 = Weather.Forced; string clock0 = WorldState.Get("clock.minutes");
+        CitySky.End(); Weather.Active = false; Weather.Forced = WeatherKind.Rain;
+        WorldState.Set("clock.minutes", 1440 + 12 * 60);
+        var envs = GetTree().Root.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().ToList();
+        var look0 = envs.Select(e => e.Environment).ToList();
+        CitySky.Step(plaza, P, open: false, held: false, 5f);
+        bool shut = !CitySky.Running && !Weather.Active && CityClock.Minutes == 1440 + 720;
+        CitySky.Step(plaza, P, open: true, held: false, 5f / Shared.Constants.ClockMinutesPerSecond);
+        bool runs = CitySky.Running && Weather.Active && CitySky.MinuteTurned && CityClock.Minutes >= 1440 + 724 && Remiris.Field.WeatherHooks.Raining;
+        bool first = Enumerable.Range(0, 24).All(h => Climate.At(ClimateZone.Heartland, 1, h) == WeatherKind.Clear) && Enumerable.Range(0, 240).Any(h => Climate.At(ClimateZone.Heartland, 2 + h / 24, h % 24) != WeatherKind.Clear);
+        int at = CityClock.Minutes;
+        CitySky.Step(plaza, P, open: true, held: true, 30f);
+        bool held = CityClock.Minutes == at && CitySky.ClockHeld && CitySky.Running && Weather.Active;
+        CitySky.Step(plaza, P, open: false, held: false, 5f);
+        bool back = !CitySky.Running && SkyDriver.Instance == null && !Weather.Active && !Remiris.Field.WeatherHooks.Raining && CityClock.Minutes == at
+                    && envs.Select(e => e.Environment).SequenceEqual(look0);
+        Check(shut && runs && first && held && back,
+            "worldhome sky: day, night and weather run over the open city, the clock waits through talks and fights, and a pocket place or the Festival gets its own still light back; the first day is clear",
+            $"shut={shut} runs={runs} first={first} held={held} back={back}", "worldhome");
+
+        // hours the story's own words fix
+        var missing = Campaign.StoryHours.Keys.Where(t => !t.EndsWith("_none") && !FileAccess.FileExists(Dialogue.Folder + t + ".json")).ToList();
+        var camp = new Campaign();
+        WorldState.Set("clock.minutes", 1440 + 12 * 60);
+        camp.KeepStoryHour("a1_saiya_stall");
+        bool free = !camp.StoryHourHeld && CityClock.Part == DayPart.Day;
+        camp.KeepStoryHour("vf_oath");
+        bool midnight = camp.StoryHourHeld && CityClock.Part == DayPart.Night && CityClock.Minutes == 2 * 1440;
+        camp.KeepStoryHour("vf_oath");
+        midnight &= CityClock.Minutes == 2 * 1440;   // already night: nothing more passes
+        StoryFlags.Set("scene.vf_oath");
+        bool over = !camp.StoryHourHeld;
+        StoryFlags.Set("ch2.job.night");
+        bool job = Campaign.StoryHourOf("ch2_job_inside") == 22f;
+        StoryFlags.Clear("ch2.job.night"); StoryFlags.Clear("scene.vf_oath");
+        job &= Campaign.StoryHourOf("ch2_job_inside") == null;
+        camp.Free();
+        Check(missing.Count == 0 && free && midnight && over && job,
+            "worldhome sky: a talk whose words fix the hour gets it (the oath at midnight), the clock holds until it is over, and other talks leave the clock alone",
+            $"missing=[{string.Join(",", missing)}] free={free} midnight={midnight} over={over} job={job}", "worldhome");
+        Weather.Forced = forced0; Weather.Active = active0; WorldState.Set("clock.minutes", clock0);
+    }
+
     async Task StreetDangerTests(RegionKit k, Vector3 c)
     {
         var home = P.GlobalPosition; float yaw0 = P.Rotation.Y; bool child0 = P.ChildMode; var rp = P.ReturnPoint; float rpy = P.ReturnYaw;

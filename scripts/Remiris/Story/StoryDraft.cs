@@ -230,6 +230,9 @@ public static class StoryDraft
     // [DRAFT - Claude] 12/29 open streets (Story/CampaignWorld.cs, Levels/StreetDangers.cs): the watch, its locks and the wall.
     public const string WorldOpened = "The watch will let you through to {place} now.";
     public const string WorldLandOpened = "The gate watch has your name. The wall gates will open for you.";
+    // 12/30: the story moves the city's clock on to an hour its next talk fixes (Story/CampaignSky.cs)
+    public const string HourNight = "The hours go by. Night comes down over the city.";
+    public const string HourMorning = "The night goes by. Morning comes up over the city.";
     public const string WatchWarn = "\"That's far enough. Nobody goes into {place} without business there.\"";
     public const string WatchSeen = "\"You there! Stop!\"";
     public const string WatchStruck = "\"Strike the watch, will you? Take them!\"";
