@@ -132,6 +132,7 @@ public partial class BreakIn
     /// <summary>One slice of the extra rules. Returns the prompt they want shown, or "".</summary>
     string RulesTick(float d, Vector3 l, bool use)
     {
+        if (_beastOutT > 0f && ((_beastOutT -= d) <= 0f || !IsInstanceValid(Beast) || (ToLocal(Beast.GlobalPosition) - _beastOut with { Y = 0f }).Slide(Vector3.Up).Length() < 0.9f)) { _beastOutT = 0f; if (IsInstanceValid(Beast)) Beast.DropErrand(); }
         string prompt = "";
         bool hunted = Foes.Any(Hunts);
         _huntedFor = hunted ? _huntedFor + d : 0f;
@@ -232,6 +233,7 @@ public partial class BreakIn
         }
     }
 
+    Vector3 _beastOut; float _beastOutT;
     void LooseBeast(string how)
     {
         BeastLoose = true;
@@ -239,6 +241,7 @@ public partial class BreakIn
         Beast.Freeze_(false); Beast.Blind = false; Beast.Target = P;
         Beast.SnapLeash();   // it charges the nearest body, friend or foe (its own rule since 12/04)
         Foes.Add(Beast);
+        if (D.Pen is { } pen && pen.Half.Y > 0f) { _beastOut = pen.At + new Vector3(0f, 0f, -pen.Half.Y - 1.8f); Beast.RunTo(W(_beastOut)); _beastOutT = 4f; }   // out by the open door first, then at whoever is nearest
         foreach (var e in Foes) if (IsInstanceValid(e) && e != Beast && !Hunts(e)) e.LookFor(Beast.GlobalPosition);
         Tell?.Invoke(how == "bell" ? StoryDraft.BeastSent : StoryDraft.BeastLoose);
     }

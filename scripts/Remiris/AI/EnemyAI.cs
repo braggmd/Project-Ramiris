@@ -703,7 +703,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             if (ChainedTo != null && !Leashed) Unleash();
             if (Unleashed) WorldRamTick(d);   // v9 world chemistry (OPTION): a rampaging Hulk smashes the structures it charges into
-            if (Unleashed && RampageTick(d, sf)) { UpdateLook(); return; }
+            if (Unleashed && Errand is null && RampageTick(d, sf)) { UpdateLook(); return; }
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }

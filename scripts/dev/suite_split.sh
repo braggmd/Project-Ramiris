@@ -27,6 +27,8 @@ for ((p = 0; p < parts; p++)); do
 done
 wait
 for f in "$out"/part_*.log; do echo "$(basename "$f"): $(grep -ac '^\[PASS\]' "$f") passed, $(grep -ac '^\[FAIL\]' "$f") failed, $(grep -ac 'CORE LOOP TEST' "$f") finished"; done
+for f in "$out"/part_*.log; do grep -aq 'CORE LOOP TEST' "$f" || { echo "NOT RUN TO THE END: $f"; died=1; }; done
+[ "${died:-0}" = 0 ] || { grep -ah '^\[FAIL\]' "$out"/part_*.log; exit 1; }
 grep -ah '^\[FAIL\]' "$out"/part_*.log || { echo "all green"; exit 0; }
 [ "$(grep -ac '^\[FAIL\]' "$out/part_legacy.log")" = 0 ] || exit 1
 bad=0

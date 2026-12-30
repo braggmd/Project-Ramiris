@@ -96,7 +96,7 @@ public partial class CoreLoopTest
             await Put(b, new Vector3(0f, 0f, -44f));   // the player is off down the street: the raiders are nearest
             float before = b.Foes.Where(e => e != beast).Sum(e => e.Health.Current);
             bool rammed = await Until(() => beast.RampageHits > 0, 25f);
-            Check(chained && b.BeastLoose && rammed && b.Foes.Where(e => e != beast && IsInstanceValid(e)).Sum(e => e.Health.Current) < before, "jobs pen: with the bar lifted the raiders' own Hulk goes through the raiders", $"chained={chained} loose={b.BeastLoose} hits={beast.RampageHits} health {before:0} -> {b.Foes.Where(e => e != beast && IsInstanceValid(e)).Sum(e => e.Health.Current):0}", "jobs");
+            Check(chained && b.BeastLoose && rammed && b.Foes.Where(e => e != beast && IsInstanceValid(e)).Sum(e => e.Health.Current) < before, "jobs pen: with the bar lifted the raiders' own Hulk goes through the raiders", $"chained={chained} loose={b.BeastLoose} hits={beast.RampageHits} beast {b.ToLocal(beast.GlobalPosition).Snapped(0.1f)} {beast.State}, raiders {string.Join(" ", b.Foes.Where(e => e != beast && IsInstanceValid(e)).Select(e => b.ToLocal(e.GlobalPosition).Snapped(0.1f) + ":" + e.State))} health {before:0} -> {b.Foes.Where(e => e != beast && IsInstanceValid(e)).Sum(e => e.Health.Current):0}", "jobs");
             await Down_(b);
         }
 
