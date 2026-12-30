@@ -73,6 +73,7 @@ public partial class CityLife : Node
         life.AddChild(life.Alarm);
         life.District = DistrictLife.Make(district, center);
         life.District.Alarm = life.Alarm;
+        life.District.Near = () => life.Player;
         life.AddChild(life.District);
         life.Dealer = new EventDealer { Name = "EventDealer", Place = district };
         life.Dealer.Busy = busy ?? (() => FoesUp() || (Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Talking));
@@ -88,6 +89,7 @@ public partial class CityLife : Node
         if (District != null && IsInstanceValid(District)) { RemoveChild(District); District.QueueFree(); }
         District = DistrictLife.Make(district, center);
         District.Alarm = Alarm;
+        District.Near = () => Player;
         AddChild(District);
         if (Alarm != null) Alarm.Center = center;
         if (Dealer != null) Dealer.Place = district;

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
@@ -509,5 +510,66 @@ public partial class ScreenshotDirector
         GD.Print($"[street-sheet] empty street draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} process_ms={proc0 / 30 * 1000.0:0.00}");
         // 3. close: a few faces in the street
         GD.Print($"[street-sheet] done -> {dir}");
+    }
+
+    /// <summary>12/30: the Warrenkin (at home, their faces from the side and the front, and the one who hides in the city) and the
+    /// street crowd's people up close. godot --path . res://tests/screenshots.tscn -- --kin-sheet[=DIR].</summary>
+    async System.Threading.Tasks.Task KinSheet()
+    {
+        var arg = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--kin-sheet="));
+        var dir = arg != null ? arg[12..] : ProjectSettings.GlobalizePath("user://kin_sheet");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var size = new Vector2I(1600, 900); DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        Remiris.Art.LivingBodies.Immediate = true;
+        var root = new Node3D(); AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#8a8f9a"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("#a8b0c0"), AmbientLightEnergy = 0.6f, TonemapMode = Godot.Environment.ToneMapper.Aces } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-38f, 30f, 0f), LightEnergy = 1.1f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#6e6a62"), Roughness = 1f } });
+        var cam = new Camera3D { Fov = 30f }; root.AddChild(cam); cam.MakeCurrent();
+        async System.Threading.Tasks.Task Shot(string name, Vector3 eye, Vector3 look)
+        {
+            cam.LookAtFromPosition(eye, look); await Frames(4);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{name}.png"); GD.Print($"[kin-sheet] {name} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
+        }
+        for (int i = 0; i < 8; i++)
+        {   // six of them, one hidden in the city's clothes, and an ordinary neighbour to measure by
+            var n = i == 6 ? Remiris.Art.LivingBodies.Folk("warrenkin_hidden", "lumen_ring", 3) : i == 7 ? Remiris.Art.LivingBodies.Folk("settler", "outskirts", 2) : Remiris.Art.LivingBodies.Folk("warrenkin", "outskirts", i);
+            root.AddChild(n); n.Position = new Vector3(-3.5f + i, 0f, 0f); n.RotationDegrees = new Vector3(0f, i % 3 == 1 ? 55f : i % 3 == 2 ? -35f : 8f, 0f);
+            Remiris.Art.LivingBodies.Play(n, i == 3 ? "walk" : "idle");
+        }
+        await Frames(30);
+        await Shot("1_kin", new(0f, 1.5f, 9.5f), new(0f, 0.95f, 0f));
+        await Shot("2_faces", new(-2.5f, 1.62f, 2.6f), new(-2.5f, 1.42f, 0f));
+        await Shot("3_faces", new(1.6f, 1.62f, 3.2f), new(1.6f, 1.4f, 0f));
+        await Shot("4_back", new(-2.4f, 1.8f, -3.2f), new(-2.4f, 1.35f, 0f));
+        // the street crowd: the same people posed on the GPU, near and far bodies side by side
+        var kinds = new[] { "letter_runner", "bread_seller", "clerk", "dock_porter", "house_servant", "guard" }.Select((j, i) => Remiris.Art.StreetCrowd.KindFor(j, "lumen_ring", i)).ToList();
+        var crowd = Remiris.Art.StreetCrowd.Make(kinds, 40); root.AddChild(crowd);
+        var rng = new System.Random(4); var ws = new List<(Remiris.Art.StreetCrowd.Walker w, Vector3 at, float v)>();
+        for (int i = 0; i < 18; i++) ws.Add((Remiris.Art.StreetCrowd.Person(kinds[i % 6], rng), new Vector3(16f + (i % 6) * 1.1f, 0f, -(i / 6) * 9f), i % 3 == 0 ? 1.3f : i % 3 == 1 ? 0f : 3.4f));
+        async System.Threading.Tasks.Task Run(int frames)
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                crowd.Begin();
+                for (int i = 0; i < ws.Count; i++) { var (w, at, v) = ws[i]; Remiris.Art.StreetCrowd.Advance(ref w, 1f / 60f, v, new Vector3(0.35f, 0f, 1f)); crowd.Put(w, at); ws[i] = (w, at, v); }
+                crowd.End(); await Frames(1);
+            }
+        }
+        cam.LookAtFromPosition(new(18.8f, 1.7f, 7f), new(18.8f, 0.9f, 0f));
+        await Run(80); await Shot("5_crowd", new(18.8f, 1.7f, 7f), new(18.8f, 0.9f, 0f));
+        await Run(9); await Shot("6_crowd", new(18.8f, 1.7f, 7f), new(18.8f, 0.9f, 0f));
+        root.QueueFree(); await Frames(2);
+        // and the Deep Warren with its people in it
+        var lv = Remiris.Levels.Blockout.Build(this, "rabbit_valley", Vector3.Zero, null, spawnFoes: false);
+        await Frames(3);
+        var wk = (Remiris.Levels.WarrenKit)lv.Kit; wk.Feet = lv.ToGlobal(new Vector3(60f, 0f, -200f));
+        var c2 = new Camera3D { Fov = 50f, Far = 3000f }; AddChild(c2); c2.MakeCurrent(); cam = c2;
+        for (int i = 0; i < 200; i++) { wk.Step(1f / 60f); await Frames(1); }
+        cam = c2; c2.MakeCurrent();
+        await Shot("7_warren", lv.ToGlobal(new Vector3(22f, 2.6f, -214f)), lv.ToGlobal(new Vector3(2f, 2.6f, -262f)));
+        await Shot("8_gate", lv.ToGlobal(new Vector3(6f, 2.2f, -14f)), lv.ToGlobal(new Vector3(-8f, 1.4f, -2f)));
+        GD.Print($"[kin-sheet] done -> {dir}");
     }
 }

@@ -1069,6 +1069,23 @@ public partial class CoreLoopTest
             var bare = Remiris.Systems.TalkSpots.Entries().Where(e => e.Who != "Narration" && Remiris.Levels.RegionKit.TalkerJob(e.Who, true) == "").Select(e => e.Who).Distinct().ToList();
             Check(folk != null && ((CsgBox3D)spot.Body).Layers == 0 && Mathf.Abs(soles - ground) < 0.05f && Remiris.Levels.RegionKit.TalkerJob("Bell-keeper", true) == "lamp_trimmer" && bare.Count == 2,
                 "talk spots: a quest giver is a person dressed for their trade, standing on the ground, and no longer a tan post", $"person={folk != null} post layers={((CsgBox3D)spot.Body).Layers} soles={soles:0.00} ground={ground:0.00} dressed={k.TalkersDressed} lights={k.TalkerLights} nobody=[{string.Join(",", bare)}]", "levels");
+            // 12/30: the Warrenkin have bodies of their own where they live, and in the city they pass for people
+            {
+                string J(string who, string at) => Remiris.Levels.RegionKit.TalkerJob(who, k.CityDistricts.ContainsKey(at), at);
+                var home = all.Where(e => e.At is "w_warren_falls" or "fp_anchor_stone" or "rc_road" && e.Who is not ("Drover" or "Narration")).ToList();
+                var wrong = home.Where(e => e.Who is not ("Drover" or "Narration") && J(e.Who, e.At) != "warrenkin").Select(e => e.Who)
+                    .Concat(all.Where(e => !home.Contains(e) && J(e.Who, e.At) == "warrenkin").Select(e => e.Who + "@" + e.At)).Distinct().ToList();
+                bool cover = J("Listener", "lumen_ring") == "warrenkin_hidden" && J("Drover", "w_warren_falls") == "stable_hand" && J("Hesper Coyle", "saltmouth") != "warrenkin" && J("Warrenrow neighbour", "warrenrow") == "beggar";
+                var kin = Enumerable.Range(0, 6).Select(i => Remiris.Characters.CrowdLooks.For("warrenkin", "outskirts", i)).ToList();
+                bool people = kin.All(x => x.Look.Folk == "f_kin" && x.Look.EyeScale > 1.1f) && kin.Count(x => x.Old) == 2 && kin.Count(x => x.Woman) == 3
+                    && Remiris.Characters.CrowdLooks.For("warrenkin_hidden", "lumen_ring", 1).Look.Folk == "f_kinhood";
+                Remiris.Art.LivingBodies.Immediate = true;
+                float Reach(string job) { var b = Remiris.Art.LivingBodies.CrowdRig(Remiris.Art.LivingBodies.Folk(job, "outskirts", 0)); return b.Skinned.Mesh.Mesh.GetAabb() is var bb ? bb.Position.Z + bb.Size.Z : 0f; }
+                float ears = Reach("warrenkin"), hood = Reach("warrenkin_hidden");
+                Remiris.Art.LivingBodies.Immediate = false;
+                Check(home.Count >= 14 && wrong.Count == 0 && cover && people, "talk spots: the Warrenkin have bodies of their own at home, and the one in the city hides behind a hood",
+                    $"home={home.Count} wrong=[{string.Join(",", wrong)}] cover={cover} people={people} ears={ears:0.00} hood={hood:0.00}", "levels");
+            }
             k.Feet = spot.At; await Frames(3);
             playedId = k.Talk.Running ? k.Talk.Id : "";
             if (k.Talk.Running) k.Talk.Through();
@@ -1566,6 +1583,12 @@ public partial class CoreLoopTest
         bool read = k1.Talk.Running;
         Drain(k1); k1.Step(0.1f);
         bool front = k1.GateOpen && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && k1.Route == "";
+        // 12/30: somebody lives here
+        k1.Feet = L(v1, 12, -230);
+        for (int i = 0; i < 4000 && k1.Folk != null && k1.Folk.ReadyKinds < k1.Folk.Kinds.Count; i++) { k1.Step(1f / 60f); await Frame(); }
+        k1.Step(0.1f); if (k1.Talk.Running) Drain(k1);
+        Check(k1.KinCount == WarrenKit.VillageFolk + 5 && k1.KinShown >= WarrenKit.VillageFolk && k1.Folk.Kinds.All(q => q.Person.Class == "kin") && k1.Folk.Draws <= 12,
+            "levels (the Warren): the Warrenkin are at home, round the burrow, at the gate and on the Listeners' posts", $"kin={k1.KinCount} shown={k1.KinShown} draws={k1.Folk?.Draws}", "levels");
         k1.Feet = L(v1, 0, -470); k1.Step(0.1f); k1.Step(0.1f);
         bool mouth = level == "draw" && WorldState.Get("place") == "draw_gate" && StoryFlags.Has("rf.in_draw");
         k1.Feet = null; v1.QueueFree(); await Frames(2);

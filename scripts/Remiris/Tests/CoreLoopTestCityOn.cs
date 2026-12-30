@@ -38,7 +38,14 @@ public partial class CoreLoopTest
         await Frames(3);
         var k = (RegionKit)lv.Kit;
         k.FreezeFoes = true;
-        P.TeleportTo(k.CityDistricts["lumen_ring"] + new Vector3(6f, 1f, 6f), 0f);
+        // this level has no plaza on it: stand in the dais and the two fountains, where the plaza has them
+        foreach (var (x, z, r) in new[] { (0f, 0f, 7.6f), (19.5f, 2.5f, 4.6f), (-19.5f, 2.5f, 4.6f) })
+        {
+            var b = new StaticBody3D(); b.AddChild(new CollisionShape3D { Shape = new CylinderShape3D { Radius = r, Height = 3f } });
+            lv.AddChild(b); b.GlobalPosition = k.CityDistricts["lumen_ring"] + new Vector3(x, 1.5f, z);
+        }
+        await Frames(2);
+        P.TeleportTo(k.CityDistricts["lumen_ring"] + new Vector3(3f, 1f, 12f), 0f);
         for (int i = 0; i < 3; i++) { k.Step(0.5f); await Frame(); }
         bool on = k.CityLifeNow != null && k.CityLifeNow.District?.DistrictId == "lumen_ring" && StreetDirector.Instance != null;
         await Frames(40);
@@ -46,6 +53,25 @@ public partial class CoreLoopTest
         // the director thinks once every DirectorTickSeconds: give it one full slice here
         StreetDirector.Instance?.Step(Remiris.Shared.Constants.DirectorTickSeconds + 0.1f, P.GlobalPosition);
         string why = StreetDirector.Instance?.Why ?? "none";
+        // 12/30: the crowd walks the plaza as it stands: round the fountains, the dais and the stalls, on its ground
+        var dl = k.CityLifeNow?.District; var c0 = k.CityDistricts["lumen_ring"];
+        for (int i = 0; i < 400 && dl != null && !(dl.Grid.Ready && dl.PassersOut > 3); i++) await Frame();
+        float reads = 0f, inside = 0f, off = 0f, moved0 = 0f; var was = dl?.PasserSpots.ToList();
+        for (int i = 0; i < 300 && dl != null; i++)
+        {
+            await Frame();
+            if (i % 10 != 0) continue;
+            foreach (var p in dl.PasserSpots)
+            {
+                reads++;
+                var q = (p - c0) with { Y = 0f };
+                if (q.Length() < 7.4f || (q - new Vector3(19.5f, 0f, 2.5f)).Length() < 4.4f || (q - new Vector3(-19.5f, 0f, 2.5f)).Length() < 4.4f) inside++;
+                if (Mathf.Abs(p.Y - c0.Y) > 1.4f) off++;
+            }
+        }
+        if (dl != null && was != null) moved0 = dl.PasserSpots.Zip(was).Count(z => z.First.DistanceTo(z.Second) > 2f);
+        Check(dl != null && dl.Grid.Ready && dl.Grid.Open > 800 && reads > 60 && inside == 0f && off == 0f && moved0 >= 3 && dl.Crowd.ReadyKinds > 4,
+            "city street: the crowd finds its own way about the plaza, round the fountains and the dais", $"open={dl?.Grid.Open} reads={reads} inside={inside} offGround={off} walked={moved0} out={dl?.PassersOut} kinds={dl?.Crowd?.ReadyKinds}", "cityon");
         P.TeleportTo(k.CityDistricts["warrenrow"] + new Vector3(4f, 1f, 4f), 0f);
         for (int i = 0; i < 4; i++) { k.Step(0.6f); await Frame(); }
         bool moved = k.CityLifeNow?.District?.DistrictId == "warrenrow" && k.CityDistrictNow == "warrenrow";

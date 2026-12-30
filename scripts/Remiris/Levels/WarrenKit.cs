@@ -91,6 +91,7 @@ public partial class WarrenKit : RegionKit
         BurrowAt = P2(w.GetProperty("burrow"));
         Block("BurrowDoor", BurrowAt, new Vector3(2f, 2.2f, 0.5f), Mat("#7A5A3A", 0.3f), false);
         MouthZ = w.GetProperty("mouthZ").GetSingle();
+        PeopleBuild(Level.ToGlobal(new Vector3(0f, 0f, -260f)), GateAt, Level.GlobalBasis * Vector3.Forward);
         if (RabbitFolk.Read() != RabbitFolk.Pass.Hostile && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Route == "") OpenGate();
         else if (Route == "force") OpenGate();
     }
@@ -116,6 +117,7 @@ public partial class WarrenKit : RegionKit
     protected override void TickPlace(float d, Vector3 me)
     {
         _gustT += d;
+        PeopleStep(d, me);
         var local = Level.ToLocal(me);
         float step = _haveLast ? (me with { Y = 0 }).DistanceTo(_last with { Y = 0 }) / Mathf.Max(d, 1e-4f) : 0f;
         _last = me; _haveLast = true;

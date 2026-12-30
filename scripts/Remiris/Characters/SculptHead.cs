@@ -156,7 +156,7 @@ public static class SculptHead
         var b = new B();
         Skull(b, skin, lip, shade, hair);
         Nose(b, skin, shade);
-        foreach (var sx in new[] { -1f, 1f }) Ear(b, sx, skin);
+        if (look.Folk != "f_kin") foreach (var sx in new[] { -1f, 1f }) Ear(b, sx, skin);   // the Warrenkin have their own (SkinnedBody.KinEars)
         foreach (var sx in new[] { -1f, 1f }) Eye(b, sx, look, skin, hair);
         Mouth(b, lip);
         if (hairOn) HairShell(b, hair, underHelm ? "cropped" : look.HairStyle ?? "short");
@@ -317,10 +317,11 @@ public static class SculptHead
         var white = new Color("#E9E2D6");
         var iris = look.Eyes ?? new Color("#4A3426");
         var pupil = new Color("#141010");
+        bool kin = look.Folk is "f_kin" or "f_kinhood";   // a wide dark iris, hardly any white
         Ball(b, centre, re, fwd, (dir, _) =>
         {
             float c = dir.Dot(fwd);
-            return c > 0.955f ? pupil : c > 0.83f ? iris.Lerp(iris.Darkened(0.45f), S((0.9f - c) / 0.07f)) : white.Lerp(white.Darkened(0.2f), S((0.6f - c) / 0.6f));
+            return c > (kin ? 0.9f : 0.955f) ? pupil : c > (kin ? 0.66f : 0.83f) ? iris.Lerp(iris.Darkened(0.45f), S((0.9f - c) / 0.07f)) : white.Lerp(white.Darkened(0.2f), S((0.6f - c) / 0.6f));
         });
         // lids: shells round the ball, the upper one heavier, with a dark lash line on its edge
         var up = Vector3.Up;
