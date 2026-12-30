@@ -43,6 +43,34 @@ public partial class CoreLoopTest
             $"styles={houses.Count} different={looks} most triangles={most} bad={string.Join("; ", bad)}", "block");
     }
 
+    /// <summary>12/30: the older streets in their district's look, and the one surface everything far away shares.</summary>
+    void OldStreetLookTests()
+    {
+        var bad = new List<string>(); var looks = new HashSet<(int, int)>();
+        foreach (string d in BlockLook.Known)
+            foreach (var size in new[] { new Vector3(9f, 7f, 8f), new Vector3(16f, 13f, 12f) })
+            {
+                var hold = new Node3D(); AddChild(hold);
+                var m = new Mason(77); BlockLook.CityHouse(m, BlockLook.Of(d), 77, size); var l = LookOf(m.Build(hold));
+                if (l.surfaces > 2) bad.Add($"{d} {l.surfaces} surfaces");
+                if (l.tris < 100 || l.tris > 9000) bad.Add($"{d} {l.tris} triangles");
+                if (l.box.Size.X > size.X + 4f || l.box.Size.Z > size.Z + 4f) bad.Add($"{d} spills over its ground {l.box.Size} on {size}");
+                if (size.X > 10f) looks.Add((Mathf.RoundToInt(l.box.End.Y * 4f), l.tris / 20));
+                hold.QueueFree();
+            }
+        Check(bad.Count == 0 && looks.Count >= 8, "old streets: every district builds its plain houses in its own look, two draws each, on the ground they always had",
+            $"different={looks.Count} bad={string.Join("; ", bad)}", "block");
+
+        var sheet = new Remiris.World.Skyline.Sheet(); int took = 0;
+        var mats = new Material[] { new StandardMaterial3D { AlbedoColor = Colors.Red }, new StandardMaterial3D { AlbedoColor = Colors.Blue },
+            new StandardMaterial3D { AlbedoColor = Colors.Black, EmissionEnabled = true, Emission = Colors.Orange } };
+        var box = new BoxMesh();
+        for (int i = 0; i < mats.Length; i++) if (sheet.Take(box, 0, mats[i], new Transform3D(Basis.Identity, new Vector3(i * 3f, 0, 0)))) took++;
+        var am = new ArrayMesh(); sheet.Commit(am);
+        Check(took == 3 && am.GetSurfaceCount() == 1 && am.GetFaces().Length == 108 && am.GetAabb().Size.X > 6.9f,
+            "skyline: a red wall, a blue wall and a lit window share one far surface, and none is lost", $"took={took} surfaces={am.GetSurfaceCount()} corners={am.GetFaces().Length}", "block");
+    }
+
     /// <summary>Nothing the dressing adds stands in a hole in the walls, or over the crates that lead up to one.</summary>
     void BreakInLookTest(BreakIn b)
     {

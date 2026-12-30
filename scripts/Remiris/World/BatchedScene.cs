@@ -18,5 +18,6 @@ public partial class BatchedScene : Node3D
         if (Batch != null || !IsInsideTree()) return;
         Batch = StaticBatcher.Bake(this);
         GD.Print($"[batch] {Name}: {Batch}");
+        GetTree().CreateTimer(1.0).Timeout += () => { if (IsInstanceValid(this) && IsInsideTree()) Skyline.Cover(this); };   // once the dressing stands
     }
 }

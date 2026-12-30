@@ -122,7 +122,7 @@ public partial class Blockout : Node3D
         _pit = new StandardMaterial3D { AlbedoColor = p, Roughness = 0.6f };
         _prop = new StandardMaterial3D { AlbedoColor = w.Lightened(0.25f) };
         _door = new StandardMaterial3D { AlbedoColor = new Color(Data.Labyrinth == "pyre" ? "#3A3C46" : "#6B4E33") };
-        _mark = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.85f, 0.4f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        _mark = new StandardMaterial3D { ResourceName = Remiris.World.Skyline.MarkName, AlbedoColor = new Color(1f, 0.85f, 0.4f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
     }
 
     CsgBox3D Box(Node parent, string name, Vector3 center, Vector3 size, Material mat, bool collide = true)

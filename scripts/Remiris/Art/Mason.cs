@@ -38,7 +38,7 @@ public sealed class Mason
     {
         float n = h < 12f ? 1f - Mathf.SmoothStep(6f, 7.5f, h) : Mathf.SmoothStep(16f, 18f, h);
         if (Mathf.Abs(n - _night) < 0.02f) return;
-        _night = n; GlowMat.SetShaderParameter("night", Mathf.Lerp(0.06f, 1f, n));
+        _night = n; RenderingServer.GlobalShaderParameterSet("rm_night", Mathf.Lerp(0.06f, 1f, n));
     }
 
     public void Frame(Transform3D at, Action build) { var was = At; At = was * at; build(); At = was; }

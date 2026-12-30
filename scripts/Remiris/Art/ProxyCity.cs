@@ -52,9 +52,35 @@ public static class ProxyCity
     public static int House(CsgBox3D b, string district, int seed, (Vector3 at, float r)[] keepOut = null)
     {
         if (!Districts.TryGetValue(district ?? "", out var d)) return 0;
+        if (BlockLook.OldCity) return Styled(b, district, d.roof, seed, keepOut);
         int n = Building(b, d.wall, d.roof, seed);
         if (n > 0) n += Silhouette(b, district, d.wall, d.roof, seed, keepOut);
         return n;
+    }
+
+    /// <summary>12/30: the older city in the rebuilt blocks' nine styles (BlockLook.CityHouse), two draws a house at most and
+    /// far fewer once batched. The block, and the wing some houses grow, stand exactly where they stood.</summary>
+    static int Styled(CsgBox3D b, string district, string roof, int seed, (Vector3 at, float r)[] keepOut)
+    {
+        if (b == null || !ProxyArt.On) return 0;
+        var style = BlockLook.Of(district);
+        var front = keepOut is { Length: > 0 } ? (keepOut[0].at - b.GlobalPosition) with { Y = 0f } : Vector3.Back;   // doors look at the street, or the district's middle
+        int n = Dress(b, style, seed * 7 + district.Length, front);
+        _last = Measure(b.Size, roof, seed) is var q ? (q.wallH, q.roofH, q.alongX, q.gableFront, 0) : _last;
+        var r = new RandomNumberGenerator { Seed = (ulong)(seed * 2654435 + district.Length * 131 + 7) };
+        if (Wing(b, r, keepOut) is { } wing) n += Dress(wing, style, seed * 7 + district.Length + 5003, front);
+        return n;
+    }
+
+    static int Dress(CsgBox3D b, BlockLook.Style style, int seed, Vector3 front)
+    {
+        var basis = b.GlobalTransform.Basis; int side = 0; float best = -2f;
+        for (int q = 0; q < 4; q++) { float k = (basis * (new Basis(Vector3.Up, q * Mathf.Pi * 0.5f) * Vector3.Back)).Dot(front.Normalized()); if (k > best + 0.001f) { best = k; side = q; } }
+        var m = new Mason(seed) { At = new Transform3D(new Basis(Vector3.Up, side * Mathf.Pi * 0.5f), Vector3.Down * b.Size.Y * 0.5f) };
+        BlockLook.CityHouse(m, style, seed, side % 2 == 0 ? b.Size : new Vector3(b.Size.Z, b.Size.Y, b.Size.X));
+        var root = new Node3D { Name = "Look" }; ProxyArt.Mark(root); b.AddChild(root);
+        m.Build(root, Far);
+        return Done(b, 1);
     }
 
     static readonly HashSet<string> StoneDistricts = new() { "lumen_ring", "civic_heart", "crown_terraces", "citadel_spine" };
@@ -76,25 +102,7 @@ public static class ProxyCity
         float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X;
         var axis = alongX ? Vector3.Right : Vector3.Back;      // along the ridge
         var across = alongX ? Vector3.Back : Vector3.Right;    // the long faces' outward normal (+)
-        // a lower wing off one end of the ridge
-        if (r.Randf() < 0.5f && wallH > Storey * 1.5f)
-        {
-            float e = r.Randf() < 0.5f ? -1f : 1f;
-            var ws = new Vector3(0f, Mathf.Max(Storey * 0.9f, Mathf.Round(wallH * r.RandfRange(0.45f, 0.7f) / Storey) * Storey) + 2f, 0f);
-            float wl = Mathf.Clamp(len * r.RandfRange(0.35f, 0.55f), 6f, 12f), wd = Mathf.Clamp(depth * r.RandfRange(0.55f, 0.8f), 6f, 14f);
-            ws = alongX ? new Vector3(wl, ws.Y, wd) : new Vector3(wd, ws.Y, wl);
-            var at = axis * e * (len * 0.5f + wl * 0.5f - 0.3f) + across * r.RandfRange(-1f, 1f) * (depth - wd) * 0.5f + Vector3.Up * (y0 + ws.Y * 0.5f);
-            var world = b.GlobalTransform * at;
-            bool clear = true;
-            if (keepOut != null) foreach (var (ko, kr) in keepOut) if ((world - ko) with { Y = 0f } is var dv && dv.Length() < kr + new Vector2(ws.X, ws.Z).Length() * 0.5f) clear = false;
-            if (clear)
-            {
-                var wing = new CsgBox3D { Name = "Wing", Size = ws, Position = at, Material = b.Material };
-                b.AddChild(wing);
-                int wn = Building(wing, wall, roof, seed + 5003, false);
-                n += wn;
-            }
-        }
+        if (Wing(b, r, keepOut) is { } wing) n += Building(wing, wall, roof, seed + 5003, false);
         // corner turret (stone districts)
         if (stone && r.Randf() < 0.4f && ProxyArt.Has("pieces/CL_turret_body.glb"))
         {
@@ -137,22 +145,47 @@ public static class ProxyCity
         return n;
     }
 
+    /// <summary>A lower wing off one end of the ridge (a CSG part of the block, so it collides), or none.</summary>
+    static CsgBox3D Wing(CsgBox3D b, RandomNumberGenerator r, (Vector3 at, float r)[] keepOut)
+    {
+        var (wallH, _, alongX, _, _) = _last; var s = b.Size; float y0 = -s.Y * 0.5f;
+        float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X;
+        var axis = alongX ? Vector3.Right : Vector3.Back; var across = alongX ? Vector3.Back : Vector3.Right;
+        if (!(r.Randf() < 0.5f && wallH > Storey * 1.5f)) return null;
+        float e = r.Randf() < 0.5f ? -1f : 1f;
+        float wh = Mathf.Max(Storey * 0.9f, Mathf.Round(wallH * r.RandfRange(0.45f, 0.7f) / Storey) * Storey) + 2f;
+        float wl = Mathf.Clamp(len * r.RandfRange(0.35f, 0.55f), 6f, 12f), wd = Mathf.Clamp(depth * r.RandfRange(0.55f, 0.8f), 6f, 14f);
+        var ws = alongX ? new Vector3(wl, wh, wd) : new Vector3(wd, wh, wl);
+        var at = axis * e * (len * 0.5f + wl * 0.5f - 0.3f) + across * r.RandfRange(-1f, 1f) * (depth - wd) * 0.5f + Vector3.Up * (y0 + wh * 0.5f);
+        var world = b.GlobalTransform * at;
+        if (keepOut != null) foreach (var (ko, kr) in keepOut) if (((world - ko) with { Y = 0f }).Length() < kr + new Vector2(ws.X, ws.Z).Length() * 0.5f) return null;
+        var wing = new CsgBox3D { Name = "Wing", Size = ws, Position = at, Material = b.Material };
+        b.AddChild(wing);
+        return wing;
+    }
+
+    /// <summary>How a block divides into walls and roof, by its seed.</summary>
+    static (float wallH, float roofH, bool alongX, bool gableFront) Measure(Vector3 s, string roof, int seed)
+    {
+        bool alongX = s.X >= s.Z; float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X, ys = Mathf.Clamp(depth / 6f, 0.8f, 1.4f);
+        float roofH = roof == null ? 0f : roof == "flat" ? 0.5f : 2.2f * ys;
+        var shape = new RandomNumberGenerator { Seed = (ulong)(seed * 104729 + 3) };
+        float pitch = shape.RandfRange(0.7f, 1.6f); bool gableFront = shape.Randf() < 0.35f && len / Mathf.Max(depth, 0.1f) < 2.2f;
+        if (roof != null && roof != "flat") roofH = Mathf.Min(roofH * pitch * (gableFront ? len / Mathf.Max(depth, 0.1f) : 1f), Mathf.Max(0.5f, s.Y - Storey * 0.8f));
+        float wallH = Mathf.Max(Storey * 0.8f, s.Y - roofH);
+        if (roof != null && roof != "flat" && wallH + roofH > s.Y) roofH = Mathf.Max(0.5f, s.Y - wallH);
+        return (wallH, roofH, alongX, gableFront);
+    }
+
     public static int Building(CsgBox3D b, string wall, string roof, int seed, bool chimney = true)
     {
         if (b == null || !ProxyArt.On || !ProxyArt.Has($"pieces/LU_{wall}_wall_plain.glb")) return 0;
         var s = b.Size;
         bool alongX = s.X >= s.Z;
         float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X;
-        float ys = Mathf.Clamp(depth / 6f, 0.8f, 1.4f);
-        float roofH = roof == null ? 0f : roof == "flat" ? 0.5f : 2.2f * ys;
-        // 12/09 (Oriid: no stock, samey 1800s rows; know a thing by its silhouette): each house gets its own roof pitch,
-        // and some turn their gable to the street. Own random stream, so the walls' picks below are unchanged.
-        var shape = new RandomNumberGenerator { Seed = (ulong)(seed * 104729 + 3) };
-        float pitch = shape.RandfRange(0.7f, 1.6f);
-        bool gableFront = shape.Randf() < 0.35f && len / Mathf.Max(depth, 0.1f) < 2.2f;
-        if (roof != null && roof != "flat") roofH = Mathf.Min(roofH * pitch * (gableFront ? len / Mathf.Max(depth, 0.1f) : 1f), Mathf.Max(0.5f, s.Y - Storey * 0.8f));
-        float wallH = Mathf.Max(Storey * 0.8f, s.Y - roofH);
-        if (roof != null && roof != "flat" && wallH + roofH > s.Y) roofH = Mathf.Max(0.5f, s.Y - wallH);
+        // 12/09 (Oriid: no stock, samey 1800s rows; know a thing by its silhouette): each house gets its own roof pitch, and some
+        // turn their gable to the street.
+        var (wallH, roofH, _, gableFront) = Measure(s, roof, seed);
         int ny = Mathf.Max(1, Mathf.RoundToInt(wallH / Storey));
         float h = wallH / ny, y0 = -s.Y * 0.5f;
         var rng = new RandomNumberGenerator { Seed = (ulong)(seed * 7919 + 17) };

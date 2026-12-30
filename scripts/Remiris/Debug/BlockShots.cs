@@ -11,7 +11,7 @@ namespace Remiris.Debugging;
 /// <summary>12/30: one run, many pictures: every rebuilt block dead, half and full, and every break-in building, from the same
 /// spot each time, so two versions of the look can be laid side by side. Drawn frames only just before each picture.
 ///   xvfb-run godot --path . --rendering-driver vulkan --fixed-fps 60 -- --chapter=1.3 --clock=18.6 --weather=clear --block-shots=DIR
-///     [--block-shots-ids=wick_lane,guardhouse,...] [--block-shots-stages=dead,half,full] [--block-shots-view=mouth|street|above] [--block-shots-hours=18.4,12]</summary>
+///     [--block-shots-ids=wick_lane,guardhouse,high_inkward,mid_parkside,...] [--block-shots-stages=dead,half,full] [--block-shots-view=mouth|street|above] [--block-shots-hours=18.4,12]</summary>
 public sealed class BlockShots
 {
     public static BlockShots Active;
@@ -44,6 +44,7 @@ public sealed class BlockShots
             _set = true; kit.FreezeFoes = true;
             foreach (var b in kit.CityBlocks) if (_ids == null || _ids.Contains(b.Data.Id)) foreach (var s in _stages) foreach (float h in _hours) _todo.Enqueue((b.Data.Id, s, h));
             foreach (var b in BreakIn.Standing.Values) if (_ids == null || _ids.Contains(b.D.Id)) foreach (float h in _hours) _todo.Enqueue((b.D.Id, "house", h));
+            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
             _cam = new Camera3D { Fov = 58f, Far = 2500f }; tree.Root.AddChild(_cam);
         }
         foreach (var layer in tree.Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
@@ -55,7 +56,14 @@ public sealed class BlockShots
             CityClock.SkipTo(_now.hour); SkyDriver.Instance?.Apply(1f);   // the story holds its own hour in Chapter 1; a picture wants the light it asked for
             if (same) return;
             Node3D at; Vector3 eye, look;
-            if (_now.stage == "house")
+            if (_now.stage == "old")
+            {   // the older city: high_<district> looks down its high street, mid_<district> across its middle
+                string d = _now.id[(_now.id.IndexOf('_') + 1)..]; at = kit; bool high = _now.id.StartsWith("high_") && kit.HeartStreetPaths.ContainsKey(d);
+                var a = high ? kit.HeartStreetPaths[d][^2] : kit.CityDistricts[d] + new Vector3(-46f, 0f, 30f); var b = high ? kit.HeartStreetPaths[d][^1] : kit.CityDistricts[d];
+                var go = ((b - a) with { Y = 0f }).Normalized();
+                eye = kit.ToLocal((high ? a.Lerp(b, 0.3f) : a) + Vector3.Up * (high ? 3.6f : 9f)); look = kit.ToLocal((high ? a.Lerp(b, 0.3f) : a) + go * 40f + Vector3.Up * 4.5f);
+            }
+            else if (_now.stage == "house")
             {
                 var h = BreakIn.Of(_now.id); at = h;
                 eye = new Vector3(-h.D.Half.X - 8f, 4.6f, -h.D.Half.Y - 12f); look = new Vector3(1f, 2.6f, 0f);
@@ -97,6 +105,7 @@ public sealed class BlockShots
         foreach (var g in tree.Root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>())
         {
             if (!g.IsVisibleInTree() || g.Layers == 0 || g is CsgShape3D c && !c.IsRootShape()) continue;   // the combiner draws for its parts
+            if (!g.VisibilityParent.IsEmpty && g.GetNodeOrNull<GeometryInstance3D>(g.VisibilityParent) is { } par && (par.GlobalTransform * par.GetAabb()).GetCenter().DistanceTo(eye) > par.VisibilityRangeBegin) continue;
             var box = g.GlobalTransform * g.GetAabb(); float d = box.GetCenter().DistanceTo(eye);
             if (g.VisibilityRangeEnd > 0f && d > g.VisibilityRangeEnd || g.VisibilityRangeBegin > 0f && d < g.VisibilityRangeBegin) continue;
             if (planes.Any(p => Enumerable.Range(0, 8).All(i => p.IsPointOver(box.GetEndpoint(i))))) continue;

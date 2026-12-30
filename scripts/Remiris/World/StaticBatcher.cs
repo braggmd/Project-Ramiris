@@ -35,6 +35,7 @@ public static class StaticBatcher
         var inv = root.GlobalTransform.AffineInverse();
         var shapes = new List<CsgShape3D>();
         var shadows = NoShadowMerge ? null : new Dictionary<(Vector2I cell, bool cullOff), SurfaceTool>();
+        var plain = new Dictionary<Vector2I, Skyline.Sheet>();
         Collect(root, root, shapes, rep);
         foreach (var csg in shapes)
         {
@@ -48,6 +49,11 @@ public static class StaticBatcher
                 var mat = csg.MaterialOverride ?? mesh.SurfaceGetMaterial(s) ?? Fallback;
                 var shadow = csg.CastShadow;
                 if (shadow == GeometryInstance3D.ShadowCastingSetting.On && ShadowOnly(shadows, mat, mesh, s, xf, key2)) shadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                if (shadow == GeometryInstance3D.ShadowCastingSetting.Off && PlainColour(mat))
+                {   // 12/30: plain colours share one surface per cell (the plaza's lights and trim were some 65 draws)
+                    if (!plain.TryGetValue(key2, out var sheet)) plain[key2] = sheet = new Skyline.Sheet();
+                    if (sheet.Take(mesh, s, mat, xf)) { rep.Triangles += mesh.SurfaceGetArrayLen(s) / 3; continue; }
+                }
                 var key = (mat, shadow, key2);
                 if (!groups.TryGetValue(key, out var st))
                 {
@@ -129,6 +135,13 @@ public static class StaticBatcher
             });
             rep.Batches++;
         }
+        foreach (var (cellKey, sheet) in plain)
+        {
+            if (sheet.Vertices == 0) continue;
+            var am = new ArrayMesh(); sheet.Commit(am);
+            holder.AddChild(new MeshInstance3D { Name = $"Plain{i++}_{cellKey.X}_{cellKey.Y}", Mesh = am, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            rep.Batches++;
+        }
         foreach (var ((mat, shadow, cellKey, _), st) in art)
         {
             st.SetMaterial(mat);
@@ -147,6 +160,9 @@ public static class StaticBatcher
     }
 
     static readonly StandardMaterial3D Fallback = new();
+
+    /// <summary>One matt or glowing colour with no picture on it. Whatever a script turns up and down never gets here: Collect skips scripted things.</summary>
+    static bool PlainColour(Material mat) => !Skyline.Off && mat is StandardMaterial3D { Metallic: < 0.3f } && Skyline.Fits(mat);
 
     // v10 perf (12/04): the sun's shadow passes drew every batch again, one call per material per cell per cascade
     // (over half the plaza's calls). A still, opaque surface casts the same shadow whatever its colour, so its shape

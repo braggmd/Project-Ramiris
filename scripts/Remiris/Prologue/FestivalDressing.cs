@@ -29,18 +29,23 @@ public static class FestivalDressing
     static void Merge(Node3D root)
     {
         var tools = new Dictionary<Material, SurfaceTool>();
-        var gone = new List<MeshInstance3D>();
+        var gone = new List<MeshInstance3D>(); var sheet = new Remiris.World.Skyline.Sheet();
         foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
         {
             if (n is not MeshInstance3D mi || mi.Mesh == null || mi.MaterialOverride == null) continue;
             var xf = Transform3D.Identity;
             for (Node3D at = mi; at != null && at != root; at = at.GetParent() as Node3D) xf = at.Transform * xf;
+            if (!Remiris.World.Skyline.Off && Remiris.World.Skyline.Fits(mi.MaterialOverride))
+            {   // 12/30: plain colours and glows all fit one surface (it was 18)
+                for (int k = 0; k < mi.Mesh.GetSurfaceCount(); k++) sheet.Take(mi.Mesh, k, mi.MaterialOverride, xf);
+                gone.Add(mi); continue;
+            }
             if (!tools.TryGetValue(mi.MaterialOverride, out var st)) { st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); tools[mi.MaterialOverride] = st; }
             for (int k = 0; k < mi.Mesh.GetSurfaceCount(); k++) st.AppendFrom(mi.Mesh, k, xf);
             gone.Add(mi);
         }
-        if (tools.Count == 0) return;
-        var am = new ArrayMesh();
+        if (gone.Count == 0) return;
+        var am = new ArrayMesh(); sheet.Commit(am);
         foreach (var (mat, st) in tools) { st.Commit(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
         foreach (var mi in gone) { mi.GetParent().RemoveChild(mi); mi.Free(); }
         root.AddChild(new MeshInstance3D { Name = "MergedDressing", Mesh = am });

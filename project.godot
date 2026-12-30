@@ -270,6 +270,10 @@ rm_snow={
 "type": "float",
 "value": 0.0
 }
+rm_night={
+"type": "float",
+"value": 1.0
+}
 
 [rendering]
 

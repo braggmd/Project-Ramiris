@@ -210,7 +210,7 @@ public partial class WorldBatcher : Node3D
     /// <summary>The kit fades each block out at size x 25 m (180-3000). Blocks that fade before the near range never get a
     /// far copy; the rest share far meshes per band, each fading at its band's end (0 = never fades).</summary>
     const int Never = -1;
-    static int BandOf(float rangeEnd) => rangeEnd <= 0f ? 0 : rangeEnd <= NearRange ? Never : rangeEnd <= 1000f ? 1000 : rangeEnd <= 2000f ? 2000 : 3000;
+    static int BandOf(float rangeEnd) => rangeEnd <= 0f ? 0 : rangeEnd <= NearRange ? Never : rangeEnd <= 1000f ? 1000 : 0;   // 12/30: two bands (there were four): a far copy is one draw a band now, and the haze has the rest
     static Vector3I FarKey(Src s) => new(s.District.X, s.District.Y, s.Band);
 
     bool HiddenOnItsOwn(GeometryInstance3D g) => !g.Visible || IsInsideTree() && IsVisibleInTree() && g.IsInsideTree() && !g.IsVisibleInTree();
@@ -360,6 +360,7 @@ void fragment() {
         var palOv = new HashSet<BodyMerge.ToonPalette>();   // v10 perf: palettes of burnable pieces (they carry the tint pass)
         var groups = new Dictionary<string, (Acc st, Material mat, bool tint)>();
         Tints tints = null;
+        var sheet = far && !Skyline.Off ? new Skyline.Sheet() : null;   // 12/30: a far copy is one surface, whatever it is made of
         var bucket = far ? _byFar.GetValueOrDefault(cell) : _byChunk.GetValueOrDefault(c2);
         foreach (var s in (IEnumerable<Src>)bucket ?? Array.Empty<Src>())
         {
@@ -370,6 +371,12 @@ void fragment() {
                 var xf = s.At * local;
                 for (int i = 0; i < mesh.GetSurfaceCount(); i++)
                 {
+                    if (far && mats[i]?.ResourceName == Skyline.MarkName) continue;
+                    if (sheet != null)
+                    {
+                        var f = Acc.Read(mesh, i);
+                        if (sheet.Take(mats[i], xf, f.V, f.N, f.C, f.I)) { Vertices += f.V.Length; continue; }
+                    }
                     var (key, mat, tint, colour) = Shared(mats[i]);
                     mat ??= NoMaterial;   // a surface with no material at all draws with Godot's default; the overlay path duplicates it
                     int ov = 0, pal = -1;
@@ -408,8 +415,9 @@ void fragment() {
             }
         }
         if (pals != null) { foreach (var t in pals) t.Finish(); _pals[cell] = pals; }
-        if (groups.Count == 0) return;
+        if (groups.Count == 0 && (sheet?.Vertices ?? 0) == 0) return;
         var am = new ArrayMesh();
+        sheet?.Commit(am);
         foreach (var g in groups.Values)
         {
             g.st.Commit(am);
@@ -480,7 +488,7 @@ void fragment() {
         /// <summary>A surface's arrays, read from the engine once per flush (kit pieces share their meshes).</summary>
         public sealed record Surf(Vector3[] V, Vector3[] N, Vector2[] Uv, Color[] C, int[] I);
         public static readonly Dictionary<(ulong, int), Surf> Cache = new();
-        static Surf Read(Mesh mesh, int surface)
+        public static Surf Read(Mesh mesh, int surface)
         {
             var key = (mesh.GetInstanceId(), surface);
             if (Cache.TryGetValue(key, out var s)) return s;

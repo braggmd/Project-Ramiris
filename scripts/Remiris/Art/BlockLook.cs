@@ -10,7 +10,7 @@ namespace Remiris.Art;
 /// of a block and what its lane wears as it fills, and the outside of the buildings the player breaks into.
 /// Rules kept: grounded stylized realism, lamps on ropes and enamel plates in place of cloth flags, no chimneys, no oil.
 /// Frame of a plot: the middle of the house on the ground, its front toward +Z, 10 wide and 9 deep.</summary>
-public static class BlockLook
+public static partial class BlockLook
 {
     public enum Roof { Gable, Cross, Twin, Hip, Mansard, Flat, Saw, Battle }
     public sealed record Style(string Id, string Low, Pat LowPat, string[] Up, Pat UpPat, string Trim, Pat TrimPat, string RoofCol, Pat RoofPat, Roof[] Roofs,

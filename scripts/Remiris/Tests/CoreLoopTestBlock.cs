@@ -28,7 +28,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         await AliveAgain();
         P.CutsceneLock = false;
-        BlockLookTests();
+        BlockLookTests(); OldStreetLookTests();
         var flags0 = StoryFlags.All.ToList(); var pos0 = P.GlobalPosition; float yaw0 = P.GlobalRotation.Y;
         StoryFlags.Clear();
         const string B = "tallow_lane";
