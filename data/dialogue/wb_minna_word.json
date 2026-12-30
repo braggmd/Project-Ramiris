@@ -1,0 +1,27 @@
+{
+  "id": "wb_minna_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Minna Orrel, seamstress",
+      "line": "A carter's coat had grey dust on it, from Hemp Walk. It used to come back black. I brushed it off, and I kept the dust, and then I felt silly and came to look.",
+      "options": [
+        {
+          "text": "You came to the right place.",
+          "goto": "z"
+        },
+        {
+          "text": "Can I see the dust?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Minna Orrel, seamstress",
+      "line": "I've sewn it into a hem by now. Put me next to Ines. She tells the truth about a seam."
+    }
+  ]
+}

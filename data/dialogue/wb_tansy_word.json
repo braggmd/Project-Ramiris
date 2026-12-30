@@ -1,0 +1,27 @@
+{
+  "id": "wb_tansy_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tansy Ferrel, riveter",
+      "line": "I'm only looking. Three of them, they said. I came and counted from over there, behind the wall. I counted twice. Greta knew I was there. She said, and one more, out loud, and she never turned round.",
+      "options": [
+        {
+          "text": "She counted right.",
+          "goto": "z"
+        },
+        {
+          "text": "Come out from behind the wall.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tansy Ferrel, riveter",
+      "line": "I have. This is me, out. Can I have the back? I'd like a door that nobody walks past. You can, though."
+    }
+  ]
+}

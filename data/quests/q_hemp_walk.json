@@ -27,7 +27,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live on Hemp Walk.",
+      "goal": "Find somebody who used to live on Hemp Walk, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.hemp_walk.first.found"
       ]

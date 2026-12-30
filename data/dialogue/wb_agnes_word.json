@@ -1,0 +1,27 @@
+{
+  "id": "wb_agnes_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "I've brought the pot. It's still warm, I walked fast. I heard there were people working here with nothing in them, and I'm not made of stone.",
+      "options": [
+        {
+          "text": "Sit down, Agnes. Just once.",
+          "goto": "z"
+        },
+        {
+          "text": "Is it stew?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "It's always stew. Put me beside the girl, when she comes. She'll say she's eaten."
+    }
+  ]
+}

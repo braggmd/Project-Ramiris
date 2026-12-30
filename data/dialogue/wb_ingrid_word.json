@@ -1,0 +1,27 @@
+{
+  "id": "wb_ingrid_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "There's no birds over the Close, usually. Yesterday there were six. I followed them down, picking up what they dropped, and when I looked up I was at the gate. I'd like it known that I walked in.",
+      "options": [
+        {
+          "text": "It's known. Stay, Ingrid.",
+          "goto": "z"
+        },
+        {
+          "text": "Good feathers?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "Good enough to fly straight. I ran, the last time. Put me next to Ada. I've got something to tell her."
+    }
+  ]
+}

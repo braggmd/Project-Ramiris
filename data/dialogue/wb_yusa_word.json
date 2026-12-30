@@ -1,0 +1,27 @@
+{
+  "id": "wb_yusa_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Yusa Fennel, herbalist",
+      "line": "I put a seed in the ground at the mouth there, the first night I heard. Just to ask. It's come up! It didn't even wait to see if I was staying.",
+      "options": [
+        {
+          "text": "Are you staying?",
+          "goto": "z"
+        },
+        {
+          "text": "What sort of seed?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Yusa Fennel, herbalist",
+      "line": "A weed, but a very hopeful weed. I'd better, somebody has to water it. Near Orlo, please. That knee is a disgrace."
+    }
+  ]
+}

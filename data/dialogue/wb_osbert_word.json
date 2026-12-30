@@ -1,0 +1,27 @@
+{
+  "id": "wb_osbert_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Osbert Nye, petition writer",
+      "line": "I have here a petition, signed by nobody, asking that I be let back in. I've written it in my best hand. I'd like her to turn it down in person.",
+      "options": [
+        {
+          "text": "Granted. Come home, Osbert.",
+          "goto": "z"
+        },
+        {
+          "text": "Should I give it to Hester?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Osbert Nye, petition writer",
+      "line": "Would you? I'll stand over here. Anywhere that's off her wall. She refuses them all day, and we both need our sleep."
+    }
+  ]
+}

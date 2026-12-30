@@ -1,0 +1,27 @@
+{
+  "id": "wb_bettany_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bettany Crisp, map drawer",
+      "line": "I had this court on my map in pencil. Pencil means I'm not sure. I've come to walk the edges, and if I don't fall into anything I'm going to ink it.",
+      "options": [
+        {
+          "text": "Ink it, Bettany.",
+          "goto": "z"
+        },
+        {
+          "text": "And if you do fall in?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bettany Crisp, map drawer",
+      "line": "Then I'll draw a little cross. Keep me off Linus's wall, please. He reads aloud, and I put one of his words on a bridge once."
+    }
+  ]
+}

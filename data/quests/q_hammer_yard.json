@@ -27,7 +27,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live in Hammer Yard.",
+      "goal": "Find somebody who used to live in Hammer Yard, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.hammer_yard.first.found"
       ]

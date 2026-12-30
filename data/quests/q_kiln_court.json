@@ -27,7 +27,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live in Kiln Court.",
+      "goal": "Find somebody who used to live in Kiln Court, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.kiln_court.first.found"
       ]

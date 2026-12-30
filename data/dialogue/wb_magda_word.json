@@ -1,0 +1,27 @@
+{
+  "id": "wb_magda_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Magda Teel, viol maker",
+      "line": "I heard hammering, and I've a good ear, and it was in time. A street that hammers in time wants music. It's under the blanket. It hasn't got strings yet, so don't ask.",
+      "options": [
+        {
+          "text": "I'll ask when it has.",
+          "goto": "z"
+        },
+        {
+          "text": "You carried it all this way?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Magda Teel, viol maker",
+      "line": "Like a baby. By the garden wall, if you can. It throws the sound back, and I can hear what's wrong."
+    }
+  ]
+}

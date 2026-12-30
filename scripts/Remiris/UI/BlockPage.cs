@@ -107,6 +107,7 @@ public partial class BlockPage : CanvasLayer
         int due = CityWorks.PlotClear(Block, Plot) ? CityWorks.DeedDue(Block, Plot) : 0;
         if (due > 0) { _sub.Text += "\n" + b.Says["page_deed"].Replace("{cost}", due.ToString("N0")); Row("deed:" + Plot, $"Pay {due:N0} marks for the deed", Purse.CanPay(due)); }
         if (b.Rule == "petition") _sub.Text += "\n" + b.Says["page_petition"];
+        if (CityWorks.Found(Block, b.People[0].Id) && b.People.Any(p => !CityWorks.Found(Block, p.Id) && !CityWorks.Here(Block, p.Id))) _sub.Text += "\n" + b.Says["page_word"];
         foreach (var p in b.People.Where(p => p.Id != who && CityWorks.WhyNotSettle(Block, Plot, p.Id) == ""))
             Row("settle:" + p.Id, now == null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}" : now != null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}. {now.Name} lodges with a neighbour" : now != null ? $"Swap {now.Name} and {p.Name}" : $"Move {p.Name} here");
         if (now != null && CityWorks.Homed(Block, who) && !CityWorks.Fitted(Block, who))
@@ -123,7 +124,7 @@ public partial class BlockPage : CanvasLayer
             var wish = CityWorks.WishOf(Block, p.Id);
             string home = CityWorks.PlotFor(Block, p.Id);
             var l = Ink(15, wish == CityWorks.Wish.Met ? "#3F5F2A" : found ? "#4A3A28" : "#7A6A56");
-            l.Text = !found ? $"{p.Name}, {p.Trade}. Last seen {p.Seen}."
+            l.Text = CityWorks.Here(Block, p.Id) ? $"{p.Name}, {p.Trade}. {b.Says["here"]}" : !found ? $"{p.Name}, {p.Trade}. Last seen {p.Seen}."
                 : $"{p.Name}, {p.Trade}. {(home.Length == 0 ? CityWorks.Lodges(Block, p.Id) ? "Lodging with a neighbour." : b.Says["waiting"] : $"Has {b.PlotOf(home).Name}{(wish == CityWorks.Wish.Met ? ", and is glad of it" : "")}.")}\n    {p.WishSays}";
             _list.AddChild(l);
             _list.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });

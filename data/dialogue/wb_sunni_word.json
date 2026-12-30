@@ -1,0 +1,27 @@
+{
+  "id": "wb_sunni_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sunni Marl, glazier",
+      "line": "There's clean glass in the sun over here. You can see it wink from Inkward, if you know where to stand. I've been standing there for a while. This morning I walked towards it.",
+      "options": [
+        {
+          "text": "Come in, Sunni.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you see in it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Sunni Marl, glazier",
+      "line": "A bit of blue. I'd like to make it again. Beside Aldo, if it can be managed."
+    }
+  ]
+}

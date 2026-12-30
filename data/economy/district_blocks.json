@@ -548,7 +548,10 @@
     "full": "{block} is full. Six lit windows, on ground the city had given up on.",
     "guard": "The root stirs. Something gets up out of the ground.",
     "waiting": "Waiting by the well.",
-    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year."
+    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Tallow Lane are lit again.",
@@ -869,7 +872,10 @@
     "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
     "creep": "The root took clean ground back on {block} in the night. It only takes ground that nobody was given.",
     "creep_now": "The root is back on clean ground. It comes in off the plot beside it, and it only takes ground that nobody was given.",
-    "clear_creep": "Clean ground, and the root beside it wants it back:"
+    "clear_creep": "Clean ground, and the root beside it wants it back:",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Hemp Walk are lit again.",
@@ -1183,7 +1189,10 @@
     "mended": "No root is left in {block}. The King's Restoration came this far last night, for the first time in a year.",
     "dead_fed": "This root is fed from the one behind the kiln. A blade won't finish it while that one lives. Fire might.",
     "fed": "The root knits shut behind the blade. Something behind the kiln is feeding it.",
-    "heart": "The root behind the kiln dies. All round the court, the others go slack."
+    "heart": "The root behind the kiln dies. All round the court, the others go slack.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps in Kiln Court are lit again.",
@@ -1551,7 +1560,10 @@
     "guard": "The root stirs. Something gets up out of the ground.",
     "waiting": "Waiting by the pump.",
     "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
-    "lodge": "{who} has no plot on {block} now, and lodges with a neighbour."
+    "lodge": "{who} has no plot on {block} now, and lodges with a neighbour.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Elbow Row are lit again.",
@@ -1872,7 +1884,10 @@
     "waiting": "Waiting by the orrery.",
     "mended": "No root is left in {block}. The King's Restoration came this far last night, for the first time in a year.",
     "dead_asleep": "The root has gone down under the stone. It only comes up after dark.",
-    "asleep": "The light finds it, and the root knits shut and sinks. This has to be done at night."
+    "asleep": "The light finds it, and the root knits shut and sinks. This has to be done at night.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps in Vellum Court are lit again.",
@@ -2244,7 +2259,10 @@
     "twin": "The root breaks, and it's still breathing. Its twin across the lane is keeping it alive. Kill that one, quickly.",
     "knit": "Too slow. The root knits shut, and across the lane its twin settles.",
     "dead_twin": "This root has a twin across the lane, and each keeps the other alive. Break both, one soon after the other.",
-    "dead_open": "Broken, and trying to knit. Kill its twin across the lane."
+    "dead_open": "Broken, and trying to knit. Kill its twin across the lane.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Orchard End are lit again.",
@@ -2559,7 +2577,10 @@
     "waiting": "Waiting by the crane.",
     "mended": "No root is left in {block}. The King's Restoration came this far last night, for the first time in a year.",
     "crew": "Five plots and five names. Greta chalks them up. The dawn can have the rest.",
-    "together": "They came back through the gate together, and the dawn raised the whole yard at once."
+    "together": "They came back through the gate together, and the dawn raised the whole yard at once.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "5": "The crane in Hammer Yard is lifting again, and every door has somebody behind it."
@@ -2872,7 +2893,10 @@
     "waiting": "Waiting by the great lamp.",
     "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
     "dead_dark": "The root stands in the dark, and it's hard as iron. It softens beside a lit home. Fire might do it.",
-    "dark": "It closes over the cut. In the dark this root heals. Bring a lit home up beside it, or burn it."
+    "dark": "It closes over the cut. In the dark this root heals. Bring a lit home up beside it, or burn it.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "Wick Lane is lit as far as the great lamp.",
@@ -3189,7 +3213,10 @@
     "waiting": "Waiting by the notice board.",
     "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
     "petition": "Nothing rose for {who} on {block} last night. They won't sign until they have what they asked for.",
-    "page_petition": "Nobody on this row moves in until their wish is met."
+    "page_petition": "Nobody on this row moves in until their wish is met.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Ledger Row are lit again.",
@@ -3507,7 +3534,10 @@
     "waiting": "Waiting by the horse trough.",
     "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
     "deed": "Paid. The lender's man takes his tag off the stake, and he doesn't look at you while he does it.",
-    "page_deed": "A lender up the hill holds the deed to this ground. {cost} marks and it's the Row's again."
+    "page_deed": "A lender up the hill holds the deed to this ground. {cost} marks and it's the Row's again.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps on Livery Row are lit again.",
@@ -3826,7 +3856,10 @@
     "dead_vigil": "Black root holds this ground. When it falls, stand over it. It grows back if you leave.",
     "vigil": "It's down, but it isn't dead. Stand over it. Something is coming to take it back.",
     "dead_hold": "Hold this ground:",
-    "lost": "Nobody stood over it. The root grows back."
+    "lost": "Nobody stood over it. The root grows back.",
+    "word": "Word of {block} got round in the night. By the lantern at its mouth: {who}.",
+    "here": "Waiting by the lantern at the mouth of the street.",
+    "page_word": "Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today."
    },
    "changes": {
     "2": "The lamps in Old Guard Close are lit again.",

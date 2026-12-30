@@ -2069,6 +2069,8 @@ public static class Constants
     public const float BlockVigilReach = 9f;            // PROTOTYPE m: how near counts as standing over it
     public const float BlockVigilGrace = 3f;            // PROTOTYPE s: a dodge or a knock out of that reach is forgiven this long
     public const float BlockTwinSeconds = 40f;          // PROTOTYPE s: on a "twin" block, how long a broken root waits before its living twin knits it shut
+    public const int BlockWordPer = 3;                  // PROTOTYPE: each night word of a street brings one neighbour to its lantern, and one more for every this many clear plots and lit homes
+    public const float BlockWordLeave = 40f;            // PROTOTYPE m: nobody sets off home from under the player's eyes
     public const float BlockUseReach = 2.6f;            // PROTOTYPE m: how near a stake, a door or a neighbour Use works
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop

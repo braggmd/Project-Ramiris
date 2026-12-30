@@ -1,0 +1,27 @@
+{
+  "id": "wb_hugo_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "There was a pear on my tray this morning. Nobody could say who put it there. One of Ottoline's! I bit it, and I took off my apron, and I'm afraid I've left four hundred bad cakes to fend for themselves.",
+      "options": [
+        {
+          "text": "They'll manage. Welcome back.",
+          "goto": "z"
+        },
+        {
+          "text": "Was it a good pear?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "It was a rebuke. Give me the lane's mouth and I'll let the smell out at six."
+    }
+  ]
+}

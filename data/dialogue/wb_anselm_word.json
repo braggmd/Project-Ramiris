@@ -1,0 +1,27 @@
+{
+  "id": "wb_anselm_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "There's more light down here than there was. I could see it from the bandstand, and I came to complain. Then I got to the corner and I heard people. I find I've no complaint.",
+      "options": [
+        {
+          "text": "Stay and look at the sky with us.",
+          "goto": "z"
+        },
+        {
+          "text": "You could complain a little.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "Could I have the dark end? There, that's it. That's the whole complaint. I've brought a hat and a notebook."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_gideon_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "They're putting up a notice about the Row. It had no seal on it. No seal! Anybody could've written it. So I've come to see if it's true, and if it is, I'm sealing it.",
+      "options": [
+        {
+          "text": "It's true. Seal it.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you bring buttons?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "One. Out of habit. The quiet end, if I may. It's cut in one breath, and a slammed door costs me a week."
+    }
+  ]
+}

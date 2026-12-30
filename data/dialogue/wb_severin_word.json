@@ -1,0 +1,27 @@
+{
+  "id": "wb_severin_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Severin Boole, clockmender",
+      "line": "Every clock in the Ring was wrong this morning, and I didn't stop to tell anybody. I thought, there's one that matters, and it's been standing for a year. I've brought the key.",
+      "options": [
+        {
+          "text": "Then come and wind it.",
+          "goto": "z"
+        },
+        {
+          "text": "How wrong were they?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Severin Boole, clockmender",
+      "line": "Four seconds. It's a scandal. The orrery loses a minute a week, so I'd want to be near enough to hand it back."
+    }
+  ]
+}

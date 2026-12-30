@@ -1,0 +1,27 @@
+{
+  "id": "wb_walter_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "I was relieved. A man sat down on my bench and he said, haven't you heard, they're holding ground at the Close. I said that's my bench. And then I said, mind it for me.",
+      "options": [
+        {
+          "text": "Good man. Come in.",
+          "goto": "z"
+        },
+        {
+          "text": "You gave up the bench?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "It's a loan. He's to log everybody. Under the hill, if there's a plot. I'd like to see what I was guarding."
+    }
+  ]
+}

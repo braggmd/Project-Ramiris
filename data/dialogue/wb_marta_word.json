@@ -1,0 +1,27 @@
+{
+  "id": "wb_marta_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Marta Sorrel, letter writer",
+      "line": "I've had four people this week pay me to write to Kiln Court. Good luck, they wanted to say. I thought, I could save them the post and carry it over.",
+      "options": [
+        {
+          "text": "Stay, now that you're here.",
+          "goto": "z"
+        },
+        {
+          "text": "What did the letters say?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Marta Sorrel, letter writer",
+      "line": "That's between them and the wax. I'd like a desk here. Keep it off the locksmith's wall and I'll be no trouble."
+    }
+  ]
+}

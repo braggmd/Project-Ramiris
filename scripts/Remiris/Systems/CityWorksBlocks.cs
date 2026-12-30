@@ -30,6 +30,8 @@ namespace Remiris.Systems;
 /// "night" = the roots sink under the paving by day (<see cref="Asleep"/>); "twin" = n1 and s1, n2 and s2 ... keep each other
 /// alive, and both have to break within Constants.BlockTwinSeconds (<see cref="ClearPair"/>); "crew" = no house rises until every
 /// plot is given, then all of them in one dawn.
+/// Word (12/30): once the neighbour at the mouth has been spoken to and a plot is clean, every dawn brings somebody home by themselves
+/// (<see cref="Here"/>): they wait by the lantern at the block's mouth. Going out to find a person is the quicker way, never the only one.
 /// While any plot of a block is dead the King's Restoration stays off the street and off city property near its roots
 /// (<see cref="Blighted"/>, read by ElementLedger at dawn). As a district's blocks fill, the district changes
 /// (<see cref="DistrictStage"/>; Levels/DistrictDress.cs, StreetDangers, the crowd).
@@ -55,7 +57,7 @@ public static partial class CityWorks
     public enum PlotState { Dead, Cleared, Promised, Standing }
 
     public static readonly List<CityBlock> Blocks = new();
-    /// <summary>A plot, a person or a whole block changed: (block, what, id). what: clear, found, promise, home, swap, fit, met, grown, full, creep, creep_now, heart, lodge, mended, crew, together, petition, deed.</summary>
+    /// <summary>A plot, a person or a whole block changed: (block, what, id). what: clear, found, promise, home, swap, fit, met, grown, full, creep, creep_now, heart, lodge, mended, crew, together, petition, deed, word.</summary>
     public static event Action<string, string, string> BlockChanged;
     static bool _blocksLoaded;
 
@@ -108,7 +110,7 @@ public static partial class CityWorks
             foreach (var b in Blocks)
                 if (b.Person(x[1]) is { } p)
                 {
-                    if (x[2] == "lost") Find(b.Id, p.Id);
+                    if (x[2] is "lost" or "word") Find(b.Id, p.Id);
                     else if (x[2] == "met" && !StoryFlags.Has(PersonKey(b.Id, p.Id) + ".gift")) { StoryFlags.Set(PersonKey(b.Id, p.Id) + ".gift"); Purse.Earn(p.Gift, "block." + p.Id); }
                 }
         };
@@ -132,6 +134,9 @@ public static partial class CityWorks
     public static PlotState PlotNow(string b, string plot) => !PlotClear(b, plot) ? PlotState.Dead : PlotUp(b, plot) ? PlotState.Standing : PlotWho(b, plot).Length > 0 ? PlotState.Promised : PlotState.Cleared;
 
     public static bool Found(string b, string who) => StoryFlags.Has(PersonKey(b, who) + ".found");
+    /// <summary>Word of the street reached them: they wait by the lantern at its mouth to be spoken to.</summary>
+    public static bool Here(string b, string who) => StoryFlags.Has(PersonKey(b, who) + ".here") && !Found(b, who);
+    public static List<Neighbour> AtLantern(string b) => BlockOf(b)?.People.Where(p => Here(b, p.Id)).ToList() ?? new();
     /// <summary>The plot given to a person, standing or promised ("" = none).</summary>
     public static string PlotFor(string b, string who) => BlockOf(b)?.Plots.FirstOrDefault(p => PlotWho(b, p.Id) == who)?.Id ?? "";
     /// <summary>The person sleeps there: their plot's house stands.</summary>
@@ -251,6 +256,7 @@ public static partial class CityWorks
         var x = BlockOf(b); var p = x?.Person(who);
         if (p == null || x.PlotOf(plot) == null) return "There is no such plot.";
         if (!PlotClear(b, plot)) return "The ground is still corrupted. Break its root first.";
+        if (Here(b, who)) return $"{p.Name} is waiting to be asked, by the lantern at the mouth of the street.";
         if (!Found(b, who)) return $"{p.Name} hasn't come back yet. Last seen {p.Seen}.";
         if (Deeds.WhyNotReturn(x, p) is { Length: > 0 } fears) return fears;   // 12/30: a street that has turned its back on the player
         if (DeedDue(b, plot) is > 0 and var due) return $"A lender holds the deed to this ground. He wants {due:N0} marks for it.";
@@ -335,8 +341,19 @@ public static partial class CityWorks
                 Tell(b.Id, "fit", p.Id);
             }
             AfterMove(b.Id, before);
+            Word(b);
             if (unsigned.Length > 0) Tell(b.Id, "petition", unsigned);   // last, so no happier news covers it
         }
+    }
+
+    /// <summary>What can be seen from the road travels: the more clean ground and lit homes, the more neighbours come in a night.</summary>
+    static void Word(CityBlock b)
+    {
+        int clear = PlotsClear(b.Id);
+        if (clear == 0 || !Found(b.Id, b.People[0].Id)) return;
+        var come = b.People.Where(p => p.District.Length > 0 && !Found(b.Id, p.Id) && !Here(b.Id, p.Id) && NeedMet(b.Id, p) && Deeds.WhyNotReturn(b, p).Length == 0).Take(1 + (clear + HomesFilled(b.Id)) / Constants.BlockWordPer).ToList();
+        foreach (var p in come) { StoryFlags.Set(PersonKey(b.Id, p.Id) + ".here"); Remiris.Playtest.PlaytestLog.Ev("works.block_word", ("block", b.Id), ("who", p.Id)); }
+        if (come.Count > 0) Tell(b.Id, "word", come[0].Id);
     }
 
     /// <summary>After any move: wishes met for the first time, and the block full for the first time.</summary>
@@ -431,6 +448,7 @@ public static partial class CityWorks
     {
         var p = BlockOf(b)?.Person(who);
         if (p == null) return "";
+        if (Here(b, who)) return $"wb_{who}_word";
         if (!Found(b, who)) return NeedMet(b, p) ? $"wb_{who}_lost" : Fresh($"wb_{who}_no") ? $"wb_{who}_no" : "";
         if (Lodges(b, who)) return Fresh($"wb_{who}_full") ? $"wb_{who}_full" : "";
         if (!Homed(b, who)) return "";
@@ -487,13 +505,14 @@ public static partial class CityWorks
                 if (p.Fit.Cost <= 0 || p.Fit.Days <= 0) errs.Add($"{at}: a fitting needs a cost and days");
                 foreach (var k in p.Fit.Effect.Keys) if (!keys.Contains(k)) errs.Add($"{at}: unknown effect {k}");
                 foreach (var t in p.Need.Length > 0 ? new[] { "no", "lost", "home", "met" } : new[] { "lost", "home", "met" }) if (!talks.Contains($"wb_{p.Id}_{t}")) errs.Add($"{at}: no wb_{p.Id}_{t}");
+                if (p.District.Length > 0 && !talks.Contains($"wb_{p.Id}_word")) errs.Add($"{at}: no wb_{p.Id}_word");
                 foreach (var k in new[] { "wait", "home", "met", "unmet" }) if (!p.Lines.ContainsKey(k)) errs.Add($"{at}: no short line for {k}");
                 if (Blocks.Sum(o => o.People.Count(q => q.Id == p.Id)) > 1) errs.Add($"{at}: the id is used twice (talks are named after it)");
                 if (p.Need.StartsWith("lane:") && BlockOf(p.Need.Split(':')[1]) == null) errs.Add($"{at}: needs a block that isn't there");
                 if (b.Rule == "crowd" && (!p.Lines.ContainsKey("lodge") || p.Host == p.Id || b.Person(p.Host) == null)) errs.Add($"{at}: a crowded block needs a lodge line and a host");
                 foreach (var l in p.Lines.Values.Append(p.WishSays).Append(p.Fit.Says).Append(p.Seen)) StoryLint.Line(errs, at, l);
             }
-            foreach (var k in new[] { "dead", "clear", "promise", "home", "swap", "found", "fit", "full", "guard", "waiting", "mended" }.Concat(b.Rule == "creep" ? new[] { "creep", "creep_now", "clear_creep" } : b.Rule == "keeper" ? new[] { "fed", "dead_fed", "heart" } : b.Rule == "crowd" ? new[] { "lodge" } : b.Rule == "night" ? new[] { "asleep", "dead_asleep" } : b.Rule == "twin" ? new[] { "twin", "knit", "dead_twin", "dead_open" } : b.Rule == "crew" ? new[] { "together", "crew" } : b.Rule == "lamp" ? new[] { "dark", "dead_dark" } : b.Rule == "petition" ? new[] { "petition", "page_petition" } : b.Rule == "deed" ? new[] { "deed", "page_deed" } : b.Rule == "vigil" ? new[] { "vigil", "dead_vigil", "dead_hold", "lost" } : Array.Empty<string>())) if (!b.Says.ContainsKey(k)) errs.Add($"block {b.Id}: no line for {k}");
+            foreach (var k in new[] { "dead", "clear", "promise", "home", "swap", "found", "fit", "full", "guard", "waiting", "mended", "word", "here", "page_word" }.Concat(b.Rule == "creep" ? new[] { "creep", "creep_now", "clear_creep" } : b.Rule == "keeper" ? new[] { "fed", "dead_fed", "heart" } : b.Rule == "crowd" ? new[] { "lodge" } : b.Rule == "night" ? new[] { "asleep", "dead_asleep" } : b.Rule == "twin" ? new[] { "twin", "knit", "dead_twin", "dead_open" } : b.Rule == "crew" ? new[] { "together", "crew" } : b.Rule == "lamp" ? new[] { "dark", "dead_dark" } : b.Rule == "petition" ? new[] { "petition", "page_petition" } : b.Rule == "deed" ? new[] { "deed", "page_deed" } : b.Rule == "vigil" ? new[] { "vigil", "dead_vigil", "dead_hold", "lost" } : Array.Empty<string>())) if (!b.Says.ContainsKey(k)) errs.Add($"block {b.Id}: no line for {k}");
             foreach (var l in b.Changes.Values.Concat(b.Says.Values)) StoryLint.Line(errs, "block " + b.Id, l);
             if (!Quarters.Any(q => q.Id == b.District)) errs.Add($"block {b.Id}: {b.District} has no stages");
         }

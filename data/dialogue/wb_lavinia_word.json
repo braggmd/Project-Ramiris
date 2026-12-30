@@ -1,0 +1,27 @@
+{
+  "id": "wb_lavinia_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lavinia Crewe, usher",
+      "line": "Four people asked me the way to Ledger Row this week. Four! I'd got my arm out before I'd thought. I pointed so well that I followed it.",
+      "options": [
+        {
+          "text": "Third door on the left?",
+          "goto": "z"
+        },
+        {
+          "text": "You pointed yourself home.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lavinia Crewe, usher",
+      "line": "It's a very good arm. Put me at the mouth, they'll be coming round that corner all red in the face."
+    }
+  ]
+}

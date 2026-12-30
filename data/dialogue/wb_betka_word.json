@@ -1,0 +1,27 @@
+{
+  "id": "wb_betka_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Betka Rowe, baker",
+      "line": "A customer told me there's clean ground on Tallow Lane. I left her standing there with the loaf in her hand. I haven't even got my apron off.",
+      "options": [
+        {
+          "text": "Welcome home, Betka.",
+          "goto": "z"
+        },
+        {
+          "text": "Did she pay for the loaf?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Betka Rowe, baker",
+      "line": "I'll owe the oven man. Any plot will do me. Though if there's one by the well, dough drinks more than people do."
+    }
+  ]
+}

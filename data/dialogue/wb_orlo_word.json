@@ -1,0 +1,27 @@
+{
+  "id": "wb_orlo_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "Reporting. A lad in the pension line said they were letting people back in here. I've been in that line eleven weeks. I about turned and marched.",
+      "options": [
+        {
+          "text": "At ease, Sergeant. Welcome back.",
+          "goto": "z"
+        },
+        {
+          "text": "You left your place in the line?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "Gave it to the lad. He's young enough to reach the window. The quiet end for me, if it's going."
+    }
+  ]
+}

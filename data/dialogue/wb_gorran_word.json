@@ -1,0 +1,27 @@
+{
+  "id": "wb_gorran_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "The rats told me. They've started going back to Hemp Walk, and a rat won't live next to that root. So I thought, if it's good enough for them, it wants me there to stop it.",
+      "options": [
+        {
+          "text": "Your street needs you, Gorran.",
+          "goto": "z"
+        },
+        {
+          "text": "You followed the rats?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "Other way about, as a rule. The girls are in the sack. Just don't put us next to Minna."
+    }
+  ]
+}

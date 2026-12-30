@@ -1,0 +1,27 @@
+{
+  "id": "wb_oswin_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Oswin Tate, porter",
+      "line": "I was carrying a wardrobe past, that's all. It isn't on my way. I may have come a bit round. Is she in?",
+      "options": [
+        {
+          "text": "She's in. Stay, Oswin.",
+          "goto": "z"
+        },
+        {
+          "text": "Where's the wardrobe?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Oswin Tate, porter",
+      "line": "On the corner. It'll keep. Put me next to Maud, if it's all the same. She'll be short of somebody for the heavy pans. It's the soup, really."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_linus_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Linus Attery, copyist",
+      "line": "I had a notice to copy. Vellum Court, ground cleared, persons may return. I did it forty times. It took me until about thirty to see that I was a person.",
+      "options": [
+        {
+          "text": "You are. Come in.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you make any mistakes?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Linus Attery, copyist",
+      "line": "One. I wrote home instead of return, and nobody has noticed. Put me near Isolde. For the paper."
+    }
+  ]
+}

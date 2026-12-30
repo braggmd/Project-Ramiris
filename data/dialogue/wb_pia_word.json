@@ -1,0 +1,27 @@
+{
+  "id": "wb_pia_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pia Vance, fiddler",
+      "line": "Listen. I played one note at the end of the road, and it came back! It's been a year. I play in the Ring and it just goes off over the roofs and never writes.",
+      "options": [
+        {
+          "text": "Then play it here.",
+          "goto": "z"
+        },
+        {
+          "text": "Which note was it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Pia Vance, fiddler",
+      "line": "The low one. It's the only one brave enough to go first. Keep me off Orlo's wall, he bangs on it."
+    }
+  ]
+}

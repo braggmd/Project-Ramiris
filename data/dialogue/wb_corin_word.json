@@ -1,0 +1,27 @@
+{
+  "id": "wb_corin_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Corin Ludd, locksmith",
+      "line": "Two fellows in the Ring were talking about empty houses in Kiln Court. New doors, they said, and nobody to lock them. I didn't care for how they said it. So I got here first.",
+      "options": [
+        {
+          "text": "Then you're the lock.",
+          "goto": "z"
+        },
+        {
+          "text": "What's in the bag?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Corin Ludd, locksmith",
+      "line": "Tools. For putting locks on. Don't look at me like that. Give me the court's mouth and they'll meet me before they meet a door."
+    }
+  ]
+}

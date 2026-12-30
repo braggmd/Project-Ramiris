@@ -1,0 +1,27 @@
+{
+  "id": "wb_dorothea_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dorothea Munk, cook",
+      "line": "Forty men, and a lad comes in for his dinner and says there's windows lit on Livery Row, and somebody's burning oats. I took the pot off the fire. I told them, there's bread on the side.",
+      "options": [
+        {
+          "text": "Save us from the oats.",
+          "goto": "z"
+        },
+        {
+          "text": "They mean well with the oats.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dorothea Munk, cook",
+      "line": "I'm sure they do. By the garden steps, if it's free. What grows over that wall is mine."
+    }
+  ]
+}

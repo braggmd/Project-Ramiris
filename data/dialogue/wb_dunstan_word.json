@@ -1,0 +1,27 @@
+{
+  "id": "wb_dunstan_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dunstan Cope, cobbler",
+      "line": "There's Row mud on every third pair I mend now. People are walking here. On purpose! I've brought my stool. I didn't bring the bench, I thought there might not be room.",
+      "options": [
+        {
+          "text": "We'll find you room.",
+          "goto": "z"
+        },
+        {
+          "text": "You can tell the mud?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dunstan Cope, cobbler",
+      "line": "It's got brick in it. If it's the stair, it's the stair. But people do look at their shoes when they stop at a corner."
+    }
+  ]
+}

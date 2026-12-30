@@ -1,0 +1,27 @@
+{
+  "id": "wb_barnaby_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "A scholar asked me if it was true about Wick Lane. I said, what about it? He said it was on the board. A whole square full of people, and nobody thinks to tell the pie man!",
+      "options": [
+        {
+          "text": "I'm telling you now.",
+          "goto": "z"
+        },
+        {
+          "text": "Are those pies?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "Beef. Two are for Nettie, one's for the lamp. The lane's mouth, please. A pie has to meet people halfway."
+    }
+  ]
+}

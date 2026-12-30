@@ -1,0 +1,27 @@
+{
+  "id": "wb_odette_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odette Lyle, bone-setter",
+      "line": "My boy says three families on Tallow Lane, and all of them standing up straight. So a street can heal. I'd like to see to this one myself.",
+      "options": [
+        {
+          "text": "Come and see to it.",
+          "goto": "z"
+        },
+        {
+          "text": "You sent a boy to check?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odette Lyle, bone-setter",
+      "line": "Every morning. Bones don't lie and boys do, so I asked him twice. Put me by the lamp trimmer. I can't set a wrist in the dark."
+    }
+  ]
+}

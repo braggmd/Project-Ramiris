@@ -1,0 +1,27 @@
+{
+  "id": "wb_florian_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Florian Reeve, beekeeper",
+      "line": "The bees told me. They went up over the wall and came home yellow, and there's only one tree that colour. So I gave the lady her trowel back. She was very brave about it.",
+      "options": [
+        {
+          "text": "Bring them home, Florian.",
+          "goto": "z"
+        },
+        {
+          "text": "They told you?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Florian Reeve, beekeeper",
+      "line": "In their way. They dance it. Don't put us beside the pastry cook, they can't be trusted near sugar."
+    }
+  ]
+}

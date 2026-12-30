@@ -1,0 +1,27 @@
+{
+  "id": "wb_cosima_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "The dog heard first. She's wood, but she's got good ears. She was facing this way when I woke up. I'm fairly sure I'd left her facing the wall.",
+      "options": [
+        {
+          "text": "Then she's brought you home.",
+          "goto": "z"
+        },
+        {
+          "text": "And the one with no name?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "In here. She's asleep. Don't put us beside Barnaby. Mice come for the crumbs, and then they eat the king's ears."
+    }
+  ]
+}

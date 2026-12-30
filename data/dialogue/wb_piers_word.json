@@ -1,0 +1,27 @@
+{
+  "id": "wb_piers_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Piers Lowther, drummer",
+      "line": "I was drumming for coppers, and my hands went into the Close march. I hadn't told them to. I stopped, and somebody up the street was still whistling it. So I came along behind him.",
+      "options": [
+        {
+          "text": "Fall in, Drummer.",
+          "goto": "z"
+        },
+        {
+          "text": "Who was whistling?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Piers Lowther, drummer",
+      "line": "I never saw his face. Is the drum still here? I'd want to be by the pole. It goes where the banner goes, and I go where it goes."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_jonas_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Jonas Harte, groom",
+      "line": "It was the mule. I said left, and she looked at me, and she went right, and she didn't stop until we were here. I've known horses with less sense. I said so to her face.",
+      "options": [
+        {
+          "text": "Let her stay as well.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you want to go left?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Jonas Harte, groom",
+      "line": "I've been going left for a year. The row's mouth, if you have it. A horse won't back out of a narrow street, and I won't ask her to."
+    }
+  ]
+}

@@ -211,6 +211,75 @@ public partial class CoreLoopTest
         await Frames(3);
     }
 
+    /// <summary>12/30: nobody has to be searched for. Word of a street brings its people to the lantern at its mouth, night by night.</summary>
+    async Task WordTests(RegionKit k)
+    {
+        var kept = StoryFlags.All.ToList();
+        const string B = "tallow_lane";
+        var lane = k.CityBlocks.First(x => x.Data.Id == B); var b = lane.Data;
+        CityWorks.Reset(); CityClock.SkipTo(10f);
+        P.TeleportTo(lane.ToGlobal(new Vector3(-b.Length * 0.5f - 8f, 0.3f, 8f)), 0f); await Frames(2);
+        void Steps(int n) { for (int i = 0; i < n; i++) k.Step(0.6f); }
+        Steps(12);
+        CityWorks.ClearPlot(B, "n2"); CityWorks.Dawn();
+        bool nobody = CityWorks.AtLantern(B).Count == 0;   // the watchman hasn't been spoken to: there is nobody to spread it
+        CityWorks.Find(B, "dov"); CityWorks.Settle(B, "n2", "dov", out _); CityWorks.Dawn();
+        var first = CityWorks.AtLantern(B).Select(p => p.Id).ToList();
+        bool one = string.Join(" ", first) == "betka" && !CityWorks.Settle(B, "n2", "betka", out var why) && why.Contains("lantern");   // janek waits for her, lise for two homes
+        Steps(12);
+        var betka = lane.People.First(p => p.Def.Id == "betka");
+        bool stands = betka.Gathered && (lane.ToLocal(betka.Spot.At) - new Vector3(-b.Length * 0.5f, 0f, 0f)).Length() < 10f && betka.Body is { Visible: true } && lane.LastLine.Contains("Betka Rowe") && !WorldRoofOver(WorldHome.Level, betka.Spot.At + Vector3.Up);
+        P.TeleportTo(betka.Spot.At + Vector3.Up * 0.3f, 0f); await Frames(2);
+        k.Step(0.1f, true);
+        bool talk = k.Talk.Running && k.Talk.Id == "wb_betka_word";
+        k.Talk.Through(); k.Step(0.6f);
+        bool found = CityWorks.Found(B, "betka") && betka.Where == "waiting" && !betka.Gathered;
+        // a street with everything clear fills in a few nights, with nobody fetched
+        foreach (var p in b.Plots) CityWorks.ClearPlot(B, p.Id);
+        int nights = 0;
+        for (; nights < 9 && !CityWorks.BlockFull(B); nights++)
+        {
+            foreach (var p in CityWorks.AtLantern(B)) Dialogue.RaiseEnded($"wb_{p.Id}_word");
+            foreach (var p in b.People) if (CityWorks.Found(B, p.Id) && CityWorks.PlotFor(B, p.Id).Length == 0) CityWorks.Settle(B, b.Plots.First(q => CityWorks.PlotWho(B, q.Id).Length == 0).Id, p.Id, out _);
+            CityWorks.Dawn();
+        }
+        // nobody sets off from under the player's eyes, and there they still have their longer talk
+        CityWorks.Reset(); k.Talk.Through(); Steps(12);
+        var wilma = lane.People.First(p => p.Def.Id == "wilma");
+        CityWorks.Find(B, "dov"); Steps(2);
+        P.TeleportTo(wilma.Lost + new Vector3(12f, 0.3f, 0f), 0f); await Frames(2);
+        foreach (var p in b.Plots) CityWorks.ClearPlot(B, p.Id);
+        CityWorks.Dawn(); Steps(2);
+        bool stays = CityWorks.Here(B, "wilma") && !wilma.Gathered && wilma.Spot.TalkNow() == "wb_wilma_lost";
+        P.TeleportTo(lane.ToGlobal(new Vector3(-b.Length * 0.5f - 8f, 0.3f, 8f)), 0f); await Frames(2); Steps(2);
+        stays &= wilma.Gathered && wilma.Spot.TalkNow() == "wb_wilma_word";
+        // every street's lantern stands clear, with room for everybody round it
+        var bad = new List<string>();
+        foreach (var x in k.CityBlocks)
+        {
+            CityWorks.Find(x.Data.Id, x.Data.People[0].Id);
+            foreach (var p in x.Data.Plots) CityWorks.ClearPlot(x.Data.Id, p.Id, force: true);
+        }
+        foreach (var x in k.CityBlocks) foreach (var p in x.Data.People.Skip(1)) StoryFlags.Set($"works.block.{x.Data.Id}.p.{p.Id}.here");
+        Steps(8);
+        foreach (var x in k.CityBlocks)
+        {
+            var at = x.People.Skip(1).ToList();
+            foreach (var p in at)
+            {
+                if (!p.Gathered || WorldRoofOver(WorldHome.Level, p.Spot.At + Vector3.Up)) bad.Add($"{x.Data.Id}: {p.Def.Id} gathered={p.Gathered} at {x.ToLocal(p.Spot.At).Snapped(0.1f)}");
+                var from = x.ToGlobal(new Vector3(-x.Data.Length * 0.5f + 5f, 1f, 0f)); var ray = PhysicsRayQueryParameters3D.Create(from, p.Spot.At + Vector3.Up); ray.CollideWithAreas = false; ray.Exclude = new() { P.GetRid() };
+                var hit = x.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+                if (hit.Count > 0) bad.Add($"{x.Data.Id}: {((Node)hit["collider"]).GetPath()} stands between the lane and {p.Def.Id}");
+                foreach (var q in at) if (q != p && q.Spot.At.DistanceTo(p.Spot.At) < 0.9f) bad.Add($"{x.Data.Id}: {p.Def.Id} on top of {q.Def.Id}");
+                foreach (var s in k.Spots) if (!s.Id.StartsWith("block_") && s.At.DistanceTo(p.Spot.At) < 4f) bad.Add($"{x.Data.Id}: {p.Def.Id} by talk {s.Id}");
+            }
+        }
+        Check(nobody && one && stands && talk && found && nights <= 4 && stays && bad.Count == 0, "block word of a street brings its people home by themselves: by dawn they wait at the lantern at its mouth, a street with clean ground fills in a few nights, and on every street the lantern has room for them all",
+            $"nobody={nobody} one={one} [{string.Join(",", first)}] stands={stands} talk={talk} found={found} nights={nights} stays={stays} line={lane.LastLine} {string.Join("; ", bad.Take(8))}", "block");
+        CityWorks.Reset(); StoryFlags.Load(kept); k.Talk.Through(); Steps(12);
+    }
+
     /// <summary>12/30: each new block bends the rules one way, and a district changes as its blocks fill.</summary>
     void BlockRuleTests()
     {
@@ -345,7 +414,7 @@ public partial class CoreLoopTest
         string odette0 = CityWorks.BlockTalkOf(H, "odette");
         foreach (var (plot, who) in new[] { ("n1", "dov"), ("s1", "janek"), ("n2", "betka") }) { CityWorks.ClearPlot("tallow_lane", plot); CityWorks.Find("tallow_lane", who); CityWorks.Settle("tallow_lane", plot, who, out _); }
         CityWorks.Dawn();
-        bool across = odette0 == "wb_odette_no" && CityWorks.BlockTalkOf(H, "odette") == "wb_odette_lost";
+        bool across = odette0 == "wb_odette_no" && (CityWorks.BlockTalkOf(H, "odette") is "wb_odette_lost" or "wb_odette_word");
         Check(please && across, "block every new block has layouts that meet every wish, few enough to look for; and one of its people waits for another street to last", $"{string.Join("  ", sums)} across={across} ({odette0})", "block");
 
         // ---- the district: stages, packs that leave, more people about
@@ -378,6 +447,7 @@ public partial class CoreLoopTest
         P.Health.Heal(999f);
         for (int i = 0; i < 30; i++) k.Step(0.6f);
         await Frames(2);
+        await WordTests(k);
         // ---- where they stand
         var bad = new List<string>();
         var solid = k.GetChildren().OfType<CsgBox3D>().Where(x => x.UseCollision && x.Size.Y > 1f).ToList();

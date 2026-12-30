@@ -1,0 +1,27 @@
+{
+  "id": "wb_edmer_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Apple wood. I smelled it at the wash house pump, right across the city. He's hauling his own water, isn't he? With that back. Tell him to put the bucket down.",
+      "options": [
+        {
+          "text": "Tell him yourself. You're home.",
+          "goto": "z"
+        },
+        {
+          "text": "You smelled it from there?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Edmer Holloway, water carrier",
+      "line": "You haul for a man twenty years, you know his smoke. Is there room at the back for a cart?"
+    }
+  ]
+}

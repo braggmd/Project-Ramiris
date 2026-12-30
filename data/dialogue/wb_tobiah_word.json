@@ -1,0 +1,27 @@
+{
+  "id": "wb_tobiah_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "Two windows. I've been looking over at them from my ladder every night this week. Tonight I came down the wrong side of it and kept walking.",
+      "options": [
+        {
+          "text": "It was the right side, Tobiah.",
+          "goto": "z"
+        },
+        {
+          "text": "Who's trimming the lamps?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "Somebody who'll learn. The far end, if there's a choice. I sleep days."
+    }
+  ]
+}

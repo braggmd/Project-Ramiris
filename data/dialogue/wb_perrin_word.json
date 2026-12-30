@@ -1,0 +1,27 @@
+{
+  "id": "wb_perrin_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Perrin Sloe, candle maker",
+      "line": "I stayed downwind till I was sure it was true. They're saying in Dustveil that the root on the lane can die. So I packed my wicks and walked.",
+      "options": [
+        {
+          "text": "It can. Come and light the place.",
+          "goto": "z"
+        },
+        {
+          "text": "You could have come closer.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Perrin Sloe, candle maker",
+      "line": "People say that, and then I do. Just put a house or two between me and the bread. For her sake."
+    }
+  ]
+}

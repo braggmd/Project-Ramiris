@@ -56,6 +56,7 @@ public partial class DistrictBlock : Node3D
         public SliceKit.Spot Spot;
         public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
         public float Pause; public int Stop; public bool Placed, Said;
+        public bool Gathered;             // lost, but come to the lantern by themselves
         public string Where = "";         // lost, waiting, home, abed or away
     }
     public readonly List<PlotNode> Plots = new();
@@ -72,6 +73,9 @@ public partial class DistrictBlock : Node3D
     float Hub => Data.Look switch { "kiln" => 3.4f, "orrery" or "crane" => 2.7f, _ => 2.1f };
     /// <summary>The first lane was 46 m: dressing placed along it stretches with the others.</summary>
     float Along => Data.Length / 46f;
+    /// <summary>The lantern at the mouth, across from the name board: whoever word of the street has brought home waits round it (12/30).</summary>
+    Vector3 Lantern => new(-Data.Length * 0.5f + 0.8f, Ground, -Side - 1.4f);
+    OmniLight3D _lantern; float _word = -1f;
     readonly RandomNumberGenerator _rng = new() { Seed = 1229 };
     float _slow;
     bool _awake, _raised;
@@ -95,12 +99,13 @@ public partial class DistrictBlock : Node3D
         AddToGroup("no_batch");   // its looks change through play: each plot merges its own pieces (Merge) instead of the world's chunks
         foreach (var p in Data.Plots) { var n = new PlotNode { Def = p }; Plots.Add(n); BuildPlot(n, false); }
         BuildLane();
+        BuildLantern();
         foreach (var p in Data.People)
         {
             var who = new Person { Def = p };
             who.Lost = p.District.Length == 0 ? ToGlobal(new Vector3(p.X, 0f, p.Z)) : Kit.ClearSpot(p.District, p.X, p.Z) ?? ToGlobal(Vector3.Zero);
             string id = p.Id;
-            who.Spot = new SliceKit.Spot { Id = $"block_{id}", At = who.Lost, TalkNow = () => who.Where is "lost" or "home" ? CityWorks.BlockTalkOf(Data.Id, id) : "" };
+            who.Spot = new SliceKit.Spot { Id = $"block_{id}", At = who.Lost, TalkNow = () => who.Where is "lost" or "home" ? CityWorks.BlockTalkOf(Data.Id, id) is var t && who.Where == "lost" && !who.Gathered ? t.Replace("_word", "_lost") : t : "" };
             Kit.Spots.Add(who.Spot);
             People.Add(who);
             Place(who);
@@ -470,6 +475,25 @@ public partial class DistrictBlock : Node3D
         Merge(look);
     }
 
+    /// <summary>A lantern on a post, with a bench and somebody's crates: where people coming home stop to be asked in.</summary>
+    void BuildLantern()
+    {
+        var h = new Node3D { Name = "Lantern" }; AddChild(h); h.Position = Lantern;
+        var look = new Node3D { Name = "Look" }; h.AddChild(look);
+        Box(look, new Vector3(0.14f, 2.3f, 0.14f), Vector3.Up * 1.15f, Wood);
+        Box(look, new Vector3(0.5f, 0.07f, 0.07f), new Vector3(0f, 2.24f, 0.2f), Wood);
+        Shape(look, new SphereMesh { Radius = 0.15f, Height = 0.36f }, new Vector3(0f, 1.98f, 0.36f), Glow);
+        Box(look, new Vector3(1.7f, 0.09f, 0.42f), new Vector3(0f, 0.46f, -0.5f), Wood);
+        foreach (float x in new[] { -0.7f, 0.7f }) Box(look, new Vector3(0.1f, 0.44f, 0.36f), new Vector3(x, 0.22f, -0.5f), Wood);
+        Merge(look);
+        Solid(h, new Vector3(1.7f, 0.9f, 0.7f), new Vector3(0f, 0f, -0.35f));
+        _lantern = Light(h, new Vector3(0f, 2f, 0.7f), "#FFC46B", 1.5f, 8f);
+        _lantern.Visible = false;
+    }
+    /// <summary>In a half ring before the lantern, open to the street.</summary>
+    Vector3 GatherSpot(Person p) { float a = Mathf.Pi * (People.IndexOf(p) - 1f) / Math.Max(1, People.Count - 2); return Lantern + new Vector3(Mathf.Cos(a) * 2.5f, 0f, Mathf.Sin(a) * 1.9f - 0.1f); }
+    Vector3 LostAt(Person p) => p.Gathered ? ToGlobal(GatherSpot(p)) : p.Lost;
+
     /// <summary>What the block is built round: a well, a ropewalk's frame, a kiln or a pump. It wakes at the third home.</summary>
     void BuildHub(Node3D l, Node3D look, bool awake)
     {
@@ -554,6 +578,7 @@ public partial class DistrictBlock : Node3D
     void Changed(string block, string what, string id)
     {
         if (block != Data.Id || !_raised) return;
+        if (what == "word") { _word = 5f; return; }   // told when the player is on the street, clear of the dawn's other news
         string who = Data.Person(id)?.Name ?? (Data.PlotOf(id) != null ? Data.Person(CityWorks.PlotWho(block, id))?.Name ?? "" : "");
         var fit = Data.Person(id)?.Fit;
         string line = what == "grown" ? int.Parse(id) < CityWorks.HomesFilled(block) && Data.Rule == "crew" ? "" : Data.Changes[int.Parse(id)]
@@ -597,6 +622,9 @@ public partial class DistrictBlock : Node3D
             _slow = 0.5f;
             foreach (var p in People) Place(p);
             foreach (var n in Plots) PostLook(n);
+            _lantern.Visible = People.Any(p => p.Gathered);
+            if (near && _word > 0f && !Kit.BlocksHeld && (_word -= 0.5f) <= 0f && CityWorks.AtLantern(Data.Id) is { Count: > 0 } come)
+                Post(Data.Says["word"].Replace("{block}", Data.Name).Replace("{who}", string.Join(" and ", come.Select(p => p.Name))));
             float hour = CityClock.Hour;
             foreach (var n in Plots) if (n.Window != null) n.Window.Visible = n.Who.Length > 0 && (hour < 7f || hour > 16.5f);
             if (near || _awake) { GuardTick(l, near); WalkerCount(near && hour is > Constants.BlockUpHour and < Constants.BlockBedHour ? Math.Max(0, LaneStage / 2 + (CityWorks.HomesFilled(Data.Id) == 0 ? 0 : Deeds.Band(Data.District) switch { "trusted" => 1, "shut" => -2, _ => 0 })) : 0); }
@@ -727,11 +755,13 @@ public partial class DistrictBlock : Node3D
         day |= DistrictPosts.Opened(p.Def.Id) && DistrictPosts.Of(p.Def.Id)?.Kind == "beat";   // 12/30: a beat is walked by night too
         p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day ? "home" : "abed";
         if (p.Where is "home" or "abed" && plot.Length == 0) plot = CityWorks.LodgesAt(Data.Id, p.Def.Id);
-        if (p.Where == was && p.Placed) return;
+        bool there = p.Where == "lost" && CityWorks.Here(Data.Id, p.Def.Id) && (p.Gathered || !p.Placed || Kit.Level.Player is not { } me || me.GlobalPosition.DistanceTo(p.Lost) > Constants.BlockWordLeave);
+        if (p.Where == was && p.Placed && p.Gathered == there) return;
+        p.Gathered = there;
         p.Placed = true; p.Pause = _rng.RandfRange(1f, 4f); p.Stop = 0;
         if (p.Where == "waiting") p.Pos = p.Goal = Waiting(p);
         else if (p.Where is "home" or "abed") p.Pos = p.Goal = DoorOf(plot);
-        p.Spot.At = p.Where == "lost" ? p.Lost : ToGlobal(p.Pos);
+        p.Spot.At = p.Where == "lost" ? LostAt(p) : ToGlobal(p.Pos);
     }
 
     Vector3 Waiting(Person p) { float a = People.IndexOf(p) * Mathf.Tau / Math.Max(1, People.Count) + 0.5f; return new Vector3(Mathf.Cos(a) * (Hub + 0.9f), Ground, Mathf.Sin(a) * Mathf.Max(2.6f, Hub + 0.6f)); }
@@ -769,7 +799,7 @@ public partial class DistrictBlock : Node3D
 
     void MovePerson(Person p, float d, Vector3 me)
     {
-        var at = p.Where == "lost" ? p.Lost : ToGlobal(p.Pos);
+        var at = p.Where == "lost" ? LostAt(p) : ToGlobal(p.Pos);
         bool show = p.Where is "lost" or "waiting" or "home" && at.DistanceTo(me) < 85f;
         if (show && p.Body == null)
         {
@@ -850,7 +880,7 @@ public partial class DistrictBlock : Node3D
     {
         Prompt = "";
         if (Kit.BlocksHeld) return;
-        if (!near && !People.Any(p => p.Where == "lost" && Flat(p.Lost, me) < Constants.BlockUseReach)) return;
+        if (!near && !People.Any(p => p.Where == "lost" && Flat(LostAt(p), me) < Constants.BlockUseReach)) return;
         var (who, plot) = Target(me);
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""

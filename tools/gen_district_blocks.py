@@ -12,6 +12,7 @@ Run: python3 tools/gen_district_blocks.py
 import json, os
 import district_blocks_far as far     # Vellum Court, Orchard End, Hammer Yard (12/30)
 import district_blocks_heart as heart   # Wick Lane, Ledger Row, Livery Row, Old Guard Close (12/30)
+from district_blocks_word import WORD   # what they say when word brought them home (12/30)
 import district_blocks_more as more   # Hemp Walk, Kiln Court, Elbow Row and how the districts change (12/30)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -211,11 +212,16 @@ DISTRICTS = more.DISTRICTS + far.DISTRICTS + heart.DISTRICTS
 WHO = {p["id"]: f'{p["name"]}, {p["trade"]}' for b in BLOCKS for p in b["people"]}
 for tid, (lines, a, b, end) in {**more.T, **far.T, **heart.T}.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
 
+for who, (line, a, b, end) in WORD.items(): TALKS[f"wb_{who}_word"] = beat(WHO[who], line, a=a, b=b, end=end)
+for b in BLOCKS:   # word of the street: who has come by themselves waits by the lantern at its mouth
+    b["says"].update(word="Word of {block} got round in the night. By the lantern at its mouth: {who}.", here="Waiting by the lantern at the mouth of the street.",
+                     page_word="Word of the street gets round at night. Some will come to the lantern at its mouth by themselves. Or go out and find them today.")
+
 
 def quest(b, start, steps, title):
     """One quest a block, data/quests/q_<block>.json: the same four steps as q_tallow_lane (hand written), plus the block's own."""
     f = f"works.block.{b['id']}.first."
-    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith(('Court', 'Yard', 'Close')) else 'on'} {b['name']}.",
+    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith(('Court', 'Yard', 'Close')) else 'on'} {b['name']}, or sleep on it and see who comes to the lantern at its mouth.",
              "night": f"Break a root in {b['name']} after dark, when they come up out of the ground.", "pair": f"Break two twin roots on {b['name']}, one soon after the other.",
              "crew": f"Give all five plots in {b['name']} to the crew.", "lit": f"Break a root at the mouth of {b['name']}, where the light still reaches.", "deed": "Pay the lender for the ground, at the stake.", "stand": f"Cut a root in {b['name']}, and stand over it until it dies.",
              "signed": f"Give somebody in {b['name']} exactly what they asked for, and see the house stand after the next dawn." if b["name"].endswith(("Court", "Yard", "Close")) else f"Give somebody on {b['name']} exactly what they asked for, and see the house stand after the next dawn.",

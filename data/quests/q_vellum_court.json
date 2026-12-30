@@ -27,7 +27,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live in Vellum Court.",
+      "goal": "Find somebody who used to live in Vellum Court, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.vellum_court.first.found"
       ]

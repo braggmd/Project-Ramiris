@@ -1,0 +1,27 @@
+{
+  "id": "wb_janek_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Janek Tull, cooper",
+      "line": "I followed the bread. That's the truth of it. I've brought one hammer and I've told the foreman where he can stack his crates.",
+      "options": [
+        {
+          "text": "There's a plot for you.",
+          "goto": "z"
+        },
+        {
+          "text": "Where did you tell him?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Janek Tull, cooper",
+      "line": "High up, and sideways. Put me near the mouth if you can. A cart won't turn halfway down that lane."
+    }
+  ]
+}

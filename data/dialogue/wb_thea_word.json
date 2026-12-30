@@ -1,0 +1,27 @@
+{
+  "id": "wb_thea_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Thea Colby, messenger",
+      "line": "Got a message! It's for Ledger Row and it's urgent, and there's no name on it. I ran the whole way and there's nobody to give it to. And then I thought, oh. It's me. It's for me!",
+      "options": [
+        {
+          "text": "What does it say?",
+          "goto": "z"
+        },
+        {
+          "text": "You're the right address.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Thea Colby, messenger",
+      "line": "It says come back. It's Lavinia's writing, she does her esses like a hook. Beside her, please. She always knows where everybody is."
+    }
+  ]
+}

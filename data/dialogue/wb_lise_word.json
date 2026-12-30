@@ -1,0 +1,27 @@
+{
+  "id": "wb_lise_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lise Amberly, teacher",
+      "line": "A boy wrote it on his slate for me. Two lamps, Tallow Lane. I marked it correct, and then I had to sit down. I've brought the slates.",
+      "options": [
+        {
+          "text": "Then you're home, Lise.",
+          "goto": "z"
+        },
+        {
+          "text": "How was his spelling?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lise Amberly, teacher",
+      "line": "Better than mine that morning. If I can be next door to Betka, do it. They listen better when they've eaten."
+    }
+  ]
+}

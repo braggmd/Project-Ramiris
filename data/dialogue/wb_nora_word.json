@@ -1,0 +1,27 @@
+{
+  "id": "wb_nora_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Every patient this week has told me I should see Old Guard Close. One of them had a melon rind on his head at the time. I've brought the big bag.",
+      "options": [
+        {
+          "text": "They'll be glad of you.",
+          "goto": "z"
+        },
+        {
+          "text": "How is he now?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Seedy. Now, who's limping? Don't tell me nobody. And keep me off the drummer's wall. My hands are steady, and I'd like to keep them so."
+    }
+  ]
+}

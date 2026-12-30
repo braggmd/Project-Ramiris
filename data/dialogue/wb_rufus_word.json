@@ -1,0 +1,27 @@
+{
+  "id": "wb_rufus_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rufus Pike, crane driver",
+      "line": "I came right up to it this time. Usually I stop at the bend. Only somebody said the yard was being cleared, and I thought, she'll be counting, and she'll be one short.",
+      "options": [
+        {
+          "text": "Not any more. Go on in.",
+          "goto": "z"
+        },
+        {
+          "text": "What about the barrow?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rufus Pike, crane driver",
+      "line": "It's in the canal. It pulled to the left. Is the crane still standing? I'd want to be under it. It leans, but I know which way."
+    }
+  ]
+}

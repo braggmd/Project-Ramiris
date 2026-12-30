@@ -1,0 +1,27 @@
+{
+  "id": "wb_wilma_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wilma Crake, midwife",
+      "line": "A father told me about this street, in the middle of a birth. I said hold that thought and hold her hand. Then I came to see if it's fit to be born on.",
+      "options": [
+        {
+          "text": "It will be, with you here.",
+          "goto": "z"
+        },
+        {
+          "text": "Boy or girl?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Wilma Crake, midwife",
+      "line": "A boy, and loud with it. Keep me off the cooper's wall. He hammers at dawn and new mothers throw things."
+    }
+  ]
+}

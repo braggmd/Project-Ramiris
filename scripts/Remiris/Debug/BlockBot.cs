@@ -17,11 +17,12 @@ namespace Remiris.Debugging;
 /// then calls the page's row). Between places it is set down 14 m short and the trip is only added up in metres.
 /// It starts each block knowing nothing: it takes the nearest root and learns the rule when the block tells it.
 ///   godot --headless --path . --fixed-fps 60 -- --chapter=1.3 --block-bot=REPORT.txt [--block-bot-ids=kiln_court,...]
+///     [--block-bot-seek] (goes out for every neighbour instead of waiting for word to bring them)
 ///     [--block-bot-skill=0..1] [--block-bot-knows] (plays each rule well from the start) [--block-bot-roots] (stops when the ground is clear) [--block-bot-late=HOUR] (starts each block then; 9 if left out)</summary>
 public sealed class BlockBot
 {
     public static BlockBot Active;
-    string _report = ""; string[] _ids; float _skill = 1f, _startHour = 9f; bool _knowsAll, _rootsOnly;
+    string _report = ""; string[] _ids; float _skill = 1f, _startHour = 9f; bool _knowsAll, _rootsOnly, _seek;
     const float Short = 14f, StuckAfter = 9f, RootMost = 150f, BlockMost = 2400f;   // PROTOTYPE bot numbers (test tooling)
     readonly List<string> _lines = new();
     readonly FightBot _pilot = new();
@@ -43,6 +44,7 @@ public sealed class BlockBot
             if (a.StartsWith("--block-bot-skill=")) Active._skill = v.ToFloat();
             if (a.StartsWith("--block-bot-late=")) Active._startHour = v.ToFloat();
             if (a == "--block-bot-roots") Active._rootsOnly = true;
+            if (a == "--block-bot-seek") Active._seek = true;
             if (a == "--block-bot-knows") Active._knowsAll = true;
         }
     }
@@ -100,9 +102,9 @@ public sealed class BlockBot
         while (!CityWorks.BlockFull(id) && !(_rootsOnly && cleared > 0f) && _t - t0 < BlockMost)
         {
             // the first neighbour stands at the block's mouth: a player meets them on the way in
-            var who = b.People.OrderBy(x => x.Spot.At.DistanceSquaredTo(_p.GlobalPosition)).FirstOrDefault(x => x.Where == "lost" && !CityWorks.Found(id, x.Def.Id) && (x.Def.District.Length == 0 || CityWorks.PlotsClear(id) == d.Plots.Count || _knows && d.Rule is "creep" or "lamp" && _knows) && CityWorks.NeedMet(id, x.Def));
+            var who = b.People.OrderBy(x => x.Spot.At.DistanceSquaredTo(_p.GlobalPosition)).FirstOrDefault(x => x.Where == "lost" && !CityWorks.Found(id, x.Def.Id) && (x.Def.District.Length == 0 || x.Gathered || _seek && (CityWorks.PlotsClear(id) == d.Plots.Count || _knows && d.Rule is "creep" or "lamp" && _knows) && CityWorks.NeedMet(id, x.Def)));
             // a clear plot for somebody who has been found: give it at once
-            var give = b.Plots.FirstOrDefault(n => (n.Shown is CityWorks.PlotState.Cleared or CityWorks.PlotState.Standing && CityWorks.PlotWho(id, n.Def.Id).Length == 0 || n.Shown == CityWorks.PlotState.Promised && d.Rule == "petition" && _knows && CityWorks.PlotWho(id, n.Def.Id) != For(n)) && CityWorks.Found(id, For(n)));
+            var give = b.Plots.FirstOrDefault(n => (n.Shown is CityWorks.PlotState.Cleared or CityWorks.PlotState.Standing && CityWorks.PlotWho(id, n.Def.Id).Length == 0 || n.Shown == CityWorks.PlotState.Promised && d.Rule == "petition" && _knows && CityWorks.PlotWho(id, n.Def.Id) != For(n)) && CityWorks.Found(id, For(n)) && (CityWorks.PlotWho(id, n.Def.Id).Length == 0 || CityWorks.PlotFor(id, For(n)).Length > 0));
             if (give != null && (who == null || d.Rule == "creep" && CityWorks.PlotsClear(id) < d.Plots.Count)) { Home(); lastPlots = -1; yield return Give(give, For(give)); continue; }
             if (who != null) { yield return Fetch(who); continue; }
             Home();
@@ -118,12 +120,12 @@ public sealed class BlockBot
                 continue;
             }
             // nothing left to do today: wait for the dawn
-            if (CityWorks.PlotsClear(id) + CityWorks.HomesFilled(id) * 10 is var now && now == lastPlots) { Note($"    nothing changes any more: {CityWorks.PlotsClear(id)} clear, {CityWorks.HomesFilled(id)} homes, found {b.People.Count(x => CityWorks.Found(id, x.Def.Id))}; {string.Join(", ", b.Plots.Select(n => $"{n.Def.Id} {n.Shown} {CityWorks.PlotWho(id, n.Def.Id)} (wanted {want[n.Def.Id]})"))}"); break; }
+            if (CityWorks.PlotsClear(id) + CityWorks.HomesFilled(id) * 10 + b.People.Count(x => CityWorks.Found(id, x.Def.Id) || CityWorks.Here(id, x.Def.Id)) * 100 is var now && now == lastPlots) { Note($"    nothing changes any more: {CityWorks.PlotsClear(id)} clear, {CityWorks.HomesFilled(id)} homes, found {b.People.Count(x => CityWorks.Found(id, x.Def.Id))}; {string.Join(", ", b.Plots.Select(n => $"{n.Def.Id} {n.Shown} {CityWorks.PlotWho(id, n.Def.Id)} (wanted {want[n.Def.Id]})"))}"); break; }
             lastPlots = now; waited += Hours(8f); _waits++;
             CityClock.SkipTo(8f); yield return Pause(4f);
         }
         Note($"[{Time.GetTicksMsec() / 1000} s of machine time]");
-        Note($"{d.Name} ({(d.Rule.Length > 0 ? d.Rule : "no rule")}): {(CityWorks.BlockFull(id) ? "full" : _rootsOnly && cleared > 0f ? "ground clear" : "NOT FULL")}, {CityWorks.PlotsClear(id)}/{d.Plots.Count} clear after {cleared / 60f:0.0} min, {CityWorks.HomesFilled(id)} homes, {(_t - t0) / 60f:0.0} min played + {_trip / 5f / 60f:0.0} min of streets ({_trip:0} m), {CityClock.Day - day0} dawns, {_waits} waits ({waited:0} h)");
+        Note($"{d.Name} ({(d.Rule.Length > 0 ? d.Rule : "no rule")}): {(CityWorks.BlockFull(id) ? "full" : _rootsOnly && cleared > 0f ? "ground clear" : "NOT FULL")}, {CityWorks.PlotsClear(id)}/{d.Plots.Count} clear after {cleared / 60f:0.0} min, {CityWorks.HomesFilled(id)} homes, {(_t - t0) / 60f:0.0} min played + {_trip / 5f / 60f:0.0} min of streets ({_trip:0} m), {CityClock.Day - day0} dawns, {_waits} waits ({waited:0} h), {d.People.Count(x => StoryFlags.Has($"works.block.{id}.p.{x.Id}.here"))} came by themselves");
         Note($"    fighting {_fight:0} s, hurt {_hurt:0}, deaths {_deaths}, stuck {_stucks}, wishes met {b.People.Count(x => CityWorks.WishOf(id, x.Def.Id) == CityWorks.Wish.Met)}/{b.People.Count}, the rule bit: {(_said.Count(x => x.Key != "guard") == 0 ? "never" : string.Join(" ", _said.Where(x => x.Key != "guard").Select(x => $"{x.Key} x{x.Value}")))}");
         foreach (var r in rows) Note(r);
         _pilot.ReleaseAll();
@@ -228,13 +230,14 @@ public sealed class BlockBot
         while (true)
         {
             if (First(at)) { best = 1e9f; stuck = 0f; last = _p.GlobalPosition; if (_deaths != dead) yield break; yield return null; continue; }
+            if (_p.PauseUi?.BlockUi is { IsOpen: true } left) left.Close();   // a press meant for a neighbour opened the door beside them
             float d = ((to() - _p.GlobalPosition) with { Y = 0f }).Length();
             if (d < near) { _pilot.ReleaseAll(); yield break; }
             _walked += Mathf.Min(1f, last.DistanceTo(_p.GlobalPosition)); last = _p.GlobalPosition;
             if (d < best - 0.3f) { best = d; stuck = 0f; }
             else if ((stuck += _dt) > StuckAfter)
             {
-                _stucks++; Note($"    STUCK {d:0.0} m short of {_b.ToLocal(to()).Snapped(0.1f)} at {_b.ToLocal(_p.GlobalPosition).Snapped(0.1f)} on {_b.Data.Id}");
+                _stucks++; Note($"    STUCK {d:0.0} m short of {_b.ToLocal(to()).Snapped(0.1f)} at {_b.ToLocal(_p.GlobalPosition).Snapped(0.1f)} on {_b.Data.Id}, against {string.Join(" ", Enumerable.Range(0, _p.GetSlideCollisionCount()).Select(i => _p.GetSlideCollision(i).GetCollider() as Node).Where(x => x != null).Select(x => x.GetPath()))} lock={_p.CutsceneLock} v={_p.Velocity.Length():0.0}");
                 Hop(to() + (_p.GlobalPosition - to()).Normalized() * near * 0.8f, 0f); best = 1e9f; stuck = 0f;
             }
             float off = stuck > 0.6f ? ((int)((stuck - 0.6f) / 2.4f) % 2 == 0 ? 1.4f : -1.4f) : 0f;

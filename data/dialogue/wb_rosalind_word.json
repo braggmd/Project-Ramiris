@@ -1,0 +1,27 @@
+{
+  "id": "wb_rosalind_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rosalind Teel, nurse",
+      "line": "My old stonemason heard it from the milk girl. He sat straight up and said, what are you doing here, then? He's eighty. He threw my coat at me.",
+      "options": [
+        {
+          "text": "He had a point.",
+          "goto": "z"
+        },
+        {
+          "text": "Is he looked after?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rosalind Teel, nurse",
+      "line": "His daughter's come. I checked the cupboard twice. Put me beside Magda. She forgets to eat when there's glue drying."
+    }
+  ]
+}

@@ -28,7 +28,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live on Tallow Lane.",
+      "goal": "Find somebody who used to live on Tallow Lane, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.tallow_lane.first.found"
       ]

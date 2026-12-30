@@ -1,0 +1,27 @@
+{
+  "id": "wb_clemence_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clemence Abel, lady's maid",
+      "line": "I was at the window with the gloves. And I saw myself in the glass, on top of them, looking in. I thought, that woman ought to go home. So I've brought her.",
+      "options": [
+        {
+          "text": "I'm glad she came.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you bring the gloves?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Clemence Abel, lady's maid",
+      "line": "I left them their buttons. I'd like to live next to Dorothea, when she comes. She used to leave the pantry window open. She'd say it stuck."
+    }
+  ]
+}

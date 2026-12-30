@@ -1,0 +1,27 @@
+{
+  "id": "wb_rupert_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rupert Slade, footman",
+      "line": "I'm not here. I'm walking by. I've been walking by since six, and a woman at the pump asked if I was lost, and I heard myself say no. So I suppose I'm not.",
+      "options": [
+        {
+          "text": "Come in by the front, Rupert.",
+          "goto": "z"
+        },
+        {
+          "text": "Since six?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rupert Slade, footman",
+      "line": "It's a short street. One has to keep turning. Anywhere away from Winifred. She's seen my shirts."
+    }
+  ]
+}

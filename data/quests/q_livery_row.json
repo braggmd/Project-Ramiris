@@ -27,7 +27,7 @@
     },
     {
       "id": "find",
-      "goal": "Find somebody who used to live on Livery Row.",
+      "goal": "Find somebody who used to live on Livery Row, or sleep on it and see who comes to the lantern at its mouth.",
       "done": [
         "works.block.livery_row.first.found"
       ]

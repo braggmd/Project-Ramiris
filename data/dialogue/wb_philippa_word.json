@@ -1,0 +1,27 @@
+{
+  "id": "wb_philippa_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Everybody who buys a pie gets told about Wick Lane with it. I had three pies this week. I wasn't even hungry. I've brought my bell, it's the small one, and I've wrapped it up so it won't start without me.",
+      "options": [
+        {
+          "text": "Unwrap it. You're home.",
+          "goto": "z"
+        },
+        {
+          "text": "Who rings the big one now?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "A weight on a chain. It won't mind that I've gone. Beside Ivo, please. He's the only other person up at four."
+    }
+  ]
+}

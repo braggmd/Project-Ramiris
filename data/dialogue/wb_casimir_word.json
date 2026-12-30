@@ -1,0 +1,27 @@
+{
+  "id": "wb_casimir_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "I looked at a beetle for nine hours yesterday. Then a porter said they were cutting root in Hammer Yard, and I'd put my coat on before I'd put the beetle down. It's in my pocket. I shall have to take it back.",
+      "options": [
+        {
+          "text": "Keep it. You're home.",
+          "goto": "z"
+        },
+        {
+          "text": "Is the crystal still in your vice?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "I haven't dared to look. Don't put me by Rufus. One bad drop next door and a week's cutting is gravel."
+    }
+  ]
+}

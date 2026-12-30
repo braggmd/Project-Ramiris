@@ -1,0 +1,27 @@
+{
+  "id": "wb_ivo_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ivo Carrick, night porter",
+      "line": "I finish at four. I thought I'd walk this way, just the once, to see. That was Monday. I've done it every night. Tonight I thought I might stop.",
+      "options": [
+        {
+          "text": "Stop here, Ivo.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you see on Monday?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ivo Carrick, night porter",
+      "line": "Two lights. Same as now, and it still gets me. The dark end's fine. I like to have a street to walk down."
+    }
+  ]
+}

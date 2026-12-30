@@ -1,0 +1,27 @@
+{
+  "id": "wb_bertram_word",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bertram Oakes, stone carver",
+      "line": "I've come about the... I was passing. No, I wasn't. I've got the shirt on. I took the pins out. Has she seen me yet?",
+      "options": [
+        {
+          "text": "She will. Stand up straight.",
+          "goto": "z"
+        },
+        {
+          "text": "What will you ask her?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bertram Oakes, stone carver",
+      "line": "If she needs a gatepost. I'm going to start with the gatepost. Beside her, if there's a plot. It's taken me eleven years to get this far down the road."
+    }
+  ]
+}
