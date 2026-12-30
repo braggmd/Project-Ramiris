@@ -2,8 +2,12 @@
   // [DRAFT - Claude] 12/30, what comes after the oath, playable on its own (--slice-next).
   "id": "route_slice_next",
   "draft": true,
-  "about": "The slice's second part: the winter writ, then the first job after the oath, in Dustveil (three houses that share one squad). It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
-  "choices": {},
+  "about": "The slice's second part: the winter writ, the first job after the oath in Dustveil (three houses that share one squad), then the fence who names the hill, and the hill with the cold door. It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
+  "choices": {
+    "a2_who_you_house": {
+      "note": "rescue"
+    }
+  },
   "quests": [
     "q_main_sc_1_06",
     "q_main_ch1_papers",
@@ -19,11 +23,13 @@
     "q_main_ch4_flame_test",
     "q_main_ch4_oath",
     "q_main_ch3_orders",
-    "q_main_ch3_market"
+    "q_main_ch3_market",
+    "q_main_sc_2_06",
+    "q_main_sc_2_11"
   ],
   "ending_act": {
-    "place": "dustveil",
-    "stop_after": "q_main_ch3_market"
+    "place": "lucendra",
+    "stop_after": "q_main_sc_2_11"
   },
   "expect": {
     "flags": [
@@ -39,7 +45,9 @@
       "quest.main_ch2_carts.done",
       "quest.main_ch4_oath.done",
       "breakin.buyers_rooms.done",
-      "quest.main_ch3_market.done"
+      "quest.main_ch3_market.done",
+      "breakin.cold_pens.done",
+      "quest.main_sc_2_11.done"
     ]
   }
 }

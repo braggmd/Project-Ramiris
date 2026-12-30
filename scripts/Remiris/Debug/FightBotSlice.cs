@@ -35,7 +35,7 @@ public sealed partial class FightBot
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
     static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && (e.Blind && (e.Tag ?? "").Contains("duel") || InBreakIn(e));
-    static bool InBreakIn(EnemyAI e) => Now is { } b && GodotObject.IsInstanceValid(b) && (b.Beast == e && !b.BeastLoose || b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth);
+    static bool InBreakIn(EnemyAI e) => Now is { } b && GodotObject.IsInstanceValid(b) && (b.Beast == e && !b.BeastLoose || e.Asleep || b.Sleepers.Any(x => x.Body == e && !x.Def.Turned && e.Health.Current >= e.Health.MaxHealth && !BreakIn.Hunts(e)) || b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth);
 
     /// <summary>12/30: a street foe on the other side of a break-in's wall is not a fight yet. (Taken for one, the bot was put
     /// beside it, through the wall, and then could not find its way back in.)</summary>
@@ -58,7 +58,7 @@ public sealed partial class FightBot
         // a place comes alive while the player is still well off: walk the streets to it first
         if (_backing != null && (Now != _backing || _backDeaths != Deaths || _backing.ToLocal(p.GlobalPosition).DistanceTo(WayFor(_backing).Walk[0].At) < 3f)) _backing = null;
         // the three small houses before the big one, as the quest asks
-        var asked = Campaign.JobQuests.FirstOrDefault(q => QuestCampaign.Current == (q.Final == "tally_house" ? "q_tally_house" : "q_main_ch3_market"));
+        var asked = Campaign.JobQuests.FirstOrDefault(q => QuestCampaign.Current == q.Quest);
         if (Direct) foreach (var f in StoryFlags.All.Where(f => f.StartsWith("squad.") && f.Contains(".held.")).ToList()) StoryFlags.Clear(f);
         // (--slice-direct: straight to the house the quest is about)
         var small = asked != null && !Direct ? Campaign.OpenJobs.Where(x => asked.Houses.Contains(x.D.Id) && x.D.Id != asked.Final && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
@@ -168,17 +168,28 @@ public sealed partial class FightBot
 
     // ---- 12/30: out of a house with the goods, by the front
     List<Vector3> _outPath; BreakIn _backOut; int _outAt; float _outT;
+    /// <summary>The hill's shaft is a drop: nobody climbs out of it with someone in tow.</summary>
+    string OutBy(BreakIn b) => b.D.Id == "cold_pens" && WayFor(b).Id == "shaft" ? "channel" : WayFor(b).Id;
+    /// <summary>Out of the hill: back along the front way from its nearest corner; from outside, straight off.</summary>
+    static List<Vector3> HillOut(BreakIn b, PlayerController p)
+    {
+        var l = b.ToLocal(p.GlobalPosition); l.Y = 0f;
+        if (Mathf.Abs(l.X) > b.D.Half.X || Mathf.Abs(l.Z) > b.D.Half.Y) return new() { b.W(l.Normalized() * (b.D.Radius + 10f)) };
+        var walk = b.D.Ways.First(w => w.Id == "front").Walk.Select(s => s.At).ToList();
+        int near = Enumerable.Range(0, walk.Count).OrderBy(i => StepWalker.ClearLine(p, p.GlobalPosition, b.W(walk[i])) ? walk[i].DistanceTo(l) : 100f + walk[i].DistanceTo(l)).First();
+        return Enumerable.Range(0, near + 1).Reverse().Select(i => b.W(walk[i])).Append(b.W(new Vector3(0f, 0f, -b.D.Radius - 10f))).ToList();
+    }
     bool LeaveWith(BreakIn b, PlayerController p, float dt)
     {
-        if (_outPath == null && _backOut != b && Patient && !b.Seen && WayFor(b).Id != "front" && StepWalker.Back(b, WayFor(b).Id) is { } same)
+        if (_outPath == null && _backOut != b && Patient && !b.Seen && WayFor(b).Id != "front" && StepWalker.Back(b, OutBy(b)) is { } same)
         {   // nobody has seen it: out the way it came
             _backOut = b; _walker?.Release(); _walker = same; _walker.Watch = b;
-            Note($"  got it unseen ({b.D.Id}); back out by the {WayFor(b).Id}");
+            Note($"  got it unseen ({b.D.Id}); back out by the {OutBy(b)}");
         }
         if (_outPath == null && _backOut == b && !b.Seen && _walker is { Done: false } && _walker.Tick(p, dt)) return true;
-        if (_outPath == null) { _walker?.Release(); p.ClearCrouch(); _outPath = WayOut(p.GlobalPosition, b.W(b.D.Front + new Vector3(0f, 0f, -8f))); _outAt = 0; _outT = 0f; Note($"  got it ({b.D.Id}, bell '{b.RungBy}', rope cut={b.RopeCut}); out by the front"); }
+        if (_outPath == null) { if (_backOut == b && _walker != null) Note($"  the way back ended at {_walker.Where(p)}"); _walker?.Release(); p.ClearCrouch(); _outPath = b.D.Id == "cold_pens" ? HillOut(b, p) : WayOut(p.GlobalPosition, b.W(b.D.Front + new Vector3(0f, 0f, -8f))); _outAt = 0; _outT = 0f; Note($"  got it ({b.D.Id}, bell '{b.RungBy}', rope cut={b.RopeCut}); out by the front"); }
         _outT += dt;
-        if (_outT > 40f) { WalkStucks.Add($"{b.D.Id}: not out in 40 s at {b.ToLocal(p.GlobalPosition).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); p.TeleportTo(_outPath[^1] + Vector3.Up * 0.3f, p.Rotation.Y); Teleports++; _outT = 0f; return true; }
+        if (_outT > 40f) { WalkStucks.Add($"{b.D.Id}: not out in 40 s at {b.ToLocal(p.GlobalPosition).Snapped(0.1f)}, point {_outAt} of {string.Join(" ", _outPath.Select(q => b.ToLocal(q).Snapped(0.1f)))}, in the way {InTheWay(p, _outPath[_outAt])}"); Note("STUCK " + WalkStucks[^1]); p.TeleportTo(_outPath[^1] + Vector3.Up * 0.3f, p.Rotation.Y); Teleports++; _outT = 0f; return true; }
         var to = (_outPath[Mathf.Min(_outAt, _outPath.Count - 1)] - p.GlobalPosition).Slide(Vector3.Up);
         if (to.Length() < 0.7f && _outAt + 1 < _outPath.Count) { _outAt++; return true; }
         Steer(p, p.GlobalPosition + Around(p, _outPath[Mathf.Min(_outAt, _outPath.Count - 1)], dt), 0.3f, dt, false); Hold(InputActions.Sprint, false);

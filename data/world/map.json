@@ -353,6 +353,16 @@
    "region": "lucendra"
   },
   {
+   "id": "cold_pens",
+   "name": "The hill with the cold door",
+   "kind": "street",
+   "at": [
+    6,
+    446
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "duel_hale",
    "name": "Hale's corner",
    "kind": "street",

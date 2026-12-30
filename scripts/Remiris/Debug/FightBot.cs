@@ -180,7 +180,7 @@ public sealed partial class FightBot
         if (c.Ui != null && c.Ui.CardOpen)
         {
             ReleaseAll();
-            if ((_cardT += dt) >= 0.3f) { _cardT = 0f; CardWords += (c.Ui.CardTitle + " " + c.Ui.CardBody).Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries).Length; c.Ui.Choice = 0; Cards++; }
+            if ((_cardT += dt) >= 0.3f) { _cardT = 0f; CardWords += (c.Ui.CardTitle + " " + c.Ui.CardBody).Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries).Length; c.Ui.Choice = Mathf.Max(0, c.RoutePick); Cards++; }
             return;
         }
         _cardT = 0f;
@@ -407,7 +407,20 @@ public sealed partial class FightBot
         _brazier = null;
         // lock on to the nearest foe and close in
         if (p.Lock != null && p.Lock.Target != target) { p.Lock.Targets.Clear(); p.Lock.Targets.Add(target); }
+        if (target.Rank == WardenRank.Paviser && !target.PostureBroken && target.State != AiState.Stunned && RoundTheWall(p, target, dt)) return;
         Steer(p, target.GlobalPosition, Constants.FightBotStrikeRange + target.Def.Radius, dt);
+    }
+
+    /// <summary>12/30: a pavise eats what lands on its front, so a player who reads it walks round to the open side (skill = how often).</summary>
+    float _wallT; bool _wallRead; float _wallSide = 1f;
+    bool RoundTheWall(PlayerController p, EnemyAI foe, float dt)
+    {
+        var off = (p.GlobalPosition - foe.GlobalPosition) with { Y = 0f };
+        if (off.Length() > 4.5f || off.LengthSquared() < 0.01f) return false;
+        if ((_wallT -= dt) <= 0f) { _wallT = 2.5f; _wallRead = _rng.Randf() <= Skill; _wallSide = _rng.Randf() < 0.5f ? 1f : -1f; }
+        if (!_wallRead || foe.Forward.Dot(off.Normalized()) < 0.2f) return false;
+        Steer(p, foe.GlobalPosition + off.Normalized().Rotated(Vector3.Up, 0.9f * _wallSide) * (foe.Def.Radius + 1.5f), 0.2f, dt, false);
+        return true;
     }
 
     Brazier _brazier; float _brazierT, _fightIdleT;

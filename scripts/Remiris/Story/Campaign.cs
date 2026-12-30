@@ -402,7 +402,11 @@ public partial class Campaign : Node3D
         if (startAt.Length > 0 && QuestData.LoadRoute(route, new List<string>(), null) is { } r)
         {   // a chapter start part way in: the quests before it count as done (no force entry: the chapter jump chose this)
             if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
-            foreach (var q in r.Quests.TakeWhile(q => q != startAt)) if (QuestLog.State(q) is not ("done" or "failed")) QuestLog.ForceDone(q);
+            foreach (var q in r.Quests.TakeWhile(q => q != startAt)) if (QuestLog.State(q) is not ("done" or "failed"))
+            {
+                QuestLog.ForceDone(q);
+                if (Sliced(route) && QuestLog.All.TryGetValue(q, out var behind)) Remiris.Skills.SoulProgress.GrantQuest(q, Remiris.Systems.QuestRewards.XpFor(behind));   // 12/30: what those quests would have taught, or the later fights meet a level 1 soul
+            }
         }
         foreach (var e in Remiris.Systems.QuestCampaign.Start(route)) GD.PushWarning("[quest campaign] " + e);
         StoryFeeds.Hook();
@@ -620,7 +624,7 @@ public partial class Campaign : Node3D
         }
         if (QuestRunDone && !PyreExitPlayed && !Sliced(RunRoute)) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
-        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, "slice.end_market"); Autosave(); Finished = true; }
+        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, StoryFlags.Has("scene.a2_who_you_house") ? "slice.end_cold" : "slice.end_market"); Autosave(); Finished = true; }
         else if (QuestRunDone && RunRoute == SliceRingRoute) { await Card(g, StoryFlags.Has("veiled_flame.sworn") ? "slice.end_sworn" : "slice.end_walked"); Autosave(); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
@@ -1840,6 +1844,9 @@ public partial class Campaign : Node3D
     public int ConversationsHeld { get; private set; }
     public string LastConversationPath { get; private set; } = "";
     /// <summary>Run a data/dialogue conversation on the story card. {speaker} and {household} are filled in.</summary>
+    /// <summary>12/30: the answer the route file names for the card that is up (-1: none). The bots give it; a player never sees it.</summary>
+    public int RoutePick { get; private set; } = -1;
+    string RouteGoto = "";
     async Task Converse(int g, string id, string speaker)
     {
         if (!Alive(g)) return;
@@ -1849,7 +1856,7 @@ public partial class Campaign : Node3D
         var s = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = speaker, ["household"] = Standing.HouseholdGroup() });
         var frozen = TalkFreeze.Hold(GetTree());   // 12/11 audit: every foe in the tree holds still under a talk, not only the campaign's
         try { await ConverseLines(g, id, speaker, s); }
-        finally { TalkFreeze.Release(frozen); }
+        finally { TalkFreeze.Release(frozen); RoutePick = -1; }
     }
 
     async Task ConverseLines(int g, string id, string speaker, Dialogue.Session s)
@@ -1868,6 +1875,7 @@ public partial class Campaign : Node3D
             bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
             string shownLine = StoryUi.BeatText(beat, told ? "" : s.Who);
             LastBeat = beat;
+            RouteGoto = Remiris.Systems.QuestCampaign.Route?.Choices.GetValueOrDefault(id)?.GetValueOrDefault(s.Current?.Id ?? "") ?? "";
             var said = Enumerable.Range(0, opts.Count).Where(i => !opts[i].Interrupt || opts.All(o => o.Interrupt)).ToList();   // interrupts never sit on the list or wheel
             int pick = -1;
             // 12/13: anyone who speaks can be cut in on (the list as well as the wheel), while their beat is on screen
@@ -1886,6 +1894,7 @@ public partial class Campaign : Node3D
             {
                 var sub = said.Select(i => opts[i]).ToList();
                 var spokes = Remiris.Systems.TalkWheel.Arrange(sub);
+                RoutePick = RouteGoto.Length > 0 ? said.FindIndex(i => opts[i].Goto == RouteGoto) : -1;
                 Wheel.Open(s.Who, shownLine, spokes);
                 Ui.Choice = -1; Ui.WheelUp = true;
                 Lock(true);
@@ -1901,6 +1910,7 @@ public partial class Campaign : Node3D
             }
             if (pick < 0)
             {
+                RoutePick = RouteGoto.Length > 0 ? said.FindIndex(i => opts[i].Goto == RouteGoto) : -1;
                 Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
                 Ui.Open(told ? "" : s.Who, shownLine, said.Count == 0 ? new[] { "Continue" } : said.Select(i => StoryUi.ReplyText(opts[i])).ToArray());
                 Lock(true);

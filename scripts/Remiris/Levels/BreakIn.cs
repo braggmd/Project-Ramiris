@@ -46,6 +46,7 @@ public partial class BreakIn : Node3D
         public bool Job, Raiders, Leave, Wakes; public int Pay; public BellDef Bell; public PenDef Pen; public readonly List<Vector3> Coats = new();   // 12/30, BreakInRules.cs
         /// <summary>After: a quest check that has to hold before a job wakes. Squad, Friend, Unwelcome: BreakInSquad.cs.</summary>
         public string After = "", Squad = "", Friend = ""; public readonly List<List<Vector3>> SquadPosts = new(); public readonly List<Foe> Unwelcome = new();
+        public bool Hill, Captive; public readonly List<SleeperDef> Sleepers = new(); public readonly List<BrazierDef> Braziers = new();   // BreakInCold.cs
         public readonly List<Foe> Foes = new(); public readonly List<Way> Ways = new(); public readonly List<Vector3> Folk = new();
     }
     public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; public readonly List<Eye> Eyes = new(); public int Lit => Eyes.Count(e => e.Left > 0f); }
@@ -109,6 +110,7 @@ public partial class BreakIn : Node3D
             }
             LoadRules(p, d);
             LoadShared(p, d);
+            LoadCold(p, d);
             list.Add(d);
         }
         return list;
@@ -140,7 +142,7 @@ public partial class BreakIn : Node3D
     static StandardMaterial3D MatOf(string id)
     {
         if (_mats.TryGetValue(id, out var m)) return m;
-        string hex = id switch { "timber" => "#6B4F35", "brick" => "#7A4A38", "cloth" => "#B8A888", "grate" => "#3C4048", "frame" => "#2E2620", "roof" => "#6E3A34", "plaster" => "#B8AC94", _ => "#7D7468" };
+        string hex = id switch { "timber" => "#6B4F35", "brick" => "#7A4A38", "cloth" => "#B8A888", "grate" => "#3C4048", "frame" => "#2E2620", "roof" => "#6E3A34", "plaster" => "#B8AC94", "rock" => "#62666B", "snow" => "#DCE2E6", "ice" => "#9CCBDD", _ => "#7D7468" };
         return _mats[id] = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.95f, Metallic = id == "grate" ? 0.5f : 0f };
     }
 
@@ -150,7 +152,7 @@ public partial class BreakIn : Node3D
         AddChild(shell);
         foreach (var s in D.Shapes)
         {
-            var box = new CsgBox3D { Material = BlockLook.WallMat(Style, s.Mat, s == D.Shapes[0], s.Cut), Operation = s.Cut ? CsgShape3D.OperationEnum.Subtraction : CsgShape3D.OperationEnum.Union };
+            var box = new CsgBox3D { Material = D.Hill ? HillMat(s) : BlockLook.WallMat(Style, s.Mat, s == D.Shapes[0], s.Cut), Operation = s.Cut ? CsgShape3D.OperationEnum.Subtraction : CsgShape3D.OperationEnum.Union };
             if (s.From is { } a && s.To is { } b)
             {   // a ramp's walking face runs exactly from one point to the other; its body hangs under it
                 var along = (b - a).Normalized();
@@ -169,8 +171,9 @@ public partial class BreakIn : Node3D
         }
         foreach (var b in D.Barriers) Barriers.Add(new Barrier { Def = b });
         ShutBarriers();
-        DressOutside();
+        if (!D.Hill) DressOutside();
         RaiseRules();
+        RaiseCold();
     }
 
     /// <summary>The outside, in its district's stone and trim (Art/BlockLook), two draws. No bodies. Whatever a cut (a door, a
@@ -211,7 +214,7 @@ public partial class BreakIn : Node3D
             b.Open = false; b.Held = 0f; b.How = "";
             foreach (var e in b.Eyes) if (IsInstanceValid(e.Body)) e.Body.QueueFree();
             b.Eyes.Clear();
-            b.Body = new CsgBox3D { Name = "Barrier_" + b.Def.Id, Size = b.Def.Size, Position = b.Def.At, Material = MatOf(b.Def.Kind == "boards" ? "timber" : "grate"), UseCollision = true };
+            b.Body = new CsgBox3D { Name = "Barrier_" + b.Def.Id, Size = b.Def.Size, Position = b.Def.At, Material = MatOf(b.Def.Kind switch { "boards" => "timber", "ice" => "ice", _ => "grate" }), UseCollision = true };
             AddChild(b.Body);
             b.Host = new StatusHost { Name = "StatusHost", Material = b.Def.Kind == "boards" ? MaterialKind.Timber : MaterialKind.Stone };
             b.Body.AddChild(b.Host);
@@ -278,6 +281,7 @@ public partial class BreakIn : Node3D
         BeginRules();
         foreach (var f in D.Foes) if (!Gone(f.Unless)) Man(f);
         BeginShared();
+        BeginCold();
         for (int i = 0; i < D.Folk.Count; i++)
         {
             var n = new Node3D { Name = "Diner" + i };
@@ -314,6 +318,7 @@ public partial class BreakIn : Node3D
         foreach (var e in Foes.ToList())
             if (all || !Hunts(e)) { if (IsInstanceValid(e)) e.QueueFree(); Foes.Remove(e); }
         EndRules(all);
+        EndCold(all);
         _public.Clear();
         if (all) { foreach (var n in _folk) if (IsInstanceValid(n)) n.QueueFree(); _folk.Clear(); }
         SetPrompt("");
@@ -352,7 +357,7 @@ public partial class BreakIn : Node3D
         if (inside && !Inside) WayIn = D.Ways.OrderBy(w => w.Via.DistanceSquaredTo(l)).First().Id;
         Inside = inside;
         Down = Foes.Count(e => !IsInstanceValid(e) || e.Health.IsDead);
-        if (!Seen && Foes.Any(Hunts)) Seen = true;
+        if (!Seen && Foes.Any(e => Hunts(e) && !IsSleeper(e))) Seen = true;
 
         // the street is anybody's: a passer-by who walks upright and keeps off the walls is nobody's business
         if (OffWalls(P.GlobalPosition) && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion && !Casting) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
@@ -370,15 +375,16 @@ public partial class BreakIn : Node3D
                 continue;
             }
             float gap = (l - b.Def.At with { Y = l.Y }).Length() + Mathf.Max(0f, Mathf.Abs(l.Y + 0.9f - b.Def.At.Y) - 1.4f);   // (a loft's boards are not worked from the street under them)
-            if (b.Def.Kind == "boards" && (b.Host.Has(StatusIds.Heated) || b.Host.Has(StatusIds.Smolder) || b.Host.Has(StatusIds.Burn))) { OpenBarrier(b, "fire"); continue; }
+            if (b.Def.Kind is "boards" or "ice" && (b.Host.Has(StatusIds.Heated) || b.Host.Has(StatusIds.Smolder) || b.Host.Has(StatusIds.Burn))) { OpenBarrier(b, "fire"); continue; }
             if (gap > Constants.BreakInBarrierReach) { b.Held = 0f; continue; }
             if (Blade) { OpenBarrier(b, "blade"); continue; }
             b.Held = use ? b.Held + d : 0f;
             if (b.Held >= b.Def.Hold) { OpenBarrier(b, "hand"); continue; }
-            prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {b.Def.Kind switch { "boards" => Remiris.Story.StoryDraft.BreakInBoards, "cage" => Remiris.Story.StoryDraft.BreakInCage, _ => Remiris.Story.StoryDraft.BreakInGrate }}";
+            prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {b.Def.Kind switch { "boards" => Remiris.Story.StoryDraft.BreakInBoards, "cage" => Remiris.Story.StoryDraft.BreakInCage, "ice" => Remiris.Story.StoryDraft.BreakInIce, _ => Remiris.Story.StoryDraft.BreakInGrate }}";
         }
 
         if (RulesTick(d, l, use) is { Length: > 0 } asked) prompt = asked;
+        if (ColdTick(d, l, use) is { Length: > 0 } cold) prompt = cold;
 
         if (D.Cover is { } cover)
         {

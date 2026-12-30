@@ -34,6 +34,7 @@
   { "id": "dustveil_horn_yard", "x": -412, "z": 196, "radius": 23 },
   { "id": "dustveil_toll_house", "x": -350, "z": 262, "radius": 21 },
   { "id": "dustveil_buyers_house", "x": -215, "z": 174, "radius": 23 },
+  { "id": "veinworks_cold_hill", "x": 6, "z": 446, "radius": 30 },
   { "id": "duel_ring", "x": -106, "z": -78, "radius": 14 },
   { "id": "duel_square", "x": -247, "z": -190, "radius": 14 },
   { "id": "duel_far", "x": -380, "z": -178, "radius": 14 }

@@ -57,6 +57,6 @@ public partial class CoreLoopTest
                 if (inside > 0) bad.Add($"{b.D.Id} covers the way at {c.GetCenter()} ({inside})");
             }
         }
-        Check(look != null && bad.Count == 0, $"breakin {b.D.Id}: it is dressed in its district's stone, and every way in stays open to see and to use", $"dressed={look != null} bad={string.Join("; ", bad)}", "breakin");
+        Check((look != null || b.D.Hill) && bad.Count == 0, $"breakin {b.D.Id}: it is dressed in its district's stone, and every way in stays open to see and to use", $"dressed={look != null} hill={b.D.Hill} bad={string.Join("; ", bad)}", "breakin");
     }
 }
