@@ -59,6 +59,7 @@ public partial class RegionKit
         string who = t.Nodes.Values.Select(n => n.Who).FirstOrDefault(w => w.Length > 0 && w != "Narration") ?? "";
         var spot = new Spot { Id = "street_" + e.Id, Talk = e.Talk, Speaker = who, At = at, Open = () => true };
         spot.Body = Block("StreetMoment_" + e.Id, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), QuestSpeakerMat, false);
+        Talker(spot.Body, who, CityDistrictNow ?? "", "street_" + e.Id);
         Spots.Add(spot);
         StreetMomentSpot = spot; _momentAge = 0f;
         P.Post(who.Length > 0 ? $"{who} is trying to get your attention." : "Something is happening nearby.");

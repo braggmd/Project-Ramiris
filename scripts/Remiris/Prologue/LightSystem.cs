@@ -48,12 +48,17 @@ public static class LightSystem
         plazaRoot.AddChild(root);
         var iron = new StandardMaterial3D { AlbedoColor = new Color("#34353A"), Roughness = 0.6f, Metallic = 0.5f };
         var crystal = new StandardMaterial3D { AlbedoColor = new Color(StealthTuning.LampLuminousColor), EmissionEnabled = true, Emission = new Color(StealthTuning.LampLuminousColor), EmissionEnergyMultiplier = 3f };
+        var stone = Remiris.Art.BlockLook.OldCity && Remiris.Art.ProxyArt.On ? new Remiris.Art.Mason(950) : null;   // 12/30: the six posts are one piece
         for (int i = 0; i < LuminousSpots.Length; i++)
         {
             var s = LuminousSpots[i];
             var basePos = new Vector3(s.X, 0f, s.Y);
+            if (stone != null) Remiris.Art.BlockLook.LumenPost(stone, basePos);
+            else
+            {
             var post = new MeshInstance3D { Name = $"Luminous{i:00}Post", Mesh = new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.1f, Height = 3.4f }, MaterialOverride = iron };
             root.AddChild(post); post.GlobalPosition = basePos + Vector3.Up * 1.7f;
+            }
             var head = new MeshInstance3D { Name = $"Luminous{i:00}Head", Mesh = new PrismMesh { Size = new Vector3(0.32f, 0.5f, 0.32f) }, MaterialOverride = crystal };
             root.AddChild(head); head.GlobalPosition = basePos + Vector3.Up * 3.6f; head.RotationDegrees = new Vector3(180f, 0f, 0f);
             var light = new OmniLight3D { Name = $"Luminous{i:00}Light" };
@@ -63,6 +68,7 @@ public static class LightSystem
             lamp.Setup(LampKind.Luminous);
             Luminous.Add(lamp);
         }
+        if (stone != null) stone.Build(root, 260f).Name = "Posts";
         // static lights (stall lanterns, the dais light) that are not lamps
         var lampLights = BreakableLamp.All.Where(l => l.Light != null).Select(l => l.Light).ToHashSet();
         foreach (var o in plazaRoot.GetNodeOrNull("Lanterns")?.GetChildren().OfType<OmniLight3D>() ?? Enumerable.Empty<OmniLight3D>())

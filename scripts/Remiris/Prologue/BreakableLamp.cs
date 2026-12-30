@@ -110,7 +110,7 @@ public partial class BreakableLamp : StaticBody3D
         {
             var tex = GD.Load<Texture2D>(lum ? "res://textures/lamps/lightpool_luminous_FFE296_512.png" : "res://textures/lamps/lightpool_gas_FFB866_512.png");
             float size = lum ? StealthTuning.LampPoolDecalLuminous : StealthTuning.LampPoolDecalGas;
-            Pool = new Decal { Name = $"{LampName}Pool", TextureEmission = tex, TextureAlbedo = tex, EmissionEnergy = 0.6f, AlbedoMix = 0f, Size = new Vector3(size, 6f, size), CullMask = 1 };
+            Pool = new Decal { Name = $"{LampName}Pool", TextureEmission = tex, TextureAlbedo = tex, EmissionEnergy = 0.6f, AlbedoMix = 0f, NormalFade = 0.5f, Size = new Vector3(size, 6f, size), CullMask = 1 };
             Light.AddChild(Pool);
             Pool.Position = Vector3.Zero;
             if (Pool.IsInsideTree()) Pool.GlobalPosition = PoolCenter + Vector3.Up * 0.5f;

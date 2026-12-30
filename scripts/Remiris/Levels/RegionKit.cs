@@ -497,6 +497,7 @@ public partial class RegionKit : SliceKit
     void TickCore(float d)
     {
         base.Tick(d);
+        TalkerStep(d);   // 12/30: speakers stand there as people (RegionKitTalkers)
         CityTick(d);   // plan phase 2 job 12 (12/10): Lucendra switched on (RegionKitCity)
         var me = PlayerAt;
         bool real = me.X < 9e5f;
@@ -903,6 +904,7 @@ public partial class RegionKit : SliceKit
     {
         var s = new Spot { Id = id, Talk = talk, Need = need, At = at };
         s.Body = Block("Speaker_" + id, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), Mat("#C8A070", 0.2f), false);
+        Talker(s.Body, "leader", "", id);
         Spots.Add(s);
         return s;
     }

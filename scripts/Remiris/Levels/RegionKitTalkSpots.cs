@@ -39,6 +39,7 @@ public partial class RegionKit
                 s.Body.Visible = false;
                 TalkGroups[e.Group] = s;
             }
+            Talker(s.Body, e.Who, e.At, e.Group);
             Spots.Add(s);
         }
         if (CityDistricts.Count == 0) return;
@@ -51,6 +52,7 @@ public partial class RegionKit
             var s = new Spot { Id = "works_" + who, Speaker = w.Who, At = at, TalkNow = () => CityWorks.TalkOf(who) };
             s.Body = Block("Works_" + who, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), WorksSpeakerMat, false);
             s.Body.Visible = false;
+            Talker(s.Body, w.Who, district, "works_" + who);
             WorksPeople[who] = s;
             Spots.Add(s);
         }

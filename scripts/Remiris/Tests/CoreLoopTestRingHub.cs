@@ -32,6 +32,9 @@ public partial class CoreLoopTest
         Check(finds, "ringhub the Ring holds glint trails (floor arcs, the new east stair, the terrace tops), three Ring relics, and the roof run leaving the east terrace at its 6 m top",
             $"placed={hub.GlintsPlaced} nodes={glints} relics={relicData.Count}/{hub.Relics.Count} run={run != null} start={(run != null ? run.StartAt - at : Vector3.Zero)} errs={string.Join(";", Collectibles.Validate().Take(2))}", "ringhub");
 
+        var field = GlintField.One; int chips = hub.FindChildren("*", "MeshInstance3D", true, false).Count(m => m.GetParent() is Glint);
+        Check(field != null && field.Count >= hub.GlintsPlaced && chips == 0, "ringhub every glint is drawn by one shared field, not a mesh each", $"field={field?.Count} own meshes={chips}", "ringhub");
+
         // the shrine: a rest heals, raises the rest, and only answers close by
         int rested = 0; string prompt = "";
         hub.Rested = () => rested++;

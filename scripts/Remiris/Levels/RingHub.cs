@@ -112,6 +112,15 @@ public partial class RingHub : Node3D
             float top = 1.5f * (i + 1);
             Box($"HubStair{i}", new Vector3(47.1f - (3 - i) * 2f, top * 0.5f, -5f), new Vector3(2f, top, 3f), _stone);
         }
+        Dress((m, look) => { for (int i = 0; i < 4; i++) look(m, new Vector3(47.1f - (3 - i) * 2f, 0f, -5f), new Vector3(2f, 1.5f * (i + 1), 3f)); }, "HubStair");
+    }
+
+    /// <summary>The Ring's stone over plain boxes whose names begin with <paramref name="over"/> (they keep their collision).</summary>
+    void Dress(Action<Remiris.Art.Mason, Action<Remiris.Art.Mason, Vector3, Vector3>> build, string over)
+    {
+        if (!Remiris.Art.BlockLook.OldCity || !Remiris.Art.ProxyArt.On) return;
+        foreach (var g in GetChildren().OfType<GeometryInstance3D>().Where(g => g.Name.ToString().StartsWith(over))) Remiris.Art.PlazaDress.Hide(g);
+        var m = new Remiris.Art.Mason(960); build(m, Remiris.Art.BlockLook.Step); m.Build(this, 260f).Name = over + "Look";
     }
 
     /// <summary>The roof run leaves the east terrace outward (+X): its first roof meets the terrace top.</summary>
@@ -160,6 +169,7 @@ public partial class RingHub : Node3D
         Box("ShrineBase", ShrineSpot + new Vector3(0f, 0.3f, 0f), new Vector3(1.6f, 0.6f, 1.6f), _stone);
         var c = new MeshInstance3D { Name = "ShrineCrystal", Mesh = new PrismMesh { Size = new Vector3(0.6f, 1.5f, 0.6f) }, MaterialOverride = _crystal, Position = ShrineSpot + new Vector3(0f, 1.35f, 0f) };
         AddChild(c);
+        if (Remiris.Art.BlockLook.OldCity && Remiris.Art.ProxyArt.On) { c.Visible = false; if (GetNodeOrNull<GeometryInstance3D>("ShrineBase") is { } old) Remiris.Art.PlazaDress.Hide(old); var m = new Remiris.Art.Mason(961); Remiris.Art.BlockLook.Shrine(m, ShrineSpot); m.Build(this, 260f).Name = "ShrineLook"; }
         AddChild(new OmniLight3D { Name = "ShrineLight", Position = ShrineSpot + new Vector3(0f, 1.6f, 0f), LightColor = new Color("#9CD8CF"), LightEnergy = 0.9f, OmniRange = 6f });
     }
 

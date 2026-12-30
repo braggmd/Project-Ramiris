@@ -1062,6 +1062,13 @@ public partial class CoreLoopTest
             var far = k.TalkGroups.First(g => g.Key.StartsWith("fac_guard")).Value;
             k.Feet = spot.At + new Vector3(30f, 0f, 0f); await Frames(40);
             shown = spot.Body.Visible; hidden = !far.Body.Visible;
+            await Frames(60);   // 12/30: whoever has something to say stands there as a person, feet on the ground
+            var folk = spot.Body.GetChildren().OfType<Node3D>().FirstOrDefault(n => n.HasMeta("living")); float soles = folk?.GlobalPosition.Y ?? 99f;
+            var under = lv.GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(spot.At + Vector3.Up * 1.4f, spot.At + Vector3.Down * 5f, 1u));
+            float ground = under.Count > 0 ? under["position"].AsVector3().Y : 88f;
+            var bare = Remiris.Systems.TalkSpots.Entries().Where(e => e.Who != "Narration" && Remiris.Levels.RegionKit.TalkerJob(e.Who, true) == "").Select(e => e.Who).Distinct().ToList();
+            Check(folk != null && ((CsgBox3D)spot.Body).Layers == 0 && Mathf.Abs(soles - ground) < 0.05f && Remiris.Levels.RegionKit.TalkerJob("Bell-keeper", true) == "lamp_trimmer" && bare.Count == 2,
+                "talk spots: a quest giver is a person dressed for their trade, standing on the ground, and no longer a tan post", $"person={folk != null} post layers={((CsgBox3D)spot.Body).Layers} soles={soles:0.00} ground={ground:0.00} dressed={k.TalkersDressed} lights={k.TalkerLights} nobody=[{string.Join(",", bare)}]", "levels");
             k.Feet = spot.At; await Frames(3);
             playedId = k.Talk.Running ? k.Talk.Id : "";
             if (k.Talk.Running) k.Talk.Through();

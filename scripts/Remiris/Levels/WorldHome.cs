@@ -155,6 +155,7 @@ public static class WorldHome
                 {
                     if (!l.HasMeta(MetaOriginal)) l.SetMeta(MetaOriginal, l.Text);
                     l.Text = text;
+                    foreach (var g in plaza.GetTree().GetNodesInGroup(Remiris.Art.BlockLook.GateGroup).OfType<Label3D>()) if (plaza.IsAncestorOf(g) && g.GetMeta("sign").AsString() == node) g.Text = text;   // the plate on the gate itself
                 }
     }
 

@@ -153,7 +153,7 @@ public static class Skyline
         foreach (var g in root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>())
         {
             if (g.VisibilityRangeEnd > 0f || g.VisibilityRangeBegin > 0f || g.Layers == 0 || !g.VisibilityParent.IsEmpty) continue;
-            bool still = g.GetParent()?.Name == "StaticBatches" || g.Name == "MergedDressing";
+            bool still = g.GetParent()?.Name == "StaticBatches" || g.GetParent()?.Name == Remiris.Art.BlockLook.PlazaRoot || g.GetParent()?.GetParent()?.Name == Remiris.Art.BlockLook.PlazaRoot || g.Name.ToString().StartsWith("MergedDressing") || g.GetParent()?.Name.ToString().StartsWith("MergedDressing") == true;
             if (still && g is MeshInstance3D { Mesh: not null } m && g.IsVisibleInTree())
             {
                 if (m.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly) { hidden.Add(m); continue; }

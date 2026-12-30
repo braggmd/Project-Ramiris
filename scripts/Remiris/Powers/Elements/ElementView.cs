@@ -233,6 +233,7 @@ public partial class ElementView : Node3D
     {
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = proto.Multimesh.Mesh };
         var mi = new MultiMeshInstance3D { Name = name, Multimesh = mm, CastShadow = proto.CastShadow };
+        if (proto == _tufts) mi.VisibilityRangeEnd = 110f;   // PROTOTYPE m to the middle of a 64-cell square: blades half a metre tall
         AddChild(mi);
         return mi;
     }

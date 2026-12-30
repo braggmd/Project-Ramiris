@@ -44,7 +44,7 @@ public sealed class BlockShots
             _set = true; kit.FreezeFoes = true;
             foreach (var b in kit.CityBlocks) if (_ids == null || _ids.Contains(b.Data.Id)) foreach (var s in _stages) foreach (float h in _hours) _todo.Enqueue((b.Data.Id, s, h));
             foreach (var b in BreakIn.Standing.Values) if (_ids == null || _ids.Contains(b.D.Id)) foreach (float h in _hours) _todo.Enqueue((b.D.Id, "house", h));
-            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
+            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_") || i.StartsWith("plaza_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
             _cam = new Camera3D { Fov = 58f, Far = 2500f }; tree.Root.AddChild(_cam);
         }
         foreach (var layer in tree.Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
@@ -56,7 +56,16 @@ public sealed class BlockShots
             CityClock.SkipTo(_now.hour); SkyDriver.Instance?.Apply(1f);   // the story holds its own hour in Chapter 1; a picture wants the light it asked for
             if (same) return;
             Node3D at; Vector3 eye, look;
-            if (_now.stage == "old")
+            if (_now.id.StartsWith("plaza_"))
+            {   // the Ring's plaza: gate (coming in), walk (along the houses), dais, roof (from the terrace walk), stalls
+                at = kit; Vector3 G(float x, float y, float z) => kit.ToLocal(new Vector3(x, y, z));
+                (eye, look) = _now.id[6..] switch
+                {
+                    "gate" => (G(39f, 2.6f, -20f), G(0f, 3f, 0f)), "walk" => (G(-10f, 2f, 40f), G(-46f, 3f, 12f)), "dais" => (G(-13f, 2.4f, 13f), G(4f, 3f, -8f)),
+                    "stalls" => (G(-27f, 2f, 6f), G(-42f, 1.6f, 4f)), "north" => (G(4f, 2f, -20f), G(-14f, 3f, -46f)), "exit" => (G(28f, 1.9f, -14f), G(47f, 4.5f, -27f)), _ => (G(-49f, 8f, 14f), G(10f, 1f, -8f)),
+                };
+            }
+            else if (_now.stage == "old")
             {   // the older city: high_<district> looks down its high street, mid_<district> across its middle
                 string d = _now.id[(_now.id.IndexOf('_') + 1)..]; at = kit; bool high = _now.id.StartsWith("high_") && kit.HeartStreetPaths.ContainsKey(d);
                 var a = high ? kit.HeartStreetPaths[d][^2] : kit.CityDistricts[d] + new Vector3(-46f, 0f, 30f); var b = high ? kit.HeartStreetPaths[d][^1] : kit.CityDistricts[d];
@@ -112,6 +121,7 @@ public sealed class BlockShots
             int n = g switch { MeshInstance3D m => m.Mesh?.GetSurfaceCount() ?? 0, MultiMeshInstance3D mm => mm.Multimesh?.Mesh?.GetSurfaceCount() ?? 0, _ => 1 };
             if (g.MaterialOverlay != null) n *= 2;
             if (n == 0) continue;
+            if (d < 22f && box.Size.Length() < 6f && OS.GetCmdlineUserArgs().Contains("--block-shots-near")) GD.Print($"[near] {_now.id} {_now.hour}: {d:0.0} m off, {box.Size} at {box.GetCenter()} {g.GetPath()}");
             var path = g.GetPath().ToString().Split('/'); string key = g.GetClass() + " " + string.Join("/", path.Skip(3).Take(path.Length - 4).Take(3).Append(path[^1]).Select(x => System.Text.RegularExpressions.Regex.Replace(x, "[0-9]+", "#")));
             var r = rows.GetValueOrDefault(key); rows[key] = (r.surf + n, r.nodes + 1); all += n;
         }

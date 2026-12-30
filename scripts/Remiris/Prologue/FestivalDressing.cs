@@ -70,12 +70,14 @@ public static class FestivalDressing
         var root = new Node3D { Name = "FestivalDressing" };
         plazaRoot.AddChild(root);
         string[] awnings = { "#7A2E2A", "#2E4A6A", "#5A6A2E", "#7A5A2A", "#4A2E5A", "#2E5A52", "#6A3A2A" };
-        int i = 0;
-        foreach (var (name, deg) in FestivalTuning.Shopfronts)
+        int i = 0; var stone = Remiris.Art.BlockLook.OldCity && Remiris.Art.ProxyArt.On ? new Remiris.Art.Mason(940) : null;   // 12/30: shopfronts set into the ring's arches
+        foreach (var (name, spot) in FestivalTuning.Shopfronts)
         {
+            float deg = stone != null ? -Remiris.Art.BlockLook.Bay(-spot) : spot;
             var at = P(46.75f, deg);
             var f = new Node3D { Name = "Shop_" + name.Replace(" ", "").Replace("&", "") };
             root.AddChild(f); f.GlobalPosition = at; f.Rotation = new Vector3(0, YawToCenter(at), 0);
+            if (stone != null) { int no = i; stone.Frame(P(47f, deg), Mathf.Atan2(-at.X, -at.Z), () => Remiris.Art.BlockLook.Shopfront(stone, no)); Sign(f, name, new Vector3(0, 3.72f, -0.27f)).RotationDegrees = new Vector3(0, 180f, 0); i++; continue; }
             Box(f, new Vector3(6.2f, 4.8f, 0.3f), new Vector3(0, 2.4f, 0), "#4A4038");                       // frontage
             Box(f, new Vector3(1.3f, 2.3f, 0.12f), new Vector3(0, 1.15f, -0.18f), "#1A1410");                 // door
             Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#F2C26B", 0.9f);        // lit windows
@@ -95,14 +97,16 @@ public static class FestivalDressing
             root.AddChild(s); s.GlobalPosition = g.GlobalPosition with { Y = 0f } + toC * 2.08f; s.Rotation = new Vector3(0, Mathf.Atan2(-toC.X, -toC.Z), 0);
             Box(s, new Vector3(3.6f, 0.65f, 0.08f), new Vector3(0, 3.9f, 0), "#2A2018");
             Sign(s, FestivalTuning.GuildRoomSigns[k], new Vector3(0, 3.9f, -0.06f), 56).RotationDegrees = new Vector3(0, 180f, 0);
-            Box(s, new Vector3(1.4f, 1.0f, 0.08f), new Vector3(0, 1.8f, -0.02f), "#F2C26B", 0.8f);
+            if (stone == null) Box(s, new Vector3(1.4f, 1.0f, 0.08f), new Vector3(0, 1.8f, -0.02f), "#F2C26B", 0.8f);
         }
         // alley mouths = side streets (dark gap with a crate barricade)
-        foreach (var deg in FestivalTuning.AlleyMouths)
+        foreach (var spot in FestivalTuning.AlleyMouths)
         {
+            float deg = stone != null ? -Remiris.Art.BlockLook.Bay(-spot) : spot;
             var at = P(46.8f, deg);
             var a = new Node3D { Name = $"Alley{deg:0}" };
             root.AddChild(a); a.GlobalPosition = at; a.Rotation = new Vector3(0, YawToCenter(at), 0);
+            if (stone != null) { stone.Frame(P(47f, deg), Mathf.Atan2(-at.X, -at.Z), () => Remiris.Art.BlockLook.AlleyMouth(stone)); Sign(a, "SIDE STREET", new Vector3(0, 3.75f, -0.3f), 40).RotationDegrees = new Vector3(0, 180f, 0); continue; }
             Box(a, new Vector3(2.6f, 3.4f, 0.2f), new Vector3(0, 1.7f, 0), "#0B0A0C");
             Box(a, new Vector3(0.9f, 0.9f, 0.9f), new Vector3(-0.6f, 0.45f, -0.6f), "#7A5A3A");
             Box(a, new Vector3(0.7f, 0.7f, 0.7f), new Vector3(0.5f, 0.35f, -0.7f), "#6A4A2E", 0f, new Vector3(0, 20f, 0));
@@ -122,6 +126,7 @@ public static class FestivalDressing
         }
         var ps = Sign(pk, "CITY PARK", new Vector3(0, 1.4f, 0), 48); ps.Billboard = BaseMaterial3D.BillboardModeEnum.FixedY;
         if (!NoMerge) Merge(root);
+        if (stone != null) stone.Build(root, 0f).Name = "MergedDressing_Stone";
         return root;
     }
 }

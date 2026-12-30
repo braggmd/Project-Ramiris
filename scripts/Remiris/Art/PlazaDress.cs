@@ -10,7 +10,7 @@ namespace Remiris.Art;
 /// the static batch so their pieces show. No layout, route or number changes.</summary>
 public static class PlazaDress
 {
-    public sealed class Report { public int Terraces, Arches, Guilds, Stalls, Props, Pieces; public override string ToString() => $"{Terraces} terraces, {Arches} arches, {Guilds} guild rooms, {Stalls} stalls, {Props} props, {Pieces} pieces"; }
+    public sealed class Report { public int Terraces, Arches, Guilds, Stalls, Props, Pieces, Triangles; public override string ToString() => $"{Terraces} terraces, {Arches} arches, {Guilds} guild rooms, {Stalls} stalls, {Props} props, {Pieces} pieces"; }
     public static Report Last { get; private set; }
 
     /// <summary>Dress the plaza under <paramref name="root"/> (its Level node). Call before the static batch bakes.</summary>
@@ -19,6 +19,7 @@ public static class PlazaDress
         var rep = new Report();
         Last = rep;
         if (root?.GetNodeOrNull<Node3D>("Level") is not { } level || !ProxyArt.On || !ProxyArt.Has("pieces/LU_arcade_arch.glb")) return rep;
+        if (BlockLook.OldCity) { BlockLook.Plaza(root, rep); GD.Print($"[plaza-dress] stone: {rep}, {rep.Triangles} triangles"); return rep; }   // 12/30; --old-city: the kit below
         foreach (var c in level.GetChildren())
         {
             if (c is not CsgBox3D b) continue;
@@ -84,12 +85,15 @@ public static class PlazaDress
     /// <summary>v10 perf (12/04): the stalls merge too (their awnings were lost because the batch hid the frame before reading the awning under it); --no-stall-merge leaves them drawing on their own.</summary>
     public static bool NoStallMerge => System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-stall-merge");
 
+    internal static bool OpenEdge(CsgBox3D b) => Mathf.Abs(Mathf.RadToDeg(Mathf.Atan2(b.Position.Z, b.Position.X))) < 20f;
+    internal static void ParapetBody(CsgBox3D b) => Parapet(b, true);
+
     /// <summary>A knee-high sinter wall along a terrace's city-side top edge (the face pointing away from the plaza).</summary>
-    static int Parapet(CsgBox3D b)
+    static int Parapet(CsgBox3D b, bool bodyOnly = false)
     {
         var outW = (b.Position with { Y = 0f }).Normalized();
         if (outW == Vector3.Zero) return 0;
-        if (Mathf.Abs(Mathf.RadToDeg(Mathf.Atan2(outW.Z, outW.X))) < 20f) return 0;   // the east terrace: the roof run leaves over its city edge (RingHub)
+        if (OpenEdge(b)) return 0;   // the east terrace: the roof run leaves over its city edge (RingHub)
         var outL = b.Basis.Inverse() * outW;
         var s = b.Size;
         bool xFace = Mathf.Abs(outL.X) >= Mathf.Abs(outL.Z);
@@ -98,19 +102,21 @@ public static class PlazaDress
         float rot = xFace ? sign * Mathf.Pi * 0.5f : sign > 0f ? 0f : Mathf.Pi;
         var along = xFace ? new Vector3(0f, 0f, 1f) : Vector3.Right;
         var centre = (xFace ? new Vector3(sign * faceOff, 0f, 0f) : new Vector3(0f, 0f, sign * faceOff)) + Vector3.Up * s.Y * 0.5f;
+        if (bodyOnly) { Body(); return 0; }
         int nx = Mathf.Max(1, Mathf.RoundToInt(faceLen / ParapetModule));
         float w = faceLen / nx;
         int n = 0;
         for (int i = 0; i < nx; i++)
             if (Put(b, "LU_sinter_wall_plain", centre + along * (-faceLen * 0.5f + (i + 0.5f) * w), rot, new Vector3(w / ParapetModule, ParapetHeight / ParapetStorey, 1f)) != null) n++;
-        if (n > 0)
+        if (n > 0) Body();
+        return n;
+        void Body()
         {   // it stops a walk off the city side like a real wall would (the plaza side stays a drop)
             var body = new StaticBody3D { Name = "Parapet" };
             body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(xFace ? 0.4f : faceLen, ParapetHeight, xFace ? faceLen : 0.4f) } });
             b.AddChild(body);
             body.Position = centre + Vector3.Up * ParapetHeight * 0.5f;
         }
-        return n;
     }
     const float ParapetModule = 3f, ParapetStorey = 3.5f, ParapetHeight = 0.8f;   // the LU wall kit's module and storey; knee-high
 
@@ -131,7 +137,7 @@ public static class PlazaDress
     /// <summary>A dressed box: its own drawing is off (ProxyCity did that); keep it out of the batch so its pieces draw.</summary>
     static void Keep(CsgBox3D b) { b.AddToGroup("no_batch"); b.AddToGroup(Remiris.World.StaticBatcher.ArtGroup); }
 
-    static void Hide(GeometryInstance3D b)
+    internal static void Hide(GeometryInstance3D b)
     {
         Remiris.World.LayerSwap.Set(b, 0);
         b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
