@@ -93,7 +93,7 @@ public partial class StatusHost : Node
     {
         var body = Body;
         if (body == null) return;
-        _label = new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, Position = new Vector3(0, LabelHeight, 0), NoDepthTest = false,
+        _label = new Label3D { VisibilityRangeEnd = 45f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, Position = new Vector3(0, LabelHeight, 0), NoDepthTest = false,
             VerticalAlignment = VerticalAlignment.Bottom };   // playtest r4: one status a line, growing upward (no words on top of each other)
         body.AddChild(_label);
         _aura = PolarityFx.Light(Colors.White, 0f, 3f);

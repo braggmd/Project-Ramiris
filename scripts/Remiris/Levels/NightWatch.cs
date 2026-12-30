@@ -128,7 +128,7 @@ public partial class NightWatch : Node3D
         root.GlobalPosition = at;
         var to = Flat(street - at);
         root.GlobalRotation = new Vector3(0f, Mathf.Atan2(to.X, to.Z), 0f);   // its arm reaches over the street
-        void Part(Node3D on, Mesh m, Vector3 p, Material mat) => on.AddChild(new MeshInstance3D { Mesh = m, Position = p, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        void Part(Node3D on, Mesh m, Vector3 p, Material mat) => on.AddChild(new MeshInstance3D { Mesh = m, Position = p, MaterialOverride = mat, VisibilityRangeEnd = 120f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         Part(root, new BoxMesh { Size = new Vector3(0.18f, 3.1f, 0.18f) }, new Vector3(0f, 1.55f, 0f), _wood);
         Part(root, new BoxMesh { Size = new Vector3(0.12f, 0.12f, 0.9f) }, new Vector3(0f, 2.95f, 0.4f), _wood);
         var swing = new Node3D { Name = "Swing", Position = new Vector3(0f, 2.88f, 0.7f) };

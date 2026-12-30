@@ -96,7 +96,7 @@ public sealed class BlockShots
         var rows = new Dictionary<string, (int surf, int nodes)>(); var planes = _cam.GetFrustum(); var eye = _cam.GlobalPosition; int all = 0;
         foreach (var g in tree.Root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>())
         {
-            if (!g.IsVisibleInTree() || g.Layers == 0) continue;
+            if (!g.IsVisibleInTree() || g.Layers == 0 || g is CsgShape3D c && !c.IsRootShape()) continue;   // the combiner draws for its parts
             var box = g.GlobalTransform * g.GetAabb(); float d = box.GetCenter().DistanceTo(eye);
             if (g.VisibilityRangeEnd > 0f && d > g.VisibilityRangeEnd || g.VisibilityRangeBegin > 0f && d < g.VisibilityRangeBegin) continue;
             if (planes.Any(p => Enumerable.Range(0, 8).All(i => p.IsPointOver(box.GetEndpoint(i))))) continue;

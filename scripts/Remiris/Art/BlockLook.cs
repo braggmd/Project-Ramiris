@@ -797,6 +797,51 @@ public static class BlockLook
                     }
                 }
                 break;
+            case "horn_loft":   // horns by the pair along the top of the wall, hides stretched on frames between them
+                foreach (int side in new[] { 0, 1, 2, 3 })
+                {
+                    float run = side % 2 == 0 ? w : d; int i = 0;
+                    for (float u = -run * 0.5f + 1.5f; u < run * 0.5f - 0.8f; u += 2.5f, i++)
+                    {
+                        var b = new Basis(Vector3.Up, side * Mathf.Pi * 0.5f); var at = b * new Vector3(u, 2.6f, 0.4f + (side % 2 == 0 ? d : w) * 0.5f); var e = (b * new Vector3(2.2f, 3.6f, 0.6f)).Abs();
+                        if (!clear(new Aabb(at - e * 0.5f, e))) continue;
+                        bool hide = i % 2 == 1; var bone = C("#D8C8A2").Darkened(m.R(0f, 0.25f)); float x = u;
+                        Side(m, side, w, d, _ =>
+                        {
+                            if (hide)
+                            {
+                                foreach (float k in new[] { -1f, 1f }) m.Drum(0.07f, 0.06f, 3.9f, new(x + k * 0.95f, 0f, 0.3f), C("#5A4430"), Pat.Planks, 5);
+                                foreach (float y in new[] { 1.1f, 3.75f }) m.Box(new(2.1f, 0.09f, 0.09f), new(x, y, 0.3f), C("#5A4430"), Pat.Boards);
+                                m.Box(new(1.35f, 2.2f, 0.05f), new(x, 2.42f, 0.32f), C(i % 4 == 1 ? "#8A5A3C" : "#A98A66"), Pat.Plain, 0.75f, 1f);
+                                m.Box(new(0.75f, 2.5f, 0.055f), new(x, 2.42f, 0.325f), C(i % 4 == 1 ? "#7A4C32" : "#977853"), Pat.Plain, 0.75f, 1f);
+                                return;
+                            }
+                            m.Drum(0.13f, 0.11f, 3.5f, new(x, 0f, 0.3f), C("#5A4430"), Pat.Planks, 6);
+                            foreach (float k in new[] { -1f, 1f }) m.Limb(new Vector3[] { new(x + k * 0.05f, 3.35f, 0.3f), new(x + k * 0.55f, 3.4f, 0.36f), new(x + k * 0.92f, 3.75f, 0.4f), new(x + k * 0.86f, 4.3f, 0.32f) }, 0.17f, 0.02f, bone, Pat.Plain, 6);
+                        });
+                    }
+                }
+                break;
+            case "toll_house":   // the bar that shuts a road, stood up against the front, and its big seal
+                m.Frame(new(0f, 0f, -d * 0.5f), Mathf.Pi, () =>
+                {
+                    const float u = 6.6f, z = 0.42f, len = 7.2f, step = len / 9f;
+                    if (!clear(new Aabb(new(-u - 0.6f, 0f, -d * 0.5f - 0.9f), new(1.2f, len, 0.7f)))) return;
+                    m.Box(new(0.7f, 1.1f, 0.6f), new(u, 0.55f, z), C("#8A8274"), Pat.Ashlar, 0.6f);
+                    for (int i = 0; i < 9; i++) m.Box(new(0.24f, step, 0.2f), new(u, 0.9f + step * (i + 0.5f), z), i % 2 == 0 ? C("#D9CDB4") : C("#8E3B34"), Pat.Plain, 0.8f);
+                    m.Lamp(new(0.26f, 0.34f, 0.26f), new(u, 0.9f + len + 0.2f, z), C(s.Light));
+                });
+                foreach (float u in new[] { -3.6f, 3.6f }) { Hung(2, u, new(0.95f, 0.95f, 0.08f), 3.35f, 0.24f, Iron, Pat.Metal); Hung(2, u, new(0.74f, 0.74f, 0.12f), 3.35f, 0.25f, C("#8E3B34"), Pat.Plain); Hung(2, u, new(0.5f, 0.12f, 0.15f), 3.35f, 0.26f, C("#CBA13F"), Pat.Metal); }
+                break;
+            case "buyers_rooms":   // money that would rather not be asked about: a dark canopy with lamps under it, polished brass
+                m.Frame(new(2f, 0f, -d * 0.5f), Mathf.Pi, () =>
+                {   // a flat canopy between the door and the plate, brass at the edge, small lamps under it
+                    m.Box(new(6.4f, 0.12f, 1.5f), new(0f, 3.86f, 0.75f), C("#2E3F5C"), Pat.Plain, 0.7f); m.Box(new(6.5f, 0.09f, 1.56f), new(0f, 3.78f, 0.77f), C("#CBA13F"), Pat.Metal, 0.8f);
+                    for (int i = 0; i < 5; i++) m.Lamp(new(0.13f, 0.08f, 0.13f), new(-2.4f + i * 1.2f, 3.7f, 1.3f), C(s.Light));
+                });
+                foreach (float u in new[] { -9.4f, 5.4f }) { Hung(2, u, new(1.15f, 0.8f, 0.06f), 2.1f, 0.22f, C("#CBA13F"), Pat.Metal); Hung(2, u, new(0.95f, 0.6f, 0.08f), 2.1f, 0.22f, C("#2E3F5C"), Pat.Plain); }
+                Hung(2, 0f, new(w - 0.6f, 0.16f, 0.12f), 6.35f, 0.24f, C("#CBA13F"), Pat.Metal);
+                break;
             case "vein_warehouse" or "vein_tally":   // brass feed along the wall with crystal in glass
                 foreach (float u in new[] { -w * 0.5f + 1.2f, w * 0.5f - 1.2f }) { Hung(2, u, new(0.5f, 0.16f, 0.5f), 2.2f, 0.4f, C(s.Trim), Pat.Metal); Hung(2, u, new(0.5f, 0.16f, 0.5f), 3.5f, 0.4f, C(s.Trim), Pat.Metal); m.Frame(new(-u, 0f, -d * 0.5f), Mathf.Pi, () => { foreach (float q in new[] { 0f, 0.78f }) m.Lamp(new(0.2f, 1.05f, 0.2f), new(0f, 2.85f, 0.4f), C(s.Accent).Darkened(0.25f), new(0f, q, 0f)); foreach (float q in new[] { -0.22f, 0.22f }) m.Box(new(0.05f, 1.3f, 0.05f), new(q, 2.85f, 0.62f), Iron, Pat.Metal); }); }
                 break;
@@ -819,7 +864,7 @@ public static class BlockLook
         string key = $"{s.Id}/{mat}/{shell}/{cut}";
         if (_walls.TryGetValue(key, out var m)) return m;
         var (c, p) = cut ? (C("#8A8072"), Pat.Plaster)
-            : shell ? mat == "timber" ? (C("#6E5238"), Pat.Planks) : mat == "brick" ? s.Id is "veinworks" or "lumen_ring" ? (C(s.Up[0]), s.UpPat) : (C("#7E5440"), Pat.Brick) : (C(s.Up[0]), s.UpPat)
+            : shell ? mat == "timber" ? (C("#6E5238"), Pat.Planks) : mat == "brick" ? s.Id is "veinworks" or "lumen_ring" or "dustveil" ? (C(s.Up[0]), s.UpPat) : (C("#7E5440"), Pat.Brick) : (C(s.Up[0]), s.UpPat)
             : mat switch { "timber" => (C("#775A3C"), Pat.Boards), "brick" => (C("#7A4A38"), Pat.Brick), "cloth" => (C("#B8A888"), Pat.Plain), "plaster" => (C("#B8AC94"), Pat.Plaster), _ => (C("#8A8274"), Pat.Ashlar) };
         return _walls[key] = Mason.Wall(c, p);
     }

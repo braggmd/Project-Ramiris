@@ -192,7 +192,7 @@ public partial class BreakIn : Node3D
         {
             var at = new Vector3(way.GetCenter().X, way.End.Y + 0.85f, -D.Half.Y - 0.42f); float wide = Mathf.Max(2.6f, D.Board.Length * 0.27f);
             m.Box(new Vector3(wide + 0.16f, 0.76f, 0.08f), at, new Color("#E9E1CC")); m.Box(new Vector3(wide, 0.6f, 0.12f), at, new Color("#26313A"));
-            AddChild(new Label3D { Name = "BoardText", Text = D.Board, FontSize = 64, PixelSize = 0.006f, Modulate = new Color("#EFE6CC"), Position = at + Vector3.Forward * 0.08f, Rotation = new Vector3(0f, Mathf.Pi, 0f) });
+            AddChild(new Label3D { Name = "BoardText", VisibilityRangeEnd = 90f, Text = D.Board, FontSize = 64, PixelSize = 0.006f, Modulate = new Color("#EFE6CC"), Position = at + Vector3.Forward * 0.08f, Rotation = new Vector3(0f, Mathf.Pi, 0f) });
         }
         m.Build(this);
         if (door is not { } front) return;
