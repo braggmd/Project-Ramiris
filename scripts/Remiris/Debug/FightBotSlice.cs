@@ -28,12 +28,23 @@ public sealed partial class FightBot
     public float WalkSeconds, WalkMetres;
     bool _rejoin;
     StepWalker _walker; BreakIn _walkIn, _gaveUp; int _walkDeaths = -1;
-    Vector3 _walkTo; List<Vector3> _path; int _pathAt; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
+    Vector3 _walkTo; List<Vector3> _path; int _pathAt; int _walkPlans; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
     static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && (e.Blind && (e.Tag ?? "").Contains("duel") || InBreakIn(e));
     static bool InBreakIn(EnemyAI e) => Now is { } b && GodotObject.IsInstanceValid(b) && (b.Beast == e && !b.BeastLoose || b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth);
+
+    /// <summary>12/30: a street foe on the other side of a break-in's wall is not a fight yet. (Taken for one, the bot was put
+    /// beside it, through the wall, and then could not find its way back in.)</summary>
+    static bool BehindWall(EnemyAI e, PlayerController p)
+    {
+        if (Active is not { Walks: true } || Now is not { Live: true } b || b.Foes.Contains(e)) return false;
+        bool In(Vector3 at) => b.ToLocal(at) is var l && Mathf.Abs(l.X) < b.D.Half.X && Mathf.Abs(l.Z) < b.D.Half.Y;
+        if (In(p.GlobalPosition) == In(e.GlobalPosition)) return false;
+        using var ray = PhysicsRayQueryParameters3D.Create(p.GlobalPosition + Vector3.Up, e.GlobalPosition + Vector3.Up, 1, new Godot.Collections.Array<Rid> { p.GetRid(), e.GetRid() });
+        return p.GetWorld3D().DirectSpaceState.IntersectRay(ray).Count > 0;
+    }
 
     BreakIn.Way WayFor(BreakIn b) => b.D.Ways.FirstOrDefault(w => Ways.Contains(w.Id)) ?? b.D.Ways[0];
 
@@ -88,14 +99,19 @@ public sealed partial class FightBot
         if (c.Hall is { } hall && GodotObject.IsInstanceValid(hall) && c.MarkAt is { } spot) { _path = null; WalkSeconds += dt; Steer(p, spot, 0.3f, dt, false); return true; }   // the oath's hall: straight up it, and out again
         if (DuelWalk(c, p, dt)) return true;
         if ((small != null ? small.W(WayFor(small).Walk[0].At) : Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
-        if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
+        if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkPlans = 0; _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
         WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;
         var to = _path[_pathAt];
         float d = (to - p.GlobalPosition).Slide(Vector3.Up).Length();
-        if (d < (_pathAt + 1 >= _path.Count ? 0.6f : (_path[_pathAt + 1] - to).Length() < 12f ? 0.7f : 4f)) { if (_pathAt + 1 < _path.Count) { _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
+        if (d < (_pathAt + 1 >= _path.Count ? 0.6f : (_path[_pathAt + 1] - to).Length() < 12f ? 0.7f : 4f)) { if (_pathAt + 1 < _path.Count) { _walkPlans = 0; _pathAt++; _walkBest = 1e9f; _walkStuck = 0f; Note($"  point {_pathAt}/{_path.Count} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(1f)}, {RunSeconds:0} s into the run"); } return true; }
         if (d < _walkBest - 0.5f) { _walkBest = d; _walkStuck = 0f; }
-        else if ((_walkStuck += dt) > 30f)
+        else if ((_walkStuck += dt) > 2.5f && _walkPlans < 3)
+        {   // a fight pulled it off the line it had planned: look at the map again from here
+            _walkPlans++; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f;
+            return true;
+        }
+        else if (_walkStuck > 30f)
         {
             string at = $"street: {d:0} m short of {(to - WorldHome.Kit.CityCentre).Snapped(1f)} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)} ('{c.Objective}')";
             WalkStucks.Add(at); Note("STUCK " + at);
@@ -281,8 +297,63 @@ public sealed partial class FightBot
         return path;
     }
 
-    /// <summary>Along the high street that serves the trip best, or straight there when it is near.</summary>
+    /// <summary>The way there, with the rebuilt blocks walked round, or out of by an open end: their house rows are walls.</summary>
     static List<Vector3> StreetPath(Vector3 from, Vector3 to)
+    {
+        var l = new List<Vector3>();
+        foreach (var corner in StreetWay(from, to))
+            foreach (var q in RoundBuilding(from, corner)) { l.AddRange(RoundBlocks(from, q)); from = q; }
+        return l;
+    }
+
+    static List<Vector3> RoundBlocks(Vector3 from, Vector3 to)
+    {
+        if (WorldHome.Kit is not { } kit) return new List<Vector3> { to };
+        foreach (var b in kit.CityBlocks.Where(GodotObject.IsInstanceValid))
+        {
+            float hx = b.Data.Length * 0.5f + 1f, hz = b.Data.Width * 0.5f + 1f;
+            Vector3 a = b.ToLocal(from), z = b.ToLocal(to);
+            bool In(Vector3 q) => Mathf.Abs(q.X) < hx && Mathf.Abs(q.Z) < hz;
+            bool ain = In(a), zin = In(z);
+            if (ain && zin || !ain && !zin && !Enumerable.Range(1, 59).Any(i => In(a.Lerp(z, i / 60f)))) continue;
+            Vector3 W(float x, float y) => b.ToGlobal(new Vector3(x, 0f, y)) with { Y = to.Y };
+            float ex = hx + 4f, ez = hz + 4f;
+            if (ain || zin)
+            {   // the lane runs the block's length and is open at both ends
+                var outer = ain ? z : a;
+                float end = outer.X >= 0f ? ex : -ex;
+                var way = new List<Vector3> { W(end, 0f) };
+                // the far side of a house row: past its corner first
+                if (Mathf.Abs(outer.X) < ex && Mathf.Abs(outer.Z) >= hz) way.Add(W(end, Mathf.Sign(outer.Z) * ez));
+                if (ain) way.Insert(0, W(Mathf.Clamp(a.X, -hx, hx), 0f)); else { way.Reverse(); way.Add(W(Mathf.Clamp(z.X, -hx, hx), 0f)); }
+                way.Add(to);
+                return way;
+            }
+            var corners = new[] { new Vector3(-ex, 0f, -ez), new Vector3(ex, 0f, -ez), new Vector3(ex, 0f, ez), new Vector3(-ex, 0f, ez) };
+            return Round(a, z, corners, (s, e) => Enumerable.Range(1, 59).Select(i => s.Lerp(e, i / 60f)).Any(In)) is { } round
+                ? round.Take(round.Count - 1).Select(q => W(q.X, q.Z)).Append(to).ToList() : new List<Vector3> { to };
+        }
+        return new List<Vector3> { to };
+    }
+
+    /// <summary>The shortest way round four corners from a to z that crosses nothing; null = none.</summary>
+    static List<Vector3> Round(Vector3 a, Vector3 z, Vector3[] corners, System.Func<Vector3, Vector3, bool> crosses)
+    {
+        List<Vector3> best = null; float bestLen = 1e9f;
+        for (int start = 0; start < 4; start++)
+            foreach (int turn in new[] { 1, 3 })
+                for (int n = 1; n <= 3; n++)
+                {
+                    var way = Enumerable.Range(0, n).Select(i => corners[(start + turn * i) % 4]).Append(z).ToList();
+                    if (crosses(a, way[0]) || Enumerable.Range(1, n).Any(i => crosses(way[i - 1], way[i]))) continue;
+                    float len = Length(a, way);
+                    if (len < bestLen) { bestLen = len; best = way; }
+                }
+        return best;
+    }
+
+    /// <summary>Along the high street that serves the trip best, or straight there when it is near.</summary>
+    static List<Vector3> StreetWay(Vector3 from, Vector3 to)
     {
         // the plaza's terraces are walls: leave it and come into it by one of its roads
         if (WorldHome.Kit is { } kit)
@@ -297,7 +368,7 @@ public sealed partial class FightBot
                 {
                     if (name == "RoofRun") continue;
                     Vector3 inner = kit.CityCentre + lane * In, outer = kit.CityCentre + lane * Out;
-                    var way = StreetPath(outer, far);
+                    var way = StreetWay(outer, far);
                     way.InsertRange(0, new[] { inner, outer });
                     float len = Length(rf < rt ? from : to, way);
                     if (len < tripLen) { tripLen = len; trip = way; }
@@ -334,16 +405,7 @@ public sealed partial class FightBot
             if (!Crosses(a, z)) continue;
             float cx = b.D.Half.X + 7f, cz = b.D.Half.Y + 7f;
             var corners = new[] { new Vector3(-cx, 0f, -cz), new Vector3(cx, 0f, -cz), new Vector3(cx, 0f, cz), new Vector3(-cx, 0f, cz) };
-            List<Vector3> best = null; float bestLen = 1e9f;
-            for (int start = 0; start < 4; start++)
-                foreach (int turn in new[] { 1, 3 })
-                    for (int n = 1; n <= 3; n++)
-                    {
-                        var way = Enumerable.Range(0, n).Select(i => corners[(start + turn * i) % 4]).Append(z).ToList();
-                        if (Crosses(a, way[0]) || Enumerable.Range(1, n).Any(i => Crosses(way[i - 1], way[i]))) continue;
-                        float len = Length(a, way);
-                        if (len < bestLen) { bestLen = len; best = way; }
-                    }
+            var best = Round(a, z, corners, Crosses);
             if (best != null) return best.Select(b.W).ToList();
         }
         return new List<Vector3> { to };

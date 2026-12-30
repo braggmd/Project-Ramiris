@@ -129,7 +129,7 @@ public sealed partial class FightBot
     /// bot walks on (a skip commits the first place that answers) instead of swinging at it forever.</summary>
     static bool PuppetGame(EnemyAI e) => Campaign.Instance?.Celestial is { } cf && GodotObject.IsInstanceValid(cf) && cf.Now == Remiris.Story.CelestialFight.Phase.Tier1 && cf.Body == e;
     static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
-        .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
+        .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && !BehindWall(e, p) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
     public void Tick(SceneTree tree, float dt)
