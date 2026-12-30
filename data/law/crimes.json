@@ -115,7 +115,9 @@
       "mask": 0.5,
       "night": 0.2,
       "rainOrFog": 0.15,
-      "over20m": 0.3
+      "over20m": 0.3,
+      "dark": 0.3,
+      "over8m": 0.15
     },
     "unknownBelow": 0.4,
     "clothesRememberedDays": 2

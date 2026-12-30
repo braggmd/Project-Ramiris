@@ -241,10 +241,12 @@ public partial class CoreLoopTest
         if (padOn) pad.SetPhysicsProcess(false);
         if (TagOn("breakin")) await BreakInTests();   // 12/29 slice: the guardhouse and the soup hall, three ways in each
         if (TagOn("oath")) await OathTests();   // 12/30: the great hall of the Old Castle, where the slice ends
+        if (TagOn("market")) await MarketTests();   // 12/30: three Dustveil houses that share one squad
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
+        if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects
         if (TagOn("posts")) await DistrictPostsTests();   // 12/30: rebuilt districts at work
         if (padOn && IsInstanceValid(pad)) pad.SetPhysicsProcess(true);
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();

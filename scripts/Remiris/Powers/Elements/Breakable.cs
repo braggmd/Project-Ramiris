@@ -398,6 +398,7 @@ public partial class Breakable : Node
         {
             _burnT += dt;
             if (Wet > 0f) { Extinguish(); return; }
+            if (grid != null && grid.DouseScale > 1f && Outdoors && grid.DouseAt(foot) is > 1f and var help && _burnT >= ElementTuning.BrigadeSeconds / help) { Extinguish(); return; }   // 12/30: the city's fire carts get there
             if (Mat == StructMat.Rope) { if (_burnT >= ElementTuning.RopeBurnSeconds) Damage(Hp + 1f, _lastSource); }
             else Damage(ElementTuning.TimberBurnDps * (Mat == StructMat.Cloth ? 2.5f : 1f) * Mathf.Max(1f, Temp / 0.75f) * dt, _lastSource);   // a hotter fire eats it faster
             Temp = Mathf.MoveToward(Temp, (Mat == StructMat.Cloth ? 0.7f : 0.75f) + (Outdoors ? ElementWorld.Grid.Wind.Length() * ElementTuning.WindTemp : 0f), ElementTuning.TempRelax * dt);

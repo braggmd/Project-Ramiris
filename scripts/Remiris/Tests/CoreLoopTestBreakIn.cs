@@ -83,6 +83,7 @@ public partial class CoreLoopTest
             // (a house that borrows from others is walked with the others robbed; its full strength is counted further down)
             var borrowed = d.Foes.Select(f => f.Unless).Append(d.Bell?.Unless ?? "").Append(d.Pen?.Unless ?? "").Where(u => u.Length > 0).Distinct().ToList();
             foreach (var u in borrowed) StoryFlags.Set(u);
+            string sqAt = WorldState.Get("squad.dust.at"); if (d.Squad.Length > 0) BreakIn.MoveSquad(d.Squad, "elsewhere");   // (the shared squad has been drawn off; tag market checks it)
             // everybody awake: a patient player who waits for backs to turn gets there by every quiet way without being seen
             foreach (var way in d.Ways.Where(w => w.Id != "front"))
             {
@@ -104,6 +105,7 @@ public partial class CoreLoopTest
             }
 
             foreach (var u in borrowed) StoryFlags.Clear(u);
+            if (d.Squad.Length > 0) BreakIn.MoveSquad(d.Squad, sqAt);
 
             // the open door, with everybody awake: a hungry face with a bowl crosses the hall and nobody turns
             if (d.Cover != null)
@@ -177,7 +179,7 @@ public partial class CoreLoopTest
                 bool plain = await Try("", ""); string first = got[0];
                 bool leap = await Try("scatter", "leap"), leapLance = await Try("lance", "leap");
                 // the warehouse's three in a row fall to a fan alone; the tally house's pair to one line through the slit
-                bool other = d.Id == "vein_warehouse" ? await Try("scatter", "echo") && !await Try("lance", "drink")
+                bool other = b.Barriers.First(q => q.Def.Eyes.Count > 0).Def.Eyes.Count == 3 ? await Try("scatter", "echo") && !await Try("lance", "drink")
                     : await Try("lance", "drink", b.W(new Vector3(18.4f, 0.05f, -3.1f))) && !await Try("scatter", "echo");
                 var shut = b.Barriers.First(q => q.Def.Eyes.Count > 0);
                 b.Begin(P); foreach (var e in b.Foes) e.Freeze_(true);

@@ -180,6 +180,13 @@
    "done": "Caravans go missing in the Reach while horns fill the trophy markets. Dame Vale wants to know who's buying.",
    "extra": []
   },
+  "q_main_ch3_market": {
+   "title": "What a road costs",
+   "goal": "Take the buyer's book in Dustveil and find out who is paying to have the roads shut.",
+   "start": "My first job with nobody watching over my shoulder. Three houses in Dustveil trade in horns, and one squad looks after all of them.",
+   "done": "Every pair of horns in the book stands next to a road, and the day it was shut.",
+   "extra": []
+  },
   "q_main_ch4_flame_errand": {
    "title": "The Flame's errand",
    "goal": "Go to the Old Castle by the side door after dark, then fetch the Almoner's book.",

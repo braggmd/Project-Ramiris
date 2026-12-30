@@ -61,6 +61,19 @@
           "need": [
             "knows.shepherd_trail"
           ]
+        },
+        {
+          "text": "I've read the buyer's book from Dustveil. There's a hill in the back of it with a cold door. Whose is it?",
+          "goto": "threat",
+          "tone": "investigate",
+          "short": "I've read the buyer's book",
+          "set": [
+            "cult.shepherd_trace",
+            "shepherd.clue_threat"
+          ],
+          "need": [
+            "scene.ch3_market_book"
+          ]
         }
       ]
     },

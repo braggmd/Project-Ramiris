@@ -299,6 +299,10 @@ public partial class Campaign : Node3D
     public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4", Act5Route = "act5";
     /// <summary>12/29: the two-hour slice, Lumen Ring and Warrenrow (data/tests/routes/slice_ring.json; --slice).</summary>
     public const string SliceRingRoute = "slice_ring";
+    /// <summary>12/30: the slice's second part, the first job after the oath (data/tests/routes/slice_next.json; --slice-next). The
+    /// route holds the first part too, so everything before the oath counts as done.</summary>
+    public const string SliceNextRoute = "slice_next", SliceNextFrom = "q_main_ch3_orders";
+    static bool Sliced(string route) => route is SliceRingRoute or SliceNextRoute;
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
@@ -386,9 +390,10 @@ public partial class Campaign : Node3D
         }
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
         bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
-        if (Past("q_main_sc_1_04") || route == SliceRingRoute) StoryFlags.Set("aging.teen");    // the years are behind
-        if (route == SliceRingRoute && Past("q_lab_pyre")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
+        if (Past("q_main_sc_1_04") || Sliced(route)) StoryFlags.Set("aging.teen");    // the years are behind
+        if (Sliced(route) && Past("q_lab_pyre")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
+        if (route == SliceNextRoute && Past("q_main_ch4_oath") && !StoryFlags.Has("scene.vf_oath")) foreach (var f in new[] { "scene.vf_oath", "veiled_flame.sworn", "quest.faction_veiled_flame.oath", "flame.armor.yours" }) StoryFlags.Set(f);
         if (Past("q_main_ch1_writ")) StoryFlags.Set(StoryChapters.FlagRemember);   // 12/13: a start past Chapter 1 (a chapter jump) has had the dream
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
         SyncAge();
@@ -538,6 +543,7 @@ public partial class Campaign : Node3D
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
                 FreeWaiter();
+                if (pick == "ch3_market_book" && MarketSettled() is { Length: > 0 } settled) Say(settled);
                 if (pick == OathTalk) { WearFlameAfterOath(); await LeaveOathHall(g); }   // Oriid 12/16: the plates from the end of Chapter 2 on
                 if (pick == "ch5_flame_muster" && StoryFlags.Has("flame.armor.worn")) _kid?.Rig?.WearFlame();   // 12/13: the sworn player puts on their own Flame suit
                 if (!Alive(g)) break;
@@ -576,9 +582,10 @@ public partial class Campaign : Node3D
                 if (open.All(c => c.Contains("labyrinth.pyre.echo")) && !_skip) { await Frame(); guard--; continue; }   // waiting on the player, not stuck
                 if (open.All(JobCheck) && !_skip)
                 {   // 12/30: the player robs it when and how they like (CampaignJobs.cs)
-                    await WaitForJobs(g);
+                    var job = JobQuestOf(open[0]);
+                    await WaitForJobs(g, job);
                     if (!Alive(g)) break;
-                    if (StoryFlags.Has("breakin.tally_house.done")) { Remiris.Systems.QuestCampaign.Poke(); guard--; continue; }
+                    if (JobDone(job.Final)) { Remiris.Systems.QuestCampaign.Poke(); guard--; continue; }
                 }
                 foreach (var c in open)
                 {
@@ -611,8 +618,9 @@ public partial class Campaign : Node3D
             RestoreShadowNeedle();
             return;
         }
-        if (QuestRunDone && !PyreExitPlayed && RunRoute != SliceRingRoute) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
+        if (QuestRunDone && !PyreExitPlayed && !Sliced(RunRoute)) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
+        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, "slice.end_market"); Autosave(); Finished = true; }
         else if (QuestRunDone && RunRoute == SliceRingRoute) { await Card(g, StoryFlags.Has("veiled_flame.sworn") ? "slice.end_sworn" : "slice.end_walked"); Autosave(); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }

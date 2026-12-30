@@ -22,9 +22,22 @@ public partial class Campaign
     bool _jobBack;
     readonly HashSet<string> _jobHinted = new();
 
+    /// <summary>12/30, Chapter 3: what became of the buyer's book (talk ch3_market_book), and what it does to Dustveil. Pinned up, the
+    /// stalkers' pay stops; with the Flame, two cloaks walk the district at night (street_dangers.json "goneWith"); sold back,
+    /// it is money, a full squad again, and a street that knows.</summary>
+    public static string MarketSettled()
+    {
+        if (StoryFlags.Has("ch3.book.settled")) return "";
+        StoryFlags.Set("ch3.book.settled");
+        if (StoryFlags.Has("ch3.book.pinned")) { Deeds.Note("roads_told", "dustveil", Deeds.Know.Known); return StoryDraft.BookPinned; }
+        if (StoryFlags.Has("ch3.book.flame")) { Purse.Earn(Constants.BookFlamePay, "buyer's book"); return string.Format(StoryDraft.BookFlame, Constants.BookFlamePay); }
+        if (StoryFlags.Has("ch3.book.sold")) { Purse.Earn(Constants.BookSoldPay, "buyer's book"); Deeds.Note("book_sold", "dustveil", Deeds.Know.Known); BreakIn.HireSquad("dust"); return string.Format(StoryDraft.BookSold, Constants.BookSoldPay); }
+        return "";
+    }
+
     static bool JobDone(string id) => StoryFlags.Has($"breakin.{id}.done");
     /// <summary>The jobs still to do, the small ones first.</summary>
-    public static IEnumerable<BreakIn> OpenJobs => BreakIn.All.Where(d => d.Job && !JobDone(d.Id)).Select(d => BreakIn.Of(d.Id)).Where(b => b != null);
+    public static IEnumerable<BreakIn> OpenJobs => BreakIn.All.Where(d => d.Job && !JobDone(d.Id) && (d.After.Length == 0 || QuestCheck.Holds(d.After))).Select(d => BreakIn.Of(d.Id)).Where(b => b != null);
 
     BreakIn NearestJob() => OpenJobs.OrderBy(b => Flat(_kid.GlobalPosition - b.GlobalPosition)).FirstOrDefault();
 
@@ -66,7 +79,8 @@ public partial class Campaign
             _died = false;
             next.Begin(_kid);
             CurrentJob = CurrentBreakIn = next;
-            if (_jobHinted.Add(next.D.Id)) Say(next.D.Hint);
+            string arrive = ((_jobHinted.Add(next.D.Id) ? next.D.Hint + " " : "") + next.ArriveLine()).Trim();
+            if (arrive.Length > 0) Say(arrive);
         }
     }
 
@@ -97,10 +111,11 @@ public partial class Campaign
         WorldState.Set($"breakin.{id}.bell", b.RopeCut ? "cut" : b.RungBy.Length > 0 ? b.RungBy : "quiet");
         StoryFlags.Set($"breakin.{id}.done");
         StoryFlags.Set($"breakin.{id}." + (b.Seen ? "loud" : "ghost"));
-        Deeds.Note("breakin_" + id, b.D.District, b.Seen ? Deeds.Know.Known : Deeds.Know.Secret);
+        Deeds.Note("breakin_" + id, b.D.District, b.Seen || b.WatchHolds ? Deeds.Know.Known : Deeds.Know.Secret);
         Purse.Earn(b.D.Pay, "job " + id);
         JobsPlayed++;
         GD.Print($"[break-in] {id} way={b.WayIn} seen={b.Seen} down={b.Down}/{b.Foes.Count} bell={(b.RopeCut ? "cut" : b.RungBy)} beast={b.BeastLoose}");
+        foreach (var f in JobGives.GetValueOrDefault(id, System.Array.Empty<string>())) StoryFlags.Set(f);
         Say(StoryDraft.JobWon(id).Replace("{n}", b.D.Pay.ToString()));
         b.End(all: false);
         CurrentJob = null; CurrentBreakIn = null;
@@ -108,22 +123,33 @@ public partial class Campaign
     }
 
     /// <summary>A quest check the player meets by doing a job: the quest run waits for it instead of setting it.</summary>
-    bool JobCheck(string check) => check.Contains("breakin.tally_house.done") && WorldHere() && BreakIn.Of("tally_house") != null;
+    bool JobCheck(string check) => JobQuestOf(check) is { } q && WorldHere() && BreakIn.Of(q.Final) != null;
 
-    /// <summary>The story waits here while the player robs the Counting house in their own way: marks on every open job.</summary>
-    async Task WaitForJobs(int g)
+    /// <summary>A quest that waits on a house, the houses that bear on it, and what the player is told while it waits.</summary>
+    public sealed record JobQuest(string Final, string[] Houses, System.Func<int, string> Left);
+    public static readonly JobQuest[] JobQuests =
+    {
+        new("tally_house", new[] { "weigh_house", "dye_yard", "pens", "tally_house" }, StoryDraft.JobsLeft),
+        new("buyers_rooms", new[] { "horn_loft", "toll_house", "buyers_rooms" }, StoryDraft.MarketLeft),
+    };
+    static JobQuest JobQuestOf(string check) => JobQuests.FirstOrDefault(q => check.Contains($"breakin.{q.Final}.done"));
+    /// <summary>What a robbed house leaves true, besides its own flags.</summary>
+    static readonly Dictionary<string, string[]> JobGives = new() { ["horn_loft"] = new[] { "ch3.horns.found" }, ["toll_house"] = new[] { "ch3.roads.known", "labyrinth.volt.known" } };
+
+    /// <summary>The story waits here while the player robs the house it is about in their own way: marks on every open house of this quest.</summary>
+    async Task WaitForJobs(int g, JobQuest q)
     {
         int marked = -1;
-        while (Alive(g) && !JobDone("tally_house"))
+        while (Alive(g) && !JobDone(q.Final))
         {
             if (_skip) { _skip = false; LeaveJob(); break; }   // (then the caller sets the check, and says so)
-            var open = OpenJobs.ToList();
+            var open = OpenJobs.Where(b => q.Houses.Contains(b.D.Id)).ToList();
             if (open.Count != marked)
             {
                 marked = open.Count; ClearMarkers();
-                foreach (var b in open) Marker(b.W(b.D.Front), new Color(b.D.Leave ? "#E07A5F" : "#F2C94C"), b.D.Name);
+                foreach (var b in open) Marker(b.W(b.D.Front), new Color(b.D.Id == q.Final ? "#E07A5F" : "#F2C94C"), b.D.Name);
             }
-            Objective = CurrentJob is { } j && IsInstanceValid(j) ? j.D.GoalText : StoryDraft.JobsLeft(open.Count);
+            Objective = CurrentJob is { } j && IsInstanceValid(j) ? j.D.GoalText : q.Left(open.Count);
             await Frame();
         }
         ClearMarkers();

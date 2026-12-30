@@ -19,7 +19,7 @@ public partial class RegionKit
     {
         if (who == null || !IsInstanceValid(who)) return null;
         var me = who.GlobalPosition;
-        return Npcs.Where(n => n.Body != null && IsInstanceValid(n.Body) && n.Body.Visible && n.Word is not ("home" or "fleeing") && !Panicking(n)
+        return Npcs.Where(n => n.Body != null && IsInstanceValid(n.Body) && n.Body.Visible && n.Errand == null && n.Word is not ("home" or "fleeing") && !Panicking(n)
                                && (n.Body.GlobalPosition with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= TalkRing.Reach)
                    .OrderBy(n => (n.Body.GlobalPosition with { Y = 0 }).DistanceTo(me with { Y = 0 })).FirstOrDefault();
     }

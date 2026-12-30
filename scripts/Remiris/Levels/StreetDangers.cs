@@ -91,6 +91,7 @@ public partial class StreetDangers : Node3D
         s.WallGates();
         s.CitadelGate();
         s.HookTakeIn();
+        NightWatch.Attach(s);   // 12/30: the patrols after the curfew bell
         return s;
     }
 
@@ -346,7 +347,7 @@ public partial class StreetDangers : Node3D
                 continue;
             }
             if (p.GoneWith != "" && StoryFlags.Has(p.GoneWith) && !p.Live.Any(Hunting)) { Free(p); continue; }   // 12/30: robbed or beaten for good
-            bool here = (p.When == "always" || p.When == "night" == night) && (p.Watch || !CityWorks.PackGone(p.District, p.Id));   // 12/30: packs leave a district that is lived in again
+            bool here = (p.When == "always" || p.When == "night" == night) && (p.Watch || !CityWorks.PackGone(p.District, p.Id) && (p.When != "night" || NightRules.PackOut(p.Id, Today())));   // 12/30: packs leave a district that is lived in again
             if (far > Constants.StreetForget || (busy && !p.Watch) || (!here && far > 40f && !p.Live.Any(Hunting))) { Free(p); continue; }
             if (p.Live.Count == 0 && here && !busy && _calm <= 0f && Today() - p.Beaten >= Constants.StreetPackDays + (p.Watch ? 0 : DistrictPosts.BeatDays(p.District)) && far < Constants.StreetWake && far > Constants.StreetPopIn) StepOut(p);
             if (p.Watch) WatchTick(p, d, busy, trespass, far);
@@ -415,7 +416,7 @@ public partial class StreetDangers : Node3D
         e.Health.Heal(e.Health.MaxHealth);
     }
 
-    void MakeGuard(EnemyAI e, Post p)
+    internal void MakeGuard(EnemyAI e, Post p)
     {
         e.Blind = true;
         Tough(e, Constants.StreetGuardHealth);
@@ -423,6 +424,7 @@ public partial class StreetDangers : Node3D
         {
             if (amt <= 0f || src is EnemyAI || src == null || !IsInstanceValid(this)) return;
             if (p.Angry <= 0f) LawDriver.Report("assault", p.District == "" ? "outskirts" : p.District, CityClock.Day, guardSaw: true);
+            p.Angry = Constants.StreetGuardAnger;   // 12/30: a night patrol is a post of its own (NightWatch)
             foreach (var q in Posts) if (q.Watch && q.District == p.District && Flat(q.At - p.At) < 60f) q.Angry = Constants.StreetGuardAnger;
         };
         e.Health.OnDeath += src =>
@@ -446,7 +448,7 @@ public partial class StreetDangers : Node3D
             if (_taking) return true;
             if (!IsInstanceValid(this) || src is not EnemyAI e || !IsGuard(e)) return _guardWas(amt, src);
             _taking = true;
-            var post = Posts.FirstOrDefault(p => p.Live.Contains(e));
+            var post = Posts.Concat(NightWatch.Posts).FirstOrDefault(p => p.Live.Contains(e));
             Callable.From(() => TakeIn(post)).CallDeferred();
             return true;
         };
@@ -459,12 +461,13 @@ public partial class StreetDangers : Node3D
         string said = LawDriver.Caught("The watch");
         Deeds.Note("taken_in", LastTaken, Deeds.Know.Known); Deeds.Amends(LastTaken);
         Purse.PayFines(all: false);
-        foreach (var p in Posts.Where(p => p.Watch)) { p.Angry = 0f; foreach (var e in p.Live) if (Up(e)) { e.Blind = true; e.ResetToLoop(); } }
-        var outAt = post == null ? P.GlobalPosition : post.District == "" ? post.At + (C - post.At).Normalized() * 20f : MouthOf(post.District) + (C - MouthOf(post.District)).Normalized() * Constants.StreetWarnReach;
+        foreach (var p in Posts.Where(p => p.Watch).Concat(NightWatch.Posts)) { p.Angry = 0f; foreach (var e in p.Live) if (Up(e)) { e.Blind = true; e.ResetToLoop(); } }
+        var outAt = post == null ? P.GlobalPosition : post.District == "" ? post.At + (C - post.At).Normalized() * 20f : post.District == "lumen_ring" ? C + Vector3.Back * Constants.WorldRingSpotIn : MouthOf(post.District) + (C - MouthOf(post.District)).Normalized() * Constants.StreetWarnReach;
         P.TeleportTo(StandingRoom(outAt) + Vector3.Up * 0.1f, P.Rotation.Y);
         P.Velocity = Vector3.Zero;
-        P.Health.Heal(P.Health.MaxHealth * 0.5f);
-        CityClock.Advance(60);
+        float cost = CityWorks.Mult("death_cost");   // 12/30: the works that make a fall in the city cost less: an hour and half your health, less their share
+        P.Health.Heal(P.Health.MaxHealth * (1f - Constants.TakenInHealth * cost));
+        CityClock.Advance(Mathf.RoundToInt(Constants.TakenInMinutes * cost));
         P.Post(said.Length > 0 ? StoryDraft.WatchTaken + " " + said + "." : StoryDraft.WatchTaken);
         _taking = false;
     }

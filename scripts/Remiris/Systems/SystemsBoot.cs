@@ -77,6 +77,7 @@ public partial class SystemsBoot : Node
         CityWorks.Install();
         Deeds.Install();   // 12/30: what each district remembers of the player
         Deeds.Notice += line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);
+        NightRules.Install();   // 12/30: the watch learns at dawn what it saw
         DistrictPosts.Install();   // 12/30: rebuilt districts at work (after CityWorks, whose dawn raises the houses)
         DistrictPosts.Notice += line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);
         DistrictPrice.Install();   // 12/13: a finished work wins back a dark district

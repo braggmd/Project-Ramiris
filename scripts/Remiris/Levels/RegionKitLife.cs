@@ -32,7 +32,9 @@ namespace Remiris.Levels;
 public partial class RegionKit
 {
     public sealed class Npc { public string Id = "", District = "", Job = ""; public Vector3 Pos, Jitter; public Node3D Body; public string Word = "";
-        internal int WordPart = -1; internal string BaseWord = "home"; internal bool Late; }   // r9 perf: the schedule word, read once a day part
+        internal int WordPart = -1; internal string BaseWord = "home"; internal bool Late;
+        /// <summary>12/30: somebody who saw a crime runs here for help (Story/LawWitness.cs); nothing else moves them meanwhile.</summary>
+        public Vector3? Errand; }   // r9 perf: the schedule word, read once a day part
     public sealed class Shop { public string Id = "", District = "", Kind = ""; public Vector3 At; }
     public sealed class Home { public string Id = "", Place = "", Talk = ""; public Vector3 At; public bool World; }
     public sealed class GatherNode { public string Kind = "", Region = ""; public string[] Gives = Array.Empty<string>(); public string[] Parts = Array.Empty<string>(); public int Respawn; public Vector3 At; public int TakenDay = -999; public MultiMesh Mesh; public int Index; }
@@ -338,12 +340,13 @@ public partial class RegionKit
             n.Late = late;
             if (Panicking(n)) n.Word = "fleeing";
             else if (Shaken(n) || ShelteredNow(n)) n.Word = "home";   // shaken, or the weather says get under cover
-            var target = PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
+            if (n.Errand != null) n.Word = "fetching";
+            var target = n.Errand ?? PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
             if (n.Body == null) n.Pos = target;
             else
             {
                 var to = target - n.Pos; to.Y = 0;
-                float step = LivingBodies.PaceOf(n.Body.GetNodeOrNull<Node3D>(LookPath), Panicking(n)) * d;   // 12/29: each body at its own pace
+                float step = LivingBodies.PaceOf(n.Body.GetNodeOrNull<Node3D>(LookPath), Panicking(n) || n.Errand != null) * d;   // 12/29: each body at its own pace
                 bool moving = to.Length() > 0.05f;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
@@ -362,7 +365,7 @@ public partial class RegionKit
         var meFlat = me with { Y = 0 };
         foreach (var n in Npcs)
         {
-            if (n.Word == "home" || (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
+            if (n.Word == "home" || n.Errand == null && (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
             float dist = (n.Pos with { Y = 0 }).DistanceTo(meFlat);
             if (dist <= NpcRange) _outList.Add((dist, n));
         }

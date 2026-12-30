@@ -64,7 +64,7 @@ public partial class Campaign
     {
         // without the open world (tests, --no-world) and from Chapter 4 on, the chapters set the sky as they always did
         if (!Remiris.Levels.WorldHome.Open || _root == null || _kid == null || !IsInstanceValid(_kid)
-            || RunRoute is not (Act1Route or Act2Route or Act3Route or SliceRingRoute)) return;
+            || RunRoute is not (Act1Route or Act2Route or Act3Route or SliceRingRoute or SliceNextRoute)) return;
         CitySky.Step(_root, _kid, CityIsOut, Fighting || Talking || _kid.CutsceneLock || StoryHourHeld, d);
     }
 }

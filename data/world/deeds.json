@@ -245,6 +245,135 @@
     "I bought shoes this month. That's what the Tally was to me."
    ]
   },
+  "breakin_horn_loft": {
+   "bad": false,
+   "opinion": 1,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "You went into the horn yard and took the money. It still smells in there, but it's a poorer smell."
+   ],
+   "guardKnown": [
+    "The horn yard wants you arrested. I asked for a list of what they sell, and they went home."
+   ],
+   "secret": [
+    "The horn yard's been robbed. My window looks right at it and I didn't see a thing, which is what I told them too."
+   ],
+   "guardSecret": [
+    "Somebody got into the horn yard. I've been in there on duty, so I'm not in a hurry to look."
+   ],
+   "pair": [
+    [
+     "They robbed the horn yard.",
+     "Good. My dog won't walk past it."
+    ]
+   ],
+   "old": [
+    "The horn yard pays its men on time now. I think you frightened them."
+   ]
+  },
+  "breakin_toll_house": {
+   "bad": false,
+   "opinion": 2,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "You took the seals off the toll house wall. Two carts got in this morning that I'd given up on."
+   ],
+   "guardKnown": [
+    "The toll house says you stole its roads. I've written that down exactly as they said it."
+   ],
+   "secret": [
+    "Somebody took the road seals. The collector's standing out there telling carts to stop, and they aren't stopping."
+   ],
+   "guardSecret": [
+    "We're looking for a set of road seals. Between us, I hope they went in the river."
+   ],
+   "pair": [
+    [
+     "Is the north road open?",
+     "It is if nobody can prove it's shut."
+    ]
+   ],
+   "old": [
+    "We had salt all week. I still thank you for that when I cook."
+   ]
+  },
+  "breakin_buyers_rooms": {
+   "bad": false,
+   "opinion": 3,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "You walked off with the buyer's own book. He's been in the street all morning asking who can write.",
+    "So it was you who got into the buyer's house. I sweep that step. I'd have left you the key."
+   ],
+   "guardKnown": [
+    "The buyer named you to my captain. My captain asked him what was in the book, and he remembered an appointment."
+   ],
+   "secret": [
+    "The buyer's lost his book. He won't say what was in it, and he's asked everybody whether they've read it."
+   ],
+   "guardSecret": [
+    "He pays for four guards of his own, and he's asking us how it happened."
+   ],
+   "pair": [
+    [
+     "Who'd steal an account book?",
+     "Somebody who wanted to know who was paying."
+    ]
+   ],
+   "old": [
+    "There's a new brass plate on the buyer's door. It's bolted on this time."
+   ]
+  },
+  "roads_told": {
+   "bad": false,
+   "opinion": 4,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "I read the pages at the pump. My cousin's road was on there, with a price next to it.",
+    "They're still reading that book out loud at the pump. They've got to spring, and people are getting angrier."
+   ],
+   "guardKnown": [
+    "Somebody pinned up a list of who paid to shut which road. I've been told to take it down. I'm a slow walker."
+   ],
+   "secret": [],
+   "guardSecret": [],
+   "pair": [
+    [
+     "Did you see the pages at the pump?",
+     "I can't read. I made my boy read it to me twice."
+    ]
+   ],
+   "old": [
+    "The pages at the pump fell to bits in the rain, but we all know them by now."
+   ]
+  },
+  "book_sold": {
+   "bad": false,
+   "opinion": -3,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "You had his book in your hands and you sold it back to him. I heard what he paid, too."
+   ],
+   "guardKnown": [
+    "You and the buyer have an arrangement, I hear. It's no crime. My wife had a word for it, though."
+   ],
+   "secret": [],
+   "guardSecret": [],
+   "pair": [
+    [
+     "They say the cloak sold him the book back.",
+     "Well, that's what horns do. They go to whoever pays."
+    ]
+   ],
+   "old": [
+    "I remember you. You're the one who sold the book back."
+   ]
+  },
   "duel_won": {
    "bad": false,
    "opinion": 1,

@@ -143,6 +143,8 @@ public partial class StoryJournal : CanvasLayer
         if (streets.Count > 0) sb.Append("\n[b]What the streets say[/b]\n" + string.Join("\n", streets.Select(x => "  " + x)) + "\n");
         var work = Remiris.Systems.DistrictPosts.Lines().ToList();   // 12/30: rebuilt districts at work
         if (work.Count > 0) sb.Append("\n[b]Your streets at work[/b]\n" + string.Join("\n", work.Select(x => "  " + x)) + "\n");
+        var night = Remiris.Systems.NightRules.Lines().ToList();   // 12/30: the rules of the night, once met
+        if (night.Count > 0) sb.Append("\n[b]The streets at night[/b]\n" + string.Join("\n", night.Select(x => "  " + x)) + "\n");
         var recs = Records.All.ToList();
         if (recs.Count > 0)
         {

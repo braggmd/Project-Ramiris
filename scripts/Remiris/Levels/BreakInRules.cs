@@ -35,7 +35,7 @@ public partial class BreakIn
         if (p.TryGetProperty("coats", out var coats)) foreach (var c in coats.EnumerateArray()) d.Coats.Add(V3(c));
         if (p.TryGetProperty("bell", out var b))
         {
-            d.Bell = new BellDef { At = V3(b.GetProperty("at")), Unless = S(b, "unless"), Answer = b.GetProperty("answer").EnumerateArray().Select(a => a.GetString()).ToArray() };
+            d.Bell = new BellDef { At = V3(b.GetProperty("at")), Unless = S(b, "unless"), Answer = !b.TryGetProperty("answer", out var ans) ? Array.Empty<string>() : ans.EnumerateArray().Select(a => a.GetString()).ToArray() };
             foreach (var r in b.GetProperty("ropes").EnumerateArray()) d.Bell.Ropes.Add(V3(r));
             foreach (var r in b.GetProperty("from").EnumerateArray()) d.Bell.From.Add(V3(r));
         }
@@ -212,25 +212,31 @@ public partial class BreakIn
         RungBy = by; Runner?.DropErrand(); Runner = null;
         var at = W(D.Bell.Ropes[^1]);
         Remiris.Audio.AudioHooks.Play("conduit_ring", at);
-        if (Seen || by == "wakes") Tell?.Invoke(by == "wakes" ? "" : StoryDraft.BellRung);
+        if (D.Squad.Length > 0 && !SquadHere && (WatchHolds || SquadStrength(D.Squad, D.District) == 0)) { }   // nobody can come: CallSquad says why
+        else if (Seen || by == "wakes") Tell?.Invoke(by == "wakes" ? "" : StoryDraft.BellRung);
         else Tell?.Invoke(StoryDraft.BellFooled);
         _answerKnows = Seen;
         if (!Seen) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.LookFor(W(by == "wakes" ? D.Goal : D.Bell.At));
-        if (D.Bell.Answer.Length > 0 && !Gone(D.Bell.Unless)) _answerT = Constants.BellAnswerSeconds;
+        if (D.Squad.Length > 0 ? CallSquad() : D.Bell.Answer.Length > 0 && !Gone(D.Bell.Unless)) _answerT = Constants.BellAnswerSeconds;
         if (!D.Raiders && D.Pen is { } pen && !Gone(pen.Unless) && Barriers.FirstOrDefault(b => b.Def.Id == pen.Door) is { Open: false } door) OpenBarrier(door, "bell");
     }
 
     void Answer(BellDef bell)
     {
         _answerT = -1f;
+        if (D.Squad.Length > 0) { SquadArrives(bell); return; }
         for (int i = 0; i < bell.Answer.Length; i++)
         {
-            var at = W(bell.From[i % bell.From.Count] + new Vector3(0f, 0f, -1.6f * (i / bell.From.Count)));
-            var post = W(D.Front + new Vector3((i - (bell.Answer.Length - 1) * 0.5f) * 2f, 0f, 2f));
-            var e = Man(new Foe { Def = bell.Answer[i], Name = "Bell squad", Loop = new List<Vector3> { ToLocal(at) } });
+            var e = Man(new Foe { Def = bell.Answer[i], Name = "Bell squad", Loop = new List<Vector3> { AnswerFrom(bell, i) } });
             Squad.Add(e);
-            if (_answerKnows && P != null) e.AlertTo(P.GlobalPosition); else e.LookFor(post);
+            Send(e, i, bell.Answer.Length);
         }
+    }
+    static Vector3 AnswerFrom(BellDef bell, int i) => bell.From[i % bell.From.Count] + new Vector3(0f, 0f, -1.6f * (i / bell.From.Count));
+    /// <summary>One who answers a bell: after the player if they were seen, else to look about in front of the door.</summary>
+    void Send(EnemyAI e, int i, int of)
+    {
+        if (_answerKnows && P != null) e.AlertTo(P.GlobalPosition); else e.LookFor(W(D.Front + new Vector3((i - (of - 1) * 0.5f) * 2f, 0f, 2f)));
     }
 
     Vector3 _beastOut; float _beastOutT;

@@ -22,6 +22,8 @@ public sealed partial class FightBot
     public bool Walks;
     /// <summary>--slice-patient: waits for backs to turn in a break-in instead of walking straight through.</summary>
     public bool Patient;
+    /// <summary>--slice-direct: skip the smaller houses round a big one, and the watch's help with it: the squad is at home.</summary>
+    public bool Direct;
     /// <summary>The way to take into each break-in (the first of the place's ways that is on this list; else its first).</summary>
     public readonly List<string> Ways = new();
     public readonly List<string> WalkStucks = new(), BreakInLog = new();
@@ -56,7 +58,10 @@ public sealed partial class FightBot
         // a place comes alive while the player is still well off: walk the streets to it first
         if (_backing != null && (Now != _backing || _backDeaths != Deaths || _backing.ToLocal(p.GlobalPosition).DistanceTo(WayFor(_backing).Walk[0].At) < 3f)) _backing = null;
         // the three small houses before the big one, as the quest asks
-        var small = QuestCampaign.Current == "q_tally_house" ? Campaign.OpenJobs.Where(x => x.D.Id != "tally_house" && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
+        var asked = Campaign.JobQuests.FirstOrDefault(q => QuestCampaign.Current == (q.Final == "tally_house" ? "q_tally_house" : "q_main_ch3_market"));
+        if (Direct) foreach (var f in StoryFlags.All.Where(f => f.StartsWith("squad.") && f.Contains(".held.")).ToList()) StoryFlags.Clear(f);
+        // (--slice-direct: straight to the house the quest is about)
+        var small = asked != null && !Direct ? Campaign.OpenJobs.Where(x => asked.Houses.Contains(x.D.Id) && x.D.Id != asked.Final && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
         if (_backing == null && Now is { Live: true } b && (small == null || b == small || b.Inside) && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
         {
             if (_gaveUp == b) return false;
@@ -113,7 +118,7 @@ public sealed partial class FightBot
         }
         else if (_walkStuck > 30f)
         {
-            string at = $"street: {d:0} m short of {(to - WorldHome.Kit.CityCentre).Snapped(1f)} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)} ('{c.Objective}')";
+            string at = $"street: {d:0} m short of {(to - WorldHome.Kit.CityCentre).Snapped(1f)} at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)}, in the way {InTheWay(p, to)} ('{c.Objective}')";
             WalkStucks.Add(at); Note("STUCK " + at);
             p.TeleportTo(to + Vector3.Up * 0.5f, p.Rotation.Y); Teleports++; _walkBest = 1e9f; _walkStuck = 0f;
             return true;
@@ -135,6 +140,7 @@ public sealed partial class FightBot
         var hit = p.GetWorld3D().DirectSpaceState.IntersectRay(ray);
         return hit.Count == 0 ? "nothing" : $"{(hit["collider"].AsGodotObject() as Node)?.Name} at {(hit["position"].AsVector3() - WorldHome.Kit.CityCentre).Snapped(0.1f)}";
     }
+    Vector3 _navFrom; float _navT, _navOff;   // the foes' ground can lead nowhere (a closed yard): given up for a while when it gets the bot no further
     Vector3 _aroundTo; Vector3? _aroundNav; float _aroundBest, _aroundT, _aroundSide = 1f, _aroundLook, _aroundOff;
     Vector3 Around(PlayerController p, Vector3 to, float dt)
     {
@@ -142,11 +148,13 @@ public sealed partial class FightBot
         if (_aroundTo.DistanceTo(to) > 1f) { _aroundTo = to; _aroundBest = 1e9f; _aroundT = 0f; _aroundSide = 1f; }
         if (way.Length() < _aroundBest - 0.5f) { _aroundBest = way.Length(); _aroundT = 0f; }
         else if ((_aroundT += dt) > 1f && (int)((_aroundT - dt) / 14f) != (int)(_aroundT / 14f)) _aroundSide = -_aroundSide;   // that way round leads nowhere
-        if (_aroundT <= 1f) return way;
+        if (_aroundT <= 1f) { _navT = 0f; _navFrom = p.GlobalPosition; return way; }
+        _navOff -= dt;
+        if ((_navT += dt) > 2.5f) { if (_aroundNav != null && p.GlobalPosition.DistanceTo(_navFrom) < 2.5f) _navOff = 14f; _navT = 0f; _navFrom = p.GlobalPosition; }
         if ((_aroundLook -= dt) <= 0f)
         {
             _aroundLook = 0.2f; _aroundOff = 0f; _aroundNav = null;
-            if (Remiris.AI.AiNav.EnsureAround(p, p.GlobalPosition) && Remiris.AI.AiNav.Ready(p.GetWorld3D()))
+            if (_navOff <= 0f && Remiris.AI.AiNav.EnsureAround(p, p.GlobalPosition) && Remiris.AI.AiNav.Ready(p.GetWorld3D()))
             {   // the walkable ground the foes use, where it is baked
                 var path = Remiris.AI.AiNav.PathOf(p.GetWorld3D(), p.GlobalPosition, to).Where(q => (q - p.GlobalPosition).Slide(Vector3.Up).Length() > 0.6f).ToArray();
                 if (path.Length > 0 && (path[^1] - to).Slide(Vector3.Up).Length() < way.Length() - 1f) { _aroundNav = path[0]; }
@@ -248,7 +256,7 @@ public sealed partial class FightBot
 
     // ---- the morning after (--slice-morning): down the Warrenrow high street and once round the plaza, listening
     public bool Morning;
-    bool _mornOver; List<Vector3> _mornPath; float _mornT, _mornStuck, _mornBest;
+    BreakIn _mornOut; bool _mornOver; List<Vector3> _mornPath; float _mornT, _mornStuck, _mornBest;
     bool MorningWalk(Campaign c, PlayerController p, float dt)
     {
         if (!Morning || _mornOver || Lane && !_laneOver || c.Fighting || c.Talking || Now != null || !StoryFlags.Has("breakin.soup_hall.done") || WorldHome.Away || WorldHome.Kit is not { } kit) return false;
@@ -265,7 +273,12 @@ public sealed partial class FightBot
         WalkSeconds += dt; _mornT += dt;
         if (_mornPath.Count == 0 || _mornT > 240f) { _mornOver = true; _path = null; ReleaseAll(); Note($"morning after: heard {StreetLog.Count} in {_mornT:0} s, {_mornPath.Count} points left"); return true; }
         float d = (_mornPath[0] - p.GlobalPosition).Slide(Vector3.Up).Length();
-        if (d < 3f || _mornStuck > 10f) { if (_mornStuck > 10f) Note($"morning after: gave up on a point {d:0} m off at {(p.GlobalPosition - kit.CityCentre).Round()}"); _mornPath.RemoveAt(0); _mornBest = 1e9f; _mornStuck = 0f; return true; }
+        if (_mornStuck > 10f && BreakIn.Standing.Values.Any(x => GodotObject.IsInstanceValid(x) && x != _mornOut && x.ToLocal(p.GlobalPosition) is var l && Mathf.Abs(l.X) < x.D.Half.X && Mathf.Abs(l.Z) < x.D.Half.Y))
+        {   // the walk was planned before a house pulled it inside: out by the door first
+            _mornOut = BreakIn.Standing.Values.First(x => GodotObject.IsInstanceValid(x) && x.ToLocal(p.GlobalPosition) is var l && Mathf.Abs(l.X) < x.D.Half.X && Mathf.Abs(l.Z) < x.D.Half.Y);
+            _mornPath.InsertRange(0, WayOut(p.GlobalPosition, _mornPath[0])); _mornBest = 1e9f; _mornStuck = 0f; return true;
+        }
+        if (d < (_mornOut != null && _mornPath.Count > 1 && (_mornPath[1] - _mornPath[0]).Length() < 12f && BreakIn.Standing.Values.Any(x => GodotObject.IsInstanceValid(x) && x.ToLocal(_mornPath[0]).Length() < x.D.Radius + 2f) ? 0.7f : 3f) || _mornStuck > 10f) { if (_mornStuck > 10f) Note($"morning after: gave up on a point {d:0} m off at {(p.GlobalPosition - kit.CityCentre).Round()}, in the way {InTheWay(p, _mornPath[0])}"); _mornPath.RemoveAt(0); _mornBest = 1e9f; _mornStuck = 0f; return true; }
         if (d < _mornBest - 0.5f) { _mornBest = d; _mornStuck = 0f; } else _mornStuck += dt;
         Steer(p, p.GlobalPosition + (_mornPath[0] - p.GlobalPosition).Slide(Vector3.Up).Rotated(Vector3.Up, _mornStuck > 2f ? 1.1f : 0f), 0.3f, dt, false);
         return true;

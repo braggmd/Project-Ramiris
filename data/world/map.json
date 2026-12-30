@@ -323,6 +323,36 @@
    "region": "lucendra"
   },
   {
+   "id": "horn_loft",
+   "name": "The horn yard",
+   "kind": "street",
+   "at": [
+    -412,
+    196
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "toll_house",
+   "name": "The toll house",
+   "kind": "street",
+   "at": [
+    -350,
+    262
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "buyers_rooms",
+   "name": "The buyer's house",
+   "kind": "street",
+   "at": [
+    -215,
+    174
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "duel_hale",
    "name": "Hale's corner",
    "kind": "street",

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Shared;
 
 namespace Remiris.Levels;
 
@@ -73,6 +74,30 @@ public partial class RegionKit
         }
         return l;
     }
+
+    /// <summary>12/30: whose street a point is on: the outer half of a high street belongs to the district it leads to (its own
+    /// people walk it), the rest of the city to the nearest district's centre.</summary>
+    public string StreetDistrictOf(Vector3 at)
+    {
+        foreach (var (id, path) in HeartStreetPaths)
+        {
+            if (!CityDistricts.ContainsKey(id)) continue;
+            float gone = 0f, len = LengthOf(path);
+            for (int i = 1; i < path.Count; i++)
+            {
+                var a = path[i - 1]; var b = path[i];
+                var q = Geometry3D.GetClosestPointToSegment(at with { Y = a.Y }, a, b);
+                if (Flat(q - at) < Constants.WorldStreetHalf + 3f && gone + a.DistanceTo(q) > len * 0.4f) return id;
+                gone += a.DistanceTo(b);
+            }
+        }
+        return CityDistrictOf(at);
+    }
+
+    /// <summary>12/30: the line the night watch walks in a district: its high street, or the walk round the plaza. Null = none.</summary>
+    public List<Vector3> WatchPath(string district) => district == "lumen_ring" ? RingWalk ??= RingRound() : HeartStreetPaths.GetValueOrDefault(district);
+    public static float PathLength(List<Vector3> path) => LengthOf(path);
+    public static Vector3 PathPoint(List<Vector3> path, float at, float side = 0f) => Along(path, at, side);
 
     static float LengthOf(List<Vector3> path) { float l = 0f; for (int i = 1; i < path.Count; i++) l += path[i - 1].DistanceTo(path[i]); return l; }
 
