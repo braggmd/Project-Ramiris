@@ -43,6 +43,8 @@ public partial class BreakIn : Node3D
         public Vector3? Cover; public float CoverReach; public Aabb CoverRoom;
         public readonly List<Shape> Shapes = new(); public readonly List<BarrierDef> Barriers = new(); public readonly List<Vector3> Lamps = new();
         public bool Job, Raiders, Leave, Wakes; public int Pay; public BellDef Bell; public PenDef Pen; public readonly List<Vector3> Coats = new();   // 12/30, BreakInRules.cs
+        /// <summary>After: a quest check that has to hold before a job wakes. Squad, Friend, Unwelcome: BreakInSquad.cs.</summary>
+        public string After = "", Squad = "", Friend = ""; public readonly List<List<Vector3>> SquadPosts = new(); public readonly List<Foe> Unwelcome = new();
         public readonly List<Foe> Foes = new(); public readonly List<Way> Ways = new(); public readonly List<Vector3> Folk = new();
     }
     public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; public readonly List<Eye> Eyes = new(); public int Lit => Eyes.Count(e => e.Left > 0f); }
@@ -59,6 +61,7 @@ public partial class BreakIn : Node3D
         var list = new List<Data>();
         if (!FileAccess.FileExists(DataPath)) return list;
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(DataPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        LoadSquads(doc.RootElement);
         foreach (var p in doc.RootElement.GetProperty("places").EnumerateArray())
         {
             string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
@@ -104,6 +107,7 @@ public partial class BreakIn : Node3D
                 d.Ways.Add(way);
             }
             LoadRules(p, d);
+            LoadShared(p, d);
             list.Add(d);
         }
         return list;
@@ -286,6 +290,7 @@ public partial class BreakIn : Node3D
         Live = true; WayIn = ""; Inside = Seen = Covered = Reached = false; Down = 0;
         BeginRules();
         foreach (var f in D.Foes) if (!Gone(f.Unless)) Man(f);
+        BeginShared();
         for (int i = 0; i < D.Folk.Count; i++)
         {
             var n = new Node3D { Name = "Diner" + i };

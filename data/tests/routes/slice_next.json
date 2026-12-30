@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] 12/30, what comes after the oath, playable on its own (--slice-next).
+  "id": "route_slice_next",
+  "draft": true,
+  "about": "The slice's second part: the winter writ, then the first job after the oath, in Dustveil (three houses that share one squad). It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
+  "choices": {},
+  "quests": [
+    "q_main_sc_1_06",
+    "q_main_ch1_papers",
+    "q_main_ch1_saw",
+    "q_lab_pyre",
+    "q_main_sc_1_08",
+    "q_main_ch1_writ",
+    "q_main_ch2_safehouse",
+    "q_main_ch2_first_job",
+    "q_main_ch2_carts",
+    "q_main_ch4_flame_errand",
+    "q_tally_house",
+    "q_main_ch4_flame_test",
+    "q_main_ch4_oath",
+    "q_main_ch3_orders",
+    "q_main_ch3_market"
+  ],
+  "ending_act": {
+    "place": "dustveil",
+    "stop_after": "q_main_ch3_market"
+  },
+  "expect": {
+    "flags": [
+      "labyrinth.pyre.cleared",
+      "power.pyre",
+      "breakin.guardhouse.done",
+      "breakin.soup_hall.done",
+      "breakin.tally_house.done",
+      "breakin.vein_warehouse.done",
+      "breakin.vein_tally.done",
+      "remember.unlocked",
+      "quest.main_ch4_flame_test.done",
+      "quest.main_ch2_carts.done",
+      "quest.main_ch4_oath.done",
+      "breakin.buyers_rooms.done",
+      "quest.main_ch3_market.done"
+    ]
+  }
+}

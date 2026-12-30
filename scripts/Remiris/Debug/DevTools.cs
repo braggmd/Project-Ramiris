@@ -92,6 +92,7 @@ public static class DevTools
             if (a.StartsWith("--quest-skip-to=")) Campaign.QuestSkipTo = a["--quest-skip-to=".Length..];
             if (a.StartsWith("--slice-from=")) Campaign.QuestFrom = a["--slice-from=".Length..];
             if (a == "--slice") Campaign.QuestRoute = Campaign.SliceRingRoute;   // 12/29: the two-hour slice
+            if (a == "--slice-next") { Campaign.QuestRoute = Campaign.SliceNextRoute; if (Campaign.QuestFrom.Length == 0) Campaign.QuestFrom = Campaign.SliceNextFrom; }   // 12/30: the first job after the oath
             if (a == "--quest-campaign") Campaign.QuestRoute = "slice_v1";
             if (a == "--quest-demo") Campaign.QuestDemoPace = Constants.QuestDemoCardSeconds;
             if (a.StartsWith("--quest-demo=") && float.TryParse(a["--quest-demo=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var qd)) Campaign.QuestDemoPace = qd;

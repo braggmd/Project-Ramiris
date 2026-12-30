@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] 12/30, Chapter 3 'Pressure': the first job after the oath, in Dustveil. Three houses share one squad (Levels/BreakInSquad.cs); only the buyer's book is asked for.
+  "id": "q_main_ch3_market",
+  "draft": true,
+  "kind": "main",
+  "title": "What a road costs",
+  "acts": [
+    "2"
+  ],
+  "where": "dustveil",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch3_market",
+    "ch3_market_book"
+  ],
+  "steps": [
+    {
+      "id": "meet",
+      "goal": "Find Ida's washerwoman in Dustveil. She knows who's buying the horns.",
+      "done": [
+        "scene:ch3_market"
+      ]
+    },
+    {
+      "id": "book",
+      "goal": "Take the buyer's book. The horn yard, the toll house and the buyer's house share one squad between them.",
+      "done": [
+        "breakin.buyers_rooms.done"
+      ],
+      "where": "buyers_rooms"
+    },
+    {
+      "id": "read",
+      "goal": "Bring the book to Joan Tibbet's yard in Dustveil.",
+      "done": [
+        "scene:ch3_market_book"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch3_market.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

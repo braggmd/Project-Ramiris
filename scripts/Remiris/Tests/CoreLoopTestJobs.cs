@@ -163,7 +163,7 @@ public partial class CoreLoopTest
 
         // ---- the data hangs together: every borrowed strength and every pack that goes for good names something that can be done
         {
-            var real = BreakIn.All.Where(d => d.Job).Select(d => $"breakin.{d.Id}.done").Append(StreetDuels.Mastered).ToHashSet();
+            var real = BreakIn.All.Where(d => d.Job).Select(d => $"breakin.{d.Id}.done").Append(StreetDuels.Mastered).Append("ch3.book.pinned").Append("ch3.book.flame").ToHashSet();
             using var doc = System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(StreetDangers.DataPath));
             var gone = doc.RootElement.GetProperty("packs").EnumerateArray().Where(p => p.TryGetProperty("goneWith", out _)).Select(p => p.GetProperty("goneWith").GetString()).ToList();
             var unless = BreakIn.All.SelectMany(d => d.Foes.Select(f => f.Unless).Append(d.Bell?.Unless ?? "").Append(d.Pen?.Unless ?? "")).Where(u => u.Length > 0).Distinct().ToList();

@@ -132,6 +132,7 @@ public static class StoryDraft
         ["quest.choose"] = new("Your Choice", "Which way does this go?"),
         ["slice.end_sworn"] = new("Sworn", "The side door shuts behind you without a sound. The city is asleep under the hill, and not one lamp down there knows your name. You are its business now, and it is yours. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
+        ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
         ["3.rabbit_way"] = new("A Rumour of Burrows", "A trader with long ears under her hood leaves a scratched tile on your table and says nothing. The scratches are a map. No one in the Ring has seen this labyrinth."),
@@ -278,8 +279,28 @@ public static class StoryDraft
     public static string JobsLeft(int open) => open > 1
         ? $"Rob the Counting house in Warrenrow. {(open == 2 ? "One smaller house still lends it strength" : $"{open - 1} smaller houses still lend it their strength")}."
         : "Rob the Counting house in Warrenrow. It has nobody left to call on.";
+    // [DRAFT - Claude] 12/30, Chapter 3: the squad three houses in Dustveil share (Levels/BreakInSquad.cs)
+    public const string SquadIn = "The squad is in there.";
+    public const string SquadAway = "The squad is at {0}. A bell here would bring them.";
+    public const string SquadGone = "There's nobody left to answer the bell.";
+    public const string SquadHeld = "The watch has this street. The squad can't get through.";
+    public const string SquadAlready = "The squad is already here, and now it's awake.";
+    public const string SquadStopped = "The bell rings. Down the street the watch turns the squad around.";
+    public const string SquadNone = "The bell rings, and nobody comes.";
+    public const string SquadBeaten = "That was the last of the squad. No bell in Dustveil means anything now.";
+    public const string FriendLeft = "Somebody has left a way in open for you.";
+    public const string UnwelcomeHere = "Dustveil has been talking about you, and they've put extra men on.";
+    public const string BookPinned = "By evening the whole street has read it. The men who stalked Dustveil for him have nobody to pay them now.";
+    public const string BookFlame = "Ida sends {0} marks, and two cloaks who'll walk Dustveil after dark from now on.";
+    public const string BookSold = "He counts out {0} marks. By nightfall he has hired four men again, and the street has seen you shake his hand.";
+    public static string MarketLeft(int open) => "Take the buyer's book. " + (Remiris.Levels.BreakIn.SquadLeft("dust") == 0 ? "The squad is beaten."
+        : Remiris.Core.StoryFlags.Has("squad.dust.held." + Remiris.Levels.BreakIn.SquadAt("dust")) ? "The watch is keeping the squad out of his street."
+        : $"The squad is at {Remiris.Levels.BreakIn.Get(Remiris.Levels.BreakIn.SquadAt("dust"))?.Name.ToLowerInvariant()}.");
     public static string JobWon(string id) => id switch
     {
+        "horn_loft" => "{n} marks, and sixty pairs of horns with the Clans' marks still burned into them. Somebody out in the Reach will want those back.",
+        "toll_house" => "{n} marks and the road seals. The map with them shows which stones on the north road are still safe to pass.",
+        "buyers_rooms" => "{n} marks and the buyer's book. Every horn in it stands next to the name of a road.",
         "weigh_house" => "{n} marks in the toll box. The bell squad was paid from it, so no bell brings them now.",
         "dye_yard" => "{n} marks of wages. The foremen who know every face won't work for nothing.",
         "pens" => "{n} marks, and the crew has lost its beast trade. No more Hulks for hire in Warrenrow.",

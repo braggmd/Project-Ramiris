@@ -1,0 +1,91 @@
+{
+  // [DRAFT - Claude] 12/30, Chapter 3 'Pressure': the buyer's book, and who gets to read it. What is chosen changes Dustveil (Story/CampaignJobs.cs MarketSettled) and is brought up by the noble fence (a2_trophy_fence).
+  "id": "ch3_market_book",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Narration",
+      "line": "Joan dries her hands before she'll touch it. The book is two columns. On the left, horns by the pair. On the right, the name of a road and the day it was to be shut. The last line is tomorrow's.",
+      "next": "joan"
+    },
+    {
+      "id": "joan",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "There. The salt road, eleven days back. So he paid for that. He had my brother's road shut so some lord could have a nice pair for over the fireplace.",
+      "alts": [
+        {
+          "need": [
+            "breakin.buyers_rooms.ghost"
+          ],
+          "line": "There. The salt road, eleven days back. I walked past his house this morning and he was standing on the step counting his own men. He hasn't even looked at the shelf yet. He paid to have my brother's road shut, and he still thinks he's got a book."
+        },
+        {
+          "need": [
+            "squad.dust.left.none"
+          ],
+          "line": "There. The salt road, eleven days back. He came round this morning asking if I knew four big lads who want work. I said I'd ask. He paid to have my brother's road shut, and he can carry his own coats now."
+        }
+      ],
+      "next": "who"
+    },
+    {
+      "id": "who",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "So who reads it? I can only lend you the table.",
+      "options": [
+        {
+          "text": "Everyone does. Pin it up at the pump, page by page.",
+          "goto": "pinned",
+          "tone": "kind",
+          "short": "Pin it up at the pump",
+          "set": [
+            "ch3.book.pinned"
+          ]
+        },
+        {
+          "text": "The Flame. Ida can have every one of those roads watched by tonight.",
+          "goto": "flame",
+          "tone": "reason",
+          "short": "Send it to Ida",
+          "set": [
+            "ch3.book.flame"
+          ]
+        },
+        {
+          "text": "He does. He'll pay well to have it back, and I'll have read it by then.",
+          "goto": "sold",
+          "tone": "hard",
+          "short": "Sell it back to him",
+          "set": [
+            "ch3.book.sold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pinned",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "Half of them can't read. The other half will read it to them, loudly. He'll be gone by supper, and I hope he takes the horn yard's coats with him, because I'm not finishing them.",
+      "next": "hill"
+    },
+    {
+      "id": "flame",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "Then the carts will move, and nobody will ever know why. That's all right. I'd rather have my brother than a reason.",
+      "next": "hill"
+    },
+    {
+      "id": "sold",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "I see. Well, you did the climbing. I'll copy out the one line before it goes, if that's all the same to you.",
+      "next": "hill"
+    },
+    {
+      "id": "hill",
+      "who": "Narration",
+      "line": "Inside the back cover there is a drawing of a hill past the Veinworks, with a door in the side of it. Whoever buys the horns gets them from there. Someone has written under it, in a careful hand, that the door is always cold."
+    }
+  ]
+}

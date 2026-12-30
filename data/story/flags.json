@@ -6,6 +6,8 @@
  "versionFlag": "save.v",
  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
  "prefixes": [
+  {"prefix": "squad.", "type": "flag", "setBy": "Levels/BreakInSquad.cs", "note": "12/30 the squad several houses share: where it sits (.at), how many are left (.left, .left.none), whose street the watch holds (.held.)"},
+  {"prefix": "ws.squad.", "type": "value", "setBy": "Levels/BreakInSquad.cs", "note": "12/30 the squad several houses share: where it sits (.at), how many are left (.left, .left.none), whose street the watch holds (.held.)"},
   {"prefix": "deeds.", "type": "flag", "setBy": "Systems/Deeds.cs", "note": "12/30 what the districts remember: a person first housed (deeds.homed.), a named person's line said (deeds.told.)"},
   {"prefix": "ws.deeds.", "type": "value", "setBy": "Systems/Deeds.cs", "note": "12/30 what the districts remember: the log, each district's opinion (op.) and nerves (edge.)"},
   {
@@ -12639,6 +12641,102 @@
    "read_by": [
     "ch2_after_cascade"
    ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.market.brother",
+   "type": "flag",
+   "set_by": [
+    "ch3_market"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.market.quiet",
+   "type": "flag",
+   "set_by": [
+    "ch3_market"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.book.pinned",
+   "type": "flag",
+   "set_by": [
+    "ch3_market_book"
+   ],
+   "read_by": [
+    "a2_trophy_fence"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.book.flame",
+   "type": "flag",
+   "set_by": [
+    "ch3_market_book"
+   ],
+   "read_by": [
+    "a2_trophy_fence"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.book.sold",
+   "type": "flag",
+   "set_by": [
+    "ch3_market_book"
+   ],
+   "read_by": [
+    "a2_trophy_fence"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_ch3_market.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_ch3_market"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.horns.found",
+   "type": "flag",
+   "set_by": [
+    "Story/CampaignJobs.cs"
+   ],
+   "read_by": [
+    "a2_rhen_meet"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.roads.known",
+   "type": "flag",
+   "set_by": [
+    "Story/CampaignJobs.cs"
+   ],
+   "read_by": [],
    "from": [
     "quests"
    ]

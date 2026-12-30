@@ -18,8 +18,8 @@ public partial class Campaign
     public int RestsTaken { get; private set; }
 
     bool HubDue(string route) => (Hub == null || !IsInstanceValid(Hub)) && (Signs() != null || HubAnywhere)
-        && FestivalLevel == null && SliceLevel == null && !SliceRoute && (route is not (Act1Route or SliceRingRoute) || Labyrinths.Cleared("pyre"))
-        && route is Act1Route or SliceRingRoute or Act2Route or Act3Route or Act4Route or Act5Route;
+        && FestivalLevel == null && SliceLevel == null && !SliceRoute && (route is not (Act1Route or SliceRingRoute or SliceNextRoute) || Labyrinths.Cleared("pyre"))
+        && route is Act1Route or SliceRingRoute or SliceNextRoute or Act2Route or Act3Route or Act4Route or Act5Route;
 
     void OpenRingHub()
     {

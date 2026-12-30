@@ -86,8 +86,8 @@ public sealed partial class FightBot
             {   // 12/29: the slice walked end to end (FightBotSlice.cs)
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
-                Campaign.QuestRoute = Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                Campaign.QuestRoute = OS.GetCmdlineUserArgs().Contains("--slice-next") ? Campaign.SliceNextRoute : Campaign.SliceRingRoute;
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {

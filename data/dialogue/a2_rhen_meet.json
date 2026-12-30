@@ -35,6 +35,14 @@
       "id": "who",
       "who": "Rhen Windmane",
       "line": "Rhen. Windborne. We've met, at the pawn stall in the Ring, though you'd not remember a man losing to a bridle. I'm the last of a line that used to be long. The Clans lost the low grass this autumn, and the city didn't send so much as a letter.",
+      "alts": [
+        {
+          "need": [
+            "ch3.horns.found"
+          ],
+          "line": "Rhen. Windborne. Somebody in your city sent sixty pairs of horns back up the road to us, with our marks still on them, so we could put them in the ground properly. There was no letter with them. The Clans lost the low grass this autumn, and that was the first decent thing to reach us since."
+        }
+      ],
       "next": "join"
     },
     {

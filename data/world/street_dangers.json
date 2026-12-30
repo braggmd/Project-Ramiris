@@ -31,6 +31,9 @@
   { "id": "warrenrow_dye_yard", "x": -360, "z": -99, "radius": 24 },
   { "id": "warrenrow_pens", "x": -400, "z": -138, "radius": 23 },
   { "id": "warrenrow_tally_house", "x": -288, "z": -248, "radius": 26 },
+  { "id": "dustveil_horn_yard", "x": -412, "z": 196, "radius": 23 },
+  { "id": "dustveil_toll_house", "x": -350, "z": 262, "radius": 21 },
+  { "id": "dustveil_buyers_house", "x": -215, "z": 174, "radius": 23 },
   { "id": "duel_ring", "x": -106, "z": -78, "radius": 14 },
   { "id": "duel_square", "x": -247, "z": -190, "radius": 14 },
   { "id": "duel_far", "x": -380, "z": -178, "radius": 14 }
@@ -46,8 +49,8 @@
   { "id": "warren_night_pack", "district": "warrenrow", "toRing": 300, "dist": 66, "when": "night", "walk": 10, "foes": ["thrall", "thrall", "thrall", "thrall_pack"] },
   { "id": "warren_hulk", "district": "warrenrow", "toRing": 140, "dist": 84, "goneWith": "breakin.pens.done", "when": "night", "walk": 6, "foes": ["thrall_hulk", "thrall", "thrall"] },
 
-  { "id": "dust_stalkers", "district": "dustveil", "toRing": 130, "dist": 65, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider"] },
-  { "id": "dust_night", "district": "dustveil", "toRing": 230, "dist": 65, "when": "night", "walk": 10, "foes": ["thrall_pack", "thrall_pack", "thrall_pack"] },
+  { "id": "dust_stalkers", "district": "dustveil", "goneWith": "ch3.book.pinned", "toRing": 130, "dist": 65, "when": "always", "walk": 9, "foes": ["cultist:raider_lead", "cultist:raider", "cultist:raider", "cultist:raider"] },
+  { "id": "dust_night", "district": "dustveil", "goneWith": "ch3.book.flame", "toRing": 230, "dist": 65, "when": "night", "walk": 10, "foes": ["thrall_pack", "thrall_pack", "thrall_pack"] },
   { "id": "vein_cell", "district": "veinworks", "toRing": 150, "dist": 65, "when": "always", "walk": 8, "foes": ["cultist", "cultist", "handler"] },
   { "id": "vein_hulk", "district": "veinworks", "toRing": 220, "dist": 72, "when": "night", "walk": 6, "foes": ["thrall_hulk_shield"] },
   { "id": "ink_cell", "district": "inkward", "toRing": 140, "dist": 65, "when": "always", "walk": 8, "foes": ["cultist", "cultist"] },

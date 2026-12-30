@@ -22,6 +22,8 @@ public sealed partial class FightBot
     public bool Walks;
     /// <summary>--slice-patient: waits for backs to turn in a break-in instead of walking straight through.</summary>
     public bool Patient;
+    /// <summary>--slice-direct: skip the smaller houses round a big one, and the watch's help with it: the squad is at home.</summary>
+    public bool Direct;
     /// <summary>The way to take into each break-in (the first of the place's ways that is on this list; else its first).</summary>
     public readonly List<string> Ways = new();
     public readonly List<string> WalkStucks = new(), BreakInLog = new();
@@ -56,7 +58,10 @@ public sealed partial class FightBot
         // a place comes alive while the player is still well off: walk the streets to it first
         if (_backing != null && (Now != _backing || _backDeaths != Deaths || _backing.ToLocal(p.GlobalPosition).DistanceTo(WayFor(_backing).Walk[0].At) < 3f)) _backing = null;
         // the three small houses before the big one, as the quest asks
-        var small = QuestCampaign.Current == "q_tally_house" ? Campaign.OpenJobs.Where(x => x.D.Id != "tally_house" && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
+        var asked = Campaign.JobQuests.FirstOrDefault(q => QuestCampaign.Current == (q.Final == "tally_house" ? "q_tally_house" : "q_main_ch3_market"));
+        if (Direct) foreach (var f in StoryFlags.All.Where(f => f.StartsWith("squad.") && f.Contains(".held.")).ToList()) StoryFlags.Clear(f);
+        // (--slice-direct: straight to the house the quest is about)
+        var small = asked != null && !Direct ? Campaign.OpenJobs.Where(x => asked.Houses.Contains(x.D.Id) && x.D.Id != asked.Final && x != _gaveUp).OrderBy(x => x.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() : null;
         if (_backing == null && Now is { Live: true } b && (small == null || b == small || b.Inside) && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
         {
             if (_gaveUp == b) return false;

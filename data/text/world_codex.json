@@ -776,6 +776,39 @@
    }
   },
   {
+   "id": "horn_loft",
+   "name": "The horn yard",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Horns come in here by the cartload and leave clean. Nobody who works in it will say where they were before.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.horn_loft>=seen"
+   }
+  },
+  {
+   "id": "toll_house",
+   "name": "The toll house",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The road seals are kept here. A road is shut when its seal is taken off the wall, and people pay to have that done.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.toll_house>=seen"
+   }
+  },
+  {
+   "id": "buyers_rooms",
+   "name": "The buyer's house",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "He sells by appointment. Four men on night pay sit with him, until one of the other two houses rings for them.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.buyers_rooms>=seen"
+   }
+  },
+  {
    "id": "duel_hale",
    "name": "Hale's corner",
    "kind": "street",

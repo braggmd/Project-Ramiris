@@ -1421,6 +1421,7 @@ public static class Constants
     // 12/30: the jobs' rules (Levels/BreakInRules.cs, Story/CampaignJobs.cs)
     public const float JobWakeReach = 48f, JobSleepReach = 74f;   // PROTOTYPE m: a job's people step in this near, and settle this far off
     public const float JobClearOut = 14f;              // PROTOTYPE m past the walls: out of a house that has to be left with the goods
+    public const int BookFlamePay = 200, BookSoldPay = 450;   // PROTOTYPE marks for the buyer's book: from the Flame, or from the buyer himself
     public const float BellReach = 1.9f, BellRingReach = 1.7f;    // PROTOTYPE m: the player at the rope; a guard at the rope
     public const float BellCutHold = 1.8f;             // PROTOTYPE s of holding Use to cut the rope quietly
     public const float BellRunDelay = 2.5f;            // PROTOTYPE s of being hunted before a guard thinks of the bell

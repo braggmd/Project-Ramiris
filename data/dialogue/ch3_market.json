@@ -1,0 +1,181 @@
+{
+  // [DRAFT - Claude] 12/30, Chapter 3 'Pressure': the first job after the oath. Joan Tibbet lays out the one rule of the three houses (Levels/BreakInSquad.cs). A sworn player may have the watch hold one house's street; one who walked out may have the squad drawn to a house of their choice first.
+  "id": "ch3_market",
+  "draft": true,
+  "start": "yard",
+  "nodes": [
+    {
+      "id": "yard",
+      "who": "Narration",
+      "line": "Steam and wet wool, in a yard off the Dustveil high street. A big woman with her sleeves rolled is scrubbing a grey coat that has something on it the soap won't shift.",
+      "next": "joan"
+    },
+    {
+      "id": "joan",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "Ida said to look for a cloak that keeps to the wall. You're here about the horns. I wash for all three of them, so I know what comes out of whose pockets: the horn yard, the toll house, and the buyer, who pays for both. When he buys a load of horns, a road gets shut. I've stopped thinking that's bad luck.",
+      "next": "rule"
+    },
+    {
+      "id": "rule",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "You want the buyer's book. Here's how they guard it. There's four men on night pay between the three houses, and only four, because he's mean. They sit with him. Ring a bell at one of the others and they all run there, and they're too lazy to walk back.",
+      "alts": [
+        {
+          "need": [
+            "works.district.dustveil.1"
+          ],
+          "line": "You want the buyer's book. Here's how they guard it. There's four men on night pay between the three houses, and they sit with him. Ring a bell at one of the others and they all run there, and they're too lazy to walk back. And the street's on your side since those houses went up. You'll find a way in left open for you at every one of them."
+        }
+      ],
+      "options": [
+        {
+          "text": "I carry the King's writ. The watch can hold one of those streets for me.",
+          "goto": "held",
+          "tone": "reason",
+          "short": "Show the writ",
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "Could somebody ring one of those bells before I get there?",
+          "goto": "decoy",
+          "tone": "investigate",
+          "short": "Have a bell rung for me",
+          "need": [
+            "!veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "Tell me who gets hurt when a road shuts. I want to know that first.",
+          "goto": "who",
+          "tone": "kind",
+          "short": "Who gets hurt?"
+        },
+        {
+          "text": "Four men is a short fight. Point me at them.",
+          "goto": "go",
+          "tone": "hard",
+          "short": "Point me at them"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "My brother drives the salt cart. He's eleven days late. He could be sat in a barn with his feet up, and I'll hit him if he is. I'd like to get to hit him.",
+      "options": [
+        {
+          "text": "I carry the King's writ. The watch can hold one of those streets for me.",
+          "goto": "held",
+          "tone": "reason",
+          "short": "Show the writ",
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "Could somebody ring one of those bells before I get there?",
+          "goto": "decoy",
+          "tone": "investigate",
+          "short": "Have a bell rung for me",
+          "need": [
+            "!veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "Then I'll get the book, and we'll find out which road he's on.",
+          "goto": "go",
+          "tone": "kind",
+          "short": "I'll get the book",
+          "set": [
+            "ch3.market.brother"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "So that's what one looks like. I thought there'd be more gold on it. The watch will stand in a street if you wave that at them. They'll also tell their wives whose idea it was, so whatever happens in that house has your name on it. Which one?",
+      "options": [
+        {
+          "text": "The buyer's street. Nobody comes to help him.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Hold the buyer's street",
+          "set": [
+            "squad.dust.held.buyers_rooms"
+          ]
+        },
+        {
+          "text": "The toll house. I want the road seals without a crowd.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Hold the toll house",
+          "set": [
+            "squad.dust.held.toll_house"
+          ]
+        },
+        {
+          "text": "The horn yard.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Hold the horn yard",
+          "set": [
+            "squad.dust.held.horn_loft"
+          ]
+        },
+        {
+          "text": "None of them. I'd rather nobody knew I was here.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Keep the writ in my coat",
+          "set": [
+            "ch3.market.quiet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decoy",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "My nephews would do it for a bun. They'd do it for nothing, but I'll say a bun. They can only manage it once, mind. Which bell?",
+      "options": [
+        {
+          "text": "The horn yard's.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Ring the horn yard's bell",
+          "set": [
+            "squad.dust.at=horn_loft"
+          ]
+        },
+        {
+          "text": "The toll house bell.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Ring the toll house bell",
+          "set": [
+            "squad.dust.at=toll_house"
+          ]
+        },
+        {
+          "text": "Leave the boys out of it. I'll ring my own bells.",
+          "goto": "go",
+          "tone": "kind",
+          "short": "I'll ring my own",
+          "set": [
+            "ch3.market.quiet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Joan Tibbet, washerwoman",
+      "line": "Any order you like. He's only got one squad and three doors, and I've never known him lend me so much as a peg. Come back here when you've got it. Use the back gate, the front one squeaks."
+    }
+  ]
+}
