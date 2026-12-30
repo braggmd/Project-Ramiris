@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: waves edited here by hand.
 {
   "id": "enc_5_01",
   "draft": true,
@@ -7,38 +7,29 @@
   "scene": "sc_5_01",
   "quest": "q_lab_dawnlight",
   "order": "before",
-  "goal": "Win the fight: The temple stair.",
+  "goal": "Wardens hold the stair to the First King's tomb. Take it from them.",
   "win": "all_down",
   "ends_on": "The tomb door cleared; the King's Shadow is the Keeper fight.",
   "waves": [
     {
       "foes": [
-        {
-          "kind": "paviser",
-          "count": 1
-        },
-        {
-          "kind": "herald",
-          "count": 2
-        },
-        {
-          "kind": "thrall_pack",
-          "count": 6
-        }
+        { "kind": "herald", "count": 1 },
+        { "kind": "thrall_pack", "count": 6 }
       ]
     },
     {
+      "when": "field_clear",
+      "note": "12/30: elites duel, so each pair waits for an empty stair (all three waves used to stack; the fight bot never won)",
       "foes": [
-        {
-          "kind": "thrall_hulk_claw",
-          "count": 1,
-          "boss": true
-        },
-        {
-          "kind": "thrall_hulk_shield",
-          "count": 1,
-          "boss": true
-        }
+        { "kind": "paviser", "count": 1 },
+        { "kind": "herald", "count": 1 }
+      ]
+    },
+    {
+      "when": "field_clear",
+      "foes": [
+        { "kind": "thrall_hulk_claw", "count": 1, "boss": true },
+        { "kind": "thrall_hulk_shield", "count": 1, "boss": true }
       ]
     }
   ]

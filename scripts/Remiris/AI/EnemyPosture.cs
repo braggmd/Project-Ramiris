@@ -103,6 +103,7 @@ public partial class EnemyAI
         if (!HasPosture)
         {   // fodder: no meter. A full-bar scripted blow still reels it; any landed blow knocks it out of a windup.
             if (amount >= PostureMax) { if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break"); BreakPosture(); return; }
+            if (source != null && BeastTribe.Of(this)?.FrostHolds(source) == true) return;   // 12/30: a frosted Rimeback is stopped from behind
             if (source != null && !Remiris.Story.CompanionCombat.MayFlinch(source)) return;   // 12/30: a companion's plain blows stop it only now and then
             if (State == AiState.Windup && source != null) { Flinches++; React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger)); }
             else if (source != null) Reel();   // fightfeel 12/16: every landed blow stops fodder for a beat
@@ -111,6 +112,8 @@ public partial class EnemyAI
         if (GuardUp && source is Remiris.Player.PlayerController gp && Fronts(gp)) amount *= Constants.DuelGuardPosture;   // 12/30: a blade on a raised guard
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
         mult *= BrutePostureMult(source) * PostureTakenMult;
+        bool frost = source != null && BeastTribe.Of(this)?.FrostHolds(source) == true;
+        if (frost) mult *= Constants.RimebackFrostPosture;
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
         if (source is Remiris.Player.PlayerController) mult *= Remiris.Systems.DifficultyRows.PostureDealtMult;   // 12/04: Easier breaks guards sooner
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
@@ -123,7 +126,7 @@ public partial class EnemyAI
         // v10 (12/10): a posture elite (not a boss) is flinched only by a hit past its poise, and not again for a while, so
         // a mashed string can't hold it in its windup for good (the fight bot never let a Warden swing)
         bool elite = GetNodeOrNull("BossRunner") == null;
-        if (State == AiState.Windup && !DuelSteady && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite) && Remiris.Story.CompanionCombat.MayFlinch(source))
+        if (State == AiState.Windup && !frost && !DuelSteady && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite) && Remiris.Story.CompanionCombat.MayFlinch(source))
         {
             Flinches++;
             if (elite) _flinchCd = Constants.EliteFlinchCooldown;
@@ -146,6 +149,11 @@ public partial class EnemyAI
         Remiris.Audio.AudioHooks.Play("posture_break", GlobalPosition);   // audio thread: its own break sound
         if (!Remiris.Story.CombatBarks.Foe(this, "foe_broken")) Remiris.Story.CombatBarks.Companion("foe_broken");   // v9 combat voice
     }
+
+    /// <summary>12/30: how far off this foe keeps while it waits its turn (0 = its def's circle). Rank-and-file casters use it.</summary>
+    public float StandOff;
+    float EngageNow => StandOff > 0f ? StandOff + 2.5f : Def.EngageRange;
+    bool StandsCasting => StandOff > 0f && GetNodeOrNull<EnemyCaster>("EnemyCaster") is { Rooted: true };
 
     float _flinchCd;
     void PostureTick(float d)

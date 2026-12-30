@@ -198,14 +198,15 @@ public partial class Campaign
         FightObjective = d.Title;
         var start = _kid.GlobalPosition;
         var centre = FightCentre(start);
+        int turn = 0;   // 12/30: a defeat after an elite turn starts at that turn
         while (Alive(g))
         {
             Objective = d.Title;
             ClearEnemies();
             Vector3? past = null; var camp = centre;
-            bool watch = StoryAwareness.Watches(d) && FindWatch(start, StoryAwareness.CanSlip(d), out camp, out past);   // 12/29: they have not seen the player yet
+            bool watch = turn == 0 && StoryAwareness.Watches(d) && FindWatch(start, StoryAwareness.CanSlip(d), out camp, out past);   // 12/29: they have not seen the player yet
             StoryAwareness.NewFight(_kid);
-            var stage = Stage = watch ? EncounterStage.BeginWatch(_root, d, camp, _kid, past) : EncounterStage.Begin(_root, d, centre, _kid);
+            var stage = Stage = watch ? EncounterStage.BeginWatch(_root, d, camp, _kid, past) : EncounterStage.BeginAt(_root, d, centre, _kid, turn);
             if (watch) { WatchOpenings++; ShowWatch(stage); }
             stage.Quiet = true;   // the campaign reports the win itself; a defeat here is a retry, not a lost encounter
             Fighting = true; _died = false; HuntAll = d.Win == "survive";
@@ -236,6 +237,7 @@ public partial class Campaign
                 stage.QueueFree();
             }
             bool slipped = IsInstanceValid(stage) && stage.Slipped;
+            if (IsInstanceValid(stage)) turn = stage.Turn;
             Stage = null;
             if (watch) ClearMarkers();
             if (won && slipped) { SlippedPast++; _kid.Post(StoryDraft.WatchSlipped); }

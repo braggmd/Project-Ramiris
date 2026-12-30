@@ -1487,6 +1487,8 @@ public partial class Campaign : Node3D
         await LabRoadIn(g, i);   // story lane 12/10: the road in
         Remiris.Levels.PyreKit.Register();
         var home = _kid.GlobalPosition;
+        if (lab.Id == "dawnlight") await TombStair(g);
+        if (!Alive(g)) return;
         await CoverForBuild(g, "labyrinth " + lab.Id);
         if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth"); return; }
         var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + WorldHome.Lift + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
@@ -1605,6 +1607,20 @@ public partial class Campaign : Node3D
     {
         if (!LabStory.TryGetValue(Labyrinths.All[i].Id, out var st)) return;
         foreach (var id in st.In) if (Alive(g)) await Scene(g, id, "");
+    }
+    public const string TombStairFight = "enc_5_01";
+    /// <summary>12/30: the temple stair, fought before the tomb's door. It was written for this road and never played, because
+    /// a labyrinth quest skips its encounters. Played once: a save made in the tomb does not come back to it.</summary>
+    async Task TombStair(int g)
+    {
+        if (!RouteEncountersOn || Encounters.Over(TombStairFight) || Encounters.Get(TombStairFight) is not { } d) return;
+        GoTo("tomb_stair");
+        for (int i = 0; i < 12 && Alive(g); i++) await Frame();   // the new floor and walls must be in the physics space before the guard is placed
+        if (d.Goal.Length > 0) Say(d.Goal);
+        await StageFight(g, d);
+        if (!Alive(g)) return;
+        Encounters.Report(d.Id, "won");
+        RouteEncountersPlayed++;
     }
     async Task LabWayOut(int g, int i)
     {

@@ -87,6 +87,7 @@ public partial class Campaign
                             var e = Spawn(Remiris.Systems.BountyStage.DefFor(f.Kind), at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Constants.QuestEncounterRing);
                             if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);
                             e.SetMeta("kind", f.Kind);
+                            EnemyCaster.AttachRank(e, f.CastPower, i);   // 12/30: the Reader's adepts cast
                             list.Add(e);
                         }
                     return list.ToArray();

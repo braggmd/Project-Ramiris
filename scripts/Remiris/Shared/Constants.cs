@@ -1215,6 +1215,8 @@ public static class Constants
     public const float FoeThrumShove = 12f;            // PROTOTYPE [GUESS]
     public const float FoeWetTime = 8f;                // PROTOTYPE [GUESS]
     public const float FoeAquaHealShare = 0.12f;       // PROTOTYPE [GUESS]: share of max health an Aqua cast gives back to each ally
+    public const float FoeRankCastFirst = 0.8f, FoeRankCastGap = 1.6f, FoeRankCastStandOff = 7f;   // PROTOTYPE s: an encounter's casters open one after another (12/30)
+    public const float RimebackFrostPosture = 0.5f;    // PROTOTYPE x posture into a frosted Rimeback's front, when it has a bar (12/30)
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----

@@ -346,9 +346,9 @@ public partial class CoreLoopTest
             var act5 = QuestData.LoadRoute(Campaign.Act5Route, new List<string>());
             // Act 5: the accounts, the tomb opens and is walked, the gate, then Cassius's words and his fight at the core
             bool act5Run = act5 != null && sawAct5 && c5.QuestOrder.Where(act5.Quests.Contains).SequenceEqual(act5.Quests.Where(c5.QuestOrder.Contains))
-                && StoryFlags.Has("scene.a5_accounts") && StoryFlags.Has(Labyrinths.Prefix + "tomb_open") && Labyrinths.Cleared("dawnlight")
+                && StoryFlags.Has("scene.a5_accounts") && StoryFlags.Has(Labyrinths.Prefix + "tomb_open") && Labyrinths.Cleared("dawnlight") && Encounters.Over(Campaign.TombStairFight)   // 12/30: the stair is fought on the way to the tomb
                 && StoryFlags.Has("scene.a5_cassius") && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && QuestLog.State("q_main_sc_5_02") == "done";
-            string act5Why = $"accounts={StoryFlags.Has("scene.a5_accounts")} tomb={StoryFlags.Has(Labyrinths.Prefix + "tomb_open")} dawn={Labyrinths.Cleared("dawnlight")} words={StoryFlags.Has("scene.a5_cassius")} cassius={StoryFlags.Has(Campaign.FlagPriestDead + "cassius")} s52={QuestLog.State("q_main_sc_5_02")}";
+            string act5Why = $"accounts={StoryFlags.Has("scene.a5_accounts")} tomb={StoryFlags.Has(Labyrinths.Prefix + "tomb_open")} dawn={Labyrinths.Cleared("dawnlight")} stair={Encounters.Over(Campaign.TombStairFight)} words={StoryFlags.Has("scene.a5_cassius")} cassius={StoryFlags.Has(Campaign.FlagPriestDead + "cassius")} s52={QuestLog.State("q_main_sc_5_02")}";
             bool handed = c5.Chapter == "end" && !Remiris.Systems.QuestCampaign.Enabled && !Remiris.UI.RemirisHud.HideVitals && StoryFlags.Has("quest.main_sc_1_12.done");
             // the headless act check plays on through the ending chapter to the credits
             for (int i = 0; i < 20000 && !c5.Finished; i++)
