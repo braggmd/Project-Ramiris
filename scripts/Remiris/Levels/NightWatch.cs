@@ -36,14 +36,14 @@ public partial class NightWatch : Node3D
         public readonly List<Guard> Guards = new();
         public Doing Now = Doing.Round;
         public Vector3 Goal;
-        public float Notice, Unseen, SeenAgo = 99f, Look, NoiseWait;
-        public bool Sees, Hunted;
+        public float Notice, Called, Unseen, SeenAgo = 99f, Look, NoiseWait;
+        public bool Sees, Hunted, Steps;   // Steps: it is the player's own feet they turned for
         public int Going;           // who walks to a noise
         public int Empty; public int EmptyNight = -99;
         public IEnumerable<Guard> Up => Guards.Where(g => NightWatch.Up(g.E));
         public bool Dark => !Guards.Any(g => g.Lit && NightWatch.Up(g.E));
     }
-    public sealed class Bell { public string District = ""; public int Index; public Vector3 At; public Node3D Root, Rope; public float Swing; }
+    public sealed class Bell { public string District = ""; public int Index; public Vector3 At; public Node3D Root, Rope; public float Swing; public Vector3 Heap; public readonly List<RockPickup> Stones = new(); public int StonesNight = -99; }
 
     public readonly List<Patrol> Patrols = new();
     public readonly List<Bell> Bells = new();
@@ -137,7 +137,11 @@ public partial class NightWatch : Node3D
         var rope = new Node3D { Name = "Rope" };
         swing.AddChild(rope);
         Part(rope, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 1.3f, RadialSegments = 4 }, new Vector3(0f, -1f, 0f), _rope);
-        return new Bell { District = d, Index = i, At = at, Root = root, Rope = rope };
+        var bell = new Bell { District = d, Index = i, At = at, Root = root, Rope = rope };
+        // loose cobbles a few steps along: something to throw, for whoever thinks of it
+        var along = to.Normalized().Cross(Vector3.Up);
+        foreach (float o in new[] { 4f, -4f, 6f, -6f, 8f, -8f }) if (!Campaign.StreetBlocked(at + along * o + Vector3.Up * 0.1f, 0.5f)) { bell.Heap = Campaign.GroundUnder(at + along * o + Vector3.Up * 2f, 6f); break; }
+        return bell;
     }
 
     // ------------------------------------------------------------------ the tick
@@ -173,6 +177,10 @@ public partial class NightWatch : Node3D
         near.p.At = Mathf.Clamp(near.t + 12f, 6f, near.p.Len - 6f); near.p.Back = true;
         StepOut(near.p);
     }
+
+    /// <summary>Test tooling (Debug/NightBot): send a patrol out where its point stands, or take its bodies away.</summary>
+    public void DebugStepOut(Patrol p) => StepOut(p);
+    public void DebugFree(Patrol p) { Free(p); p.NoiseWait = 0f; p.Empty = 0; _letBe = 0f; }
 
     void CurfewBell()
     {
@@ -224,6 +232,12 @@ public partial class NightWatch : Node3D
             }
         }
         if (p.Hunted || busy) { if (busy) { p.Notice = 0f; if (p.Now != Doing.Round) Home(p); } return; }
+        if (look && on && !p.Sees && p.Now == Doing.Round && p.NoiseWait <= 0f && _letBe <= 0f && Mathf.Abs(me.Y - lead.E.GlobalPosition.Y) < Constants.NightRoof && gap <= P.NoiseRadius * Weather.HearMultAt(me))
+        {   // feet running up behind them: one turns round to look
+            var ear = Nearest(p, me);
+            p.NoiseWait = 3f; p.Now = Doing.Looking; p.Look = 1.5f; p.Goal = me; p.Going = p.Guards.IndexOf(ear); p.Steps = true;
+            Speak(ear, NightRules.Say("noise"));
+        }
         switch (p.Now)
         {
             case Doing.Stopping: StopTick(p, d, me); break;
@@ -236,9 +250,9 @@ public partial class NightWatch : Node3D
         // out late, or somebody a guard should have a word with
         bool wanted = LawDriver.Wanted == 1;
         if (p.Now == Doing.Stopping || !on || (_letBe > 0f && !wanted)) { p.Notice = 0f; return; }
-        if (p.Sees) p.Notice += d / Constants.NightNoticeSeconds * (gap < 8f ? 2f : 1f); else p.Notice = Mathf.Max(0f, p.Notice - d * 0.5f);
+        if (p.Sees) p.Notice += d / (P.Movement.IsCrouching ? Constants.NightNoticeLow : Constants.NightNoticeSeconds) * (gap < 8f ? 2f : 1f); else p.Notice = Mathf.Max(0f, p.Notice - d * 0.5f);
         if (p.Notice < 1f) return;
-        p.Notice = 0f; p.Now = Doing.Stopping; p.Goal = me; p.Unseen = 0f;
+        p.Notice = p.Called = 0f; p.Now = Doing.Stopping; p.Goal = me; p.Unseen = 0f;
         Speak(Nearest(p, me), NightRules.Say("seen"));
         StoryFlags.Set("night.met");
     }
@@ -249,6 +263,7 @@ public partial class NightWatch : Node3D
 
     void StopTick(Patrol p, float d, Vector3 me)
     {
+        p.Called += d;
         if (p.Sees) { p.Goal = me; p.Unseen = 0f; } else p.Unseen += d;
         var g = Nearest(p, p.Goal);
         bool runs = Flat(P.Velocity).Length() > 4.5f;
@@ -260,7 +275,7 @@ public partial class NightWatch : Node3D
             o.E.RunTo(p.Goal + off);
         }
         var to = me - g.E.GlobalPosition;
-        if (p.Sees && Flat(to).Length() <= Constants.NightStopReach && Mathf.Abs(to.Y) < 2f) { Halt(p, g); return; }
+        if (p.Sees && p.Called >= Constants.NightGrace && Flat(to).Length() <= Constants.NightStopReach && Mathf.Abs(to.Y) < 2f) { Halt(p, g); return; }
         if (p.Unseen > Constants.NightLoseSeconds) GaveUp(p, me);
     }
 
@@ -287,6 +302,7 @@ public partial class NightWatch : Node3D
         Lost++;
         var g = Nearest(p, p.Goal);
         NightRules.Saw(p.District, me.Y - g.E.GlobalPosition.Y > Constants.NightRoof ? "roof" : "slip");
+        if (p.Now == Doing.Stopping) NightRules.Ran();
         Speak(g, NightRules.Say("lost"));
         p.Now = Doing.Looking; p.Look = 6f; p.Going = -1;
     }
@@ -304,7 +320,7 @@ public partial class NightWatch : Node3D
         }
         p.Look -= there ? d : d * 0.25f;   // they give up on a place they can't get to
         if (p.Look > 0f) return;
-        if (p.Going >= 0)
+        if (p.Going >= 0 && !p.Steps)
         {
             Speak(Nearest(p, p.Goal), NightRules.Say("nothing"));
             if (p.EmptyNight != NightRules.Night) { p.EmptyNight = NightRules.Night; p.Empty = 0; }
@@ -323,10 +339,25 @@ public partial class NightWatch : Node3D
         var e = g.E;
         if (e.Target?.Body == null || e.State is AiState.Stunned or AiState.Staggered) return false;
         if (Flat(me - e.GlobalPosition).Length() > e.Def.SightRange + 2f) return false;
+        if (p.Now == Doing.Looking && p.Going >= 0 && !p.Steps && Flat(p.Goal - e.GlobalPosition) is var look && look.Length() > 1f
+            && Flat(me - e.GlobalPosition).Length() > e.Def.NearSense && Mathf.RadToDeg(look.AngleTo(Flat(me - e.GlobalPosition))) > Constants.NightNoiseCone) return false;   // a noise has their eyes, both of them
         bool lit = StealthWorld.Lit(me, GetTree());
         if (me.Y - e.GlobalPosition.Y > Constants.NightRoof && !lit && !NightRules.Knows(p.District, "roof")) return false;
-        if (!e.Sense.CanSee(e.Def, e, e.Eye, e.Forward, e.Target, out float dist)) return false;
+        if (!e.Sense.CanSee(e.Def, e, e.Eye, e.Forward, e.Target, out float dist) && !(e.Sense.Blocked is "prone" or "dark" && !p.Dark && ByLantern(e, dist))) return false;
         return !p.Dark || lit || dist <= Constants.NightDarkSight;
+    }
+
+    /// <summary>A lit lantern held up: somebody keeping low in the open is made out by it, in front of them and with nothing in between.</summary>
+    static bool ByLantern(EnemyAI e, float dist)
+    {
+        var at = e.Target.SensePoint; var to = at - e.Eye;
+        if (dist > Constants.NightLampSight || e.Target.Hidden || StealthWorld.Shrouded(e.Target.Body.GlobalPosition)) return false;
+        if (Mathf.RadToDeg(Flat(e.Forward).AngleTo(Flat(to))) > e.Def.SightHalfAngleDeg) return false;
+        if (FrostMist.BlocksSight(e.Eye, at) || Detection.MistBlocks(e.Eye, at) || Perception.SightVeil?.Invoke(e.Eye, at) == true) return false;
+        using var ray = PhysicsRayQueryParameters3D.Create(e.Eye, at);
+        ray.Exclude = new Godot.Collections.Array<Rid> { e.GetRid() };
+        var hit = e.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        return hit.Count == 0 || hit["collider"].AsGodotObject() is Node n && (n == e.Target.Body || n.IsInGroup("enemy"));
     }
 
     /// <summary>Somebody of the watch sees this spot now: a crime done there is told at once (Story/Law).</summary>
@@ -438,7 +469,7 @@ public partial class NightWatch : Node3D
             if (p.Now != Doing.Round || p.NoiseWait > 0f || p.Hunted || !p.Up.Any() || NightRules.Knows(p.District, "noise")) continue;
             var g = Nearest(p, n.At);
             if (Flat(g.E.GlobalPosition - n.At).Length() > n.Radius * 1.5f || Mathf.Abs(g.E.GlobalPosition.Y - n.At.Y) > 8f) continue;
-            p.NoiseWait = Constants.NightNoiseGap; p.Now = Doing.Looking; p.Look = 4f; p.Goal = n.At with { Y = g.E.GlobalPosition.Y }; p.Going = p.Guards.IndexOf(g);
+            p.Steps = false; p.NoiseWait = Constants.NightNoiseGap; p.Now = Doing.Looking; p.Look = Constants.NightNoiseLook; p.Goal = n.At with { Y = g.E.GlobalPosition.Y }; p.Going = p.Guards.IndexOf(g);
             Speak(g, NightRules.Say("noise"));
         }
     }
@@ -468,7 +499,7 @@ public partial class NightWatch : Node3D
         foreach (var b in Bells)
         {
             if (b.Swing > 0f) { b.Swing -= d; (b.Rope.GetParent() as Node3D).Rotation = new Vector3(0f, 0f, Mathf.Sin(b.Swing * 14f) * 0.35f * Mathf.Min(1f, b.Swing)); }
-            if (_slow <= 0f) b.Rope.Visible = !NightRules.BellCut(b.District, b.Index);
+            if (_slow <= 0f) { b.Rope.Visible = !NightRules.BellCut(b.District, b.Index); Heap(b, me); }
         }
         if (_slow <= 0f) _slow = 0.5f;
         BellPrompt = "";
@@ -481,6 +512,23 @@ public partial class NightWatch : Node3D
         BellPrompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)}  Cut the bell rope";
         P.Hud?.SetRingPrompt(BellPrompt);
         if (InputMap.HasAction(InputActions.Use) && Input.IsActionJustPressed(InputActions.Use)) CutNow(near);
+    }
+
+    /// <summary>The cobbles by a bell: there while the player is near, picked up like any loose stone, and back the next night.</summary>
+    void Heap(Bell b, Vector3 me)
+    {
+        if (b.Heap == Vector3.Zero) return;
+        bool near = Flat(b.Heap - me).Length() < 40f;
+        b.Stones.RemoveAll(s => !IsInstanceValid(s) || s.Taken);
+        if (!near) { if (b.Stones.Count > 0) { foreach (var s in b.Stones) s.QueueFree(); b.Stones.Clear(); b.StonesNight = -99; } return; }
+        if (b.StonesNight == NightRules.Night) return;
+        b.StonesNight = NightRules.Night;
+        for (int i = b.Stones.Count; i < Constants.NightStones; i++)
+        {
+            var s = RockPickup.Make(Vector3.Zero, b.Index * 7 + i);
+            AddChild(s); s.GlobalPosition = b.Heap + new Vector3(Mathf.Cos(i * 2.1f), 0f, Mathf.Sin(i * 2.1f)) * 0.28f;
+            b.Stones.Add(s);
+        }
     }
 
     public void CutNow(Bell b)

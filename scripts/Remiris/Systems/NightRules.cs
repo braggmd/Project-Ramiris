@@ -13,7 +13,8 @@ namespace Remiris.Systems;
 /// <summary>[DRAFT - Claude] 12/30. The rules of the city's night, as pure rules (the bodies are Levels/NightWatch.cs, the
 /// witnesses' run Story/LawWitness.cs). Data and every line: data/law/night_watch.json. They are fixed and written down in the
 /// journal, so a player who knows them can break them:
-///   Curfew: from ten to five the watch stops whoever it sees. First stop of a night: a warning. After that a fine. A
+///   Curfew: from ten to five the watch stops whoever it sees. First stop of a night: a warning. After that a fine. Getting
+///   away from a guard who has called spends the warning (Ran). A
 ///   district that likes the player waves them on. Nobody is attacked for being out late.
 ///   Habits: what a guard SAW the player do to get away is learnt at dawn and answered for
 ///   <see cref="Constants.NightHabitDays"/> nights in that district (two lanterns, no more chasing noises, a third guard, eyes
@@ -85,6 +86,9 @@ public static class NightRules
         LawDriver.Report("curfew", district, CityClock.Day);
         return (Stop.Fined, Constants.NightFine);
     }
+
+    /// <summary>Called to stand, and gone: that was tonight's warning. Whoever they stop next pays.</summary>
+    public static void Ran() { if (StopsTonight == 0) StopsTonight = 1; }
 
     // ------------------------------------------------------------------ what the watch learns
     static string SeenKey(string d, string h) => $"night.seen.{d}.{h}";
