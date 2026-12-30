@@ -78,6 +78,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.Exists(args, a => a == "--foes-clip")) { await FoesClip(); GetTree().Quit(); return; }   // v9 foe rework
         if (System.Array.IndexOf(args, "--body-sheet") >= 0) { await BodySheet(); GetTree().Quit(); return; }   // 12/13 rigged player body
         if (System.Array.IndexOf(args, "--build-sheet") >= 0) { await BuildSheet(); GetTree().Quit(); return; }   // 12/29: body variety
+        if (System.Array.IndexOf(args, "--kin-sheet") >= 0) { await KinSheet(); GetTree().Quit(); return; }   // 12/30: the Warrenkin, and the GPU street crowd up close
         if (System.Array.IndexOf(args, "--street-sheet") >= 0) { await StreetSheet(); GetTree().Quit(); return; }   // 12/13: the crowd on the new body system
         if (System.Array.IndexOf(args, "--cast-sheet") >= 0) { await CastSheet(); GetTree().Quit(); return; }   // 12/13: the cast on the rigged body
         if (System.Array.IndexOf(args, "--flame-sheet") >= 0) { await FlameSheet(); GetTree().Quit(); return; }   // 12/13 lane C: the Flame armor

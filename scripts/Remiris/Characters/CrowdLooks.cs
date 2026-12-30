@@ -48,6 +48,7 @@ public static class CrowdLooks
         "busker" => "busker",
         "fence" => "fence",
         "guard" => "guard",
+        "warrenkin" => "kin", "warrenkin_hidden" => "kinhood",   // the hidden people of the far south-east, at home and in the city
         "flame" => "flame",
         "farmer" or "settler" or "carter" or "stable_hand" => "farm",
         _ => "trader",
@@ -69,6 +70,8 @@ public static class CrowdLooks
         ["old_castle_town"] = new[] { new[] { "#4A3A2E", "#D0C4A8", "#2E2A26", "#6A2A2A" } },
         ["outskirts"] = new[] { new[] { "#5A5A3A", "#C0B090", "#4A4232", "#7A5A3A" }, new[] { "#6A5A44", "#B8A888", "#4A4034", "#5A6A3A" } },
     };
+    // undyed felt, moss, and the grey of old snow
+    static readonly string[][] Warren = { new[] { "#7A6E5C", "#A89C84", "#4E463A", "#6A7A5A" }, new[] { "#5E6456", "#A09880", "#46423A", "#8A6A4A" }, new[] { "#8C877E", "#B0A690", "#4A4640", "#5A6A74" } };
     static readonly string[][] Rural = { new[] { "#6A6040", "#C8B890", "#4A4232", "#7A5A3A" }, new[] { "#5A6A44", "#C0B090", "#4A4034", "#8A6A3A" } };
     static readonly Color[] Skins = { new("#F0D2BA"), new("#E8C4A6"), new("#DBB08E"), new("#C99A74"), new("#A8785A"), new("#8A5E44"), new("#6E4632") };
     static readonly Color[] HairCols = { new("#1A1410"), new("#2E2018"), new("#4A3020"), new("#6A4A2A"), new("#8A6A44"), new("#B89A6A"), new("#7A3A22") };
@@ -87,11 +90,14 @@ public static class CrowdLooks
         var w = new RandomNumberGenerator { Seed = (ulong)((uint)seed * 2654435761u + 7) };
         var p = new Person { Class = cls };
         p.Woman = cls switch { "guard" => r.Randf() < 0.25f, "porter" or "smith" => r.Randf() < 0.15f, "servant" => r.Randf() < 0.6f, _ => r.Randf() < 0.45f };
+        if (cls == "kin") p.Woman = variant % 2 == 1;
         if (woman is { } wm) p.Woman = wm;   // a named person: who they are is known
         float age = r.Randf();
         p.Old = cls is not "guard" and not "runner" and not "flame" && age < 0.2f;
+        if (cls == "kin") p.Old = variant >= 4;   // two of the six are elders
         p.Young = !p.Old && age > 0.75f;
-        var pal = (Palettes.TryGetValue(district, out var ps) ? ps : Rural)[r.RandiRange(0, (Palettes.TryGetValue(district, out var ps2) ? ps2 : Rural).Length - 1)];
+        if (cls == "kin") district = "warren";
+        var pal = cls == "kin" ? Warren[r.RandiRange(0, Warren.Length - 1)] : (Palettes.TryGetValue(district, out var ps) ? ps : Rural)[r.RandiRange(0, (Palettes.TryGetValue(district, out var ps2) ? ps2 : Rural).Length - 1)];
         Color coat = new(pal[0]), shirt = new(pal[1]), pants = new(pal[2]), accent = new(pal[3]);
         // nudge each colour a little so two of a kind are not twins
         Color Nudge(Color c) => c.Lightened(r.RandfRange(-0.06f, 0.08f));
@@ -114,6 +120,8 @@ public static class CrowdLooks
             case "servant": look.Coat = new Color("#2A2A2E"); look.Shirt = new Color("#E8E2D4"); break;
             case "guard": look.Shirt = new Color("#5E6066"); look.Pants = new Color("#2A2A30"); look.Coat = null; look.HairStyle = "cropped"; break;
             case "beggar": look.Shirt = shirt.Darkened(0.2f); look.Barefoot = r.Randf() < 0.5f; break;
+            case "kin": look.Coat = coat; look.Eyes = new Color("#20140E"); look.EyeScale = 1.22f; break;
+            case "kinhood": look.Shirt = shirt.Darkened(0.3f); look.Eyes = new Color("#20140E"); look.EyeScale = 1.15f; look.Skirt = null; look.Beard = null; break;
             case "busker": look.Coat = accent.Lightened(0.1f); break;
         }
         if (cls == "flame")
@@ -138,12 +146,13 @@ public static class CrowdLooks
         {
             x.Waist *= 1f + girth; x.Chest *= 1f + girth * 0.5f;
             if (p.Old) { x.Limb *= 0.93f; x.NeckLen *= 0.9f; }
+            if (cls is "kin" or "kinhood") { x.Boot *= 1.22f; x.Thigh *= 1.14f; x.LegLen *= 1.03f; }   // strong legs, long feet
             if (p.Young) { x.Head *= 1.03f; x.Waist *= 0.96f; }
         });
         look.CrowdKey = $"{job}|{district}|{variant}" + (woman is { } kw ? kw ? "|w" : "|m" : "");
         p.Look = look;
         // height and walk: the whole seed
-        p.Height = (p.Woman ? w.RandfRange(1.58f, 1.7f) : w.RandfRange(1.7f, 1.83f)) + type.Taller - (p.Old ? 0.04f : 0f);
+        p.Height = (p.Woman ? w.RandfRange(1.58f, 1.7f) : w.RandfRange(1.7f, 1.83f)) + type.Taller - (p.Old ? 0.04f : 0f) - (cls is "kin" or "kinhood" ? 0.09f : 0f);
         p.Speed = (p.Old ? w.RandfRange(0.85f, 1.1f) : cls == "runner" ? w.RandfRange(1.7f, 2.1f) : w.RandfRange(1.2f, 1.55f)) * type.Pace;
         p.Speed = Mathf.Max(p.Speed, 0.78f);
         p.Stride = w.RandfRange(0.92f, 1.08f) * (p.Woman ? 0.94f : 1f) * (p.Old ? 0.85f : 1f) * type.Stride;
@@ -165,7 +174,7 @@ public static class CrowdLooks
         {
             "noble" => w.Randf() < 0.5f ? "HR_EM_nod" : "HR_loco_idle",
             "scholar" or "clerk" => "HR_ID_browse",
-            "beggar" => w.Randf() < 0.5f ? "HR_ID_warm_hands" : "HR_ID_shelter",
+            "beggar" or "kinhood" => w.Randf() < 0.5f ? "HR_ID_warm_hands" : "HR_ID_shelter",
             "fence" or "busker" or "guard" => w.Randf() < 0.5f ? "HR_ID_lean_wait" : "HR_loco_idle",
             "trader" => "HR_ID_browse",
             _ => w.Randf() < 0.3f ? "HR_ID_lean_wait" : w.Randf() < 0.5f ? "HR_EM_shrug" : "HR_loco_idle",
@@ -194,6 +203,7 @@ public static class CrowdLooks
         LabourMen = { Burly, Stocky, Lanky, Heavyset, Plain, Fit }, LabourWomen = { Strong, Matron, Willow, Strong, Curvy, Slight },
         GuardMen = { Plain, Burly, Fit, Stocky, Lanky, Heavyset }, GuardWomen = { Strong, Willow, Strong, Slight, Curvy, Strong },
         QuickMen = { Fit, Lanky, Gaunt, Fit, Stocky, Lanky }, QuickWomen = { Slight, Willow, Strong, Slight, Curvy, Willow },
+        KinMen = { Fit, Slight, Gaunt, Fit, Slight, Plain }, KinWomen = { Slight, Willow, Thin, Slight, Strong, Curvy },
         PoorMen = { Gaunt, Lanky, Plain, Gaunt, Stocky, Gaunt }, PoorWomen = { Thin, Slight, Matron, Thin, Willow, Slight },
         RichMen = { Stout, Lanky, Heavyset, Plain, Stout, Fit }, RichWomen = { Matron, Willow, Curvy, Slight, Matron, Willow };
 
@@ -205,6 +215,7 @@ public static class CrowdLooks
             "porter" or "smith" or "farm" => woman ? LabourWomen : LabourMen,
             "guard" => woman ? GuardWomen : GuardMen,
             "runner" or "flame" => woman ? QuickWomen : QuickMen,
+            "kin" or "kinhood" => woman ? KinWomen : KinMen,
             "beggar" or "sweeper" => woman ? PoorWomen : PoorMen,
             "noble" => woman ? RichWomen : RichMen,
             _ => woman ? TownWomen : TownMen,

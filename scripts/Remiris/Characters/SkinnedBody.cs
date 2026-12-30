@@ -192,6 +192,22 @@ public partial class SkinnedBody : Node3D
         });
         return false;
     }
+    /// <summary>12/30: this person-kind's shared mesh (Art/StreetCrowd packs it for the GPU crowd); built here if no worker has.</summary>
+    public static ArrayMesh CrowdMeshOf(HumanRig.Look look, BodyShape shape)
+    {
+        string key = look.CrowdKey + "|" + shape.Id;
+        lock (_crowdLock) if (_crowdMeshes.TryGetValue(key, out var hit)) return hit.mesh;
+        CrowdMats();
+        var tmp = new SkinnedBody { Name = "SkinnedBody", Shape = shape, _crowd = true };
+        tmp._off = RestOffsets(shape);
+        tmp.BuildSkeleton();
+        tmp.BuildMesh(look, null);
+        var m = NoCrowdLods ? (ArrayMesh)tmp.Mesh.Mesh : WithLods((ArrayMesh)tmp.Mesh.Mesh);
+        Keep(key, (m, tmp.Mesh.Skin, tmp.VertexCount));
+        tmp.Free();
+        return m;
+    }
+    public static int BoneCount => BoneNames.Length;
     static readonly HashSet<string> _crowdFailed = new();
     /// <summary>Crowd meshes built on worker threads (tests).</summary>
     public static int CrowdAsyncBuilds;
@@ -1227,6 +1243,39 @@ public partial class SkinnedBody : Node3D
             for (int i = 0; i < rings.Length; i++) rs[i] = R(HeadAt(0f, rings[i].y, 0.004f), rings[i].rx * hs, rings[i].rz * hs, rings[i].rz * hs, BHead);
             Loft(m, rs, 18, false, capTop);
         }
+        // two long ears from high on the sides, back and down behind the head; the hollow turned out and forward
+        void KinEars(Surf fur, Surf inner)
+        {
+            static (Vector3 at, float half)[] Smooth((Vector3 at, float half)[] p, int per)
+            {
+                var l = new List<(Vector3, float)>();
+                for (int i = 0; i + 1 < p.Length; i++)
+                    for (int k = 0; k < per; k++)
+                    {
+                        var a = p[Mathf.Max(i - 1, 0)]; var b = p[i]; var c = p[i + 1]; var e = p[Mathf.Min(i + 2, p.Length - 1)]; float t = k / (float)per;
+                        l.Add((b.at.CubicInterpolate(c.at, a.at, e.at, t), Mathf.CubicInterpolate(b.half, c.half, a.half, e.half, t)));
+                    }
+                l.Add(p[^1]);
+                return l.ToArray();
+            }
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var path = new (Vector3 at, float half)[] { (new(0.066f, 0.142f, 0.0f), 0.014f), (new(0.09f, 0.166f, 0.035f), 0.023f), (new(0.108f, 0.158f, 0.085f), 0.031f), (new(0.12f, 0.115f, 0.128f), 0.034f), (new(0.126f, 0.05f, 0.15f), 0.03f), (new(0.126f, -0.012f, 0.152f), 0.018f), (new(0.124f, -0.045f, 0.148f), 0.004f) };
+                path = Smooth(path, 3);
+                var o = new Ring[path.Length]; var n = new Ring[path.Length - 1];
+                for (int i = 0; i < path.Length; i++)
+                {
+                    var go = (path[Mathf.Min(i + 1, path.Length - 1)].at - path[Mathf.Max(i - 1, 0)].at).Normalized();
+                    var side = new Vector3(0.86f, 0.1f, -0.5f);   // the way the hollow faces
+                    side = (side - go * side.Dot(go)).Normalized(); var wide = go.Cross(side).Normalized();
+                    Vector3 M(Vector3 v) => new(v.X * s, v.Y, v.Z);
+                    var c = path[i].at; float h = path[i].half * hs;
+                    o[i] = new Ring { C = headAt + M(c) * hs, A = M(wide), Bx = M(side), Ra = h, Rneg = h * 0.34f, Rpos = h * 0.2f, B0 = BHead, B1 = BHead };
+                    if (i < n.Length) n[i] = new Ring { C = headAt + (M(c) + M(side) * path[i].half * 0.16f) * hs, A = M(wide), Bx = M(side), Ra = h * (i == 0 ? 0.3f : 0.62f), Rneg = h * 0.05f, Rpos = h * 0.1f, B0 = BHead, B1 = BHead };
+                }
+                Loft(fur, o, 12); Loft(inner, n, 10);
+            }
+        }
         void FlatCap(Surf m)
         {
             HeadLoft(m, new[] { (0.155f, 0.124f, 0.13f), (0.205f, 0.13f, 0.136f), (0.235f, 0.08f, 0.09f) }, true);
@@ -1578,6 +1627,26 @@ public partial class SkinnedBody : Node3D
                 if (look.Skirt != null) Kerchief(T(new Color("#8A4A3A").Lerp(look.Pants ?? Colors.Gray, 0.3f))); else FlatCap(T(new Color("#3A3430")));
                 Loft(basket, new[] { R(new(-ShoulderHalfW - 0.05f, 0.98f, -0.05f), 0.08f, 0.06f, 0.06f, BLowerArmL), R(new(-ShoulderHalfW - 0.05f, 1.06f, -0.05f), 0.1f, 0.075f, 0.075f, BLowerArmL) }, 12, true, false);
                 break;
+            }
+            case "f_kin":
+            {   // the Warrenkin at home (12/30, Claude DRAFT): people, changed a little. Long ears laid back through the hair,
+                // a felt coat to the knee with a broad collar and the hood down, wrapped shins, long feet (their BodyShape)
+                var felt = T(look.Coat ?? new Color("#7A6E5C")); var edge = T((look.Coat ?? new Color("#7A6E5C")).Darkened(0.3f)); var wrapC = T(new Color("#B0A284")); var cord = T(new Color("#4A3A2A")); var bone = T(new Color("#D8CDB4"));
+                if (look.Skirt is Color sk) { Skirt(T(sk), 0.3f, 0.07f); Skirt(felt, 0.62f, 0.09f, 0.08f, Mathf.Pi - 0.3f, 0.95f, 0.014f); }
+                else Skirt(felt, 0.5f, 0.055f, 0.06f, Mathf.Pi - 0.4f, 0.95f, 0.012f);
+                Mantle(felt, 0.12f, 0.028f); Mantle(edge, 0.135f, 0.023f);
+                Box(cord, new(-0.13f * hp, 0.9f, -0.1f * hp - 0.01f), new(0.035f, 0.045f, 0.022f), BHips);
+                Box(bone, new(0f, 1.46f, -0.16f * ch - 0.03f), new(0.022f, 0.006f, 0.006f), BChest);   // the toggle
+                Loft(felt, new[] { R(new(0, 1.42f, 0.13f * ch), 0.07f, 0.02f, 0.03f, BChest), R(new(0, 1.49f, 0.11f), 0.12f, 0.03f, 0.055f, BChest), R(new(0, 1.55f, 0.075f), 0.115f, 0.03f, 0.04f, BChest, BNeck, 0.4f) }, 14);
+                foreach (var s in new[] { -1f, 1f }) { Shin(wrapC, s, 0.46f, 0.15f, 0.07f); for (int i = 0; i < 3; i++) Shin(cord, s, 0.4f - i * 0.1f, 0.388f - i * 0.1f, 0.0735f - i * 0.003f); Forearm(edge, s, 1.02f, 0.95f, 0.054f, 0.057f); }
+                var fur = (look.Hair ?? new Color("#4A3020")).Lerp(look.Skin ?? new Color("#DBB08E"), 0.3f); var inner = (look.Skin ?? new Color("#DBB08E")).Lerp(new Color("#B0605A"), 0.18f);
+                KinEars(T(fur), T(inner));
+                break;
+            }
+            case "f_kinhood":
+            {   // one of them in the city: the poor's hooded cloak, and a cloth over the face to the eyes. No ears to be seen
+                HeadLoft(T((look.Shirt ?? new Color("#6A5E48")).Darkened(0.32f)), new[] { (-0.03f, 0.07f, 0.082f), (0.02f, 0.084f, 0.103f), (0.07f, 0.092f, 0.117f), (0.088f, 0.088f, 0.112f) });
+                goto case "f_beggar";
             }
             case "f_beggar":
             {   // Dustveil and the Warrenrow: a ragged hooded cloak, patched, a torn hem

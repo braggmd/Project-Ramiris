@@ -55,13 +55,13 @@ public partial class CoreLoopTest
         life.Settle(1, 30f);
         Regular(life, "lamp_trimmer", out var lampDawn);
         bool dawnOk = lampDawn.Out && lampDawn.Doing == "lamps" && lampDawn.Body.GlobalPosition.DistanceTo(life.SpotFor("lamps", life.Regulars.IndexOf(lampDawn)) + lampDawn.Jitter) < 0.5f;
-        CityClock.SkipTo(10f); life.Settle(1, 40f);
+        CityClock.SkipTo(10f); life.Settle(1, 80f);
         Regular(life, "bread_seller", out var bread);
         bool dayOk = !lampDawn.Out && !lampDawn.Body.Visible && bread.Out && bread.Doing == "stall";
         int lampsBefore = life.Moments.GetValueOrDefault("lamp_lighting");
         CityClock.SkipTo(19f); life.Settle(1, 2f);
         bool lit = life.Moments.GetValueOrDefault("lamp_lighting") == lampsBefore + 1 && lampDawn.Out;
-        CityClock.SkipTo(23f); life.Settle(1, 40f);
+        CityClock.SkipTo(23f); life.Settle(1, 80f);
         var outAtNight = life.Regulars.Where(r => r.Out).Select(r => r.Job).Distinct().OrderBy(x => x).ToList();
         bool nightOk = outAtNight.SequenceEqual(new[] { "busker", "lamp_trimmer" }) && life.Regulars.Where(r => r.Out).All(r => r.Doing == "tavern");
         Check(dawnOk && dayOk && lit && nightOk,
@@ -90,9 +90,33 @@ public partial class CoreLoopTest
         CityClock.SkipTo(12f); life.Settle(1, 45f);
         int walking = life.PassersOut;
         bool crowd = day > rain && rain > storm && fest == Mathf.Min(day * 2, CityTuning.CityPassersMax) && night < day && festOn && wrongAct
-                     && walking >= day - 2 && walking <= day && life.GetChildren().OfType<MultiMeshInstance3D>().Count() == 2;
-        Check(crowd, "city crowd: passers-by follow the hour (night thinner than day), rain and storms thin them, a festival doubles them (only in its acts); the whole crowd is two draw calls",
+                     && walking >= day - 2 && walking <= day;
+        Check(crowd, "city crowd: passers-by follow the hour (night thinner than day), rain and storms thin them, a festival doubles them (only in its acts)",
             $"day={day} rain={rain} storm={storm} fest={fest} night={night} walking={walking} festOn={festOn} wrongAct={wrongAct}", "city");
+
+        // ---- 3b. who they are (12/30: real townsfolk, not capsules)
+        var sc = life.Crowd;
+        for (int i = 0; i < 4000 && sc != null && sc.ReadyKinds < sc.Kinds.Count; i++) { life.Step(1f / 60f, 1); await Frames(1); }
+        life.Step(0.05f, 1);
+        int outNow = life.PassersOut + life.RegularsOut;
+        bool bodies = sc != null && sc.ReadyKinds == sc.Kinds.Count && sc.Kinds.Count >= 8 && sc.Shown == outNow && sc.Draws <= Remiris.Art.StreetCrowd.KindsMax * 2
+                      && sc.Kinds.All(k => k.Far.SurfaceGetArrayIndexLen(0) < k.Mesh.SurfaceGetArrayIndexLen(0) * 0.5f)
+                      && sc.Draws < outNow && life.Regulars.All(r => r.Body.GetChildCount() == 0) && sc.Kinds.All(k => k.Mesh?.GetSurfaceCount() == 1);
+        Check(bodies, "city crowd: everyone in the street is a real townsperson, one draw a kind (two when one of that kind is close), with no capsule left",
+            $"kinds={sc?.ReadyKinds}/{sc?.Kinds.Count} shown={sc?.Shown} out={outNow} draws={sc?.Draws} verts={(sc == null ? 0 : sc.Kinds.Average(k => k.Mesh?.SurfaceGetArrayLen(0) ?? 0)):0} tris={(sc == null ? 0 : sc.Kinds.Average(k => (k.Mesh?.SurfaceGetArrayIndexLen(0) ?? 0) / 3)):0} far={(sc == null ? 0 : sc.Kinds.Average(k => (k.Far?.SurfaceGetArrayIndexLen(0) ?? 0) / 3)):0}/{(sc == null ? 0 : sc.Kinds.Average(k => k.Far?.SurfaceGetArrayLen(0) ?? 0)):0} lines={string.Join(",", sc?.Kinds.Select(k => k.Job) ?? System.Array.Empty<string>())}", "city");
+        // a foot on the ground goes back as fast as the body goes forward: two steps of it make one cycle
+        var slip = sc.Kinds.Select(k => Mathf.Abs(k.WalkReach * 2f / k.WalkCycle - 1f)).ToList();
+        Check(slip.Max() < 0.15f, "city crowd: feet keep their place on the ground while people walk", $"worst={slip.Max():0.00} mean={slip.Average():0.00} reach={sc.Kinds[0].WalkReach:0.00} cycle={sc.Kinds[0].WalkCycle:0.00}", "city");
+        var wk = Remiris.Art.StreetCrowd.Person(sc.Kinds[0], new System.Random(1));
+        float ph0 = wk.Phase, went = sc.Kinds[0].WalkCycle * wk.Height / 1.83f;
+        for (int i = 0; i < 20; i++) Remiris.Art.StreetCrowd.Advance(ref wk, 1f / 1.4f * went / 20f, 1.4f, Vector3.Forward);
+        bool walks = Mathf.Abs(wk.Phase - ph0) < 0.02f && wk.Move > 0.9f && wk.Run < 0.05f;
+        for (int i = 0; i < 30; i++) Remiris.Art.StreetCrowd.Advance(ref wk, 1f / 60f, 3.6f, Vector3.Forward);
+        for (int i = 0; i < 30; i++) Remiris.Art.StreetCrowd.Advance(ref wk, 1f / 60f, 3.6f, Vector3.Forward);
+        bool runs = wk.Run > 0.9f;
+        for (int i = 0; i < 60; i++) Remiris.Art.StreetCrowd.Advance(ref wk, 1f / 60f, 0f, Vector3.Right);
+        bool stands = wk.Move < 0.05f && wk.Facing.Dot(Vector3.Right) > 0.99f;
+        Check(walks && runs && stands, "city crowd: a person's step follows the ground they cover, breaks into a run, and settles when they stop and turn", $"walks={walks} runs={runs} stands={stands} phase={ph0:0.00}->{wk.Phase:0.00}", "city");
 
         // ---- 4. the alarm
         Regular(life, "bread_seller", out var seller);

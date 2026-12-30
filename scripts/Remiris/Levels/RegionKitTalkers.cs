@@ -26,16 +26,21 @@ public partial class RegionKit
         ("cook", "bread_seller"), ("stall-keeper", "stall_keeper"), ("net-mender", "stall_keeper"), ("mender", "settler"), ("harbourmaster", "clerk"), ("odile pask", "clerk"), ("digger", "dock_porter"), ("carter", "stable_hand"),
         ("gardener", "yard_keeper"), ("grove", "settler"), ("seed-keeper", "settler"), ("healer", "settler"), ("villager", "settler"), ("headwoman", "settler"),
         ("stable hand", "stable_hand"), ("drover", "stable_hand"), ("rider", "stable_hand"), ("singer", "busker"),
-        ("shelter", "beggar"), ("warren", "beggar"), ("pilgrim", "beggar"), ("deserter", "beggar"), ("listener", "beggar"),
+        ("shelter", "beggar"), ("warrenrow", "beggar"), ("pilgrim", "beggar"), ("deserter", "beggar"), ("listener", "beggar"),
     };
-    static readonly string[] TalkerWomen = { "matron", "widow", "mother", "sister", "headwoman" }, TalkerMen = { "son", "brother" }, TalkerKids = { "child" }, Nobody = { "narration", "shard voice", "relay log" };
+    /// <summary>The Warrenkin by name, away from the city. There everyone takes them for people, and one of them hides.</summary>
+    static readonly string[] Kin = { "warren", "listener", "irena", "tobin", "tamsin", "wren", "hobb", "hesper" };
+    static readonly string[] KinPlaces = { "w_warren_falls", "fp_anchor_stone", "rc_road" };
+    static readonly string[] TalkerWomen = { "matron", "widow", "mother", "sister", "headwoman", "irena", "hesper" }, TalkerMen = { "son", "brother", "tobin", "hobb", "tamsin" }, TalkerOld = { "elder", "tamsin", "singer" }, TalkerKids = { "child", "wren" }, Nobody = { "narration", "shard voice", "relay log" };
     public static float TalkerRange = 90f, TalkerKidScale = 0.68f, TalkerTurn = 7f;   // PROTOTYPE
 
     /// <summary>The trade a speaker dresses for. "" = nobody stands there.</summary>
-    public static string TalkerJob(string who, bool city)
+    public static string TalkerJob(string who, bool city, string place = "")
     {
         string w = (who ?? "").ToLowerInvariant();
         if (w.Length == 0 || Nobody.Contains(w)) return "";
+        if (KinPlaces.Contains(place) && Kin.Any(w.Contains)) return "warrenkin";
+        if (city && w is "listener" || w.StartsWith("warrenkin")) return "warrenkin_hidden";
         foreach (var (word, job) in TalkerJobs) if (w.Contains(word)) return job;
         return city ? "yard_keeper" : "settler";
     }
@@ -57,7 +62,7 @@ public partial class RegionKit
     void DressTalker(CsgBox3D post, string who, string place, string id)
     {
         bool city = CityDistricts.ContainsKey(place);
-        string job = TalkerJob(who, city);
+        string job = TalkerJob(who, city, place);
         float feet = GroundUnder(post);
         Node3D look;
         if (job == "")
@@ -74,7 +79,13 @@ public partial class RegionKit
             string w = who.ToLowerInvariant();
             bool? woman = TalkerWomen.Any(w.Contains) ? true : TalkerMen.Any(x => w.Split(' ', '\'').Contains(x)) ? false : null;
             string from = city ? place : "outskirts"; int seed = (int)(id.Hash() & 0x3fffffff);
-            for (int i = 0; woman is { } want && i < 24 && Remiris.Characters.CrowdLooks.For(job, from, seed).Woman != want; i++) seed++;
+            bool? old = job == "warrenkin" ? TalkerOld.Any(w.Contains) : null;   // their elders are old, the others not
+            for (int i = 0; (woman != null || old != null) && i < 24; i++)
+            {
+                var who2 = Remiris.Characters.CrowdLooks.For(job, from, seed);
+                if ((woman is not { } wm || who2.Woman == wm) && (old is not { } od || who2.Old == od)) break;
+                seed++;
+            }
             look = LivingBodies.Folk(job, from, seed);
             if (look == null) return;   // no art unpacked: the post stays
             LivingBodies.Play(look, "idle");

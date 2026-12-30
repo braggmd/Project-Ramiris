@@ -62,7 +62,7 @@ public sealed class BlockShots
                 (eye, look) = _now.id[6..] switch
                 {
                     "gate" => (G(39f, 2.6f, -20f), G(0f, 3f, 0f)), "walk" => (G(-10f, 2f, 40f), G(-46f, 3f, 12f)), "dais" => (G(-13f, 2.4f, 13f), G(4f, 3f, -8f)),
-                    "stalls" => (G(-27f, 2f, 6f), G(-42f, 1.6f, 4f)), "north" => (G(4f, 2f, -20f), G(-14f, 3f, -46f)), "exit" => (G(28f, 1.9f, -14f), G(47f, 4.5f, -27f)), _ => (G(-49f, 8f, 14f), G(10f, 1f, -8f)),
+                    "stalls" => (G(-27f, 2f, 6f), G(-42f, 1.6f, 4f)), "north" => (G(4f, 2f, -20f), G(-14f, 3f, -46f)), "crowd" => (G(-14f, 1.9f, 26f), G(6f, 1.2f, 12f)), "people" => (G(-26f, 1.7f, 12f), G(-10f, 1.1f, 20f)), "exit" => (G(28f, 1.9f, -14f), G(47f, 4.5f, -27f)), _ => (G(-49f, 8f, 14f), G(10f, 1f, -8f)),
                 };
             }
             else if (_now.stage == "old")
