@@ -37,7 +37,7 @@ public partial class WarrenKit
         }
         for (int i = 0; i < VillageFolk; i++)
         {
-            float a = Mathf.Tau * i / VillageFolk + (float)rng.NextDouble() * 0.3f, r = 21f + (float)rng.NextDouble() * 17f;
+            float a = Mathf.Tau * i / VillageFolk + (float)rng.NextDouble() * 0.3f, r = 21.5f + (float)rng.NextDouble() * 6.5f;
             var k = Add(village + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r, Vector3.Forward, i % 4 == 3);
             k.Mid = village; k.A = a; k.R = r; k.Way = i % 2 == 0 ? 1f : -1f; k.Turn = 6f + (float)rng.NextDouble() * 14f;
             if (k.Sits) { k.W.Facing = k.Face = (_kin[^2].At - k.At).Normalized(); _kin[^2].Sits = true; _kin[^2].At = k.At + k.Face * 1.5f; _kin[^2].W.Facing = _kin[^2].Face = -k.Face; }   // two who stand and talk

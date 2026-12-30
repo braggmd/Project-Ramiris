@@ -60,6 +60,8 @@ public partial class WarrenKit : RegionKit
     bool _haveLast, _arrived;
     float _hayT;
 
+    protected override string DressName => "Warren";
+
     protected override void Build()
     {
         base.Build();
@@ -94,12 +96,13 @@ public partial class WarrenKit : RegionKit
         PeopleBuild(Level.ToGlobal(new Vector3(0f, 0f, -260f)), GateAt, Level.GlobalBasis * Vector3.Forward);
         if (RabbitFolk.Read() != RabbitFolk.Pass.Hostile && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Route == "") OpenGate();
         else if (Route == "force") OpenGate();
+        PlaceBuild();
     }
 
     void OpenGate()
     {
         GateOpen = true;
-        if (GateBody != null && IsInstanceValid(GateBody)) { GateBody.UseCollision = false; GateBody.Visible = false; }
+        if (GateBody != null && IsInstanceValid(GateBody)) { GateBody.UseCollision = false; GateBody.Visible = false; }   // the round door rolls aside: WarrenKitPlace
     }
 
     protected override bool DoorAllowed(LevelDoor dr)
@@ -118,6 +121,7 @@ public partial class WarrenKit : RegionKit
     {
         _gustT += d;
         PeopleStep(d, me);
+        PlaceStep(d);
         var local = Level.ToLocal(me);
         float step = _haveLast ? (me with { Y = 0 }).DistanceTo(_last with { Y = 0 }) / Mathf.Max(d, 1e-4f) : 0f;
         _last = me; _haveLast = true;

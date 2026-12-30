@@ -30,8 +30,8 @@ public partial class RegionKit
     };
     /// <summary>The Warrenkin by name, away from the city. There everyone takes them for people, and one of them hides.</summary>
     static readonly string[] Kin = { "warren", "listener", "irena", "tobin", "tamsin", "wren", "hobb", "hesper" };
-    static readonly string[] KinPlaces = { "w_warren_falls", "fp_anchor_stone", "rc_road" };
-    static readonly string[] TalkerWomen = { "matron", "widow", "mother", "sister", "headwoman", "irena", "hesper" }, TalkerMen = { "son", "brother", "tobin", "hobb", "tamsin" }, TalkerOld = { "elder", "tamsin", "singer" }, TalkerKids = { "child", "wren" }, Nobody = { "narration", "shard voice", "relay log" };
+    static readonly string[] KinPlaces = { "w_warren_falls", "fp_anchor_stone", "rc_road", "rabbit_valley" };
+    static readonly string[] TalkerWomen = { "matron", "widow", "mother", "sister", "headwoman", "irena", "hesper", "nim" }, TalkerMen = { "son", "brother", "tobin", "hobb", "tamsin" }, TalkerOld = { "elder", "tamsin", "singer" }, TalkerKids = { "child", "wren" }, Nobody = { "narration", "shard voice", "relay log" };
     public static float TalkerRange = 90f, TalkerKidScale = 0.68f, TalkerTurn = 7f;   // PROTOTYPE
 
     /// <summary>The trade a speaker dresses for. "" = nobody stands there.</summary>
@@ -40,7 +40,7 @@ public partial class RegionKit
         string w = (who ?? "").ToLowerInvariant();
         if (w.Length == 0 || Nobody.Contains(w)) return "";
         if (KinPlaces.Contains(place) && Kin.Any(w.Contains)) return "warrenkin";
-        if (city && w is "listener" || w.StartsWith("warrenkin")) return "warrenkin_hidden";
+        if (city && w is "listener" || place == "rabbit_valley" && w == "nim" || w.StartsWith("warrenkin")) return "warrenkin_hidden";
         foreach (var (word, job) in TalkerJobs) if (w.Contains(word)) return job;
         return city ? "yard_keeper" : "settler";
     }
@@ -49,7 +49,7 @@ public partial class RegionKit
     readonly Dictionary<Node3D, (string who, string place, string id)> _posts = new();   // speakers not yet dressed
     float _dressT;
     /// <summary>A speaker's post, to be dressed once it shows. A group with a person in it is that person, whoever speaks first.</summary>
-    void Talker(Node3D post, string who, string place, string id)
+    protected void Talker(Node3D post, string who, string place, string id)
     {
         post.AddToGroup("no_batch");   // a post baked into the street would stay when its person comes
         if (!_posts.TryGetValue(post, out var was) || TalkerJob(was.who, true) == "") _posts[post] = (who, place, id);
