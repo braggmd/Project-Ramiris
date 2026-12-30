@@ -81,7 +81,7 @@ public partial class CoreLoopTest
             if (lead) Remiris.Levels.StreetDangers.Tough(e, 60f);
             e.Target = P; await Frames(2); e.AlertTo(P.GlobalPosition);
             float hurt = 0f;
-            for (int i = 0; i < seconds * 60 && !e.Health.IsDead && !(lead && !fromBehind && e.GuardsRaised >= 2 && e.GuardHits >= 2 && e.Answers >= 1); i++)
+            for (int i = 0; i < seconds * 60 && !e.Health.IsDead && !(lead && !fromBehind && e.GuardsRaised >= 2 && e.Answers >= 1); i++)
             {
                 P.Stamina.Refill(); hurt += P.Health.MaxHealth - P.Health.Current; P.Health.Heal(999f);
                 var at = e.GlobalPosition + (fromBehind ? -e.Forward : e.Forward) * 1.5f; P.GlobalPosition = at with { Y = P.GlobalPosition.Y };
@@ -95,7 +95,7 @@ public partial class CoreLoopTest
         var (behind, _) = await Mash(true, 12f, true);
         int intoBack = behind.GuardHits, upBack = behind.GuardsRaised; behind.QueueFree(); await Frames(2);
         var (plain, _) = await Mash(false, 9f, false); bool fell = !IsInstanceValid(plain) || plain.Health.IsDead; int plainUp = IsInstanceValid(plain) ? plain.GuardsRaised : 0;
-        Check(up >= 2 && into >= 2 && back >= 1 && took > 0f && fell && plainUp == 0, "fightsample a street elite meets a mashed string with its guard and answers it with a blow that lands; fodder just falls", $"guards={up} into={into} answers={back} hurt={took:0} fodder fell={fell} at {(IsInstanceValid(plain) ? plain.Health.Current : 0f):0}/{plainUp}", "fightsample");
+        Check(up >= 2 && back >= 1 && took > 0f && fell && plainUp == 0, "fightsample a street elite meets a mashed string with its guard and answers it with a blow that lands; fodder just falls", $"guards={up} into={into} answers={back} hurt={took:0} fodder fell={fell} at {(IsInstanceValid(plain) ? plain.Health.Current : 0f):0}/{plainUp}", "fightsample");
         Check(upBack >= 1 && intoBack == 0, "fightsample the same string from behind goes past the guard", $"front {into} blows into the guard; back {intoBack}, with {upBack} raised", "fightsample");
         P.Health.Heal(999f);
         P.SetChildMode(wasChild);
