@@ -93,7 +93,7 @@ public partial class CoreLoopTest
         foe.Health.MaxHealth = 3000f; foe.Health.Heal(3000f); foe.Target = P; foe.Freeze_(true);
         bool struck = false;
         for (int i = 0; i < 400 && !struck; i++) { await Frame(); struck = cd?.Playing == "CP_rhen_wide_slash"; }
-        Check(stance && struck, "castanim A companion stands in their stance and swings their strike clip when they strike", $"stance={stance} struck={struck} now={cd?.Playing}", "castanim");
+        Check(stance && struck, "castanim A companion stands in their stance and swings their strike clip when they strike", $"stance={stance} struck={struck} now={cd?.Playing} strikes={comp.Strikes} down={comp.Down} held={comp.Held} alive={comp.Alive} target={comp.Combat?.Target?.Name} foes={(comp.Combat == null ? -1 : System.Linq.Enumerable.Count(comp.Combat.Foes()))} foe={foe.State} dormant={foe.Dormant} hp={foe.Health?.Current:0} aim={foe.Target != null} gap={(foe.GlobalPosition - comp.GlobalPosition).Length():0.0} pgap={(foe.GlobalPosition - P.GlobalPosition).Length():0.0} sneak={CompanionCombat.Sneaking(P)} crouch={P.Movement.IsCrouching} hidden={((IStealthTarget)P).Hidden} shroud={Remiris.AI.StealthWorld.Shrouded(P.GlobalPosition)} unseen={Campaign.Instance?.Unseen} excl={comp.Combat?.Excluded(foe)}", "castanim");
         foe.QueueFree();
         if (IsInstanceValid(comp)) comp.QueueFree();
         P.Health.GodMode = false;

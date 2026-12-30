@@ -2119,6 +2119,7 @@ public static class Constants
     public const float NightLoseSeconds = 4f;           // PROTOTYPE s out of sight before they give up on you
     public const float NightLetBe = 60f;                // PROTOTYPE s they leave you alone after a stop
     public const float NightLampOut = 22f;              // PROTOTYPE s a doused lantern stays out
+    public const float NightLampShare = 4f, NightLampStrike = 9f, NightLampApart = 6f, NightListen = 1.6f;   // PROTOTYPE a watch that has learnt the lantern trick: s to light one from the other, s to strike a new light with both out, m between the two lanterns, x how far they hear while they wait in the dark
     public const float NightDarkSight = 5f;             // PROTOTYPE m: how far they see by themselves with every lantern out, unless you stand in some other light
     public const float NightLampSight = 14f;            // PROTOTYPE m: with a lantern lit they make out somebody crouched in the open this far off (12/30 night bot: 8 m let anyone creep by)
     public const float NightLampReach = 7f;             // PROTOTYPE m: the lantern's light (its pool counts to 0.7 of it)

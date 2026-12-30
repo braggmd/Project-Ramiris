@@ -108,12 +108,29 @@ public partial class CompanionCombat
             if (rel.Normalized().Dot(fwd) > 0.5f)
             {   // in front of the player, inside their swing: step out to their side
                 var sideways = fwd.Cross(Vector3.Up) * (Flat(Me.GlobalPosition - pp).Dot(fwd.Cross(Vector3.Up)) >= 0f ? 1f : -1f);
-                goal = pp + sideways * Constants.CompanionSwingClear + fwd * 0.5f;
+                goal = RoundFoe(pp, fwd, sideways) ?? pp + sideways * Constants.CompanionSwingClear + fwd * 0.5f;
                 rel = Flat(goal - pp);
             }
         }
         if (rel.Length() > Constants.CompanionSight) goal = pp + rel.Normalized() * Constants.CompanionSight;
         return Clean(goal);
+    }
+
+    /// <summary>12/30: out of the player's swing and still in reach of the foe, on the side she is on. Stepping out to the player's side
+    /// alone left her 3.9 m from a foe 3.7 m in front of them: past her own reach, so she stood there and never struck.</summary>
+    Vector3? RoundFoe(Vector3 pp, Vector3 fwd, Vector3 sideways)
+    {
+        if (Target == null || !IsInstanceValid(Target)) return null;
+        var at = Target.GlobalPosition; var near = Flat(pp - at);
+        near = near.LengthSquared() > 0.01f ? near.Normalized() : -fwd;
+        var across = near.Cross(Vector3.Up); if (across.Dot(sideways) < 0f) across = -across;
+        for (int deg = 15; deg <= 180; deg += 15)
+        {
+            float a = Mathf.DegToRad(deg);
+            var spot = at + (near * Mathf.Cos(a) + across * Mathf.Sin(a)) * R.Reach; var rel = Flat(spot - pp);
+            if (rel.Length() >= Constants.CompanionSwingClear || rel.LengthSquared() > 0.01f && rel.Normalized().Dot(fwd) <= 0.5f) return spot;
+        }
+        return null;
     }
 
     /// <summary>The nearest spot to <paramref name="goal"/> with a little room from fire, live water and steam. r10: a goal
