@@ -38,6 +38,7 @@ public partial class DistrictBlock : Node3D
         public CityWorks.PlotState Shown; public string Who = ""; public bool Fitted;
         public readonly List<EnemyAI> Guards = new();
         public float Open = -1f;    // twin blocks: seconds left before its living twin knits this broken root shut
+        public Node3D Post; public string PostOf = "";   // 12/30: what the person's work puts by their door, and whose at what size
         public bool Sunk;           // night blocks: under the paving for the day
         public int QuietDay = -1;   // the day its guards were put down: they don't rise again before the next
         /// <summary>+1 or -1: the way from the house to the lane.</summary>
@@ -51,7 +52,7 @@ public partial class DistrictBlock : Node3D
         public Node3D Body;
         public SliceKit.Spot Spot;
         public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
-        public float Pause; public int Stop; public bool Placed;
+        public float Pause; public int Stop; public bool Placed, Said;
         public string Where = "";         // lost, waiting, home, abed or away
     }
     public readonly List<PlotNode> Plots = new();
@@ -211,6 +212,44 @@ public partial class DistrictBlock : Node3D
             t.TweenProperty(walls, "scale", Vector3.One, 2.8); t.TweenProperty(walls, "position", Vector3.Zero, 2.8);
         }
     }
+
+    /// <summary>12/30: a person's work shows by their door, and grows with it: a stall, a beat's lamp post and bell, or a round's crates.</summary>
+    void PostLook(PlotNode n)
+    {
+        int size = n.Shown == CityWorks.PlotState.Standing && n.Who.Length > 0 ? DistrictPosts.Level(n.Who) : 0;
+        string now = size == 0 ? "" : $"{n.Who}:{size}";
+        if (now == n.PostOf) return;
+        n.PostOf = now; n.Post?.QueueFree(); n.Post = null;
+        if (size == 0) return;
+        var h = n.Post = new Node3D { Name = "Post" }; AddChild(h);
+        h.Position = PostSpot(n);
+        var look = new Node3D { Name = "Look" }; h.AddChild(look);
+        float f = n.Face, yaw = f > 0f ? 0f : Mathf.Pi;
+        switch (DistrictPosts.Of(n.Who).Kind)
+        {
+            case "stall":
+                if (Piece(look, "LU_market_stall", Vector3.Zero, yaw, 0.6f + size * 0.1f) == null) Box(look, new Vector3(1.8f, 0.9f, 0.8f), Vector3.Up * 0.45f, Wood);
+                for (int i = 1; i < size; i++) if (Piece(look, "PY_crate", new Vector3(i == 1 ? 1.5f : -1.5f, 0f, 0f), 0.4f * i, 0.6f) == null) Box(look, Vector3.One * 0.5f, new Vector3(i == 1 ? 1.5f : -1.5f, 0.25f, 0f), Wood);
+                Solid(h, new Vector3(1.8f, 1f, 0.8f), Vector3.Zero);
+                break;
+            case "beat":
+                Box(look, new Vector3(0.12f, 2.4f, 0.12f), Vector3.Up * 1.2f, Wood);
+                for (int i = 0; i < size; i++) Shape(look, new SphereMesh { Radius = 0.11f, Height = 0.26f }, new Vector3(0.28f * (i - 1), 2.3f - 0.12f * (i % 2), f * 0.16f), Glow);
+                Box(look, new Vector3(0.9f, 0.07f, 0.07f), new Vector3(0f, 2.42f, f * 0.1f), Wood);
+                break;
+            default:
+                for (int i = 0; i < size * 2; i++)
+                {
+                    var at = new Vector3((i % 3 - 1) * 0.75f, i / 3 * 0.55f, 0f);
+                    if (Piece(look, i % 2 == 0 ? "PY_crate" : "LU_barrel", at, i * 0.7f, 0.55f) == null) Box(look, Vector3.One * 0.5f, at + Vector3.Up * 0.25f, Wood);
+                }
+                Solid(h, new Vector3(1.8f, 0.7f, 0.7f), Vector3.Zero);
+                break;
+        }
+        Merge(look);
+    }
+    /// <summary>In front of the person's own yard, at the edge of the street, clear of what a fitted trade keeps by the door.</summary>
+    static Vector3 PostSpot(PlotNode n) => new(n.Def.X + 3.4f, Ground, n.Def.Z + n.Face * 7.6f);
 
     static MeshInstance3D MergeInto(Node3D house, Material overlay)
     {
@@ -517,6 +556,7 @@ public partial class DistrictBlock : Node3D
         {
             _slow = 0.5f;
             foreach (var p in People) Place(p);
+            foreach (var n in Plots) PostLook(n);
             float hour = CityClock.Hour;
             foreach (var n in Plots) if (n.Window != null) n.Window.Visible = n.Who.Length > 0 && (hour < 7f || hour > 16.5f);
             if (near || _awake) { GuardTick(l, near); WalkerCount(near && hour is > Constants.BlockUpHour and < Constants.BlockBedHour ? Math.Max(0, LaneStage / 2 + (CityWorks.HomesFilled(Data.Id) == 0 ? 0 : Deeds.Band(Data.District) switch { "trusted" => 1, "shut" => -2, _ => 0 })) : 0); }
@@ -601,6 +641,7 @@ public partial class DistrictBlock : Node3D
     {
         string plot = CityWorks.PlotFor(Data.Id, p.Def.Id), was = p.Where;
         bool day = CityClock.Hour is > Constants.BlockUpHour and < Constants.BlockBedHour;
+        day |= DistrictPosts.Opened(p.Def.Id) && DistrictPosts.Of(p.Def.Id)?.Kind == "beat";   // 12/30: a beat is walked by night too
         p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day ? "home" : "abed";
         if (p.Where is "home" or "abed" && plot.Length == 0) plot = CityWorks.LodgesAt(Data.Id, p.Def.Id);
         if (p.Where == was && p.Placed) return;
@@ -619,6 +660,20 @@ public partial class DistrictBlock : Node3D
         var mine = Data.PlotOf(CityWorks.PlotFor(Data.Id, p.Def.Id)) ?? Data.PlotOf(CityWorks.LodgesAt(Data.Id, p.Def.Id));
         if (mine == null) return p.Pos;
         p.Stop = (p.Stop + 1) % 4;
+        if (DistrictPosts.Opened(p.Def.Id) && Plots.FirstOrDefault(n => n.Who == p.Def.Id) is { Post: not null } own)
+        {   // 12/30: most of the day goes to their work
+            float end = Data.Length * 0.5f - 3f;
+            switch (DistrictPosts.Of(p.Def.Id).Kind)
+            {
+                case "stall": if (p.Stop != 2) { p.Stop = 0; return PostSpot(own) + new Vector3(_rng.RandfRange(-0.7f, 0.7f), 0f, own.Face * -1f); } break;
+                case "beat": return new Vector3(p.Stop % 2 == 0 ? end : -end, Ground, (p.Stop < 2 ? 1f : -1f) * (Side - 2.6f));
+                default:   // from their own crates to somebody's stall, and out to the mouth for more
+                    if (p.Stop == 1) return new Vector3(-end, Ground, own.Face * -(Side - 2.6f));
+                    if (p.Stop == 2 && Plots.Where(n => n.Post != null && n != own).ToList() is { Count: > 0 } others) return PostSpot(others[_rng.RandiRange(0, others.Count - 1)]) + new Vector3(1.4f, 0f, 0f);
+                    if (p.Stop == 3) return PostSpot(own) + new Vector3(-1.4f, 0f, 0f);
+                    break;
+            }
+        }
         var next = mine.Next.FirstOrDefault(q => CityWorks.PlotUp(Data.Id, q) && CityWorks.PlotWho(Data.Id, q).Length > 0);
         return p.Stop switch
         {
@@ -717,7 +772,7 @@ public partial class DistrictBlock : Node3D
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""
             : plot.Shown == CityWorks.PlotState.Dead ? plot.Open > 0f ? $"{Data.Says["dead_open"]} {Mathf.CeilToInt(plot.Open)}" : Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : CityWorks.Asleep(Data.Id) ? "dead_asleep" : CityWorks.TwinOf(Data.Id, plot.Def.Id).Length > 0 ? "dead_twin" : "dead"]
-            : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house" : $"{use}  Choose who lives here";
+            : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house{(DistrictPosts.Opened(plot.Who) ? "" : ". Ready for work")}" : $"{use}  Choose who lives here";
         if (Prompt.Length > 0 && Kit.Level.Player is { } pl && IsInstanceValid(pl) && !pl.CutsceneLock && !pl.InCombat) pl.Hud?.SetRingPrompt(Prompt);
     }
 
@@ -728,6 +783,7 @@ public partial class DistrictBlock : Node3D
         if (who != null)
         {
             string line = who.Where == "lost" ? "" : CityWorks.BlockLineOf(Data.Id, who.Def.Id);
+            if (who.Where == "home" && (who.Said = !who.Said) && DistrictPosts.LineOf(who.Def.Id) is { Length: > 0 } job) line = job;   // 12/30: their work, then their home, in turn
             if (line.Length > 0) Post($"{who.Def.Name}: {line}");
             return true;
         }

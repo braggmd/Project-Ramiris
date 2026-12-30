@@ -82,6 +82,7 @@ public partial class MerchantPage : CanvasLayer
         _purse.Text = $"Purse: {Purse.Marks:N0} marks";
         if (Wealth.VergeNote() is { Length: > 0 } vn) _purse.Text += "\n" + vn;   // 12/04 Verge: devalued marks shown at the counter
         if (m != null && Deeds.PriceNote(District) is { Length: > 0 } pn) _purse.Text += "\n" + pn;   // 12/30: what the street thinks of you moves its prices
+        if (m != null && DistrictPosts.PriceNote(District) is { Length: > 0 } on) _purse.Text += "\n" + on;   // 12/30: supply rounds
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
         if (m != null && Merchants.Shut(District) == "")

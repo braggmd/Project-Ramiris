@@ -1,0 +1,279 @@
+{
+ "about": "Work for the people of the rebuilt blocks (Systems/DistrictPosts.cs). Written by tools/gen_district_posts.py; edit that.",
+ "draft": true,
+ "says": {
+  "week": "Your streets sent you {marks} marks this week.",
+  "week_grown": "Your streets sent you {marks} marks this week, and {opened} by themselves.",
+  "week_only": "Your streets have been busy: {opened} by themselves this week.",
+  "steward": "{who} runs the street's work in {district} now.",
+  "price": "The rounds your people run keep this counter full. It costs a little less here."
+ },
+ "posts": [
+  {
+   "who": "dov",
+   "kind": "beat",
+   "name": "a night beat",
+   "open": "I walked this lane for nobody. I can walk it for somebody.",
+   "grown": "Two lads carry lanterns behind me now. I only have to look stern."
+  },
+  {
+   "who": "betka",
+   "kind": "stall",
+   "name": "a bread stall",
+   "open": "Bread on a table, in the open. My mother would have wept.",
+   "grown": "I bake twice a day now, and the second lot goes before it cools."
+  },
+  {
+   "who": "janek",
+   "kind": "supply",
+   "name": "a barrel round",
+   "open": "Give me a morning and nobody on this street carries their own water.",
+   "grown": "Three streets send for my barrels. I had to learn to write."
+  },
+  {
+   "who": "perrin",
+   "kind": "stall",
+   "name": "a candle stall",
+   "open": "Tallow candles, straight wicks. People will see what they are buying by the light of it.",
+   "grown": "The inn takes forty candles a week. Forty!"
+  },
+  {
+   "who": "wilma",
+   "kind": "supply",
+   "name": "a linen round",
+   "open": "Clean linen to every door that needs it. That is half of my trade anyway.",
+   "grown": "I have a girl who does the round now. She is better with the stairs."
+  },
+  {
+   "who": "lise",
+   "kind": "supply",
+   "name": "an errand school",
+   "open": "Reading in the morning, parcels in the afternoon. They will know every door in the city.",
+   "grown": "My oldest pupils run the parcels by themselves. They argue about routes in full sentences."
+  },
+  {
+   "who": "ines",
+   "kind": "stall",
+   "name": "a rope stall",
+   "open": "Rope by the arm's length. I will cut it while you wait.",
+   "grown": "The harbour buys from me now, and complains about it, which is how you know it's good."
+  },
+  {
+   "who": "gorran",
+   "kind": "beat",
+   "name": "a cellar beat",
+   "open": "Rats first. After that, whatever else thinks a cellar is free.",
+   "grown": "Nothing gets under this street without the ferrets telling me."
+  },
+  {
+   "who": "minna",
+   "kind": "stall",
+   "name": "a mending stall",
+   "open": "Mending while you wait. Bring the coat and leave the excuses.",
+   "grown": "I have two needles going besides mine. We turn a coat in an hour."
+  },
+  {
+   "who": "tobiah",
+   "kind": "beat",
+   "name": "a lamp beat",
+   "open": "A lit street robs badly. I will see to the lit part.",
+   "grown": "I know every lamp from here to the wall, and who stands under it."
+  },
+  {
+   "who": "odette",
+   "kind": "supply",
+   "name": "a splint cart",
+   "open": "Splints, straps and strong tea, on wheels. Somebody is always falling off something.",
+   "grown": "The builders ask for the cart before they ask for the ladder."
+  },
+  {
+   "who": "aldo",
+   "kind": "stall",
+   "name": "a pot stall",
+   "open": "Bowls at the front. The crooked ones are cheaper and hold the same soup.",
+   "grown": "I have sold my crooked bowls to a house with a butler."
+  },
+  {
+   "who": "sunni",
+   "kind": "stall",
+   "name": "a glass stall",
+   "open": "Panes, cups and a few beads. Mind your elbows.",
+   "grown": "Half the new windows in Dustveil are mine. I walk home the long way to see them lit."
+  },
+  {
+   "who": "corin",
+   "kind": "beat",
+   "name": "a door beat",
+   "open": "I will try every handle on the street after dark. It is what I would do anyway.",
+   "grown": "I haven't found an open door in a week. I am almost disappointed."
+  },
+  {
+   "who": "marta",
+   "kind": "supply",
+   "name": "a letter round",
+   "open": "An order or a complaint, it is all paper. I will carry it the same day it is written.",
+   "grown": "People send word before they run out now. It saves a great deal of shouting."
+  },
+  {
+   "who": "edmer",
+   "kind": "supply",
+   "name": "a water round",
+   "open": "A full cart at dawn and another at noon. The kilns can't work dry.",
+   "grown": "I have a second cart and a boy who sings on it. The singing was his idea."
+  },
+  {
+   "who": "maud",
+   "kind": "stall",
+   "name": "a soup window",
+   "open": "Soup through the window, a mark a bowl. They can bring the bowl back or marry it.",
+   "grown": "They queue round the corner. I have had to start being polite."
+  },
+  {
+   "who": "oswin",
+   "kind": "supply",
+   "name": "a handcart round",
+   "open": "If it has handles I can move it. If it hasn't, give me a minute.",
+   "grown": "We are three carts now. I still take the stairs myself."
+  },
+  {
+   "who": "pia",
+   "kind": "stall",
+   "name": "a corner stage",
+   "open": "One hat, one corner, one fiddle. We will see what the street is worth.",
+   "grown": "They ask for songs by name now. One of them is mine."
+  },
+  {
+   "who": "orlo",
+   "kind": "beat",
+   "name": "a street guard",
+   "open": "Four neighbours with sticks, walking in step. You would be surprised what that stops.",
+   "grown": "They drill without me on rest days. I watch from the window and find fault."
+  },
+  {
+   "who": "yusa",
+   "kind": "stall",
+   "name": "a herb stall",
+   "open": "Dried and labelled, and nothing on the table will kill you.",
+   "grown": "The bone-setter over in Warrenrow buys from me. We trade gossip at cost."
+  },
+  {
+   "who": "dunstan",
+   "kind": "stall",
+   "name": "a boot stall",
+   "open": "Soles by noon. Bring both boots, I have been caught that way before.",
+   "grown": "You can hear my nails on every stair in the row."
+  },
+  {
+   "who": "isolde",
+   "kind": "stall",
+   "name": "a paper stall",
+   "open": "Paper by the sheet. Start with one and see what you have to say.",
+   "grown": "The clerks at the hall write on my paper. I can tell by how it creases."
+  },
+  {
+   "who": "linus",
+   "kind": "stall",
+   "name": "a copying desk",
+   "open": "Copies while you wait, and I won't read it. I will, but I won't say.",
+   "grown": "I have copied one love letter nine times this month. Nine different hands gave it to me."
+  },
+  {
+   "who": "severin",
+   "kind": "beat",
+   "name": "a night watch by the clock",
+   "open": "Every quarter, one turn of the court. The clock says so and I obey clocks.",
+   "grown": "Four of us now, and never more than a breath late."
+  },
+  {
+   "who": "bettany",
+   "kind": "supply",
+   "name": "a carrier's map",
+   "open": "I will draw the short ways and the carters will walk them. That is the whole plan.",
+   "grown": "The carters fight over my new sheets. Every one saves them a street."
+  },
+  {
+   "who": "anselm",
+   "kind": "beat",
+   "name": "a roof watch",
+   "open": "I am up there all night with a glass. I may as well look down now and then.",
+   "grown": "I whistle when I see trouble and the court wakes up. We have only had two owls."
+  },
+  {
+   "who": "ottoline",
+   "kind": "supply",
+   "name": "a fruit round",
+   "open": "Apples to every kitchen that will take them. The trees won't wait for manners.",
+   "grown": "The new rows bear next year. I have sold them already."
+  },
+  {
+   "who": "hugo",
+   "kind": "stall",
+   "name": "a tart stall",
+   "open": "Tarts on the wall by the gate. If the birds let me.",
+   "grown": "A lady came from the Crown Terraces for a tart. She came back for six."
+  },
+  {
+   "who": "florian",
+   "kind": "stall",
+   "name": "a honey stall",
+   "open": "Honey at the gate. The bees have agreed to it.",
+   "grown": "Every hive has a name on it now. People ask for honey by hive."
+  },
+  {
+   "who": "magda",
+   "kind": "stall",
+   "name": "a string stall",
+   "open": "Strings, bows and one viol for people to pick up and put back badly.",
+   "grown": "Someone in every street this side is practising. I apologise for the evenings."
+  },
+  {
+   "who": "rosalind",
+   "kind": "supply",
+   "name": "a sick round",
+   "open": "One basket, every door on the hill, twice a week.",
+   "grown": "Fewer days in bed means more hands on the street. I keep a count."
+  },
+  {
+   "who": "bertram",
+   "kind": "beat",
+   "name": "a wall watch",
+   "open": "I will be sitting on that wall with a chisel anyway. Nobody argues with a chisel.",
+   "grown": "I cut a mark for every quiet night. I am running out of wall."
+  },
+  {
+   "who": "greta",
+   "kind": "supply",
+   "name": "a day crew",
+   "open": "One board, one crew, and everybody knows by dawn where they are wanted.",
+   "grown": "I haven't had to raise my voice since the board went up. I miss it."
+  },
+  {
+   "who": "rufus",
+   "kind": "supply",
+   "name": "a crane shift",
+   "open": "What comes off the rail goes up by crane and down by your door. No backs broken.",
+   "grown": "Two drivers under me. They have the touch, and I will never tell them."
+  },
+  {
+   "who": "casimir",
+   "kind": "stall",
+   "name": "a crystal stall",
+   "open": "Lamp crystal, cut to fit. Bring the lamp.",
+   "grown": "A lamp cut here burns a third longer. The Lumen Ring found out before I told them."
+  },
+  {
+   "who": "agnes",
+   "kind": "stall",
+   "name": "a canteen window",
+   "open": "Hot plates for whoever is going on shift, and for whoever smells it.",
+   "grown": "I feed the yard and two shifts from outside it. The pot never gets cold."
+  },
+  {
+   "who": "tansy",
+   "kind": "beat",
+   "name": "a yard guard",
+   "open": "I walk round with a hammer. People get thoughtful.",
+   "grown": "The riveters take turns at it now. Nothing has walked out of this yard on its own since."
+  }
+ ]
+}

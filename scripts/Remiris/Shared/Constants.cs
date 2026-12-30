@@ -2069,6 +2069,16 @@ public static class Constants
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop
     public const float BlockUpHour = 6.5f, BlockBedHour = 20.5f;  // PROTOTYPE hour: neighbours are out between these
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
+    // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5
+    public const int PostCost = 100, PostCostHelped = 60;   // PROTOTYPE marks to open a post / once another district runs whole
+    public const int PostTake = 10;                     // PROTOTYPE marks a day a stall takes, for each of its three sizes
+    public const int PostGrowth = 2, PostSupplyHelp = 2, PostGrown2 = 8, PostGrown3 = 22;   // PROTOTYPE growth a dawn, the most supply rounds add, and what the second and third size need
+    public const int PostSupplyCap = 5;                 // sizes of supply rounds that still add something
+    public const float PostSupplyGain = 0.1f, PostSupplyPrice = 0.01f;   // PROTOTYPE per size: + takings, - shop prices in the district
+    public const float PostUnguarded = 0.7f, PostBeatSafe = 0.1f;   // PROTOTYPE share of the takings that is safe with nobody on a beat, and + per size of a beat
+    public const int PostBeatDaysCap = 4;               // PROTOTYPE most days more that a beaten pack stays away
+    public const int PostStewardAt = 2, PostWeek = 7;   // posts before somebody can run them; days between payments
+
     // ---- 12/30 what each district remembers (Systems/Deeds.cs; the deeds' own points are in tools/gen_deeds.py)
     public const int DeedCap = 20, DeedNervesCap = 8;   // PROTOTYPE points either way a district can think, and how nervous it can get
     public const int DeedWarm = 4, DeedTrusted = 8;     // PROTOTYPE points: warm / trusted, and the same below zero for wary / shut

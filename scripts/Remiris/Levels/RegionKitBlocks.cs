@@ -54,6 +54,12 @@ public partial class RegionKit
             CityWorks.ClearPlot(b.Id, plots[i], force: true); CityWorks.Find(b.Id, who[i]); CityWorks.Settle(b.Id, plots[i], who[i], out _); CityWorks.Dawn();
             if (fill > 1) { Purse.Earn(b.Person(who[i]).Fit.Cost, "demo"); CityWorks.FitOut(b.Id, who[i], out _); for (int d = 0; d < 3; d++) CityWorks.Dawn(); }
         }
+        if (!OS.GetCmdlineUserArgs().Contains("--posts-demo")) return;   // 12/30: and everyone at home already at work, in mixed sizes
+        for (int i = 0; i < Mathf.Min(fill, who.Length); i++)
+        {
+            Purse.Earn(200, "demo"); DistrictPosts.OpenPost(who[i], out _);
+            for (int d = 0; d < 3; d++) DistrictPosts.Dawn(Remiris.World.CityClock.Day);
+        }
     }
 
     /// <summary>A talk or a story fight has the player: nothing of a block's rises or prompts meanwhile.</summary>

@@ -11,7 +11,7 @@ namespace Remiris.UI;
 public partial class BlockPage : CanvasLayer
 {
     public bool IsOpen => _root != null && _root.Visible;
-    /// <summary>What each button does, in order: "settle:&lt;person&gt;" or "fit:&lt;person&gt;" or "leave".</summary>
+    /// <summary>What each button does, in order: "settle:&lt;person&gt;", "fit:&lt;person&gt;", "post:&lt;person&gt;", "steward:&lt;person&gt;", "order:&lt;order&gt;" or "leave".</summary>
     public readonly List<string> Rows = new();
     public string LastSay { get; private set; } = "";
     public string Block { get; private set; } = "";
@@ -92,9 +92,18 @@ public partial class BlockPage : CanvasLayer
         _head.Text = $"{b.Name}, {plot.Name}";
         _sub.Text = (now == null ? CityWorks.PlotUp(Block, Plot) ? "An empty house." : "Clean ground. The Restoration only builds for somebody."
             : CityWorks.PlotUp(Block, Plot) ? $"{now.Name}, {now.Trade}, lives here." : $"{now.Name} is coming home. The house rises at dawn.")
+            + (now != null && DistrictPosts.Level(who) is > 0 and var size ? $" Runs {DistrictPosts.Of(who).Name}, {DistrictPosts.LevelText(size)}." : "")
             + $"   ·   {CityWorks.HomesFilled(Block)} of {b.Plots.Count} homes filled   ·   Purse: {Purse.Marks:N0} marks";
+        if (DistrictPosts.Summary(b.District) is { Length: > 0 } work) _sub.Text += $"\nThe district at work: {work}.";
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
+        if (now != null && CityWorks.Homed(Block, who) && DistrictPosts.Of(who) is { } post)
+        {   // 12/30: their work on the street, and who runs it
+            if (!DistrictPosts.Opened(who)) Row("post:" + who, $"Pay {DistrictPosts.Cost(b.District):N0} marks, once, to start {now.Name} on {post.Name}\n    {Does(post.Kind)}", DistrictPosts.WhyNotOpen(who) == "");
+            else if (DistrictPosts.WhyNotSteward(who) == "") Row("steward:" + who, $"Let {now.Name} run the district's work for you");
+            if (DistrictPosts.Steward(b.District) == who)
+                foreach (string o in DistrictPosts.Orders) if (o != DistrictPosts.Order(b.District)) Row("order:" + o, $"{DistrictPosts.OrderText(o)}");
+        }
         foreach (var p in b.People.Where(p => p.Id != who && CityWorks.WhyNotSettle(Block, Plot, p.Id) == ""))
             Row("settle:" + p.Id, now == null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}" : now != null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}. {now.Name} lodges with a neighbour" : now != null ? $"Swap {now.Name} and {p.Name}" : $"Move {p.Name} here");
         if (now != null && CityWorks.Homed(Block, who) && !CityWorks.Fitted(Block, who))
@@ -120,12 +129,28 @@ public partial class BlockPage : CanvasLayer
         Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0) && IsOpen) b0.GrabFocus(); }).CallDeferred();
     }
 
+    static string Does(string kind) => kind switch
+    {
+        "beat" => "Keeps the stalls' takings safe, and beaten packs away for longer. Grows by itself.",
+        "supply" => "Every other post here grows faster and earns more, and shops ask less. Grows by itself.",
+        _ => "Earns marks, which reach you by themselves. Grows by itself.",
+    };
+
     /// <summary>Press a row by what it does. Tests call it.</summary>
     public bool Take(string key)
     {
         var x = key.Split(':');
         if (x[0] == "leave") { Close(); return true; }
         string why;
+        if (x[0] == "order") { DistrictPosts.SetOrder(CityWorks.BlockOf(Block).District, x[1]); LastSay = "Done. It stays that way until you say otherwise."; Remiris.Audio.AudioHooks.Play("ui_confirm"); Fill(); return true; }
+        if (x[0] is "post" or "steward")
+        {
+            bool did = x[0] == "post" ? DistrictPosts.OpenPost(x[1], out why) : DistrictPosts.NameSteward(x[1], out why);
+            LastSay = !did ? why : x[0] == "post" ? $"{CityWorks.BlockOf(Block).Person(x[1]).Name}: {DistrictPosts.LineOf(x[1])}" : DistrictPosts.StewardLine(x[1]);
+            if (did) Remiris.Audio.AudioHooks.Play("ui_confirm");
+            Fill();
+            return did;
+        }
         bool ok = x[0] == "settle" ? CityWorks.Settle(Block, Plot, x[1], out why) : CityWorks.FitOut(Block, x[1], out why);
         var p = CityWorks.BlockOf(Block).Person(x[1]);
         LastSay = !ok ? why : x[0] == "fit" ? $"Paid. The builders start at dawn."

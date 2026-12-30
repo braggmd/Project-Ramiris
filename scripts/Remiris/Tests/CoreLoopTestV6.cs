@@ -245,6 +245,7 @@ public partial class CoreLoopTest
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
+        if (TagOn("posts")) await DistrictPostsTests();   // 12/30: rebuilt districts at work
         if (padOn && IsInstanceValid(pad)) pad.SetPhysicsProcess(true);
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
