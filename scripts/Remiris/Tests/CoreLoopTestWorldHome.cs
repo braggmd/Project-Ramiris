@@ -43,6 +43,8 @@ public partial class CoreLoopTest
         return plaza;
     }
 
+    static float SegDist(Vector3 q, Vector3 a, Vector3 b) => (Geometry3D.GetClosestPointToSegment(q with { Y = 0f }, a with { Y = 0f }, b with { Y = 0f }) - q with { Y = 0f }).Length();
+
     /// <summary>Is any body of the world level (not the plaza's) inside a sphere?</summary>
     bool WorldBodyAt(Blockout world, Vector3 at, float r) => WorldBodyNameAt(world, at, r) != null || WorldRoofOver(world, at);
     /// <summary>A point inside a house touches none of its walls (CSG collision is a shell): anything of the world overhead?</summary>
@@ -131,6 +133,44 @@ public partial class CoreLoopTest
         Check(streets == 5 && k.HeartStreetHouses >= 40 && streetBlocked.Count == 0,
             "worldhome a high street runs from the Ring to each outer district with houses down both sides, and nothing stands in the way itself",
             $"streets={streets} houses={k.HeartStreetHouses} blocked={streetBlocked.Count} ({string.Join(",", streetBlocked.Take(4))})", "worldhome");
+
+        // ---- 12/30 people on the high streets: strung out along the way in pairs, on the street itself, and walking it
+        {
+            var clock0 = Remiris.World.CityClock.StartOverride;
+            Remiris.World.CityClock.StartOverride = 12 * 60; Remiris.World.CityClock.Reset();
+            k.LifeStep(new Vector3(1e6f, 0f, 1e6f), 0.25f);
+            var way = k.HeartStreetPaths["warrenrow"];
+            float Off(Vector3 q) => way.Zip(way.Skip(1)).Min(l => SegDist(q, l.First, l.Second));
+            var on = k.Npcs.Where(n => n.District == "warrenrow" && n.Word == "street").ToList();
+            var was = on.Select(n => n.Pos).ToList();
+            float off = on.Count == 0 ? 99f : on.Max(n => Off(n.Pos)), spread = on.Count == 0 ? 0f : on.Max(n => on.Max(m => n.Pos.DistanceTo(m.Pos)));
+            bool pairs = on.Count(n => on.Any(m => m != n && m.Pos.DistanceTo(n.Pos) < RegionKit.OverheardPair)) >= on.Count - 1;   // an odd one out walks alone
+            for (int i = 0; i < 80; i++) k.LifeStep(new Vector3(1e6f, 0f, 1e6f), 0.25f);
+            int moved = on.Where((n, i) => n.Pos.DistanceTo(was[i]) > 2f).Count();
+            Check(on.Count >= 8 && off < Shared.Constants.WorldStreetHalf && spread > 80f && pairs && moved >= on.Count - 2,
+                "worldhome by day Warrenrow's people are out along their high street two by two, on the street, and walk it",
+                $"part={Remiris.World.CityClock.Part} words={string.Join(",", k.Npcs.Where(n => n.District == "warrenrow").GroupBy(n => n.Word).Select(g => g.Key + g.Count()))} on={on.Count} off={off:0.0} spread={spread:0} pairs={pairs} moved={moved}", "worldhome");
+            var tight = new List<string>();
+            var round = k.RingWalk ?? new List<Vector3>();
+            Campaign.RaiseBreakIns();
+            await Frames(4);
+            for (int i = 1; i < round.Count; i++)
+                for (float f = 0f; f < 1f; f += 0.125f)
+                    foreach (float side in new[] { -RegionKit.StrollSide, 0f, RegionKit.StrollSide })
+                    {
+                        var dir = (round[i] - round[i - 1]).Normalized();
+                        var q = (round[i - 1].Lerp(round[i], f) + dir.Cross(Vector3.Up) * side) with { Y = at.Y + 1.6f };
+                        if (WorldBodyNameAt(world, q, 0.5f) is { } hn) tight.Add($"{(q - at).Round()}:{hn}");
+                        else if (WorldRoofName(world, q) is { } rn) tight.Add($"{(q - at).Round()}:under {rn}");
+                    }
+            Remiris.World.CityClock.StartOverride = 23 * 60; Remiris.World.CityClock.Reset();
+            k.LifeStep(new Vector3(1e6f, 0f, 1e6f), 0.25f);
+            int late = k.Npcs.Count(n => n.District == "warrenrow" && n.Word == "street"), abed = k.Npcs.Count(n => n.District == "warrenrow" && n.Word == "home");
+            Check(k.RingWalk != null && tight.Count == 0 && late is >= 2 and <= 10 && abed > late,
+                "worldhome the Ring's people walk round the plaza with nothing in their way, and at night a few of each street are still out while most sleep",
+                $"tight={tight.Count} ({string.Join("; ", tight.Take(16))}) late={late} abed={abed}", "worldhome");
+            Remiris.World.CityClock.StartOverride = clock0; Remiris.World.CityClock.Reset();
+        }
 
         // ---- 12/29 slice: the break-in buildings stand clear of the streets and roads, with room to walk round them
         Campaign.RaiseBreakIns();

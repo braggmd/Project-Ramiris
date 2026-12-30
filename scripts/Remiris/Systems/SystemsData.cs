@@ -56,6 +56,7 @@ public static class SystemsData
         errs.AddRange(EcologySpawner.Validate());
         errs.AddRange(Achievements.Validate());
         errs.AddRange(LawDriver.Validate());
+        errs.AddRange(Deeds.Validate());        // 12/30: what the districts remember has lines for every deed
         errs.AddRange(CompanionRules.Validate());
         errs.AddRange(WorldTime.Validate());
         errs.AddRange(Property.Validate());

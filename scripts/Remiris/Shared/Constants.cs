@@ -2040,4 +2040,16 @@ public static class Constants
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop
     public const float BlockUpHour = 6.5f, BlockBedHour = 20.5f;  // PROTOTYPE hour: neighbours are out between these
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
+    // ---- 12/30 what each district remembers (Systems/Deeds.cs; the deeds' own points are in tools/gen_deeds.py)
+    public const int DeedCap = 20, DeedNervesCap = 8;   // PROTOTYPE points either way a district can think, and how nervous it can get
+    public const int DeedWarm = 4, DeedTrusted = 8;     // PROTOTYPE points: warm / trusted, and the same below zero for wary / shut
+    public const int DeedOnEdge = 3;                    // PROTOTYPE points of nerves at which a district is on edge
+    public const int DeedHome = 1, DeedBlockFull = 3, DeedWork = 2;   // PROTOTYPE points that stand: a person housed, a full block, a work's stage
+    public const int DeedPinDays = 6, DeedNewsDays = 6, DeedMemoryDays = 20;   // PROTOTYPE days: an unsolved deed can still be pinned / is fresh talk / is remembered at all
+    public const int DeedLogKept = 40, DeedTellings = 3;   // PROTOTYPE deeds kept; how often one is brought up
+    public const int DeedCityLean = 12;                 // PROTOTYPE points of City standing the districts can add or take
+    public const int DeedReturnHomes = 2, DeedReturnOpinion = 4, DeedReturnDays = 2;   // PROTOTYPE homes and opinion before people walk home by themselves, one every so many days
+    public const int DeedLookAwayHeat = 10;             // PROTOTYPE heat: the worst crime a street that trusts the player lets go
+    public const float DeedPriceTrusted = 0.93f, DeedPriceWarm = 0.97f, DeedPriceWary = 1.05f, DeedPriceShut = 1.12f;   // PROTOTYPE x a district's shop prices, on top of City standing's
+    public const float DeedEdgeWitness = 1.3f, DeedShutReport = 0.5f;   // PROTOTYPE x how far people on edge notice a crime; x how long a hostile street takes to fetch a guard
 }

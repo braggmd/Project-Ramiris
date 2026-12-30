@@ -44,6 +44,8 @@ public static class LawDriver
     /// <summary>(role, state) a law moment someone voices: a guard catching the player, a bribe taken, a witness running
     /// (systems lane 12/10: Systems/AmbientLines plays one lb_&lt;role&gt;_&lt;state&gt;_N line). Level changes go by LevelChanged.</summary>
     public static event Action<string, string> Said;
+    /// <summary>(crime, district) a report reached the guard: somebody knows it was the player (12/30, Systems/Deeds).</summary>
+    public static event Action<string, string> Reported;
     public static void Say(string role, string state) => Said?.Invoke(role, state);
 
     public static List<string> Load()
@@ -178,6 +180,7 @@ public static class LawDriver
         _unseen = 0f;
         if (Wanted < 5) SetLevel(Math.Min(CapLevel, LevelFor(Heat)?.N ?? 0));
         if (c.SendsHunters && Wanted >= 4) AddBounty(BountyPerKill);
+        Reported?.Invoke(crime, district);
         return Wanted;
     }
 

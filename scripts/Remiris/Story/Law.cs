@@ -60,19 +60,29 @@ public partial class Law : Node
     {
         if (LawDriver.Crimes.Count == 0) LawDriver.Load();
         if (!LawDriver.Crimes.ContainsKey(crime)) { Last = $"unknown crime {crime}"; return false; }
-        var seen = RingFolk.Instance?.NearestOut(at, Constants.LawWitnessRange);
-        if (seen == null) { Unseen++; Last = $"{crime}: nobody saw"; return false; }
+        var seen = RingFolk.Instance?.NearestOut(at, Constants.LawWitnessRange * Deeds.WitnessReach(District));
+        if (seen == null) { Unseen++; Rumour(crime); Last = $"{crime}: nobody saw"; return false; }
         Witnessed++;
         Remiris.Systems.Coaching.Say("wanted");   // 12/09 coaching reader: the first crime someone sees
         var who = seen.Value.who;
         bool guard = IsGuard(who);
         float wait = LawDriver.Witness(crime, guard, null, _rng);
-        if (wait < 0f) { Last = $"{crime}: {who.Name} saw, but not who"; LawDriver.Say("guard", "unknown"); return true; }
+        if (wait < 0f) { Rumour(crime); Last = $"{crime}: {who.Name} saw, but not who"; LawDriver.Say("guard", "unknown"); return true; }
+        if (!guard && wait > 0f)
+        {   // 12/30: a street that trusts the player lets small things go; one that has turned its back runs for the Guard
+            if (Deeds.LooksAway(crime, District, who.Name) is { Length: > 0 } away) { LookedAway++; Last = $"{crime}: {who.Name} looked away"; Notice?.Invoke(away); return true; }
+            wait *= Deeds.ReportHaste(District);
+        }
         if (crime == "arson") LawDriver.Say("fire_brigade", "stop");   // systems lane 12/10: the voices of the law (AmbientLines)
         if (wait <= 0f) { if (Level == 0) LawDriver.Say("guard", "watch"); Report(crime, who.Name, guard); }
         else { _pending.Add((crime, wait, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); LawDriver.Say("witness", Level >= 3 ? "scared" : "report"); }
         return true;
     }
+
+    /// <summary>12/30: small crimes a friendly street let go.</summary>
+    public int LookedAway { get; private set; }
+    /// <summary>It happened and nobody can say who: the street still talks about it.</summary>
+    void Rumour(string crime) { if (Deeds.Crimes.TryGetValue(crime, out var kind)) Deeds.Note(kind, District, Deeds.Know.Secret); }
 
     void Report(string crime, string who, bool guardSaw = false)
     {
@@ -141,6 +151,7 @@ public partial class Law : Node
             Notice?.Invoke($"{guard} warns you off. Walk it off.");
             return;
         }
+        Deeds.Amends(District);   // 12/30: a fine or a night in the cells settles half of it with the street too
         // the guard takes what the purse can cover on the spot; the rest stays owed (systems economy)
         LastPaid = Remiris.Systems.Purse.PayFines(all: false);
         if (row.CellNight)

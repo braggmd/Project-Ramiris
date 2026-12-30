@@ -139,6 +139,8 @@ public partial class StoryJournal : CanvasLayer
         if (Companion.JournalLine.Length > 0) sb.Append("\n[b]Companion[/b]  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n  " + Companion.JournalLine + "\n");
         // 12/13 (Oriid's card): the six hidden meters fold into three the player can feel
         sb.Append("\n[b]Where you stand[/b]\n" + string.Join("\n", Remiris.Systems.Meters.Lines().Select(x => "  " + x)) + "\n");
+        var streets = Remiris.Systems.Deeds.Lines().ToList();   // 12/30: what the districts remember
+        if (streets.Count > 0) sb.Append("\n[b]What the streets say[/b]\n" + string.Join("\n", streets.Select(x => "  " + x)) + "\n");
         var recs = Records.All.ToList();
         if (recs.Count > 0)
         {

@@ -1748,7 +1748,7 @@ public partial class Campaign : Node3D
         {
             AskOpen = null;
             Ui.Prompt = Remiris.Systems.TalkRing.HintFor(name, hasTalk);
-            if (Remiris.Systems.TalkRing.CrowdBark(name, null, Remiris.Systems.TalkRing.KindOf(who.Role)) is { Length: > 0 } bark) Say(bark);   // 12/13: the crowd's opinion, out loud
+            if (Remiris.Systems.TalkRing.CrowdBark(name, null, Remiris.Systems.TalkRing.KindOf(who.Role), "lumen_ring") is { Length: > 0 } bark) Say(bark);   // 12/13: the crowd's opinion, out loud
             return hasTalk && Input.IsActionJustPressed(InputActions.Use) ? name : null;
         }
         Ui.Anchor = body;

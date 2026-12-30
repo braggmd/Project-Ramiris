@@ -206,6 +206,7 @@ public static partial class CityWorks
         if (p == null || x.PlotOf(plot) == null) return "There is no such plot.";
         if (!PlotClear(b, plot)) return "The ground is still corrupted. Break its root first.";
         if (!Found(b, who)) return $"{p.Name} hasn't come back yet. Last seen {p.Seen}.";
+        if (Deeds.WhyNotReturn(x, p) is { Length: > 0 } fears) return fears;   // 12/30: a street that has turned its back on the player
         string now = PlotWho(b, plot);
         if (now == who) return $"This plot is already {p.Name}'s.";
         if (now.Length > 0 && PlotFor(b, who).Length == 0 && x.Rule != "crowd") return $"{x.Person(now)?.Name} has this plot. Find {p.Name} an empty one first, then the two can swap.";

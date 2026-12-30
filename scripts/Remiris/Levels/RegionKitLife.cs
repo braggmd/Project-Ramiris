@@ -32,7 +32,7 @@ namespace Remiris.Levels;
 public partial class RegionKit
 {
     public sealed class Npc { public string Id = "", District = "", Job = ""; public Vector3 Pos, Jitter; public Node3D Body; public string Word = "";
-        internal int WordPart = -1; internal string BaseWord = "home"; }   // r9 perf: the schedule word, read once a day part
+        internal int WordPart = -1; internal string BaseWord = "home"; internal bool Late; }   // r9 perf: the schedule word, read once a day part
     public sealed class Shop { public string Id = "", District = "", Kind = ""; public Vector3 At; }
     public sealed class Home { public string Id = "", Place = "", Talk = ""; public Vector3 At; public bool World; }
     public sealed class GatherNode { public string Kind = "", Region = ""; public string[] Gives = Array.Empty<string>(); public string[] Parts = Array.Empty<string>(); public int Respawn; public Vector3 At; public int TakenDay = -999; public MultiMesh Mesh; public int Index; }
@@ -240,7 +240,7 @@ public partial class RegionKit
         }
         return n.BaseWord;
     }
-    Vector3 Target(Npc n) => (Places.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
+    Vector3 Target(Npc n) => StrollTarget(n) ?? (Places.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
     readonly Dictionary<(string, string), string> _placeKeys = new();
     string PlaceKey(string district, string word)
     {
@@ -329,10 +329,13 @@ public partial class RegionKit
     {
         var mood = Remiris.AI.PacingDirector.Streets.Street();
         PanicStep(d);   // v9 living world: frightened people run, then go indoors (RegionKitPanic.cs)
-        AsideNow = 0;
+        AsideNow = 0; _strollT += d;
         foreach (var n in Npcs)
         {
             n.Word = WordFor(n, _schedules[n.Id]);
+            bool late = OutLate(n);   // 12/30: a few are still in the streets at night (RegionKitStroll.cs)
+            if (late) n.Word = "street";
+            n.Late = late;
             if (Panicking(n)) n.Word = "fleeing";
             else if (Shaken(n) || ShelteredNow(n)) n.Word = "home";   // shaken, or the weather says get under cover
             var target = PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
@@ -359,7 +362,7 @@ public partial class RegionKit
         var meFlat = me with { Y = 0 };
         foreach (var n in Npcs)
         {
-            if (n.Word == "home" || (HashOf(n) % 100) >= crowd * 100f) continue;
+            if (n.Word == "home" || (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
             float dist = (n.Pos with { Y = 0 }).DistanceTo(meFlat);
             if (dist <= NpcRange) _outList.Add((dist, n));
         }

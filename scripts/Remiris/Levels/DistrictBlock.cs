@@ -519,7 +519,7 @@ public partial class DistrictBlock : Node3D
             foreach (var p in People) Place(p);
             float hour = CityClock.Hour;
             foreach (var n in Plots) if (n.Window != null) n.Window.Visible = n.Who.Length > 0 && (hour < 7f || hour > 16.5f);
-            if (near || _awake) { GuardTick(l, near); WalkerCount(near && hour is > Constants.BlockUpHour and < Constants.BlockBedHour ? Math.Max(0, LaneStage / 2) : 0); }
+            if (near || _awake) { GuardTick(l, near); WalkerCount(near && hour is > Constants.BlockUpHour and < Constants.BlockBedHour ? Math.Max(0, LaneStage / 2 + (CityWorks.HomesFilled(Data.Id) == 0 ? 0 : Deeds.Band(Data.District) switch { "trusted" => 1, "shut" => -2, _ => 0 })) : 0); }
             _awake = near;
         }
         if (Data.Rule == "night") RootsByDay(near);

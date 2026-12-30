@@ -112,6 +112,7 @@ public partial class Campaign
             StoryFlags.Set($"breakin.{id}.done");
             StoryFlags.Set($"breakin.{id}." + (b.Seen ? "loud" : "ghost"));
             BreakInsPlayed++;
+            if (b.WayIn.Length > 0 || b.Seen) Deeds.Note("breakin_" + id, b.D.District, b.Seen ? Deeds.Know.Known : Deeds.Know.Secret);   // 12/30: the street hears of it, with a name or without
             GD.Print($"[break-in] {id} way={way} seen={b.Seen} down={b.Down}/{b.Foes.Count}");
             _atPlace = PlaceOf(Remiris.Systems.QuestCampaign.Current);
             if (id == "soup_hall" && Remiris.Systems.CityWorks.PlotsClear("tallow_lane") == 0) Say(StoryDraft.TallowLaneNear);

@@ -192,7 +192,7 @@ public partial class CoreLoopTest
             for (int i = 0; i < 6; i++) k.Step(0.6f);
             stages.Add($"{lane.LaneStage}:{lane.Walkers.Count}");
         }
-        bool grows = string.Join(" ", stages) == "2:1 3:1 4:2 5:2 6:3" && StoryFlags.Has($"works.block.{B}.full") && b.People.All(p => CityWorks.WishOf(B, p.Id) == CityWorks.Wish.Met)
+        bool grows = string.Join(" ", stages) == "2:1 3:1 4:2 5:2 6:4" && StoryFlags.Has($"works.block.{B}.full") && b.People.All(p => CityWorks.WishOf(B, p.Id) == CityWorks.Wish.Met)   // 12/30: the sixth home makes the district trust the player, and one more walks the lane
                      && RegionKit.NewsNow().Any(n => n.Kind == "lane_full");
         Go(new Vector3(-34f, 0f, 0f)); await Frames(1);   // out of talking reach, near enough to see them
         k.Talk.Through();

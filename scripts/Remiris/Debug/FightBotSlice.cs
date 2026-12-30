@@ -14,7 +14,7 @@ namespace Remiris.Debugging;
 /// story's mark on foot through the streets, takes a break-in by one of its ways with the player's own buttons, leaves
 /// people who have not noticed it alone, and fights whoever hunts it. It writes down where it stuck, how long each walk
 /// took, and how each break-in went. The labyrinth's puzzle rooms are still skipped (its fights are not).
-///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane] [--slice-patient]</summary>
+///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane] [--slice-patient] [--slice-morning]</summary>
 public sealed partial class FightBot
 {
     public bool Walks;
@@ -37,6 +37,7 @@ public sealed partial class FightBot
     /// <summary>One frame of walking. False when there is nothing to walk to (then the story is moved on as before).</summary>
     bool SliceWalk(Campaign c, PlayerController p, float dt)
     {
+        HearStreet(p);
         if (p.Health.IsDead || p.IsStone || p.Downed || p.CutsceneLock || p.ChildMode) { _walker?.Release(); return false; }
         // a place comes alive while the player is still well off: walk the streets to it first
         if (Now is { Live: true } b && (b.Inside || _walkIn == b && _walker != null && _walkDeaths == Deaths || b.ToLocal(p.GlobalPosition).DistanceTo(WayFor(b).Walk[0].At) < 3f || _gaveUp == b))
@@ -70,6 +71,7 @@ public sealed partial class FightBot
         }
         if (_walker != null) { _walker.Release(); _walker = null; p.ClearCrouch(); }
         if (LaneWalk(c, p, dt)) return true;
+        if (MorningWalk(c, p, dt)) return true;
         if ((Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
         if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
@@ -134,6 +136,31 @@ public sealed partial class FightBot
         return LaneDone();
     }
     bool LaneDone() { _laneOver = true; Hold(InputActions.Use, false); Hold(InputActions.Sprint, false); ReleaseAll(); _path = null; return true; }
+
+    // ---- the morning after (--slice-morning): down the Warrenrow high street and once round the plaza, listening
+    public bool Morning;
+    bool _mornOver; List<Vector3> _mornPath; float _mornT, _mornStuck, _mornBest;
+    bool MorningWalk(Campaign c, PlayerController p, float dt)
+    {
+        if (!Morning || _mornOver || Lane && !_laneOver || c.Fighting || c.Talking || Now != null || !StoryFlags.Has("breakin.soup_hall.done") || WorldHome.Away || WorldHome.Kit is not { } kit) return false;
+        if (_mornPath == null)
+        {
+            Remiris.World.CityClock.SkipTo(9f);
+            Remiris.World.Weather.Forced = Remiris.World.WeatherKind.Clear;
+            var street = kit.HeartStreetPaths["warrenrow"].AsEnumerable().Reverse().ToList();
+            _mornPath = WayOut(p.GlobalPosition, street[0]); _mornPath.AddRange(street);
+            if (kit.RingWalk is { } ring) { int near = Nearest(ring, street[^1]); _mornPath.AddRange(ring.Skip(near).Concat(ring.Take(near))); }
+            _mornBest = 1e9f;
+            Note($"morning after: {Remiris.World.CityClock.Part}, day {Remiris.World.CityClock.Day}, {_mornPath.Count} points to walk");
+        }
+        WalkSeconds += dt; _mornT += dt;
+        if (_mornPath.Count == 0 || _mornT > 240f) { _mornOver = true; _path = null; ReleaseAll(); Note($"morning after: heard {StreetLog.Count} in {_mornT:0} s, {_mornPath.Count} points left"); return true; }
+        float d = (_mornPath[0] - p.GlobalPosition).Slide(Vector3.Up).Length();
+        if (d < 3f || _mornStuck > 10f) { if (_mornStuck > 10f) Note($"morning after: gave up on a point {d:0} m off at {(p.GlobalPosition - kit.CityCentre).Round()}"); _mornPath.RemoveAt(0); _mornBest = 1e9f; _mornStuck = 0f; return true; }
+        if (d < _mornBest - 0.5f) { _mornBest = d; _mornStuck = 0f; } else _mornStuck += dt;
+        Steer(p, p.GlobalPosition + (_mornPath[0] - p.GlobalPosition).Slide(Vector3.Up).Rotated(Vector3.Up, _mornStuck > 2f ? 1.1f : 0f), 0.3f, dt, false);
+        return true;
+    }
 
     /// <summary>From inside a break-in's building, out by its first way (the door) before the streets.</summary>
     static List<Vector3> WayOut(Vector3 from, Vector3 to)
@@ -218,9 +245,49 @@ public sealed partial class FightBot
     static float Length(Vector3 from, List<Vector3> path) { float l = 0f; foreach (var q in path) { l += (q - from).Slide(Vector3.Up).Length(); from = q; } return l; }
     static int Nearest(List<Vector3> path, Vector3 at) => Enumerable.Range(0, path.Count).OrderBy(i => (path[i] - at).Slide(Vector3.Up).LengthSquared()).First();
 
+    /// <summary>12/30: what the townsfolk said about the player on the way (Systems/Deeds).</summary>
+    public readonly List<string> StreetLog = new();
+    int _talksWas, _crowdMost, _crowdSteps, _crowdOut; float _crowdNear = 1e9f; ulong _crowdAt; readonly HashSet<string> _crowdHours = new();
+    /// <summary>Who was out in the streets the bot walked: without this a silent street and an empty one look the same.</summary>
+    void CountCrowd(RegionKit k, PlayerController p)
+    {
+        if (Engine.GetProcessFrames() - _crowdAt < 30) return;
+        _crowdAt = Engine.GetProcessFrames(); _crowdSteps++;
+        _crowdHours.Add(Remiris.World.CityClock.Part.ToString());
+        var me = p.GlobalPosition;
+        int bodies = 0;
+        foreach (var n in k.Npcs)
+        {
+            if (n.Word != "home" && n.Pos.DistanceTo(me) < 60f) _crowdOut++;
+            if (n.Body == null || !GodotObject.IsInstanceValid(n.Body)) continue;
+            bodies++; _crowdNear = Mathf.Min(_crowdNear, (n.Pos - me).Slide(Vector3.Up).Length());
+        }
+        _crowdMost = Mathf.Max(_crowdMost, bodies);
+    }
+    string CrowdLine() => $"crowd: at most {_crowdMost} people with bodies, nearest came {_crowdNear:0.0} m, {(float)_crowdOut / Mathf.Max(1, _crowdSteps):0.0} out within 60 m on average, hours {string.Join(",", _crowdHours)}";
+
+    void HearStreet(PlayerController p)
+    {
+        if (WorldHome.Kit is { } kk && GodotObject.IsInstanceValid(kk)) CountCrowd(kk, p);
+        if (WorldHome.Kit is not { } k || !GodotObject.IsInstanceValid(k) || k.Talks + k.Overheard == _talksWas) return;
+        _talksWas = k.Talks + k.Overheard;
+        StreetLog.Add($"{k.LastTalkKind}: {k.LastTalk}");
+        Note($"street says ({k.LastTalkKind}) \"{k.LastTalk}\"");
+    }
+
     void SliceReport()
     {
         _walker?.Release();
+        // a break-in the bot walked into has to be remembered the way it went
+        foreach (var d in BreakIn.All)
+        {
+            string way = WorldState.Get($"breakin.{d.Id}.way");
+            if (!StoryFlags.Has($"breakin.{d.Id}.done") || way is "" or "skip") continue;
+            var e = Deeds.Log().LastOrDefault(x => x.Kind == "breakin_" + d.Id);
+            if (e == null || e.District != d.District || StoryFlags.Has($"breakin.{d.Id}.loud") && e.State != Deeds.Know.Known) WalkStucks.Add($"deeds: {d.Id} is not remembered as it went ({e})");
+        }
+        Note($"deeds: {string.Join("; ", Deeds.Log().Select(e => $"day {e.Day} {e.Kind} in {e.District} x{e.Count} {e.State}"))}; streets: {string.Join("; ", Deeds.Lines())}; City standing {Meters.CityStanding()}; heard {StreetLog.Count}, {StreetLog.Count(x => x.StartsWith("deed.") || x.StartsWith("rumour.") || x.StartsWith("overheard."))} of them about deeds");
+        Note(CrowdLine());
         foreach (var d in BreakIn.All)
             Note($"break-in {d.Id}: way={WorldState.Get($"breakin.{d.Id}.way")} unseen={StoryFlags.Has($"breakin.{d.Id}.ghost")} down={WorldState.GetInt($"breakin.{d.Id}.down")} done={StoryFlags.Has($"breakin.{d.Id}.done")}");
         Note($"walked {WalkMetres:0} m in {WalkSeconds:0} s, stuck {WalkStucks.Count}: {string.Join(" | ", WalkStucks)}");

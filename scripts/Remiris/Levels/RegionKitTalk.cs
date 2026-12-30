@@ -154,6 +154,7 @@ public partial class RegionKit
         if (guard && armed) return ("guard", LivingWorldText.Next("guard.player"));
         if (PacingDirector.Fight.Now == PacingDirector.Fight.Phase.Relax) return ("after_fight", LivingWorldText.Next("player.after_fight"));
         if (armed && Hash(n.Id) % 3 == 0) return ("armed", LivingWorldText.Next("player.armed"));
+        if (Deeds.StreetLine(n.District, guard, Hash(n.Id) & 0xffff) is { Line.Length: > 0 } deed) return (deed.Kind, deed.Line);   // 12/30: what this street remembers of the player
         foreach (var news in HeardIn(n.District))
         {
             string key = $"{news.Day}|{news.Kind}|{news.What}";
@@ -254,6 +255,14 @@ public partial class RegionKit
             foreach (var b in near)
             {
                 if (a == b || a.District != b.District || (a.Pos - b.Pos).Length() > OverheardPair) continue;
+                if (Deeds.Overheard(a.District, Hash(a.Id) & 0xffff) is { } deed)
+                {   // 12/30: something nobody was caught for, with the one who did it walking by
+                    Say(a, deed.A);
+                    _reply = (b, deed.B, OverheardReply);
+                    Overheard++; _overT = OverheardGap;
+                    LastTalk = deed.A; LastTalkKind = "overheard." + deed.Kind;
+                    return;
+                }
                 foreach (var news in HeardIn(a.District))
                 {
                     if (!_pairs.TryGetValue(news.Kind, out var ps) || ps.Length == 0) continue;
@@ -290,7 +299,7 @@ public partial class RegionKit
     /// <summary>While the player is wanted or feared, people near step out of their way.</summary>
     Vector3? AsideTarget(Npc n, Vector3 me)
     {
-        if (me.X > 9e5f || Standing() is not ("wanted" or "feared")) return null;
+        if (me.X > 9e5f || Standing() is not ("wanted" or "feared") && Deeds.Band(n.District) != "shut") return null;   // 12/30: or their own street has turned its back
         if (n.Job != null && n.Job.Contains("guard")) return null;   // the Guard stands its ground
         var away = (n.Pos - me) with { Y = 0 };
         float dist = away.Length();

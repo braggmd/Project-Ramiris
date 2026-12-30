@@ -75,6 +75,8 @@ public partial class SystemsBoot : Node
         AddChild(new RoadWatch { Name = "RoadWatch" });
         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
         CityWorks.Install();
+        Deeds.Install();   // 12/30: what each district remembers of the player
+        Deeds.Notice += line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);
         DistrictPrice.Install();   // 12/13: a finished work wins back a dark district
         Completion.Install();
         QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)

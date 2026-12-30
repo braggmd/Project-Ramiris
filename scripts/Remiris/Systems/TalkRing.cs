@@ -90,12 +90,13 @@ public static class TalkRing
     static ulong _lastBarkMs;
     /// <summary>Street folk mutter as the player passes when the crowd is not neutral: at most one line per gap
     /// (talk_ring.json crowd.barkGap). Returns "Name: line" or "".</summary>
-    public static string CrowdBark(string name, string shown = null, string kind = null)
+    public static string CrowdBark(string name, string shown = null, string kind = null, string district = "")
     {
         if (TierOf(name) != Crowd) return "";
         ulong now = Time.GetTicksMsec();
         if (_lastBarkMs != 0 && now - _lastBarkMs < (ulong)(CrowdBarkGapSeconds * 1000f)) return "";
-        string line = CrowdLine(kind == "guard" ? "guard" : "bark", name, (int)(now / 1000));
+        string line = district.Length > 0 ? Deeds.StreetLine(district, kind == "guard", StableHash(name)).Line : "";   // 12/30: what the player did comes before how the city feels
+        if (line.Length == 0) line = CrowdLine(kind == "guard" ? "guard" : "bark", name, (int)(now / 1000));
         if (line.Length == 0) return "";
         _lastBarkMs = now;
         return $"{shown ?? name}: \"{line}\"";
@@ -213,6 +214,7 @@ public static class TalkRing
     {
         var line = PickLine(SetOf(kind).greet, name, WorldState.GetInt(MoodKey + name) + 3);
         if (TierOf(name) == Crowd && CrowdLine(kind == "guard" ? "guard" : "greet", name, WorldState.GetInt(MoodKey + name)) is { Length: > 0 } c) line = c;   // 12/13: the city's crowd remembers
+        if (Deeds.PersonLine(name, "lumen_ring") is { Length: > 0 } own) line = own;   // 12/30: a named person's own words for what the player did (the Ring's regulars)
         Mood(name, +1);
         MoveCrowd(name, CrowdGreet);
         Remiris.Playtest.PlaytestLog.Ev("talk.greet", ("who", name));

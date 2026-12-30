@@ -380,14 +380,16 @@ public partial class StreetDangers : Node3D
 
     void StepOut(Post p)
     {
-        for (int i = 0; i < p.Foes.Length; i++)
+        // 12/30: a district on edge puts one more on the watch
+        var foes = p.Watch && Deeds.OnEdge(p.District) ? p.Foes.Append(p.Foes[^1]).ToArray() : p.Foes;
+        for (int i = 0; i < foes.Length; i++)
         {
-            var f = p.Foes[i].Split(':');
+            var f = foes[i].Split(':');
             Vector3 at;
-            if (p.Mouth) at = p.At + new Vector3(Mathf.Cos(p.Yaw), 0f, -Mathf.Sin(p.Yaw)) * (i - (p.Foes.Length - 1) * 0.5f) * (p.District == "" ? 9f : 2.6f);
-            else { float a = Mathf.Tau * i / p.Foes.Length; at = p.At + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (p.Foes.Length > 1 ? 1.8f : 0f); }
+            if (p.Mouth) at = p.At + new Vector3(Mathf.Cos(p.Yaw), 0f, -Mathf.Sin(p.Yaw)) * (i - (foes.Length - 1) * 0.5f) * (p.District == "" ? 9f : 2.6f);
+            else { float a = Mathf.Tau * i / foes.Length; at = p.At + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (foes.Length > 1 ? 1.8f : 0f); }
             // a round walked together: each a pace off the one before
-            var off = p.Foes.Length > 1 ? new Vector3(Mathf.Cos(i * 2.4f), 0f, Mathf.Sin(i * 2.4f)) * 0.8f : Vector3.Zero;
+            var off = foes.Length > 1 ? new Vector3(Mathf.Cos(i * 2.4f), 0f, Mathf.Sin(i * 2.4f)) * 0.8f : Vector3.Zero;
             var loop = p.Loop.Count > 2 ? p.Loop.Select(q => q + off).ToList() : new List<Vector3> { at };
             var e = SpawnFoe?.Invoke(f[0], f.Length > 1 ? f[1] : "street", at, p.Yaw + (p.Mouth ? 0f : i), loop);
             if (e == null) continue;
@@ -419,8 +421,10 @@ public partial class StreetDangers : Node3D
             if (p.Angry <= 0f) LawDriver.Report("assault", p.District == "" ? "outskirts" : p.District, CityClock.Day, guardSaw: true);
             foreach (var q in Posts) if (q.Watch && q.District == p.District && Flat(q.At - p.At) < 60f) q.Angry = Constants.StreetGuardAnger;
         };
-        e.Health.OnDeath += _ =>
+        e.Health.OnDeath += src =>
         {
+            if (IsInstanceValid(this) && PropertyLaw.ByPlayer(src))   // 12/30: dawn gives a guard back, and one who saw the player remembers (Oriid's rule); a colleague still standing tells at once
+                Deeds.Note("guard_down", p.District, p.Live.Any(o => o != e && Up(o)) ? Deeds.Know.Known : Deeds.Know.Wakes);
             if (!IsInstanceValid(this) || p.Id != "citadel_post" || StoryFlags.Has(FlagKey + "citadel_spine")) return;
             StoryFlags.Set(FlagKey + "citadel_spine");
             P?.Post(StoryDraft.WatchKey);
@@ -449,6 +453,7 @@ public partial class StreetDangers : Node3D
         TakenIn++; LastTaken = post?.District ?? "";
         LawDriver.Report("trespass", LastTaken, CityClock.Day, guardSaw: true);
         string said = LawDriver.Caught("The watch");
+        Deeds.Note("taken_in", LastTaken, Deeds.Know.Known); Deeds.Amends(LastTaken);
         Purse.PayFines(all: false);
         foreach (var p in Posts.Where(p => p.Watch)) { p.Angry = 0f; foreach (var e in p.Live) if (Up(e)) { e.Blind = true; e.ResetToLoop(); } }
         var outAt = post == null ? P.GlobalPosition : post.District == "" ? post.At + (C - post.At).Normalized() * 20f : MouthOf(post.District) + (C - MouthOf(post.District)).Normalized() * Constants.StreetWarnReach;

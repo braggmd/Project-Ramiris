@@ -68,7 +68,7 @@ public static class Meters
         int compass = Math.Clamp(Standing.Compass(), -8, 8) * 4;          // public mercy against the blade
         int mercy = StoryFlags.Has(FestivalMercy.FlagPublic) ? 10 : 0;    // the Festival's spared man, seen by the crowd
         int wanted = LawDriver.Wanted * 8;                                  // the Guard after you colours how people look
-        return Math.Clamp(CityBase(city) + groups + compass + mercy - wanted, -Cap, Cap);
+        return Math.Clamp(CityBase(city) + groups + compass + mercy - wanted + Deeds.CityLean(), -Cap, Cap);   // 12/30: and what its districts remember
     }
     public static string CityWord(int v) => BandWords.TryGetValue(TalkRing.BandAt(v), out var w) ? w : "Neutral";
     public static string CityWord() => CityWord(CityStanding());
