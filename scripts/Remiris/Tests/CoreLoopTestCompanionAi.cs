@@ -96,13 +96,13 @@ public partial class CoreLoopTest
             var front = Foe("cultist", new Vector3(0f, 0f, -2.6f));
             var fwd = P.FacingForward;
             ElementWorld.ApplyStimulusAt(c.GlobalPosition + new Vector3(0f, 0.05f, 0f), Stimulus.Heat, 1.5f, 1.2f);
-            bool inCone = false;
+            bool inCone = false; string when = ""; int inFor = 0;
             for (int i = 0; i < 150; i++)
             {
                 await Frame();
                 if (i < 30) continue;
                 var rel = c.GlobalPosition - P.GlobalPosition; rel.Y = 0f;
-                if (rel.Length() < Constants.CompanionSwingClear - 0.3f && rel.Normalized().Dot(fwd) > 0.6f) inCone = true;
+                if (rel.Length() < Constants.CompanionSwingClear - 0.3f && rel.Normalized().Dot(fwd) > 0.6f) { inCone = true; inFor++; if (when == "" || i % 20 == 0) when += $" f{i} at {rel.X:0.0},{rel.Z:0.0} strikes={cc.Strikes}"; }
             }
             bool offFire = (ElementSense.HazardsAt(c.GlobalPosition) & ElementSense.Harmful) == 0;
             await Clear();
@@ -112,7 +112,7 @@ public partial class CoreLoopTest
             bool follows = (c.GlobalPosition - slot).Length() < 1f && (c.GlobalPosition - P.GlobalPosition).Normalized().Dot(fwd) < 0f;
             Check(!inCone && offFire && follows,
                 "compai the companion keeps out of the player's swing cone and off burning ground, and out of a fight walks a slot beside and behind the player",
-                $"inCone={inCone} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} near={ElementSense.Nearest(c.GlobalPosition, 2f)?.dist:0.0} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
+                $"inCone={inCone} for={inFor}{when} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} near={ElementSense.Nearest(c.GlobalPosition, 2f)?.dist:0.0} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
 
             // ---- reach: wherever the foe stands in front of the player, she finds a place she can strike from (12/30)
             var idle = new List<string>();

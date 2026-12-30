@@ -113,7 +113,9 @@ public partial class CompanionCombat
             }
         }
         if (rel.Length() > Constants.CompanionSight) goal = pp + rel.Normalized() * Constants.CompanionSight;
-        return Clean(goal);
+        if (Who == "wade") return Clean(goal);
+        var ahead = p.FacingForward;
+        return Clean(goal, at => { var r = Flat(at - pp); return r.Length() < Constants.CompanionSwingClear && r.LengthSquared() > 0.01f && r.Normalized().Dot(ahead) > 0.5f; });
     }
 
     /// <summary>12/30: out of the player's swing and still in reach of the foe, on the side she is on. Stepping out to the player's side
@@ -134,11 +136,16 @@ public partial class CompanionCombat
     }
 
     /// <summary>The nearest spot to <paramref name="goal"/> with a little room from fire, live water and steam. r10: a goal
-    /// clean by its own cell let her stop a hand short of it, on the burning cell next door.</summary>
-    static Vector3 Clean(Vector3 goal)
+    /// clean by its own cell let her stop a hand short of it, on the burning cell next door. 12/30: stepping straight
+    /// away from a spreading fire could put her in the player's swing, so a spot that is <paramref name="bad"/> is passed over
+    /// for one further round the fire; with none to be had, the fire still counts for more.</summary>
+    static Vector3 Clean(Vector3 goal, System.Func<Vector3, bool> bad = null)
     {
         if (ElementSense.Nearest(goal, HazardRoom) is not { } hz) return goal;
         var away = Flat(goal - hz.at); away = away.LengthSquared() > 0.01f ? away.Normalized() : Vector3.Back;
+        if (bad != null)
+            foreach (float turn in new[] { 0f, 45f, -45f, 90f, -90f, 135f, -135f })
+                for (int r = 1; r <= 3; r++) { var at = goal + away.Rotated(Vector3.Up, Mathf.DegToRad(turn)) * (1.5f * r); if (!bad(at) && ElementSense.Nearest(at, HazardRoom) == null) return at; }
         for (int r = 1; r <= 4; r++) { var at = goal + away * (1.5f * r); if (ElementSense.Nearest(at, HazardRoom) == null) return at; }
         return goal;
     }
