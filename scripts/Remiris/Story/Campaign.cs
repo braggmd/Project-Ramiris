@@ -40,7 +40,6 @@ public partial class Campaign : Node3D
     public bool Finished { get; private set; }
     public int Deaths { get; private set; }
     public int SealIntegrity { get; private set; } = 100;
-    public float DefendGate { get; private set; }
     public readonly List<EnemyAI> Enemies = new();
     public StoryUi Ui { get; private set; }
     public StoryJournal Journal { get; private set; }
@@ -53,7 +52,6 @@ public partial class Campaign : Node3D
     int _gen;
     bool _skip, _died;
     float _huntT;
-    Vector3 _gatePos;
     readonly List<Node3D> _markers = new();
 
     // ------------------------------------------------------------------ entry points
@@ -131,7 +129,7 @@ public partial class Campaign : Node3D
         _gen++;
         LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
-        CloseOathHall();
+        CloseOathHall(); CloseSpine();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -337,7 +335,7 @@ public partial class Campaign : Node3D
         ["a2_winter_rook"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_tovik"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_crane_runner"] = (null, (c, g) => c.CraneYard(g)),
-        ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
+        [SpineTalk] = ((c, g) => c.SpineOpens(g), (c, g) => c.SpineHold(g)),   // 12/30: the road below the gate (CampaignSpine.cs)
         ["a3_scout_groves"] = (null, (c, g) => c.ScoutFight(g)),   // read-through 12/10: the scouts on the roads to Kaelin and Lirael (pacing fix P1)
         ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
         ["a3_bell_push_post"] = ((c, g) => c.BellPush(g), null),   // the bell plaza stair held for three pushes before the Vow (pacing fix P2)
@@ -624,7 +622,7 @@ public partial class Campaign : Node3D
         }
         if (QuestRunDone && !PyreExitPlayed && !Sliced(RunRoute)) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
-        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, StoryFlags.Has("scene.a2_who_you_house") ? "slice.end_cold" : "slice.end_market"); Autosave(); Finished = true; }
+        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, StoryFlags.Has("scene." + SpineTalk) ? "slice.end_spine" : StoryFlags.Has("scene.a2_who_you_house") ? "slice.end_cold" : "slice.end_market"); Autosave(); Finished = true; }
         else if (QuestRunDone && RunRoute == SliceRingRoute) { await Card(g, StoryFlags.Has("veiled_flame.sworn") ? "slice.end_sworn" : "slice.end_walked"); Autosave(); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
@@ -1051,26 +1049,6 @@ public partial class Campaign : Node3D
             Spawn("cultist", a.W(new Vector3(-8f, 0.05f, 4f))), Spawn("cultist", a.W(new Vector3(8f, 0.05f, 2f))), Spawn("thrall", a.W(new Vector3(0f, 0.05f, -4f))),
         });
         await Card(g, "2.1.pens");   // story lane 12/10 read-through: Kessel is not here; he walks behind the Choke 3 assault and is hunted in Act 3 (q_hunt_shepherd)
-        GoHome();
-    }
-
-    async Task AssaultOpens(int g)
-    {
-        await Card(g, "2.2.intro");
-        await Card(g, "2.2.objective");
-        await Scene(g, "mb_choke3_assault", "");
-        if (StoryFlags.Has("comp.rhen.state=party") || StoryFlags.Has("companion.rhen.recruited")) await Scene(g, "mb_choke3_rhen", "Rhen");
-    }
-    async Task AssaultHold(int g)
-    {
-        var a = GoTo("citadel_gate", Mathf.Pi);
-        while (Alive(g))
-        {
-            bool held = await Defend(g, a.W(a.Goal), a.W(a.EnemyGate), "The Assault: hold the Citadel gate");
-            if (held || !Alive(g)) break;
-            await Card(g, "2.2.fail");
-        }
-        await Card(g, "2.2.done");
         GoHome();
     }
 
@@ -2200,40 +2178,6 @@ public partial class Campaign : Node3D
         ClearEnemies();
     }
 
-    /// <summary>Beasts walk at the gate; each one that touches it chips the gate. True if the gate held.</summary>
-    async Task<bool> Defend(int g, Vector3 gate, Vector3 source, string objective)
-    {
-        ClearEnemies(); ClearMarkers();
-        Marker(gate, new Color("#FFFFFF"), "Citadel gate");
-        DefendGate = 100f; _gatePos = gate;
-        Fighting = true; _died = false; HuntAll = true;
-        float t = 0f, next = 0f; int n = 0; bool held = true;
-        var outward = (gate - source).Normalized();
-        var right = outward.Cross(Vector3.Up);
-        while (Alive(g) && t < Constants.CampaignDefendSeconds)
-        {
-            if (_skip) { _skip = false; break; }
-            if (_died) { await StoneWait(g); _died = false; _kid.RespawnAt(gate + (source - gate).Normalized() * 4f + Vector3.Up * 0.05f, Mathf.Pi); Restarts++; }
-            float d = (float)GetProcessDeltaTime();
-            t += d; next -= d;
-            if (next <= 0f && Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead) < Constants.CampaignWaveCap)
-            {
-                var from = source + right * ((n % 5) - 2) * 2.5f;
-                var e = Spawn(n % 4 == 3 ? "cultist" : "beast", from);
-                if (n % 4 != 3) { e.Tag = "gate"; Callable.From(() => { if (IsInstanceValid(e)) e.DebugGoTo(gate); }).CallDeferred(); }
-                n++; next = Constants.CampaignWaveEvery;
-            }
-            foreach (var e in Enemies.Where(e => IsInstanceValid(e) && !e.Health.IsDead).ToList())
-                if (Flat(e.GlobalPosition - gate) < 2.5f) { DefendGate -= Constants.CampaignGateHitPerBeast; e.Health.Damage(1e6f); }
-            if (DefendGate <= 0f) { held = false; break; }
-            Objective = $"{objective} · gate {Mathf.Max(0, DefendGate):0}% · {Mathf.CeilToInt(Constants.CampaignDefendSeconds - t)} s";
-            await Frame();
-        }
-        Fighting = false; HuntAll = false;
-        ClearEnemies(); ClearMarkers();
-        return held;
-    }
-
     /// <summary>v9 M1: seconds left to run down a withdrawing priest (0 = nobody is withdrawing).</summary>
     public float WithdrawLeft { get; private set; }
     public int Withdrawals { get; private set; }
@@ -2593,7 +2537,7 @@ public partial class Campaign : Node3D
             {
                 if (_kid == null || !IsInstanceValid(_kid)) return;
                 var to = _kid.GlobalPosition - en.GlobalPosition; to.Y = 0f;
-                float dmg = en.Def.ThrallHit
+                float dmg = en.Def.ThrallHit * en.BlowScale
                             * Remiris.Systems.DifficultyRows.FoeDamageMult(!_kid.ChildMode);   // 12/04 balance sim: thrall blows follow the mode and NG+ like every other foe
                 _kid.TakeHit(dmg, to.Normalized() * 6f + Vector3.Up * 2f, en);
             };
@@ -2796,11 +2740,7 @@ public partial class Campaign : Node3D
             foreach (var e in Enemies)
             {
                 if (!IsInstanceValid(e) || e.Health.IsDead) continue;
-                if (e.Tag == "gate")
-                {   // beasts march on the gate and only turn on the player when he is in their way
-                    if (e.State is not (AiState.Chase or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Circle or AiState.Approach)) e.DebugGoTo(_gatePos);
-                    continue;
-                }
+                if (e.HasMeta("spine")) continue;   // the road below the Spine gate tells its own (Levels/SpineRoad.cs)
                 if (!HuntAll && !StoryAwareness.AlwaysKnows(e)) continue;
                 e.Sense.Awareness = 1f; e.Sense.LastKnown = _kid.GlobalPosition; e.Sense.HasLastKnown = true;
                 if (e.State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.GiveUp) e.DebugGoTo(_kid.GlobalPosition);

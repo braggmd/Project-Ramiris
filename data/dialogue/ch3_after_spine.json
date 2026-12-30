@@ -14,6 +14,26 @@
       "id": "vale",
       "who": "Dame Ysra Vale",
       "line": "Kessel called them his flock, and he meant it. That is what makes him dangerous. You held a gate tonight that the Guard would have shut an hour early, and the Flame noticed. When the bell plaza opens, the whole city's board opens with it, and every one of us goes to work. Kessel will be on it. So will the rest of his kind.",
+      "alts": [
+        {
+          "need": [
+            "choke3.gate_closed_early"
+          ],
+          "line": "I counted the carts that came in, and then I counted the ones that were still out there when the gate came down. You know which number I'll be asked about. The city has a wall tomorrow because of you. When the bell plaza opens, the whole city's board opens with it, and every one of us goes to work. Kessel will be on it. So will the rest of his kind."
+        },
+        {
+          "need": [
+            "spine.all"
+          ],
+          "line": "Six carts went out on that road, and I have counted six in here. I did it twice. The Guard would have shut that gate an hour early, and the Flame noticed. When the bell plaza opens, the whole city's board opens with it, and every one of us goes to work. Kessel will be on it. So will the rest of his kind."
+        },
+        {
+          "need": [
+            "spine.few"
+          ],
+          "line": "The gate held. Most of that road didn't. We'll have the stone ones brought in before light, and they'll wake, and some of them will ask who was out there. Tell them the truth. When the bell plaza opens, the whole city's board opens with it, and every one of us goes to work. Kessel will be on it. So will the rest of his kind."
+        }
+      ],
       "options": [
         {
           "text": "I didn't hold it for the Flame. There were families on that road.",

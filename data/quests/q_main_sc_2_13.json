@@ -15,7 +15,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Volt pylons in the level teach the fight, so it works with or without the player's Volt",
+      "goal": "Go up the crane line in the Veinworks. The road to the Spine starts past it.",
       "done": [
         "scene:a2_crane_runner"
       ]

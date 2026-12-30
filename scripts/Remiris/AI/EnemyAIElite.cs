@@ -257,7 +257,7 @@ public partial class EnemyAI
             if (!_rushHit && to.Length() <= Def.Radius + 1.0f && _rushDir.Dot(to.Normalized()) > 0.2f)
             {
                 _rushHit = true; RageRushHits++;
-                Target.TakeHit(Constants.WardenRushDamage, _rushDir * 10f + Vector3.Up * 2.5f, this);
+                Target.TakeHit(Constants.WardenRushDamage * BlowScale, _rushDir * 10f + Vector3.Up * 2.5f, this);
             }
             if (_rushT <= 0f) { AccelOverride = 0f; BossPeril = Peril.None; BossUnblockable = false; _desired = Vector3.Zero; }
             return true;

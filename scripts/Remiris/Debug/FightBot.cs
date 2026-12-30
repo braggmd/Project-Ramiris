@@ -88,7 +88,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
                 Campaign.QuestRoute = OS.GetCmdlineUserArgs().Contains("--slice-next") ? Campaign.SliceNextRoute : Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--spine-way=")) Active.SpineWay = b["--spine-way=".Length..]; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
@@ -189,7 +189,7 @@ public sealed partial class FightBot
 
         var foes = p.ChildMode || dead ? new List<EnemyAI>() : FoesOn(tree, p);
         // a story fight (any foes) that beat the bot this many times on the same objective: record it and move on
-        string obj = System.Text.RegularExpressions.Regex.Replace(c.Objective ?? "", @"\s*\(\d+ left\)", "");
+        string obj = System.Text.RegularExpressions.Regex.Replace(c.Objective ?? "", @"\s*\(\d+ left\)| · .*", "");
         if (obj != _deathObj) { _deathObj = obj; _deathsAtObj = Deaths; }
         if (UntilFlag.Length > 0 && foes.Count > 0 && !foes.Any(Boss) && Deaths - _deathsAtObj >= Constants.FightBotBossLives)
         {
@@ -204,6 +204,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
+        if (!dead && !p.IsStone && !p.Downed && SpineWalk(c, p, ref foes, dt)) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;

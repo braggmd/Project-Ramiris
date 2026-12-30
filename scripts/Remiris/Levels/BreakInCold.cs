@@ -114,7 +114,7 @@ public partial class BreakIn
     /// <summary>The hill's own stuff: bare rock inside and out, snow on the banks, hides on the racks. The city's bricks have no place in it.</summary>
     static Material HillMat(Shape s) => s.From != null || s.Mat == "rock" && Mathf.Abs(s.At.X) > 13f ? Rough("#DCE2E6", "#B4BEC8") : s.Mat switch { "cloth" => Rough("#7A6650", "#5A4A3A"), "timber" => Rough("#6B4F35", "#4E3A28"), _ => Rough("#62666B", "#3E4247") };
     static readonly Dictionary<string, StandardMaterial3D> _rough = new();
-    static StandardMaterial3D Rough(string light, string dark)
+    internal static StandardMaterial3D Rough(string light, string dark)
     {
         if (_rough.TryGetValue(light + dark, out var m)) return m;
         var ramp = new Gradient(); ramp.SetColor(0, new Color(dark)); ramp.SetColor(1, new Color(light));

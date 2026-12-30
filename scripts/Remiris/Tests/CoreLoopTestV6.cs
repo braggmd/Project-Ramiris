@@ -243,6 +243,7 @@ public partial class CoreLoopTest
         if (TagOn("oath")) await OathTests();   // 12/30: the great hall of the Old Castle, where the slice ends
         if (TagOn("market")) await MarketTests();   // 12/30: three Dustveil houses that share one squad
         if (TagOn("cold")) await ColdTests();   // 12/30: the hill with the cold door
+        if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow

@@ -3,7 +3,35 @@
   "id": "mb_choke3_hulk",
   "draft": true,
   "start": "n0",
+  "start_alts": [
+    {
+      "need": [
+        "!spine.hulk_loose"
+      ],
+      "start": "quiet"
+    }
+  ],
   "nodes": [
+    {
+      "id": "quiet",
+      "who": "Narration",
+      "line": "The gate comes down, and the noise stays on the other side of it. Up on the ledge the big man leans on his crook and looks the road over.",
+      "next": "quiet_k"
+    },
+    {
+      "id": "quiet_k",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "That's enough for tonight. Come away, all of you. There'll be another season.",
+      "alts": [
+        {
+          "need": [
+            "spine.fed"
+          ],
+          "line": "You fed them. Nobody up there has ever fed them. I'll remember that, when it's your turn to be cold."
+        }
+      ],
+      "next": "n2"
+    },
     {
       "id": "n0",
       "who": "Narration",
