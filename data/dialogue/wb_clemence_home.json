@@ -1,0 +1,27 @@
+{
+  "id": "wb_clemence_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clemence Abel, lady's maid",
+      "line": "I got up when I woke up. Nobody rang. I lay there and I waited for it, and nobody rang, and I thought somebody ought to. So I've got a bell, and I rang it, and I got myself a cup of tea. I said thank you, Clemence. And I said, don't mention it.",
+      "options": [
+        {
+          "text": "How was the service?",
+          "goto": "z"
+        },
+        {
+          "text": "You've earned the tea.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Clemence Abel, lady's maid",
+      "line": "Excellent. I'd have her again."
+    }
+  ]
+}

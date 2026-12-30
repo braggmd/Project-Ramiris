@@ -1,0 +1,27 @@
+{
+  "id": "wb_walter_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "This bench is for the use of... go on then. Sit. Nobody's tried to take it since Monday. I've been hard on them. I think word's got round. Thirty years on the Citadel gate. I never let one bad one through, and I never saw what was behind me. You face out. That's the whole of the work. My wife used to ask me what the castle was like. I said, it's got a lovely road in front of it.",
+      "options": [
+        {
+          "text": "There's a plot under the hill.",
+          "goto": "z"
+        },
+        {
+          "text": "The bench can guard itself.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "Behind the castle? I'd see the back of it? She'd have liked that. All right. You there! You, with the pigeon. You're in charge."
+    }
+  ]
+}

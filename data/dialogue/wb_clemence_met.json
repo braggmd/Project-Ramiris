@@ -1,0 +1,27 @@
+{
+  "id": "wb_clemence_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clemence Abel, lady's maid",
+      "line": "There's a gap in the wall, just there. About as wide as a plate. She says it's where a brick fell out. There's no brick. I looked for it. I do her hair on Sundays. She says it's a waste, nobody sees it under the cap. I see it. A lady stopped me on the Ring and asked who does mine. I do! I charged her for the answer.",
+      "options": [
+        {
+          "text": "Some bricks fall out on purpose.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you charge?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Clemence Abel, lady's maid",
+      "line": "Eleven marks. One for each button. Go on, have it, I liked earning it more than I like having it."
+    }
+  ]
+}

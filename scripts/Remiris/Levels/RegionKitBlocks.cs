@@ -49,9 +49,14 @@ public partial class RegionKit
         string[] plots = first ? new[] { "n2", "n1", "s1", "s2", "n3", "s3" } : b.Plots.OrderByDescending(p => p.Id == b.Heart).Select(p => p.Id).ToArray();
         string[] who = first ? new[] { "betka", "dov", "janek", "lise", "wilma", "perrin" } : b.People.Select(p => p.Id).ToArray();
         CityWorks.Find(b.Id, b.People[0].Id);
+        if (b.Rule == "petition")
+        {   // nobody signs unless it suits them: the layout that suits everybody, given all at once
+            foreach (var (plot, w) in Remiris.Debugging.BlockBot.Homes(b).OrderBy(x => x.Key).Take(fill)) { CityWorks.ClearPlot(b.Id, plot); CityWorks.Find(b.Id, w); CityWorks.Settle(b.Id, plot, w, out _); }
+            CityWorks.Dawn(); return;
+        }
         for (int i = 0; i < Mathf.Min(fill, plots.Length); i++)
         {
-            CityWorks.ClearPlot(b.Id, plots[i], force: true); CityWorks.Find(b.Id, who[i]); CityWorks.Settle(b.Id, plots[i], who[i], out _); CityWorks.Dawn();
+            CityWorks.ClearPlot(b.Id, plots[i], force: true); CityWorks.Find(b.Id, who[i]); if (b.Deed > 0) { Purse.Earn(b.Deed, "demo"); CityWorks.BuyDeed(b.Id, plots[i], out _); } CityWorks.Settle(b.Id, plots[i], who[i], out _); CityWorks.Dawn();
             if (fill > 1) { Purse.Earn(b.Person(who[i]).Fit.Cost, "demo"); CityWorks.FitOut(b.Id, who[i], out _); for (int d = 0; d < 3; d++) CityWorks.Dawn(); }
         }
         if (!OS.GetCmdlineUserArgs().Contains("--posts-demo")) return;   // 12/30: and everyone at home already at work, in mixed sizes

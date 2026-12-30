@@ -1,0 +1,27 @@
+{
+  "id": "wb_barnaby_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "Beef. It's beef. Why does everybody in this district want to know? A man yesterday asked me to define the crust. On Wick Lane they'd put their hand out before I'd got the lid off. Is somebody going back? Is Nettie? She has two on a Friday. She says one's for the lamp.",
+      "options": [
+        {
+          "text": "Nettie's there now.",
+          "goto": "z"
+        },
+        {
+          "text": "What is in them, though?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "Beef! And I'm packing. You can carry the tins."
+    }
+  ]
+}

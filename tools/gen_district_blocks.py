@@ -11,6 +11,7 @@ Run: python3 tools/gen_district_blocks.py
 """
 import json, os
 import district_blocks_far as far     # Vellum Court, Orchard End, Hammer Yard (12/30)
+import district_blocks_heart as heart   # Wick Lane, Ledger Row, Livery Row, Old Guard Close (12/30)
 import district_blocks_more as more   # Hemp Walk, Kiln Court, Elbow Row and how the districts change (12/30)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,7 +65,7 @@ PEOPLE = [
 ]
 
 BLOCKS = [{"id": "tallow_lane", "name": "Tallow Lane", "district": "warrenrow", "at": [-216, -225], "yaw": 150, "size": [46, 34],
-           "rootHp": 90, "rule": "", "heart": "", "look": "well", "plots": PLOTS, "people": PEOPLE,
+           "rootHp": 120, "rule": "", "heart": "", "look": "well", "plots": PLOTS, "people": PEOPLE,
            "says": {"dead": "Black root holds this ground. Cut it down or burn it.",
                     "clear": "The root dies and the ground lets go. Somebody could live here again.",
                     "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
@@ -204,22 +205,25 @@ TALKS = {
 more.KILN["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in more.KILN["says"].items()}   # a court is lived in
 far.VELLUM["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in far.VELLUM["says"].items()}
 far.HAMMER["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in far.HAMMER["says"].items()}
-BLOCKS += more.BLOCKS + far.BLOCKS
-DISTRICTS = more.DISTRICTS + far.DISTRICTS
+heart.CLOSE["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in heart.CLOSE["says"].items()}
+BLOCKS += more.BLOCKS + far.BLOCKS + heart.BLOCKS
+DISTRICTS = more.DISTRICTS + far.DISTRICTS + heart.DISTRICTS
 WHO = {p["id"]: f'{p["name"]}, {p["trade"]}' for b in BLOCKS for p in b["people"]}
-for tid, (lines, a, b, end) in {**more.T, **far.T}.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
+for tid, (lines, a, b, end) in {**more.T, **far.T, **heart.T}.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
 
 
 def quest(b, start, steps, title):
     """One quest a block, data/quests/q_<block>.json: the same four steps as q_tallow_lane (hand written), plus the block's own."""
     f = f"works.block.{b['id']}.first."
-    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith(('Court', 'Yard')) else 'on'} {b['name']}.",
+    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith(('Court', 'Yard', 'Close')) else 'on'} {b['name']}.",
              "night": f"Break a root in {b['name']} after dark, when they come up out of the ground.", "pair": f"Break two twin roots on {b['name']}, one soon after the other.",
-             "crew": f"Give all five plots in {b['name']} to the crew.", "yard": "See the whole yard stand after the next dawn.",
+             "crew": f"Give all five plots in {b['name']} to the crew.", "lit": f"Break a root at the mouth of {b['name']}, where the light still reaches.", "deed": "Pay the lender for the ground, at the stake.", "stand": f"Cut a root in {b['name']}, and stand over it until it dies.",
+             "signed": f"Give somebody in {b['name']} exactly what they asked for, and see the house stand after the next dawn." if b["name"].endswith(("Court", "Yard", "Close")) else f"Give somebody on {b['name']} exactly what they asked for, and see the house stand after the next dawn.",
+             "yard": "See the whole yard stand after the next dawn.",
              "give": "Give them the cleared plot, at the stake in front of it.", "home": "See the house stand after the next dawn.",
              "heart": "Kill the root behind the kiln, so the others stop healing.", "mended": f"Clear every root off {b['name']}, and hold the ground until dawn.",
              "full": f"Give away every plot in {b['name']}, and see the houses stand."}
-    done = {"cut": f + "clear", "night": f + "clear", "pair": f + "clear", "crew": f + "crew", "yard": f + "together", "find": f + "found", "give": f + "promise|" + f + "home", "home": f + "home", "heart": f + "heart", "mended": f"works.block.{b['id']}.mended", "full": f"works.block.{b['id']}.full"}
+    done = {"cut": f + "clear", "night": f + "clear", "pair": f + "clear", "lit": f + "clear", "deed": f + "deed", "stand": f + "clear", "signed": f + "home", "crew": f + "crew", "yard": f + "together", "find": f + "found", "give": f + "promise|" + f + "home", "home": f + "home", "heart": f + "heart", "mended": f"works.block.{b['id']}.mended", "full": f"works.block.{b['id']}.full"}
     return {"id": "q_" + b["id"], "draft": True, "kind": "district", "title": title, "acts": list("12345"), "where": b["id"], "heard": [], "start": [f"{f}clear|{f}found|" + start], "talk": [],
             "steps": [{"id": s, "goal": goals[s], "done": [done[s]]} for s in steps], "done_sets": [f"quest.{b['id']}.done"], "reward": {"xp": "S"}, "bot": {"main": "do", "evil": "skip"}}
 
@@ -231,6 +235,10 @@ QUESTS = [  # each leads on from the last: Tallow Lane's third home, then Hemp W
     quest(far.VELLUM, "works.district.dustveil.1|works.district.warrenrow.2", ["night", "find", "give", "home", "mended"], "What comes up after dark"),
     quest(far.ORCHARD, "works.block.vellum_court.grown.2|works.district.dustveil.2", ["pair", "find", "give", "home", "mended"], "Both sides of the lane"),
     quest(far.HAMMER, "works.block.vellum_court.grown.3|works.block.orchard_end.grown.3", ["cut", "find", "crew", "yard"], "All of us or none"),
+    quest(heart.WICK, "works.block.tallow_lane.grown.2", ["lit", "find", "give", "home", "full"], "One window at a time"),
+    quest(heart.LEDGER, "works.block.wick_lane.grown.3|works.block.kiln_court.grown.3", ["cut", "find", "signed", "full"], "Until everybody is satisfied"),
+    quest(heart.LIVERY, "works.block.ledger_row.grown.2|works.block.vellum_court.grown.3", ["cut", "find", "deed", "give", "home", "full"], "The gentleman with the tags"),
+    quest(heart.CLOSE, "works.block.livery_row.grown.2|works.block.hammer_yard.full", ["stand", "find", "give", "home", "mended"], "Twenty breaths"),
 ]
 
 

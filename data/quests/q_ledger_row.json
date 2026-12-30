@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_ledger_row",
+  "draft": true,
+  "kind": "district",
+  "title": "Until everybody is satisfied",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "ledger_row",
+  "heard": [],
+  "start": [
+    "works.block.ledger_row.first.clear|works.block.ledger_row.first.found|works.block.wick_lane.grown.3|works.block.kiln_court.grown.3"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "cut",
+      "goal": "Break a root on one of the dead houses in Ledger Row, with a blade or with fire.",
+      "done": [
+        "works.block.ledger_row.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Ledger Row.",
+      "done": [
+        "works.block.ledger_row.first.found"
+      ]
+    },
+    {
+      "id": "signed",
+      "goal": "Give somebody on Ledger Row exactly what they asked for, and see the house stand after the next dawn.",
+      "done": [
+        "works.block.ledger_row.first.home"
+      ]
+    },
+    {
+      "id": "full",
+      "goal": "Give away every plot in Ledger Row, and see the houses stand.",
+      "done": [
+        "works.block.ledger_row.full"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.ledger_row.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

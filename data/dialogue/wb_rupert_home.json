@@ -1,0 +1,27 @@
+{
+  "id": "wb_rupert_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rupert Slade, footman",
+      "line": "I stood outside it for quite some time. I'd the key in my hand. And then I did it properly. I opened the door, I stepped to one side, and I said, welcome home, sir. Then I'd to run round and be the sir. I got it on the third go.",
+      "options": [
+        {
+          "text": "Welcome home, sir.",
+          "goto": "z"
+        },
+        {
+          "text": "How was the entrance?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rupert Slade, footman",
+      "line": "Oh. Oh, that's... would you mind doing that once more?"
+    }
+  ]
+}

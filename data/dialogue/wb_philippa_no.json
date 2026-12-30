@@ -1,0 +1,27 @@
+{
+  "id": "wb_philippa_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Wait for it. Wait... there. Twelve. Sorry, I can't talk near the hour, I lose count, and then the bakers are late. This isn't my bell. Mine was on Wick Lane. It's little, it's got a crack in it, and it goes tunk. I don't want to hang a bell over an empty street. That's a horrible sound. If three houses have people in them, I'd come. Three's enough for somebody to complain.",
+      "options": [
+        {
+          "text": "I'll find you three.",
+          "goto": "z"
+        },
+        {
+          "text": "What does tunk sound like?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Like a big bell with a cold."
+    }
+  ]
+}

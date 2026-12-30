@@ -1,0 +1,27 @@
+{
+  "id": "wb_lavinia_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lavinia Crewe, usher",
+      "line": "A woman came this morning who wanted the Hall, and I said, it's back the way you came, and she said, I know, but I heard there was somebody here. She wanted to sit down. That was all. So we sat down. I don't think I've sat down on that corner once in fifteen years. You see quite a lot more ankles.",
+      "options": [
+        {
+          "text": "You need a bench.",
+          "goto": "z"
+        },
+        {
+          "text": "What did she tell you?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lavinia Crewe, usher",
+      "line": "Everything. It took ten minutes. Then she went and got on with it."
+    }
+  ]
+}

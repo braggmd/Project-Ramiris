@@ -1,0 +1,27 @@
+{
+  "id": "wb_jonas_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Jonas Harte, groom",
+      "line": "You bring them in, you turn the key, you take them out. No backing. You wouldn't think that'd matter to a horse. It matters like anything. They like to see where they're going. They asked me to go back. More money. I said, I've got a street that faces the right way. I had a bit put by for a saddle, but he's told me he'd sooner not. You have it.",
+      "options": [
+        {
+          "text": "He's told you, has he?",
+          "goto": "z"
+        },
+        {
+          "text": "A street that faces the right way.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Jonas Harte, groom",
+      "line": "With his ears. You've got to listen to the ears."
+    }
+  ]
+}

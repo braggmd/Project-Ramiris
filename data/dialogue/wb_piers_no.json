@@ -1,0 +1,27 @@
+{
+  "id": "wb_piers_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Piers Lowther, drummer",
+      "line": "That one was called Over the Hill. This one's called Copper in the Hat. It's the same one, but I look at you while I'm doing it. I don't play in front of nobody. I did the last night. Everybody had gone, and I was on that pole, I was still going, because you don't stop until you're told. Nobody'd told me. When there's two families on the Close, I'll come. I need somebody to stop for.",
+      "options": [
+        {
+          "text": "Two families.",
+          "goto": "z"
+        },
+        {
+          "text": "There's your copper.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Piers Lowther, drummer",
+      "line": "Oh, that's kind. I'll do you the one about the goat."
+    }
+  ]
+}

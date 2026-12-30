@@ -8,7 +8,9 @@ namespace Remiris.UI;
 /// <summary>v9 world map page (world map thread 12/04; HUD doc: "drawn, not scanned"). A parchment sheet of the
 /// marked map: regions fill in as you walk them (fog of war by cell), rumoured regions show as dashed circles, known places
 /// as marks, the tracked quest as a pin (or a rumour circle when its place is unknown), and you as an arrow. The list on the
-/// right is every travel point you can reach; picking one travels (Systems/WorldMap). Opened from the pause menu.</summary>
+/// right is every travel point you can reach; picking one travels (Systems/WorldMap). Opened from the pause menu.
+/// 12/30: inside Lucendra it opens on the city sheet instead: every district with the share of its dead blocks that is lived in
+/// again, every plot of every block, and which roots are still alive (CityWorks.DistrictCount). One button turns the sheet over.</summary>
 public partial class MapPage : Control
 {
     public event System.Action Back;
@@ -21,6 +23,11 @@ public partial class MapPage : Control
     MapSheet _sheet;
     VBoxContainer _list;
     Label _status, _quest, _where, _about;
+    Button _turn;
+    ScrollContainer _scroll;
+    /// <summary>The city sheet is up (false = the whole world).</summary>
+    public bool City { get; private set; }
+    public Button TurnButton => _turn;
     public string About => _about?.Text ?? "";
     /// <summary>The art thread's drawn sheet (v9-map/art, fetched by tools/fetch_map_art.sh). Without it the page draws plain paper.</summary>
     public const string SheetArt = "res://art/ui/map/map_sheet_2048.png";
@@ -50,8 +57,9 @@ public partial class MapPage : Control
         _where = UiKit.Text("", 22, UiKit.Ink); right.AddChild(_where);
         _about = UiKit.Text("", 18, UiKit.Muted); _about.AutowrapMode = TextServer.AutowrapMode.WordSmart; _about.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_about);
         _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
+        _turn = UiKit.MenuButton("", new Vector2(520, 48), 18); _turn.Pressed += () => { City = !City; Refresh(); }; right.AddChild(_turn);
         right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
-        var scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
+        var scroll = _scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(540, 380) }; right.AddChild(scroll);
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 6); scroll.AddChild(_list);
         _status = UiKit.Text("", 19, new Color(1f, 0.75f, 0.55f)); _status.AutowrapMode = TextServer.AutowrapMode.WordSmart; _status.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_status);
         var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; right.AddChild(back);
@@ -64,7 +72,7 @@ public partial class MapPage : Control
 
     Button _back;
     /// <summary>Menus pass 2 (12/11): with nowhere to travel yet the map opened with no highlight (a pad dead end); BACK takes it.</summary>
-    public void Open() { Visible = true; _status.Text = ""; Refresh(); if (TravelButtons.FirstOrDefault(b => b.Visible && !b.Disabled) is { } t) t.GrabFocus(); else _back?.GrabFocus(); }
+    public void Open() { Visible = true; _status.Text = ""; City = WorldMap.PlayerAt?.Invoke() is { } at && WorldMap.RegionAt(at.x, at.z)?.Id == "lucendra"; Refresh(); if (TravelButtons.FirstOrDefault(b => b.Visible && !b.Disabled) is { } t) t.GrabFocus(); else _back?.GrabFocus(); }
     public void Close() { Visible = false; Back?.Invoke(); }
 
     public void Refresh()
@@ -74,6 +82,9 @@ public partial class MapPage : Control
         _about.Text = reg != null && reg.Id != "lucendra" ? WorldCodex.About(reg.Id) : "";
         if (reg != null) foreach (var lab in LabyrinthPlan.All.Where(l => l.Region == reg.Id))
             { string line = LabyrinthPlan.MapLine(lab.Id); if (line.Length > 0) _about.Text = (_about.Text.Length > 0 ? _about.Text + "\n" : "") + line; }
+        _turn.Text = City ? "TURN TO THE WHOLE MAP" : "TURN TO THE CITY MAP";
+        _scroll.CustomMinimumSize = new Vector2(540, City ? 170 : 380);
+        if (City) _about.Text = string.Join("\n", CityLines());
         _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
         var mk = WorldMap.QuestMarker();
         var near = WorldMap.NearestToQuest();
@@ -98,6 +109,21 @@ public partial class MapPage : Control
         _sheet?.QueueRedraw();
     }
 
+    /// <summary>The city in words: how much of it is lived in again, then each district and where its roots still live.</summary>
+    public static List<string> CityLines()
+    {
+        var all = WorldMap.Districts.Select(d => (d, c: CityWorks.DistrictCount(d.Id))).Where(x => x.c.Plots > 0).ToList();
+        int homes = all.Sum(x => x.c.Homes), plots = all.Sum(x => x.c.Plots), roots = all.Sum(x => x.c.Roots);
+        var lines = new List<string> { $"{homes} of {plots} dead houses are lived in again. {(roots == 0 ? "No root is left alive in the city." : roots == 1 ? "One root still lives." : $"{roots} roots still live.")}" };
+        foreach (var (d, c) in all)
+        {
+            var where = CityWorks.Blocks.Where(b => b.District == d.Id && CityWorks.PlotsClear(b.Id) < b.Plots.Count).Select(b => b.Name).ToList();
+            lines.Add($"{d.Name}: {Share(c.Homes, c.Plots)}% restored. {(c.Roots == 0 ? c.Homes == c.Plots ? "Every house has somebody in it." : "The ground is clean." : $"{c.Roots} {(c.Roots == 1 ? "root" : "roots")}: {string.Join(" and ", where)}.")}");
+        }
+        return lines;
+    }
+    public static int Share(int homes, int plots) => plots == 0 ? 0 : homes * 100 / plots;
+
     public bool Go(string id)
     {
         if (WorldMap.Travel(id, out var why)) { Visible = false; Traveled?.Invoke(); return true; }
@@ -117,7 +143,9 @@ public partial class MapPage : Control
         public MapPage Page;
         Texture2D _art;
         public bool HasArt => _art != null;
-        float Span => WorldMap.Marked * 1.15f;
+        const float CityEdge = 520f;   // the wall
+        bool City => Page?.City ?? false;
+        float Span => City ? CityEdge * 1.06f : WorldMap.Marked * 1.15f;
         Vector2 ToPx(float x, float z) => new((x / Span * 0.5f + 0.5f) * Size.X, (z / Span * 0.5f + 0.5f) * Size.Y);
         float Px(float metres) => metres / (2f * Span) * Size.X;
 
@@ -125,6 +153,7 @@ public partial class MapPage : Control
         {
             if (Page != null) Page.Draws++;
             DrawRect(new Rect2(Vector2.Zero, Size), Paper);
+            if (City) { DrawCity(); DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f); Marks(); return; }
             _art ??= ResourceLoader.Exists(SheetArt) ? GD.Load<Texture2D>(SheetArt) : null;
             if (_art != null) DrawTextureRect(_art, new Rect2(Vector2.Zero, Size), false);   // the sheet spans the same +-Span square
             DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f);
@@ -181,9 +210,14 @@ public partial class MapPage : Control
                 var c = ToPx(w.X, w.Z);
                 DrawColoredPolygon(new[] { c + new Vector2(0, -7), c + new Vector2(6, 0), c + new Vector2(0, 7), c + new Vector2(-6, 0) }, WorldMap.Lit(w) ? Lit : Unlit);
             }
-            // the tracked quest
+            Marks();
+        }
+
+        /// <summary>The tracked quest and you, on either sheet.</summary>
+        void Marks()
+        {
             var mk = WorldMap.QuestMarker();
-            if (mk != null)
+            if (mk != null && new Rect2(Vector2.Zero, Size).HasPoint(ToPx(mk.X, mk.Z)))
             {
                 var c = ToPx(mk.X, mk.Z);
                 if (mk.Exact) { DrawCircle(c, 7f, Pin); DrawLine(c, c + new Vector2(0, 14), Pin, 3f); }
@@ -195,6 +229,82 @@ public partial class MapPage : Control
                 var c = ToPx(me.x, me.z);
                 DrawColoredPolygon(new[] { c + new Vector2(0, -9), c + new Vector2(6, 7), c + new Vector2(-6, 7) }, You);
             }
+        }
+
+        static readonly Color Ash = new("#A79D8B"), Whole = new("#E3B75A"), House = new("#7A4A12"), Dead = new("#8E1F1A");
+        /// <summary>Which district owns which ground: everything inside the wall that lies nearer to it than to any other.</summary>
+        static List<Vector2> Cell(string id)
+        {
+            var me = WorldMap.Districts.First(d => d.Id == id);
+            var poly = Enumerable.Range(0, 72).Select(i => Vector2.Right.Rotated(Mathf.Tau * i / 72f) * CityEdge).ToList();
+            foreach (var o in WorldMap.Districts.Where(d => d.Id != id))
+            {
+                var mid = new Vector2(me.X + o.X, me.Z + o.Z) * 0.5f; var away = new Vector2(o.X - me.X, o.Z - me.Z).Normalized();
+                var cut = new List<Vector2>();
+                for (int i = 0; i < poly.Count; i++)
+                {
+                    var a = poly[i]; var b = poly[(i + 1) % poly.Count]; float da = (a - mid).Dot(away), db = (b - mid).Dot(away);
+                    if (da <= 0f) cut.Add(a);
+                    if (da < 0f != db < 0f && Mathf.Abs(da - db) > 0.001f) cut.Add(a.Lerp(b, da / (da - db)));
+                }
+                poly = cut;
+            }
+            return poly;
+        }
+
+        /// <summary>The city sheet: districts warm from ash to gold as their dead houses fill; every plot is a mark (a cross for a
+        /// living root, an empty square for clean ground, a house for somebody's home). Numbers say what the colours say.</summary>
+        void DrawCity()
+        {
+            var font = UiKit.Body;
+            foreach (var d in WorldMap.Districts)
+            {
+                var (homes, plots, _) = CityWorks.DistrictCount(d.Id);
+                var poly = Cell(d.Id).Select(q => ToPx(q.X, q.Y)).ToArray();
+                if (poly.Length < 3) continue;
+                DrawColoredPolygon(poly, Ash.Lerp(Whole, plots == 0 ? 0f : homes / (float)plots));
+                DrawPolyline(poly.Append(poly[0]).ToArray(), InkC with { A = 0.55f }, 1.5f, true);
+            }
+            DrawArc(ToPx(0f, 0f), Px(CityEdge), 0f, Mathf.Tau, 96, InkC, 4f, true);
+            foreach (var b in CityWorks.Blocks)
+                foreach (var p in b.Plots)
+                {
+                    var at = new Vector2(b.X, b.Z) + new Vector2(p.X, p.Z).Rotated(-Mathf.DegToRad(b.Yaw));
+                    PlotMark(ToPx(at.X, at.Y), CityWorks.PlotNow(b.Id, p.Id), CityWorks.PlotWho(b.Id, p.Id).Length > 0);
+                }
+            foreach (var d in WorldMap.Districts)
+            {
+                var (homes, plots, roots) = CityWorks.DistrictCount(d.Id);
+                var c = ToPx(d.X, d.Z);
+                // the words clear the marks below them; in the Ring they clear the plaza, where the player and the first pins stand
+                float down = CityWorks.Blocks.Where(b => b.District == d.Id).Select(b => ToPx(b.X, b.Z) - c).Where(o => o.Y > 0f && Mathf.Abs(o.X) < 95f).Select(o => o.Y - 18f).Append(99f).Min();
+                c.Y += d.Id == "lumen_ring" ? 34f : -Mathf.Max(0f, 40f - down);
+                Line(font, c, d.Name, 24, InkC);
+                if (plots == 0) continue;
+                Line(font, c + new Vector2(0f, 20f), $"{Share(homes, plots)}% restored", 20, InkC);
+                if (roots > 0) Line(font, c + new Vector2(0f, 38f), roots == 1 ? "1 root lives" : $"{roots} roots live", 20, Dead);
+            }
+            // the key
+            float y = Size.Y - 58f;
+            foreach (var (state, says) in new[] { (CityWorks.PlotState.Dead, "living root"), (CityWorks.PlotState.Cleared, "clean ground"), (CityWorks.PlotState.Standing, "home") })
+            {
+                PlotMark(new Vector2(14f, y - 5f), state, true);
+                DrawString(font, new Vector2(27f, y), says, HorizontalAlignment.Left, -1, 19, InkC); y += 22f;
+            }
+        }
+
+        void PlotMark(Vector2 c, CityWorks.PlotState st, bool lived)
+        {
+            if (st == CityWorks.PlotState.Dead) { foreach (float s in new[] { -1f, 1f }) DrawLine(c + new Vector2(-4f, -4f * s), c + new Vector2(4f, 4f * s), Dead, 2.6f, true); return; }
+            if (st == CityWorks.PlotState.Standing && lived) { DrawColoredPolygon(new[] { c + new Vector2(-4f, 4f), c + new Vector2(-4f, -1f), c + new Vector2(0f, -6f), c + new Vector2(4f, -1f), c + new Vector2(4f, 4f) }, House); return; }
+            DrawRect(new Rect2(c - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), InkC, false, 1.5f);
+        }
+
+        void Line(Font font, Vector2 c, string text, int size, Color col)
+        {
+            var at = c - new Vector2(font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X * 0.5f, 0f);
+            DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, 2, Paper with { A = 0.5f });
+            foreach (float w in new[] { 0f, 0.7f }) DrawString(font, at + new Vector2(w, 0f), text, HorizontalAlignment.Left, -1, size, col);   // twice: the face is thin on colour
         }
 
         /// <summary>12/04: a labyrinth's square shows how far the player is in it (<see cref="LabyrinthPlan.State"/>).</summary>

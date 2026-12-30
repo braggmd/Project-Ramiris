@@ -1,0 +1,27 @@
+{
+  "id": "wb_thea_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Thea Colby, messenger",
+      "line": "Lavinia did this. Like that, with one finger. And I was off, and I was halfway to the Hall before I knew what I was carrying. It was her sandwich. She wanted me to have lunch. I took it back and we had half each. I got a tip from both the towers. They finally went! They had soup. I want you to have it, I've nowhere to keep it when I run.",
+      "options": [
+        {
+          "text": "They finally went to lunch.",
+          "goto": "z"
+        },
+        {
+          "text": "Slow down for the sandwich.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Thea Colby, messenger",
+      "line": "I did. I chewed and everything."
+    }
+  ]
+}

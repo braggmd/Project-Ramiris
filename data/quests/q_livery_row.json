@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_livery_row",
+  "draft": true,
+  "kind": "district",
+  "title": "The gentleman with the tags",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "livery_row",
+  "heard": [],
+  "start": [
+    "works.block.livery_row.first.clear|works.block.livery_row.first.found|works.block.ledger_row.grown.2|works.block.vellum_court.grown.3"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "cut",
+      "goal": "Break a root on one of the dead houses in Livery Row, with a blade or with fire.",
+      "done": [
+        "works.block.livery_row.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Livery Row.",
+      "done": [
+        "works.block.livery_row.first.found"
+      ]
+    },
+    {
+      "id": "deed",
+      "goal": "Pay the lender for the ground, at the stake.",
+      "done": [
+        "works.block.livery_row.first.deed"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.livery_row.first.promise|works.block.livery_row.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.livery_row.first.home"
+      ]
+    },
+    {
+      "id": "full",
+      "goal": "Give away every plot in Livery Row, and see the houses stand.",
+      "done": [
+        "works.block.livery_row.full"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.livery_row.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

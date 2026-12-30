@@ -1,0 +1,27 @@
+{
+  "id": "wb_walter_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "Six o'clock, and I was up and dressed and stood at the Close gate, and I'd said halt to a milkman. He was very decent about it. He halted. Then I thought, what am I keeping him out of? It's breakfast. So I said: pass, friend. I've never had so much milk.",
+      "options": [
+        {
+          "text": "Pass, friend.",
+          "goto": "z"
+        },
+        {
+          "text": "He'll remember that.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "It's got a ring to it, hasn't it? I should have said it more."
+    }
+  ]
+}

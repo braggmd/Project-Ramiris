@@ -1,0 +1,27 @@
+{
+  "id": "wb_osbert_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Osbert Nye, petition writer",
+      "line": "Dear Sir. I have the honour to... no, she'd never say honour. What would you say, my love? You'd say, listen. Good. Listen, comma. One moment. Ledger Row? I'll need to see evidence. I've written four hundred petitions, and I know what a promise is worth, they come at the end, just above the date. Two households, in residence. Then I'll consider it.",
+      "options": [
+        {
+          "text": "Two, in residence.",
+          "goto": "z"
+        },
+        {
+          "text": "Do you want it in writing?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Osbert Nye, petition writer",
+      "line": "I'd like that very much, actually. Nobody's ever written me one."
+    }
+  ]
+}

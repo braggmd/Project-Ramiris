@@ -243,6 +243,46 @@
    "region": "lucendra"
   },
   {
+   "id": "wick_lane",
+   "name": "Wick Lane",
+   "kind": "street",
+   "at": [
+    90,
+    126
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "ledger_row",
+   "name": "Ledger Row",
+   "kind": "street",
+   "at": [
+    122,
+    -217
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "livery_row",
+   "name": "Livery Row",
+   "kind": "street",
+   "at": [
+    304,
+    -273
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "old_guard_close",
+   "name": "Old Guard Close",
+   "kind": "street",
+   "at": [
+    -276,
+    48
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "weigh_house",
    "name": "The weigh-house",
    "kind": "street",

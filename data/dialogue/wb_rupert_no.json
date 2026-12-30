@@ -1,0 +1,27 @@
+{
+  "id": "wb_rupert_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rupert Slade, footman",
+      "line": "Good afternoon. Whom shall I say is... ah. There's no house, is there? There's a gate. I found it open and I thought, somebody should. I couldn't possibly go to Livery Row. There's nobody there. A footman opens a door so that one person can come in to where other people are. If there aren't any other people I'm a man standing in a hole. Two households, perhaps. Two would be a street.",
+      "options": [
+        {
+          "text": "Two would be a street.",
+          "goto": "z"
+        },
+        {
+          "text": "It's a very well kept gate.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rupert Slade, footman",
+      "line": "Thank you. I've done the hinges."
+    }
+  ]
+}

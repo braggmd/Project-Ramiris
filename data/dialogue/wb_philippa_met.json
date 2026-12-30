@@ -1,0 +1,27 @@
+{
+  "id": "wb_philippa_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "I ring it, I put the kettle on, and by the time it's boiled he's at the door with his cap off. He doesn't say much. He tells me which lamps were lit. All of them, usually. I used to think I rang it for the whole lane. I think I ring it so that one person knows he's nearly home. They paid me for the machine to have my old rope. Have some.",
+      "options": [
+        {
+          "text": "That's a good reason to ring it.",
+          "goto": "z"
+        },
+        {
+          "text": "Does he take sugar?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Four. One for each."
+    }
+  ]
+}

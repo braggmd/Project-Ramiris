@@ -1,0 +1,27 @@
+{
+  "id": "wb_barnaby_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "You know what the trick is? It's nine steps. That's how long a person will follow a smell before they start to think. From the Ring to my door is eight. I've had to take on a boy. I've never had a boy. I don't know what you do with them. Here, have this, before I spend it on a hat for him.",
+      "options": [
+        {
+          "text": "Teach him the crust.",
+          "goto": "z"
+        },
+        {
+          "text": "Eight steps. That's clever.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "It isn't clever, it's pastry."
+    }
+  ]
+}

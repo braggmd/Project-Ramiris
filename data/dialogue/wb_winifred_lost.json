@@ -1,0 +1,33 @@
+{
+  "id": "wb_winifred_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Winifred Stroud, laundress",
+      "line": "You'll be on their list by now. They can see you from the hill, you know. They've got a glass. They like to know who's standing about down here. Livery Row's where the Terraces kept us. Close enough to ring for. The night the roots came they shut the garden gate, and it wasn't to keep the roots out. We'd been knocking on it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Winifred Stroud, laundress",
+      "line": "Then a gentleman came round and bought up the ground. For nothing. He's got a deed for every plot, and a tag on it. You can kill the root, but it's his until you've paid him. I'd go to law, but he owns that as well.",
+      "options": [
+        {
+          "text": "I'll pay him once.",
+          "goto": "z"
+        },
+        {
+          "text": "They shut the gate on you?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Winifred Stroud, laundress",
+      "line": "Pay him, and get a receipt. Jonas went to Dustveil, and Clemence is in the Ring, looking at gloves she used to button. Rupert won't come to an empty street. It's his nerves."
+    }
+  ]
+}

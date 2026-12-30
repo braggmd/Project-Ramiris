@@ -1,0 +1,27 @@
+{
+  "id": "wb_thea_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Thea Colby, messenger",
+      "line": "Can't stop. Tower to tower, it's got a red ribbon on, red's fast. You can walk with me. You can run with me. That's better! Ledger Row! I started on Ledger Row. I was nine. Lavinia pointed, and I went, that was the whole training. I haven't been anywhere since that I've wanted to come back to. I just go to the next place.",
+      "options": [
+        {
+          "text": "Come back to the Row.",
+          "goto": "z"
+        },
+        {
+          "text": "What's in the note?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Thea Colby, messenger",
+      "line": "It says, are you coming to lunch. They all say that! Two towers, all year, are you coming to lunch, and neither of them ever goes. All right. I'm running there now. I'll beat you."
+    }
+  ]
+}

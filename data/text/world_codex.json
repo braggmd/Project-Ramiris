@@ -864,6 +864,50 @@
    }
   },
   {
+   "id": "wick_lane",
+   "name": "Wick Lane",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A lampwrights' lane on the edge of the Lumen Ring. The Ring's light stops at its mouth.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.wick_lane>=seen"
+   }
+  },
+  {
+   "id": "ledger_row",
+   "name": "Ledger Row",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A row of clerks and lawyers behind the Civic Heart. They won't move in until the terms are met.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.ledger_row>=seen"
+   }
+  },
+  {
+   "id": "livery_row",
+   "name": "Livery Row",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The street where the Terraces' servants lived. A lender bought the ground while it was dead.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.livery_row>=seen"
+   }
+  },
+  {
+   "id": "old_guard_close",
+   "name": "Old Guard Close",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Pensioned soldiers lived here, under the Citadel. Its roots grow back unless somebody stands over them.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.old_guard_close>=seen"
+   }
+  },
+  {
    "id": "hammer_yard",
    "name": "Hammer Yard",
    "kind": "street",

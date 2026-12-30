@@ -1,0 +1,27 @@
+{
+  "id": "wb_piers_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Piers Lowther, drummer",
+      "line": "I open the door, I lean out, and there it is. I've got a bit of sailcloth over it, and a cushion. Walter says I'm spoiling it. The castle sent down. They've been setting their clocks by me. I hadn't the heart to tell them I set mine by them. They sent a purse! We've both been wrong together for weeks. You have it.",
+      "options": [
+        {
+          "text": "Nobody tell the castle.",
+          "goto": "z"
+        },
+        {
+          "text": "As long as you're wrong in time.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Piers Lowther, drummer",
+      "line": "That's drumming. That's all it is."
+    }
+  ]
+}

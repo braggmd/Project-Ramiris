@@ -12,14 +12,14 @@
     {
       "id": "n2",
       "who": "Ines Marrow, ropemaker",
-      "line": "It won't take ground that's been given to somebody. I worked that out too late. Find the person first and then cut, or cut the lot in one day if you've the arm for it.",
+      "line": "It won't take ground that's been given to somebody. I worked that out too late. Find the person first and then cut. Or start at one end and keep going, because it's back in a minute or two if there's a live one next door.",
       "options": [
         {
           "text": "People first, then the root.",
           "goto": "z"
         },
         {
-          "text": "Then I'll cut it all in a day.",
+          "text": "Then I'll cut fast and not look back.",
           "goto": "z"
         }
       ]

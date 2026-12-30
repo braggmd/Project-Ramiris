@@ -1,0 +1,27 @@
+{
+  "id": "wb_jonas_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Jonas Harte, groom",
+      "line": "Don't stand behind her. She's got an opinion, and that's the end she keeps it in. Come round to the front. There. Let her smell the sword. I'd six horses on Livery Row. When it came up through the stable floor I got the doors open, and they went. They all went the same way. Uphill. They let the horses in, you know. At the garden gate. They let the horses in.",
+      "options": [
+        {
+          "text": "The stable could stand again.",
+          "goto": "z"
+        },
+        {
+          "text": "I'm sorry, Jonas.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Jonas Harte, groom",
+      "line": "The grey one still looks for me, I'm told. He looks down over the wall. Right. Get on, girl. We're going up in the world."
+    }
+  ]
+}

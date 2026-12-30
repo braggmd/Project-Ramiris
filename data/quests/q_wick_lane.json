@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_wick_lane",
+  "draft": true,
+  "kind": "district",
+  "title": "One window at a time",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "wick_lane",
+  "heard": [],
+  "start": [
+    "works.block.wick_lane.first.clear|works.block.wick_lane.first.found|works.block.tallow_lane.grown.2"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "lit",
+      "goal": "Break a root at the mouth of Wick Lane, where the light still reaches.",
+      "done": [
+        "works.block.wick_lane.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Wick Lane.",
+      "done": [
+        "works.block.wick_lane.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.wick_lane.first.promise|works.block.wick_lane.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.wick_lane.first.home"
+      ]
+    },
+    {
+      "id": "full",
+      "goal": "Give away every plot in Wick Lane, and see the houses stand.",
+      "done": [
+        "works.block.wick_lane.full"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.wick_lane.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

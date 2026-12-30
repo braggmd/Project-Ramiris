@@ -1,0 +1,27 @@
+{
+  "id": "wb_hester_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hester Plume, ledger clerk",
+      "line": "I put a notice up at eight. Water off on Thursday, between two and three. I sat down with my tea, and I watched. A man stopped and read it, and he said Thursday, out loud. To nobody! That's all I've ever wanted from a notice. I found an error in the Hall's books this morning, in your favour, from the spring. I don't make errors. I find them.",
+      "options": [
+        {
+          "text": "Oh, Thursday.",
+          "goto": "z"
+        },
+        {
+          "text": "Thank you, Hester.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hester Plume, ledger clerk",
+      "line": "Sign here. And here. It's a habit, dear. There's nothing on the paper."
+    }
+  ]
+}

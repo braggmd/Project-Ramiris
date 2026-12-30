@@ -1,0 +1,27 @@
+{
+  "id": "wb_nora_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Hold that. Press. Harder, he won't break, he already did. What happened to you? Nothing? Then you can hold the lamp as well. I'd a room in Old Guard Close. I'd a table with a drain in it. I'm not setting up in a ruin and waiting for patients, I've seen what that does to surgeons. They start on the cat. Three households. Three will give me a sprain a week and a baby by spring, and I'll call that a practice.",
+      "options": [
+        {
+          "text": "Three households.",
+          "goto": "z"
+        },
+        {
+          "text": "Is he all right?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "He lost an argument with a melon seller. He'll be back on Friday. He always thinks he'll win."
+    }
+  ]
+}

@@ -7,7 +7,7 @@ Names and lines are drafts.
 from district_blocks_more import says, plot, person
 
 VELLUM = {
-    "id": "vellum_court", "name": "Vellum Court", "district": "inkward", "at": [328, 231], "yaw": 150, "size": [46, 38], "rootHp": 100,
+    "id": "vellum_court", "name": "Vellum Court", "district": "inkward", "at": [328, 231], "yaw": 150, "size": [46, 38], "rootHp": 160,
     "rule": "night", "heart": "", "look": "orrery",
     "plots": [
         plot("n1", "the north plot at the court's mouth", -14, -13, ["mouth"], ["n2", "s1"], ["thrall", "thrall"], "slate", "slate"),
@@ -52,7 +52,7 @@ VELLUM = {
 }
 
 ORCHARD = {
-    "id": "orchard_end", "name": "Orchard End", "district": "parkside", "at": [-82, -233], "yaw": 15, "size": [46, 36], "rootHp": 80,
+    "id": "orchard_end", "name": "Orchard End", "district": "parkside", "at": [-82, -233], "yaw": 15, "size": [46, 36], "rootHp": 130,
     "rule": "twin", "heart": "", "look": "tree",
     "plots": [
         plot("n1", "the north plot at the lane's mouth", -14, -11.5, ["mouth"], ["n2", "s1"], ["thrall"], "plaster", "tile"),
@@ -105,7 +105,7 @@ ORCHARD = {
 }
 
 HAMMER = {
-    "id": "hammer_yard", "name": "Hammer Yard", "district": "veinworks", "at": [120, 330], "yaw": 75, "size": [46, 38], "rootHp": 110,
+    "id": "hammer_yard", "name": "Hammer Yard", "district": "veinworks", "at": [120, 330], "yaw": 75, "size": [46, 38], "rootHp": 170,
     "rule": "crew", "heart": "", "look": "crane",
     "plots": [
         plot("n1", "the north plot at the yard gate", -14, -13, ["gate"], ["n2"], ["thrall", "thrall"], "brick", "slate"),

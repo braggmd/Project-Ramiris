@@ -39,6 +39,9 @@ public partial class DistrictBlock : Node3D
         public readonly List<EnemyAI> Guards = new();
         public float Open = -1f;    // twin blocks: seconds left before its living twin knits this broken root shut
         public Node3D Post; public string PostOf = "";   // 12/30: what the person's work puts by their door, and whose at what size
+        public float Hold = -1f, Away;   // vigil blocks: seconds left to stand over the cut root, and how long the player has been off it
+        public float Creep;         // creep blocks: seconds this clean ground has lain beside a living root
+        public float LastHp = -1f;  // the root's health at the last look: a root that is hit calls its guards
         public bool Sunk;           // night blocks: under the paving for the day
         public int QuietDay = -1;   // the day its guards were put down: they don't rise again before the next
         /// <summary>+1 or -1: the way from the house to the lane.</summary>
@@ -160,7 +163,7 @@ public partial class DistrictBlock : Node3D
     void BuildPlot(PlotNode n, bool rising)
     {
         if (n.Holder != null) { n.Holder.QueueFree(); Rebuilds++; }
-        n.Root = null; n.Window = null; n.Open = -1f; n.Sunk = false;
+        n.Root = null; n.Window = null; n.Open = n.Hold = -1f; n.Sunk = false;
         n.Shown = CityWorks.PlotNow(Data.Id, n.Def.Id);
         n.Who = CityWorks.PlotWho(Data.Id, n.Def.Id);
         n.Fitted = n.Who.Length > 0 && CityWorks.Fitted(Data.Id, n.Who);
@@ -311,7 +314,15 @@ public partial class DistrictBlock : Node3D
                 Post(Data.Says["twin"]);
                 return;
             }
+            if (CityWorks.Vigil(Data.Id, plot))
+            {   // down, and what is under it comes to take it back
+                n.Hold = Constants.BlockVigilSeconds; n.Away = 0f;
+                Post(Data.Says["vigil"]);
+                Rise(n, VigilWave, true);
+                return;
+            }
             if (CityWorks.ClearPlot(Data.Id, plot, r.BurnedDown) || !IsInstanceValid(r)) return;
+            if (CityWorks.Dark(Data.Id, plot)) { r.Restore(); Post(Data.Says["dark"]); return; }
             if (CityWorks.Asleep(Data.Id)) { r.Restore(); Post(Data.Says["asleep"]); return; }
             if (!CityWorks.Fed(Data.Id, plot)) return;
             r.Restore();   // fed from the heart root: it knits shut
@@ -438,7 +449,7 @@ public partial class DistrictBlock : Node3D
         else Piece(look, "LU_barrel", new Vector3(1.6f, Ground, -0.7f));
         // the name board at the mouth
         foreach (float z in new[] { -0.9f, 0.9f }) Box(look, new Vector3(0.12f, 2.6f, 0.12f), new Vector3(-Data.Length * 0.5f + 0.4f, 1.3f, side + 0.2f + z), Wood);
-        Box(look, new Vector3(0.08f, 0.6f, 2.1f), new Vector3(-Data.Length * 0.5f + 0.4f, 2.2f, side + 0.2f), Wood);
+        Box(look, new Vector3(0.08f, 0.6f, Mathf.Max(2.1f, 0.21f * Data.Name.Length)), new Vector3(-Data.Length * 0.5f + 0.4f, 2.2f, side + 0.2f), Wood);
         var name = new Label3D { Text = Data.Name.ToUpperInvariant(), FontSize = 64, PixelSize = 0.0045f, Modulate = new Color(full ? "#FFE2A0" : "#8E8578"), OutlineSize = 4, VisibilityRangeEnd = 60f, DoubleSided = false };
         l.AddChild(name); name.Position = new Vector3(-Data.Length * 0.5f + 0.35f, 2.2f, side + 0.2f); name.Rotation = new Vector3(0f, -Mathf.Pi * 0.5f, 0f);
         if (s >= 4)
@@ -504,6 +515,35 @@ public partial class DistrictBlock : Node3D
                 if (awake) Piece(look, "VG_cargo_stack", at + new Vector3(2.6f, 0f, -1.6f), 0.5f, 0.8f);
                 Solid(l, new Vector3(3f, 3f, 3f), Vector3.Zero);
                 break;
+            case "lamp":
+                Shape(look, new CylinderMesh { TopRadius = 1.1f, BottomRadius = 1.4f, Height = 0.5f, RadialSegments = 20 }, at + Vector3.Up * 0.25f, BareWall);
+                Shape(look, new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.22f, Height = 5f, RadialSegments = 12 }, at + Vector3.Up * 3f, Wood);
+                Shape(look, new SphereMesh { Radius = 0.62f, Height = 1.4f, RadialSegments = 16, Rings = 8 }, at + Vector3.Up * 6f, awake ? Pale : Rot);
+                Shape(look, new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.85f, Height = 0.4f, RadialSegments = 12 }, at + Vector3.Up * 6.9f, Wood);
+                if (awake) Light(l, new Vector3(0f, 5.8f, 0f), "#FFD890", 2.6f, 20f);
+                Solid(l, new Vector3(2.2f, 5f, 2.2f), Vector3.Zero);
+                break;
+            case "board":
+                foreach (float z in new[] { -1.3f, 1.3f }) Box(look, new Vector3(0.18f, 2.7f, 0.18f), at + new Vector3(0f, 1.35f, z), Wood);
+                Box(look, new Vector3(0.12f, 1.6f, 2.8f), at + Vector3.Up * 1.75f, Wood);
+                Box(look, new Vector3(0.7f, 0.1f, 3.2f), at + Vector3.Up * 2.75f, Wood);
+                for (int i = 0; i < (awake ? 7 : 2); i++) Box(look, new Vector3(0.16f, 0.42f, 0.32f), at + new Vector3(0f, 1.42f + i % 2 * 0.62f, -1f + i * 0.33f), awake ? Cloths[3] : BareWall, new Vector3((i % 3 - 1) * 0.06f, 0f, 0f));
+                Solid(l, new Vector3(0.9f, 2.7f, 3f), Vector3.Zero);
+                break;
+            case "trough":
+                Box(look, new Vector3(3.6f, 0.75f, 1.3f), at + Vector3.Up * 0.38f, BareWall);
+                Box(look, new Vector3(3.2f, 0.06f, 0.95f), at + Vector3.Up * 0.76f, awake ? Glass : Rot);
+                Box(look, new Vector3(0.24f, 1.5f, 0.24f), at + new Vector3(1.6f, 0.75f, 0f), Wood);
+                Box(look, new Vector3(0.7f, 0.1f, 0.1f), at + new Vector3(1.25f, 1.35f, 0f), Wood);
+                Solid(l, new Vector3(3.7f, 1f, 1.4f), Vector3.Zero);
+                break;
+            case "banner":
+                Shape(look, new CylinderMesh { TopRadius = 1.2f, BottomRadius = 1.4f, Height = 0.45f, RadialSegments = 8 }, at + Vector3.Up * 0.22f, BareWall);
+                Shape(look, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.13f, Height = 8f, RadialSegments = 10 }, at + Vector3.Up * 4.2f, Wood);
+                if (awake) { Box(look, new Vector3(2.6f, 1.6f, 0.05f), at + new Vector3(1.35f, 7.2f, 0f), Cloths[0]); Box(look, new Vector3(2.6f, 0.35f, 0.06f), at + new Vector3(1.35f, 7.2f, 0f), Cloths[1]); }
+                else Box(look, new Vector3(0.5f, 1.5f, 0.12f), at + new Vector3(0.3f, 1.3f, 0f), Rot);
+                Solid(l, new Vector3(2.2f, 3f, 2.2f), Vector3.Zero);
+                break;
             default:
                 Piece(look, "VG_well", at); Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
                 break;
@@ -564,6 +604,8 @@ public partial class DistrictBlock : Node3D
         }
         if (Data.Rule == "night") RootsByDay(near);
         else if (Data.Rule == "twin") TwinTick(d);
+        else if (Data.Rule == "vigil") VigilTick(d, me);
+        else if (Data.Rule == "creep" && near && !Kit.BlocksHeld) CreepTick(d);
         foreach (var p in People) MovePerson(p, d, me);
         if (near) MoveWalkers(d);
         Prompts(me, l, near);
@@ -599,30 +641,71 @@ public partial class DistrictBlock : Node3D
         }
     }
 
+    static readonly string[] VigilWave = { "thrall", "thrall_pack" };
+    /// <summary>Vigil block: the cut root dies when the player has stood over it long enough, and grows back if they leave or fall.</summary>
+    void VigilTick(float d, Vector3 me)
+    {
+        foreach (var n in Plots)
+        {
+            if (n.Hold <= 0f || n.Root == null || !IsInstanceValid(n.Root)) continue;
+            bool there = Flat(ToGlobal(n.At), me) <= Constants.BlockVigilReach && Kit.Level.Player is { } p && !p.Health.IsDead && !p.IsStone && !p.Downed;
+            n.Away = there ? 0f : n.Away + d;
+            if (n.Away > Constants.BlockVigilGrace) { n.Hold = -1f; n.Root.Restore(); Post(Data.Says["lost"]); continue; }
+            if (there && (n.Hold -= d) <= 0f) { n.Hold = -1f; CityWorks.ClearPlot(Data.Id, n.Def.Id, force: true); }
+        }
+    }
+
+    /// <summary>Creep block: clean ground that nobody was given goes back to the living root beside it, while the player watches.</summary>
+    void CreepTick(float d)
+    {
+        foreach (var n in Plots)
+        {
+            if (!CityWorks.Creeping(Data.Id, n.Def.Id)) { n.Creep = 0f; continue; }
+            if ((n.Creep += d) < Constants.BlockCreepSeconds) continue;
+            n.Creep = 0f; n.QuietDay = -1;
+            CityWorks.Retake(Data.Id, n.Def.Id);
+        }
+    }
+
     // ---- guards
     void GuardTick(Vector3 l, bool near)
     {
         var p = Kit.Level.Player;
+        int up = Plots.Sum(x => x.Guards.Count(g => IsInstanceValid(g) && g.State != AiState.Dead));
         foreach (var n in Plots)
         {
             n.Guards.RemoveAll(g => !IsInstanceValid(g) || g.IsQueuedForDeletion());
             if (n.Shown != CityWorks.PlotState.Dead || n.Sunk) continue;
             float dist = new Vector2(l.X - n.At.X, l.Z - n.At.Z).Length();
+            // a root that is hit calls what guards it, however quiet the street was: nobody walks from root to root in the lull after a fight
+            float hp = n.Root != null && IsInstanceValid(n.Root) ? n.Root.Hp : -1f;
+            bool struck = hp >= 0f && n.LastHp >= 0f && hp < n.LastHp - 0.5f;
+            n.LastHp = hp;
             if (n.Guards.Count > 0)
             {
                 if (n.Guards.All(g => g.State == AiState.Dead)) n.QuietDay = CityClock.Day;
                 else if (dist > Constants.BlockGuardLeave) StandDown(n, false);
                 continue;
             }
-            if (!near || dist is > Constants.BlockGuardRange or < Constants.BlockGuardClear || n.QuietDay == CityClock.Day || p == null || p.ChildMode || Kit.BlocksHeld || PacingDirector.Fight.HoldHostiles && !Kit.FreezeFoes) continue;
-            for (int i = 0; i < n.Def.Guards.Length; i++)
-            {
-                var at = ToGlobal(new Vector3(n.Def.X + (i - (n.Def.Guards.Length - 1) * 0.5f) * 3.4f + 1.9f, Ground, n.Def.Z + n.Face * 7.4f));
-                var g = EnemyAI.Spawn(Kit, n.Def.Guards[i], at, GlobalRotation.Y + (n.Face > 0f ? Mathf.Pi : 0f), null, "block");
-                if (Kit.FreezeFoes) g.Freeze_(true);
-                n.Guards.Add(g);
-            }
+            if (!near || dist > Constants.BlockGuardRange || n.QuietDay == CityClock.Day || p == null || p.ChildMode || Kit.BlocksHeld) continue;
+            if (!struck && (up > 0 && up + n.Def.Guards.Length > Constants.BlockGuardsUp || dist < Constants.BlockGuardClear || PacingDirector.Fight.HoldHostiles && !Kit.FreezeFoes)) continue;
+            Rise(n, n.Def.Guards, struck);
+            up += n.Guards.Count;
             Post(Data.Says["guard"]);
+        }
+    }
+
+    /// <summary>Guards come up at a plot. <paramref name="struck"/>: either side of the root (never under the player's feet) and awake.</summary>
+    void Rise(PlotNode n, string[] who, bool struck)
+    {
+        for (int i = 0; i < who.Length; i++)
+        {
+            float side = struck ? (i % 2 == 0 ? 4.6f : -4.6f) + i / 2 * 1.5f : (i - (who.Length - 1) * 0.5f) * 3.4f + 1.9f;
+            var at = ToGlobal(new Vector3(n.Def.X + side, Ground, n.Def.Z + n.Face * 7.4f));
+            var g = EnemyAI.Spawn(Kit, who[i], at, GlobalRotation.Y + (n.Face > 0f ? Mathf.Pi : 0f), null, "block");
+            if (Kit.FreezeFoes) g.Freeze_(true);
+            n.Guards.Add(g);
+            if (struck && !Kit.FreezeFoes && Kit.Level.Player is { } p) { var me = p.GlobalPosition; Callable.From(() => { if (IsInstanceValid(g)) g.AlertTo(me); }).CallDeferred(); }
         }
     }
 
@@ -758,7 +841,7 @@ public partial class DistrictBlock : Node3D
         foreach (var p in People)
             if (p.Where is "lost" or "waiting" or "home" && Flat(p.Spot.At, me) is var r && r < best) { best = r; who = p; }
         foreach (var n in Plots)
-            if (Flat(ToGlobal(n.At), me) is var r && r < best + (n.Shown == CityWorks.PlotState.Dead ? 1.5f : 0f)) { best = r; plot = n; who = null; }
+            if (Flat(ToGlobal(n.At), me) is var r && r < best + (n.Hold > 0f ? Constants.BlockVigilReach : n.Shown == CityWorks.PlotState.Dead ? 1.5f : 0f)) { best = r; plot = n; who = null; }
         return (who, plot);
     }
     static float Flat(Vector3 a, Vector3 b) => Mathf.Abs(a.Y - b.Y) > 3f ? 1e6f : new Vector2(a.X - b.X, a.Z - b.Z).Length();
@@ -771,8 +854,8 @@ public partial class DistrictBlock : Node3D
         var (who, plot) = Target(me);
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""
-            : plot.Shown == CityWorks.PlotState.Dead ? plot.Open > 0f ? $"{Data.Says["dead_open"]} {Mathf.CeilToInt(plot.Open)}" : Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : CityWorks.Asleep(Data.Id) ? "dead_asleep" : CityWorks.TwinOf(Data.Id, plot.Def.Id).Length > 0 ? "dead_twin" : "dead"]
-            : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house{(DistrictPosts.Opened(plot.Who) ? "" : ". Ready for work")}" : $"{use}  Choose who lives here";
+            : plot.Shown == CityWorks.PlotState.Dead ? plot.Hold > 0f ? $"{Data.Says["dead_hold"]} {Mathf.CeilToInt(plot.Hold)}" : plot.Open > 0f ? $"{Data.Says["dead_open"]} {Mathf.CeilToInt(plot.Open)}" : Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : CityWorks.Dark(Data.Id, plot.Def.Id) ? "dead_dark" : Data.Rule == "vigil" ? "dead_vigil" : CityWorks.Asleep(Data.Id) ? "dead_asleep" : CityWorks.TwinOf(Data.Id, plot.Def.Id).Length > 0 ? "dead_twin" : "dead"]
+            : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house{(DistrictPosts.Opened(plot.Who) ? "" : ". Ready for work")}" : plot.Creep > 0f ? $"{Data.Says["clear_creep"]} {Mathf.CeilToInt(Constants.BlockCreepSeconds - plot.Creep)}\n{use}  Choose who lives here" : $"{use}  Choose who lives here";
         if (Prompt.Length > 0 && Kit.Level.Player is { } pl && IsInstanceValid(pl) && !pl.CutsceneLock && !pl.InCombat) pl.Hud?.SetRingPrompt(Prompt);
     }
 

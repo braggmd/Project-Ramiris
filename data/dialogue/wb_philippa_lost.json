@@ -1,0 +1,27 @@
+{
+  "id": "wb_philippa_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Somebody told me. A man with a pie. He said, there's a puppet show, and he complained about the mice, and I thought, they're complaining! They've got people complaining! I've given my notice here. They've got a machine coming, with a weight on it. It'll never be late. It won't know what it's ringing for, though.",
+      "options": [
+        {
+          "text": "Your bell's waiting.",
+          "goto": "z"
+        },
+        {
+          "text": "They'll complain about you too.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "Oh, I do hope so. Four in the morning, tunk. They'll be furious."
+    }
+  ]
+}

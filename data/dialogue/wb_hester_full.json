@@ -1,0 +1,27 @@
+{
+  "id": "wb_hester_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hester Plume, ledger clerk",
+      "line": "We held a meeting last night. All five. It was on whether to hold meetings. It went on until eleven. And it passed. Everybody. Osbert put his hand up, and he said he had no objections, and there was this silence. I wrote it down. I wrote down the silence. I've been keeping books for twenty-six years, and I've never had to spell that before.",
+      "options": [
+        {
+          "text": "All satisfied.",
+          "goto": "z"
+        },
+        {
+          "text": "What's the next meeting about?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hester Plume, ledger clerk",
+      "line": "The doors. Thea wants them red. We should have it settled by the summer."
+    }
+  ]
+}

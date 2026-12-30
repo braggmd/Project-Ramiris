@@ -1,0 +1,33 @@
+{
+  "id": "wb_hester_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hester Plume, ledger clerk",
+      "line": "Name? No, don't tell me, I'm not on duty. I haven't been on duty for a year. I still ask. I asked a dog yesterday. This is Ledger Row. We kept the Hall's books, and we had one rule. Nobody signs until everybody at the table is satisfied. It took us four months to agree on the colour of the doors.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Hester Plume, ledger clerk",
+      "line": "So I'll tell you now, and save you the trouble. You can clear the ground, and you can hand out plots. But not one of us will move in until it's the right one. We'd rather sit on the board and argue.",
+      "options": [
+        {
+          "text": "Then I'll get it right.",
+          "goto": "z"
+        },
+        {
+          "text": "What colour were the doors?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hester Plume, ledger clerk",
+      "line": "Grey. Four months! Gideon's in Dustveil and Lavinia's in the Ring. Thea is in Inkward, if she's stopped moving. Osbert will want to be persuaded. He'll want it in writing."
+    }
+  ]
+}

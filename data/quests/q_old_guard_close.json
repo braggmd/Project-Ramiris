@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_old_guard_close",
+  "draft": true,
+  "kind": "district",
+  "title": "Twenty breaths",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "old_guard_close",
+  "heard": [],
+  "start": [
+    "works.block.old_guard_close.first.clear|works.block.old_guard_close.first.found|works.block.livery_row.grown.2|works.block.hammer_yard.full"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "stand",
+      "goal": "Cut a root in Old Guard Close, and stand over it until it dies.",
+      "done": [
+        "works.block.old_guard_close.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live in Old Guard Close.",
+      "done": [
+        "works.block.old_guard_close.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.old_guard_close.first.promise|works.block.old_guard_close.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.old_guard_close.first.home"
+      ]
+    },
+    {
+      "id": "mended",
+      "goal": "Clear every root off Old Guard Close, and hold the ground until dawn.",
+      "done": [
+        "works.block.old_guard_close.mended"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.old_guard_close.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

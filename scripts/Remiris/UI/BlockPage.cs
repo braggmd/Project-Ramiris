@@ -91,7 +91,7 @@ public partial class BlockPage : CanvasLayer
         var now = b.Person(who);
         _head.Text = $"{b.Name}, {plot.Name}";
         _sub.Text = (now == null ? CityWorks.PlotUp(Block, Plot) ? "An empty house." : "Clean ground. The Restoration only builds for somebody."
-            : CityWorks.PlotUp(Block, Plot) ? $"{now.Name}, {now.Trade}, lives here." : $"{now.Name} is coming home. The house rises at dawn.")
+            : CityWorks.PlotUp(Block, Plot) ? $"{now.Name}, {now.Trade}, lives here." : $"{now.Name} is coming home. " + (CityWorks.Signs(Block, who) ? "The house rises at dawn." : "They won't sign for this plot as things stand."))
             + (now != null && DistrictPosts.Level(who) is > 0 and var size ? $" Runs {DistrictPosts.Of(who).Name}, {DistrictPosts.LevelText(size)}." : "")
             + $"   ·   {CityWorks.HomesFilled(Block)} of {b.Plots.Count} homes filled   ·   Purse: {Purse.Marks:N0} marks";
         if (DistrictPosts.Summary(b.District) is { Length: > 0 } work) _sub.Text += $"\nThe district at work: {work}.";
@@ -104,6 +104,9 @@ public partial class BlockPage : CanvasLayer
             if (DistrictPosts.Steward(b.District) == who)
                 foreach (string o in DistrictPosts.Orders) if (o != DistrictPosts.Order(b.District)) Row("order:" + o, $"{DistrictPosts.OrderText(o)}");
         }
+        int due = CityWorks.PlotClear(Block, Plot) ? CityWorks.DeedDue(Block, Plot) : 0;
+        if (due > 0) { _sub.Text += "\n" + b.Says["page_deed"].Replace("{cost}", due.ToString("N0")); Row("deed:" + Plot, $"Pay {due:N0} marks for the deed", Purse.CanPay(due)); }
+        if (b.Rule == "petition") _sub.Text += "\n" + b.Says["page_petition"];
         foreach (var p in b.People.Where(p => p.Id != who && CityWorks.WhyNotSettle(Block, Plot, p.Id) == ""))
             Row("settle:" + p.Id, now == null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}" : now != null && CityWorks.PlotFor(Block, p.Id).Length == 0 ? $"Give this plot to {p.Name}, {p.Trade}. {now.Name} lodges with a neighbour" : now != null ? $"Swap {now.Name} and {p.Name}" : $"Move {p.Name} here");
         if (now != null && CityWorks.Homed(Block, who) && !CityWorks.Fitted(Block, who))
@@ -150,6 +153,14 @@ public partial class BlockPage : CanvasLayer
             if (did) Remiris.Audio.AudioHooks.Play("ui_confirm");
             Fill();
             return did;
+        }
+        if (x[0] == "deed")
+        {
+            bool paid = CityWorks.BuyDeed(Block, x[1], out why);
+            LastSay = paid ? "Paid. The ground is the Row's again." : why;
+            if (paid) Remiris.Audio.AudioHooks.Play("ui_confirm");
+            Fill();
+            return paid;
         }
         bool ok = x[0] == "settle" ? CityWorks.Settle(Block, Plot, x[1], out why) : CityWorks.FitOut(Block, x[1], out why);
         var p = CityWorks.BlockOf(Block).Person(x[1]);

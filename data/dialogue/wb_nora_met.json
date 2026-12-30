@@ -1,0 +1,27 @@
+{
+  "id": "wb_nora_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Listen to that. That's nothing at all. I took a splinter out of a boy this morning, and I could hear him not crying. He can drum as much as he wants, down there. By the time it gets to me it's only weather. The melon man sent a fee. And a melon! He won! I didn't think he had it in him. Take the money, I'm keeping the melon.",
+      "options": [
+        {
+          "text": "He finally won.",
+          "goto": "z"
+        },
+        {
+          "text": "Steady hands.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Hold yours out. Hm. You need to sleep. That's not a suggestion, it's a prescription."
+    }
+  ]
+}

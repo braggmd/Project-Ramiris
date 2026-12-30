@@ -1,0 +1,27 @@
+{
+  "id": "wb_ada_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ada Brandt, armourer",
+      "line": "I had the shield in my hand and I was looking for somewhere to lean it. By the bed. By the chair, in reach. And I thought: Ada, there's a nail there. There's a nail on that wall that's been waiting for this since before the root. It took me most of the evening. It's only a nail.",
+      "options": [
+        {
+          "text": "It's in the right place.",
+          "goto": "z"
+        },
+        {
+          "text": "Do you sleep?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ada Brandt, armourer",
+      "line": "Some. More than I did. I sleep like a person who might get up."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_nettie_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nettie Quill, lampwright",
+      "line": "Two in the morning, and it guttered, and I was out there with my coat on over my nightgown before it had finished thinking about it. Eleven steps. It caught again. Nobody knew. That's how it should be. You only ever hear about a lamp when it's out. Here, this is what the Ring pays for a year of nobody noticing.",
+      "options": [
+        {
+          "text": "I noticed.",
+          "goto": "z"
+        },
+        {
+          "text": "A year well lit.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nettie Quill, lampwright",
+      "line": "Then you were up too late. Go to bed."
+    }
+  ]
+}

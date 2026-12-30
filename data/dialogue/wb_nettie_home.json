@@ -1,0 +1,27 @@
+{
+  "id": "wb_nettie_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nettie Quill, lampwright",
+      "line": "I had a speech. For lighting it. I've been working on it for a year, up here, in my head, and I got the taper up to the glass and I couldn't remember a word. So I said, there you are. And it lit. I think that was the speech.",
+      "options": [
+        {
+          "text": "It was a good one.",
+          "goto": "z"
+        },
+        {
+          "text": "How far does it reach?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nettie Quill, lampwright",
+      "line": "To the third door. It used to reach the wall. We'll get there."
+    }
+  ]
+}

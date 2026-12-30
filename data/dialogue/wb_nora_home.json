@@ -1,0 +1,27 @@
+{
+  "id": "wb_nora_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "You carry a case for that long and you stop seeing it. I took everything out and I put it on the shelf. Needles and thread. The good scissors. And there was a list at the bottom, in my writing. It was the names from the last night. Who I'd got to, and who I hadn't. Ada was on the wrong side of it. So was Walter. I'd got them down as lost. I crossed them off. I did it very neatly.",
+      "options": [
+        {
+          "text": "You kept the list.",
+          "goto": "z"
+        },
+        {
+          "text": "They're next door now.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "I've burnt it. I've started another. It says bandages and tea. And something for that knee."
+    }
+  ]
+}

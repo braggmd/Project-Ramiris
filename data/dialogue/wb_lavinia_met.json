@@ -1,0 +1,27 @@
+{
+  "id": "wb_lavinia_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lavinia Crewe, usher",
+      "line": "I had a shouter today. Purple. He'd got as far as this is an outrage, and I said, good morning, what a lovely scarf. And he stopped. His daughter had knitted it. I sent him to the third door and he said thank you. They gave me my long service money at last. It's for sixteen years. I didn't correct them, and I've been feeling wicked all day. Take some of it off my hands.",
+      "options": [
+        {
+          "text": "What a lovely coat, Lavinia.",
+          "goto": "z"
+        },
+        {
+          "text": "Your secret's safe.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Lavinia Crewe, usher",
+      "line": "Oh, stop it. It's working."
+    }
+  ]
+}

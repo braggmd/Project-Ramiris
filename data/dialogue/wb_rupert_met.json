@@ -1,0 +1,27 @@
+{
+  "id": "wb_rupert_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rupert Slade, footman",
+      "line": "I send my shirts out by Parkside. There's a woman there who washes them, and says nothing, and sends them back. It's perfect. It costs a fortune. Winifred stopped me on Tuesday, and she looked at my collar for a long time, and she said, whoever that is, she's good. I nearly fell over. I had a tip from a duke once that I never spent. I don't know what I was waiting for. Please.",
+      "options": [
+        {
+          "text": "High praise from Winifred.",
+          "goto": "z"
+        },
+        {
+          "text": "A duke's tip. I'm honoured.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rupert Slade, footman",
+      "line": "He called me Robert. But he meant well."
+    }
+  ]
+}

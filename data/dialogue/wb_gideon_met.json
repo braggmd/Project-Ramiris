@@ -1,0 +1,27 @@
+{
+  "id": "wb_gideon_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "Listen. No, you can't, can you? There isn't any. I've been collecting it. I get up at five for a bit of the really good stuff. I did the harbour seal in one go. I've never done one in one go. There's a ship on it, and there's a man on the ship, and he's got a button. This is the fee. I won't need all of it. I only buy chisels.",
+      "options": [
+        {
+          "text": "Four holes, one rim.",
+          "goto": "z"
+        },
+        {
+          "text": "Who's the new chisel named after?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "Ha! You looked. You'll need a glass for it."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_osbert_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Osbert Nye, petition writer",
+      "line": "It came by messenger. She threw it at me, she didn't stop. It's from the residents of Ledger Row. We, the undersigned, request the return of Osbert Nye. Signed, H. Plume. She's turned down every petition I've ever sent her. Eleven years. And she's put a comma in the wrong place. Look, there. She never does that. I think she did it so that I'd have to come and tell her.",
+      "options": [
+        {
+          "text": "You'd better tell her.",
+          "goto": "z"
+        },
+        {
+          "text": "Is the petition granted?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Osbert Nye, petition writer",
+      "line": "Granted. Granted in full. Let me get my hat."
+    }
+  ]
+}

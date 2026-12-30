@@ -1,0 +1,27 @@
+{
+  "id": "wb_ingrid_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "I told her. I'd got it all worked out, I stood at her door. And she said, I know. I was running behind you. Where did you think I was? A year! I've been walking round that park for a year. I could have asked.",
+      "options": [
+        {
+          "text": "Both of you, then.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you do?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "We laughed. It wasn't a very nice laugh, to begin with. It got better."
+    }
+  ]
+}

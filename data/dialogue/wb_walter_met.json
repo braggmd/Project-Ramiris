@@ -1,0 +1,27 @@
+{
+  "id": "wb_walter_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "Ivy. All up the north side. There's a window with a cat in it. There's washing! The King's guard hangs its socks out round the back, where they think nobody's looking. Thirty years I stood up straight for those socks. I've been telling her about it. My wife. I go up of an evening, she's only over the way. I say, there's a cat. My pension came. You'd better have a bit, or I'll spend it on ivy.",
+      "options": [
+        {
+          "text": "She'd have liked the cat.",
+          "goto": "z"
+        },
+        {
+          "text": "I'll never tell about the socks.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Walter Keane, old gatekeeper",
+      "line": "She'd have wanted to know its name. I'm working on that."
+    }
+  ]
+}

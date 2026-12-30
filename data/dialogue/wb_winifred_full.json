@@ -1,0 +1,27 @@
+{
+  "id": "wb_winifred_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Winifred Stroud, laundress",
+      "line": "Somebody came down last night. From the hill. Through the garden gate, with a lamp. A girl, one of the daughters. She stood there on the bottom step, and she said, I could hear you knocking. I was seven. They told me it was the wind. I didn't know what to say to that. I've had a lot of things ready for a year. So I gave her the end of a sheet to hold, and we folded it. She doesn't know how to fold. She does now.",
+      "options": [
+        {
+          "text": "That was kind.",
+          "goto": "z"
+        },
+        {
+          "text": "What happened to the gate?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Winifred Stroud, laundress",
+      "line": "It's open. She didn't shut it behind her. I don't think she forgot."
+    }
+  ]
+}

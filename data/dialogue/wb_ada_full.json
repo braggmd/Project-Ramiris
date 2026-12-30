@@ -1,0 +1,27 @@
+{
+  "id": "wb_ada_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ada Brandt, armourer",
+      "line": "We put it up this morning. The banner. It's got a hole in it from the last night. Ingrid wanted to mend it, and I said no, and Nora said it was hers to decide, she's the one who sews people up. So we asked Piers, and he hit the drum, and that seemed to settle it. It's still got the hole in. You can see the sky through it. I thought that would bother me.",
+      "options": [
+        {
+          "text": "It suits it.",
+          "goto": "z"
+        },
+        {
+          "text": "You held it, Ada.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ada Brandt, armourer",
+      "line": "We did. All of us, and one more. Stand up straight, they're looking at you."
+    }
+  ]
+}

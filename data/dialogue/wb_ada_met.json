@@ -1,0 +1,27 @@
+{
+  "id": "wb_ada_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ada Brandt, armourer",
+      "line": "The hinge has got a squeak. Walter wants to grease it. I told him, if you touch that hinge, I'll have your boots. That squeak's the best guard on the Close. I did a sword for the watch captain, and he gave me what it's worth. They don't, usually. I'd like you to have some of it. For standing there. I know what twenty breaths is like.",
+      "options": [
+        {
+          "text": "Leave the squeak alone, Walter.",
+          "goto": "z"
+        },
+        {
+          "text": "It's a long twenty breaths.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ada Brandt, armourer",
+      "line": "It's the last three. Everybody can do seventeen."
+    }
+  ]
+}

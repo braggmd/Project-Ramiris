@@ -177,7 +177,7 @@ public partial class CoreLoopTest
         int swings = 0, frames = 0;
         for (; frames < 900 && !CityWorks.PlotClear(B, "n2"); frames++) { if (P.Combat.TryAttack()) swings++; await Frame(); }
         k.Step(0.1f);
-        Check(CityWorks.PlotClear(B, "n2") && swings is > 1 and < 30, "block the weapon in hand cuts a root down in a handful of swings", $"clear={CityWorks.PlotClear(B, "n2")} swings={swings} frames={frames} at={lane.ToLocal(P.GlobalPosition)} hp={n2.Root?.Hp} strikes={P.Combat.WorldStrikes} guards={n2.Guards.Count} yaw={P.GlobalRotation.Y - lane.GlobalRotation.Y:0.00} dead={P.Health?.IsDead}", "block");
+        Check(CityWorks.PlotClear(B, "n2") && swings > 1 && swings * 4f < CityWorks.BlockOf(B).RootHp * 1.34f, "block the weapon in hand cuts a root down in a handful of swings", $"clear={CityWorks.PlotClear(B, "n2")} swings={swings} frames={frames} at={lane.ToLocal(P.GlobalPosition)} hp={n2.Root?.Hp} strikes={P.Combat.WorldStrikes} guards={n2.Guards.Count} yaw={P.GlobalRotation.Y - lane.GlobalRotation.Y:0.00} dead={P.Health?.IsDead}", "block");
 
         // ---- night and day, and the lane as it fills
         CityClock.SkipTo(22f); k.Step(0.6f);
@@ -288,6 +288,46 @@ public partial class CoreLoopTest
         CityWorks.Dawn(); together &= said.Count(x => x == $"{Y}.together:{Y}") == 1;
         Check(shy && wait && named5 && together, "block Hammer Yard comes home together: no house rises while a plot is still to be given, then all five rise in one dawn, and they can swap afterwards", $"shy={shy} wait={wait} named={named5} together={together}", "block");
 
+        // ---- Wick Lane: the dark ones can't be cut until a home beside them is lit; Livery Row: the ground has to be bought;
+        // Ledger Row: nobody moves in without their wish; Old Guard Close: cutting is only half of it
+        const string L = "wick_lane", D = "livery_row", G = "ledger_row", Gd = "old_guard_close";
+        bool shut = CityWorks.Dark(L, "n2") && !CityWorks.Dark(L, "n1") && !CityWorks.ClearPlot(L, "n2") && CityWorks.ClearPlot(L, "n1");
+        string lamp0 = CityWorks.BlockOf(L).People[0].Id;
+        CityWorks.Find(L, lamp0); CityWorks.Settle(L, "n1", lamp0, out _); shut &= CityWorks.Dark(L, "n2");
+        CityWorks.Dawn();
+        bool light = !CityWorks.Dark(L, "n2") && CityWorks.Dark(L, "n3") && CityWorks.ClearPlot(L, "n2") && CityWorks.ClearPlot(L, "n3", burnt: true);
+        Check(shut && light, "block Wick Lane is won a window at a time: a root in the dark heals from any blade until a lit home stands beside it; fire needs no light", $"shut={shut} light={light}", "block");
+
+        string clerk = CityWorks.BlockOf(D).People[0].Id; int purse0 = Purse.Marks;
+        WorldState.Set(Purse.MoneyKey, 100); CityWorks.Find(D, clerk);
+        bool early2 = CityWorks.BuyDeed(D, "n1", out _); CityWorks.ClearPlot(D, "n1");
+        CityWorks.Settle(D, "n1", clerk, out var due); bool owed = !early2 && CityWorks.PlotWho(D, "n1") == "" && due.Contains("150") && !CityWorks.BuyDeed(D, "n1", out _);
+        WorldState.Set(Purse.MoneyKey, 200); int given0 = CityWorks.Given;
+        bool bought = CityWorks.BuyDeed(D, "n1", out _) && Purse.Marks == 50 && CityWorks.Given == given0 + 150 && !CityWorks.BuyDeed(D, "n1", out _) && Purse.Marks == 50 && CityWorks.Settle(D, "n1", clerk, out _);
+        WorldState.Set(Purse.MoneyKey, purse0);
+        Check(owed && bought, "block Livery Row's ground belongs to a lender: a plot can't be given until its deed is paid for, once, and the marks count as given to the city", $"owed={owed} ({due}) bought={bought}", "block");
+
+        var led = CityWorks.BlockOf(G); Dictionary<string, string> glad = null, sad = null;
+        void Lay(int i, Dictionary<string, string> at)
+        {
+            if (glad != null && sad != null) return;
+            if (i == led.Plots.Count) { int met = at.Values.Count(w => CityWorks.WishIn(G, w, q => at.GetValueOrDefault(q, "")) == CityWorks.Wish.Met); if (met == 5) glad ??= new(at); if (met is > 0 and < 4) sad ??= new(at); return; }
+            foreach (var p in led.People) if (!at.ContainsValue(p.Id)) { at[led.Plots[i].Id] = p.Id; Lay(i + 1, at); at.Remove(led.Plots[i].Id); }
+        }
+        Lay(0, new());
+        foreach (var p in led.Plots) CityWorks.ClearPlot(G, p.Id);
+        foreach (var p in led.People) CityWorks.Find(G, p.Id);
+        foreach (var (q, w) in sad) CityWorks.Settle(G, q, w, out _);
+        int met0 = led.People.Count(p => CityWorks.Signs(G, p.Id)); CityWorks.Dawn();
+        bool some = CityWorks.HomesFilled(G) == met0 && met0 < 5;
+        foreach (var (q, w) in glad) CityWorks.Settle(G, q, w, out _);
+        CityWorks.Dawn(); CityWorks.Dawn();
+        Check(some && CityWorks.BlockFull(G), "block on Ledger Row only those who have what they asked for move in at dawn; with everybody pleased the whole row rises", $"some={some} met={met0} full={CityWorks.BlockFull(G)}", "block");
+
+        bool stand = CityWorks.Vigil(Gd, "n1") && !CityWorks.ClearPlot(Gd, "n1") && !CityWorks.ClearPlot(Gd, "n1", burnt: true) && CityWorks.ClearPlot(Gd, "n1", force: true) && !CityWorks.Vigil(Gd, "n1");
+        var ring = CityWorks.DistrictCount("lumen_ring"); var spine = CityWorks.DistrictCount("citadel_spine");
+        Check(stand && ring == (1, 5, 2) && spine == (0, 5, 4) && CityWorks.Blocks.Select(b => b.District).Distinct().Count() == 9, "block a cut root in Old Guard Close isn't dead until it has been stood over; every district of the city has a block, and counts its homes and roots", $"stand={stand} ring={ring} spine={spine}", "block");
+
         // ---- each new block can please everybody at once (or everybody who has a plot), and its people come from other places
         var sums = new List<string>(); bool please = true;
         foreach (var b in CityWorks.Blocks.Where(b => b.Id != "tallow_lane"))
@@ -354,7 +394,7 @@ public partial class CoreLoopTest
                 if (WorldRoofOver(WorldHome.Level, p.Lost + Vector3.Up) || p.Def.District.Length > 0 && (p.Def.District == "lumen_ring" ? (p.Lost - k.CityCentre).Length() is < 80f or > 132f : k.CityDistrictOf(p.Lost) != p.Def.District)) bad.Add($"{id}: {p.Def.Id} at {k.CityDistrictOf(p.Lost)}");
             foreach (var n in lane.Plots) if (Mathf.Abs(n.Def.X) + 6f > b.Length * 0.5f + 1f || Mathf.Abs(n.Def.Z) > b.Width * 0.5f) bad.Add($"{id}: plot {n.Def.Id} hangs over");
         }
-        Check(k.CityBlocks.Count == 7 && bad.Count == 0, "block all seven blocks stand on open ground in their districts, clear of houses and high streets, with their people out where they were last seen", $"blocks={k.CityBlocks.Count} {string.Join("; ", bad.Distinct().Take(12))}", "block");
+        Check(k.CityBlocks.Count == 11 && bad.Count == 0, "block all eleven blocks stand on open ground in their districts, clear of houses and high streets, with their people out where they were last seen", $"blocks={k.CityBlocks.Count} {string.Join("; ", bad.Distinct().Take(12))}", "block");
 
         // ---- a street with roots lies wrecked; the dawn after the last one dies it is mended
         var walk = k.CityBlocks.First(x => x.Data.Id == "hemp_walk"); var court = k.CityBlocks.First(x => x.Data.Id == "kiln_court"); var row = k.CityBlocks.First(x => x.Data.Id == "elbow_row");
@@ -407,23 +447,61 @@ public partial class CoreLoopTest
         bool both = CityWorks.PlotClear("orchard_end", "n1") && CityWorks.PlotClear("orchard_end", "s1") && o1.Shown == CityWorks.PlotState.Cleared && o2.Shown == CityWorks.PlotState.Cleared;
         Check(hangs && knits && both, "block on Orchard End a cut root knits shut unless its twin across the lane is cut in time", $"hangs={hangs} knits={knits} both={both} line={orch.LastLine}", "block");
 
+        // ---- Wick Lane: the dark root closes over a cut; Old Guard Close: a cut root is held, or lost
+        var wick = k.CityBlocks.First(x => x.Data.Id == "wick_lane"); var close = k.CityBlocks.First(x => x.Data.Id == "old_guard_close");
+        var w2 = wick.Plots.First(n => n.Def.Id == "n2"); var c1 = close.Plots.First(n => n.Def.Id == "n1");
+        P.TeleportTo(wick.ToGlobal(w2.At + new Vector3(0f, 0.3f, 1f)), 0f); await Frames(2); k.Talk.Through(); k.Step(0.1f);
+        bool darkSay = wick.Prompt.Contains("in the dark");
+        ElementWorld.Strike(w2.Root.GetParent(), 5f, true, P); await Frames(1); k.Step(0.6f); k.Step(0.6f);   // its guards have come, and said so
+        await Cut(wick, w2);
+        bool closes = darkSay && !w2.Root.Broken && !CityWorks.PlotClear("wick_lane", "n2") && wick.LastLine.Contains("In the dark this root heals");
+        Check(closes, "block on Wick Lane a root beyond the light closes over the cut, and says what it needs", $"closes={closes} prompt='{wick.Prompt}' line={wick.LastLine}", "block");
+        P.TeleportTo(close.ToGlobal(c1.At + new Vector3(0f, 0.3f, 2f)), 0f); await Frames(2); k.Talk.Through(); k.Step(0.1f);
+        await Cut(close, c1);
+        bool holds = c1.Root.Broken && c1.Hold > 0f && !CityWorks.PlotClear("old_guard_close", "n1") && c1.Guards.Count >= 2 && close.Prompt.Contains("Hold this ground");
+        P.TeleportTo(close.ToGlobal(c1.At + new Vector3(0f, 0.3f, 20f)), 0f); await Frames(1); for (int i = 0; i < 6; i++) k.Step(0.6f);
+        bool lostIt = !c1.Root.Broken && c1.Hold < 0f && close.LastLine.Contains("grows back");
+        P.TeleportTo(close.ToGlobal(c1.At + new Vector3(0f, 0.3f, 2f)), 0f); await Frames(2); await Cut(close, c1);
+        for (int i = 0; i < Shared.Constants.BlockVigilSeconds + 2; i++) k.Step(1f);
+        Check(holds && lostIt && CityWorks.PlotClear("old_guard_close", "n1"), "block in Old Guard Close a cut root calls its guards back and has to be stood over: walk away and it grows again, stay and it dies", $"holds={holds} lost={lostIt} clear={CityWorks.PlotClear("old_guard_close", "n1")} line={close.LastLine}", "block");
+
+        // ---- a root that is struck calls its guards whatever the street is doing; creeping ground goes back while the player stands there
+        var tal = k.CityBlocks.First(x => x.Data.Id == "tallow_lane"); var t1 = tal.Plots.First(n => n.Def.Id == "n1");
+        P.TeleportTo(tal.ToGlobal(t1.At + new Vector3(0f, 0.3f, 1f)), 0f); await Frames(2); k.Talk.Through(); k.Step(0.1f);
+        k.Step(0.6f); k.Step(0.6f); bool quiet = t1.Guards.Count == 0;
+        ElementWorld.Strike(t1.Root.GetParent(), 10f, true, P); await Frames(1); k.Step(0.6f); k.Step(0.6f);
+        bool called = t1.Guards.Count == t1.Def.Guards.Length;
+        StoryFlags.ClearPrefix("works.block.hemp_walk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "works.block.hemp_walk.");
+        for (int i = 0; i < 6; i++) k.Step(0.6f);
+        var h1 = walk.Plots.First(n => n.Def.Id == "n1");
+        P.TeleportTo(walk.ToGlobal(new Vector3(-24f, 0.3f, 0f)), 0f); await Frames(2); k.Talk.Through();
+        CityWorks.ClearPlot("hemp_walk", "n1"); for (int i = 0; i < 3; i++) k.Step(0.6f);
+        bool counts = h1.Creep > 0f && CityWorks.PlotClear("hemp_walk", "n1");
+        for (int i = 0; i < Shared.Constants.BlockCreepSeconds / 0.6f + 4; i++) k.Step(0.6f);
+        bool took2 = !CityWorks.PlotClear("hemp_walk", "n1");
+        foreach (var n in walk.Plots) CityWorks.ClearPlot("hemp_walk", n.Def.Id);
+        Check(quiet && called && counts && took2, "block a struck root calls its guards at once; on Hemp Walk clean ground nobody was given goes back to the root beside it while the player is there", $"quiet={quiet} called={called} ({t1.Guards.Count}) counts={counts} took={took2}", "block");
+
         // ---- Hammer Yard, and the far districts dressed
-        foreach (var b in new[] { "hammer_yard", "orchard_end", "vellum_court" })
+        foreach (var b in new[] { "hammer_yard", "orchard_end", "vellum_court", "wick_lane", "ledger_row", "livery_row", "old_guard_close" })
         {
             var x = CityWorks.BlockOf(b);
-            foreach (var p in x.Plots) CityWorks.ClearPlot(b, p.Id, force: true);
+            WorldState.Set(Purse.MoneyKey, 1000);
+            foreach (var p in x.Plots) { CityWorks.ClearPlot(b, p.Id, force: true); if (x.Deed > 0) CityWorks.BuyDeed(b, p.Id, out _); }
+            if (x.Rule == "petition") continue;   // people who won't sign: that one is filled in the rules test
             for (int i = 0; i < x.Plots.Count; i++) { CityWorks.Find(b, x.People[i].Id); CityWorks.Settle(b, x.Plots[i].Id, x.People[i].Id, out _); }
         }
         CityWorks.Dawn(); CityClock.SkipTo(10f);
         for (int i = 0; i < 24; i++) k.Step(0.6f);
-        var far = new[] { "inkward", "parkside", "veinworks" }.Select(id => k.Dresses.FirstOrDefault(x => x.Data.Id == id)).ToList();
+        var far = new[] { "inkward", "parkside", "veinworks", "lumen_ring", "crown_terraces", "citadel_spine" }.Select(id => k.Dresses.FirstOrDefault(x => x.Data.Id == id)).ToList();
         bool risen = yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && yard.LastLine.Contains("No root");
         bool dressed3 = far.All(x => x is { Stage: 3 });
+        var filled = new[] { vell, orch, yard, wick, close, k.CityBlocks.First(x => x.Data.Id == "livery_row") };
         var wander = new HashSet<string>();
-        for (int i = 0; i < 500; i++) { k.Step(0.1f); foreach (var l in new[] { vell, orch, yard }) foreach (var p in l.People) if (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f) wander.Add(l.Data.Id + "/" + p.Def.Id); }
+        for (int i = 0; i < 500; i++) { k.Step(0.1f); foreach (var l in filled) foreach (var p in l.People) if (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f) wander.Add(l.Data.Id + "/" + p.Def.Id); }
         await Frames(3);
-        int most = new[] { vell, orch, yard }.Max(l => l.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount()));
-        Check(yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && dressed3 && wander.Count == 0 && most < 160, "block the three far blocks fill and their people keep to their streets; Inkward, Parkside and the Veinworks are dressed as whole districts",
+        int most = filled.Max(l => l.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount()));
+        Check(yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && dressed3 && wander.Count == 0 && most < 160, "block the far blocks fill and their people keep to their streets; Inkward, Parkside, the Veinworks, the Ring, the Terraces and the Citadel are dressed as whole districts",
             $"yard={risen} line={yard.LastLine} dressed={string.Join(",", far.Select(x => x?.Stage))} astray={string.Join(",", wander)} surfaces={most}", "block");
 
         // ---- the row full: the lodger lives there too, and the page swaps them in
@@ -455,6 +533,15 @@ public partial class CoreLoopTest
         Check(astray.Count == 0 && draws < 160, "block neighbours on the new blocks walk their rounds on their own street, round its middle", $"astray={string.Join(",", astray)} merged surfaces={draws}", "block");
         Check(dress is { Stage: 3 } && warren is { Stage: 1 } && dress.LastLine.Contains("Dustveil") && dressed is > 0 and < 40 && RegionKit.NewsNow().Any(n => n.Kind == "district_whole"), "block the high streets show it: Dustveil's is dressed as a whole district, Warrenrow's is still dark beyond its first lamps",
             $"dust={dress?.Stage} warren={warren?.Stage} surfaces={dressed} line={dress?.LastLine}", "block");
+
+        // ---- the city sheet of the map: every district's share and where its roots live, in marks and in words
+        var map = UI.MapPage.Make(); AddChild(map); await Frames(1); map.Open(); await Frames(2);
+        bool sheet = map.City && map.Draws > 0 && map.About.Contains("Dustveil: 100% restored. Every house has somebody in it.") && map.About.Contains("Warrenrow: ") && map.About.Contains("on Tallow Lane.") == false && map.About.Contains("Tallow Lane.");
+        string words = map.About; int d0 = map.Draws;
+        map.TurnButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
+        bool turned = !map.City && map.Draws > d0 && !map.About.Contains("restored");
+        map.QueueFree();
+        Check(sheet && turned, "block inside the city the map opens on the city sheet: each district's restored share and which streets still have living roots; one button turns it to the whole world", $"sheet={sheet} turned={turned} words={words.Replace("\n", " / ")}", "block");
 
         // ---- the Restoration, for real: a city piece broken near a living root stays broken over the dawn
         bool At(float x, float z) => ElementLedger.Corrupted?.Invoke(WorldHome.Level.Data?.Scene ?? "", k.CityCentre + WorldHome.Level.GlobalBasis * new Vector3(x, 0f, z)) ?? false;

@@ -1,0 +1,27 @@
+{
+  "id": "wb_gideon_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "Four holes, one rim. Four holes, one rim. There's a drawer behind me with nine hundred of those in it. Somebody's trousers will be very grateful. I cut the seal on the bread law. The one that says they can't put chalk in it. You've had bread, haven't you? You're welcome. It's this big, and it took me six weeks, and I held my breath for most of it.",
+      "options": [
+        {
+          "text": "The Row needs a seal cutter.",
+          "goto": "z"
+        },
+        {
+          "text": "I like your buttons.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "Does it? Has it got a quiet end still? I can't do it with doors going. I'll come. You can have a button. It's a good button, I'm not ashamed of it."
+    }
+  ]
+}

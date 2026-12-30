@@ -1,0 +1,27 @@
+{
+  "id": "wb_ingrid_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "She's got a knock, three quick ones, for bad dream. And one slow one's for bored. Last night was one slow one at a quarter to three. She'd got the cards out before I'd sat down. She keeps the queen up her sleeve. I can see it. It's got a blue corner. I've never said, because then she'd have to stop. I sold the watch four dozen. These are your winnings, I wrote you in.",
+      "options": [
+        {
+          "text": "I'll play the next hand.",
+          "goto": "z"
+        },
+        {
+          "text": "She knows you know.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "Of course she does. That's the game."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_jonas_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Jonas Harte, groom",
+      "line": "I didn't call him. I want you to know that. I was sweeping. And I heard it, that one shoe that never sat right, and he'd come down the steps. All of them. A horse! He'd come down forty steps. He put his nose in my pocket. There was nothing in it. There's been nothing in it for a year, and he looked anyway.",
+      "options": [
+        {
+          "text": "What will the owner say?",
+          "goto": "z"
+        },
+        {
+          "text": "Is there something in it now?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Jonas Harte, groom",
+      "line": "He can come down and ask him."
+    }
+  ]
+}

@@ -42,7 +42,7 @@ public static partial class CityWorks
     public sealed record Neighbour(string Id, string Name, string Trade, string Job, int Seed, string Look, string District, float X, float Z, string Seen,
         string Need, string WishKind, string WishOf, string WishSays, int Gift, Fit Fit, Dictionary<string, string> Lines, string Host);
     public sealed record CityBlock(string Id, string Name, string District, float X, float Z, float Yaw, float Length, float Width, float RootHp,
-        List<Plot> Plots, List<Neighbour> People, Dictionary<int, string> Changes, Dictionary<string, string> Says, string Rule = "", string Heart = "", string Look = "well")
+        List<Plot> Plots, List<Neighbour> People, Dictionary<int, string> Changes, Dictionary<string, string> Says, string Rule = "", string Heart = "", string Look = "well", int Deed = 0)
     {
         public Plot PlotOf(string id) => Plots.FirstOrDefault(p => p.Id == id);
         public Neighbour Person(string id) => People.FirstOrDefault(p => p.Id == id);
@@ -55,7 +55,7 @@ public static partial class CityWorks
     public enum PlotState { Dead, Cleared, Promised, Standing }
 
     public static readonly List<CityBlock> Blocks = new();
-    /// <summary>A plot, a person or a whole block changed: (block, what, id). what: clear, found, promise, home, swap, fit, met, grown, full, creep, heart, lodge, mended, crew, together.</summary>
+    /// <summary>A plot, a person or a whole block changed: (block, what, id). what: clear, found, promise, home, swap, fit, met, grown, full, creep, creep_now, heart, lodge, mended, crew, together, petition, deed.</summary>
     public static event Action<string, string, string> BlockChanged;
     static bool _blocksLoaded;
 
@@ -84,7 +84,7 @@ public static partial class CityWorks
                 var c = b.GetProperty("at"); var z = b.GetProperty("size");
                 Blocks.Add(new CityBlock(S(b, "id"), S(b, "name"), S(b, "district"), c[0].GetSingle(), c[1].GetSingle(), F(b, "yaw"), z[0].GetSingle(), z[1].GetSingle(), F(b, "rootHp"),
                     plots, people, b.GetProperty("changes").EnumerateObject().ToDictionary(x => int.Parse(x.Name), x => x.Value.GetString()),
-                    b.GetProperty("says").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString()), S(b, "rule"), S(b, "heart"), S(b, "look")));
+                    b.GetProperty("says").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString()), S(b, "rule"), S(b, "heart"), S(b, "look"), b.TryGetProperty("deed", out var deed) ? deed.GetInt32() : 0));
             }
             foreach (var q in doc.RootElement.GetProperty("districts").EnumerateArray())
                 Quarters.Add(new Quarter(S(q, "id"), S(q, "name"), q.GetProperty("stages").EnumerateObject().ToDictionary(x => int.Parse(x.Name), x => x.Value.GetString()),
@@ -141,7 +141,7 @@ public static partial class CityWorks
     public static bool BlockFull(string b) => BlockOf(b) is { } x && HomesFilled(b) == x.Plots.Count;
     public static bool Fitted(string b, string who) => StoryFlags.Has(PersonKey(b, who) + ".fit");
     public static int FitDays(string b, string who) => WorldState.GetInt(PersonKey(b, who) + ".build");
-    public static int BlocksGiven { get { EnsureBlocks(); return Blocks.Sum(b => b.People.Sum(p => WorldState.GetInt(PersonKey(b.Id, p.Id) + ".paid"))); } }
+    public static int BlocksGiven { get { EnsureBlocks(); return Blocks.Sum(b => b.People.Sum(p => WorldState.GetInt(PersonKey(b.Id, p.Id) + ".paid")) + b.Deed * b.Plots.Count(p => StoryFlags.Has(PlotKey(b.Id, p.Id) + ".deed"))); } }
 
     /// <summary>Something has to be true before this person will come back (bread on the lane, two lit windows).</summary>
     public static bool NeedMet(string b, Neighbour p)
@@ -156,6 +156,39 @@ public static partial class CityWorks
     // ---------------------------------------------------------------- the player's moves
     /// <summary>The plot's root is fed by the block's heart root, which still lives: a blade can't finish it (fire can).</summary>
     public static bool Fed(string b, string plot) => BlockOf(b) is { Rule: "keeper" } x && plot != x.Heart && !PlotClear(b, plot) && !PlotClear(b, x.Heart);
+
+    /// <summary>On a "lamp" block, a root with no lit home beside it: a blade can't finish it (fire can). The plots at the mouth stand in the high street's light.</summary>
+    public static bool Dark(string b, string plot) => BlockOf(b) is { Rule: "lamp" } x && !PlotClear(b, plot) && x.PlotOf(plot) is { } p && !p.Tags.Contains("lit") && !p.Next.Any(n => PlotUp(b, n) && PlotWho(b, n).Length > 0);
+
+    /// <summary>On a "vigil" block a cut root only dies once somebody has stood over it.</summary>
+    public static bool Vigil(string b, string plot) => BlockOf(b) is { Rule: "vigil" } && !PlotClear(b, plot);
+
+    /// <summary>On a "petition" block a promised house only rises for somebody who has what they asked for, as the plots are given now.</summary>
+    public static bool Signs(string b, string who) => BlockOf(b) is not { Rule: "petition" } || WishIn(b, who, p => PlotWho(b, p)) == Wish.Met;
+
+    /// <summary>What a lender wants for the plot's ground before it can be given ("deed" blocks; 0 = nothing).</summary>
+    public static int DeedDue(string b, string plot) => BlockOf(b) is { Rule: "deed" } x && !StoryFlags.Has(PlotKey(b, plot) + ".deed") ? x.Deed : 0;
+    public static bool BuyDeed(string b, string plot, out string why)
+    {
+        int cost = DeedDue(b, plot);
+        why = cost == 0 ? "The deed is the Row's already." : !PlotClear(b, plot) ? "The ground is still corrupted. Break its root first." : Purse.CanPay(cost) ? "" : $"That takes {cost:N0} marks. You have {Purse.Marks:N0}.";
+        if (why.Length > 0) return false;
+        if (!Purse.Pay(cost, $"works.block.{b}.{plot}.deed")) { why = "Your purse is empty."; return false; }
+        StoryFlags.Set(PlotKey(b, plot) + ".deed");
+        Wealth.Note();
+        Remiris.Playtest.PlaytestLog.Ev("works.block_deed", ("block", b), ("plot", plot), ("marks", cost));
+        Tell(b, "deed", plot);
+        return true;
+    }
+
+    /// <summary>What the city map shows of a district's blocks: homes filled, plots in all, roots still alive.</summary>
+    public static (int Homes, int Plots, int Roots) DistrictCount(string district)
+    {
+        EnsureBlocks();
+        int homes = 0, plots = 0, roots = 0;
+        foreach (var b in Blocks) if (b.District == district) { homes += HomesFilled(b.Id); plots += b.Plots.Count; roots += b.Plots.Count - PlotsClear(b.Id); }
+        return (homes, plots, roots);
+    }
 
     /// <summary>By day the roots of a "night" block lie under the paving, where nothing reaches them.</summary>
     public static bool Asleep(string b) => BlockOf(b) is { Rule: "night" } && Remiris.World.CityClock.Hour is >= Constants.BlockRootsDown and < Constants.BlockRootsUp;
@@ -173,11 +206,24 @@ public static partial class CityWorks
     public static bool ClearPlot(string b, string plot, bool burnt = false, bool force = false)
     {
         if (BlockOf(b)?.PlotOf(plot) == null || PlotClear(b, plot)) return false;
-        if (!force && (!burnt && Fed(b, plot) || Asleep(b) || TwinOf(b, plot).Length > 0)) return false;
+        if (!force && (!burnt && (Fed(b, plot) || Dark(b, plot)) || Asleep(b) || Vigil(b, plot) || TwinOf(b, plot).Length > 0)) return false;
         StoryFlags.Set(PlotKey(b, plot) + ".clear");
         Remiris.Playtest.PlaytestLog.Ev("works.block_clear", ("block", b), ("plot", plot));
         Tell(b, BlockOf(b).Heart == plot ? "heart" : "clear", plot);
         if (BlockOf(b).Heart == plot) StoryFlags.Set($"works.block.{b}.first.clear");
+        return true;
+    }
+
+    /// <summary>On a "creep" block: clean ground nobody was given, with a living root beside it.</summary>
+    public static bool Creeping(string b, string plot) => BlockOf(b) is { Rule: "creep" } x && PlotNow(b, plot) == PlotState.Cleared && x.PlotOf(plot).Next.Any(n => !PlotClear(b, n));
+
+    /// <summary>The root takes the plot back while the player is on the street (at dawn it takes all of them).</summary>
+    public static bool Retake(string b, string plot)
+    {
+        if (!Creeping(b, plot)) return false;
+        StoryFlags.Clear(PlotKey(b, plot) + ".clear");
+        Remiris.Playtest.PlaytestLog.Ev("works.block_creep", ("block", b), ("plot", plot));
+        Tell(b, "creep_now", plot);
         return true;
     }
 
@@ -207,6 +253,7 @@ public static partial class CityWorks
         if (!PlotClear(b, plot)) return "The ground is still corrupted. Break its root first.";
         if (!Found(b, who)) return $"{p.Name} hasn't come back yet. Last seen {p.Seen}.";
         if (Deeds.WhyNotReturn(x, p) is { Length: > 0 } fears) return fears;   // 12/30: a street that has turned its back on the player
+        if (DeedDue(b, plot) is > 0 and var due) return $"A lender holds the deed to this ground. He wants {due:N0} marks for it.";
         string now = PlotWho(b, plot);
         if (now == who) return $"This plot is already {p.Name}'s.";
         if (now.Length > 0 && PlotFor(b, who).Length == 0 && x.Rule != "crowd") return $"{x.Person(now)?.Name} has this plot. Find {p.Name} an empty one first, then the two can swap.";
@@ -267,14 +314,16 @@ public static partial class CityWorks
             int before = HomesFilled(b.Id);
             if (b.Rule == "creep")
             {   // judged on last night's ground, so it moves one plot a night
-                var taken = b.Plots.Where(p => PlotNow(b.Id, p.Id) == PlotState.Cleared && p.Next.Any(n => !PlotClear(b.Id, n))).ToList();
+                var taken = b.Plots.Where(p => Creeping(b.Id, p.Id)).ToList();
                 foreach (var p in taken) StoryFlags.Clear(PlotKey(b.Id, p.Id) + ".clear");
                 if (taken.Count > 0) Tell(b.Id, "creep", taken[0].Id);
             }
             if (PlotsClear(b.Id) == b.Plots.Count && !Mended(b.Id)) { StoryFlags.Set($"works.block.{b.Id}.mended"); Tell(b.Id, "mended", b.Id); }
             bool crewShort = b.Rule == "crew" && b.Plots.Any(p => PlotWho(b.Id, p.Id).Length == 0), crewHome = b.Rule == "crew" && !crewShort && before == 0;
+            string unsigned = "";
             foreach (var p in b.Plots)
-                if (!crewShort && PlotNow(b.Id, p.Id) == PlotState.Promised) { StoryFlags.Set(PlotKey(b.Id, p.Id) + ".up"); Tell(b.Id, "home", p.Id); }
+                if (PlotNow(b.Id, p.Id) == PlotState.Promised && !Signs(b.Id, PlotWho(b.Id, p.Id))) unsigned = p.Id;
+                else if (!crewShort && PlotNow(b.Id, p.Id) == PlotState.Promised) { StoryFlags.Set(PlotKey(b.Id, p.Id) + ".up"); Tell(b.Id, "home", p.Id); }
             if (crewHome) Tell(b.Id, "together", b.Id);
             foreach (var p in b.People)
             {
@@ -286,6 +335,7 @@ public static partial class CityWorks
                 Tell(b.Id, "fit", p.Id);
             }
             AfterMove(b.Id, before);
+            if (unsigned.Length > 0) Tell(b.Id, "petition", unsigned);   // last, so no happier news covers it
         }
     }
 
@@ -415,7 +465,9 @@ public static partial class CityWorks
         {
             if (!WorldMap.Districts.Any(d => d.Id == b.District)) errs.Add($"block {b.Id}: district {b.District} is not a city district");
             if (b.People.Count != b.Plots.Count + (b.Rule == "crowd" ? 1 : 0)) errs.Add($"block {b.Id}: {b.People.Count} people for {b.Plots.Count} plots");
-            if (b.Rule is not ("" or "creep" or "keeper" or "crowd" or "night" or "twin" or "crew")) errs.Add($"block {b.Id}: no rule {b.Rule}");
+            if (b.Rule is not ("" or "creep" or "keeper" or "crowd" or "night" or "twin" or "crew" or "lamp" or "petition" or "deed" or "vigil")) errs.Add($"block {b.Id}: no rule {b.Rule}");
+            if (b.Rule == "lamp" && !b.Plots.Any(p => p.Tags.Contains("lit"))) errs.Add($"block {b.Id}: a lamp block needs a plot in the light to start from");
+            if (b.Rule == "deed" != b.Deed > 0) errs.Add($"block {b.Id}: a deed block needs a price, and only a deed block has one");
             if (b.Rule == "keeper" && b.PlotOf(b.Heart) == null) errs.Add($"block {b.Id}: a keeper block needs a heart plot");
             if (b.Rule == "twin" && b.Plots.Any(p => b.PlotOf((p.Id[0] == 'n' ? "s" : "n") + p.Id[1..]) == null)) errs.Add($"block {b.Id}: every root needs a twin across the street");
             if (b.Rule == "crew" && b.People.Any(p => p.Need.StartsWith("home"))) errs.Add($"block {b.Id}: a crew can't wait for a home on its own block, none stands before the last plot is given");
@@ -441,7 +493,7 @@ public static partial class CityWorks
                 if (b.Rule == "crowd" && (!p.Lines.ContainsKey("lodge") || p.Host == p.Id || b.Person(p.Host) == null)) errs.Add($"{at}: a crowded block needs a lodge line and a host");
                 foreach (var l in p.Lines.Values.Append(p.WishSays).Append(p.Fit.Says).Append(p.Seen)) StoryLint.Line(errs, at, l);
             }
-            foreach (var k in new[] { "dead", "clear", "promise", "home", "swap", "found", "fit", "full", "guard", "waiting", "mended" }.Concat(b.Rule == "creep" ? new[] { "creep" } : b.Rule == "keeper" ? new[] { "fed", "dead_fed", "heart" } : b.Rule == "crowd" ? new[] { "lodge" } : b.Rule == "night" ? new[] { "asleep", "dead_asleep" } : b.Rule == "twin" ? new[] { "twin", "knit", "dead_twin", "dead_open" } : b.Rule == "crew" ? new[] { "together", "crew" } : Array.Empty<string>())) if (!b.Says.ContainsKey(k)) errs.Add($"block {b.Id}: no line for {k}");
+            foreach (var k in new[] { "dead", "clear", "promise", "home", "swap", "found", "fit", "full", "guard", "waiting", "mended" }.Concat(b.Rule == "creep" ? new[] { "creep", "creep_now", "clear_creep" } : b.Rule == "keeper" ? new[] { "fed", "dead_fed", "heart" } : b.Rule == "crowd" ? new[] { "lodge" } : b.Rule == "night" ? new[] { "asleep", "dead_asleep" } : b.Rule == "twin" ? new[] { "twin", "knit", "dead_twin", "dead_open" } : b.Rule == "crew" ? new[] { "together", "crew" } : b.Rule == "lamp" ? new[] { "dark", "dead_dark" } : b.Rule == "petition" ? new[] { "petition", "page_petition" } : b.Rule == "deed" ? new[] { "deed", "page_deed" } : b.Rule == "vigil" ? new[] { "vigil", "dead_vigil", "dead_hold", "lost" } : Array.Empty<string>())) if (!b.Says.ContainsKey(k)) errs.Add($"block {b.Id}: no line for {k}");
             foreach (var l in b.Changes.Values.Concat(b.Says.Values)) StoryLint.Line(errs, "block " + b.Id, l);
             if (!Quarters.Any(q => q.Id == b.District)) errs.Add($"block {b.Id}: {b.District} has no stages");
         }

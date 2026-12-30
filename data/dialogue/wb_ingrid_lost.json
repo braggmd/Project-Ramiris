@@ -1,0 +1,27 @@
+{
+  "id": "wb_ingrid_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "Goose. Goose. Pigeon. Goose. That's a swan. You don't pick up a swan, he comes back for it. Are you going to stand on that? That's a good one. I shot from the Close wall until I'd nothing left to shoot. Then I threw the quiver. I hit one, too. It looked so surprised. Ada was next to me. She said, stand on it, Ingrid. And I ran. I'd like to tell you I didn't.",
+      "options": [
+        {
+          "text": "Come and stand on it now.",
+          "goto": "z"
+        },
+        {
+          "text": "You remembered what stopped it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ingrid Sohl, fletcher",
+      "line": "I did. I've had a lot of time to think about it, bent over like this. Does she know? That I ran? I'll tell her. Bring that feather."
+    }
+  ]
+}

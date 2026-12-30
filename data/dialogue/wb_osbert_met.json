@@ -1,0 +1,27 @@
+{
+  "id": "wb_osbert_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Osbert Nye, petition writer",
+      "line": "We've come to an arrangement. She refuses my petitions in the morning, at her end. I appeal in the afternoon, at mine. After six o'clock we don't know each other. Yesterday, after six, a stranger left a cake on my step. It had a form with it. Receipt of cake. I've filled it in, and I've sent it back with an objection to the icing. I've never been so happy. The goose woman won, by the way. This is out of the fee.",
+      "options": [
+        {
+          "text": "Poor goose.",
+          "goto": "z"
+        },
+        {
+          "text": "I've no objection to the cake.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Osbert Nye, petition writer",
+      "line": "It's got a very good lawyer. I've written to it."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_cosima_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "Do you know what a mouse does to a puppet? It doesn't eat the whole thing. It eats one ear. Then it goes next door and has some crust. It's the manners I can't forgive. But not down here. I did the whole of the long play last night, and everybody had their ears on. They threw coins. Some of them were real. These are the real ones.",
+      "options": [
+        {
+          "text": "A proper full house.",
+          "goto": "z"
+        },
+        {
+          "text": "Give the dog a share.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "He's had his. He can't be trusted with it."
+    }
+  ]
+}

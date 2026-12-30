@@ -1,0 +1,27 @@
+{
+  "id": "wb_philippa_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "The crack's got longer. It goes tonk now. I stood there with the rope in my hand, and I thought you've had a hard year too. I rang four. And a window went up, and somebody shouted, some of us are asleep! And I shouted back, I know! Isn't it wonderful?",
+      "options": [
+        {
+          "text": "What did they say?",
+          "goto": "z"
+        },
+        {
+          "text": "Tonk suits it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Philippa Penrose, bell ringer",
+      "line": "They said good night. It was very nearly polite."
+    }
+  ]
+}

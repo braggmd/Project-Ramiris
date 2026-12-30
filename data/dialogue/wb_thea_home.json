@@ -1,0 +1,27 @@
+{
+  "id": "wb_thea_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Thea Colby, messenger",
+      "line": "I sat still. I timed it. Four minutes! There was a chair, and it was mine, and I thought, I'll see what happens. Nothing happened. It was quite good. Then I ran to the Ring and back, because my feet had gone strange.",
+      "options": [
+        {
+          "text": "Four minutes is a start.",
+          "goto": "z"
+        },
+        {
+          "text": "Whose record do you want to beat?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Thea Colby, messenger",
+      "line": "Hester's. She's been sitting for twenty-six years."
+    }
+  ]
+}

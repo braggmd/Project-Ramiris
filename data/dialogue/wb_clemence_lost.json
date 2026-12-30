@@ -1,0 +1,27 @@
+{
+  "id": "wb_clemence_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clemence Abel, lady's maid",
+      "line": "That pair. Grey kid, eleven buttons a side. I did those up every evening for six years. I could do it in the dark. She'd be talking to somebody else, over my head. I only come to look. I don't want them. I want to know if my fingers still do it. Have you ever had something you were very good at, and it wasn't yours?",
+      "options": [
+        {
+          "text": "Come home and find out what is.",
+          "goto": "z"
+        },
+        {
+          "text": "What would you do instead?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Clemence Abel, lady's maid",
+      "line": "I'd like to live next to Dorothea. That's all I've got so far. She used to leave the pantry window open. She'd say it stuck. It didn't stick."
+    }
+  ]
+}

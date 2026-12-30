@@ -1,0 +1,27 @@
+{
+  "id": "wb_dorothea_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dorothea Munk, cook",
+      "line": "Take a bowl. Take a bowl and move along, there's thirty behind you. You're not on shift? Take a bowl anyway. I'm not cooking for an empty table. I did that. The last night on the Hill I'd a dinner on for sixteen, and they'd all gone. In carriages. Nobody told the kitchen. I stood there and I kept it warm until two. You get three families sat down on Livery Row, and I'll come and feed them.",
+      "options": [
+        {
+          "text": "Three families.",
+          "goto": "z"
+        },
+        {
+          "text": "This is very good soup.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dorothea Munk, cook",
+      "line": "It wants salt. You can say so. Nobody ever says so."
+    }
+  ]
+}

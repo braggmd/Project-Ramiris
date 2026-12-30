@@ -1,0 +1,27 @@
+{
+  "id": "wb_winifred_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Winifred Stroud, laundress",
+      "line": "I've washed for that hill for thirty years, and I never once hung my own things out the front. It wasn't allowed. It spoiled the view. I've put my drawers out. The big ones. I've put them right on the end, where the wind gets in them.",
+      "options": [
+        {
+          "text": "Magnificent.",
+          "goto": "z"
+        },
+        {
+          "text": "They've got a glass, you said.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Winifred Stroud, laundress",
+      "line": "They have. I hope it's a good one."
+    }
+  ]
+}

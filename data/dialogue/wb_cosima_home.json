@@ -1,0 +1,27 @@
+{
+  "id": "wb_cosima_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "I've worked it out. The one with no face. She's the one who comes down the lane, and it's dark, and then it isn't. I've given her a sword. It's a hairpin. I hope you don't mind. The king wanted to do it, but he's no good on stairs.",
+      "options": [
+        {
+          "text": "Do I win?",
+          "goto": "z"
+        },
+        {
+          "text": "The king can hold her coat.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "I haven't written the end. The children keep shouting different ones. I like theirs better than mine."
+    }
+  ]
+}

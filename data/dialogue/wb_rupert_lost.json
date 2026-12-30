@@ -1,0 +1,27 @@
+{
+  "id": "wb_rupert_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rupert Slade, footman",
+      "line": "I heard laughing. From the Row. I was walking by, I happened to be walking by, I've been doing it most evenings, and there was laughing, and I had my hand out before I knew it. For the door. I never opened one for myself, you know. In the houses. We went round. I was fourteen years on the front step, and I've never once come in by it.",
+      "options": [
+        {
+          "text": "This one's yours. Go in by the front.",
+          "goto": "z"
+        },
+        {
+          "text": "They were laughing at Jonas's oats.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rupert Slade, footman",
+      "line": "By the front. Yes. I'll need a moment. I'll need a clean collar."
+    }
+  ]
+}

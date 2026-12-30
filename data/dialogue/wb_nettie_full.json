@@ -1,0 +1,27 @@
+{
+  "id": "wb_nettie_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nettie Quill, lampwright",
+      "line": "Come here. No, here. Where the line was. I want you to look down there and tell me what you see. I'll tell you what I see. I see the wall. The end wall, with the crack in it like a rabbit. I haven't seen that rabbit in a year. I was so sure I'd made it up.",
+      "options": [
+        {
+          "text": "It does look like a rabbit.",
+          "goto": "z"
+        },
+        {
+          "text": "You brought the light back.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nettie Quill, lampwright",
+      "line": "We carried it down between us. One door each. That's all it ever was."
+    }
+  ]
+}

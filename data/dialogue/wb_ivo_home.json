@@ -1,0 +1,27 @@
+{
+  "id": "wb_ivo_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ivo Carrick, night porter",
+      "line": "Four o'clock. I came round the corner off the Ring with my collar up, the way I do, and there it was. Lamp and door, lamp and door. Like somebody had laid them out for me. I went back to the corner and I did it again. I expect somebody saw. I don't mind.",
+      "options": [
+        {
+          "text": "Do it every night.",
+          "goto": "z"
+        },
+        {
+          "text": "They were laid out for you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ivo Carrick, night porter",
+      "line": "I do. I go round twice on a Friday."
+    }
+  ]
+}

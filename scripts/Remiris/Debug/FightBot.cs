@@ -284,6 +284,10 @@ public sealed partial class FightBot
     public void PilotFor(PlayerController p, List<EnemyAI> foes, float dt) => Pilot(p, foes, dt);
     public void PilotFor(PlayerController p, EnemyAI foe, float dt) => Pilot(p, new List<EnemyAI> { foe }, dt);
 
+    public void WalkTo(PlayerController p, Vector3 at, float dt) => Steer(p, at, 0.2f, dt, false);
+    public void StopSwing() => Hold(InputActions.HandLeft, false);
+    public void SwingAt(PlayerController p, Vector3 at, float reach, float dt) => Steer(p, at, reach, dt);
+
     void Pilot(PlayerController p, List<EnemyAI> foes, float dt)
     {
         CastRelease();

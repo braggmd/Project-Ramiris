@@ -1,6 +1,6 @@
 """[DRAFT - Claude] 12/30. The next three corrupted blocks, read by tools/gen_district_blocks.py. Each bends the rules of
 Tallow Lane one way (Systems/CityWorksBlocks.cs, CityBlock.Rule):
-  creep   Hemp Walk, Warrenrow: at dawn the root takes back clean ground that nobody was given, if dead ground touches it.
+  creep   Hemp Walk, Warrenrow: the root takes back clean ground that nobody was given, if dead ground touches it: in a minute or two, or at dawn.
   keeper  Kiln Court, Dustveil: the root under the kiln feeds the rest. While it lives a cut root knits shut; fire still kills one.
   crowd   Elbow Row, Dustveil: six people come back to five plots. Whoever has no plot lodges with a neighbour, and may be swapped in.
 Names and lines are drafts.
@@ -39,7 +39,7 @@ def person(pid, name, trade, job, seed, look, at, need, wish, gift, fit, wait, h
 
 
 HEMP = {
-    "id": "hemp_walk", "name": "Hemp Walk", "district": "warrenrow", "at": [-352, -227], "yaw": 135, "size": [58, 34], "rootHp": 90,
+    "id": "hemp_walk", "name": "Hemp Walk", "district": "warrenrow", "at": [-352, -227], "yaw": 135, "size": [58, 34], "rootHp": 150,
     "rule": "creep", "heart": "", "look": "rope",
     "plots": [
         plot("n1", "the north plot at the walk's mouth", -20, -11, ["mouth"], ["n2", "s1"], ["thrall"], "wood", "thatch"),
@@ -76,13 +76,15 @@ HEMP = {
                "I set a finger by candle last night. It'll do. I don't like saying it'll do.", "I knock on the wall and Tobiah brings a lamp. We've never once discussed it."),
     ],
     "says": says("the rope frame", "{block} is full. Five doors, and one rope running past all of them.",
-                 creep="The root took clean ground back on {block} in the night. It only takes ground that nobody was given."),
+                 creep="The root took clean ground back on {block} in the night. It only takes ground that nobody was given.",
+                 creep_now="The root is back on clean ground. It comes in off the plot beside it, and it only takes ground that nobody was given.",
+                 clear_creep="Clean ground, and the root beside it wants it back:"),
     "changes": {"2": "The lamps on Hemp Walk are lit again.", "3": "The rope frame on Hemp Walk is turning.",
                 "4": "Hemp hangs drying across the Walk, and somebody has set up a stall.", "5": "Every door on Hemp Walk has somebody behind it."},
 }
 
 KILN = {
-    "id": "kiln_court", "name": "Kiln Court", "district": "dustveil", "at": [-234, 290], "yaw": -55, "size": [44, 44], "rootHp": 100,
+    "id": "kiln_court", "name": "Kiln Court", "district": "dustveil", "at": [-234, 290], "yaw": -55, "size": [44, 44], "rootHp": 160,
     "rule": "keeper", "heart": "n2", "look": "kiln",
     "plots": [
         plot("n1", "the north plot at the court's mouth", -14, -15, ["mouth"], ["n2"], ["thrall", "thrall"], "old", "tile"),
@@ -127,7 +129,7 @@ KILN = {
 }
 
 ELBOW = {
-    "id": "elbow_row", "name": "Elbow Row", "district": "dustveil", "at": [-390, 84], "yaw": 120, "size": [42, 32], "rootHp": 90,
+    "id": "elbow_row", "name": "Elbow Row", "district": "dustveil", "at": [-390, 84], "yaw": 120, "size": [42, 32], "rootHp": 150,
     "rule": "crowd", "heart": "", "look": "pump",
     "plots": [
         plot("n1", "the north plot at the row's mouth", -13, -10.5, ["mouth"], ["n2", "s1"], ["thrall", "thrall"], "wood", "tile"),
@@ -202,8 +204,8 @@ DISTRICTS = [
 T = {
     "ines_lost": (["Mind your feet. That's the rope frame, what's left of it. My grandmother walked backwards down this street every day of her life, twisting hemp. Then the root came up, and nobody walks here at all.",
                    "I've cut it, you know. Twice. I'd clear a plot, go home and come back at sunup, and it was black again. It creeps back in off the ground beside it.",
-                   "It won't take ground that's been given to somebody. I worked that out too late. Find the person first and then cut, or cut the lot in one day if you've the arm for it."],
-                  "People first, then the root.", "Then I'll cut it all in a day.",
+                   "It won't take ground that's been given to somebody. I worked that out too late. Find the person first and then cut. Or start at one end and keep going, because it's back in a minute or two if there's a live one next door."],
+                  "People first, then the root.", "Then I'll cut fast and not look back.",
                   "I'd pay to see that. Gorran went to the Veinworks and Minna's in Parkside. Tobiah won't come until there are lamps to trim, and Odette won't come until she's seen a lane last."),
     "ines_home": (["The frame was standing when I woke up. Every peg. I walked it backwards with my eyes shut and I didn't trip once.",
                    "Do you want to know what I thought about? My grandmother's shoes. She wore the heels off them first."],

@@ -1,0 +1,27 @@
+{
+  "id": "wb_hester_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hester Plume, ledger clerk",
+      "line": "I signed for it. My own house. I read the whole deed first, both sides, and there was a mistake on the second page. They'd spelt it Plum. I've left it. I thought about it for an hour, and I've left it. I don't know what's come over me.",
+      "options": [
+        {
+          "text": "It's your house, Miss Plum.",
+          "goto": "z"
+        },
+        {
+          "text": "You seem lighter.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hester Plume, ledger clerk",
+      "line": "Don't you start. It goes in the file, and nobody ever looks in the file."
+    }
+  ]
+}

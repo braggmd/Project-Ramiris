@@ -1,0 +1,27 @@
+{
+  "id": "wb_dorothea_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dorothea Munk, cook",
+      "line": "Clemence wrote. She's got a hand like a spider in a hurry. It says, there are four of us and none of us can cook, and Jonas has made something with oats, and please. Please! In all my time up there I had, send it back, and I had, is this all, and I had a bell on a wire. I'm keeping this. I'm putting it over the stove. Who's going to lift this pot?",
+      "options": [
+        {
+          "text": "I'll take one handle.",
+          "goto": "z"
+        },
+        {
+          "text": "What did Jonas do to the oats?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dorothea Munk, cook",
+      "line": "I dread to think. We'd better hurry."
+    }
+  ]
+}

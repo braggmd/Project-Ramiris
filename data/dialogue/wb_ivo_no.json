@@ -1,0 +1,27 @@
+{
+  "id": "wb_ivo_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ivo Carrick, night porter",
+      "line": "Mind your back. Coming through. There. What was it? Wick Lane? I walked down it that night. After. I don't know why, I'd a crate to deliver. There wasn't one lamp. I've carried pianos, and I've never carried anything as heavy as that walk. You get me two lit windows on it. Two! And I'll come and look.",
+      "options": [
+        {
+          "text": "Two windows.",
+          "goto": "z"
+        },
+        {
+          "text": "What was in the crate?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ivo Carrick, night porter",
+      "line": "Candles. I know. I left them on the step."
+    }
+  ]
+}

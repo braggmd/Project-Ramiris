@@ -1,0 +1,27 @@
+{
+  "id": "wb_dorothea_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dorothea Munk, cook",
+      "line": "There's sage, there's thyme, and there's a bit of a lemon tree that hasn't been told whose side it's on. The gardener comes along of a morning, and he trims it. He trims it so that more of it falls on my side. I sent him up a tart. He sent the dish back, with marigolds in it. I'm sixty-one. I've put them in water. This is from the housekeeping, there's never been any left over before.",
+      "options": [
+        {
+          "text": "Marigolds, Dorothea.",
+          "goto": "z"
+        },
+        {
+          "text": "What does the lemon tree say?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dorothea Munk, cook",
+      "line": "You mind your own business, and take a biscuit with you."
+    }
+  ]
+}

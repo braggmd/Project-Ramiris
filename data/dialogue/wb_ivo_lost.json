@@ -1,0 +1,27 @@
+{
+  "id": "wb_ivo_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ivo Carrick, night porter",
+      "line": "I saw it from the bridge. On my break. There's two lights where there wasn't anything. I counted them, and I put my sandwich down. I'm not a man who runs. You'll have noticed. But I finish at four, and I thought, I could just walk that way. It's not even far. I don't know why I thought it was far.",
+      "options": [
+        {
+          "text": "It isn't far at all.",
+          "goto": "z"
+        },
+        {
+          "text": "Your candles are still on the step.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ivo Carrick, night porter",
+      "line": "Then I'd better sign for them."
+    }
+  ]
+}

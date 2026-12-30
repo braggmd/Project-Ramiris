@@ -1,0 +1,27 @@
+{
+  "id": "wb_piers_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Piers Lowther, drummer",
+      "line": "There's a march for going out, there's one for holding, and there's one for the dead. I've played all those. There's one at the back of the book for coming home. The page was clean. Nobody'd ever turned to it. I played it last night. It's short. It's only sixteen bars. I think whoever wrote it thought we'd want to get in and take our boots off.",
+      "options": [
+        {
+          "text": "Play it again tomorrow.",
+          "goto": "z"
+        },
+        {
+          "text": "Sixteen is enough.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Piers Lowther, drummer",
+      "line": "I've asked round. They've said once a week. Nora said once a year."
+    }
+  ]
+}

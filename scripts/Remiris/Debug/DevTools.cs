@@ -63,6 +63,7 @@ public static class DevTools
     {
         Remiris.Levels.PyreKit.Register();
         FightBot.Boot();   // v10: --fight-bot plays the quest route's fights
+        BlockBot.Boot();    // 12/30: --block-bot plays the rebuilt blocks from dead to full
         StreetBot.Boot();   // 12/29: --street-bot fights the street packs one by one
         PadWalk.Boot();   // 12/16: --pad-walk plays New Game's Festival with a controller only
         CrashBot.Boot();   // v10 crash hunt (12/11): --crash-bot handles every person roughly through New Game
@@ -169,6 +170,7 @@ public static class DevTools
         if (Bot) BotTick(dt);
         FightBot.Active?.Tick(tree, dt);
         StreetBot.Active?.Tick(tree, dt);
+        BlockBot.Active?.Tick(tree, dt);
         PadWalk.Active?.Tick(tree, dt);
         CrashBot.Active?.Tick(tree, dt);
         SaveBot.Active?.Tick(tree, dt);

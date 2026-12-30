@@ -2056,6 +2056,7 @@ public static class Constants
     public const float BlockWakeRange = 120f;           // PROTOTYPE m: the block's people, lights and guards only run while the player is this near
     public const float BlockGuardRange = 17f;           // PROTOTYPE m: a dead plot's guards rise when the player comes this near
     public const float BlockGuardClear = 5f;            // PROTOTYPE m: and never on top of a player who is already at the root
+    public const int BlockGuardsUp = 3;                 // PROTOTYPE: guards awake on one block at a time; the next plot's wait for these to fall (a root that is hit still calls its own)
     public const float BlockGuardLeave = 70f;           // PROTOTYPE m: guards sink back into the ground when the player is this far off
     public const float BlockBlightReach = 70f;          // PROTOTYPE m: the King's Restoration mends nothing this near a living root
     public const float DistrictCrowdPerStage = 0.2f;    // PROTOTYPE: more passers-by for each stage a district has come back
@@ -2063,6 +2064,10 @@ public static class Constants
     public const int DistrictFame = 3;                  // PROTOTYPE town fame when every home of a district is lived in
     public const float BlockRootsDown = 5f, BlockRootsUp = 20f;   // PROTOTYPE hour: on a "night" block the roots lie under the paving between these
     public const float BlockRootSink = 3.4f;            // PROTOTYPE m: how far under
+    public const float BlockCreepSeconds = 50f;        // PROTOTYPE s: on a "creep" block, how long clean ground beside a living root holds while the player is near
+    public const float BlockVigilSeconds = 20f;         // PROTOTYPE s: on a "vigil" block, how long a cut root has to be stood over
+    public const float BlockVigilReach = 9f;            // PROTOTYPE m: how near counts as standing over it
+    public const float BlockVigilGrace = 3f;            // PROTOTYPE s: a dodge or a knock out of that reach is forgiven this long
     public const float BlockTwinSeconds = 40f;          // PROTOTYPE s: on a "twin" block, how long a broken root waits before its living twin knits it shut
     public const float BlockUseReach = 2.6f;            // PROTOTYPE m: how near a stake, a door or a neighbour Use works
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk

@@ -1,0 +1,27 @@
+{
+  "id": "wb_ivo_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ivo Carrick, night porter",
+      "line": "Forty steps. I used to think the good part of getting home was the chair. It isn't. It's about step twenty-five. You can see your own door, and you haven't got to it yet. The foreman gave me this for the piano. I didn't drop the piano. You didn't drop us. Seems fair.",
+      "options": [
+        {
+          "text": "Step twenty-five.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you play it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ivo Carrick, night porter",
+      "line": "One note. On the stairs. It was a good one."
+    }
+  ]
+}

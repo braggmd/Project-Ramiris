@@ -1,0 +1,33 @@
+{
+  "id": "wb_ada_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ada Brandt, armourer",
+      "line": "Hold it. Weight on the back foot. Better. I made half the blades on that hill, and I can hear when one's being carried wrong. These were our houses. The ones who'd done their time on the wall. When the root came up we did what you do, we cut it, and we cheered, and we went to help next door. It was back up behind us in the time it takes to lace a boot.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Ada Brandt, armourer",
+      "line": "It was Ingrid who saw it. You've got to stay. You cut it down, and you stand on it, and they come at you again, whatever's under there. You don't chase them, and you don't leave. Twenty breaths. We'd have held it, if there'd been one more of us.",
+      "options": [
+        {
+          "text": "There's one more of you now.",
+          "goto": "z"
+        },
+        {
+          "text": "I won't leave it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ada Brandt, armourer",
+      "line": "Good. Walter's in the Civic Heart and Ingrid's in Parkside. The other two will want to see a light before they'll believe it."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wb_nettie_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nettie Quill, lampwright",
+      "line": "Stop there. See where the light ends? That's the edge of the Ring, that line on the cobbles. You can hit anything on this side of it and it'll stay hit. On the other side it closes up. I went at one with a boathook for an hour. It healed faster than I could swear. It can't bear a lit window, though. I've seen it lean away from one.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Nettie Quill, lampwright",
+      "line": "So that's how we do it. A house here, with somebody in it and a lamp in the window. Then the next one along. We push the dark down the lane until there's no lane left for it.",
+      "options": [
+        {
+          "text": "One window at a time.",
+          "goto": "z"
+        },
+        {
+          "text": "What if I burn it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nettie Quill, lampwright",
+      "line": "Then burn it, that's a light as well. But I'd sooner have neighbours. Barnaby's in Inkward and Cosima's in Parkside. The others won't come until they can see where they're putting their feet."
+    }
+  ]
+}

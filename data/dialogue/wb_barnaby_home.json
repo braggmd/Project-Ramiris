@@ -1,0 +1,27 @@
+{
+  "id": "wb_barnaby_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "First tray went at sunrise. I'd made too many, I thought. I hadn't. There was a woman I'd never seen before who ate one standing up, with her eyes shut, and then she asked if there was a room going. I said ask the one with the sword. That's you. You may get some questions.",
+      "options": [
+        {
+          "text": "I'll have some answers ready.",
+          "goto": "z"
+        },
+        {
+          "text": "Any pies left?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Barnaby Thrupp, pie man",
+      "line": "There's always one left. It's the one at the back, with the burnt corner. That's the best one."
+    }
+  ]
+}

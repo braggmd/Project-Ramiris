@@ -1,0 +1,27 @@
+{
+  "id": "wb_osbert_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Osbert Nye, petition writer",
+      "line": "I hung up my sign. Letters written. Nobody turned away. I'd got my back to the street, and there was a cough, and there were nine people. They'd brought their own chairs. The first one wanted to complain about a goose. By the end of it I was on the side of the goose, but I wrote it her way. That's the job.",
+      "options": [
+        {
+          "text": "What had the goose done?",
+          "goto": "z"
+        },
+        {
+          "text": "Nobody turned away.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Osbert Nye, petition writer",
+      "line": "It's alleged that it looked at her."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_cosima_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "Hold still, please. Her arm's come off, and she's being very brave about it. There. Say thank you. She says thank you. I had sixty of them on Wick Lane. Hanging up. When the floor broke they all started to dance, and I thought how lovely it was, before I thought anything else. I got out with four.",
+      "options": [
+        {
+          "text": "Come and hang them up again.",
+          "goto": "z"
+        },
+        {
+          "text": "Which four?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Cosima Larkin, puppet maker",
+      "line": "The king, the cook, the dog, and one I'd not finished. I look at her sometimes. I still don't know who she's supposed to be. I'll bring her. Perhaps she's from there."
+    }
+  ]
+}

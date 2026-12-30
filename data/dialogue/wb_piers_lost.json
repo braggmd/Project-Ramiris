@@ -1,0 +1,27 @@
+{
+  "id": "wb_piers_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Piers Lowther, drummer",
+      "line": "Ada came. She walked all the way to Warrenrow, with her bad knee, and she stood there until I'd finished, and she said, Drummer. Stand down. It's a year late. I know that. I put the sticks in my belt, and I sat down on the kerb, and do you know, my arms hurt. They must've been hurting the whole time.",
+      "options": [
+        {
+          "text": "You can rest now.",
+          "goto": "z"
+        },
+        {
+          "text": "Will you play again?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Piers Lowther, drummer",
+      "line": "Give me until Thursday. Is the drum still there? By the pole? You don't suppose somebody could keep the rain off it?"
+    }
+  ]
+}

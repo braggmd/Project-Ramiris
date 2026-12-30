@@ -1,0 +1,27 @@
+{
+  "id": "wb_winifred_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Winifred Stroud, laundress",
+      "line": "The horses don't mind sharing. The grey one holds the end of the sheet for me. He's got a better grip than Rupert. A lady sent down for her linen, and I sent up a bill. With a tag on it. I said she could have it back when I'd been paid. I'd never have dared. Here, that's your part of the daring.",
+      "options": [
+        {
+          "text": "Did you get a receipt?",
+          "goto": "z"
+        },
+        {
+          "text": "A very fine tag.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Winifred Stroud, laundress",
+      "line": "I gave her one. I'm not an animal."
+    }
+  ]
+}

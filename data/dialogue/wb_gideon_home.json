@@ -1,0 +1,27 @@
+{
+  "id": "wb_gideon_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "I sat at the bench for a whole day and I didn't cut anything. I laid them all out. The little chisel, the littler one. I'd forgotten I'd named them. Then it got dark and I cut the Row's seal in about a minute. A door, with the light on. If you turn it to the lamp it opens. It doesn't. But you'd think it did.",
+      "options": [
+        {
+          "text": "What are the chisels called?",
+          "goto": "z"
+        },
+        {
+          "text": "I'd like to see that.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gideon Marsh, seal cutter",
+      "line": "That's private. The littler one's called Hester. Don't tell Hester."
+    }
+  ]
+}

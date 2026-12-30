@@ -1,0 +1,27 @@
+{
+  "id": "wb_dorothea_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dorothea Munk, cook",
+      "line": "They came in with their own spoons. All of them. They sat down and they looked at me, and I thought, here we go. And Rupert put his hand up. He put his hand up! And he said, might it want a little salt? I had to go and stand in the pantry for a minute.",
+      "options": [
+        {
+          "text": "Did it?",
+          "goto": "z"
+        },
+        {
+          "text": "Somebody finally said so.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dorothea Munk, cook",
+      "line": "It did. It wanted salt. It's wanted salt for thirty years."
+    }
+  ]
+}

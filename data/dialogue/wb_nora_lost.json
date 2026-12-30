@@ -1,0 +1,27 @@
+{
+  "id": "wb_nora_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Walter's got a chest, Ingrid's walking on that ankle, and Ada's told you her knee's fine. It's not fine. I've had a letter from every one of them. They've each written to me about the others. That's a practice. That's four stubborn people in a small space. I've packed. The melon man can hold his own head on for a week, it'll do him good.",
+      "options": [
+        {
+          "text": "They need you, Nora.",
+          "goto": "z"
+        },
+        {
+          "text": "Piers says his arms hurt.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nora Whitlock, field surgeon",
+      "line": "Does he? Good. That means he's stopped."
+    }
+  ]
+}
