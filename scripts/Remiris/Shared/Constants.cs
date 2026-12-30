@@ -1475,6 +1475,8 @@ public static class Constants
     public const float PaviseFrontMult = 0.15f;          // PROTOTYPE: damage a Paviser takes from the front, through the pavise
     public const float PaviseFrontPosture = 0.25f;       // PROTOTYPE: its break bar from the front
     public const float PaviserHoldRadius = 4f;           // PROTOTYPE m: it never strays further than this from its post
+    public const float KorrundLastBlow = 0.7f;           // PROTOTYPE: Korrund's blows in his only duel (enc_2_11), a share of a Paviser's
+    public const float KorrundLastHealth = 0.8f;         // PROTOTYPE: and his health there
     public const float PaviserOrderFirst = 1.5f;           // PROTOTYPE s: its first order to a chained Hulk
     public const float PaviserOrderGap = 8f;             // PROTOTYPE s: between orders
     public const float HeraldCallFirst = 4f;             // PROTOTYPE s: its first horn call after it engages

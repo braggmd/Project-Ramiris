@@ -85,6 +85,9 @@ public partial class CoreLoopTest
         // ---- Ysgar's last duel with a clean record: he names the player, and falling gives his cloth (worthy)
         StoryFlags.ClearPrefix("warden.ysgar");
         bool lastTable = CaptainDuel.IsLast("enc_1_12", "ysgar") && CaptainDuel.IsLast("enc_2_11", "korrund") && CaptainDuel.IsLast("enc_4_04", "hessa") && !CaptainDuel.IsLast("enc_4_06", "ysgar");   // Oriid 12/16: Ysgar and Korrund die in their first duels
+        var kLast = CaptainDuel.Spawn(_main, "korrund", P.GlobalPosition + fwd * 14f, P, last: true, talk: 0f); var kGate = CaptainDuel.Spawn(_main, "korrund", P.GlobalPosition + fwd * 18f, P, talk: 0f);
+        Check(kLast.Body.BlowScale < kGate.Body.BlowScale && kLast.Body.Health.MaxHealth < kGate.Body.Health.MaxHealth, "captains Korrund's only duel at the house door is tuned for one player: softer blows, a little less health than at a gate", $"blow={kLast.Body.BlowScale} hp={kLast.Body.Health.MaxHealth:0}/{kGate.Body.Health.MaxHealth:0}", "captains");
+        kLast.Body.QueueFree(); kGate.Body.QueueFree();
         var y2 = CaptainDuel.Spawn(_main, "ysgar", P.GlobalPosition + fwd * 5f, P, last: true, talk: 0f);
         await Frames(3);
         y2.Body.Freeze_(true); y2.Body.Target = P; y2.Step(1f / 60f);

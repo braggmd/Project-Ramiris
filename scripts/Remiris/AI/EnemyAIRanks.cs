@@ -70,8 +70,9 @@ public partial class EnemyAI
         };
     }
 
-    /// <summary>The pavise faces the hit: from the front (and not while its guard is broken).</summary>
-    bool PaviseFacing(Node src) => Rank == WardenRank.Paviser && !PostureBroken && SideOf(src) == 1;
+    /// <summary>The pavise faces the hit: from the front, and not while its guard is broken. 12/30: nor while it gathers itself after
+    /// a swing (bait the swing, then hit), or a foe that turns as fast as you walk has no open side at all.</summary>
+    bool PaviseFacing(Node src) => Rank == WardenRank.Paviser && !PostureBroken && State != AiState.Recover && SideOf(src) == 1;
     float PaviseMult(Node src) => PaviseFacing(src) ? Constants.PaviseFrontMult : 1f;
     /// <summary>Posture taken: the pavise keeps its break bar from the front; a flank or the back takes the full blow.</summary>
     float RankPostureMult(Node3D src) => PaviseFacing(src) ? Constants.PaviseFrontPosture : 1f;

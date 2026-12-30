@@ -74,6 +74,11 @@ public partial class CaptainDuel : Node
         Dress?.Invoke(body);
         if (id == "hessa") { body.WavesLeft = Constants.HessaWaves; body.WaveCaller = (h, n) => c.CallWave(h, n); }
         if (id == "korrund") body.Post = body.GlobalPosition;
+        if (id == "korrund" && last)
+        {   // 12/30: his duel at the house door. The pavise is the hard part, so his blows and his health give a little
+            body.BlowScale = Constants.KorrundLastBlow;
+            body.Health.Rescale(body.Health.MaxHealth * Constants.KorrundLastHealth);
+        }
         body.Health.OnDeath += _ => c.Fell();
         c._firstMeet = !StoryFlags.Has($"warden.{id}.met");
         StoryFlags.Set($"warden.{id}.met");
