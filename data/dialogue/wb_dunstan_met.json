@@ -1,0 +1,27 @@
+{
+  "id": "wb_dunstan_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dunstan Cope, cobbler",
+      "line": "Corner door. They stop, they look left and they look right, and then they look down. It never fails. I did eleven pairs yesterday, and one of them was a guard who'd only stopped to tell me I couldn't have a stool out. He sat on the stool. Here, that's his money. I thought you'd enjoy it.",
+      "options": [
+        {
+          "text": "I do enjoy it.",
+          "goto": "z"
+        },
+        {
+          "text": "How are my heels?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dunstan Cope, cobbler",
+      "line": "Better. You've been standing up straighter. It isn't the heels, it's you."
+    }
+  ]
+}

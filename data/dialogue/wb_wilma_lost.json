@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Wilma Crake, midwife",
-      "line": "You're favouring one side. Old hurt or new one? Never mind, I'll look at it later. You came about Tallow Lane. Everyone with that face comes about somewhere they lost.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Wilma Crake, midwife",
-      "line": "I delivered half of that lane. I've been catching babies in Parkside for people who ask what my rates are. Nobody on the lane ever asked my rates.",
+      "line": "You're favouring one side. Old hurt or new one? Never mind, I'll look at it later. You came about Tallow Lane. Everyone with that face comes about somewhere they lost. I delivered half of that lane. I've been catching babies in Parkside for people who ask what my rates are. Nobody on the lane ever asked my rates.",
       "options": [
         {
           "text": "They'll need you there again.",

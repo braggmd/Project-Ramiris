@@ -1,0 +1,27 @@
+{
+  "id": "wb_edmer_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Mind out, full buckets. You're asking about the court? I used to carry for the kiln. Forty buckets a day, and Aldo said thank you for every one. There's no sense in a water man where nothing's burning. When Aldo's home and he's got his kiln to feed, he'll want me. I'll know. I'll come running, as far as you can run with these.",
+      "options": [
+        {
+          "text": "I'll bring Aldo home first.",
+          "goto": "z"
+        },
+        {
+          "text": "Forty thank-yous?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Every day. You miss it more than you'd think."
+    }
+  ]
+}

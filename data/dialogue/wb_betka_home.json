@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Betka Rowe, baker",
-      "line": "I went to bed next to a hole in the ground and I woke up in a kitchen. My kitchen. There's a dent in the table where my sister dropped the kettle. How does it know about the dent?",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Betka Rowe, baker",
-      "line": "The first batch is for the lane. Dov had four. Don't tell him I counted.",
+      "line": "I went to bed next to a hole in the ground and I woke up in a kitchen. My kitchen. There's a dent in the table where my sister dropped the kettle. How does it know about the dent? The first batch is for the lane. Dov had four. Don't tell him I counted.",
       "options": [
         {
           "text": "It smells like a home.",

@@ -1,0 +1,33 @@
+{
+  "id": "wb_maud_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maud Harker, landlady",
+      "line": "Five plots. I've stood here every day for a year, and every day I count, and it's five. There were six of us. We used to have the corner house as well, and there's nothing left of the corner house but the corner. I'll tell you what I'd tell anybody at my door. Everyone gets fed. We'll sort out the beds afterwards.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Maud Harker, landlady",
+      "line": "So bring them all. Give the plots to whoever you think. The one that's left over will lodge with somebody, and there'll be no sulking. You can change your mind any time. We'll grumble. Take no notice.",
+      "options": [
+        {
+          "text": "All six, then.",
+          "goto": "z"
+        },
+        {
+          "text": "How do I choose?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Maud Harker, landlady",
+      "line": "Badly, probably. Everybody does. Oswin's at the Veinworks, and he'll carry whatever you like, and Pia's in the Ring. You'll hear her."
+    }
+  ]
+}

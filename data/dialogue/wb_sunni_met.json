@@ -1,0 +1,27 @@
+{
+  "id": "wb_sunni_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sunni Marl, glazier",
+      "line": "Look. Look! It's blue. It's the blue. I passed the rod over the wall into Aldo's fire and it came back like that. He's pretending he did it on purpose. I've sold three already. Here, before I spend it all on sand.",
+      "options": [
+        {
+          "text": "It's beautiful, Sunni.",
+          "goto": "z"
+        },
+        {
+          "text": "Did he do it on purpose?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Sunni Marl, glazier",
+      "line": "Of course not. Tell him he did."
+    }
+  ]
+}

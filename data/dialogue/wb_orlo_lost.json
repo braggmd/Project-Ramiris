@@ -1,0 +1,27 @@
+{
+  "id": "wb_orlo_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "Form a line. Oh. You're not here for the pension. Neither am I, by the look of it. They've lost my papers again. Elbow Row. I got four people out and I went back for the fifth, and it was a cat. I'd do it again. I haven't been able to look at that street since.",
+      "options": [
+        {
+          "text": "It can be put right, sergeant.",
+          "goto": "z"
+        },
+        {
+          "text": "What happened to the cat?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "Lives in the office here. Runs the place. Give me the quiet end and I'll hand in my place in this line."
+    }
+  ]
+}

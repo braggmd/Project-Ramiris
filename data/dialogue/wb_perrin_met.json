@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Perrin Sloe, candle maker",
-      "line": "Betka brought me a loaf this morning. She sniffed it first, in front of me. Then she smiled.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Perrin Sloe, candle maker",
-      "line": "I've been short of friends and long on candles for a good while. Take this. I'd only spend it on wick.",
+      "line": "Betka brought me a loaf this morning. She sniffed it first, in front of me. Then she smiled. I've been short of friends and long on candles for a good while. Take this. I'd only spend it on wick.",
       "options": [
         {
           "text": "I'm glad you came home.",

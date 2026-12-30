@@ -1,0 +1,33 @@
+{
+  "id": "wb_ines_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ines Marrow, ropemaker",
+      "line": "Mind your feet. That's the rope frame, what's left of it. My grandmother walked backwards down this street every day of her life, twisting hemp. Then the root came up, and nobody walks here at all. I've cut it, you know. Twice. I'd clear a plot, go home and come back at sunup, and it was black again. It creeps back in off the ground beside it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Ines Marrow, ropemaker",
+      "line": "It won't take ground that's been given to somebody. I worked that out too late. Find the person first and then cut, or cut the lot in one day if you've the arm for it.",
+      "options": [
+        {
+          "text": "People first, then the root.",
+          "goto": "z"
+        },
+        {
+          "text": "Then I'll cut it all in a day.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ines Marrow, ropemaker",
+      "line": "I'd pay to see that. Gorran went to the Veinworks and Minna's in Parkside. Tobiah won't come until there are lamps to trim, and Odette won't come until she's seen a lane last."
+    }
+  ]
+}

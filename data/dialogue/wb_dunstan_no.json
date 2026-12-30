@@ -1,0 +1,27 @@
+{
+  "id": "wb_dunstan_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dunstan Cope, cobbler",
+      "line": "Left heel. You drag it. I noticed before I noticed you. No offence. A cobbler wants feet going past. Elbow Row had six pairs, and I knew all of them by the sound. I'll not go back and listen to nothing. When there are three houses lit there'll be enough of a patter. Come and tell me then.",
+      "options": [
+        {
+          "text": "Three houses. I'll be back.",
+          "goto": "z"
+        },
+        {
+          "text": "I don't drag it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dunstan Cope, cobbler",
+      "line": "You do. You'll drag it all the way there."
+    }
+  ]
+}

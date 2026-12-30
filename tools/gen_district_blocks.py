@@ -10,6 +10,7 @@ Every person has one wish about where they live: tag (a kind of plot), near or a
 Run: python3 tools/gen_district_blocks.py
 """
 import json, os
+import district_blocks_more as more   # Hemp Walk, Kiln Court, Elbow Row and how the districts change (12/30)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -62,7 +63,7 @@ PEOPLE = [
 ]
 
 BLOCKS = [{"id": "tallow_lane", "name": "Tallow Lane", "district": "warrenrow", "at": [-216, -225], "yaw": 150, "size": [46, 34],
-           "rootHp": 90, "plots": PLOTS, "people": PEOPLE,
+           "rootHp": 90, "rule": "", "heart": "", "look": "well", "plots": PLOTS, "people": PEOPLE,
            "says": {"dead": "Black root holds this ground. Cut it down or burn it.",
                     "clear": "The root dies and the ground lets go. Somebody could live here again.",
                     "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
@@ -71,7 +72,9 @@ BLOCKS = [{"id": "tallow_lane", "name": "Tallow Lane", "district": "warrenrow", 
                     "found": "{who} is on the way back to {block}. Give them a plot.",
                     "fit": "{who} has {fit} now. {says}",
                     "full": "{block} is full. Six lit windows, on ground the city had given up on.",
-                    "guard": "The root stirs. Something gets up out of the ground."},
+                    "guard": "The root stirs. Something gets up out of the ground.",
+                    "waiting": "Waiting by the well.",
+                    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year."},
            "changes": {"2": "The lamps on Tallow Lane are lit again.", "3": "The well on Tallow Lane runs clear.",
                        "4": "Washing hangs across Tallow Lane, and there is a stall by the well.", "6": "Every door on Tallow Lane has somebody behind it."}}]
 
@@ -197,15 +200,43 @@ TALKS = {
 }
 
 
+more.KILN["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in more.KILN["says"].items()}   # a court is lived in
+BLOCKS += more.BLOCKS
+WHO = {p["id"]: f'{p["name"]}, {p["trade"]}' for b in BLOCKS for p in b["people"]}
+for tid, (lines, a, b, end) in more.T.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
+
+
+def quest(b, start, steps, title):
+    """One quest a block, data/quests/q_<block>.json: the same four steps as q_tallow_lane (hand written), plus the block's own."""
+    f = f"works.block.{b['id']}.first."
+    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith('Court') else 'on'} {b['name']}.",
+             "give": "Give them the cleared plot, at the stake in front of it.", "home": "See the house stand after the next dawn.",
+             "heart": "Kill the root behind the kiln, so the others stop healing.", "mended": f"Clear every root off {b['name']}, and hold the ground until dawn.",
+             "full": f"Give away every plot in {b['name']}, and see the houses stand."}
+    done = {"cut": f + "clear", "find": f + "found", "give": f + "promise|" + f + "home", "home": f + "home", "heart": f + "heart", "mended": f"works.block.{b['id']}.mended", "full": f"works.block.{b['id']}.full"}
+    return {"id": "q_" + b["id"], "draft": True, "kind": "district", "title": title, "acts": list("12345"), "where": b["id"], "heard": [], "start": [f"{f}clear|{f}found|" + start], "talk": [],
+            "steps": [{"id": s, "goal": goals[s], "done": [done[s]]} for s in steps], "done_sets": [f"quest.{b['id']}.done"], "reward": {"xp": "S"}, "bot": {"main": "do", "evil": "skip"}}
+
+
+QUESTS = [  # each leads on from the last: Tallow Lane's third home, then Hemp Walk's or Tallow Lane's last, then the kiln
+    quest(more.HEMP, "works.block.tallow_lane.grown.3", ["cut", "find", "give", "home", "mended"], "Ground that creeps"),
+    quest(more.KILN, "works.block.tallow_lane.full|works.block.hemp_walk.grown.3", ["heart", "find", "give", "home", "mended"], "The root behind the kiln"),
+    quest(more.ELBOW, "works.block.kiln_court.grown.2", ["cut", "find", "give", "home", "full"], "Six into five"),
+]
+
+
 def main():
-    doc = {"about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]", "draft": True, "blocks": BLOCKS}
+    doc = {"about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]", "draft": True, "districts": more.DISTRICTS, "blocks": BLOCKS}
     with open(os.path.join(ROOT, "data/economy/district_blocks.json"), "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1); f.write("\n")
     for tid, nodes in TALKS.items():
         d = {"id": tid, "draft": True, "start": "n0", "nodes": nodes}
         with open(os.path.join(ROOT, f"data/dialogue/{tid}.json"), "w", encoding="utf-8") as f:
             f.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
-    print(f"{len(BLOCKS)} block, {len(TALKS)} talks")
+    for q in QUESTS:
+        with open(os.path.join(ROOT, f"data/quests/{q['id']}.json"), "w", encoding="utf-8") as f:
+            f.write("{\n  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.\n" + json.dumps(q, ensure_ascii=False, indent=2)[2:] + "\n")
+    print(f"{len(BLOCKS)} blocks, {len(QUESTS)} quests, {len(TALKS)} talks")
 
 
 if __name__ == "__main__":

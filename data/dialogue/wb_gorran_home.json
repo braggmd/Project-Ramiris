@@ -1,0 +1,27 @@
+{
+  "id": "wb_gorran_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "Slept like a stone. All four of the girls slept on my chest, and that's a sign. They don't lie down on bad ground. There was a hutch out the back. My old hutch, with the bite marks on it. I gave the bite marks a bit of a stroke.",
+      "options": [
+        {
+          "text": "They know they're home.",
+          "goto": "z"
+        },
+        {
+          "text": "Which one bites?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "All of them. Which one do you want to hold?"
+    }
+  ]
+}

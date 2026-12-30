@@ -1,0 +1,27 @@
+{
+  "id": "wb_maud_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maud Harker, landlady",
+      "line": "My good pot was on the stove. I lifted the lid, and I don't know what I was expecting. It was empty. I'd washed it, you see. The night we ran. The street was coming down and I washed the pot. Well. It's full now. Sit.",
+      "options": [
+        {
+          "text": "I'll have a bowl.",
+          "goto": "z"
+        },
+        {
+          "text": "You washed the pot?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Maud Harker, landlady",
+      "line": "You don't leave a dirty pot. I don't care what's coming up through the floor."
+    }
+  ]
+}

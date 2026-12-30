@@ -192,6 +192,7 @@ public partial class DistrictLife : Node3D
         k *= CityCalendar.CrowdMult(DistrictId, act);
         k *= CrowdAlarm.DensityAt(Alarm?.Level ?? 0);
         k *= CityLife.CrowdCut();
+        k *= 1f + Remiris.Systems.CityWorks.DistrictStage(DistrictId) * Remiris.Shared.Constants.DistrictCrowdPerStage;   // 12/30: people come back with the houses
         return Mathf.Clamp(Mathf.RoundToInt(CityTuning.CityPassersBase * k), 0, CityTuning.CityPassersMax);
     }
 

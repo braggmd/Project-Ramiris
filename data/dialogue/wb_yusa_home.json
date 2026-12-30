@@ -1,0 +1,27 @@
+{
+  "id": "wb_yusa_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Yusa Fennel, herbalist",
+      "line": "I put my fingers in the soil and it was only soil. Cold, and a bit of grit, and a worm. I said hello to the worm. I've planted the weed by the step. I want to see what it thinks it is.",
+      "options": [
+        {
+          "text": "What do you think it is?",
+          "goto": "z"
+        },
+        {
+          "text": "Say hello from me.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Yusa Fennel, herbalist",
+      "line": "Hopeful. I told you. It'll do well here."
+    }
+  ]
+}

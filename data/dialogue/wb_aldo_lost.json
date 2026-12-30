@@ -1,0 +1,33 @@
+{
+  "id": "wb_aldo_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldo Brask, potter",
+      "line": "Don't go in there swinging. I know, everybody does. I did. You cut one and it closes up while you're still wiping the blade. They're all fed from one place. It came up behind the kiln, where the ground was warmest, and it sent its roots out to the rest of the court from there. Something big sleeps on top of it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Aldo Brask, potter",
+      "line": "Kill that one and the others are only wood. Or bring fire. I've fired clay for thirty years and I've never seen a thing yet that could heal while it was burning.",
+      "options": [
+        {
+          "text": "The one behind the kiln, then.",
+          "goto": "z"
+        },
+        {
+          "text": "Fire it is.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Aldo Brask, potter",
+      "line": "Either will do. I'm Aldo. That's my kiln. Sunni went to Inkward with her glass, and Corin Ludd is somewhere in the Ring, hopefully with his hands in his pockets."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_orlo_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "Report. Ten o'clock, all quiet. Two o'clock, all quiet. Four o'clock, I was asleep, and I'm told that was quiet as well. My papers turned up. There was back pay in it. I've lived this long without it, and I'd only spend it on the cat.",
+      "options": [
+        {
+          "text": "Dismissed, sergeant.",
+          "goto": "z"
+        },
+        {
+          "text": "Spoil the cat.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "It's got a cushion. There are limits."
+    }
+  ]
+}

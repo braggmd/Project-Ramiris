@@ -1,0 +1,27 @@
+{
+  "id": "wb_aldo_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldo Brask, potter",
+      "line": "She's cold, but she's whole. I put my hand flat on the bricks and I said good morning. I don't care who heard. First firing's tonight. It'll be bowls. It's always bowls. A person has to eat out of something.",
+      "options": [
+        {
+          "text": "Save me one.",
+          "goto": "z"
+        },
+        {
+          "text": "You said good morning to a kiln?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Aldo Brask, potter",
+      "line": "I've known her longer than I've known you."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_ines_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ines Marrow, ropemaker",
+      "line": "I walked the whole length this morning. Backwards. Five doors went past me, and every one of them said good morning to the back of my head. It tried, you know. Three nights running I watched the edge of the paving, and nothing came. There's no ground left here that isn't somebody's.",
+      "options": [
+        {
+          "text": "That's what held it off.",
+          "goto": "z"
+        },
+        {
+          "text": "It might try somewhere else.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ines Marrow, ropemaker",
+      "line": "Then somebody had better live there too. You know how that's done."
+    }
+  ]
+}

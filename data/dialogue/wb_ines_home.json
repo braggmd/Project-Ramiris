@@ -1,0 +1,27 @@
+{
+  "id": "wb_ines_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ines Marrow, ropemaker",
+      "line": "The frame was standing when I woke up. Every peg. I walked it backwards with my eyes shut and I didn't trip once. Do you want to know what I thought about? My grandmother's shoes. She wore the heels off them first.",
+      "options": [
+        {
+          "text": "She'd be proud of you.",
+          "goto": "z"
+        },
+        {
+          "text": "Show me how it's done.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ines Marrow, ropemaker",
+      "line": "Take that end and walk away from me. Slower. There, that's a rope."
+    }
+  ]
+}

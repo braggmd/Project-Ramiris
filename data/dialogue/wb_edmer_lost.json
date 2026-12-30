@@ -1,0 +1,27 @@
+{
+  "id": "wb_edmer_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edmer Holloway, water carrier",
+      "line": "There's smoke over Dustveil. The good kind. That's his smoke, I'd know it anywhere. He burns apple wood when he's happy. He'll be hauling his own water, the old goat, with his back. I've told them I'm off at noon.",
+      "options": [
+        {
+          "text": "Come home, Edmer.",
+          "goto": "z"
+        },
+        {
+          "text": "It's not noon yet.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Edmer Holloway, water carrier",
+      "line": "It's noon somewhere. Is there room at the back for a cart?"
+    }
+  ]
+}

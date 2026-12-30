@@ -1,0 +1,27 @@
+{
+  "id": "wb_marta_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Marta Sorrel, letter writer",
+      "line": "I had a letter yesterday. To me! Nobody writes to me. It was from Kiln Court, and the spelling was dreadful, and it said the kettle's on. I've read it several times. I charge for less.",
+      "options": [
+        {
+          "text": "Then you'd better come home.",
+          "goto": "z"
+        },
+        {
+          "text": "Who wrote it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Marta Sorrel, letter writer",
+      "line": "They all did, by the look of it. There's a thumbprint in the corner, and a scorch. Keep my desk away from the locksmith's wall and I'll be no trouble."
+    }
+  ]
+}

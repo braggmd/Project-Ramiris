@@ -732,6 +732,39 @@
    }
   },
   {
+   "id": "hemp_walk",
+   "name": "Hemp Walk",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "The ropemakers' street in Warrenrow. The root creeps here: it takes back any clean ground that nobody has been given.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.hemp_walk>=seen"
+   }
+  },
+  {
+   "id": "kiln_court",
+   "name": "Kiln Court",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A potters' court in Dustveil. The roots all feed from one that grew behind the kiln, where the ground was warm.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.kiln_court>=seen"
+   }
+  },
+  {
+   "id": "elbow_row",
+   "name": "Elbow Row",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "Five plots in Dustveil for the six people who used to live there. They say they'll manage.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.elbow_row>=seen"
+   }
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

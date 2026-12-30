@@ -1,0 +1,27 @@
+{
+  "id": "wb_marta_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Marta Sorrel, letter writer",
+      "line": "If it's a love letter, it's two marks. If it's a debt, it's three, because I have to be careful. Kiln Court? I write letters. I need people who've somebody to miss. An empty court has no post. Bring me two households and I'll bring my ink.",
+      "options": [
+        {
+          "text": "Two households, then.",
+          "goto": "z"
+        },
+        {
+          "text": "Put me down for a debt.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Marta Sorrel, letter writer",
+      "line": "Who to? No, don't tell me. That's what the third mark is for."
+    }
+  ]
+}

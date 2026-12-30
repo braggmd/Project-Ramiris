@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Janek Tull, cooper",
-      "line": "Loaded a cart this morning in the time it takes to swear at one. Straight out the door and off down the street.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Janek Tull, cooper",
-      "line": "First week's profit. Half of it's yours, since half of the walking used to be mine.",
+      "line": "Loaded a cart this morning in the time it takes to swear at one. Straight out the door and off down the street. First week's profit. Half of it's yours, since half of the walking used to be mine.",
       "options": [
         {
           "text": "Fair is fair.",

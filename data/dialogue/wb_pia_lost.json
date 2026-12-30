@@ -1,0 +1,27 @@
+{
+  "id": "wb_pia_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pia Vance, fiddler",
+      "line": "You can stand there if you're going to clap. If you're a guard, I'm just holding this for a friend. I learned to play on Elbow Row, on the wash house roof. You could hear it bounce off all six houses. Here it goes up in the air and that's the last of it.",
+      "options": [
+        {
+          "text": "There's a street that wants a tune.",
+          "goto": "z"
+        },
+        {
+          "text": "Play me something from the Row.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Pia Vance, fiddler",
+      "line": "I can't. I've tried. It needs the echo. Tell Maud I'm coming, and keep me off Orlo's wall."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_ines_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ines Marrow, ropemaker",
+      "line": "Every rope starts at my door now. I sit on the step with my tea and I feel the first yard go through my hands. The rail sheds paid up front. They've never done that. Here, this part is yours.",
+      "options": [
+        {
+          "text": "I'll take it. Thank you.",
+          "goto": "z"
+        },
+        {
+          "text": "Keep it for hemp.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ines Marrow, ropemaker",
+      "line": "There's hemp to last till spring. Go on, before I tie it to you."
+    }
+  ]
+}

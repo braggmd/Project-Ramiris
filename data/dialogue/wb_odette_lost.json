@@ -1,0 +1,33 @@
+{
+  "id": "wb_odette_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odette Lyle, bone-setter",
+      "line": "Three families, and the oldest of them has slept there and woken up. I sent a boy to check. I send him every morning. I've been paying him in raisins.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odette Lyle, bone-setter",
+      "line": "I set his sister's wrist, back on the Walk. She's a mason now. You never know what a wrist is going to do.",
+      "options": [
+        {
+          "text": "The Walk needs you.",
+          "goto": "z"
+        },
+        {
+          "text": "What did the boy say?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odette Lyle, bone-setter",
+      "line": "He said it smelled of bread. Carry that bag. No, with your legs."
+    }
+  ]
+}

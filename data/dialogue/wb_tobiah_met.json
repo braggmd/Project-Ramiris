@@ -1,0 +1,27 @@
+{
+  "id": "wb_tobiah_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "I slept till four in the afternoon. I woke up and thought something was wrong. Nothing was wrong! That was the thing I didn't recognise. Night pay came in. I'd like you to have a bit of it. I'd have spent it on something for my ears.",
+      "options": [
+        {
+          "text": "Sleep well, Tobiah.",
+          "goto": "z"
+        },
+        {
+          "text": "Four in the afternoon?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "Quarter past. Don't tell the lamps."
+    }
+  ]
+}

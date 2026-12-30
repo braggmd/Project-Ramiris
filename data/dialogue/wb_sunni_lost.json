@@ -1,0 +1,27 @@
+{
+  "id": "wb_sunni_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sunni Marl, glazier",
+      "line": "Please step round the sheet. Thank you. You'd be surprised how many people don't see glass until they're wearing it. I had a bench in Kiln Court. Aldo's kiln on one side and the morning on the other. I made a blue there I've never been able to make since. I think it was his bricks.",
+      "options": [
+        {
+          "text": "The kiln can burn again.",
+          "goto": "z"
+        },
+        {
+          "text": "What was the blue for?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Sunni Marl, glazier",
+      "line": "Nothing. It was a mistake. I'd like to go home and make it again. Beside Aldo, if it can be managed."
+    }
+  ]
+}

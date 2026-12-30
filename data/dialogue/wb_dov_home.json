@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Dov Harrow, night watchman",
-      "line": "I woke up under a roof. I lay there an hour listening to it not leak.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Dov Harrow, night watchman",
-      "line": "Go easy on the others when you choose their plots. They'll tell you any house is fine. They all have one thing they want, and they're all too tired to say it twice.",
+      "line": "I woke up under a roof. I lay there an hour listening to it not leak. Go easy on the others when you choose their plots. They'll tell you any house is fine. They all have one thing they want, and they're all too tired to say it twice.",
       "options": [
         {
           "text": "I'll listen for it.",

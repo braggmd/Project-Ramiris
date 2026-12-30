@@ -1,0 +1,27 @@
+{
+  "id": "wb_pia_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pia Vance, fiddler",
+      "line": "I've finished it. The one with the bit that goes wrong. I played it right through and nobody banged on anything. You could have heard a mouse, if Dustveil's mice had any manners. I passed the hat round after, and it came back heavy. This is your share. You're the reason there's a round to pass it.",
+      "options": [
+        {
+          "text": "What's it called?",
+          "goto": "z"
+        },
+        {
+          "text": "Keep the hat.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Pia Vance, fiddler",
+      "line": "Six into Five. Maud named it. She says it's about beds."
+    }
+  ]
+}

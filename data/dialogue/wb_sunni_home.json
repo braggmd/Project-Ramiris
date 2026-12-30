@@ -1,0 +1,27 @@
+{
+  "id": "wb_sunni_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sunni Marl, glazier",
+      "line": "My windows are in. All of them. I went round and checked the putty, and it was my putty. I leave a thumbprint in the corner. There it was, my thumb, in the corner of a house that's one night old. I've been standing here with my thumb on it. Don't mind me.",
+      "options": [
+        {
+          "text": "Take your time.",
+          "goto": "z"
+        },
+        {
+          "text": "It remembers you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Sunni Marl, glazier",
+      "line": "It does. I thought I'd be frightened by that. I'm not, much."
+    }
+  ]
+}

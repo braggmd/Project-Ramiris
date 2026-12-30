@@ -1,0 +1,27 @@
+{
+  "id": "wb_aldo_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldo Brask, potter",
+      "line": "I woke up at three because the sound changed. Just a bit. She wanted wood. I was out of bed and back in again before the pillow got cold. There wasn't one cracked bowl in the whole batch. Do you know how rare that is? I sold the lot. This is your end of it.",
+      "options": [
+        {
+          "text": "To a good fire.",
+          "goto": "z"
+        },
+        {
+          "text": "Not even one?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Aldo Brask, potter",
+      "line": "One had a wobble. I kept it. I like it best."
+    }
+  ]
+}

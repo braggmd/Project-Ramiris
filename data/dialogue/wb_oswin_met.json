@@ -1,0 +1,27 @@
+{
+  "id": "wb_oswin_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Oswin Tate, porter",
+      "line": "I thanked her. For the coat. I went round with my hat off and everything. She said, it was only a button, Oswin. Then she gave me two bowls. I've been carrying things all morning and I couldn't tell you what they weighed. Here. Half of today.",
+      "options": [
+        {
+          "text": "Good man, Oswin.",
+          "goto": "z"
+        },
+        {
+          "text": "Two bowls?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Oswin Tate, porter",
+      "line": "Two. I'm not saying anything. I'm just telling you how many."
+    }
+  ]
+}

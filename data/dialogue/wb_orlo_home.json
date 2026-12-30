@@ -1,0 +1,27 @@
+{
+  "id": "wb_orlo_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "One bed. One chair and one stove. A door. I took inventory. Then I took it again. I don't believe I've ever had a door that was just mine. There was always a bugle on the other side of it. The cat's come with me. I didn't ask it to.",
+      "options": [
+        {
+          "text": "At ease, sergeant.",
+          "goto": "z"
+        },
+        {
+          "text": "Does the cat have a rank?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Orlo Dunmore, old sergeant",
+      "line": "It outranks me. It took the chair."
+    }
+  ]
+}

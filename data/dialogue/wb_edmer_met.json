@@ -1,0 +1,27 @@
+{
+  "id": "wb_edmer_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Do you see the wheel marks? One curve, straight round. I've been out there admiring it. I've stopped short of framing it. The wash houses gave me my back pay. I've no wall to spend it on. Have some.",
+      "options": [
+        {
+          "text": "It's a lovely curve.",
+          "goto": "z"
+        },
+        {
+          "text": "Frame it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Sunni's offered me the glass."
+    }
+  ]
+}

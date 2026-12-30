@@ -221,8 +221,8 @@
   },
   "lane_home": {
    "any": [
-    "{what} is back on the old corrupted lane in Warrenrow. In a house. I saw the door.",
-    "They said nothing would ever stand on that lane again. {what} slept there last night."
+    "{what} is back on one of those dead streets. In a house. I saw the door.",
+    "They said nothing would ever stand on that ground again. {what} slept there last night."
    ],
    "good": [
     "You're the one who found {what}, aren't you? Bless you for that."
@@ -231,13 +231,23 @@
   },
   "lane_full": {
    "any": [
-    "Have you walked down {what} lately? There's bread and there's a school. There are people arguing about barrels.",
+    "Have you walked down {what} lately? There's supper cooking. There are people arguing over a washing line.",
     "Every house on {what} is lived in. A year ago you couldn't pay me to walk past it."
    ],
    "good": [
     "{what} is alive because of you. My cousin wants to know if you're coming to our street next."
    ],
    "about": "12/29 rebuilding districts: a corrupted block is full. {what} is the block's name."
+  },
+  "district_whole": {
+   "any": [
+    "They say every dead house in {what} is lived in now. Every one. I went and counted.",
+    "My sister wants to move to {what}. A year ago she wouldn't walk through it."
+   ],
+   "good": [
+    "You did that. {what}. I'll be telling people I met you."
+   ],
+   "about": "12/30: every corrupted block of a district is full. {what} is the district's name."
   },
   "sludge": {
    "any": [

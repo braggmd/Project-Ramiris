@@ -1,0 +1,27 @@
+{
+  "id": "wb_aldo_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldo Brask, potter",
+      "line": "I had everybody's supper dishes back this morning. Five houses. I stood at the pump washing bowls I'd made for people I thought I'd never see again. I used to think the kiln was the heart of this court. Then the worst thing I ever saw grew up behind it, because it was warm. It's only a fire. It goes where people look after it, or it goes where they don't.",
+      "options": [
+        {
+          "text": "You're looking after it now.",
+          "goto": "z"
+        },
+        {
+          "text": "And if it comes back?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Aldo Brask, potter",
+      "line": "Then it'll find five of us sitting here. Take a bowl. Take the wobbly one."
+    }
+  ]
+}

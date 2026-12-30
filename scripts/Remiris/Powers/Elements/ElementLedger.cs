@@ -38,6 +38,16 @@ public static class ElementLedger
     public static int LastChars { get; private set; }
     static readonly Dictionary<string, Breakable> _pieces = new();
     static readonly Dictionary<string, (bool burnt, bool owned, int day)> _broken = new();
+    /// <summary>12/30, Oriid's canon of 12/29: corruption blocks the Restoration. (place, where) near a living root: what is
+    /// broken there stays broken until a dawn after the root is gone. Set by the city (Levels/RegionKitBlocks).</summary>
+    public static Func<string, Vector3, bool> Corrupted;
+    static bool Held(string place, string key)
+    {
+        if (Corrupted == null) return false;
+        var p = key.Split('_');
+        return p.Length >= 3 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
+            && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && Corrupted(place, new Vector3(x, y, z) * 0.5f);
+    }
     static Node _root;
     static bool _hooked;
 
@@ -129,14 +139,14 @@ public static class ElementLedger
     public static void Dawn(int day)
     {
         // the live place: city property broken before today stands again, and its burnt plank floors
-        foreach (var (k, v) in _broken.Where(kv => kv.Value.owned && kv.Value.day < day).ToList())
+        foreach (var (k, v) in _broken.Where(kv => kv.Value.owned && kv.Value.day < day && !Held(Place, kv.Key)).ToList())
         {
             if (_pieces.TryGetValue(k, out var b) && GodotObject.IsInstanceValid(b)) b.Restore();
             _broken.Remove(k);
             Restored++;
         }
         if (Place.Length > 0)
-            foreach (var c in ElementWorld.Grid.Cells.Where(c => c.Base == Surface.Planks && c.Now == Surface.Ash && !c.Burning).ToList())
+            foreach (var c in ElementWorld.Grid.Cells.Where(c => c.Base == Surface.Planks && c.Now == Surface.Ash && !c.Burning && Corrupted?.Invoke(Place, c.Center) != true).ToList())
                 ElementWorld.Grid.Load(c, Surface.Planks, 0f);
         // every other place, in its flag
         foreach (var f in StoryFlags.All.Where(f => f.StartsWith(WorldState.ValuePrefix + Prefix) && !f.StartsWith(WorldState.ValuePrefix + ClockKey + "=")).ToList())
@@ -148,7 +158,7 @@ public static class ElementLedger
             foreach (var row in f[(eq + 1)..].Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
                 var p = row.Split(',');
-                if (p[0] == "B" && p.Length >= 5 && p[3] == "1" && int.TryParse(p[4], out int d) && d < day) { Restored++; continue; }
+                if (p[0] == "B" && p.Length >= 5 && p[3] == "1" && int.TryParse(p[4], out int d) && d < day && !Held(place, p[1])) { Restored++; continue; }
                 if (p[0] == "A" && p.Length >= 6 && p[3] == "-1") { Restored++; continue; }   // plank floors (never regrow) are rebuilt
                 keep.Add(row);
             }

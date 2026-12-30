@@ -2023,6 +2023,10 @@ public static class Constants
     public const float BlockGuardRange = 17f;           // PROTOTYPE m: a dead plot's guards rise when the player comes this near
     public const float BlockGuardClear = 5f;            // PROTOTYPE m: and never on top of a player who is already at the root
     public const float BlockGuardLeave = 70f;           // PROTOTYPE m: guards sink back into the ground when the player is this far off
+    public const float BlockBlightReach = 70f;          // PROTOTYPE m: the King's Restoration mends nothing this near a living root
+    public const float DistrictCrowdPerStage = 0.2f;    // PROTOTYPE: more passers-by for each stage a district has come back
+    public const float DistrictDressStep = 19f;         // PROTOTYPE m: between the lamps (washing, stalls) on a district's high street
+    public const int DistrictFame = 3;                  // PROTOTYPE town fame when every home of a district is lived in
     public const float BlockUseReach = 2.6f;            // PROTOTYPE m: how near a stake, a door or a neighbour Use works
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop

@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Lise Amberly, teacher",
-      "line": "There are lamps on Tallow Lane. A boy told me so. He spelled it on his slate to prove he'd seen it, and he got every letter right.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lise Amberly, teacher",
-      "line": "I've packed the slates. I had them packed before you turned the corner, if I'm honest.",
+      "line": "There are lamps on Tallow Lane. A boy told me so. He spelled it on his slate to prove he'd seen it, and he got every letter right. I've packed the slates. I had them packed before you turned the corner, if I'm honest.",
       "options": [
         {
           "text": "Then come home, Lise.",

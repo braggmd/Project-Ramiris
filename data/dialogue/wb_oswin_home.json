@@ -1,0 +1,27 @@
+{
+  "id": "wb_oswin_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Oswin Tate, porter",
+      "line": "I've got a doorstep. I sat on it. I've carried a lot of doorsteps, and I never had a go on one. The coat was on the hook. She'd mended it. The night we ran, she must have had it in her hands.",
+      "options": [
+        {
+          "text": "Did you thank her?",
+          "goto": "z"
+        },
+        {
+          "text": "It's a good coat.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Oswin Tate, porter",
+      "line": "I'm working up to it."
+    }
+  ]
+}

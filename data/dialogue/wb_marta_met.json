@@ -1,0 +1,27 @@
+{
+  "id": "wb_marta_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Marta Sorrel, letter writer",
+      "line": "She waited! The proposal. She came here to tell me, and he came to tell me too, and they met on my step. I've never been so embarrassed in my life, and I've never been so pleased. They both tried to pay me. I took both. One's for you.",
+      "options": [
+        {
+          "text": "Tell them congratulations.",
+          "goto": "z"
+        },
+        {
+          "text": "You charged them twice?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Marta Sorrel, letter writer",
+      "line": "It was two letters. I have standards."
+    }
+  ]
+}

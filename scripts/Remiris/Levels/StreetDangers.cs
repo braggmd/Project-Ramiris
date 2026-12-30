@@ -344,7 +344,7 @@ public partial class StreetDangers : Node3D
                 p.Live.Clear();
                 continue;
             }
-            bool here = p.When == "always" || p.When == "night" == night;
+            bool here = (p.When == "always" || p.When == "night" == night) && (p.Watch || !CityWorks.PackGone(p.District, p.Id));   // 12/30: packs leave a district that is lived in again
             if (far > Constants.StreetForget || (busy && !p.Watch) || (!here && far > 40f && !p.Live.Any(Hunting))) { Free(p); continue; }
             if (p.Live.Count == 0 && here && !busy && _calm <= 0f && Today() - p.Beaten >= Constants.StreetPackDays && far < Constants.StreetWake && far > Constants.StreetPopIn) StepOut(p);
             if (p.Watch) WatchTick(p, d, busy, trespass, far);

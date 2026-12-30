@@ -109,6 +109,8 @@ def main():
 
     flags = {w["id"]: w["flag"] for w in OW["travel"]["fastTravel"]["waystones"]}
     places, waystones = [], []
+    for b in load("data/economy/district_blocks.json")["blocks"]:   # the corrupted blocks (tools/gen_district_blocks.py)
+        places.append({"id": b["id"], "name": b["name"], "kind": "street", "at": b["at"], "region": "lucendra"})
     for s in WB["sites"]:
         if s["id"] in HIDDEN or not s.get("name"): continue
         x, _, z = s["centre"]

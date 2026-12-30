@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Janek Tull, cooper",
-      "line": "Same crooked doorframe. I hung it crooked myself, nineteen years ago, and I swore I'd fix it. The dawn put it back crooked.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Janek Tull, cooper",
-      "line": "I'm leaving it. You can tell a man lives here.",
+      "line": "Same crooked doorframe. I hung it crooked myself, nineteen years ago, and I swore I'd fix it. The dawn put it back crooked. I'm leaving it. You can tell a man lives here.",
       "options": [
         {
           "text": "It suits the place.",

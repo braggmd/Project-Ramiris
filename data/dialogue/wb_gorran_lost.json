@@ -1,0 +1,27 @@
+{
+  "id": "wb_gorran_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "Shh. There's one behind the third crate. He's a big lad. If I lose him it's a mark out of my pay. Hemp Walk? There were never rats on Hemp Walk. I saw to that. Then the root came up and even the rats left, and I told myself they had more sense than I did.",
+      "options": [
+        {
+          "text": "It's safe to come back.",
+          "goto": "z"
+        },
+        {
+          "text": "Bring the ferrets.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "The girls are in the sack. They've been listening to every word. Just don't put us next to Minna."
+    }
+  ]
+}

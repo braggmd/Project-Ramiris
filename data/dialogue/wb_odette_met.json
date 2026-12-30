@@ -1,0 +1,27 @@
+{
+  "id": "wb_odette_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odette Lyle, bone-setter",
+      "line": "A roofer, two in the morning. Bad break, below the knee. I knocked on the wall and Tobiah had a lamp over my shoulder before I'd rolled my sleeves up. That man will walk to his own wedding. He paid me, which is more than most. I've no use for it. My wants are few and one of them is raisins.",
+      "options": [
+        {
+          "text": "Thank you, Odette.",
+          "goto": "z"
+        },
+        {
+          "text": "I'll bring raisins.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odette Lyle, bone-setter",
+      "line": "The big ones. The small ones get in my teeth."
+    }
+  ]
+}

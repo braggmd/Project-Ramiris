@@ -183,6 +183,36 @@
    "region": "lucendra"
   },
   {
+   "id": "hemp_walk",
+   "name": "Hemp Walk",
+   "kind": "street",
+   "at": [
+    -352,
+    -227
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "kiln_court",
+   "name": "Kiln Court",
+   "kind": "street",
+   "at": [
+    -234,
+    290
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "elbow_row",
+   "name": "Elbow Row",
+   "kind": "street",
+   "at": [
+    -390,
+    84
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

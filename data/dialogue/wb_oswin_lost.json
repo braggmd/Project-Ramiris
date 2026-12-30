@@ -1,0 +1,27 @@
+{
+  "id": "wb_oswin_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Oswin Tate, porter",
+      "line": "Hup. One side. It's a stove, and it's not getting any lighter. Say what you've to say and walk with me. Elbow Row? Is Maud there? Is she well? I'm only asking. I left a coat there.",
+      "options": [
+        {
+          "text": "She's asking for all of you.",
+          "goto": "z"
+        },
+        {
+          "text": "I'll tell her you asked.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Oswin Tate, porter",
+      "line": "Don't tell her that. Tell her I'm coming for my coat. I'll just put this stove down."
+    }
+  ]
+}

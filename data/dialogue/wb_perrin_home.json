@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Perrin Sloe, candle maker",
-      "line": "The vats were full. Clean tallow, still soft. It gave me back a day's work I'd forgotten I'd done.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Perrin Sloe, candle maker",
-      "line": "I've put a candle in my window. It's an old custom here. One for each of us who isn't home yet.",
+      "line": "The vats were full. Clean tallow, still soft. It gave me back a day's work I'd forgotten I'd done. I've put a candle in my window. It's an old custom here. One for each of us who isn't home yet.",
       "options": [
         {
           "text": "How many are you still burning?",

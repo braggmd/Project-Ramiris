@@ -1,0 +1,27 @@
+{
+  "id": "wb_tobiah_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "I saw it from up the ladder. Two windows, over in Warrenrow, right where it's been black. I nearly came off. I've handed in my hook. They asked me why and I said I'd two lamps of my own to see to. They looked at me as if I'd said I had a palace.",
+      "options": [
+        {
+          "text": "Come home, Tobiah.",
+          "goto": "z"
+        },
+        {
+          "text": "You could see it from here?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "You can see a lit window from anywhere, if you've been looking for it. The far end, if there's a choice. I sleep days."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_gorran_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "Minna waved to me this morning. From a good distance, with both hands, and nothing hanging off either sleeve. That's what a street is, I think. Everybody the right distance apart. Here, I had a good week.",
+      "options": [
+        {
+          "text": "A wise man, Gorran.",
+          "goto": "z"
+        },
+        {
+          "text": "Buy the girls something.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Gorran Vetch, rat catcher",
+      "line": "They've had an egg each. They're unbearable."
+    }
+  ]
+}

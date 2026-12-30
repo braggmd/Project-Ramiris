@@ -1,0 +1,27 @@
+{
+  "id": "wb_odette_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odette Lyle, bone-setter",
+      "line": "My chair is by the fire. It has a dip in it that fits me and nobody else alive. I sat down in it. Somebody was paying attention. I've put the splints by the door. That's where they go. I don't expect to have a quiet week.",
+      "options": [
+        {
+          "text": "The Walk's glad of you.",
+          "goto": "z"
+        },
+        {
+          "text": "I'll try not to need them.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odette Lyle, bone-setter",
+      "line": "You'll need them. I've seen how you come down stairs."
+    }
+  ]
+}

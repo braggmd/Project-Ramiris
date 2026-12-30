@@ -94,14 +94,20 @@ public partial class CoreLoopTest
             bool stillClean = ElementWorld.CellAt(LedgerAt + new Vector3(30, 0.05f, 0)) is { Cleaned: true };
 
             // ---- dawn: the King's Restoration stands the city crate again; the camp crate stays broken
+            var corrupted = ElementLedger.Corrupted;
+            ElementLedger.Corrupted = (place, at) => place == "ledger_test";   // 12/30: near a living root the dawn mends nothing
             ElementLedger.Dawn(daySaved + 1);
-            bool cityLive = !p.city.Broken && p.camp.Broken;
+            bool heldBack = p.city.Broken;
+            ElementLedger.Corrupted = null;
+            ElementLedger.Dawn(daySaved + 1);
+            ElementLedger.Corrupted = corrupted;
+            bool cityLive = heldBack && !p.city.Broken && p.camp.Broken;
             ElementLedger.Flush();
             var afterDawn = StoryFlags.All.ToList();
             p = await Reload(afterDawn, p.root);
             bool cityKept = !p.city.Broken && p.camp.Broken;
             Check(ashLater == 0 && thawed && stillClean && cityLive && cityKept,
-                "chemistry saves time away counts: a burnt field regrows and ice thaws on the chemistry clock while the player is elsewhere, washed sludge stays clean, and at dawn the King's Restoration rebuilds city property but not a camp's",
+                "chemistry saves time away counts: a burnt field regrows and ice thaws on the chemistry clock while the player is elsewhere, washed sludge stays clean, and at dawn the King's Restoration rebuilds city property but not a camp's, and nothing while a living root holds the ground",
                 $"ash={ashLater} thawed={thawed} clean={stillClean} dawn={cityLive}/{cityKept}", "chem");
 
             // ---- a new life (NG+ or New Game clears the flags): the place is whole

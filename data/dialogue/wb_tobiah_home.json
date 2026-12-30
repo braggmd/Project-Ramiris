@@ -1,0 +1,27 @@
+{
+  "id": "wb_tobiah_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "I came off shift at sunup and I didn't know where to go. My feet did. They went straight to the door. I've put a lamp in the window. It isn't on the rolls. If the Ring asks, it's a very large candle.",
+      "options": [
+        {
+          "text": "I never saw a lamp.",
+          "goto": "z"
+        },
+        {
+          "text": "It looks good from the street.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "It does, doesn't it? I went out and looked at it from the street. Twice."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_yusa_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Yusa Fennel, herbalist",
+      "line": "Two for a mark, and that one's a weed, but it's a very hopeful weed. I'd like it to go to somebody kind. I had a garden on Elbow Row about as big as a door. Everything grew. I think it was the wash water. Then one morning the soil was black, and it moved.",
+      "options": [
+        {
+          "text": "The soil is clean again.",
+          "goto": "z"
+        },
+        {
+          "text": "I'll take the weed.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Yusa Fennel, herbalist",
+      "line": "Will you? Then you'd better have the rest of us as well. I'll want to be near Orlo. That knee is a disgrace."
+    }
+  ]
+}

@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Perrin Sloe, candle maker",
-      "line": "If it's about the smell, I've already moved twice this month. Dustveil has a nose on it for a place that sells fish heads.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Perrin Sloe, candle maker",
-      "line": "On Tallow Lane nobody minded. Well, Betka minded. But she minded kindly. That whole lane was named for what I do, did you know that?",
+      "line": "If it's about the smell, I've already moved twice this month. Dustveil has a nose on it for a place that sells fish heads. On Tallow Lane nobody minded. Well, Betka minded. But she minded kindly. That whole lane was named for what I do, did you know that?",
       "options": [
         {
           "text": "The lane is waking up. Come and light it.",

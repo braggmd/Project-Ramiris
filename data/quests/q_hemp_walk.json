@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_hemp_walk",
+  "draft": true,
+  "kind": "district",
+  "title": "Ground that creeps",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "hemp_walk",
+  "heard": [],
+  "start": [
+    "works.block.hemp_walk.first.clear|works.block.hemp_walk.first.found|works.block.tallow_lane.grown.3"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "cut",
+      "goal": "Break a root on one of the dead houses in Hemp Walk, with a blade or with fire.",
+      "done": [
+        "works.block.hemp_walk.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Hemp Walk.",
+      "done": [
+        "works.block.hemp_walk.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.hemp_walk.first.promise|works.block.hemp_walk.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.hemp_walk.first.home"
+      ]
+    },
+    {
+      "id": "mended",
+      "goal": "Clear every root off Hemp Walk, and hold the ground until dawn.",
+      "done": [
+        "works.block.hemp_walk.mended"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hemp_walk.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

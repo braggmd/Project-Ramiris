@@ -1,0 +1,27 @@
+{
+  "id": "wb_dunstan_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dunstan Cope, cobbler",
+      "line": "Three houses. I know, I heard. A porter came in yesterday with Row mud on his boots. I'd know it anywhere, it has a bit of brick in it. I had the boot in my hand for some time. I've sold my bench here. I kept the stool. Maud's going to say there's no room, isn't she?",
+      "options": [
+        {
+          "text": "She says everybody gets fed.",
+          "goto": "z"
+        },
+        {
+          "text": "There are five plots.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dunstan Cope, cobbler",
+      "line": "And six of us, and I'm the last one in. Well, I've slept on a stair before. It's warm, and you meet people."
+    }
+  ]
+}

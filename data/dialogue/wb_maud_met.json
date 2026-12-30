@@ -1,0 +1,27 @@
+{
+  "id": "wb_maud_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maud Harker, landlady",
+      "line": "Clean sheets on every bed on this street, and it isn't even noon. I went and stood by the pump and I just worked the handle. For the fun of it. Here. It's the rent. I know, you never asked for any. I've been a landlady for thirty years, and it makes me itch when nobody's paying.",
+      "options": [
+        {
+          "text": "Rent received.",
+          "goto": "z"
+        },
+        {
+          "text": "Whose rent is it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Maud Harker, landlady",
+      "line": "Everybody's. They think it's going to the pump."
+    }
+  ]
+}

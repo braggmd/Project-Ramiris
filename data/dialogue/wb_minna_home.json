@@ -1,0 +1,27 @@
+{
+  "id": "wb_minna_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Minna Orrel, seamstress",
+      "line": "The light comes in at the left. I'd told myself I was remembering it better than it was. I wasn't. There was a half-finished shirt on the table, with the needle still in it. I sat down and finished it. I didn't know what else to do.",
+      "options": [
+        {
+          "text": "Who was it for?",
+          "goto": "z"
+        },
+        {
+          "text": "That was the right thing to do.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Minna Orrel, seamstress",
+      "line": "A boy who'll have outgrown it by two sizes. I'm making him another. He can have both."
+    }
+  ]
+}

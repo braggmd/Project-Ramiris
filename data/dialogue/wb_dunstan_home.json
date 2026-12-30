@@ -1,0 +1,27 @@
+{
+  "id": "wb_dunstan_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dunstan Cope, cobbler",
+      "line": "I've a house. I lay in bed this morning with my eyes shut and let them go past. Oswin, heavy on the right. Pia, late. Orlo went by two times, checking. I didn't need to look at one of them. Somebody's lodging because I'm not. I know who, and I'm making them a pair of boots.",
+      "options": [
+        {
+          "text": "They'll be glad of the boots.",
+          "goto": "z"
+        },
+        {
+          "text": "Do you want to swap?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Dunstan Cope, cobbler",
+      "line": "Ask me again when it's raining. No. Don't. I'd say yes."
+    }
+  ]
+}

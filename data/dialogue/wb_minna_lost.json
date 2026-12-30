@@ -1,0 +1,27 @@
+{
+  "id": "wb_minna_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Minna Orrel, seamstress",
+      "line": "Is that a tear in your sleeve or a fashion? Give it here. I can talk and sew. I had a room on Hemp Walk with north light. You don't know what that is to a person who does hems. Here I sew by a window that looks at a wall.",
+      "options": [
+        {
+          "text": "Your room could stand again.",
+          "goto": "z"
+        },
+        {
+          "text": "Is Ines the reason you'd go back?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Minna Orrel, seamstress",
+      "line": "Ines Marrow once told me a coat I'd made looked like a sack with opinions. She was right. I haven't had an honest word since. There, that's your sleeve done."
+    }
+  ]
+}

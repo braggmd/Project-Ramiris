@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_kiln_court",
+  "draft": true,
+  "kind": "district",
+  "title": "The root behind the kiln",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "kiln_court",
+  "heard": [],
+  "start": [
+    "works.block.kiln_court.first.clear|works.block.kiln_court.first.found|works.block.tallow_lane.full|works.block.hemp_walk.grown.3"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "heart",
+      "goal": "Kill the root behind the kiln, so the others stop healing.",
+      "done": [
+        "works.block.kiln_court.first.heart"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live in Kiln Court.",
+      "done": [
+        "works.block.kiln_court.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.kiln_court.first.promise|works.block.kiln_court.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.kiln_court.first.home"
+      ]
+    },
+    {
+      "id": "mended",
+      "goal": "Clear every root off Kiln Court, and hold the ground until dawn.",
+      "done": [
+        "works.block.kiln_court.mended"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.kiln_court.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

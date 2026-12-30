@@ -1,0 +1,27 @@
+{
+  "id": "wb_tobiah_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "Don't stand in the light, there's a good soul. This one's crystal sits a bit... there. Hemp Walk hasn't had a lamp since the root. I'd come home to a black street and I'd lie there thinking about it. You can't trim a lamp that nobody's sitting under. Get two households in and I'll have work to come home to.",
+      "options": [
+        {
+          "text": "Two households. All right.",
+          "goto": "z"
+        },
+        {
+          "text": "You could light it for them.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tobiah Finch, lamp trimmer",
+      "line": "I could. And I'd be up all night wondering who for."
+    }
+  ]
+}

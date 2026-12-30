@@ -1,0 +1,27 @@
+{
+  "id": "wb_corin_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Corin Ludd, locksmith",
+      "line": "I'm only looking at it. It's a very fine lock. A person can look. Oh, you're not the owner. Kiln Court. I had a shop there. I went straight in that shop. Six years. Then the root took the street, and I came here, and every day I walk past a hundred bad locks. It wears on you.",
+      "options": [
+        {
+          "text": "Then come and fix some.",
+          "goto": "z"
+        },
+        {
+          "text": "How bad is this one?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Corin Ludd, locksmith",
+      "line": "I could open it with a fish bone. That's what I'm saying. Get me out of here. Put me by the way in, where I can be useful."
+    }
+  ]
+}

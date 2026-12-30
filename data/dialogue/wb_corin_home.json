@@ -1,0 +1,27 @@
+{
+  "id": "wb_corin_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Corin Ludd, locksmith",
+      "line": "There's a lock on my door. I didn't fit it. I tried it, for professional reasons, and it took me eleven minutes. It's one of mine. Do you know what that means? Something out there thinks of me as a locksmith.",
+      "options": [
+        {
+          "text": "So do I.",
+          "goto": "z"
+        },
+        {
+          "text": "Eleven minutes is slow.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Corin Ludd, locksmith",
+      "line": "It's a very good lock. That's the nicest thing anybody's ever said about me, and nobody even said it."
+    }
+  ]
+}

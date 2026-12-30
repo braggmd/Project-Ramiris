@@ -1,0 +1,27 @@
+{
+  "id": "wb_marta_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Marta Sorrel, letter writer",
+      "line": "The drawer was full. Every letter I was minding when the root came. I thought they were gone. There are people who've been waiting a year for an answer, and it was in there. I'm going to need a great deal of sealing wax.",
+      "options": [
+        {
+          "text": "I could deliver one.",
+          "goto": "z"
+        },
+        {
+          "text": "They'll be glad of it.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Marta Sorrel, letter writer",
+      "line": "Some will. One of them's a proposal. I do hope she waited."
+    }
+  ]
+}

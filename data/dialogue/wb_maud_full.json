@@ -1,0 +1,33 @@
+{
+  "id": "wb_maud_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maud Harker, landlady",
+      "line": "Somebody's lodging, and somebody's feet stick out of the bed, and there was a queue for the wash house this morning with words in it. I've never been so happy.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Maud Harker, landlady",
+      "line": "People say five into six won't go. It's six into five, and it goes. You just have to like each other a bit, and those who don't can come and eat with me.",
+      "options": [
+        {
+          "text": "You held it together.",
+          "goto": "z"
+        },
+        {
+          "text": "Who's the best lodger?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Maud Harker, landlady",
+      "line": "I'd never say. It's Dunstan. He mends the stairs while he's sitting on them. Come and eat."
+    }
+  ]
+}

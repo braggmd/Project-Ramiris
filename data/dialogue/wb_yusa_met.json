@@ -1,0 +1,27 @@
+{
+  "id": "wb_yusa_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Yusa Fennel, herbalist",
+      "line": "He bent it! The knee. He came out on his step this morning and bent it, all the way, and he looked at me as if I'd stolen something from him. I sold his whole regiment a jar each. There turned out to be a queue. Here, this is from the regiment.",
+      "options": [
+        {
+          "text": "You cured him.",
+          "goto": "z"
+        },
+        {
+          "text": "Was he pleased?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Yusa Fennel, herbalist",
+      "line": "He said it was adequate. I'm having that put on the jars."
+    }
+  ]
+}

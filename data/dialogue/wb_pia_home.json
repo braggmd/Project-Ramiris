@@ -1,0 +1,27 @@
+{
+  "id": "wb_pia_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pia Vance, fiddler",
+      "line": "I went up on the wash house roof at dawn and I played one note. One. And it came back! It went all the way round and came back and it was a bit flat, exactly like it used to be. I cried on the bridge. Of the fiddle. It's bad for the glue.",
+      "options": [
+        {
+          "text": "I heard it from the street.",
+          "goto": "z"
+        },
+        {
+          "text": "What was the note?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Pia Vance, fiddler",
+      "line": "It was a D. It's always been a D here. I don't make the rules."
+    }
+  ]
+}

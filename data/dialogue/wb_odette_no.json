@@ -1,0 +1,39 @@
+{
+  "id": "wb_odette_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odette Lyle, bone-setter",
+      "line": "You'll be the one asking about Hemp Walk. Sit. That shoulder's been out before.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odette Lyle, bone-setter",
+      "line": "I went back once, you know. To a street in Dustveil, after a fire. We all moved in, and in a month the root had it again, and I set eleven bones that night. I won't do that twice.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Odette Lyle, bone-setter",
+      "line": "They say there's a lane by the soup hall coming back. Tallow Lane. When three families sleep there and wake up again, come and tell me.",
+      "options": [
+        {
+          "text": "Three homes on Tallow Lane.",
+          "goto": "z"
+        },
+        {
+          "text": "This time it will hold.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odette Lyle, bone-setter",
+      "line": "It might. I'm too old for might."
+    }
+  ]
+}

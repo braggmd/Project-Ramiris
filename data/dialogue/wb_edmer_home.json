@@ -1,0 +1,27 @@
+{
+  "id": "wb_edmer_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edmer Holloway, water carrier",
+      "line": "He'd left two buckets by my door. Empty ones. No note. That's as good as a hug, from Aldo. So I filled them. He said thank you. We didn't look at each other for a bit.",
+      "options": [
+        {
+          "text": "Forty more today?",
+          "goto": "z"
+        },
+        {
+          "text": "You're both soft.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Edmer Holloway, water carrier",
+      "line": "Clay's soft. It comes out hard in the end. He told me that one."
+    }
+  ]
+}

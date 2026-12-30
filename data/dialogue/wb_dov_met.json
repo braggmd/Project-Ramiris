@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Dov Harrow, night watchman",
-      "line": "I heard a cutpurse change his mind last night. He got as far as my window. Then he remembered somewhere else to be.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Dov Harrow, night watchman",
-      "line": "Here. The old watch paid me a bonus once and I never spent it. I was saving it for a good reason.",
+      "line": "I heard a cutpurse change his mind last night. He got as far as my window. Then he remembered somewhere else to be. Here. The old watch paid me a bonus once and I never spent it. I was saving it for a good reason.",
       "options": [
         {
           "text": "Keep the lane safe, Dov.",

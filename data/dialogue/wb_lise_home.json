@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Lise Amberly, teacher",
-      "line": "Eight came this morning. Eight. One of the two I couldn't find was sleeping in a cooper's cart in the Veinworks. He heard there was a school.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lise Amberly, teacher",
-      "line": "The last slate is hanging by the door. I'm leaving it up.",
+      "line": "Eight came this morning. Eight. One of the two I couldn't find was sleeping in a cooper's cart in the Veinworks. He heard there was a school. The last slate is hanging by the door. I'm leaving it up.",
       "options": [
         {
           "text": "She'll see it.",

@@ -1,0 +1,27 @@
+{
+  "id": "wb_minna_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Minna Orrel, seamstress",
+      "line": "Ines leaned in at the window today and looked at a whole wedding dress. She looked for a long time. Then she said, that'll do. I had to sit down. You've no idea. Take this, the bride's mother overpaid, and I want to be rid of it before I'm sensible.",
+      "options": [
+        {
+          "text": "That'll do, Minna.",
+          "goto": "z"
+        },
+        {
+          "text": "High praise.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Minna Orrel, seamstress",
+      "line": "Don't you start. Now stand up straight and let me look at that hem."
+    }
+  ]
+}

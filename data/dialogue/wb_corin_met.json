@@ -1,0 +1,27 @@
+{
+  "id": "wb_corin_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Corin Ludd, locksmith",
+      "line": "I caught one last night. Fourteen, maybe. He was on my step with a bit of wire. I opened the door and I said, you're holding that wrong. He's coming back tomorrow. I'm going to teach him to fit hinges. Here, take this. I'm turning into somebody who has spare money, and I don't trust it.",
+      "options": [
+        {
+          "text": "You're doing right by him.",
+          "goto": "z"
+        },
+        {
+          "text": "Hinges first?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Corin Ludd, locksmith",
+      "line": "Always hinges first. The locks are for when I know him better."
+    }
+  ]
+}

@@ -6,13 +6,7 @@
     {
       "id": "n0",
       "who": "Janek Tull, cooper",
-      "line": "Tallow Lane? I cleared out with one hammer and a wet shirt. I haul crates for the cranes now and I hate every crate.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Janek Tull, cooper",
-      "line": "I'm not going back to sit in the dark with Dov. A street needs bread before it needs barrels. Tell me Betka is baking there again and I'll carry my own tools down.",
+      "line": "Tallow Lane? I cleared out with one hammer and a wet shirt. I haul crates for the cranes now and I hate every crate. I'm not going back to sit in the dark with Dov. A street needs bread before it needs barrels. Tell me Betka is baking there again and I'll carry my own tools down.",
       "options": [
         {
           "text": "I'll bring her home first.",

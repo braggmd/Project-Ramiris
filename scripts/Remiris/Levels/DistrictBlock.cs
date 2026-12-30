@@ -19,8 +19,9 @@ namespace Remiris.Levels;
 ///   Dead plot: a black shell held by a root anyone can cut or burn (a Breakable), and guards that rise near it. Killing
 ///   the guards is optional; the root is what counts.
 ///   Cleared: a bare shell and a stake (Use opens UI/BlockPage). Standing: the house, its person's things, a light at night.
-///   The lane changes with the homes filled: lamps at 2, clean water at 3, washing and a stall at 4, flags at 6, and more
-///   passers-by all the way up.
+///   The lane changes with the homes filled: lamps at 2, clean water at 3, washing and a stall at 4, flags when full, and more
+///   passers-by all the way up. While any root lives the street itself lies wrecked: the King's Restoration can't reach
+///   it, and mends it the dawn after the last one dies (12/30).
 ///   People: lost ones stand elsewhere in the city; found ones wait at the well; those with a home are out by day.
 /// Local frame: the lane runs along X with its mouth at -X, plots on both sides of it.</summary>
 public partial class DistrictBlock : Node3D
@@ -59,6 +60,12 @@ public partial class DistrictBlock : Node3D
     public string Prompt { get; private set; } = "";
     public readonly List<Node3D> Walkers = new();
     Node3D _lane;
+    public bool LaneMended { get; private set; }
+    /// <summary>Half the width of the street between the houses' yards, and the ground its middle (well, kiln) takes up.</summary>
+    float Side => Data.Plots.Min(p => Mathf.Abs(p.Z)) - 6.6f;
+    float Hub => Data.Look == "kiln" ? 3.4f : 2.1f;
+    /// <summary>The first lane was 46 m: dressing placed along it stretches with the others.</summary>
+    float Along => Data.Length / 46f;
     readonly RandomNumberGenerator _rng = new() { Seed = 1229 };
     float _slow;
     bool _awake, _raised;
@@ -72,7 +79,7 @@ public partial class DistrictBlock : Node3D
         return m;
     }
     static readonly StandardMaterial3D Paving = M("#6B6258"), DeadPaving = M("#332E36"), Blight = M("#120A1A", 0f, 0.74f), BlightCore = M("#3A1466", 0.7f), Rot = M("#1B1422"),
-        BareWall = M("#77706A"), HouseWall = M("#A8865E"), Wood = M("#5C452E"), Rope = M("#8E7C5C"), Glow = M("#FFB85A", 0.9f), Pale = M("#FFE9B0", 1.4f);
+        BareWall = M("#77706A"), Clay = M("#9A5A3C"), Glass = M("#4F86B8", 0.25f), HouseWall = M("#A8865E"), Wood = M("#5C452E"), Rope = M("#8E7C5C"), Glow = M("#FFB85A", 0.9f), Pale = M("#FFE9B0", 1.4f);
     static readonly string[] ClothHex = { "#8C3B34", "#C9B48A", "#3F5F7A", "#D8D0BE", "#5E6B45" };
     static readonly StandardMaterial3D[] Cloths = ClothHex.Select(h => M(h)).Select(m => { m.CullMode = BaseMaterial3D.CullModeEnum.Disabled; return m; }).ToArray();
 
@@ -154,7 +161,7 @@ public partial class DistrictBlock : Node3D
         n.Shown = CityWorks.PlotNow(Data.Id, n.Def.Id);
         n.Who = CityWorks.PlotWho(Data.Id, n.Def.Id);
         n.Fitted = n.Who.Length > 0 && CityWorks.Fitted(Data.Id, n.Who);
-        int seed = 100 + Array.IndexOf(Data.Plots.ToArray(), n.Def) * 50;
+        int seed = 100 + CityWorks.Blocks.IndexOf(Data) * 700 + Data.Plots.IndexOf(n.Def) * 50;
         var h = n.Holder = new Node3D { Name = "Plot_" + n.Def.Id };
         AddChild(h);
         h.Position = new Vector3(n.Def.X, 0f, n.Def.Z);
@@ -254,7 +261,12 @@ public partial class DistrictBlock : Node3D
         n.Holder.AddChild(haze); haze.Position = new Vector3(0f, 0.6f, front + f * 1.5f);
         n.Root = new Breakable { Name = "Breakable", Mat = StructMat.Timber, MaxHp = Data.RootHp, Owned = false };
         string plot = n.Def.Id;
-        n.Root.Broke += _ => Callable.From(() => CityWorks.ClearPlot(Data.Id, plot)).CallDeferred();
+        n.Root.Broke += r => Callable.From(() =>
+        {
+            if (CityWorks.ClearPlot(Data.Id, plot, r.BurnedDown) || !CityWorks.Fed(Data.Id, plot) || !IsInstanceValid(r)) return;
+            r.Restore();   // fed from the heart root: it knits shut
+            Post(Data.Says["fed"]);
+        }).CallDeferred();
         body.AddChild(n.Root);
     }
 
@@ -295,6 +307,43 @@ public partial class DistrictBlock : Node3D
                 Piece(yard, "VG_rf_garden", At(-3.2f, 1.2f), back);
                 if (fitted) Piece(yard, "VG_rf_garden", At(3.5f, 1.2f), back);
                 break;
+            case "rope":
+                Piece(yard, "FE_rope_post", At(-3.2f)); Piece(yard, "FE_rope_post", At(-4.6f));
+                if (fitted) { Piece(yard, "FE_yard_stall_rope", At(3.6f), back); Piece(yard, "PY_bale_fuel", At(-2f, 0.8f)); }
+                break;
+            case "hutch":
+                Piece(yard, "PY_crate", At(-3f)); Piece(yard, "PY_crate", At(-3f) + Vector3.Up * 0.95f, 0.2f, 0.8f);
+                if (fitted) { Piece(yard, "OW_fence_wood", At(3.6f, 1.6f), back); Piece(yard, "PY_crate", At(3.4f, 0.8f), 0.5f, 0.8f); }
+                break;
+            case "cloth":
+                Piece(yard, "FE_table_set", At(-3.2f), back);
+                if (fitted) { Piece(yard, "FE_fest_stall", At(3.6f), back, 0.85f); for (int i = 0; i < 3; i++) Box(yard, new Vector3(0.7f, 1.2f, 0.04f), At(-4.8f + i * 0.8f, 0.3f) + Vector3.Up * 1.4f, Cloths[i + 1]); }
+                break;
+            case "lamps":
+                Piece(yard, "LU_lamp_post", At(-4.4f, 1.6f), back);
+                if (fitted) { Piece(yard, "PY_brk_lampshelf", At(3.4f, 0.6f), back); Piece(yard, "LU_lamp_post", At(4.6f, 1.6f), back); }
+                break;
+            case "pots":
+                for (int i = 0; i < (fitted ? 8 : 3); i++) Shape(yard, new CylinderMesh { TopRadius = 0.16f + i % 3 * 0.05f, BottomRadius = 0.12f, Height = 0.4f + i % 2 * 0.2f, RadialSegments = 10 }, At(-4.6f + i % 4 * 0.6f, 0.6f + i / 4 * 0.6f) + Vector3.Up * 0.3f, Clay);
+                if (fitted) Piece(yard, "PY_door_oven", At(3.6f, 0.5f), back, 0.7f);
+                break;
+            case "glass":
+                Piece(yard, "PY_crate", At(-3.2f));
+                for (int i = 0; i < (fitted ? 6 : 2); i++) Shape(yard, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.1f, Height = 0.42f, RadialSegments = 8 }, At(-3.55f + i * 0.15f) + Vector3.Up * 1.1f, Glass);
+                if (fitted) Piece(yard, "FE_yard_stall", At(3.6f), back);
+                break;
+            case "locks":
+                Piece(yard, "FE_shelf", At(-3.4f, 0.5f), back);
+                if (fitted) { Piece(yard, "VG_tithe_chest", At(3.2f), back); Piece(yard, "FE_table_set", At(-1.9f, 1.4f), back); }
+                break;
+            case "music":
+                Piece(yard, "PY_crate", At(-3.2f));
+                if (fitted) { Box(yard, new Vector3(3.2f, 0.3f, 1.8f), At(3.6f, 1.2f) + Vector3.Up * 0.15f, Wood); Piece(yard, "FE_rope_post", At(5f, 2.2f)); }
+                break;
+            case "shoes":
+                Piece(yard, "FE_table_set", At(-3.1f), back);
+                if (fitted) { Piece(yard, "FE_shelf", At(3.4f, 0.5f), back); Piece(yard, "PY_crate", At(4.6f)); }
+                break;
             case "books":
                 Piece(yard, "FE_table_set", At(3.3f), back);
                 if (fitted) { Piece(yard, "FE_names_wall", At(-3.4f, 0.3f) + Vector3.Up * 0.5f, back); Piece(yard, "FE_table_set", At(-3.2f, 1.5f), back); }
@@ -305,12 +354,15 @@ public partial class DistrictBlock : Node3D
     void BuildLane()
     {
         LaneStage = CityWorks.HomesFilled(Data.Id);
+        LaneMended = CityWorks.Mended(Data.Id);
         _lane?.QueueFree();
         int s = LaneStage;
+        float k = Along, side = Side;
+        bool full = s >= Data.Plots.Count;
         var l = _lane = new Node3D { Name = "Lane" }; AddChild(l);
         var look = new Node3D { Name = "Look" }; l.AddChild(look);
-        Box(look, new Vector3(Data.Length, 0.06f, 8f), new Vector3(0f, Ground - 0.01f, 0f), s == 0 ? DeadPaving : Paving);
-        foreach (float x in new[] { -7f, 7f }) foreach (float z in new[] { -4.4f, 4.4f })
+        Box(look, new Vector3(Data.Length, 0.06f, side * 2f - 0.8f), new Vector3(0f, Ground - 0.01f, 0f), s == 0 && !LaneMended ? DeadPaving : Paving);
+        foreach (float x in new[] { -7f * k, 7f * k }) foreach (float z in new[] { -side, side })
             {
                 if (Piece(look, s >= 2 ? "LU_lamp_post" : "DU_hes_dead_lamp", new Vector3(x, Ground, z), z < 0f ? 0f : Mathf.Pi) == null) Box(look, new Vector3(0.16f, 3.6f, 0.16f), new Vector3(x, 1.8f, z), Wood);
                 Solid(l, new Vector3(0.35f, 3.6f, 0.35f), new Vector3(x, 0f, z));
@@ -318,30 +370,71 @@ public partial class DistrictBlock : Node3D
                 var lamp = Light(l, new Vector3(x, 3.3f, z * 0.9f), "#FFC982", 1.5f, 11f);
                 lamp.AddToGroup(StealthWorld.LightGroup);   // crystal burns day and night, like the city's other street lamps
             }
-        Piece(look, "VG_well", new Vector3(0f, Ground, 0f)); Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
+        BuildHub(l, look, s >= 3);
+        if (!LaneMended)
+        {   // the Restoration hasn't been here: what broke that night still lies where it fell
+            Piece(look, "VG_ruin_heap", new Vector3(-3.6f * k, Ground, side - 0.6f), 0.7f, 0.55f);
+            Piece(look, "VG_wagon_wreck", new Vector3(10.5f * k, Ground, -side + 1f), 0.4f, 0.6f);
+            Piece(look, "PY_crate", new Vector3(-10f * k, Ground, -side + 0.8f), 0.9f); Piece(look, "FE_fallen_frame", new Vector3(16f * k, Ground, side - 0.8f), 1.1f, 0.7f);
+        }
         if (s < 3) { Piece(look, "MH_sludge_pool", new Vector3(1.7f, Ground + 0.03f, 0.9f), 0.4f, 0.8f); Piece(look, "MH_sludge_pool", new Vector3(-1.6f, Ground + 0.03f, -0.8f), 2.4f, 0.6f); }
         else Piece(look, "LU_barrel", new Vector3(1.6f, Ground, -0.7f));
         // the name board at the mouth
-        foreach (float z in new[] { -0.9f, 0.9f }) Box(look, new Vector3(0.12f, 2.6f, 0.12f), new Vector3(-Data.Length * 0.5f + 0.4f, 1.3f, 4.6f + z), Wood);
-        Box(look, new Vector3(0.08f, 0.6f, 2.1f), new Vector3(-Data.Length * 0.5f + 0.4f, 2.2f, 4.6f), Wood);
-        var name = new Label3D { Text = Data.Name.ToUpperInvariant(), FontSize = 64, PixelSize = 0.0045f, Modulate = new Color(s >= 6 ? "#FFE2A0" : "#8E8578"), OutlineSize = 4, VisibilityRangeEnd = 60f, DoubleSided = false };
-        l.AddChild(name); name.Position = new Vector3(-Data.Length * 0.5f + 0.35f, 2.2f, 4.6f); name.Rotation = new Vector3(0f, -Mathf.Pi * 0.5f, 0f);
+        foreach (float z in new[] { -0.9f, 0.9f }) Box(look, new Vector3(0.12f, 2.6f, 0.12f), new Vector3(-Data.Length * 0.5f + 0.4f, 1.3f, side + 0.2f + z), Wood);
+        Box(look, new Vector3(0.08f, 0.6f, 2.1f), new Vector3(-Data.Length * 0.5f + 0.4f, 2.2f, side + 0.2f), Wood);
+        var name = new Label3D { Text = Data.Name.ToUpperInvariant(), FontSize = 64, PixelSize = 0.0045f, Modulate = new Color(full ? "#FFE2A0" : "#8E8578"), OutlineSize = 4, VisibilityRangeEnd = 60f, DoubleSided = false };
+        l.AddChild(name); name.Position = new Vector3(-Data.Length * 0.5f + 0.35f, 2.2f, side + 0.2f); name.Rotation = new Vector3(0f, -Mathf.Pi * 0.5f, 0f);
         if (s >= 4)
         {
-            Piece(look, "LU_market_stall", new Vector3(4.6f, Ground, 3.6f), Mathf.Pi); Solid(l, new Vector3(2.6f, 1f, 1.2f), new Vector3(4.6f, 0f, 3.6f));
-            foreach (float x in new[] { -10.5f, 10.5f })
+            Piece(look, "LU_market_stall", new Vector3(4.6f, Ground, side - 0.8f), Mathf.Pi); Solid(l, new Vector3(2.6f, 1f, 1.2f), new Vector3(4.6f, 0f, side - 0.8f));
+            foreach (float x in new[] { -10.5f * k, 10.5f * k })
             {
-                Box(look, new Vector3(0.03f, 0.03f, 13f), new Vector3(x, 4.6f, 0f), Rope);
+                Box(look, new Vector3(0.03f, 0.03f, side * 2f + 4.2f), new Vector3(x, 4.6f, 0f), Rope);
                 for (int i = 0; i < 6; i++) { float hgt = 0.8f + i % 3 * 0.25f; Box(look, new Vector3(0.03f, hgt, 0.95f), new Vector3(x, 4.58f - hgt * 0.5f, -3.4f + i * 1.35f), Cloths[(i + (x > 0f ? 2 : 0)) % Cloths.Length]); }
             }
         }
-        if (s >= 6)
-            foreach (float x in new[] { -17f, -4f, 4f, 17f })
+        if (full)
+            foreach (float x in new[] { -17f * k, -4f * k, 4f * k, 17f * k })
             {
-                Box(look, new Vector3(0.03f, 0.03f, 13f), new Vector3(x, 5.6f, 0f), Rope);
-                for (int i = 0; i < 11; i++) Shape(look, new PrismMesh { Size = new Vector3(0.5f, 0.55f, 0.03f) }, new Vector3(x, 5.3f, -5.5f + i * 1.1f), Cloths[(i + (int)Mathf.Abs(x)) % Cloths.Length], new Vector3(Mathf.Pi, Mathf.Pi * 0.5f, 0f));
+                Box(look, new Vector3(0.03f, 0.03f, side * 2f + 4.2f), new Vector3(x, 5.6f, 0f), Rope);
+                for (int i = 0; i < 11; i++) Shape(look, new PrismMesh { Size = new Vector3(0.5f, 0.55f, 0.03f) }, new Vector3(x, 5.3f, (i - 5) * (side * 2f + 2.2f) / 10f), Cloths[(i + (int)Mathf.Abs(x)) % Cloths.Length], new Vector3(Mathf.Pi, Mathf.Pi * 0.5f, 0f));
             }
         Merge(look);
+    }
+
+    /// <summary>What the block is built round: a well, a ropewalk's frame, a kiln or a pump. It wakes at the third home.</summary>
+    void BuildHub(Node3D l, Node3D look, bool awake)
+    {
+        var at = new Vector3(0f, Ground, 0f);
+        switch (Data.Look)
+        {
+            case "rope":
+                foreach (float x in new[] { -1.6f, 1.6f })
+                {
+                    foreach (float z in new[] { -0.6f, 0.6f }) Box(look, new Vector3(0.16f, 1.9f, 0.16f), new Vector3(x, Ground + 0.95f, z), Wood);
+                    Box(look, new Vector3(0.16f, 0.16f, 1.6f), new Vector3(x, Ground + 1.8f, 0f), Wood);
+                }
+                Shape(look, new CylinderMesh { TopRadius = 0.62f, BottomRadius = 0.62f, Height = 0.14f, RadialSegments = 14 }, new Vector3(-1.75f, Ground + 1.25f, 0f), Wood, new Vector3(0f, 0f, Mathf.Pi * 0.5f));
+                if (awake) for (int i = -1; i <= 1; i++) Box(look, new Vector3(3.2f, 0.06f, 0.06f), new Vector3(0f, Ground + 1.35f, i * 0.32f), Rope);
+                Solid(l, new Vector3(3.6f, 2f, 1.5f), Vector3.Zero);
+                break;
+            case "kiln":
+                Shape(look, new CylinderMesh { TopRadius = 1.9f, BottomRadius = 2.3f, Height = 2.2f, RadialSegments = 20 }, at + Vector3.Up * 1.1f, Clay);
+                Shape(look, new SphereMesh { Radius = 1.9f, Height = 2.6f, IsHemisphere = false, RadialSegments = 20, Rings = 10 }, at + Vector3.Up * 2.2f, Clay);
+                Box(look, new Vector3(0.5f, 1.2f, 1.1f), new Vector3(-2.1f, Ground + 0.6f, 0f), awake ? Glow : Rot);
+                if (awake) Light(l, new Vector3(-3f, 1.2f, 0f), "#FF9A4A", 2f, 10f);
+                Solid(l, new Vector3(4.2f, 3f, 4.2f), Vector3.Zero);
+                break;
+            case "pump":
+                Piece(look, "OW_fountain_basin_small", at, 0f, 0.8f);
+                Box(look, new Vector3(0.3f, 1.7f, 0.3f), at + new Vector3(0.7f, 0.85f, 0f), Wood);
+                Box(look, new Vector3(0.9f, 0.1f, 0.1f), at + new Vector3(1.05f, 1.6f, 0f), Wood, new Vector3(0f, 0f, awake ? 0.5f : -0.4f));
+                Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
+                break;
+            default:
+                Piece(look, "VG_well", at); Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
+                break;
+        }
     }
 
     // ------------------------------------------------------------------ what changed
@@ -384,7 +477,7 @@ public partial class DistrictBlock : Node3D
             if (old.Shown == CityWorks.PlotState.Dead) StandDown(old, true);
             BuildPlot(old, rising);
         }
-        else if (LaneStage != CityWorks.HomesFilled(Data.Id)) BuildLane();
+        else if (LaneStage != CityWorks.HomesFilled(Data.Id) || LaneMended != CityWorks.Mended(Data.Id)) BuildLane();
         _slow -= d;
         if (_slow <= 0f)
         {
@@ -442,7 +535,8 @@ public partial class DistrictBlock : Node3D
     {
         string plot = CityWorks.PlotFor(Data.Id, p.Def.Id), was = p.Where;
         bool day = CityClock.Hour is > Constants.BlockUpHour and < Constants.BlockBedHour;
-        p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) ? "waiting" : day ? "home" : "abed";
+        p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day ? "home" : "abed";
+        if (p.Where is "home" or "abed" && plot.Length == 0) plot = CityWorks.LodgesAt(Data.Id, p.Def.Id);
         if (p.Where == was && p.Placed) return;
         p.Placed = true; p.Pause = _rng.RandfRange(1f, 4f); p.Stop = 0;
         if (p.Where == "waiting") p.Pos = p.Goal = Waiting(p);
@@ -450,13 +544,13 @@ public partial class DistrictBlock : Node3D
         p.Spot.At = p.Where == "lost" ? p.Lost : ToGlobal(p.Pos);
     }
 
-    Vector3 Waiting(Person p) { float a = People.IndexOf(p) * Mathf.Tau / Math.Max(1, People.Count) + 0.5f; return new Vector3(Mathf.Cos(a) * 3f, Ground, Mathf.Sin(a) * 2.6f); }
+    Vector3 Waiting(Person p) { float a = People.IndexOf(p) * Mathf.Tau / Math.Max(1, People.Count) + 0.5f; return new Vector3(Mathf.Cos(a) * (Hub + 0.9f), Ground, Mathf.Sin(a) * Mathf.Max(2.6f, Hub + 0.6f)); }
     Vector3 DoorOf(string plot) { var n = Plots.First(x => x.Def.Id == plot); return new Vector3(n.Def.X - 0.9f, Ground, n.Def.Z + n.Face * 6.1f); }
 
     /// <summary>A neighbour's round: their own door, the well, the lane, a next-door neighbour's step.</summary>
     Vector3 NextStop(Person p)
     {
-        var mine = Data.PlotOf(CityWorks.PlotFor(Data.Id, p.Def.Id));
+        var mine = Data.PlotOf(CityWorks.PlotFor(Data.Id, p.Def.Id)) ?? Data.PlotOf(CityWorks.LodgesAt(Data.Id, p.Def.Id));
         if (mine == null) return p.Pos;
         p.Stop = (p.Stop + 1) % 4;
         var next = mine.Next.FirstOrDefault(q => CityWorks.PlotUp(Data.Id, q) && CityWorks.PlotWho(Data.Id, q).Length > 0);
@@ -464,7 +558,7 @@ public partial class DistrictBlock : Node3D
         {
             1 => Waiting(p),
             2 when next != null => DoorOf(next) + new Vector3(2.1f, 0f, 0f),
-            3 => new Vector3(mine.X + _rng.RandfRange(-3f, 3f), Ground, Mathf.Sign(mine.Z) * 3.2f),
+            3 => new Vector3(mine.X + _rng.RandfRange(-3f, 3f), Ground, Mathf.Sign(mine.Z) * (Side - 1.2f)),
             _ => DoorOf(mine.Id),
         };
     }
@@ -490,7 +584,7 @@ public partial class DistrictBlock : Node3D
                 var way = to.Normalized();
                 // round the well, whose kerb is in the middle of the lane
                 var next = p.Pos + way * Constants.BlockWalkSpeed * d;
-                if (new Vector2(next.X, next.Z).Length() is < 2.1f and var r && r > 0.01f) next += new Vector3(next.X, 0f, next.Z) / r * (2.1f - r) + new Vector3(-next.Z, 0f, next.X) / r * d;
+                if (new Vector2(next.X, next.Z).Length() is var r && r < Hub && r > 0.01f) next += new Vector3(next.X, 0f, next.Z) / r * (Hub - r) + new Vector3(-next.Z, 0f, next.X) / r * d;
                 p.Pos = next; walking = true;
                 p.Body.Rotation = new Vector3(0f, Mathf.LerpAngle(p.Body.Rotation.Y, Mathf.Atan2(way.X, way.Z), Mathf.Min(1f, d * 6f)), 0f);
             }
@@ -520,7 +614,7 @@ public partial class DistrictBlock : Node3D
         int i = Walkers.Count;   // one a step
         var b = new Node3D { Name = "Passer_" + i }; AddChild(b);
         Dress(b, new[] { "sweeper", "bread_seller", "beggar" }[i % 3], 300 + i * 7);
-        b.Position = new Vector3(-20f + i * 13f, Ground, i % 2 == 0 ? 1.9f : -1.9f);
+        b.Position = new Vector3(-20f + i * 13f, Ground, (i % 2 == 0 ? 1f : -1f) * (Hub + 0.1f - 0.3f));
         b.Rotation = new Vector3(0f, i % 2 == 0 ? Mathf.Pi * 0.5f : -Mathf.Pi * 0.5f, 0f);
         Walkers.Add(b);
     }
@@ -556,7 +650,7 @@ public partial class DistrictBlock : Node3D
         var (who, plot) = Target(me);
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""
-            : plot.Shown == CityWorks.PlotState.Dead ? Data.Says["dead"]
+            : plot.Shown == CityWorks.PlotState.Dead ? Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : "dead"]
             : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house" : $"{use}  Choose who lives here";
         if (Prompt.Length > 0 && Kit.Level.Player is { } pl && IsInstanceValid(pl) && !pl.CutsceneLock && !pl.InCombat) pl.Hud?.SetRingPrompt(Prompt);
     }

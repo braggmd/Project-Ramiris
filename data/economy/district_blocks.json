@@ -1,6 +1,43 @@
 {
  "about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]",
  "draft": true,
+ "districts": [
+  {
+   "id": "warrenrow",
+   "name": "Warrenrow",
+   "stages": {
+    "1": "Somebody has relit the lamps on Warrenrow's high street.",
+    "2": "Half the dead houses in Warrenrow are lived in. The raiders have stopped watching the high street.",
+    "3": "Every dead house in Warrenrow has a light in it. The gangs have gone to look for a quieter district."
+   },
+   "quiet": {
+    "2": [
+     "warren_lookouts"
+    ],
+    "3": [
+     "warren_crew",
+     "warren_warden"
+    ]
+   }
+  },
+  {
+   "id": "dustveil",
+   "name": "Dustveil",
+   "stages": {
+    "1": "Somebody has relit the lamps on Dustveil's high street.",
+    "2": "Half the dead houses in Dustveil are lived in. The things that hunted there at night have moved off.",
+    "3": "Every dead house in Dustveil has a light in it. Nobody stalks the market now. Too many windows."
+   },
+   "quiet": {
+    "2": [
+     "dust_night"
+    ],
+    "3": [
+     "dust_stalkers"
+    ]
+   }
+  }
+ ],
  "blocks": [
   {
    "id": "tallow_lane",
@@ -16,6 +53,9 @@
     34
    ],
    "rootHp": 90,
+   "rule": "",
+   "heart": "",
+   "look": "well",
    "plots": [
     {
      "id": "n1",
@@ -358,13 +398,1016 @@
     "found": "{who} is on the way back to {block}. Give them a plot.",
     "fit": "{who} has {fit} now. {says}",
     "full": "{block} is full. Six lit windows, on ground the city had given up on.",
-    "guard": "The root stirs. Something gets up out of the ground."
+    "guard": "The root stirs. Something gets up out of the ground.",
+    "waiting": "Waiting by the well.",
+    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year."
    },
    "changes": {
     "2": "The lamps on Tallow Lane are lit again.",
     "3": "The well on Tallow Lane runs clear.",
     "4": "Washing hangs across Tallow Lane, and there is a stall by the well.",
     "6": "Every door on Tallow Lane has somebody behind it."
+   }
+  },
+  {
+   "id": "hemp_walk",
+   "name": "Hemp Walk",
+   "district": "warrenrow",
+   "at": [
+    -352,
+    -227
+   ],
+   "yaw": 135,
+   "size": [
+    58,
+    34
+   ],
+   "rootHp": 90,
+   "rule": "creep",
+   "heart": "",
+   "look": "rope",
+   "plots": [
+    {
+     "id": "n1",
+     "name": "the north plot at the walk's mouth",
+     "x": -20,
+     "z": -11,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "n2",
+      "s1"
+     ],
+     "guards": [
+      "thrall"
+     ],
+     "wall": "wood",
+     "roof": "thatch"
+    },
+    {
+     "id": "n2",
+     "name": "the north plot by the rope frame",
+     "x": 0,
+     "z": -11,
+     "tags": [
+      "frame"
+     ],
+     "next": [
+      "n1",
+      "n3",
+      "s1",
+      "s2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "timber",
+     "roof": "tile"
+    },
+    {
+     "id": "n3",
+     "name": "the north plot at the far end",
+     "x": 20,
+     "z": -11,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "n2",
+      "s2"
+     ],
+     "guards": [
+      "thrall_pack",
+      "thrall_pack"
+     ],
+     "wall": "plaster",
+     "roof": "thatch"
+    },
+    {
+     "id": "s1",
+     "name": "the south plot by the rope frame",
+     "x": -10,
+     "z": 11,
+     "tags": [
+      "frame"
+     ],
+     "next": [
+      "s2",
+      "n1",
+      "n2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "timber",
+     "roof": "slate"
+    },
+    {
+     "id": "s2",
+     "name": "the south plot at the far end",
+     "x": 10,
+     "z": 11,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "s1",
+      "n2",
+      "n3"
+     ],
+     "guards": [
+      "thrall_warden"
+     ],
+     "wall": "wood",
+     "roof": "tile"
+    }
+   ],
+   "people": [
+    {
+     "id": "ines",
+     "name": "Ines Marrow",
+     "trade": "ropemaker",
+     "job": "stall_keeper",
+     "seed": 71,
+     "look": "rope",
+     "at": {
+      "district": "",
+      "x": -32,
+      "z": 3,
+      "says": "at the mouth of Hemp Walk"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "frame",
+      "says": "Wants to be by the rope frame. A rope is only as good as the first yard of it, and she likes to watch the first yard."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a long frame",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "rail": 0.97
+      },
+      "says": "Good rope for the rail sheds. A ride costs a little less."
+     },
+     "lines": {
+      "wait": "Pick quick, if you can. That ground won't wait past dawn.",
+      "home": "Listen. That's the frame turning. I'd forgotten it hummed.",
+      "unmet": "I walk to the frame and I walk back. It's a hundred steps, and I've been counting.",
+      "met": "First yard every morning, from my own doorstep. Pull on it. Go on, pull."
+     }
+    },
+    {
+     "id": "gorran",
+     "name": "Gorran Vetch",
+     "trade": "rat catcher",
+     "job": "dock_porter",
+     "seed": 82,
+     "look": "hutch",
+     "at": {
+      "district": "veinworks",
+      "x": -28,
+      "z": 26,
+      "says": "in the Veinworks, down by the grain cranes"
+     },
+     "need": "",
+     "wish": {
+      "kind": "away",
+      "of": "minna",
+      "says": "Doesn't want to live beside the seamstress. His ferrets think a hem is a tail."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a ferret run",
+      "cost": 250,
+      "days": 2,
+      "effect": {
+       "income": 1.02
+      },
+      "says": "Fewer rats in the stores. Your businesses lose less of what they keep."
+     },
+     "lines": {
+      "wait": "They're quiet in the sack. Mostly. Where am I putting them?",
+      "home": "Not one rat on the Walk. They can smell the girls from the street.",
+      "unmet": "Minna found a ferret in a wedding dress. It was asleep. That didn't help.",
+      "met": "The girls have a wall to themselves, and nobody's skirts within reach. Peace."
+     }
+    },
+    {
+     "id": "minna",
+     "name": "Minna Orrel",
+     "trade": "seamstress",
+     "job": "house_servant",
+     "seed": 93,
+     "look": "cloth",
+     "at": {
+      "district": "parkside",
+      "x": -26,
+      "z": 20,
+      "says": "in Parkside, taking in mending"
+     },
+     "need": "",
+     "wish": {
+      "kind": "near",
+      "of": "ines",
+      "says": "Wants to live beside the ropemaker. They share the hemp, and Ines tells the truth about a seam."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a cutting table",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "buy": 0.99
+      },
+      "says": "Good plain clothes at an honest price. Other shops have to keep up."
+     },
+     "lines": {
+      "wait": "I've a needle in my sleeve and nowhere to sit. Which one's mine?",
+      "home": "Stand still. That cuff's been bothering me since you turned the corner.",
+      "unmet": "I have to shout across the street to ask Ines about a seam. She shouts back. Everybody learns.",
+      "met": "Ines passes the hemp through the window and her opinions along with it."
+     }
+    },
+    {
+     "id": "tobiah",
+     "name": "Tobiah Finch",
+     "trade": "lamp trimmer",
+     "job": "lamp_trimmer",
+     "seed": 104,
+     "look": "lamps",
+     "at": {
+      "district": "lumen_ring",
+      "x": 84,
+      "z": 52,
+      "says": "in the Lumen Ring, on the side facing Inkward"
+     },
+     "need": "homes:2",
+     "wish": {
+      "kind": "tag",
+      "of": "quiet",
+      "says": "Wants the far end. He works all night and sleeps while the street is shouting."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a lamp store",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "night_crime": 0.96
+      },
+      "says": "Lamps in Warrenrow get trimmed on time. Thieves do worse in good light."
+     },
+     "lines": {
+      "wait": "I'm dead on my feet. Any plot. I could sleep standing.",
+      "home": "I trimmed forty lamps last night. The last one was my own.",
+      "unmet": "The rope frame starts at sunup. That's my midnight.",
+      "met": "It's so quiet down here that I overslept. First time in nine years."
+     }
+    },
+    {
+     "id": "odette",
+     "name": "Odette Lyle",
+     "trade": "bone-setter",
+     "job": "scholar",
+     "seed": 115,
+     "look": "herbs",
+     "at": {
+      "district": "inkward",
+      "x": -24,
+      "z": -26,
+      "says": "in Inkward, near the scholars' lodgings"
+     },
+     "need": "lane:tallow_lane:3",
+     "wish": {
+      "kind": "near",
+      "of": "tobiah",
+      "says": "Wants to live beside the lamp trimmer. Bones break at night and she can't set one in the dark."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a bench and splints",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "death_cost": 0.97
+      },
+      "says": "Somebody in Warrenrow can set a bone straight. A fall in the city costs you less."
+     },
+     "lines": {
+      "wait": "My knees say decide soon. My knees are usually right.",
+      "home": "Two wrists and a collarbone since breakfast. The Walk is lively again.",
+      "unmet": "I set a finger by candle last night. It'll do. I don't like saying it'll do.",
+      "met": "I knock on the wall and Tobiah brings a lamp. We've never once discussed it."
+     }
+    }
+   ],
+   "says": {
+    "dead": "Black root holds this ground. Cut it down or burn it.",
+    "clear": "The root dies and the ground lets go. Somebody could live here again.",
+    "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
+    "home": "The dawn found somebody to rebuild for. {who} is home on {block}.",
+    "swap": "They carry their things across before you've finished asking.",
+    "found": "{who} is on the way back to {block}. Give them a plot.",
+    "fit": "{who} has {fit} now. {says}",
+    "full": "{block} is full. Five doors, and one rope running past all of them.",
+    "guard": "The root stirs. Something gets up out of the ground.",
+    "waiting": "Waiting by the rope frame.",
+    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
+    "creep": "The root took clean ground back on {block} in the night. It only takes ground that nobody was given."
+   },
+   "changes": {
+    "2": "The lamps on Hemp Walk are lit again.",
+    "3": "The rope frame on Hemp Walk is turning.",
+    "4": "Hemp hangs drying across the Walk, and somebody has set up a stall.",
+    "5": "Every door on Hemp Walk has somebody behind it."
+   }
+  },
+  {
+   "id": "kiln_court",
+   "name": "Kiln Court",
+   "district": "dustveil",
+   "at": [
+    -234,
+    290
+   ],
+   "yaw": -55,
+   "size": [
+    44,
+    44
+   ],
+   "rootHp": 100,
+   "rule": "keeper",
+   "heart": "n2",
+   "look": "kiln",
+   "plots": [
+    {
+     "id": "n1",
+     "name": "the north plot at the court's mouth",
+     "x": -14,
+     "z": -15,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "n2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "old",
+     "roof": "tile"
+    },
+    {
+     "id": "n2",
+     "name": "the plot behind the kiln",
+     "x": 0,
+     "z": -15,
+     "tags": [
+      "kiln"
+     ],
+     "next": [
+      "n1",
+      "n3"
+     ],
+     "guards": [
+      "thrall_hulk",
+      "thrall"
+     ],
+     "wall": "brick",
+     "roof": "slate"
+    },
+    {
+     "id": "n3",
+     "name": "the north plot at the back of the court",
+     "x": 14,
+     "z": -15,
+     "tags": [
+      "yard"
+     ],
+     "next": [
+      "n2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "plaster",
+     "roof": "tile"
+    },
+    {
+     "id": "s1",
+     "name": "the south plot at the court's mouth",
+     "x": -14,
+     "z": 15,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "s2"
+     ],
+     "guards": [
+      "thrall"
+     ],
+     "wall": "brick",
+     "roof": "tile"
+    },
+    {
+     "id": "s2",
+     "name": "the south plot at the back of the court",
+     "x": 14,
+     "z": 15,
+     "tags": [
+      "yard"
+     ],
+     "next": [
+      "s1"
+     ],
+     "guards": [
+      "thrall_pack",
+      "thrall_pack"
+     ],
+     "wall": "old",
+     "roof": "slate"
+    }
+   ],
+   "people": [
+    {
+     "id": "aldo",
+     "name": "Aldo Brask",
+     "trade": "potter",
+     "job": "smith",
+     "seed": 126,
+     "look": "pots",
+     "at": {
+      "district": "",
+      "x": -25,
+      "z": 3,
+      "says": "at the mouth of Kiln Court"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "kiln",
+      "says": "Wants the plot behind the kiln. You can't leave a firing to look after itself."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a second kiln",
+      "cost": 400,
+      "days": 3,
+      "effect": {
+       "income": 1.03
+      },
+      "says": "Good jars keep goods dry. Your businesses earn a little more."
+     },
+     "lines": {
+      "wait": "I've clay under my nails from a year ago. I'd like some fresh.",
+      "home": "Mind the shelf. Everything on it is hot and half of it is ugly.",
+      "unmet": "I ran across the court four times last night to feed the kiln. In my nightshirt.",
+      "met": "I can hear her tick from my bed. That's a good fire. That's a very good fire."
+     }
+    },
+    {
+     "id": "sunni",
+     "name": "Sunni Marl",
+     "trade": "glazier",
+     "job": "stall_keeper",
+     "seed": 137,
+     "look": "glass",
+     "at": {
+      "district": "inkward",
+      "x": 24,
+      "z": -28,
+      "says": "in Inkward, mending scholars' windows"
+     },
+     "need": "",
+     "wish": {
+      "kind": "near",
+      "of": "aldo",
+      "says": "Wants to live beside the potter. Glass wants heat, and he only has to pass it over the wall."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a glass bench",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "buy": 0.98
+      },
+      "says": "Cheap bottles and good windows. Shop prices come down a little."
+     },
+     "lines": {
+      "wait": "Everything I own is wrapped in straw. Say the word and I'll unwrap it.",
+      "home": "Hold this up to the lamp. See the blue? I didn't put that there. It just comes.",
+      "unmet": "Carrying hot glass across a yard full of children. I've aged.",
+      "met": "Aldo opens his side and I open mine. The heat doesn't know whose it is."
+     }
+    },
+    {
+     "id": "corin",
+     "name": "Corin Ludd",
+     "trade": "locksmith",
+     "job": "fence",
+     "seed": 148,
+     "look": "locks",
+     "at": {
+      "district": "lumen_ring",
+      "x": -58,
+      "z": 88,
+      "says": "in the Lumen Ring, on the side facing Dustveil"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "mouth",
+      "says": "Wants the court's mouth. A locksmith should be the first door a thief meets."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a lock bench",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "night_crime": 0.95
+      },
+      "says": "Dustveil's doors shut properly. Fewer of them get opened at night."
+     },
+     "lines": {
+      "wait": "I haven't picked anything all day. I want that noted.",
+      "home": "Everybody here has a good lock now. I sleep better than I used to, and I used to be the reason.",
+      "unmet": "They have to walk past four doors to get to mine. That's four chances to be tempted.",
+      "met": "First door in the court. They try it, they sigh, and they go home."
+     }
+    },
+    {
+     "id": "marta",
+     "name": "Marta Sorrel",
+     "trade": "letter writer",
+     "job": "clerk",
+     "seed": 159,
+     "look": "books",
+     "at": {
+      "district": "civic_heart",
+      "x": 24,
+      "z": 30,
+      "says": "in the Civic Heart, on the steps where people queue"
+     },
+     "need": "homes:2",
+     "wish": {
+      "kind": "away",
+      "of": "corin",
+      "says": "Doesn't want to live beside the locksmith. She keeps other people's secrets, and he used to open things."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a writing desk",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "lore": 1
+      },
+      "says": "People bring her old letters to be read aloud. The archive gets a copy of the best."
+     },
+     "lines": {
+      "wait": "I've written nine letters today and none of them were mine.",
+      "home": "A man asked me to write that he was sorry. It took us all morning. It was four words.",
+      "unmet": "Corin has never touched my door. I lie awake listening to him never touch it.",
+      "met": "Two hundred letters in the drawer, and nobody near it who knows how drawers work."
+     }
+    },
+    {
+     "id": "edmer",
+     "name": "Edmer Holloway",
+     "trade": "water carrier",
+     "job": "dock_porter",
+     "seed": 170,
+     "look": "barrels",
+     "at": {
+      "district": "veinworks",
+      "x": 30,
+      "z": -24,
+      "says": "in the Veinworks, hauling for the wash houses"
+     },
+     "need": "home:aldo",
+     "wish": {
+      "kind": "tag",
+      "of": "yard",
+      "says": "Wants the back of the court, where there's room to turn a cart."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a water cart",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "fire_douse": 1.05
+      },
+      "says": "Dustveil has a cart full of water and somebody who knows the streets. City fires go out sooner."
+     },
+     "lines": {
+      "wait": "Two buckets and a yoke. That's me unpacked.",
+      "home": "Eleven trips, and I didn't spill until the eleventh.",
+      "unmet": "I've to back the cart out into the street to turn it. People have words for that.",
+      "met": "Look at that. Full turn, one go, and I never touched the wall."
+     }
+    }
+   ],
+   "says": {
+    "dead": "Black root holds this ground. Cut it down or burn it.",
+    "clear": "The root dies and the ground lets go. Somebody could live here again.",
+    "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
+    "home": "The dawn found somebody to rebuild for. {who} is home in {block}.",
+    "swap": "They carry their things across before you've finished asking.",
+    "found": "{who} is on the way back to {block}. Give them a plot.",
+    "fit": "{who} has {fit} now. {says}",
+    "full": "{block} is full. Smoke from one kiln, and supper in five windows.",
+    "guard": "The root stirs. Something gets up out of the ground.",
+    "waiting": "Waiting by the kiln.",
+    "mended": "No root is left in {block}. The King's Restoration came this far last night, for the first time in a year.",
+    "dead_fed": "This root is fed from the one behind the kiln. A blade won't finish it while that one lives. Fire might.",
+    "fed": "The root knits shut behind the blade. Something behind the kiln is feeding it.",
+    "heart": "The root behind the kiln dies. All round the court, the others go slack."
+   },
+   "changes": {
+    "2": "The lamps in Kiln Court are lit again.",
+    "3": "The kiln is burning. The whole court is warmer for it.",
+    "4": "There's washing across the court, and a stall selling crooked bowls.",
+    "5": "Every door in Kiln Court has somebody behind it."
+   }
+  },
+  {
+   "id": "elbow_row",
+   "name": "Elbow Row",
+   "district": "dustveil",
+   "at": [
+    -390,
+    84
+   ],
+   "yaw": 120,
+   "size": [
+    42,
+    32
+   ],
+   "rootHp": 90,
+   "rule": "crowd",
+   "heart": "",
+   "look": "pump",
+   "plots": [
+    {
+     "id": "n1",
+     "name": "the north plot at the row's mouth",
+     "x": -13,
+     "z": -10.5,
+     "tags": [
+      "mouth"
+     ],
+     "next": [
+      "n2",
+      "s1"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "wood",
+     "roof": "tile"
+    },
+    {
+     "id": "n2",
+     "name": "the north plot by the pump",
+     "x": 0,
+     "z": -10.5,
+     "tags": [
+      "pump"
+     ],
+     "next": [
+      "n1",
+      "n3",
+      "s1",
+      "s2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall_pack"
+     ],
+     "wall": "old",
+     "roof": "thatch"
+    },
+    {
+     "id": "n3",
+     "name": "the north plot at the quiet end",
+     "x": 13,
+     "z": -10.5,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "n2",
+      "s2"
+     ],
+     "guards": [
+      "thrall_warden",
+      "thrall"
+     ],
+     "wall": "timber",
+     "roof": "tile"
+    },
+    {
+     "id": "s1",
+     "name": "the south plot by the pump",
+     "x": -6.5,
+     "z": 10.5,
+     "tags": [
+      "pump"
+     ],
+     "next": [
+      "s2",
+      "n1",
+      "n2"
+     ],
+     "guards": [
+      "thrall",
+      "thrall"
+     ],
+     "wall": "plaster",
+     "roof": "slate"
+    },
+    {
+     "id": "s2",
+     "name": "the south plot at the quiet end",
+     "x": 6.5,
+     "z": 10.5,
+     "tags": [
+      "quiet"
+     ],
+     "next": [
+      "s1",
+      "n2",
+      "n3"
+     ],
+     "guards": [
+      "thrall_hulk_claw"
+     ],
+     "wall": "wood",
+     "roof": "thatch"
+    }
+   ],
+   "people": [
+    {
+     "id": "maud",
+     "name": "Maud Harker",
+     "trade": "landlady",
+     "job": "stall_keeper",
+     "seed": 181,
+     "look": "oven",
+     "at": {
+      "district": "",
+      "x": -24,
+      "z": 3,
+      "says": "at the mouth of Elbow Row"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "pump",
+      "says": "Wants to be by the pump. A landlady without water is a woman with a lot of dirty sheets."
+     },
+     "gift": 40,
+     "fit": {
+      "name": "a boarding room",
+      "cost": 350,
+      "days": 2,
+      "effect": {
+       "buy": 0.98
+      },
+      "says": "Traders sleep cheap on the Row and pass it on. Shop prices come down a little."
+     },
+     "lines": {
+      "wait": "I've counted the plots. I've counted us. Don't say it, I know.",
+      "home": "There's soup. There's always soup. Wipe your feet.",
+      "unmet": "Sheets to the pump and sheets back again. I've dropped one lot twice.",
+      "met": "Pump to line and line to bed. I could run this house asleep, and some mornings I do.",
+      "lodge": "I'm lodging. Me! Oswin folds the blankets wrong and I've told him so."
+     },
+     "host": "oswin"
+    },
+    {
+     "id": "oswin",
+     "name": "Oswin Tate",
+     "trade": "porter",
+     "job": "dock_porter",
+     "seed": 192,
+     "look": "barrels",
+     "at": {
+      "district": "veinworks",
+      "x": -26,
+      "z": -28,
+      "says": "in the Veinworks, carrying for whoever pays"
+     },
+     "need": "",
+     "wish": {
+      "kind": "near",
+      "of": "maud",
+      "says": "Wants to live beside Maud. He'll say it's the soup."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a good handcart",
+      "cost": 250,
+      "days": 2,
+      "effect": {
+       "income": 1.02
+      },
+      "says": "Goods get where they're going. Your businesses earn a little more."
+     },
+     "lines": {
+      "wait": "I can carry a wardrobe up four flights. Waiting is heavier.",
+      "home": "Need anything shifted? No? I'll be here.",
+      "unmet": "It's a fine house. It's a long way to the soup.",
+      "met": "She knocks on the wall when it's ready. I pretend I didn't smell it.",
+      "lodge": "Maud's got me in the box room. I hit my head every morning, and then there's breakfast."
+     },
+     "host": "maud"
+    },
+    {
+     "id": "pia",
+     "name": "Pia Vance",
+     "trade": "fiddler",
+     "job": "busker",
+     "seed": 203,
+     "look": "music",
+     "at": {
+      "district": "lumen_ring",
+      "x": 30,
+      "z": 104,
+      "says": "in the Lumen Ring, on the side facing the Veinworks"
+     },
+     "need": "",
+     "wish": {
+      "kind": "away",
+      "of": "orlo",
+      "says": "Doesn't want to live beside the old sergeant. He bangs on the wall, and he's never once in time."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a small stage",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "night_crime": 0.97
+      },
+      "says": "People stay out to listen. A street with an audience is a bad place to rob anybody."
+     },
+     "lines": {
+      "wait": "I've been playing for coppers in the rain. A doorway would do. A door would be grand.",
+      "home": "New tune. It hasn't got a name. It's got a bit that goes wrong, and I like that bit.",
+      "unmet": "He bangs on the wall. I've started writing the banging in. He's furious.",
+      "met": "I played till midnight and somebody clapped. From a window! In Dustveil!",
+      "lodge": "Maud lets me practise in the wash house. The echo's better than the company."
+     },
+     "host": "maud"
+    },
+    {
+     "id": "orlo",
+     "name": "Orlo Dunmore",
+     "trade": "old sergeant",
+     "job": "guard",
+     "seed": 214,
+     "look": "post",
+     "at": {
+      "district": "civic_heart",
+      "x": -26,
+      "z": 24,
+      "says": "in the Civic Heart, outside the pension office"
+     },
+     "need": "",
+     "wish": {
+      "kind": "tag",
+      "of": "quiet",
+      "says": "Wants the quiet end. Thirty years of barracks were loud enough."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a drill post",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "night_crime": 0.96
+      },
+      "says": "The Row's young ones learn to stand a watch. The streets are a little safer after dark."
+     },
+     "lines": {
+      "wait": "I've waited in worse lines, for worse things.",
+      "home": "I walk the Row at ten and again at two. Nobody asked me to.",
+      "unmet": "The pump squeaks. It squeaks all day. I've rubbed a whole candle into it.",
+      "met": "I sat on my step for an hour and nothing happened. Best hour I've had since I was a boy.",
+      "lodge": "Yusa's put me by the stove. She says it's for my knee. I say it's an ambush."
+     },
+     "host": "yusa"
+    },
+    {
+     "id": "yusa",
+     "name": "Yusa Fennel",
+     "trade": "herbalist",
+     "job": "gardener",
+     "seed": 225,
+     "look": "herbs",
+     "at": {
+      "district": "parkside",
+      "x": 22,
+      "z": 28,
+      "says": "in Parkside, selling cuttings by the gardens"
+     },
+     "need": "",
+     "wish": {
+      "kind": "near",
+      "of": "orlo",
+      "says": "Wants to live beside the old sergeant. She has a cure for his knee, and he keeps running away from it."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "drying racks",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "death_cost": 0.97
+      },
+      "says": "There's always something on the rack that stops a fever. A fall in the city costs you less."
+     },
+     "lines": {
+      "wait": "These want soil by tonight. So do I, a bit.",
+      "home": "Chew this. It's horrible. That's how you know.",
+      "unmet": "Orlo has walked past my door on that knee nine times today. Past it. On the other side.",
+      "met": "I pass the poultice through his window and shut it before he can answer.",
+      "lodge": "I've my seedlings in Orlo's boots. He hasn't noticed yet."
+     },
+     "host": "orlo"
+    },
+    {
+     "id": "dunstan",
+     "name": "Dunstan Cope",
+     "trade": "cobbler",
+     "job": "smith",
+     "seed": 236,
+     "look": "shoes",
+     "at": {
+      "district": "inkward",
+      "x": -28,
+      "z": 22,
+      "says": "in Inkward, soling scholars' shoes"
+     },
+     "need": "homes:3",
+     "wish": {
+      "kind": "tag",
+      "of": "mouth",
+      "says": "Wants the row's mouth. People look at their shoes when they stop at a corner."
+     },
+     "gift": 30,
+     "fit": {
+      "name": "a last and a bench",
+      "cost": 300,
+      "days": 2,
+      "effect": {
+       "rail": 0.98
+      },
+      "says": "Porters on good soles load faster. A ride on the rails costs a little less."
+     },
+     "lines": {
+      "wait": "I'll wait. I've brought my own stool.",
+      "home": "You walk on the outside of your left foot. Did you know that?",
+      "unmet": "They've passed five doors by the time they reach me. By then they've decided the shoes will last.",
+      "met": "They stop at the corner, they look down, and there I am.",
+      "lodge": "Maud gave me the stair to work on. I'm good value. Everybody has to step over me."
+     },
+     "host": "maud"
+    }
+   ],
+   "says": {
+    "dead": "Black root holds this ground. Cut it down or burn it.",
+    "clear": "The root dies and the ground lets go. Somebody could live here again.",
+    "promise": "{who} is coming home. The Restoration will raise the house at dawn.",
+    "home": "The dawn found somebody to rebuild for. {who} is home on {block}.",
+    "swap": "They argue about it for a minute, for the look of the thing. Then they carry the boxes across.",
+    "found": "{who} is on the way back to {block}. Give them a plot.",
+    "fit": "{who} has {fit} now. {says}",
+    "full": "{block} is full. Five doors for six people, and nobody is sleeping in the street.",
+    "guard": "The root stirs. Something gets up out of the ground.",
+    "waiting": "Waiting by the pump.",
+    "mended": "No root is left on {block}. The King's Restoration came this far last night, for the first time in a year.",
+    "lodge": "{who} has no plot on {block} now, and lodges with a neighbour."
+   },
+   "changes": {
+    "2": "The lamps on Elbow Row are lit again.",
+    "3": "The pump on Elbow Row runs clear, and it squeaks.",
+    "4": "Washing hangs across Elbow Row, and there is a stall by the pump.",
+    "5": "Every door on Elbow Row has somebody behind it. One of them has two."
    }
   }
  ]
