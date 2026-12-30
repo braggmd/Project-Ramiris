@@ -101,6 +101,9 @@ public static class ElementWorld
     }
     public static int Warnings { get; private set; }
 
+    /// <summary>12/30: something of an element landed here (place, what, how wide): the watch's lanterns listen (Levels/NightWatch).</summary>
+    public static event Action<Vector3, Stimulus, float> Touched;
+
     /// <summary>Dawnlight relights doused lamps in reach (as Pyre does); Shadow snuffs lit ones (Snuff: new shadows to
     /// step into). Shattered lamps stay dark.</summary>
     static int Lamps(Vector3 at, Stimulus s, float reach)
@@ -222,6 +225,7 @@ public static class ElementWorld
         int n = Grid.Apply(pos, s, strength, radius, dir, source);
         if (s == Stimulus.Heat) ElementSmoke.HeatOnWater(pos, strength, radius, source);   // a strong blast on water bursts into scalding steam
         if (s is Stimulus.Force or Stimulus.Pull or Stimulus.Cold or Stimulus.Wet) n += ElementSmoke.Stir(pos, s, strength, radius, dir);
+        Touched?.Invoke(pos, s, radius);
         if (s is Stimulus.Light or Stimulus.Dark) n += Lamps(pos, s, radius + ElementTuning.LampReach);
         foreach (var b in Breakable.All.ToArray())
         {

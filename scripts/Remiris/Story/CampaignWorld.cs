@@ -91,7 +91,10 @@ public partial class Campaign
         if (!WorldHome.On || Signs() == null || _root == null || _kid == null) return;
         WorldHome.Build(_root, _kid);
         if (WorldHome.Kit is { } k && (StreetDangers.Instance == null || !IsInstanceValid(StreetDangers.Instance)))
-            StreetDangers.Attach(k, _kid, StreetFoe, () => Fighting || Talking);
+        {
+                StreetDangers.Attach(k, _kid, StreetFoe, () => Fighting || Talking);
+            CityRail.Attach(k, () => Fighting || Talking);   // 12/30: a line up each high street
+        }
         RaiseBreakIns();   // 12/29 slice: the guardhouse and the soup hall; 12/30: the jobs
         RaiseDuels();
         // dev: --world-at=X,Z,YAW stands the player there a moment after the start (pictures of the streets round the plaza)

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/Projects/Project Ramiris/systems/Night_watch_v1_OPTION.md",
+  "curfew": { "from": 22, "to": 5 },
+  "districts": ["lumen_ring", "warrenrow", "inkward", "veinworks", "crown_terraces"],
+  "habits": {
+    "lamp": {
+      "learnt": "The watch in {place} has seen its lantern go out once too often. Both of them carry one now.",
+      "book": "both guards carry a lantern"
+    },
+    "noise": {
+      "learnt": "The watch in {place} is tired of chasing noises. They keep walking now.",
+      "book": "they no longer go to look at a noise"
+    },
+    "slip": {
+      "learnt": "Somebody gave the watch in {place} the slip. A third guard walks with them now.",
+      "book": "a third guard walks with them"
+    },
+    "roof": {
+      "learnt": "The watch in {place} has worked out where you go. They look up at the roofs now.",
+      "book": "they look up at the roofs"
+    },
+    "bell": {
+      "learnt": "The bells in {place} hang on chains now. A blade won't cut them.",
+      "book": "the bells hang on chains"
+    }
+  },
+  "says": {
+    "bell": "The curfew bell. Keep out of the lantern light until five.",
+    "seen": ["You there. Stand where you are.", "Who's that? Stay put.", "Hold still. Let me see your face."],
+    "warned": ["Curfew. Go home, and go the short way.", "It's past the bell. I'll let it go once tonight."],
+    "fined": ["I told you once already. That's {marks} marks.", "Out again? {marks} marks, and I'm writing it down."],
+    "waved": ["Oh, it's you. Go on, then.", "Evening. Mind how you go, the lamps are low down there."],
+    "lost": ["Where did they go?", "They were right here."],
+    "lamp_out": ["The lantern's gone. Hold on.", "Damn this wind. Give me a moment."],
+    "lamp_lit": ["There. That's better."],
+    "noise": ["Did you hear that?", "Stay here. I'll look."],
+    "nothing": ["Nothing there.", "Rats, I suppose."],
+    "bell_rung": ["That's the bell. Move!"],
+    "runner": ["Guard! Somebody fetch the Guard!", "I saw that! I saw what you did!"],
+    "hushed": ["I was looking at my shoes the whole time.", "What would I have seen? It's dark."],
+    "cornered": ["All right. All right. I didn't see your face."],
+    "unknown": "Somebody saw it happen. They couldn't say who.",
+    "cut": "The rope comes away in your hand. This bell is dumb until morning.",
+    "chained": "It hangs on a chain now."
+  },
+  "book": [
+    "From ten at night until five, the watch stops anyone it sees in the street. The first time is a warning, and after that it costs you.",
+    "They see by their lantern. Water, frost or shadow puts it out for a while.",
+    "They go to look at a noise, one at a time. They don't look up.",
+    "Someone who sees a crime runs for a guard or a bell. Pay them, stand in their way, or cut the bell first.",
+    "In the dark, a few steps off, nobody can swear it was you.",
+    "What the watch sees you do, it learns from. What it never sees, it puts down to the wind."
+  ]
+}

@@ -41,6 +41,7 @@ public static class ElementTuning
     public static float UphillShare => G("uphill", 1.8f);           // PROTOTYPE fire spreads to a cell above it this much faster
     public static float DownhillShare => G("downhill", 0.6f);       // PROTOTYPE ... and to a cell below it this much slower
     public static float WarmReach => G("warm_reach", 1.6f);         // PROTOTYPE a body this close to fire dries, warms and thaws
+    public static float BrigadeSeconds => G("brigade_s", 24f);     // PROTOTYPE s a building in the city burns before the fire carts put it out, over how good they are (CityWorks "fire_douse"; without any it burns down)
     public static float RainDouse => G("rain_douse", 0.35f);        // PROTOTYPE rain burns fuel down this much slower and stops spread into dry cells
     public static float ShockIgnite => G("shock_ignite", 0.8f);     // PROTOTYPE a shock this strong lights dry fuel (lightning)
     public static float HostTick => G("host_tick", 0.5f);           // PROTOTYPE how often the ground acts on bodies standing in it

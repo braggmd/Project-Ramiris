@@ -2099,4 +2099,30 @@ public static class Constants
     public const int DeedLookAwayHeat = 10;             // PROTOTYPE heat: the worst crime a street that trusts the player lets go
     public const float DeedPriceTrusted = 0.93f, DeedPriceWarm = 0.97f, DeedPriceWary = 1.05f, DeedPriceShut = 1.12f;   // PROTOTYPE x a district's shop prices, on top of City standing's
     public const float DeedEdgeWitness = 1.3f, DeedShutReport = 0.5f;   // PROTOTYPE x how far people on edge notice a crime; x how long a hostile street takes to fetch a guard
+
+    // ---- 12/30 the city at night (Systems/NightRules.cs, Levels/NightWatch.cs, Story/LawWitness.cs, Levels/CityRail.cs)
+    public const int NightHabitDays = 3;                // PROTOTYPE nights the watch keeps up what it learnt
+    public const int NightFine = 15;                    // PROTOTYPE marks for being stopped again in one night
+    public const float NightFaceReach = 8f;             // PROTOTYPE m: past this a witness at night is less sure of a face
+    public const float NightNoticeSeconds = 1.2f;       // PROTOTYPE s in plain sight before a guard speaks up (faster close by)
+    public const float NightStopReach = 2.4f;           // PROTOTYPE m: a guard this near has stopped you
+    public const float NightLoseSeconds = 4f;           // PROTOTYPE s out of sight before they give up on you
+    public const float NightLetBe = 60f;                // PROTOTYPE s they leave you alone after a stop
+    public const float NightLampOut = 22f;              // PROTOTYPE s a doused lantern stays out
+    public const float NightDarkSight = 5f;             // PROTOTYPE m: how far they see by themselves with every lantern out, unless you stand in some other light
+    public const float NightLampReach = 7f;             // PROTOTYPE m: the lantern's light (its pool counts to 0.7 of it)
+    public const float NightLampHit = 2.6f;             // PROTOTYPE m: a cast ending this near a lantern reaches it
+    public const float NightRoof = 3f;                  // PROTOTYPE m above their heads before they fail to look up
+    public const float NightWalkPace = 1.5f;            // PROTOTYPE x their round's pace, walking up to somebody
+    public const float NightBellStep = 80f, NightBellReach = 2.2f, NightBellHeard = 110f;   // PROTOTYPE m between bells, to use one, and how far one carries
+    public const float NightWake = 90f, NightPopIn = 34f, NightForget = 135f;   // PROTOTYPE m: a patrol gets bodies this near and never nearer than, loses them past
+    public const float NightNoiseGap = 12f;             // PROTOTYPE s before another noise draws them
+    public const float WitnessRun = 4.4f;               // PROTOTYPE m/s: somebody running for the watch
+    public const float WitnessCatch = 2.4f;             // PROTOTYPE m: near enough to speak to them
+    public const float WitnessCorner = 2.5f;            // PROTOTYPE s in their way before they give it up
+    public const float WitnessHelpReach = 120f;         // PROTOTYPE m: how far they will run for a guard or a bell
+    public const float RailFarePer = 50f;               // PROTOTYPE m of line for each fare of prices.json (railFare)
+    public const float RailLastCar = 23f, RailFirstCar = 5f;   // PROTOTYPE hours: no car runs between them
+    public const int RailMinutes = 10;                  // PROTOTYPE minutes a ride takes
+    public const float TakenInHealth = 0.5f; public const int TakenInMinutes = 60;   // PROTOTYPE what being taken in costs (CityWorks "death_cost" lightens both)
 }

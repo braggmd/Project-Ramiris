@@ -57,6 +57,7 @@ public static class SystemsData
         errs.AddRange(Achievements.Validate());
         errs.AddRange(LawDriver.Validate());
         errs.AddRange(Deeds.Validate());        // 12/30: what the districts remember has lines for every deed
+        errs.AddRange(NightRules.Validate());   // 12/30: the rules of the night have their words
         errs.AddRange(DistrictPosts.Validate());   // 12/30: everyone on a rebuilt block has a post and words for it
         errs.AddRange(CompanionRules.Validate());
         errs.AddRange(WorldTime.Validate());

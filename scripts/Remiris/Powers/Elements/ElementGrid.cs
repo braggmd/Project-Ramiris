@@ -96,7 +96,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; Dew = 0f; _emberRng = new(9173); }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DouseScale = 1f; DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; Dew = 0f; _emberRng = new(9173); }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -105,6 +105,12 @@ public sealed class ElementGrid
     // ---- climate (set by ElementWorld from the weather and the clock; 1 / zero = neutral, as in tests and labyrinths)
     /// <summary>How readily outdoor fuel catches (night dew lowers it, a dry noon raises it).</summary>
     public float CatchScale = 1f;
+    /// <summary>12/30: inside the city a fire in the open burns its fuel this many times as fast: the fire carts and wells of the
+    /// King's Works and fitted trades (CityWorks "fire_douse"; Levels/CityRail.cs keeps it up to date). 1 = nobody to put it out.</summary>
+    public float DouseScale { get; private set; } = 1f;
+    Vector2 _douseAt; float _douseR2;
+    public void DouseIn(Vector3 centre, float radius, float scale) { _douseAt = new Vector2(centre.X, centre.Z); _douseR2 = radius * radius; DouseScale = radius > 0f ? Mathf.Max(1f, scale) : 1f; }
+    public float DouseAt(Vector3 p) => DouseScale > 1f && new Vector2(p.X, p.Z).DistanceSquaredTo(_douseAt) <= _douseR2 ? DouseScale : 1f;
     /// <summary>How fast outdoor wet ground dries (sun raises it).</summary>
     public float DryScale = 1f;
     /// <summary>How long outdoor ice lasts.</summary>
@@ -707,7 +713,7 @@ public sealed class ElementGrid
     void TickFire(ElementCell c, float h)
     {
         bool rain = RainOn(c);
-        c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f);
+        c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f) * (DouseScale > 1f && c.Outdoors ? DouseAt(c.Center) : 1f);
         // its temperature settles to the fuel's, hotter in a wind, cooler in rain or as the fuel runs out (it sinks to red)
         float left = c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base));
         float target = Stimuli.FuelTemp(c.Base) + (c.Outdoors ? Wind.Length() * ElementTuning.WindTemp : 0f) - (rain ? 0.25f : 0f);

@@ -38,7 +38,7 @@ public partial class Law : Node
     public int Pending => _pending.Count;
     public event Action<string> Notice;
 
-    readonly List<(string crime, float t, string who)> _pending = new();
+    readonly List<Witness> _pending = new();   // Story/LawWitness.cs
     PlayerController _p;
     float _unseenT, _assaultCool;
     readonly Random _rng = new();
@@ -51,7 +51,7 @@ public partial class Law : Node
     }
 
     public override void _EnterTree() { Current = this; PropertyLaw.Hook(); }
-    public override void _ExitTree() { if (Current == this) Current = null; }
+    public override void _ExitTree() { foreach (var w in _pending) Stop(w); if (Current == this) Current = null; }
 
     static bool IsGuard(RingFolk.Person who) => who.Role.Contains("Guard");
 
@@ -60,35 +60,35 @@ public partial class Law : Node
     {
         if (LawDriver.Crimes.Count == 0) LawDriver.Load();
         if (!LawDriver.Crimes.ContainsKey(crime)) { Last = $"unknown crime {crime}"; return false; }
-        var seen = RingFolk.Instance?.NearestOut(at, Constants.LawWitnessRange * Deeds.WitnessReach(District));
-        if (seen == null) { Unseen++; Rumour(crime); Last = $"{crime}: nobody saw"; return false; }
+        string district = DistrictAt(at);
+        var seen = WhoSaw(at, district);   // 12/30: anyone in the open city, not only the Ring's named people
+        if (seen == null) { Unseen++; Rumour(crime, district); Last = $"{crime}: nobody saw"; return false; }
         Witnessed++;
         Remiris.Systems.Coaching.Say("wanted");   // 12/09 coaching reader: the first crime someone sees
-        var who = seen.Value.who;
-        bool guard = IsGuard(who);
-        float wait = LawDriver.Witness(crime, guard, null, _rng);
-        if (wait < 0f) { Rumour(crime); Last = $"{crime}: {who.Name} saw, but not who"; LawDriver.Say("guard", "unknown"); return true; }
+        var (who, guard, body, npc, dist) = seen.Value;
+        float wait = LawDriver.Witness(crime, guard, CoverAt(at, dist), _rng);   // 12/30: dark, distance and weather hide a face
+        if (wait < 0f) { Rumour(crime, district); Last = $"{crime}: {who} saw, but not who"; LawDriver.Say("guard", "unknown"); Notice?.Invoke(NightRules.Say("unknown")); return true; }
         if (!guard && wait > 0f)
         {   // 12/30: a street that trusts the player lets small things go; one that has turned its back runs for the Guard
-            if (Deeds.LooksAway(crime, District, who.Name) is { Length: > 0 } away) { LookedAway++; Last = $"{crime}: {who.Name} looked away"; Notice?.Invoke(away); return true; }
-            wait *= Deeds.ReportHaste(District);
+            if (Deeds.LooksAway(crime, district, who) is { Length: > 0 } away) { LookedAway++; Last = $"{crime}: {who} looked away"; Notice?.Invoke(away); return true; }
+            wait *= Deeds.ReportHaste(district);
         }
         if (crime == "arson") LawDriver.Say("fire_brigade", "stop");   // systems lane 12/10: the voices of the law (AmbientLines)
-        if (wait <= 0f) { if (Level == 0) LawDriver.Say("guard", "watch"); Report(crime, who.Name, guard); }
-        else { _pending.Add((crime, wait, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); LawDriver.Say("witness", Level >= 3 ? "scared" : "report"); }
+        if (wait <= 0f) { if (Level == 0) LawDriver.Say("guard", "watch"); Report(crime, who, district, guard); }
+        else { var w = new Witness { Crime = crime, Who = who, District = district, T = wait, Body = body, Npc = npc }; _pending.Add(w); SetOff(w); Last = $"{crime}: {who} saw and is going for a guard"; Notice?.Invoke($"{who} saw that."); LawDriver.Say("witness", Level >= 3 ? "scared" : "report"); }
         return true;
     }
 
     /// <summary>12/30: small crimes a friendly street let go.</summary>
     public int LookedAway { get; private set; }
     /// <summary>It happened and nobody can say who: the street still talks about it.</summary>
-    void Rumour(string crime) { if (Deeds.Crimes.TryGetValue(crime, out var kind)) Deeds.Note(kind, District, Deeds.Know.Secret); }
+    void Rumour(string crime, string district) { if (Deeds.Crimes.TryGetValue(crime, out var kind)) Deeds.Note(kind, district, Deeds.Know.Secret); }
 
-    void Report(string crime, string who, bool guardSaw = false)
+    void Report(string crime, string who, string district, bool guardSaw = false)
     {
         Reports++;
         _unseenT = 0f;
-        LawDriver.Report(crime, District, CityClock.Day, guardSaw);
+        LawDriver.Report(crime, district, CityClock.Day, guardSaw);
         Last = $"{crime}: reported by {who}, heat {Heat:0}, level {Level}";
         var row = LawDriver.LevelFor(Heat);
         if (row != null) Notice?.Invoke($"{row.Name}: the Ring Guard has your description.");
@@ -100,11 +100,10 @@ public partial class Law : Node
     {
         for (int i = _pending.Count - 1; i >= 0; i--)
         {
-            var (crime, t, who) = _pending[i];
-            t -= d;
-            if (t <= 0f) { _pending.RemoveAt(i); Report(crime, who); }
-            else _pending[i] = (crime, t, who);
+            var w = _pending[i];
+            if ((w.T -= d) <= 0f) { Forget(w); Report(w.Crime, w.Who, w.District); }
         }
+        WitnessTick(d);
         if (_p == null || !IsInstanceValid(_p)) return;
         var folk = RingFolk.Instance;
         // v9 co-op: one warrant for the pair. Either player's blade is an assault, either one seen keeps the heat up,
@@ -143,7 +142,7 @@ public partial class Law : Node
         Settled++;
         LawDriver.Say(lv == 3 ? "sergeant" : "guard", "caught");   // systems lane 12/10: the guard's line as they reach you
         string said = LawDriver.Caught(guard);
-        _pending.Clear(); _unseenT = 0f;
+        foreach (var w in _pending.ToList()) Forget(w); _unseenT = 0f;
         if (row.Fine <= 0 && !row.CellNight)
         {
             LastPaid = 0;
@@ -151,7 +150,7 @@ public partial class Law : Node
             Notice?.Invoke($"{guard} warns you off. Walk it off.");
             return;
         }
-        Deeds.Amends(District);   // 12/30: a fine or a night in the cells settles half of it with the street too
+        Deeds.Amends(_p != null && IsInstanceValid(_p) ? DistrictAt(_p.GlobalPosition) : District);   // 12/30: a fine or a night in the cells settles half of it with the street too
         // the guard takes what the purse can cover on the spot; the rest stays owed (systems economy)
         LastPaid = Remiris.Systems.Purse.PayFines(all: false);
         if (row.CellNight)
@@ -168,6 +167,6 @@ public partial class Law : Node
         }
     }
 
-    public void DebugReportNow() { for (int i = 0; i < _pending.Count; i++) _pending[i] = (_pending[i].crime, 0f, _pending[i].who); }
+    public void DebugReportNow() { for (int i = 0; i < _pending.Count; i++) _pending[i].T = 0f; }
     public string OverlayText() => $"law: heat {Heat:0} level {Level} pending {_pending.Count} owed {FinesOwed}  {Last}";
 }

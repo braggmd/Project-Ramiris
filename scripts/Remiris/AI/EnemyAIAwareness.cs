@@ -197,6 +197,8 @@ public partial class EnemyAI
     // ------------------------------------------------------------------ an errand (12/30: a guard who runs for the bell)
     /// <summary>It drops the fight and runs here. A blow that lands on it ends that (Levels/BreakInRules.cs sets it).</summary>
     public Vector3? Errand { get; private set; }
+    /// <summary>12/30: how fast it goes there, times its chase (the night watch walks up to somebody).</summary>
+    public float ErrandPace = 1f;
     bool _errandHooked;
     public void RunTo(Vector3 at)
     {
@@ -210,7 +212,7 @@ public partial class EnemyAI
     bool ErrandTick(float sf)
     {
         if (Errand is not { } at || State is AiState.Stunned or AiState.Staggered or AiState.Dead) return false;
-        MoveTo(at, Def.ChaseSpeed * sf);
+        MoveTo(at, Def.ChaseSpeed * ErrandPace * sf);
         return true;
     }
 
