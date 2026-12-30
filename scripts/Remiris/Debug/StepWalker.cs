@@ -32,7 +32,7 @@ public sealed class StepWalker
     public float Waited { get; private set; }
     /// <summary>Who stood in the way of the longest wait, and where (for drawing a plan).</summary>
     public string LongWait { get; private set; } = ""; string Blocker = ""; float _longest;
-    const float Foresee = 26f, StayFor = 7f, OpenSeconds = 3.2f, CastSeconds = 2.2f, WaitMost = 120f, ConeSlack = 8f, StepHeard = 3f, DropHeard = 7f, ClimbHeard = 8.5f, TurnLag = 0.9f;   // PROTOTYPE walker numbers (test tooling)
+    const float Foresee = 26f, StayFor = 7f, OpenSeconds = 3.2f, CastSeconds = 2.2f, WaitMost = 120f, ConeSlack = 8f, StepHeard = 3f, DropHeard = 7f, ClimbHeard = 8.5f, ClimbSeconds = 1f, TurnLag = 0.9f;   // PROTOTYPE walker numbers (test tooling)
     float _waitT, _lookT; bool _go, _stay; int _planTo = -1, _plannedAt = -1;
     readonly List<(Vector3 Pos, int At)> _trail = new();   // the way it came, to step back along
     const float Near = 0.45f, High = 1.0f, TurnRate = 9f, GiveUp = 8f;   // PROTOTYPE walker numbers (test tooling)
@@ -140,6 +140,7 @@ public sealed class StepWalker
             float left = Watch.OffWalls(at) ? speed * 1.9f : speed;   // upright out in the street
             while (left > 0f && step <= stop)
             {
+                climbs[i] |= Steps[step].Act == "climb";   // (also one that is over within the slice)
                 var to = Steps[step].At - at;
                 if (to.Y < -1f && (to with { Y = 0f }).Length() is var flat && flat > 0.3f) { float go1 = Mathf.Min(flat, left); at += (to with { Y = 0f }).Normalized() * go1; left -= go1; continue; }   // off an edge: along first, then down
                 if (to.Length() > left) { at += to.Normalized() * left; break; }
@@ -148,7 +149,7 @@ public sealed class StepWalker
                 if (Steps[step].Act == "cast" && !(ActDone?.Invoke("cast") ?? true) && (casts[i] = true) && (cast += Dt) < CastSeconds) break;
                 step++;
             }
-            me[i] = at; climbs[i] = step < Steps.Count && Steps[step].Act == "climb";   // a stair is walked, a ledge is jumped at
+            me[i] = at; climbs[i] |= step < Steps.Count && Steps[step].Act == "climb";   // a stair is walked, a ledge is jumped at
             if (step >= Steps.Count) { n = i + 1; reached = i; break; }   // got there
             if (step > stop && reached < 0) reached = i;
             if (reached >= 0 && (i - reached) * Dt >= stay) { n = i + 1; break; }
@@ -171,7 +172,7 @@ public sealed class StepWalker
                 }
                 if (Coated && me[i].DistanceTo(f) > Constants.CoatKnownReach + 1f) continue;   // too far off to know the face
                 if ((casts[i] || !Watch.OffWalls(me[i])) && Sees(Watch, e, f, fwd, me[i], out var share)) aware += Dt * Mathf.Lerp(e.Def.SightRateNear, e.Def.SightRateFar, share);
-                else if (i > 0 && me[i].DistanceTo(me[i - 1]) > 0.1f && me[i].DistanceTo(f) < (me[i].Y < me[i - 1].Y - 1f ? DropHeard : climbs[i] && me[i].Y > me[i - 1].Y + 0.2f ? ClimbHeard : StepHeard)) aware += Dt * e.Def.HearRate;
+                else if (i > 0 && me[i].DistanceTo(me[i - 1]) > 0.1f && (climbs[i] && me[i].Y > me[i - 1].Y + 0.2f) is var up && me[i].DistanceTo(f) < (me[i].Y < me[i - 1].Y - 1f ? DropHeard : up ? ClimbHeard : StepHeard)) aware += (up ? ClimbSeconds : Dt) * e.Def.HearRate;
                 if (aware >= e.Def.SuspiciousAt) { Blocker = $"foe {Watch.Foes.IndexOf(e)} at {Watch.ToLocal(f).Snapped(0.1f)} would notice at {Watch.ToLocal(me[i]).Snapped(0.1f)} in {i * Dt:0.0}s (going to step {stop + 1})"; return false; }
             }
         }
