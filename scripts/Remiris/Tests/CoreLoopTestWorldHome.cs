@@ -172,6 +172,25 @@ public partial class CoreLoopTest
             Remiris.World.CityClock.StartOverride = clock0; Remiris.World.CityClock.Reset();
         }
 
+        // ---- 12/30: a street duel is fought on open ground, with the crew round it
+        string InRing(Vector3 mid, float ring)
+        {
+            for (float x = -ring; x <= ring; x += 1.5f)
+                for (float z = -ring; z <= ring; z += 1.5f)
+                    if (new Vector2(x, z).Length() <= ring && (WorldBodyNameAt(world, mid + new Vector3(x, 1.5f, z), 0.5f) ?? WorldRoofName(world, mid + new Vector3(x, 1.5f, z))) is { } nm) return $"{nm} at ({x:0},{z:0})";
+            return "";
+        }
+        foreach (var site in Remiris.Levels.StreetDuels.Read().Values)
+        {
+            string inside = InRing(k.CityCentre + site.At with { Y = 0f }, site.Ring + 1f);
+            Check(inside == "", $"worldhome the duel ground of {site.Name} is open all the way round", inside, "worldhome");
+            if (inside != "") for (float r = 6f; r <= 60f; r += 4f) for (int i = 0; i < 24; i++)
+            {   // where it could stand instead
+                var alt = site.At with { Y = 0f } + new Vector3(Mathf.Cos(i * Mathf.Tau / 24f), 0f, Mathf.Sin(i * Mathf.Tau / 24f)) * r;
+                if (InRing(k.CityCentre + alt, site.Ring + 2f) == "") GD.Print($"[duel ground] {site.Id}: clear at {alt.X:0},{alt.Z:0} ({r:0} m off)");
+            }
+        }
+
         // ---- 12/29 slice: the break-in buildings stand clear of the streets and roads, with room to walk round them
         Campaign.RaiseBreakIns();
         await Frames(4);

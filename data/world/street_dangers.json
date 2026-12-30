@@ -28,7 +28,7 @@
   { "id": "warrenrow_pens", "x": -400, "z": -138, "radius": 23 },
   { "id": "warrenrow_tally_house", "x": -288, "z": -248, "radius": 26 },
   { "id": "duel_ring", "x": -106, "z": -78, "radius": 14 },
-  { "id": "duel_square", "x": -272, "z": -194, "radius": 14 },
+  { "id": "duel_square", "x": -247, "z": -190, "radius": 14 },
   { "id": "duel_far", "x": -380, "z": -178, "radius": 14 }
  ],
  "packs": [

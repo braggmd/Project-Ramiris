@@ -128,7 +128,14 @@ public sealed partial class FightBot
     BreakIn _backing; int _backDeaths; readonly Dictionary<string, int> _backs = new();
 
     // ---- 12/30: a player who meets a building keeps a hand on its wall until the way is nearer than it was
-    Vector3 _aroundTo; float _aroundBest, _aroundT, _aroundSide = 1f, _aroundLook, _aroundOff;
+    /// <summary>For the report: the first thing between the bot and where it could not get.</summary>
+    static string InTheWay(PlayerController p, Vector3 to)
+    {
+        using var ray = PhysicsRayQueryParameters3D.Create(p.GlobalPosition + Vector3.Up * 0.7f, (to with { Y = p.GlobalPosition.Y }) + Vector3.Up * 0.7f, uint.MaxValue, new Godot.Collections.Array<Rid> { p.GetRid() });
+        var hit = p.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        return hit.Count == 0 ? "nothing" : $"{(hit["collider"].AsGodotObject() as Node)?.Name} at {(hit["position"].AsVector3() - WorldHome.Kit.CityCentre).Snapped(0.1f)}";
+    }
+    Vector3 _aroundTo; Vector3? _aroundNav; float _aroundBest, _aroundT, _aroundSide = 1f, _aroundLook, _aroundOff;
     Vector3 Around(PlayerController p, Vector3 to, float dt)
     {
         var way = (to - p.GlobalPosition).Slide(Vector3.Up);
@@ -138,10 +145,16 @@ public sealed partial class FightBot
         if (_aroundT <= 1f) return way;
         if ((_aroundLook -= dt) <= 0f)
         {
-            _aroundLook = 0.2f; _aroundOff = 0f;
+            _aroundLook = 0.2f; _aroundOff = 0f; _aroundNav = null;
+            if (Remiris.AI.AiNav.EnsureAround(p, p.GlobalPosition) && Remiris.AI.AiNav.Ready(p.GetWorld3D()))
+            {   // the walkable ground the foes use, where it is baked
+                var path = Remiris.AI.AiNav.PathOf(p.GetWorld3D(), p.GlobalPosition, to).Where(q => (q - p.GlobalPosition).Slide(Vector3.Up).Length() > 0.6f).ToArray();
+                if (path.Length > 0 && (path[^1] - to).Slide(Vector3.Up).Length() < way.Length() - 1f) { _aroundNav = path[0]; }
+            }
             for (float a = 0f; a <= 2.9f; a += 0.3f)
                 if (StepWalker.ClearLine(p, p.GlobalPosition, p.GlobalPosition + way.Normalized().Rotated(Vector3.Up, a * _aroundSide) * 2.5f)) { _aroundOff = a * _aroundSide; break; }
         }
+        if (_aroundNav is { } corner) return (corner - p.GlobalPosition).Slide(Vector3.Up);
         return way.Rotated(Vector3.Up, _aroundOff);
     }
 
@@ -177,7 +190,7 @@ public sealed partial class FightBot
         if (_duelAt != s.Id) { _duelAt = s.Id; _duelT = 0f; _duelTries = 0; _duelPath = WayOut(p.GlobalPosition, sd.W(s)); Note($"to {s.Name}'s ground"); }
         if (_duelDied != Deaths || _duelPath.Count <= 1 && sd.W(s).DistanceTo(p.GlobalPosition) > 60f) { if (_duelDied != Deaths && _duelTries++ < 5) _duelT = 0f; _duelDied = Deaths; _duelPath = WayOut(p.GlobalPosition, sd.W(s)); }   // set down at a district's mouth after a defeat
         WalkSeconds += dt; _duelT += dt;
-        if (_duelT > 170f || s.Now == StreetDuels.Phase.Over) { WalkStucks.Add($"duel {s.Id}: not settled ({s.Now}) at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)}, {_duelPath.Count} points left, next {(_duelPath[0] - WorldHome.Kit.CityCentre).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); _duelGone.Add(s.Id); _duelAt = ""; return true; }
+        if (_duelT > 170f || s.Now == StreetDuels.Phase.Over) { WalkStucks.Add($"duel {s.Id}: not settled ({s.Now}) at {(p.GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f)}, {_duelPath.Count} points left, in the way {InTheWay(p, sd.W(s))}, man {(s.Fighters.Count > 0 && GodotObject.IsInstanceValid(s.Fighters[0]) ? (s.Fighters[0].GlobalPosition - WorldHome.Kit.CityCentre).Snapped(0.1f) : Vector3.Zero)}, next {(_duelPath[0] - WorldHome.Kit.CityCentre).Snapped(0.1f)}"); Note("STUCK " + WalkStucks[^1]); _duelGone.Add(s.Id); _duelAt = ""; return true; }
         var man = s.Fighters.FirstOrDefault(e => GodotObject.IsInstanceValid(e) && !e.Health.IsDead);
         if (man == null || p.GlobalPosition.DistanceTo(man.GlobalPosition) > 12f && _duelPath.Count > 1)
         {
@@ -187,7 +200,7 @@ public sealed partial class FightBot
             return true;
         }
         Hold(InputActions.Sprint, false);
-        if (p.GlobalPosition.DistanceTo(man.GlobalPosition) > 3.2f) { Steer(p, man.GlobalPosition, 3f, dt, false); return true; }
+        if (p.GlobalPosition.DistanceTo(man.GlobalPosition) > 3.2f) { Steer(p, p.GlobalPosition + Around(p, man.GlobalPosition, dt), 0.3f, dt, false); return true; }
         if (s.Now == StreetDuels.Phase.Waiting) { ReleaseAll(); _duelFrom = RunSeconds; _duelHurt = DamageTaken; sd.DebugUse = true; Note($"  calling out {s.Name}"); }
         return true;
     }

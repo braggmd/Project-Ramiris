@@ -7,7 +7,7 @@
   "duels": [
     { "id": "hale", "name": "Corrin Hale", "at": [-106, -78], "ring": 11, "crew": 3, "purse": 60,
       "leads": [{ "style": "river", "health": 7, "speed": 1.25, "blow": 1.6 }] },
-    { "id": "bassett", "name": "Old Bassett", "at": [-272, -194], "ring": 11, "crew": 3, "purse": 90,
+    { "id": "bassett", "name": "Old Bassett", "at": [-247, -190], "ring": 11, "crew": 3, "purse": 90,
       "leads": [{ "style": "stone", "health": 11, "speed": 0.95, "blow": 2.4 }] },
     { "id": "arkwright", "name": "The Arkwright twins", "at": [-380, -178], "ring": 11, "crew": 4, "purse": 120,
       "leads": [{ "style": "lantern", "health": 6, "speed": 1.15, "blow": 1.15 }, { "style": "river", "health": 6, "speed": 1.2, "blow": 1.15 }] }
