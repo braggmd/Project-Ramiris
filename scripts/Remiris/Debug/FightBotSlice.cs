@@ -192,7 +192,13 @@ public sealed partial class FightBot
         if (_outT > 40f) { WalkStucks.Add($"{b.D.Id}: not out in 40 s at {b.ToLocal(p.GlobalPosition).Snapped(0.1f)}, point {_outAt} of {string.Join(" ", _outPath.Select(q => b.ToLocal(q).Snapped(0.1f)))}, in the way {InTheWay(p, _outPath[_outAt])}"); Note("STUCK " + WalkStucks[^1]); p.TeleportTo(_outPath[^1] + Vector3.Up * 0.3f, p.Rotation.Y); Teleports++; _outT = 0f; return true; }
         var to = (_outPath[Mathf.Min(_outAt, _outPath.Count - 1)] - p.GlobalPosition).Slide(Vector3.Up);
         if (to.Length() < 0.7f && _outAt + 1 < _outPath.Count) { _outAt++; return true; }
-        Steer(p, p.GlobalPosition + Around(p, _outPath[Mathf.Min(_outAt, _outPath.Count - 1)], dt), 0.3f, dt, false); Hold(InputActions.Sprint, false);
+        // in by another way, this door is still shut: it opens from the inside too
+        var next = _outPath[Mathf.Min(_outAt, _outPath.Count - 1)];
+        bool shut = b.Barriers.Any(x => !x.Open && x.Def.Eyes.Count == 0 && (b.W(x.Def.At) - p.GlobalPosition).Slide(Vector3.Up).Length() < Remiris.Shared.Constants.BreakInBarrierReach
+            && (Geometry3D.GetClosestPointToSegment(b.W(x.Def.At), p.GlobalPosition, next) - b.W(x.Def.At)).Slide(Vector3.Up).Length() < 1f);
+        Hold(InputActions.Use, shut); Hold(InputActions.Sprint, false);
+        if (shut) { Hold(InputActions.MoveForward, false); return true; }
+        Steer(p, p.GlobalPosition + Around(p, _outPath[Mathf.Min(_outAt, _outPath.Count - 1)], dt), 0.3f, dt, false);
         return true;
     }
 
