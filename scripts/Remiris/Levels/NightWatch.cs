@@ -116,7 +116,8 @@ public partial class NightWatch : Node3D
         return null;
     }
 
-    static StandardMaterial3D _wood, _bronze, _rope, _glass;
+    static StandardMaterial3D _wood, _bronze, _rope, _glass, _earth, _sett;
+    static MultiMesh _setts;
     Bell HangBell(string d, int i, Vector3 at, Vector3 street)
     {
         _wood ??= new StandardMaterial3D { AlbedoColor = new Color("#4B3A2A"), Roughness = 0.9f };
@@ -140,7 +141,14 @@ public partial class NightWatch : Node3D
         var bell = new Bell { District = d, Index = i, At = at, Root = root, Rope = rope };
         // loose cobbles a few steps along: something to throw, for whoever thinks of it
         var along = to.Normalized().Cross(Vector3.Up);
-        foreach (float o in new[] { 4f, -4f, 6f, -6f, 8f, -8f }) if (!Campaign.StreetBlocked(at + along * o + Vector3.Up * 0.1f, 0.5f)) { bell.Heap = Campaign.GroundUnder(at + along * o + Vector3.Up * 2f, 6f); break; }
+        foreach (float o in new[] { 4f, -4f, 6f, -6f, 8f, -8f })
+        {
+            var spot = at + along * o + to.Normalized() * 0.9f;   // on the street side, clear of the bell's post
+            if (Campaign.StreetBlocked(spot + Vector3.Up * 0.1f, 0.5f)) continue;
+            bell.Heap = Campaign.GroundUnder(spot + Vector3.Up * 2f, 6f);
+            Paving(bell.Heap);
+            break;
+        }
         return bell;
     }
 
@@ -514,6 +522,28 @@ public partial class NightWatch : Node3D
         if (InputMap.HasAction(InputActions.Use) && Input.IsActionJustPressed(InputActions.Use)) CutNow(near);
     }
 
+    /// <summary>A hole in the paving with the setts stacked in it, so the loose cobbles can be spotted from a street's width away. Two draws, near only.</summary>
+    void Paving(Vector3 at)
+    {
+        _earth ??= new StandardMaterial3D { AlbedoColor = new Color("#3A2F26"), Roughness = 1f };
+        _sett ??= new StandardMaterial3D { AlbedoColor = new Color("#6E665C"), Roughness = 0.95f };
+        if (_setts == null)
+        {
+            _setts = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.17f, 0.2f) }, InstanceCount = 11 };
+            for (int i = 0; i < 11; i++)
+            {
+                int row = i < 6 ? 0 : i < 10 ? 1 : 2, n = row == 0 ? 6 : row == 1 ? 4 : 1, k = row == 0 ? i : row == 1 ? i - 6 : 0;
+                float a = k * Mathf.Tau / n + row * 0.5f, far = row == 0 ? 0.36f : row == 1 ? 0.2f : 0f;
+                _setts.SetInstanceTransform(i, new Transform3D(Basis.FromEuler(new Vector3(0.12f * Mathf.Sin(i * 5f), a + 0.4f * Mathf.Sin(i * 3f), 0.15f * Mathf.Cos(i * 7f))), new Vector3(Mathf.Cos(a) * far, 0.1f + row * 0.16f, Mathf.Sin(a) * far)));
+            }
+        }
+        var root = new Node3D { Name = "Paving" };
+        root.AddToGroup("no_batch");
+        AddChild(root); root.GlobalPosition = at;
+        root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.85f, BottomRadius = 0.85f, Height = 0.06f, RadialSegments = 9 }, Position = Vector3.Up * 0.01f, MaterialOverride = _earth, VisibilityRangeEnd = 45f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        root.AddChild(new MultiMeshInstance3D { Multimesh = _setts, MaterialOverride = _sett, VisibilityRangeEnd = 45f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+    }
+
     /// <summary>The cobbles by a bell: there while the player is near, picked up like any loose stone, and back the next night.</summary>
     void Heap(Bell b, Vector3 me)
     {
@@ -526,7 +556,7 @@ public partial class NightWatch : Node3D
         for (int i = b.Stones.Count; i < Constants.NightStones; i++)
         {
             var s = RockPickup.Make(Vector3.Zero, b.Index * 7 + i);
-            AddChild(s); s.GlobalPosition = b.Heap + new Vector3(Mathf.Cos(i * 2.1f), 0f, Mathf.Sin(i * 2.1f)) * 0.28f;
+            AddChild(s); s.GlobalPosition = b.Heap + new Vector3(Mathf.Cos(i * 2.1f), 0f, Mathf.Sin(i * 2.1f)) * 0.7f;   // round the edge of the hole
             b.Stones.Add(s);
         }
     }
