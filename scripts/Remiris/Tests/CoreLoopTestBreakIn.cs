@@ -100,6 +100,16 @@ public partial class CoreLoopTest
                 if (d.GoalUse) { b.DebugUse = true; b.Tick(0.016f); }
                 Check(ok && b.Reached && !b.Seen, $"breakin {d.Id}: a patient player gets in by the {way.Id} and nobody ever sees them",
                     $"ok={ok} reached={b.Reached} seenBy={by} {w.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={w.Seconds:0}s waited={w.Waited:0}s longest=[{w.LongWait}]", "breakin");
+                // with someone in tow, the way out is half the job: back by the same way (nobody climbs a shaft with them)
+                if (d.Captive && b.Reached && !b.Seen && StepWalker.Back(b, way.Id == "shaft" ? "channel" : way.Id) is { } home)
+                {
+                    b.DebugUse = false; home.Watch = b; bool walked = true;
+                    for (int i = 0; i < 60 * 120 && walked && !home.Done && !b.Seen; i++) { walked = home.Tick(P, 1f / 60f); await Frames(1); }
+                    if (b.Seen) by = string.Join(";", b.Foes.Where(BreakIn.Hunts).Select(e => $"{b.Foes.IndexOf(e)}@{b.ToLocal(e.GlobalPosition).Snapped(0.1f)}"));
+                    home.Release();
+                    Check(walked && home.Done && !b.Seen, $"breakin {d.Id}: in by the {way.Id}, a patient player gets back out with the prisoner and nobody ever sees them",
+                        $"walked={walked} seenBy={by} {home.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={home.Seconds:0}s waited={home.Waited:0}s", "breakin");
+                }
                 b.End(); P.ClearCrouch();
                 await Frames(2);
             }
