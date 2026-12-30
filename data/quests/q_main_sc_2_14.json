@@ -16,7 +16,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Radomir Kessel walks behind a Beast assault. Moment 3: hold the line or counter-charge.",
+      "goal": "Get up to the Spine gate. Kessel's flock is on the road below it.",
       "done": [
         "scene:a2_choke3_moment"
       ]

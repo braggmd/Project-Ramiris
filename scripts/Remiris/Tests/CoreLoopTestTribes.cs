@@ -107,6 +107,15 @@ public partial class CoreLoopTest
         Check(back > front * 1.8f && coldProof && pickedRattle && bt.Melts == 1 && melted > front * 1.6f,
             "tribes Rimeback: frost-armoured in front and soft behind, slow to turn and cold-proof; linger behind and the spine rattles; Pyre melts the frost",
             $"front={front:0.0} back={back:0.0} coldProof={coldProof} rattle={pickedRattle} melts={bt.Melts} melted={melted:0.0}", "tribes");
+        // 12/30: a blow on the frosted front never stops its swing; one from behind does, and so does one on a melted front
+        var rm = await Beast("rimeback", 2.0f, Mathf.Pi);
+        rm.DebugForceWindup(); EnemyAI.TakePosture(rm, 5f, P, false, Vector3.Zero); int frosted = rm.Flinches; bool swings = rm.State == AiState.Windup;
+        rm.SetYawForTest(0f); await Frames(1); rm.DebugForceWindup(); EnemyAI.TakePosture(rm, 5f, P, false, Vector3.Zero); int behind = rm.Flinches;
+        rm.SetYawForTest(Mathf.Pi); await Frames(1); rm.Host.Apply(StatusIds.Heated); await Frames(1);
+        rm.DebugForceWindup(); EnemyAI.TakePosture(rm, 5f, P, false, Vector3.Zero); int thawed = rm.Flinches;
+        Check(frosted == 0 && swings && behind == 1 && thawed == 2, "tribes Rimeback: a blow on its frosted front never stops its swing; from behind, or once the frost melts, it does",
+            $"frosted={frosted} swings={swings} behind={behind} thawed={thawed}", "tribes");
+        rm.QueueFree();
         rb.QueueFree();
         await Frames(2);
 

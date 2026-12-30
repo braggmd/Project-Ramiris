@@ -26,6 +26,7 @@ public partial class Arena : Node3D
         ["citadel_gate"] = new(600f, 0f, 220f),
         ["cistern"] = new(600f, 0f, 440f),
         ["core"] = new(600f, 0f, 660f),
+        ["tomb_stair"] = new(600f, 0f, 880f),
         ["trials"] = new(900f, 0f, 0f),
     };
 
@@ -35,6 +36,7 @@ public partial class Arena : Node3D
         "citadel_gate" => "Citadel Spine gate",
         "cistern" => "Dustveil cistern",
         "core" => "The Ramiri core",
+        "tomb_stair" => "The temple stair",
         _ => kind,
     };
 
@@ -95,6 +97,7 @@ public partial class Arena : Node3D
             case "citadel_gate": BuildGate(); break;
             case "cistern": BuildCistern(); break;
             case "core": BuildCore(); break;
+            case "tomb_stair": BuildTombStair(); break;
         }
         AddChild(new Label3D
         {
@@ -168,6 +171,30 @@ public partial class Arena : Node3D
         EnemyGate = new Vector3(0, 0.05f, 36f);
         Box(new Vector3(0, -0.5f, 42f), new Vector3(16, 1, 20), stone, "Approach");
         Points.Add(new Vector3(-19f, 3.3f, -10f)); Points.Add(new Vector3(19f, 3.3f, -10f));
+    }
+
+    /// <summary>12/30: the landing below the First King's tomb. The way in is south, a wide stair climbs north to the shut
+    /// door between two rows of pillars; the fight's braziers and banners come with its element setup (enc_5_01).</summary>
+    void BuildTombStair()
+    {
+        var stone = M("#8A8478"); var worn = M("#6E695F"); var dark = M("#3A3834"); var gold = M("#B08A3A", 0.4f, 0.5f);
+        Box(new Vector3(0, -0.5f, 0), new Vector3(44, 1, 76), stone, "Floor");   // long: the stair's guard stands 25 m off and has not seen the player yet
+        Walls(44, 76, 7f, dark);
+        for (int i = 0; i < 6; i++) Box(new Vector3(0, 0.1f + i * 0.1f, -28f - i * 1.1f), new Vector3(20f, 0.2f + i * 0.2f, 1.1f), i % 2 == 0 ? worn : stone, "Step");
+        Box(new Vector3(0, 0.7f, -36f), new Vector3(20f, 1.4f, 3.8f), stone, "Sill");
+        Box(new Vector3(0, 4.9f, -37.2f), new Vector3(6f, 7f, 0.6f), dark, "TombDoor");
+        Box(new Vector3(0, 8.7f, -37f), new Vector3(8f, 0.6f, 1f), gold, "Lintel");
+        foreach (var x in new[] { -17f, 17f })
+            for (int i = 0; i < 6; i++)
+            {
+                Cyl(new Vector3(x, 3.5f, -26f + i * 10f), 1f, 7f, worn);
+                if (i % 2 == 0) Lamp(new Vector3(x * 0.92f, 3.6f, -26f + i * 10f), "#FFC870", 2.8f, 18f);
+            }
+        Lamp(new Vector3(-4.6f, 4.4f, -35.4f), "#FFE296", 2.4f, 16f); Lamp(new Vector3(4.6f, 4.4f, -35.4f), "#FFE296", 2.4f, 16f);
+        Spawn = new Vector3(0, 0.05f, 24f);
+        Center = new Vector3(0, 0, 0);
+        Goal = new Vector3(0, 0.05f, -24f);
+        EnemyGate = new Vector3(0, 0.05f, -26f);
     }
 
     /// <summary>Dustveil cistern: a low pillared hall in the dark, shallow water, a raised confessional at the far end.</summary>

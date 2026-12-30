@@ -34,7 +34,7 @@ public sealed partial class FightBot
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
-    static bool LeftAlone(EnemyAI e) => Active is { Walks: true } && (e.Blind && (e.Tag ?? "").Contains("duel") || InBreakIn(e));
+    static bool LeftAlone(EnemyAI e) => e.HasMeta("fed") || Active is { Walks: true } && (e.Blind && (e.Tag ?? "").Contains("duel") || InBreakIn(e));
     static bool InBreakIn(EnemyAI e) => Now is { } b && GodotObject.IsInstanceValid(b) && (b.Beast == e && !b.BeastLoose || e.Asleep || b.Sleepers.Any(x => x.Body == e && !x.Def.Turned && e.Health.Current >= e.Health.MaxHealth && !BreakIn.Hunts(e)) || b.Foes.Contains(e) && !BreakIn.Hunts(e) && e.Health.Current >= e.Health.MaxHealth);
 
     /// <summary>12/30: a street foe on the other side of a break-in's wall is not a fight yet. (Taken for one, the bot was put
@@ -128,6 +128,40 @@ public sealed partial class FightBot
         Steer(p, p.GlobalPosition + dir, 0.3f, dt, false);
         Hold(InputActions.Sprint, d > 12f && _aroundT <= 1f);
         return true;
+    }
+
+    /// <summary>--spine-way=bell|fodder|snow|shut|stand: how it plays the road below the Spine gate (stand: fights whatever is nearest).</summary>
+    public string SpineWay = "bell"; float _spineNote;
+    /// <summary>12/30: the Spine road is about the carts. True: this frame went into walking or using something; false: fight the foes, first things first.</summary>
+    bool SpineWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Spine is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.ToLocal(p.GlobalPosition);
+        bool Go(Vector3 at, float near, string hold)
+        {
+            bool there = (at - me).Slide(Vector3.Up).Length() < near;
+            p.Lock?.Release("fight bot: walking"); WalkSeconds += dt; Hold(InputActions.HandLeft, false); Hold(InputActions.Use, there && hold.Length > 0);
+            if (there) { Hold(InputActions.MoveForward, false); Hold(InputActions.Sprint, false); } else { Steer(p, r.W(SpineRoad.Via(me, at)), 0.3f, dt, false); Hold(InputActions.Sprint, true); }
+            return true;
+        }
+        if ((_spineNote -= dt) <= 0f) { _spineNote = 10f; Note($"  road {r.Seconds:0}s: {r.Through} in, {r.Lost} lost, carts at {string.Join(" ", r.Carts.Where(x => !x.Done).Select(x => $"{x.Z:0}({x.Hits:0})"))}; me {me.Snapped(0.1f)} hp {p.Health.Current:0}; bells {string.Join(" ", r.Ringers.Where(x => Alive(x.Body)).Select(x => $"{r.ToLocal(x.Body.GlobalPosition).Z:0}{(SpineRoad.Rings(x) ? "*" : "")}"))}; flock {r.Flock.Count(b => Alive(b.E))} fed {r.FedCount}; hulk {string.Join(" ", r.Ringers.Where(x => x.Hulk != null).Select(x => Alive(x.Hulk) ? $"{r.ToLocal(x.Hulk.GlobalPosition).Z:0} loose={x.Hulk.Unleashed} still={x.Hulk.FrozenByDirector} hp {x.Hulk.Health.Current:0}" : "dead"))}"); }
+        if (r.SnowComing && Mathf.Abs(me.Z - SpineRoad.NarrowsZ) < 7f) return Go(new Vector3(0f, 0f, SpineRoad.NarrowsZ - 9f), 0.6f, "");
+        if (r.Left == 0) return Go(SpineRoad.HomeAt, 0.6f, "");
+        // somebody with its teeth in the player comes first
+        if (foes.Any(e => e.GlobalPosition.DistanceTo(p.GlobalPosition) < 3f && e.Errand == null)) { Hold(InputActions.Use, false); return false; }
+        if (SpineWay == "shut") return Go(SpineRoad.WinchAt + new Vector3(1.5f, 0f, 0f), 0.7f, "drop");
+        if (SpineWay == "fodder" && r.Sledges.FirstOrDefault(f => !f.Open) is { } hay) return Go(hay.At + new Vector3(-Mathf.Sign(hay.At.X) * 1.7f, 0f, 0f), 0.8f, "open");
+        if (SpineWay == "snow" && !r.SnowDown)
+        {
+            var by = SpineRoad.PropAt + new Vector3(2.2f, 0f, 0f);   // the prop from the road's side, then out from under it
+            int under = r.Flock.Select(b => b.E).Concat(r.Ringers.SelectMany(x => new[] { x.Body, x.Hulk })).Count(e => Alive(e) && Mathf.Abs(r.ToLocal(e.GlobalPosition).Z - SpineRoad.NarrowsZ) < 4f);
+            return Go(by, 0.7f, (under >= 2 || r.Ringers.Any(x => Alive(x.Body) && Mathf.Abs(r.ToLocal(x.Body.GlobalPosition).Z - SpineRoad.NarrowsZ) < 4f)) && !r.Carts.Any(x => !x.Done && Mathf.Abs(x.Z - SpineRoad.NarrowsZ) < 5f) ? "prop" : "");
+        }
+        Hold(InputActions.Use, false);
+        if (SpineWay != "stand") foes = foes.OrderBy(e => r.Ringers.Any(x => x.Body == e && SpineRoad.Rings(x)) ? 0 : 1).ToList();
+        else foes = foes.Where(e => r.ToLocal(e.GlobalPosition).Z < 40f).ToList();
+        if (foes.Count > 0 && r.ToLocal(foes[0].GlobalPosition) is var goal && (goal - me).Length() > 8f) return Go(goal with { Y = 0f }, 2f, "");
+        return foes.Count == 0 && Go(SpineRoad.HoldAt + new Vector3(0f, 0f, 12f), 1f, "");
     }
 
     BreakIn _backing; int _backDeaths; readonly Dictionary<string, int> _backs = new();
@@ -344,6 +378,12 @@ public sealed partial class FightBot
     static List<Vector3> StreetPath(Vector3 from, Vector3 to)
     {
         var l = new List<Vector3>();
+        if (WorldHome.Kit is { } hk && hk.CitadelRoadTop != Vector3.Zero && (from.Y > hk.CityCentre.Y + 25f) != (to.Y > hk.CityCentre.Y + 25f))
+        {   // 12/30: the Citadel stands on its hill, and one road climbs it
+            var road = new List<Vector3> { hk.CitadelRoadFoot - hk.CitadelRoadOnward * 6f, hk.CitadelRoadFoot, hk.CitadelRoadTop, hk.CitadelRoadTop + hk.CitadelRoadOnward * Remiris.Shared.Constants.WorldCitadelRoadHalf };
+            if (to.Y > from.Y) { l = StreetPath(from, road[0]); l.AddRange(road.Skip(1)); l.Add(to); return l; }
+            road.Reverse(); l.AddRange(road); l.AddRange(StreetPath(road[^1], to)); return l;
+        }
         foreach (var corner in StreetWay(from, to))
             foreach (var q in RoundBuilding(from, corner)) { l.AddRange(RoundBlocks(from, q)); from = q; }
         return l;

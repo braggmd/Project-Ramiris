@@ -989,8 +989,6 @@ public static class Constants
     public const float CampaignCascadeSeconds = 75f;    // PROTOTYPE [GUESS]. Act 1 Second Cascade: hold the plaza this long.
     public const float CampaignWaveEvery = 2.5f;        // PROTOTYPE [GUESS]. Seconds between spawns in a wave.
     public const int CampaignWaveCap = 8;               // PROTOTYPE [GUESS]. Most enemies alive at once in a wave.
-    public const float CampaignDefendSeconds = 90f;     // PROTOTYPE [GUESS]. Act 2 assault: hold the gate this long.
-    public const float CampaignGateHitPerBeast = 12f;   // PROTOTYPE [GUESS]. Gate % lost per beast that reaches it.
     public const float CampaignThrallHit = 14f;         // PROTOTYPE [GUESS]. A Thrall lunge on the adult player (Thralls were kid-only).
     public const float CampaignHulkHit = 45f;           // PROTOTYPE [GUESS]. A Hulk slam on the adult player.
     public const float CampaignPriestHealthMult = 3f;   // PROTOTYPE [GUESS]. Priests are cultists with this much more health.
@@ -1217,6 +1215,8 @@ public static class Constants
     public const float FoeThrumShove = 12f;            // PROTOTYPE [GUESS]
     public const float FoeWetTime = 8f;                // PROTOTYPE [GUESS]
     public const float FoeAquaHealShare = 0.12f;       // PROTOTYPE [GUESS]: share of max health an Aqua cast gives back to each ally
+    public const float FoeRankCastFirst = 0.8f, FoeRankCastGap = 1.6f, FoeRankCastStandOff = 7f;   // PROTOTYPE s: an encounter's casters open one after another (12/30)
+    public const float RimebackFrostPosture = 0.5f;    // PROTOTYPE x posture into a frosted Rimeback's front, when it has a bar (12/30)
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----
@@ -1479,6 +1479,23 @@ public static class Constants
     public const float PaviserHoldRadius = 4f;           // PROTOTYPE m: it never strays further than this from its post
     public const float KorrundLastBlow = 0.7f;           // PROTOTYPE: Korrund's blows in his only duel (enc_2_11), a share of a Paviser's
     public const float KorrundLastHealth = 0.8f;         // PROTOTYPE: and his health there
+
+    // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
+    public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once
+    public const float SpineCartHits = 100f, SpineCartEvery = 14f, SpineCartPace = 1.9f;   // PROTOTYPE a cart's strength, s between carts, m/s
+    public const float SpineBite = 5f, SpineBiteReach = 3f;              // PROTOTYPE a beast at a cart: strength taken a second, m
+    public const float SpineEarshot = 17f, SpineBellEvery = 2.2f;        // PROTOTYPE m the bell carries, s between strokes
+    public const float SpineRingerPace = 1.5f, SpineRingerNotice = 6f;   // PROTOTYPE m/s up the road; m at which it turns on the player
+    public const float SpineRingerAt = 10f, SpineSecondAt = 44f;         // PROTOTYPE s: when each Warden comes round the bend
+    public const float SpineRingerHealth = 0.8f, SpineRingerBlow = 0.6f, SpineHulkHealth = 0.7f, SpineHulkBlow = 0.6f, SpineBeastHealth = 0.6f, SpineBeastBlow = 0.5f;   // PROTOTYPE shares: this fight is about the road
+    public const float SpineRouseSeconds = 7f, SpineBeastPace = 0.8f;    // PROTOTYPE s a struck beast forgets the bell; its run to a cart, a share of its chase
+    public const float SpineFodderScent = 60f, SpineEatReach = 3f, SpineFodderHold = 1.2f;   // PROTOTYPE
+    public const float SpineThawSeconds = 45f, SpineThawByHand = 8f, SpineDropHold = 1.5f;   // PROTOTYPE the winch: s to thaw, how much faster by hand, s to let it go
+    public const float SpinePropHold = 1.2f, SpineSnowDelay = 1.6f, SpineSnowHalf = 5f, SpineSnowHurt = 400f, SpineSnowSelf = 35f;   // PROTOTYPE the shelf over the narrows
+    public const float SpinePikeReach = 5f, SpinePikeHurt = 25f, SpineSafeZ = 7f;            // PROTOTYPE the Guard's pikes: m out from the gate, hurt a second; carts nearer than this are home
+    public const float SpineFireLight = 2.2f;
+    public const int SpineFedCounts = 4;                                 // PROTOTYPE beasts fed before people talk of it
+    public static readonly (float At, int Count)[] SpineWaves = { (3f, 2), (14f, 3), (30f, 2), (46f, 3), (60f, 2), (72f, 2) };   // PROTOTYPE
     public const float PaviserOrderFirst = 1.5f;           // PROTOTYPE s: its first order to a chained Hulk
     public const float PaviserOrderGap = 8f;             // PROTOTYPE s: between orders
     public const float HeraldCallFirst = 4f;             // PROTOTYPE s: its first horn call after it engages

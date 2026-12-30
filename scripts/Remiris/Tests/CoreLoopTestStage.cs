@@ -93,6 +93,37 @@ public partial class CoreLoopTest
             $"defs={string.Join(",", defs)} waits={waits} second={second} outcome={st.Outcome}", "stage");
         await Done();
 
+        // ---- 12/30 the temple stair: its elites come in turns, each pair to an empty stair
+        st = EncounterStage.Begin(_main, "enc_5_01", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var turns = new List<int> { st.Spawned.Count };
+        var firstWave = st.Spawned.ToList();
+        Kill(firstWave.Skip(1)); await Frames(8); Hold();
+        bool stairWaits = st.WavesSpawned == 1;   // one foe standing: nobody joins it
+        Kill(firstWave.Take(1)); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
+        Kill(st.Spawned.Where(e => !e.Health.IsDead).ToList()); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
+        Check(stairWaits && string.Join(",", turns) == "7,9,11" && st.Bosses.Count == 2, "stage enc_5_01: the temple stair's Wardens and Hulks each wait for an empty stair",
+            $"waits={stairWaits} turns={string.Join(",", turns)} bosses={st.Bosses.Count}", "stage");
+        int lastTurn = st.Turn;
+        await Done();
+        st = EncounterStage.BeginAt(_main, Encounters.Get("enc_5_01"), home + new Vector3(0f, 0f, -4f), P, lastTurn);
+        await Frames(3); Hold();
+        bool onlyHulks = lastTurn == 2 && st.Spawned.Count == 2 && st.Bosses.Count == 2;
+        Kill(st.Spawned); for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        Check(onlyHulks && st.Outcome == "won", "stage enc_5_01: a defeat at the Hulks is taken up again at the Hulks", $"turn={lastTurn} foes={st.Spawned.Count} outcome={st.Outcome}", "stage");
+        await Done();
+
+        // ---- 12/30 the Reader's adepts: they cast, one after another, and keep their distance; the cultists do not
+        st = EncounterStage.Begin(_main, "enc_3_08_reader", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var casters = st.Spawned.Select(e => e.GetNodeOrNull<EnemyCaster>("EnemyCaster")).Where(c => c != null).ToList();
+        bool apart = casters.Select(c => c.Cooldown).Zip(casters.Skip(1).Select(c => c.Cooldown)).All(x => x.Second > x.First + 1f);
+        bool far = st.Spawned.All(e => e.StandOff > 0f == (e.Tag == "adept"));
+        bool trail = Campaign.HuntLines("ruhl").SelectMany(w => w).Count(f => f.CastPower == "volt") > 0;
+        Check(casters.Count == 3 && casters.All(c => c.Power == Remiris.Shared.Polarity.Electrostatic) && apart && far && trail, "stage enc_3_08_reader: three adepts cast Volt one after another from behind their cultists, on the hunt's trail too",
+            $"casters={casters.Count} apart={apart} far={far} trail={trail}", "stage");
+        await Done();
+
         // ---- spar (enc_1_09): break the partner's guard or wear it down; under 15% the player yields, unhurt beyond that
         st = EncounterStage.Begin(_main, "enc_1_09", home + new Vector3(0f, 0f, -3f), P);
         await Frames(3); Hold();

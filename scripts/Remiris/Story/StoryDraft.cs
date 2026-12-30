@@ -133,6 +133,7 @@ public static class StoryDraft
         ["slice.end_sworn"] = new("Sworn", "The side door shuts behind you without a sound. The city is asleep under the hill, and not one lamp down there knows your name. You are its business now, and it is yours. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
+        ["slice.end_spine"] = new("The Spine Gate", "Snow is already filling the ruts on the road. Up on the wall they have stopped counting, and people are carrying sacks in out of the cold. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
@@ -307,6 +308,16 @@ public static class StoryDraft
     public const string SleeperWoke = "It's awake, and it remembers who put it in there. Don't be the closest one.";
     public const string SleeperTurned = "The chalked one is awake. It walks past the keepers as if they weren't there.";
     public const string SleeperDown = "The frost takes hold. It folds up where it stands and goes back to sleep.";
+    // 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
+    public const string SpineGoal = "Get the carts through the gate", SpineCount = "{0} in, {1} on the road", SpineInside = "That was the last cart. Get inside the gate";
+    public const string SpineBell = "A bell rings down the road, slow and even. Every beast that can hear it turns towards the carts.";
+    public const string SpineHulk = "The bell stops, and the Hulk's chain goes slack. It turns on whatever is nearest.";
+    public const string SpineCartLost = "A cart goes over. The people beside it are stone before they hit the snow.";
+    public const string SpineLastIn = "Nobody else is coming up the road. The people at the winch are waiting for you.";
+    public const string SpineThaw = "Beat the ice off the winch", SpineDrop = "Drop the gate", SpineDropEarly = "Drop the gate on the carts still outside";
+    public const string SpineProp = "Knock the prop out from under the snow", SpineSnow = "The prop goes, and the whole shelf over the narrows starts to move.";
+    public const string SpineFodder = "Cut the fodder open", SpineFodderOpen = "Hay spills across the snow. Any beast that can't hear the bell lifts its head.";
+    public static string SpineCartIn(int n, int all) => n == all ? "The last cart rolls in under the gate. Every one of them made it." : n == 1 ? "The first cart rolls in under the gate." : $"Another cart rolls in under the gate. That makes {n}.";
     public const string ColdWade = "Wade is standing on top of the hill. He looks at who you have with you, and then he turns his back so he won't have seen it.";
     public static string ColdLeft(int open) => "Go past the Veinworks to the hill with the cold door, and get them out.";
     public static string ColdWon => (Flag("origin.family") ? "Your parent" : "The one who raised you")

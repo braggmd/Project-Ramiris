@@ -76,7 +76,7 @@ public static class StoryAwareness
     /// <summary>Each frame of a hot fight (Campaign._Process). A player far off or hidden is not given away.</summary>
     public static void Tick(IEnumerable<EnemyAI> foes, PlayerController p, float d)
     {
-        var up = foes.Where(e => Up(e) && !e.Dormant && e.Tag != "gate").ToList();
+        var up = foes.Where(e => Up(e) && !e.Dormant && !e.HasMeta("spine")).ToList();
         if (up.Count == 0) return;
         if (up.FirstOrDefault(e => e.Hunting && e.Sense.SinceSeen < 0.5f) is { } eyes) _lastSeen = eyes.Sense.LastKnown;
         if (up.Any(e => e.Hunting)) { Quiet = 0f; _lead = Constants.LostLeadEvery; return; }

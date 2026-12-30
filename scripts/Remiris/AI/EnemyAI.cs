@@ -772,7 +772,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 {   // v5.3: the Thrall lunges (0.35 s telegraph) instead of an instant "caught"
                     if (!Blind && dist <= StealthTuning.ThrallAttackReach + Def.Radius + (pull ? 0.45f : 0f) && Target.Catchable && (Sense.Sees && !Target.Hidden || pull) && TakeAttackToken()) Enter(AiState.Windup);   // v5.6: one attacker at a time (token); pull-out: claws reach under the counter / lip
                 }
-                else if (dist <= Def.EngageRange && Sense.Sees) Enter(AiState.Circle);
+                else if (dist <= EngageNow && Sense.Sees) Enter(AiState.Circle);
                 break;
             case AiState.GiveUp:
                 if (Loop.Count > 0) MoveTo(Loop[_wp], Def.PatrolSpeed * sf);
@@ -785,11 +785,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     var tp = Target.Body.GlobalPosition; var to = Flat(tp - GlobalPosition); float r = to.Length();
                     FaceTo(tp, d);
                     var tangent = new Vector3(-to.Z, 0, to.X).Normalized() * FlankTangent(tp);   // v9: spread round the target
-                    var radial = r > 0.01f ? to / r * (r - Def.CircleRadius) : Vector3.Zero;
+                    if (StandsCasting) { _desired = Vector3.Zero; break; }   // 12/30: it stands to cast
+                    var radial = r > 0.01f ? to / r * (r - (StandOff > 0f ? StandOff : Def.CircleRadius)) : Vector3.Zero;
                     _desired = (tangent * Def.CircleSpeed + radial * 2.0f).LimitLength(Def.ChaseSpeed) * sf;
                     _cooldown -= d;
                     if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
-                    else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
+                    else if (r > EngageNow + 3f) Enter(AiState.Chase);
                     else if (_cooldown <= 0f && TurnFree() || (!TakesTurns || AttackTickets.Fits(this)) && PunishOpening()) Enter(AiState.Approach);
                     break;
                 }

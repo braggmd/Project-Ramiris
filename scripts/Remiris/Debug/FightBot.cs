@@ -88,7 +88,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
                 Campaign.QuestRoute = OS.GetCmdlineUserArgs().Contains("--slice-next") ? Campaign.SliceNextRoute : Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--spine-way=")) Active.SpineWay = b["--spine-way=".Length..]; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
@@ -189,7 +189,7 @@ public sealed partial class FightBot
 
         var foes = p.ChildMode || dead ? new List<EnemyAI>() : FoesOn(tree, p);
         // a story fight (any foes) that beat the bot this many times on the same objective: record it and move on
-        string obj = System.Text.RegularExpressions.Regex.Replace(c.Objective ?? "", @"\s*\(\d+ left\)", "");
+        string obj = System.Text.RegularExpressions.Regex.Replace(c.Objective ?? "", @"\s*\(\d+ left\)| · .*", "");
         if (obj != _deathObj) { _deathObj = obj; _deathsAtObj = Deaths; }
         if (UntilFlag.Length > 0 && foes.Count > 0 && !foes.Any(Boss) && Deaths - _deathsAtObj >= Constants.FightBotBossLives)
         {
@@ -204,6 +204,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
+        if (!dead && !p.IsStone && !p.Downed && SpineWalk(c, p, ref foes, dt)) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;
@@ -363,6 +364,17 @@ public sealed partial class FightBot
                          .OrderBy(e => e.WindupLen - e.StateTime).FirstOrDefault();
         Hold(InputActions.Context, false);
         if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); Hold(_dodgeDir, false); } return; }
+        // 12/30: a foe's cast about to land where the player stands: out of the ring (a misread one is stood in)
+        foreach (var c in EnemyCaster.All)
+        {
+            if (!c.Casting || c.WindupLeft > Constants.FightBotDodgeLead || c.GetParent() is not EnemyAI ce || (p.GlobalPosition - (EnemyCaster.AroundCaster(c.Power) ? ce.GlobalPosition : c.Mark)) .Length() > c.Radius) continue;
+            if (_castSeen.TryGetValue(c.GetInstanceId(), out var cn) && cn == c.Casts) continue;
+            _castSeen[c.GetInstanceId()] = c.Casts;
+            if (_rng.Randf() > Skill) { Missed++; continue; }
+            Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+            _dodgeDir = InputActions.MoveBack; Hold(_dodgeDir, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++;
+            return;
+        }
         if (BruteTick(p, foes, dt)) { _stuckT = 0f; return; }   // a Hulk: its hand, its back (FightBotFoes.cs)
         if (threat != null && (!_answered.TryGetValue(threat.GetInstanceId(), out var w) || w != threat.Windups))
         {
@@ -409,11 +421,12 @@ public sealed partial class FightBot
         _brazier = null;
         // lock on to the nearest foe and close in
         if (p.Lock != null && p.Lock.Target != target) { p.Lock.Targets.Clear(); p.Lock.Targets.Add(target); }
-        if (target.Rank == WardenRank.Paviser && !target.PostureBroken && target.State is not (AiState.Stunned or AiState.Recover) && RoundTheWall(p, target, dt)) return;
+        if ((target.Rank == WardenRank.Paviser || BeastTribe.Of(target)?.Tribe == Tribe.Rimeback) && !target.PostureBroken && target.State is not (AiState.Stunned or AiState.Recover) && RoundTheWall(p, target, dt)) return;
         Steer(p, target.GlobalPosition, Constants.FightBotStrikeRange + target.Def.Radius, dt);
     }
 
     /// <summary>12/30: a pavise eats what lands on its front, so a player who reads it walks round to the open side (skill = how often).</summary>
+    readonly Dictionary<ulong, int> _castSeen = new();
     float _wallT; bool _wallRead; float _wallSide = 1f;
     bool RoundTheWall(PlayerController p, EnemyAI foe, float dt)
     {

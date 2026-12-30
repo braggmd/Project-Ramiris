@@ -211,7 +211,7 @@ public partial class EnemyAI
                 if (_bruteT <= 0f)
                 {
                     BruteTellOff();
-                    if (dist <= Constants.BruteStampRadius) { BruteHits++; Target.TakeHit(Constants.BruteStampDamage, to.Normalized() * 6f + Vector3.Up * 4f, this); }
+                    if (dist <= Constants.BruteStampRadius) { BruteHits++; Target.TakeHit(Constants.BruteStampDamage * BlowScale, to.Normalized() * 6f + Vector3.Up * 4f, this); }
                     Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
                 }
                 break;
@@ -254,7 +254,7 @@ public partial class EnemyAI
                 if (!_bruteHitDone && dist <= Def.Radius + 0.9f && _chargeDir.Dot(to.Normalized()) > 0.2f)
                 {
                     _bruteHitDone = true; BruteHits++;
-                    Target.TakeHit(Constants.BruteChargeDamage, _chargeDir * Constants.BruteChargeKnock + Vector3.Up * 3f, this);
+                    Target.TakeHit(Constants.BruteChargeDamage * BlowScale, _chargeDir * Constants.BruteChargeKnock + Vector3.Up * 3f, this);
                 }
                 if (_bruteT <= 0f) { Brute = BrutePhase.Winded; _bruteT = Constants.BruteWindedSeconds; BossPeril = Peril.None; _desired = Vector3.Zero; }
                 break;
@@ -285,7 +285,7 @@ public partial class EnemyAI
                 {
                     Throws++; BruteHits++;
                     BossPeril = Peril.Grab;
-                    Target.TakeHit(Constants.HulkThrowDamage, to.Normalized() * Constants.HulkThrowKnock + Vector3.Up * 6f, this);
+                    Target.TakeHit(Constants.HulkThrowDamage * BlowScale, to.Normalized() * Constants.HulkThrowKnock + Vector3.Up * 6f, this);
                     BossPeril = Peril.None;
                     Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
                 }
@@ -298,7 +298,7 @@ public partial class EnemyAI
                     BruteHits++;
                     bool guarded = pl != null && pl.IsBlocking;
                     BossPeril = Peril.Grab;
-                    Target.TakeHit(Constants.HulkSnapDamage, to.Normalized() * 4f, this);
+                    Target.TakeHit(Constants.HulkSnapDamage * BlowScale, to.Normalized() * 4f, this);
                     BossPeril = Peril.None;
                     if (guarded && pl != null) { GuardsBroken++; pl.BreakGuard(); }   // it crushes any guard
                     Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
@@ -309,7 +309,7 @@ public partial class EnemyAI
                 if (inFront && !dodged)
                 {
                     Bashes++; BruteHits++;
-                    Target.TakeHit(Constants.HulkBashDamage, to.Normalized() * Constants.HulkBashKnock + Vector3.Up * 2f, this);
+                    Target.TakeHit(Constants.HulkBashDamage * BlowScale, to.Normalized() * Constants.HulkBashKnock + Vector3.Up * 2f, this);
                     if (pl != null && !pl.IsBlocking) pl.Stagger(0.5f, Vector3.Zero);
                 }
                 Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover * 0.7f;
@@ -329,7 +329,7 @@ public partial class EnemyAI
         bool invuln = pl != null && pl.Invulnerable;
         if (invuln) { Target.TakeHit(0f, Vector3.Zero, this); return false; }
         bool blocked = pl != null && pl.IsBlocking && !pl.ParryReady;
-        Target.TakeHit(Constants.BruteSmashDamage, to.Normalized() * Constants.BruteSmashKnock + Vector3.Up * 2f, this);
+        Target.TakeHit(Constants.BruteSmashDamage * BlowScale, to.Normalized() * Constants.BruteSmashKnock + Vector3.Up * 2f, this);
         _blockedSwings = blocked ? _blockedSwings + 1 : 0;
         if (blocked && _blockedSwings >= 2 && pl != null) { _blockedSwings = 0; GuardsBroken++; pl.BreakGuard(); }
         return true;

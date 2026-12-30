@@ -28,6 +28,8 @@ public static class Encounters
         /// <summary>12/04: the fixed ward this foe wears ("ward": a power, internal or shown name; "" = none). The stage
         /// attaches it (<see cref="Remiris.Systems.BountyStage"/>; labyrinth Provings use it to teach a power in a fight).</summary>
         public string WardPower { get; init; } = "";
+        /// <summary>12/30: the power this foe casts at the player ("casts": a power; "" = none; AI/EnemyCaster).</summary>
+        public string CastPower { get; init; } = "";
     }
     public sealed record Wave(List<Foe> Foes, string When, string Note);
     public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
@@ -80,7 +82,8 @@ public static class Encounters
                 foreach (var f in fs.EnumerateArray())
                 {
                     int n = f.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 1;
-                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note")) { WardPower = Str(f, "ward") };
+                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note")) { WardPower = Str(f, "ward"), CastPower = Str(f, "casts") };
+                    if (foe.CastPower.Length > 0 && !Remiris.Shared.Elements.TryParse(foe.CastPower, out _)) errors.Add($"{where} wave {i}: casts \"{foe.CastPower}\" is not a power");
                     if (foe.WardPower.Length > 0 && !Remiris.Shared.Elements.TryParse(foe.WardPower, out _)) errors.Add($"{where} wave {i}: ward \"{foe.WardPower}\" is not a power");
                     if (!KnownKind(foe.Kind)) errors.Add($"{where} wave {i}: foe kind \"{foe.Kind}\" is not in EnemyDefs or the planned list");
                     if (n < 1 || n > 40) errors.Add($"{where} wave {i}: count {n} is out of 1 to 40");

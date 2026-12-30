@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: "casts" added here by hand.
 {
   "id": "enc_3_08_reader",
   "draft": true,
@@ -14,7 +14,12 @@
     {
       "foes": [
         {
+          "kind": "cultist",
+          "count": 3
+        },
+        {
           "kind": "cult_adept",
+          "casts": "volt",
           "count": 3
         }
       ]

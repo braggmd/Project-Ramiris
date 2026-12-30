@@ -101,7 +101,13 @@ public partial class EncounterStage : Node
         return d == null ? null : Begin(root, d, centre, p);
     }
 
-    /// <summary>The fight's group stands watch at <paramref name="camp"/> and does not know the player is near.</summary>
+    /// <summary>12/30: a fight taken up again at one of its elite turns (<see cref="Turn"/>).</summary>
+    public static EncounterStage BeginAt(Node root, Encounters.Def d, Vector3 centre, PlayerController p, int turn) => Begin(root, d, centre, p, false, null, turn);
+    /// <summary>12/30: the last wave that waited for an empty field and got one. A defeat after it is taken up again from there
+    /// (<see cref="BeginAt"/>), not from the first wave. 0 = none, or a captain's duel, which is always fought whole.</summary>
+    public int Turn { get; private set; }
+
+    /// <summary>The fight's group stands watch and does not know the player is near.</summary>
     public static EncounterStage BeginWatch(Node root, Encounters.Def d, Vector3 camp, PlayerController p, Vector3? slip = null) => Begin(root, d, camp, p, true, slip);
 
     /// <summary>A bounty or roadside fight: its foes are unwarned when the player is still far enough off to choose.</summary>
@@ -113,13 +119,14 @@ public partial class EncounterStage : Node
         return Begin(root, d, at, p, far && StoryAwareness.Watches(d));
     }
 
-    public static EncounterStage Begin(Node root, Encounters.Def d, Vector3 centre, PlayerController p, bool watch = false, Vector3? slip = null)
+    public static EncounterStage Begin(Node root, Encounters.Def d, Vector3 centre, PlayerController p, bool watch = false, Vector3? slip = null, int turn = 0)
     {
         var s = new EncounterStage { Name = "Encounter_" + d.Id, Def = d, _p = p, _centre = centre, Watching = watch, Hot = !watch, Slip = slip };
         root.AddChild(s);
         Remiris.AI.AiNav.EnsureAround(s, centre);   // v9 AI r10: a navigation mesh round the fight (off the main thread)
         var waves = Encounters.Plan(d.Id);
-        foreach (var w in waves) s._pending.Add((w, false));
+        s.Turn = turn < waves.Count ? turn : 0;
+        foreach (var w in waves) s._pending.Add((w, s._pending.Count < s.Turn));
         OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
         if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
         s.SpawnNext(force: true);
@@ -220,6 +227,7 @@ public partial class EncounterStage : Node
                 if (!force && live > 0) return;
                 SpawnWave(w, null);
                 _pending[i] = (w, true);
+                if (Captain == null) Turn = i;
                 return;
             }
             if (w.When.Length > 0 && Encounters.IsCue(w.When) && !_cues.Contains(w.When)) continue;
@@ -254,6 +262,7 @@ public partial class EncounterStage : Node
                 if (f.ChainedTo.Length > 0) Chain(e, f.ChainedTo);
                 if (WardOf?.Invoke(f) is Polarity wp) EnemyWard.Attach(e, wp, 2);   // a ward named in the encounter file (quests thread: Provings, bounties)
                 else if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
+                EnemyCaster.AttachRank(e, f.CastPower, k);
                 if (Hot) Engage(e); else Watch(e, n, total);
             }
         // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)

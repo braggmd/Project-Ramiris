@@ -190,6 +190,16 @@ public partial class BeastTribe : Node
         }
     }
 
+    /// <summary>12/30: a Rimeback's frosted front shrugs blows off: they hurt a little and never stop it. Its back, its
+    /// flanks and a melted front stop it like any other foe.</summary>
+    public bool FrostHolds(Node3D src)
+    {
+        if (Tribe != Tribe.Rimeback || MeltedT > 0f || SideOf(src) != 1) return false;
+        if (_frostSaidT <= 0f) { _frostSaidT = 4f; Popup("FROST HOLDS", Polarity.Kinetic); }
+        return true;
+    }
+    float _frostSaidT;
+
     float WeakMult() => Tribe switch
     {
         Tribe.Hollowhorn => _e.Host.Has(StatusIds.Chilled) || _e.Host.Has(StatusIds.Frozen) ? Constants.TribeWeakMult : 1f,
@@ -226,6 +236,7 @@ public partial class BeastTribe : Node
     {
         float d = (float)delta;
         if (_e == null || !IsInstanceValid(_e) || _e.State == AiState.Dead) return;
+        if (_frostSaidT > 0f) _frostSaidT -= d;
         var s = _e.State; string mv = _e.CurMove?.Id ?? "";
         var look = Look;
         if (look != _initLook) { _initLook = look; if (look != null) Remiris.Art.BeastLook.Init(look); _shownMelt = false; _dryShown = false; }

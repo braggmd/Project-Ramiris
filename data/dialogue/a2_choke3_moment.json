@@ -14,7 +14,7 @@
     {
       "id": "gate",
       "who": "{speaker}",
-      "line": "Civilians are still coming up the road from the Reach. The Beasts are right behind them, and the gate winch is frozen half open.",
+      "line": "Civilians are still coming up the road from the Reach. The Beasts are right behind them, and the gate winch is frozen half open. Two sledges of fodder got left on the verge.",
       "options": [
         {
           "text": "Hold the line and cover the evacuation. Everyone comes through.",
@@ -55,17 +55,17 @@
     {
       "id": "cover",
       "who": "Narration",
-      "line": "The last cart rolls through with a child asleep on the sacks. The gate holds."
+      "line": "The Guard sets its pikes in the gate, and somebody starts beating the ice off the winch. The first cart is a long way down the road."
     },
     {
       "id": "charge",
       "who": "Narration",
-      "line": "The flock breaks against you and scatters into the snow. The gate holds."
+      "line": "You go out under the gate at a run. Somewhere past the narrows a bell loses its beat, and then it finds it again."
     },
     {
       "id": "close",
       "who": "Narration",
-      "line": "The gate holds. The road outside goes quiet, and nobody on the wall says anything for a long time."
+      "line": "The ice is off the winch before you reach it. Nobody else puts a hand on it. They leave that to you."
     }
   ]
 }

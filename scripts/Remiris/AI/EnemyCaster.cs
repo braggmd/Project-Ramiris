@@ -37,7 +37,9 @@ public partial class EnemyCaster : Node
     public float? DebugHoldAt;
     public static readonly List<EnemyCaster> All = new();
 
-    EnemyAI _e;
+    EnemyAI _e; bool _rank;
+    /// <summary>It stands still while it casts (rank-and-file casters only; a priest walks and casts).</summary>
+    public bool Rooted => _rank && Casting;
     Node3D _ring, _fill, _orb;
 
     public static bool AroundCaster(Polarity p) => p is Polarity.Resonant or Polarity.Gravitational or Polarity.Aqua;
@@ -57,6 +59,17 @@ public partial class EnemyCaster : Node
         if (have != null) { have.Power = power; have.Strength = strength; return have; }
         var c = new EnemyCaster { Name = "EnemyCaster", Power = power, Strength = strength, _e = e, Cooldown = Constants.FoeCastFirstDelay };
         e.AddChild(c);
+        return c;
+    }
+
+    /// <summary>12/30: a rank-and-file caster from an encounter file ("casts"). The nth of its group waits a beat longer, so
+    /// their rings come one after another.</summary>
+    public static EnemyCaster AttachRank(EnemyAI e, string power, int nth)
+    {
+        if (power.Length == 0 || !Elements.TryParse(power, out var pol)) return null;
+        var c = Attach(e, pol, Constants.FoeAdeptStrength);
+        c._rank = true; e.StandOff = Constants.FoeRankCastStandOff;
+        c.Cooldown = Constants.FoeRankCastFirst + nth * Constants.FoeRankCastGap;
         return c;
     }
 

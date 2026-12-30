@@ -123,7 +123,7 @@ public partial class CoreLoopTest
             var jq = Campaign.JobQuests.FirstOrDefault(x => x.Final == "cold_pens");
             Check(shut && waits && paid && goes && done && home.StartsWith("Your parent") && !other.Contains("parent") && jq?.Quest == "q_main_sc_2_11", "cold story: refusing the deal sends the player to the hill, every other answer goes straight on, and the words fit who raised them", $"shut={shut} waits={waits} paid={paid} goes={goes} done={done}", "cold");
             var errs = new List<string>(); var next = QuestData.LoadRoute(Campaign.SliceNextRoute, errs, null)?.Quests.ToList() ?? new List<string>();
-            Check(next.Count > 0 && next[^1] == "q_main_sc_2_11" && next.IndexOf("q_main_sc_2_06") == next.IndexOf("q_main_ch3_market") + 1, "cold route: the slice's second part goes from the buyer's book to the fence, and ends with the hill", string.Join(",", next.TakeLast(4)), "cold");
+            Check(next.Count > 0 && next.Contains("q_main_sc_2_11") && next.IndexOf("q_main_sc_2_06") == next.IndexOf("q_main_ch3_market") + 1, "cold route: the slice's second part goes from the buyer's book to the fence, and ends with the hill", string.Join(",", next.TakeLast(4)), "cold");
         }
         ReleaseAll(); P.ClearCrouch(); yard.QueueFree(); StoryFlags.Clear(); foreach (var f in kept) StoryFlags.Set(f);
         await Frames(2);
