@@ -20,7 +20,8 @@ public partial class StreetCrowd : Node3D
     public const int KindsMax = 12;       // PROTOTYPE: person-kinds in one street (one draw each, plus shadows)
     public const int WalkFrames = 16, RunFrames = 12, IdleFrames = 24;
     const int StepsPerFrame = 10;         // rig poses baked per drawn frame while a kind is being made
-    public const float NearReach = 13f;   // PROTOTYPE m from the camera: whole mesh inside, the lighter one past it
+    public const int NearKinds = 5;       // PROTOTYPE: kinds drawn whole at once (a second draw for each)
+    public const float NearReach = 10f;   // PROTOTYPE m from the camera: whole mesh inside, the lighter one past it
     const float RunSpeed = 2.8f;          // rig m/s the run is baked at (the NPC gait's full sprint)
 
     /// <summary>Real bodies in the street (off with --old-folk or --peg-crowd: the capsules).</summary>
@@ -106,6 +107,7 @@ public partial class StreetCrowd : Node3D
     public readonly List<Kind> Kinds = new();
     readonly Dictionary<(Kind, bool near), MultiMeshInstance3D> _draw = new();
     readonly Dictionary<(Kind, bool near), int> _n = new();
+    readonly HashSet<Kind> _near = new(), _nearNow = new();   // who holds a place among the whole ones, and who used it this frame
     Vector3 _cam; bool _hasCam;
     int _cap;
 
@@ -160,6 +162,8 @@ public partial class StreetCrowd : Node3D
     {
         if (w.Kind is not { Ready: true } k) return;
         bool near = _hasCam && _cam.DistanceSquaredTo(at) < NearReach * NearReach;
+        if (near && !_near.Contains(k)) { if (_near.Count >= NearKinds) near = false; else _near.Add(k); }
+        if (near) _nearNow.Add(k);
         int i = _n.GetValueOrDefault((k, near));
         if (i >= _cap) return;
         if (!_draw.TryGetValue((k, near), out var mi))
@@ -177,6 +181,7 @@ public partial class StreetCrowd : Node3D
 
     public void End()
     {
+        _near.IntersectWith(_nearNow); _nearNow.Clear();
         foreach (var (k, mi) in _draw)
         {
             int n = _n.GetValueOrDefault(k);

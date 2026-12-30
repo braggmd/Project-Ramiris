@@ -99,7 +99,7 @@ public partial class CoreLoopTest
         for (int i = 0; i < 4000 && sc != null && sc.ReadyKinds < sc.Kinds.Count; i++) { life.Step(1f / 60f, 1); await Frames(1); }
         life.Step(0.05f, 1);
         int outNow = life.PassersOut + life.RegularsOut;
-        bool bodies = sc != null && sc.ReadyKinds == sc.Kinds.Count && sc.Kinds.Count >= 8 && sc.Shown == outNow && sc.Draws <= Remiris.Art.StreetCrowd.KindsMax * 2
+        bool bodies = sc != null && sc.ReadyKinds == sc.Kinds.Count && sc.Kinds.Count >= 8 && sc.Shown == outNow && sc.Draws <= Remiris.Art.StreetCrowd.KindsMax + Remiris.Art.StreetCrowd.NearKinds
                       && sc.Kinds.All(k => k.Far.SurfaceGetArrayIndexLen(0) < k.Mesh.SurfaceGetArrayIndexLen(0) * 0.5f)
                       && sc.Draws < outNow && life.Regulars.All(r => r.Body.GetChildCount() == 0) && sc.Kinds.All(k => k.Mesh?.GetSurfaceCount() == 1);
         Check(bodies, "city crowd: everyone in the street is a real townsperson, one draw a kind (two when one of that kind is close), with no capsule left",
