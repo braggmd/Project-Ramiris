@@ -180,7 +180,7 @@ public partial class CoreLoopTest
         await Until(() => war.Now == NightWatch.Doing.Stopping, 240);
         P.TeleportTo(k.CityCentre + new Vector3(0f, 0.4f, 60f), 0f);
         // stay within the patrol's keep: behind its back on the same street
-        P.TeleportTo(Lead().GlobalPosition - Lead().Forward * 45f + Vector3.Up * 0.2f, 0f);
+        P.TeleportTo(Lead().GlobalPosition - Lead().Forward * 75f + Vector3.Up * 0.2f, 0f);
         bool lost = await Until(() => w.Lost == 1, 1200);
         NightRules.Dawn(5); CityClock.StartOverride = 4 * 1440 + 23 * 60; bool third = NightRules.Knows(War, "slip");
         Check(lost && third, "nightwatch out of their sight for a few seconds and they have lost you; having seen you go, they walk with a third guard the next nights", $"lost={lost} third={third} now={war.Now}", "nightwatch");
@@ -216,6 +216,44 @@ public partial class CoreLoopTest
         Check(above && goes && there && waits && back && tired, "nightwatch they don't look up; one goes to a noise while the other waits, and after two for nothing in one night they stop going",
             $"above={above} goes={goes} there={there} waits={waits} back={back} tired={tired}", "nightwatch");
 
+        // ---- fair to somebody running (12/30, measured with Debug/NightBot): called from well off, with a moment to answer; feet behind them turn a head
+        await Out(); Beside(24f); await Frames(10);
+        float callAt = 0f, callT = 0f, stopT = 0f; int was0 = w.Stops;
+        for (int i = 0; i < 900 && w.Stops == was0; i++)
+        {
+            var lead = Lead(); var to = (lead.GlobalPosition - P.GlobalPosition) with { Y = 0f };
+            if (to.Length() > 1.5f) P.TeleportTo(P.GlobalPosition + to.Normalized() * 8f / 60f, 0f);   // a run, straight at them
+            await Frame();
+            if (war.Now == NightWatch.Doing.Stopping && callAt == 0f) { callAt = to.Length(); callT = i / 60f; }
+            stopT = i / 60f;
+        }
+        bool fair = callAt > 9f && w.Stops == was0 + 1 && stopT - callT >= Constants.NightGrace - 0.05f;
+        await Out(); P.TeleportTo(Lead().GlobalPosition - Lead().Forward * 7f + Vector3.Up * 0.2f, 0f); await Frames(30);
+        bool quiet = war.Now == NightWatch.Doing.Round;   // standing still behind them
+        Beside(0f); await Out(); P.TeleportTo(Lead().GlobalPosition - Lead().Forward * 7f + Vector3.Up * 0.2f, Mathf.Atan2(-Lead().Forward.X, -Lead().Forward.Z));
+        Input.ActionPress(InputActions.MoveForward); bool heard = await Until(() => war.Now == NightWatch.Doing.Looking && war.Steps || war.Now == NightWatch.Doing.Stopping, 90); Input.ActionRelease(InputActions.MoveForward);
+        // gone after the call: that was the warning
+        fresh(23f, 4); NightRules.Ran(); bool spent = NightRules.Stopped(War).What == NightRules.Stop.Fined; fresh(23f, 4);
+        Check(fair && quiet && heard && spent, "nightwatch somebody running at them is called from ten steps and more and has a moment before the hand on the shoulder; running feet behind them turn a head; getting away spends the night's warning",
+            $"fair={fair} call={callAt:0.0} m grace={stopT - callT:0.0} s quiet={quiet} heard={heard} spent={spent}", "nightwatch");
+
+        // ---- a lit lantern shows somebody crouched in the open; a stone from the heap by the bell holds both their eyes
+        await Out(); P.TeleportTo(Lead().GlobalPosition + Lead().Forward * 11f + Vector3.Up * 0.2f, 0f);
+        if (!P.CrouchLatched) { Input.ActionPress(InputActions.Duck); await Frames(6); Input.ActionRelease(InputActions.Duck); }
+        bool low = await Until(() => P.Movement.IsCrouching, 60);
+        bool shown = await Until(() => war.Sees, 40);
+        w.Snuff(war, war.Guards.First(x => x.Lamp != null)); await Frames(12); bool gone = !war.Sees;
+        P.ClearCrouch();
+        await Out(); var heap = w.Bells.Where(b => b.District == War && b.Heap != Vector3.Zero).OrderBy(b => b.At.DistanceTo(Lead().GlobalPosition)).First();
+        w.DebugFree(war); P.TeleportTo(heap.Heap + new Vector3(0.6f, 0.2f, 0f), 0f); await Until(() => heap.Stones.Count > 0, 90);
+        int lay = heap.Stones.Count, had0 = P.Rocks; bool took = P.TryPickUp() && P.Rocks == had0 + 1;
+        await Out(); P.TeleportTo(Lead().GlobalPosition - Lead().Forward * 8f + Vector3.Up * 0.2f, Mathf.Atan2(-Lead().Forward.X, -Lead().Forward.Z) + 1f);   // from behind them, past them to one side
+        war.NoiseWait = 0f; bool threw = P.ThrowRock(); bool drawn = await Until(() => war.Now == NightWatch.Doing.Looking && war.Going >= 0 && !war.Steps, 150);
+        bool eyes = false;
+        if (drawn) { var o = war.Guards[0].E; var toN = (war.Goal - o.GlobalPosition) with { Y = 0f }; P.TeleportTo(o.GlobalPosition + toN.Normalized().Cross(Vector3.Up) * 6f + Vector3.Up * 0.2f, 0f); await Frames(20); eyes = !war.Sees && war.Now == NightWatch.Doing.Looking; }
+        Check(low && shown && gone && lay == Constants.NightStones && took && threw && drawn && eyes, "nightwatch a lit lantern shows somebody crouched in the open and a dead one doesn't; the cobbles by a bell can be picked up and thrown, and the noise has both guards' eyes",
+            $"low={low} shown={shown} gone={gone} stones={lay} took={took} threw={threw} drawn={drawn} eyes={eyes}", "nightwatch");
+
         // ---- a bell brings them, a cut rope can't
         await Out();
         var bell = w.Bells.Where(b => b.District == War).OrderBy(b => b.At.DistanceTo(Lead().GlobalPosition)).First();
@@ -250,6 +288,14 @@ public partial class CoreLoopTest
         fresh(23.5f, 4); bool last = !rail.Ride(stop) && P.LastMessage.Contains("last car");
         Check(asks && rode && refused && residents && last, "nightwatch the rail takes a fare up a high street and back, not after eleven, not with a warrant, and not into a shut district",
             $"asks={asks} ({rail.Prompt}) rode={rode} refused={refused} residents={residents} last={last}", "nightwatch");
+
+        // ---- a car on every line: it runs by day, over people's heads, and sleeps at the Ring after eleven
+        fresh(12f, 4); var car = rail.Cars.First(c => c.District == War); car.Wait = 0f; float from = car.At, top = 0f; bool ends = false;
+        for (int i = 0; i < 1200; i++) { rail.Tick(0.1f); if (car.At > 25f && car.At < car.Len - 25f) top = Mathf.Max(top, car.Body.GlobalPosition.Y - stop.At.Y); ends |= car.At >= car.Len; }
+        bool lampsOn = car.Lamps.Visible;
+        fresh(23.5f, 4); for (int i = 0; i < 1500; i++) rail.Tick(0.1f);
+        bool asleep = car.At <= 0f && !car.Lamps.Visible;
+        Check(rail.Cars.Count * 2 == rail.Stops.Count && ends && top > 5f && lampsOn && asleep, "nightwatch a car runs each line by day over the street and sleeps dark at the Ring after the last ride", $"cars={rail.Cars.Count} stops={rail.Stops.Count} ends={ends} top={top:0.0} lamps={lampsOn} asleep={asleep} at={car.At:0}", "nightwatch");
 
         rail.QueueFree(); s.QueueFree(); await Frames(2);
         WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true;

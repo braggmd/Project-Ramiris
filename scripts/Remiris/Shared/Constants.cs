@@ -2111,18 +2111,23 @@ public static class Constants
     public const int NightHabitDays = 3;                // PROTOTYPE nights the watch keeps up what it learnt
     public const int NightFine = 15;                    // PROTOTYPE marks for being stopped again in one night
     public const float NightFaceReach = 8f;             // PROTOTYPE m: past this a witness at night is less sure of a face
-    public const float NightNoticeSeconds = 1.2f;       // PROTOTYPE s in plain sight before a guard speaks up (faster close by)
+    public const float NightNoticeSeconds = 0.6f, NightNoticeLow = 1f;   // PROTOTYPE s in plain sight before a guard speaks up, upright and in a crouch (faster close by). 12/30 night bot: at 1.2 s they called a running player from 9 m
+    public const float NightGrace = 1.3f;               // PROTOTYPE s between "Stand where you are" and the hand on the shoulder, whatever happens: time to answer it
     public const float NightStopReach = 2.4f;           // PROTOTYPE m: a guard this near has stopped you
     public const float NightLoseSeconds = 4f;           // PROTOTYPE s out of sight before they give up on you
     public const float NightLetBe = 60f;                // PROTOTYPE s they leave you alone after a stop
     public const float NightLampOut = 22f;              // PROTOTYPE s a doused lantern stays out
     public const float NightDarkSight = 5f;             // PROTOTYPE m: how far they see by themselves with every lantern out, unless you stand in some other light
+    public const float NightLampSight = 14f;            // PROTOTYPE m: with a lantern lit they make out somebody crouched in the open this far off (12/30 night bot: 8 m let anyone creep by)
     public const float NightLampReach = 7f;             // PROTOTYPE m: the lantern's light (its pool counts to 0.7 of it)
     public const float NightLampHit = 2.6f;             // PROTOTYPE m: a cast ending this near a lantern reaches it
     public const float NightRoof = 3f;                  // PROTOTYPE m above their heads before they fail to look up
     public const float NightWalkPace = 1.5f;            // PROTOTYPE x their round's pace, walking up to somebody
     public const float NightBellStep = 80f, NightBellReach = 2.2f, NightBellHeard = 110f;   // PROTOTYPE m between bells, to use one, and how far one carries
     public const float NightWake = 90f, NightPopIn = 34f, NightForget = 135f;   // PROTOTYPE m: a patrol gets bodies this near and never nearer than, loses them past
+    public const float NightNoiseCone = 35f;            // PROTOTYPE deg either side: while they look into a noise their eyes are on it
+    public const float NightNoiseLook = 7f;             // PROTOTYPE s they poke about where a noise was (12/30 night bot: 4 s was too short to creep past)
+    public const int NightStones = 3;                   // PROTOTYPE loose cobbles near each street bell
     public const float NightNoiseGap = 12f;             // PROTOTYPE s before another noise draws them
     public const float WitnessRun = 4.4f;               // PROTOTYPE m/s: somebody running for the watch
     public const float WitnessCatch = 2.4f;             // PROTOTYPE m: near enough to speak to them
@@ -2130,6 +2135,7 @@ public static class Constants
     public const float WitnessHelpReach = 120f;         // PROTOTYPE m: how far they will run for a guard or a bell
     public const float RailFarePer = 50f;               // PROTOTYPE m of line for each fare of prices.json (railFare)
     public const float RailLastCar = 23f, RailFirstCar = 5f;   // PROTOTYPE hours: no car runs between them
+    public const float RailCarPace = 9f, RailCarWait = 14f, RailCarHeight = 6.5f, RailCarRise = 18f;   // PROTOTYPE m/s, s at a stop, m over the street, m to climb there
     public const int RailMinutes = 10;                  // PROTOTYPE minutes a ride takes
     public const float TakenInHealth = 0.5f; public const int TakenInMinutes = 60;   // PROTOTYPE what being taken in costs (CityWorks "death_cost" lightens both)
 }

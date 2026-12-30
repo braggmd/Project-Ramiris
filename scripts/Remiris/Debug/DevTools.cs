@@ -65,6 +65,7 @@ public static class DevTools
         FightBot.Boot();   // v10: --fight-bot plays the quest route's fights
         BlockBot.Boot();    // 12/30: --block-bot plays the rebuilt blocks from dead to full
         BlockShots.Boot();  // 12/30: --block-shots=DIR takes the same pictures of every rebuilt block and break-in
+        NightBot.Boot();    // 12/30: --night-bot crosses the patrolled streets after curfew
         StreetBot.Boot();   // 12/29: --street-bot fights the street packs one by one
         PadWalk.Boot();   // 12/16: --pad-walk plays New Game's Festival with a controller only
         CrashBot.Boot();   // v10 crash hunt (12/11): --crash-bot handles every person roughly through New Game
@@ -174,6 +175,7 @@ public static class DevTools
         StreetBot.Active?.Tick(tree, dt);
         BlockBot.Active?.Tick(tree, dt);
         BlockShots.Active?.Tick(tree, dt);
+        NightBot.Active?.Tick(tree, dt);
         PadWalk.Active?.Tick(tree, dt);
         CrashBot.Active?.Tick(tree, dt);
         SaveBot.Active?.Tick(tree, dt);
