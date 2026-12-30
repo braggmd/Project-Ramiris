@@ -1,0 +1,27 @@
+{
+  "id": "wb_linus_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Linus Attery, copyist",
+      "line": "Isolde's window opens onto mine. If I run short at midnight I tap, and there's a sheet. She says it's spoiled. I've held them up to the lamp, and there's nothing wrong with any of them. The Hall sent my last pay. I'd like you to have some. I don't know how you'd thank somebody for a sheet of paper, so I'm starting with you.",
+      "options": [
+        {
+          "text": "You could tell her.",
+          "goto": "z"
+        },
+        {
+          "text": "Thank you, Linus.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Linus Attery, copyist",
+      "line": "Tell her? Out loud? No. I'll write it down. I'll write it on one of hers."
+    }
+  ]
+}

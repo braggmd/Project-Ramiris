@@ -1,0 +1,27 @@
+{
+  "id": "wb_isolde_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Isolde Pennick, papermaker",
+      "line": "The carts have found me. Three this morning, right at the door. One of the drivers asked if I'd always been here, and I said yes, and it was nearly true. They paid for the whole month. I've put yours in an envelope. I made the envelope.",
+      "options": [
+        {
+          "text": "It's a beautiful envelope.",
+          "goto": "z"
+        },
+        {
+          "text": "Nearly true is close enough.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Isolde Pennick, papermaker",
+      "line": "It is. Go on, before I charge you for it."
+    }
+  ]
+}

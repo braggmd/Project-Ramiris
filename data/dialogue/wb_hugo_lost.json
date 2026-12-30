@@ -1,0 +1,27 @@
+{
+  "id": "wb_hugo_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "Two for a mark. They're dreadful. I'm not allowed to say that. They're made with water. I asked where the butter was, and they laughed. I used to make a pear tart, on Orchard End. People would cross the canal for it. I'd open the door at six and I'd let the smell out, and then I'd just wait.",
+      "options": [
+        {
+          "text": "The lane needs a cook.",
+          "goto": "z"
+        },
+        {
+          "text": "How do you make it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "Butter, and then more butter than that. And one of Ottoline's pears. You'd better be serious, because I've just taken my apron off."
+    }
+  ]
+}

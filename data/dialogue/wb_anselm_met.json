@@ -1,0 +1,27 @@
+{
+  "id": "wb_anselm_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "Look at that. No, let your eyes go soft. Wait. There. You've lived under that your whole life, and somebody has always had a lamp in the way. I've been left some money, by a sister I didn't write to enough. I'd like it to go on something that lasts longer than I do. You seem to go in for that sort of thing.",
+      "options": [
+        {
+          "text": "I'll see that it does.",
+          "goto": "z"
+        },
+        {
+          "text": "Tell me about her.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "She was afraid of the dark, and she sat out in it with me anyway. That's the whole of it, really."
+    }
+  ]
+}

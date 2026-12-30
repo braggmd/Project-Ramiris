@@ -1,0 +1,27 @@
+{
+  "id": "wb_tansy_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tansy Ferrel, riveter",
+      "line": "It's got a lock. On the inside. I've never had one where I was the one who got to turn it. I didn't sleep much. I kept hearing them. Rufus snores, you can hear it from the crane. And Agnes was singing at five in the morning. I lay there and I thought, that's what it sounds like when everybody's in.",
+      "options": [
+        {
+          "text": "You're in too.",
+          "goto": "z"
+        },
+        {
+          "text": "Does it bother you?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tansy Ferrel, riveter",
+      "line": "No. I made a hole in the wall, so I can hear it better. Don't tell Greta."
+    }
+  ]
+}

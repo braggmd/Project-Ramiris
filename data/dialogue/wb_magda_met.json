@@ -1,0 +1,27 @@
+{
+  "id": "wb_magda_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Magda Teel, viol maker",
+      "line": "Stand there. Face the wall. Now listen. Did you hear it? It came back! It's a poor flat echo, and it's mine, and I've missed it like a person. I sold a viol this week to a boy with enormous hands, and I'd like you to have some of it.",
+      "options": [
+        {
+          "text": "Play it again.",
+          "goto": "z"
+        },
+        {
+          "text": "The boy's lucky.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Magda Teel, viol maker",
+      "line": "He'll be terrible for years. That's how it's done."
+    }
+  ]
+}

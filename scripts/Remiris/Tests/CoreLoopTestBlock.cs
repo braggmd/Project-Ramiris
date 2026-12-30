@@ -254,6 +254,40 @@ public partial class CoreLoopTest
                        && CityWorks.LodgesAt(E, "maud") == CityWorks.PlotFor(E, "oswin") && CityWorks.HomesFilled(E) == 5 && said.Contains(E + ".lodge:maud") && CityWorks.BlockTalkOf(E, "maud") == "wb_maud_full";
         Check(early && lodges && swapped, "block Elbow Row is a plot short: whoever has none lodges with a neighbour once it is full, and can be given somebody's plot at any time", $"early={early} lodges={lodges} swapped={swapped}", "block");
 
+        // ---- Vellum Court: by day the roots are under the paving
+        const string V = "vellum_court";
+        CityClock.SkipTo(12f);
+        bool dayShut = CityWorks.Asleep(V) && !CityWorks.ClearPlot(V, "n1", burnt: true) && !CityWorks.Asleep(K);
+        CityClock.SkipTo(22f); bool late = !CityWorks.Asleep(V) && CityWorks.ClearPlot(V, "n1");
+        CityClock.SkipTo(3f); late &= CityWorks.ClearPlot(V, "s1"); CityClock.SkipTo(10f);
+        Check(dayShut && late, "block Vellum Court sleeps by day: its roots lie under the paving, out of reach of blade and fire, and can only be killed after dark", $"dayShut={dayShut} late={late}", "block");
+
+        // ---- Orchard End: roots in pairs
+        const string O = "orchard_end";
+        bool alone = CityWorks.TwinOf(O, "n2") == "s2" && !CityWorks.ClearPlot(O, "n2", burnt: true) && CityWorks.PlotsClear(O) == 0;
+        said.Clear();
+        bool pair = CityWorks.ClearPair(O, "n2") && CityWorks.PlotClear(O, "n2") && CityWorks.PlotClear(O, "s2") && CityWorks.PlotsClear(O) == 2 && !CityWorks.ClearPair(O, "s2") && said.Count(x => x.StartsWith(O + ".clear")) == 1;
+        Check(alone && pair, "block Orchard End grows in pairs: neither root dies alone, by blade or by fire, and both go together", $"alone={alone} pair={pair}", "block");
+
+        // ---- Hammer Yard: all of them or none
+        const string Y = "hammer_yard";
+        var yard = CityWorks.BlockOf(Y); said.Clear();
+        bool shy = CityWorks.BlockTalkOf(Y, "tansy") == "wb_tansy_no";
+        foreach (var p in yard.Plots) CityWorks.ClearPlot(Y, p.Id);
+        foreach (var w in new[] { "greta", "rufus", "agnes" }) CityWorks.Find(Y, w);
+        shy &= CityWorks.BlockTalkOf(Y, "tansy") == "wb_tansy_lost";
+        foreach (var p in yard.People) CityWorks.Find(Y, p.Id);
+        for (int i = 0; i < 4; i++) CityWorks.Settle(Y, yard.Plots[i].Id, yard.People[i].Id, out _);
+        CityWorks.Dawn(); CityWorks.Dawn();
+        bool wait = CityWorks.HomesFilled(Y) == 0 && CityWorks.PlotNow(Y, "n1") == CityWorks.PlotState.Promised && !said.Contains($"{Y}.crew:{Y}");
+        CityWorks.Settle(Y, yard.Plots[4].Id, yard.People[4].Id, out _);
+        bool named5 = said.Contains($"{Y}.crew:{Y}");
+        CityWorks.Dawn();
+        bool together = CityWorks.BlockFull(Y) && said.Count(x => x == $"{Y}.together:{Y}") == 1 && CityWorks.DistrictStage("veinworks") == 3 && grew.Contains("veinworks:3");
+        together &= CityWorks.Settle(Y, "n1", yard.People[1].Id, out _) && CityWorks.HomesFilled(Y) == 5;
+        CityWorks.Dawn(); together &= said.Count(x => x == $"{Y}.together:{Y}") == 1;
+        Check(shy && wait && named5 && together, "block Hammer Yard comes home together: no house rises while a plot is still to be given, then all five rise in one dawn, and they can swap afterwards", $"shy={shy} wait={wait} named={named5} together={together}", "block");
+
         // ---- each new block can please everybody at once (or everybody who has a plot), and its people come from other places
         var sums = new List<string>(); bool please = true;
         foreach (var b in CityWorks.Blocks.Where(b => b.Id != "tallow_lane"))
@@ -280,7 +314,7 @@ public partial class CoreLoopTest
         foreach (var (plot, who) in CityWorks.BlockOf(K).Plots.Zip(CityWorks.BlockOf(K).People, (p, w) => (p.Id, w.Id))) { CityWorks.Find(K, who); CityWorks.Settle(K, plot, who, out _); }
         CityWorks.Dawn();
         bool whole = CityWorks.DistrictStage("dustveil") == 3 && grew.Count(g => g == "dustveil:3") == 1 && CityWorks.PackGone("dustveil", "dust_stalkers") && CityWorks.DistrictHomes("dustveil") == (10, 10);
-        bool other = CityWorks.DistrictStage("parkside") == 0 && !CityWorks.PackGone("inkward", "ink_cell");
+        bool other = CityWorks.DistrictStage("parkside") == 0 && CityWorks.DistrictStage("inkward") == 0 && !CityWorks.PackGone("inkward", "ink_cell");
         var packs = BlockJson("res://data/world/street_dangers.json").GetProperty("packs").EnumerateArray().ToDictionary(p => p.GetProperty("id").GetString(), p => p.GetProperty("district").GetString());
         bool named = CityWorks.Quarters.All(q => q.Quiet.Values.SelectMany(v => v).All(id => packs.GetValueOrDefault(id) == q.Id));
         Check(dust && whole && other && named, "block a district comes back in stages as its blocks fill: street packs leave it for good, and each stage is told once", $"dust={dust} whole={whole} other={other} named={named} grew={string.Join(",", grew)}", "block");
@@ -289,7 +323,7 @@ public partial class CoreLoopTest
         // ---- canon: the Restoration mends nothing near a living root
         StoryFlags.Clear();
         var tl = CityWorks.BlockOf("tallow_lane");
-        bool near = CityWorks.Blighted(tl.X + 30f, tl.Z), far = !CityWorks.Blighted(286f, 165f);
+        bool near = CityWorks.Blighted(tl.X + 30f, tl.Z), far = !CityWorks.Blighted(286f, -165f);
         foreach (var p in tl.Plots) CityWorks.ClearPlot("tallow_lane", p.Id);
         bool freed = !CityWorks.Blighted(tl.X + 30f, tl.Z);
         Check(near && far && freed, "block corruption holds the King's Restoration off the ground round a living root, and lets go when the last root there dies", $"near={near} far={far} freed={freed}", "block");
@@ -320,7 +354,7 @@ public partial class CoreLoopTest
                 if (WorldRoofOver(WorldHome.Level, p.Lost + Vector3.Up) || p.Def.District.Length > 0 && (p.Def.District == "lumen_ring" ? (p.Lost - k.CityCentre).Length() is < 80f or > 132f : k.CityDistrictOf(p.Lost) != p.Def.District)) bad.Add($"{id}: {p.Def.Id} at {k.CityDistrictOf(p.Lost)}");
             foreach (var n in lane.Plots) if (Mathf.Abs(n.Def.X) + 6f > b.Length * 0.5f + 1f || Mathf.Abs(n.Def.Z) > b.Width * 0.5f) bad.Add($"{id}: plot {n.Def.Id} hangs over");
         }
-        Check(k.CityBlocks.Count == 4 && bad.Count == 0, "block all four blocks stand on open ground in their districts, clear of houses and high streets, with their people out where they were last seen", $"blocks={k.CityBlocks.Count} {string.Join("; ", bad.Distinct().Take(12))}", "block");
+        Check(k.CityBlocks.Count == 7 && bad.Count == 0, "block all seven blocks stand on open ground in their districts, clear of houses and high streets, with their people out where they were last seen", $"blocks={k.CityBlocks.Count} {string.Join("; ", bad.Distinct().Take(12))}", "block");
 
         // ---- a street with roots lies wrecked; the dawn after the last one dies it is mended
         var walk = k.CityBlocks.First(x => x.Data.Id == "hemp_walk"); var court = k.CityBlocks.First(x => x.Data.Id == "kiln_court"); var row = k.CityBlocks.First(x => x.Data.Id == "elbow_row");
@@ -345,6 +379,52 @@ public partial class CoreLoopTest
         await Cut(court, heart); await Cut(court, court.Plots.First(n => n.Def.Id == "n1"));
         bool slack = CityWorks.PlotClear("kiln_court", "n2") && CityWorks.PlotClear("kiln_court", "n1");
         Check(knit && told && burnt && slack, "block in the court a fed root knits shut behind the blade and says why; fire kills it, and cutting the one behind the kiln frees the rest", $"knit={knit} told={told} ('{court.Prompt}') burnt={burnt} slack={slack} line={court.LastLine}", "block");
+
+        // ---- Vellum Court: the root sinks by day with its guards, and a blade finds it at night
+        var vell = k.CityBlocks.First(x => x.Data.Id == "vellum_court"); var orch = k.CityBlocks.First(x => x.Data.Id == "orchard_end"); var yard = k.CityBlocks.First(x => x.Data.Id == "hammer_yard");
+        var v1 = vell.Plots[0];
+        CityClock.SkipTo(12f); P.TeleportTo(vell.ToGlobal(v1.At + new Vector3(0f, 0.3f, 9f)), 0f); await Frames(2);
+        k.Talk.Through(); for (int i = 0; i < 3; i++) k.Step(0.6f); await Frames(130);
+        float depth = ((Node3D)v1.Root.GetParent()).Position.Y;
+        bool under = v1.Sunk && depth < -3f && v1.Guards.Count == 0;
+        P.TeleportTo(vell.ToGlobal(v1.At + new Vector3(0f, 0.3f, 1f)), 0f); await Frames(1); k.Step(0.1f); under &= vell.Prompt.Contains("after dark");
+        P.TeleportTo(vell.ToGlobal(v1.At + new Vector3(0f, 0.3f, 9f)), 0f); await Frames(1);
+        CityClock.SkipTo(22f); for (int i = 0; i < 3; i++) k.Step(0.6f); await Frames(130);
+        bool upAgain = !v1.Sunk && Mathf.Abs(((Node3D)v1.Root.GetParent()).Position.Y) < 0.01f && v1.Guards.Count == 2;
+        await Cut(vell, v1);
+        bool nightCut = CityWorks.PlotClear("vellum_court", "n1");
+        CityClock.SkipTo(10f);
+        Check(under && upAgain && nightCut, "block in Vellum Court the roots and their guards go under the paving by day and say so; after dark they come up and can be cut", $"under={under} depth={depth:0.0} up={upAgain} guards={v1.Guards.Count} cut={nightCut} prompt='{vell.Prompt}'", "block");
+
+        // ---- Orchard End: too slow, it knits; quick enough, the pair dies
+        var o1 = orch.Plots.First(n => n.Def.Id == "n1"); var o2 = orch.Plots.First(n => n.Def.Id == "s1");
+        P.TeleportTo(orch.ToGlobal(new Vector3(-30f, 0.3f, 0f)), 0f); await Frames(2); k.Step(0.1f); k.Talk.Through();
+        await Cut(orch, o1);
+        bool hangs = o1.Root.Broken && o1.Open > 0f && !CityWorks.PlotClear("orchard_end", "n1") && orch.LastLine.Contains("twin");
+        for (int i = 0; i < Shared.Constants.BlockTwinSeconds + 2; i++) k.Step(1f);
+        bool knits = !o1.Root.Broken && o1.Open < 0f && orch.LastLine.Contains("Too slow");
+        await Cut(orch, o1); await Cut(orch, o2); k.Step(0.1f); k.Step(0.1f);
+        bool both = CityWorks.PlotClear("orchard_end", "n1") && CityWorks.PlotClear("orchard_end", "s1") && o1.Shown == CityWorks.PlotState.Cleared && o2.Shown == CityWorks.PlotState.Cleared;
+        Check(hangs && knits && both, "block on Orchard End a cut root knits shut unless its twin across the lane is cut in time", $"hangs={hangs} knits={knits} both={both} line={orch.LastLine}", "block");
+
+        // ---- Hammer Yard, and the far districts dressed
+        foreach (var b in new[] { "hammer_yard", "orchard_end", "vellum_court" })
+        {
+            var x = CityWorks.BlockOf(b);
+            foreach (var p in x.Plots) CityWorks.ClearPlot(b, p.Id, force: true);
+            for (int i = 0; i < x.Plots.Count; i++) { CityWorks.Find(b, x.People[i].Id); CityWorks.Settle(b, x.Plots[i].Id, x.People[i].Id, out _); }
+        }
+        CityWorks.Dawn(); CityClock.SkipTo(10f);
+        for (int i = 0; i < 24; i++) k.Step(0.6f);
+        var far = new[] { "inkward", "parkside", "veinworks" }.Select(id => k.Dresses.FirstOrDefault(x => x.Data.Id == id)).ToList();
+        bool risen = yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && yard.LastLine.Contains("No root");
+        bool dressed3 = far.All(x => x is { Stage: 3 });
+        var wander = new HashSet<string>();
+        for (int i = 0; i < 500; i++) { k.Step(0.1f); foreach (var l in new[] { vell, orch, yard }) foreach (var p in l.People) if (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f) wander.Add(l.Data.Id + "/" + p.Def.Id); }
+        await Frames(3);
+        int most = new[] { vell, orch, yard }.Max(l => l.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount()));
+        Check(yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && dressed3 && wander.Count == 0 && most < 160, "block the three far blocks fill and their people keep to their streets; Inkward, Parkside and the Veinworks are dressed as whole districts",
+            $"yard={risen} line={yard.LastLine} dressed={string.Join(",", far.Select(x => x?.Stage))} astray={string.Join(",", wander)} surfaces={most}", "block");
 
         // ---- the row full: the lodger lives there too, and the page swaps them in
         foreach (var n in row.Plots) CityWorks.ClearPlot("elbow_row", n.Def.Id);
@@ -379,7 +459,7 @@ public partial class CoreLoopTest
         // ---- the Restoration, for real: a city piece broken near a living root stays broken over the dawn
         bool At(float x, float z) => ElementLedger.Corrupted?.Invoke(WorldHome.Level.Data?.Scene ?? "", k.CityCentre + WorldHome.Level.GlobalBasis * new Vector3(x, 0f, z)) ?? false;
         var tl = CityWorks.BlockOf("tallow_lane");
-        bool held = At(tl.X, tl.Z) && !At(286f, 165f) && !At(CityWorks.BlockOf("kiln_court").X, CityWorks.BlockOf("kiln_court").Z);
+        bool held = At(tl.X, tl.Z) && !At(286f, -165f) && !At(CityWorks.BlockOf("kiln_court").X, CityWorks.BlockOf("kiln_court").Z);
         Check(held, "block the dawn's repairs ask the city's blocks: ground by Tallow Lane's roots is refused, a cleared court's is not", $"held={held}", "block");
     }
 }

@@ -1,0 +1,27 @@
+{
+  "id": "wb_rufus_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rufus Pike, crane driver",
+      "line": "Mind your back! Sorry. Mind your front as well. It pulls to the left. I drove a crane that could lift a house, and now I've got a barrow, and it's winning. Did Greta send you? Is she still at that gate? She'll have her chalk with her. I walked past the end of the road once and I saw her, and I couldn't go up. I hadn't got the others with me, had I? She'd have looked behind me.",
+      "options": [
+        {
+          "text": "Come back with the others.",
+          "goto": "z"
+        },
+        {
+          "text": "Is the crane still standing?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rufus Pike, crane driver",
+      "line": "She was when I left. She'd got her hook down, like a dog with its head down. Right. This barrow can find its own way home."
+    }
+  ]
+}

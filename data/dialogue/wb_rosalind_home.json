@@ -1,0 +1,27 @@
+{
+  "id": "wb_rosalind_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rosalind Teel, nurse",
+      "line": "I put my own cups on my own shelf. It took ten minutes. I moved one, and then I moved it back. The old mason sent me a brick. He'd had it by his bed. It's from the first wall he ever built. I've put it by the door, and I say good morning to it, so you may as well know that about me.",
+      "options": [
+        {
+          "text": "Good morning, brick.",
+          "goto": "z"
+        },
+        {
+          "text": "How is he?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rosalind Teel, nurse",
+      "line": "Up and about. He's complaining about everybody's pointing. It's a wonderful sign."
+    }
+  ]
+}

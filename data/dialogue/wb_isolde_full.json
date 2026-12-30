@@ -1,0 +1,27 @@
+{
+  "id": "wb_isolde_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Isolde Pennick, papermaker",
+      "line": "Do you know what I did last night? I went out at midnight, and I sat on the step with my back to the wall, in the dark, and I listened to that paving. An hour I sat there. Severin was winding the orrery. Linus was reading to himself. Not one stone moved. I took my shoes off, in the end, and I walked across it.",
+      "options": [
+        {
+          "text": "How did it feel?",
+          "goto": "z"
+        },
+        {
+          "text": "It won't come back.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Isolde Pennick, papermaker",
+      "line": "Cold. It's stone, dear. But it was only stone."
+    }
+  ]
+}

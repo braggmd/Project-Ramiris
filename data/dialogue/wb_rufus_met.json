@@ -1,0 +1,27 @@
+{
+  "id": "wb_rufus_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rufus Pike, crane driver",
+      "line": "I can hear her from my bed. She creaks when the wind's in the west, and she sort of ticks when it's going to rain. I tell people it's rain coming, and they think I'm clever. The rail sheds had a wagon off its wheels, and I had it back on before their boss had finished explaining it to me. He paid me to go away. Have some.",
+      "options": [
+        {
+          "text": "Is it going to rain?",
+          "goto": "z"
+        },
+        {
+          "text": "Well driven, Rufus.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rufus Pike, crane driver",
+      "line": "She says not till Friday."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wb_isolde_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Isolde Pennick, papermaker",
+      "line": "Put your sword away, you'll only scratch the paving. There's nothing up there to cut. I made the same mistake, with a bread knife, at two in the afternoon. It doesn't like light. When the sun comes up it goes down under the stones and pulls them shut after it. After dark it comes up again. So do the things that look after it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Isolde Pennick, papermaker",
+      "line": "I used to work nights too, so I've sat here and watched it. Come after dark. Bring somebody who doesn't mind the noise.",
+      "options": [
+        {
+          "text": "After dark, then.",
+          "goto": "z"
+        },
+        {
+          "text": "What was the court like?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Isolde Pennick, papermaker",
+      "line": "Quiet. Five people who all thought they were the only one awake. Linus is copying in the Civic Heart and Severin's in the Ring, under a clock. The other two will want to see lit windows before they trust it."
+    }
+  ]
+}

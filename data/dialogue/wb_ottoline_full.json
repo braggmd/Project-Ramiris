@@ -1,0 +1,27 @@
+{
+  "id": "wb_ottoline_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "Come and stand here. Look up. That's blossom. In this month! It's got no business doing that, and I've told it so. Magda played last night, and everybody came and stood under it. Nobody had said to. I looked round, and I thought, that's the whole lane. That's every one of us.",
+      "options": [
+        {
+          "text": "Every one of you.",
+          "goto": "z"
+        },
+        {
+          "text": "It's showing off.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "It is, isn't it? A hundred and ten years old. I hope I've got one of those left in me."
+    }
+  ]
+}

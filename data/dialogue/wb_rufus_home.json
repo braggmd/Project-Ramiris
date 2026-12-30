@@ -1,0 +1,27 @@
+{
+  "id": "wb_rufus_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rufus Pike, crane driver",
+      "line": "She started first pull. A year out in the rain! I'd brought my own grease, and I'd got a whole speech ready. I lifted a plank. I didn't need a plank. I put it down again so soft you could have had an egg under it. Then I did it with an egg.",
+      "options": [
+        {
+          "text": "Was the egg all right?",
+          "goto": "z"
+        },
+        {
+          "text": "She missed you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rufus Pike, crane driver",
+      "line": "The first one wasn't. We don't need to talk about the first one."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_florian_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Florian Reeve, beekeeper",
+      "line": "I set them down along the wall and I opened the doors, and they came out and went round once. Then every one of them went straight up over the roof, and I thought that was that. And then I heard it. They'd gone to the park, and they'd brought the rest of them back.",
+      "options": [
+        {
+          "text": "All nine hives?",
+          "goto": "z"
+        },
+        {
+          "text": "You told them it was home.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Florian Reeve, beekeeper",
+      "line": "Seven and a bit. The bit's very small, but it's got a good attitude."
+    }
+  ]
+}

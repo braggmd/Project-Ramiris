@@ -1,0 +1,27 @@
+{
+  "id": "wb_agnes_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "Next! What'll it be? It's stew. It's always stew, I don't know why I ask. Hammer Yard? I had a bell and a long table. They'd come in at noon, black to the elbows, and they'd shout at each other for half an hour about nothing, and I never sat down once. I'd give my right arm to be that tired.",
+      "options": [
+        {
+          "text": "The table needs somebody.",
+          "goto": "z"
+        },
+        {
+          "text": "Tell me about Tansy.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "She was sixteen when she came to us, and she'd eat standing up, by the door. She's nineteen now. It took me two years to get her into a chair. She'll say no. Go and ask her anyway, and say there's stew."
+    }
+  ]
+}

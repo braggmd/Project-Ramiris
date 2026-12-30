@@ -1,0 +1,27 @@
+{
+  "id": "wb_linus_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Linus Attery, copyist",
+      "line": "It was still there. The pen. In the dent it had made in the blotter. I didn't pick it up straight away. I looked at it for a bit, first. Then I copied a letter. A woman telling her brother that the roof was fixed. It took me all night, and I got the roof exactly right.",
+      "options": [
+        {
+          "text": "Did he ever read it?",
+          "goto": "z"
+        },
+        {
+          "text": "It sounds like a good roof.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Linus Attery, copyist",
+      "line": "I don't know. But there are two of them now, so that's twice the chance."
+    }
+  ]
+}

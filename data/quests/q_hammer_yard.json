@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_hammer_yard",
+  "draft": true,
+  "kind": "district",
+  "title": "All of us or none",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "hammer_yard",
+  "heard": [],
+  "start": [
+    "works.block.hammer_yard.first.clear|works.block.hammer_yard.first.found|works.block.vellum_court.grown.3|works.block.orchard_end.grown.3"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "cut",
+      "goal": "Break a root on one of the dead houses in Hammer Yard, with a blade or with fire.",
+      "done": [
+        "works.block.hammer_yard.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live in Hammer Yard.",
+      "done": [
+        "works.block.hammer_yard.first.found"
+      ]
+    },
+    {
+      "id": "crew",
+      "goal": "Give all five plots in Hammer Yard to the crew.",
+      "done": [
+        "works.block.hammer_yard.first.crew"
+      ]
+    },
+    {
+      "id": "yard",
+      "goal": "See the whole yard stand after the next dawn.",
+      "done": [
+        "works.block.hammer_yard.first.together"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hammer_yard.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

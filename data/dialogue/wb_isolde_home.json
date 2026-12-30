@@ -1,0 +1,27 @@
+{
+  "id": "wb_isolde_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Isolde Pennick, papermaker",
+      "line": "The vat was full when I came down. Clean water, right to the line. I put my hands in up to the elbow and I stood there like a fool. I made one sheet. It isn't a good one, it's got a thumb in it. I'm keeping that one.",
+      "options": [
+        {
+          "text": "It's a good thumb.",
+          "goto": "z"
+        },
+        {
+          "text": "What will you write on it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Isolde Pennick, papermaker",
+      "line": "Nothing. I make it. Writing on it is other people's problem."
+    }
+  ]
+}

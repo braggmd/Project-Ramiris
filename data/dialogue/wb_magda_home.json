@@ -1,0 +1,27 @@
+{
+  "id": "wb_magda_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Magda Teel, viol maker",
+      "line": "There's a hook over my bench where it used to hang. I didn't put anything on the hook for a while. I swept the floor. I swept it again. I've put the first string on. Only the one. I'm letting the house get used to it.",
+      "options": [
+        {
+          "text": "What does it sound like?",
+          "goto": "z"
+        },
+        {
+          "text": "One's a good start.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Magda Teel, viol maker",
+      "line": "Like a question. The next one'll be the answer, or it'll be another question. You never know with pear wood."
+    }
+  ]
+}

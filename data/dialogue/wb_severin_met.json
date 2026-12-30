@@ -1,0 +1,27 @@
+{
+  "id": "wb_severin_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Severin Boole, clockmender",
+      "line": "My chair, my cup, the key. I don't stand up any more. I reach. I've been reaching for that key across a cold court for nineteen years, in slippers. I mended the Ring clock on my way home. I climbed up and gave it four seconds. They paid me for a whole day, and this seems like your part of it.",
+      "options": [
+        {
+          "text": "Four seconds well spent.",
+          "goto": "z"
+        },
+        {
+          "text": "Did anybody notice?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Severin Boole, clockmender",
+      "line": "A pigeon did."
+    }
+  ]
+}

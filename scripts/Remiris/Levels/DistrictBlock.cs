@@ -37,6 +37,8 @@ public partial class DistrictBlock : Node3D
         public OmniLight3D Window;
         public CityWorks.PlotState Shown; public string Who = ""; public bool Fitted;
         public readonly List<EnemyAI> Guards = new();
+        public float Open = -1f;    // twin blocks: seconds left before its living twin knits this broken root shut
+        public bool Sunk;           // night blocks: under the paving for the day
         public int QuietDay = -1;   // the day its guards were put down: they don't rise again before the next
         /// <summary>+1 or -1: the way from the house to the lane.</summary>
         public float Face => Def.Z < 0f ? 1f : -1f;
@@ -63,7 +65,7 @@ public partial class DistrictBlock : Node3D
     public bool LaneMended { get; private set; }
     /// <summary>Half the width of the street between the houses' yards, and the ground its middle (well, kiln) takes up.</summary>
     float Side => Data.Plots.Min(p => Mathf.Abs(p.Z)) - 6.6f;
-    float Hub => Data.Look == "kiln" ? 3.4f : 2.1f;
+    float Hub => Data.Look switch { "kiln" => 3.4f, "orrery" or "crane" => 2.7f, _ => 2.1f };
     /// <summary>The first lane was 46 m: dressing placed along it stretches with the others.</summary>
     float Along => Data.Length / 46f;
     readonly RandomNumberGenerator _rng = new() { Seed = 1229 };
@@ -157,7 +159,7 @@ public partial class DistrictBlock : Node3D
     void BuildPlot(PlotNode n, bool rising)
     {
         if (n.Holder != null) { n.Holder.QueueFree(); Rebuilds++; }
-        n.Root = null; n.Window = null;
+        n.Root = null; n.Window = null; n.Open = -1f; n.Sunk = false;
         n.Shown = CityWorks.PlotNow(Data.Id, n.Def.Id);
         n.Who = CityWorks.PlotWho(Data.Id, n.Def.Id);
         n.Fitted = n.Who.Length > 0 && CityWorks.Fitted(Data.Id, n.Who);
@@ -263,7 +265,16 @@ public partial class DistrictBlock : Node3D
         string plot = n.Def.Id;
         n.Root.Broke += r => Callable.From(() =>
         {
-            if (CityWorks.ClearPlot(Data.Id, plot, r.BurnedDown) || !CityWorks.Fed(Data.Id, plot) || !IsInstanceValid(r)) return;
+            if (CityWorks.TwinOf(Data.Id, plot) is { Length: > 0 } twin && !CityWorks.PlotClear(Data.Id, plot))
+            {   // it breaks, but it only dies with the other
+                if (Plots.First(x => x.Def.Id == twin).Open > 0f) { CityWorks.ClearPair(Data.Id, plot); return; }
+                n.Open = Constants.BlockTwinSeconds;
+                Post(Data.Says["twin"]);
+                return;
+            }
+            if (CityWorks.ClearPlot(Data.Id, plot, r.BurnedDown) || !IsInstanceValid(r)) return;
+            if (CityWorks.Asleep(Data.Id)) { r.Restore(); Post(Data.Says["asleep"]); return; }
+            if (!CityWorks.Fed(Data.Id, plot)) return;
             r.Restore();   // fed from the heart root: it knits shut
             Post(Data.Says["fed"]);
         }).CallDeferred();
@@ -343,6 +354,13 @@ public partial class DistrictBlock : Node3D
             case "shoes":
                 Piece(yard, "FE_table_set", At(-3.1f), back);
                 if (fitted) { Piece(yard, "FE_shelf", At(3.4f, 0.5f), back); Piece(yard, "PY_crate", At(4.6f)); }
+                break;
+            case "hives":
+                for (int i = 0; i < (fitted ? 6 : 3); i++) { var at = At(-4.6f + i * 0.95f + (i > 2 ? 3.6f : 0f), 0.9f); Box(yard, new Vector3(0.6f, 0.75f, 0.6f), at + Vector3.Up * 0.55f, Cloths[1 + i % 3]); Box(yard, new Vector3(0.72f, 0.08f, 0.72f), at + Vector3.Up * 0.96f, Wood); }
+                break;
+            case "stone":
+                Box(yard, new Vector3(0.9f, 1.1f, 0.8f), At(-3.4f) + Vector3.Up * 0.55f, Cloths[3]); Box(yard, new Vector3(0.7f, 0.5f, 0.6f), At(-4.7f, 0.8f) + Vector3.Up * 0.25f, Cloths[3]);
+                if (fitted) { Piece(yard, "FE_yard_stall", At(3.6f), back); Box(yard, new Vector3(1.4f, 0.4f, 0.7f), At(3.4f, 1.8f) + Vector3.Up * 0.2f, Cloths[3]); }
                 break;
             case "books":
                 Piece(yard, "FE_table_set", At(3.3f), back);
@@ -431,6 +449,22 @@ public partial class DistrictBlock : Node3D
                 Box(look, new Vector3(0.9f, 0.1f, 0.1f), at + new Vector3(1.05f, 1.6f, 0f), Wood, new Vector3(0f, 0f, awake ? 0.5f : -0.4f));
                 Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
                 break;
+            case "orrery":
+                Shape(look, new CylinderMesh { TopRadius = 1.7f, BottomRadius = 1.9f, Height = 0.5f, RadialSegments = 24 }, at + Vector3.Up * 0.25f, BareWall);
+                Piece(look, "LU_orrery", at + Vector3.Up * 0.5f, 0f, 1.5f);
+                if (awake) Light(l, new Vector3(0f, 2.6f, 0f), "#FFD890", 1.4f, 9f);
+                Solid(l, new Vector3(3.2f, 2.4f, 3.2f), Vector3.Zero);
+                break;
+            case "tree":
+                Piece(look, awake ? "RG_farms_orchard_tree" : "RG_groves_dead_tree", at);
+                Shape(look, new CylinderMesh { TopRadius = 1.5f, BottomRadius = 1.6f, Height = 0.4f, RadialSegments = 20 }, at + Vector3.Up * 0.2f, BareWall);
+                Solid(l, new Vector3(2.6f, 2.6f, 2.6f), Vector3.Zero);
+                break;
+            case "crane":
+                Piece(look, "AZ_crane", at, awake ? 0.9f : 0f);
+                if (awake) Piece(look, "VG_cargo_stack", at + new Vector3(2.6f, 0f, -1.6f), 0.5f, 0.8f);
+                Solid(l, new Vector3(3f, 3f, 3f), Vector3.Zero);
+                break;
             default:
                 Piece(look, "VG_well", at); Solid(l, new Vector3(2.2f, 1.1f, 1.7f), Vector3.Zero);
                 break;
@@ -443,7 +477,7 @@ public partial class DistrictBlock : Node3D
         if (block != Data.Id || !_raised) return;
         string who = Data.Person(id)?.Name ?? (Data.PlotOf(id) != null ? Data.Person(CityWorks.PlotWho(block, id))?.Name ?? "" : "");
         var fit = Data.Person(id)?.Fit;
-        string line = what == "grown" ? Data.Changes[int.Parse(id)]
+        string line = what == "grown" ? int.Parse(id) < CityWorks.HomesFilled(block) && Data.Rule == "crew" ? "" : Data.Changes[int.Parse(id)]
             : what == "fit" && !CityWorks.Fitted(block, id) ? "" : Data.Says.GetValueOrDefault(what, "");
         line = line.Replace("{who}", who).Replace("{block}", Data.Name).Replace("{fit}", fit?.Name ?? "").Replace("{says}", fit?.Says ?? "");
         Post(line);
@@ -488,9 +522,41 @@ public partial class DistrictBlock : Node3D
             if (near || _awake) { GuardTick(l, near); WalkerCount(near && hour is > Constants.BlockUpHour and < Constants.BlockBedHour ? Math.Max(0, LaneStage / 2) : 0); }
             _awake = near;
         }
+        if (Data.Rule == "night") RootsByDay(near);
+        else if (Data.Rule == "twin") TwinTick(d);
         foreach (var p in People) MovePerson(p, d, me);
         if (near) MoveWalkers(d);
         Prompts(me, l, near);
+    }
+
+    // ---- roots with habits
+    /// <summary>Night block: by day a root and its light lie under the paving. The guards go down with it.</summary>
+    void RootsByDay(bool near)
+    {
+        bool down = CityWorks.Asleep(Data.Id);
+        foreach (var n in Plots)
+        {
+            if (n.Root == null || n.Sunk == down || n.Root.GetParent() is not Node3D body) continue;
+            n.Sunk = down;
+            float y = down ? -Constants.BlockRootSink : 0f;
+            if (near && body.IsInsideTree()) body.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut).TweenProperty(body, "position:y", y, 1.6);
+            else body.Position = body.Position with { Y = y };
+            if (n.Holder.GetNodeOrNull<CpuParticles3D>("Haze") is { } haze) haze.Emitting = !down;
+            if (down) StandDown(n, true);
+        }
+    }
+
+    /// <summary>Twin block: a broken root whose twin outlives its time knits shut again.</summary>
+    void TwinTick(float d)
+    {
+        foreach (var n in Plots)
+        {
+            if (n.Open <= 0f || (n.Open -= d) > 0f) continue;
+            n.Open = -1f;
+            if (n.Root == null || !IsInstanceValid(n.Root) || CityWorks.PlotClear(Data.Id, n.Def.Id)) continue;
+            n.Root.Restore();
+            Post(Data.Says["knit"]);
+        }
     }
 
     // ---- guards
@@ -500,7 +566,7 @@ public partial class DistrictBlock : Node3D
         foreach (var n in Plots)
         {
             n.Guards.RemoveAll(g => !IsInstanceValid(g) || g.IsQueuedForDeletion());
-            if (n.Shown != CityWorks.PlotState.Dead) continue;
+            if (n.Shown != CityWorks.PlotState.Dead || n.Sunk) continue;
             float dist = new Vector2(l.X - n.At.X, l.Z - n.At.Z).Length();
             if (n.Guards.Count > 0)
             {
@@ -650,7 +716,7 @@ public partial class DistrictBlock : Node3D
         var (who, plot) = Target(me);
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""
-            : plot.Shown == CityWorks.PlotState.Dead ? Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : "dead"]
+            : plot.Shown == CityWorks.PlotState.Dead ? plot.Open > 0f ? $"{Data.Says["dead_open"]} {Mathf.CeilToInt(plot.Open)}" : Data.Says[CityWorks.Fed(Data.Id, plot.Def.Id) ? "dead_fed" : CityWorks.Asleep(Data.Id) ? "dead_asleep" : CityWorks.TwinOf(Data.Id, plot.Def.Id).Length > 0 ? "dead_twin" : "dead"]
             : plot.Shown == CityWorks.PlotState.Standing && plot.Who.Length > 0 ? $"{use}  {Data.Person(plot.Who).Name}'s house" : $"{use}  Choose who lives here";
         if (Prompt.Length > 0 && Kit.Level.Player is { } pl && IsInstanceValid(pl) && !pl.CutsceneLock && !pl.InCombat) pl.Hud?.SetRingPrompt(Prompt);
     }

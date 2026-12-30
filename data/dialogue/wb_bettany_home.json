@@ -1,0 +1,27 @@
+{
+  "id": "wb_bettany_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bettany Crisp, map drawer",
+      "line": "I paced it out. Twenty-three steps from the gate to my door, and I'd written twenty-three. From memory! In a rented room! I went back out and I paced it again. I'm drawing the city as it is this week. It'll be wrong by the next one. That's new. It used to only go wrong in the other direction.",
+      "options": [
+        {
+          "text": "Leave some room on it.",
+          "goto": "z"
+        },
+        {
+          "text": "Can I be on it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bettany Crisp, map drawer",
+      "line": "You're the little boots by the gate. Everybody asks what they are."
+    }
+  ]
+}

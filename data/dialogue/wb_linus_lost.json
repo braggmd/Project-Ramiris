@@ -1,0 +1,27 @@
+{
+  "id": "wb_linus_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Linus Attery, copyist",
+      "line": "No loitering. No loitering. No... sorry. I say them as I write them. It's how I keep my place. Vellum Court? I left my good pen there. It was on the desk, and the floor came up, and I thought, I'll fetch it in a minute. That was a year ago.",
+      "options": [
+        {
+          "text": "Your desk could stand again.",
+          "goto": "z"
+        },
+        {
+          "text": "What do you copy when you can choose?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Linus Attery, copyist",
+      "line": "Letters nobody collected. The post throws them out. Somebody meant every word of those. Is Isolde back? I'd need to be near Isolde. For the paper."
+    }
+  ]
+}

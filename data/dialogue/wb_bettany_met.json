@@ -1,0 +1,27 @@
+{
+  "id": "wb_bettany_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bettany Crisp, map drawer",
+      "line": "I've finished the coast. All of it. And I read it through, and every single name on it is a place. No furthermores. There isn't one yours faithfully in the whole ocean. I sold a copy before it was dry. Take this. It's a small part of a large sea.",
+      "options": [
+        {
+          "text": "To a quiet wall.",
+          "goto": "z"
+        },
+        {
+          "text": "Linus says good morning.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bettany Crisp, map drawer",
+      "line": "Tell him good morning, and tell him to say it quietly."
+    }
+  ]
+}

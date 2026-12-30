@@ -1,0 +1,27 @@
+{
+  "id": "wb_magda_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Magda Teel, viol maker",
+      "line": "Two families. And one of them's a cook, Rosalind says, so that's her happy. I kept one, you know. When we ran. Everybody else took blankets. I took a viol with no strings and I carried it in front of me like a baby. It's under that bench. I'd like to put strings on it somewhere that it can hear itself.",
+      "options": [
+        {
+          "text": "The wall's waiting.",
+          "goto": "z"
+        },
+        {
+          "text": "Can I see it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Magda Teel, viol maker",
+      "line": "When it's finished. I'll play it to you. You can tell me to stop."
+    }
+  ]
+}

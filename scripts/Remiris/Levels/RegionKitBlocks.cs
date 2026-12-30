@@ -33,7 +33,7 @@ public partial class RegionKit
         World.ElementLedger.Corrupted = (place, at) => (city.Length == 0 || place == city) && into * (at - centre) is var q && CityWorks.Blighted(q.X, q.Z);
         foreach (var q in CityWorks.Quarters)
         {
-            if (!CityDistricts.ContainsKey(q.Id) || !HeartStreetPaths.ContainsKey(q.Id)) continue;
+            if (!CityDistricts.ContainsKey(q.Id) || q.Street == null && !HeartStreetPaths.ContainsKey(q.Id)) continue;
             var dress = new DistrictDress { Name = "Dress_" + q.Id, Kit = this, Data = q };
             AddChild(dress);
             dress.Raise();
@@ -51,7 +51,7 @@ public partial class RegionKit
         CityWorks.Find(b.Id, b.People[0].Id);
         for (int i = 0; i < Mathf.Min(fill, plots.Length); i++)
         {
-            CityWorks.ClearPlot(b.Id, plots[i]); CityWorks.Find(b.Id, who[i]); CityWorks.Settle(b.Id, plots[i], who[i], out _); CityWorks.Dawn();
+            CityWorks.ClearPlot(b.Id, plots[i], force: true); CityWorks.Find(b.Id, who[i]); CityWorks.Settle(b.Id, plots[i], who[i], out _); CityWorks.Dawn();
             if (fill > 1) { Purse.Earn(b.Person(who[i]).Fit.Cost, "demo"); CityWorks.FitOut(b.Id, who[i], out _); for (int d = 0; d < 3; d++) CityWorks.Dawn(); }
         }
     }

@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_vellum_court",
+  "draft": true,
+  "kind": "district",
+  "title": "What comes up after dark",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "vellum_court",
+  "heard": [],
+  "start": [
+    "works.block.vellum_court.first.clear|works.block.vellum_court.first.found|works.district.dustveil.1|works.district.warrenrow.2"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "night",
+      "goal": "Break a root in Vellum Court after dark, when they come up out of the ground.",
+      "done": [
+        "works.block.vellum_court.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live in Vellum Court.",
+      "done": [
+        "works.block.vellum_court.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.vellum_court.first.promise|works.block.vellum_court.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.vellum_court.first.home"
+      ]
+    },
+    {
+      "id": "mended",
+      "goal": "Clear every root off Vellum Court, and hold the ground until dawn.",
+      "done": [
+        "works.block.vellum_court.mended"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.vellum_court.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

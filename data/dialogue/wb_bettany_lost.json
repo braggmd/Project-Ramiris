@@ -1,0 +1,27 @@
+{
+  "id": "wb_bettany_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bettany Crisp, map drawer",
+      "line": "Two! I heard it from a boy with a ream of paper. I went straight home and I inked it in. Vellum Court. I haven't got a steady hand today, and it's come out a bit wide. I'm finishing this garden, and then I'm walking home along my own line to see if I got the bend right.",
+      "options": [
+        {
+          "text": "You'll find it's right.",
+          "goto": "z"
+        },
+        {
+          "text": "Who's the bush for?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bettany Crisp, map drawer",
+      "line": "A duchess. She wants it moved. I'm charging her by the leaf."
+    }
+  ]
+}

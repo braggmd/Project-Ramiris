@@ -1,0 +1,33 @@
+{
+  "id": "wb_tansy_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tansy Ferrel, riveter",
+      "line": "Three. You really went and asked them. All the way to Inkward? Casimir said yes? He hates walking.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tansy Ferrel, riveter",
+      "line": "I held on to Rufus's belt. When we ran. I didn't let go till the canal, and he never said anything about it, and I thought, that's probably the last time I'll do that. All right. I've got my hammer. I haven't got anything else.",
+      "options": [
+        {
+          "text": "That's all you need.",
+          "goto": "z"
+        },
+        {
+          "text": "They kept you a place.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tansy Ferrel, riveter",
+      "line": "They did what? Which one? The one by the door? Right. I'm not crying. It's the gate, it's got rust on it."
+    }
+  ]
+}

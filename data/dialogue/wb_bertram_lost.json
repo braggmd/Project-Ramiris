@@ -1,0 +1,27 @@
+{
+  "id": "wb_bertram_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bertram Oakes, stone carver",
+      "line": "She's back? In the house? With the... did she say anything? No. No, why would she? I've two more names to cut, and I'm not leaving them half done. Then I'll come. I've got a clean shirt. I've had it a while. It's still got the pins in.",
+      "options": [
+        {
+          "text": "Wear the shirt, Bertram.",
+          "goto": "z"
+        },
+        {
+          "text": "Take your time with the names.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bertram Oakes, stone carver",
+      "line": "I always do. They've got all the time there is, and it's the least I can give them back."
+    }
+  ]
+}

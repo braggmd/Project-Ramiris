@@ -1,0 +1,33 @@
+{
+  "id": "wb_greta_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Greta Stannard, shift boss",
+      "line": "Stop there. Hand on the gate. Good. That's one. I count everybody through it. I did it for twenty-two years, and I'm not going to stop because there's nothing in there but roots. I'll tell you how we left. The ground split and the big lamps went, and there were five of us in the yard. I stood here and I said nobody goes until everybody goes. And we went, all five, holding on to each other's belts.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Greta Stannard, shift boss",
+      "line": "So that's how we're coming back. You can clear it a piece at a time, but don't you go settling us in one by one. Nobody sleeps in there until there's a bed for the last of them.",
+      "options": [
+        {
+          "text": "All five together.",
+          "goto": "z"
+        },
+        {
+          "text": "And if one won't come?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Greta Stannard, shift boss",
+      "line": "Then I'll be stood here a while longer. Rufus is in Dustveil, and Casimir's in with the scholars. Agnes is feeding the Ring. Find those three, and Tansy might believe you."
+    }
+  ]
+}

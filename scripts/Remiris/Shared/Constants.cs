@@ -2032,6 +2032,9 @@ public static class Constants
     public const float DistrictCrowdPerStage = 0.2f;    // PROTOTYPE: more passers-by for each stage a district has come back
     public const float DistrictDressStep = 19f;         // PROTOTYPE m: between the lamps (washing, stalls) on a district's high street
     public const int DistrictFame = 3;                  // PROTOTYPE town fame when every home of a district is lived in
+    public const float BlockRootsDown = 5f, BlockRootsUp = 20f;   // PROTOTYPE hour: on a "night" block the roots lie under the paving between these
+    public const float BlockRootSink = 3.4f;            // PROTOTYPE m: how far under
+    public const float BlockTwinSeconds = 40f;          // PROTOTYPE s: on a "twin" block, how long a broken root waits before its living twin knits it shut
     public const float BlockUseReach = 2.6f;            // PROTOTYPE m: how near a stake, a door or a neighbour Use works
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop

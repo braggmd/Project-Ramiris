@@ -189,6 +189,7 @@ public static class ElementSense
     {
         _now += dt;
         if ((_scanT += dt) < 0.5f) return;
+        if (ElementWorld.ShareFrame(_scanT, 0.5f, dt)) return;
         _scanT = 0f;
         var fires = Fires();
         var groups = new Dictionary<Tracked, List<FireCluster>>();

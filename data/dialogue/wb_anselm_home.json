@@ -1,0 +1,27 @@
+{
+  "id": "wb_anselm_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "The chair's in the right place. Somebody had put a blanket on it. I asked, and nobody would own up, so I've decided it was all of them. The false moon's a little bit gold tonight. You see it better from down here. I've been watching it for fifty years, and I still don't like the way it looks back.",
+      "options": [
+        {
+          "text": "I don't like it either.",
+          "goto": "z"
+        },
+        {
+          "text": "Stay warm, Anselm.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "I've a blanket. Didn't you hear? I've a blanket."
+    }
+  ]
+}

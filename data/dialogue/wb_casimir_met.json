@@ -1,0 +1,27 @@
+{
+  "id": "wb_casimir_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "Feel that. Put your hand on the bench. Nothing! Not a shiver. Rufus could drop the moon over there, and I'd only hear about it afterwards. I've done eleven lamps this week. If you go down past the canal tonight, the good light's mine. So's this. It's your half of the seventh one.",
+      "options": [
+        {
+          "text": "I'll look for it.",
+          "goto": "z"
+        },
+        {
+          "text": "Why the seventh?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "It came out a bit like you. It's got a flaw in it that makes it brighter."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wb_ottoline_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "Don't touch the one on the left. I know, you're good with that thing, I can see. You'll cut it, and it'll fall down, and you'll be very pleased, and then it'll get up again. They're twins. The whole lane is. One root on this side and one over there, and they hold hands underneath. Cut one and the other just waits, and feeds it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "You have to take the pair. One, and then run. You'll have about as long as it takes to boil an egg, if you like it soft.",
+      "options": [
+        {
+          "text": "One, and then run.",
+          "goto": "z"
+        },
+        {
+          "text": "Is the tree still alive?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "I think so. I talk to it over the wall. Hugo's in the Ring, selling other people's cakes, and Florian's up in the Terraces. Magda will want to see it lived in first. Her sister will come if you ask her nicely."
+    }
+  ]
+}

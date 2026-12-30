@@ -1,0 +1,27 @@
+{
+  "id": "wb_anselm_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "Three windows. I climbed the bandstand to look. I'll be honest, my first thought was that it's three more lights in my sky. My second thought was that somebody would hear me if I fell off the chair. It's a fair trade. I've packed. It's a hat and a notebook.",
+      "options": [
+        {
+          "text": "Is that everything?",
+          "goto": "z"
+        },
+        {
+          "text": "Let's get you to the chair.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "I had a telescope, and the floor ate it. I've still got two eyes. One of them's very good."
+    }
+  ]
+}

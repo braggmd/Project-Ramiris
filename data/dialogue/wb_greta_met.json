@@ -1,0 +1,27 @@
+{
+  "id": "wb_greta_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Greta Stannard, shift boss",
+      "line": "I've got the step and the gate and the board. I sit here with my tea, and they go by me in the morning, and in the evening they go by me the other way. That's a whole life, that is, if you look at it right. First full week's pay in a year. There's a sixth share in it. We took a vote. Tansy counted the hands.",
+      "options": [
+        {
+          "text": "Thank the crew for me.",
+          "goto": "z"
+        },
+        {
+          "text": "A sixth share?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Greta Stannard, shift boss",
+      "line": "You were on the board. You've been on the board since the day you put your hand on that gate."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_florian_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Florian Reeve, beekeeper",
+      "line": "Look at the colour of that. Hold it up. That's pear, and only pear. There isn't a grain of Hugo's sugar in it. When they fly by him they come home drunk, and they dance all the wrong directions. I sold six jars to a doctor. He said it was for a patient, and he had a spoon in his pocket.",
+      "options": [
+        {
+          "text": "I'd have brought a spoon too.",
+          "goto": "z"
+        },
+        {
+          "text": "What do they dance?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Florian Reeve, beekeeper",
+      "line": "Where the flowers are. It's all they ever talk about. I don't know why anybody would need another subject."
+    }
+  ]
+}

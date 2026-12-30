@@ -1,0 +1,27 @@
+{
+  "id": "wb_ottoline_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "I put my hand on the bark this morning, and it was warm on one side. The sun had been on it. You'll think I'm silly. There hasn't been sun on that side for a year. My great-grandmother planted it over a dog. A good dog, by all accounts. It's a very loyal tree.",
+      "options": [
+        {
+          "text": "What was the dog called?",
+          "goto": "z"
+        },
+        {
+          "text": "It waited for you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "Pear. They weren't imaginative people."
+    }
+  ]
+}

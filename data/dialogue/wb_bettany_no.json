@@ -1,0 +1,27 @@
+{
+  "id": "wb_bettany_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bettany Crisp, map drawer",
+      "line": "Hold the end of this tape. No, you're a bush. Stand there and be a bush for a moment. Thank you. I don't put a street on a map until people live on it. It's my one rule. I've seen maps of this city with eleven streets on them that are only hope. When Vellum Court has two households, it's a street. Then I'll come and draw it, and I'll stay in it.",
+      "options": [
+        {
+          "text": "Two households.",
+          "goto": "z"
+        },
+        {
+          "text": "What is it on your map now?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bettany Crisp, map drawer",
+      "line": "White paper. I look at it more than I look at the rest."
+    }
+  ]
+}

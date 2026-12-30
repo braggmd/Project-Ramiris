@@ -1,0 +1,27 @@
+{
+  "id": "wb_agnes_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "She's got her own hook by my door now. For her coat. I didn't say anything about it. I put a hook up, and the next day there was a coat on it. She's been teaching me to rivet. I'm no good. I made a sort of a lump. She's put it on her shelf. Here, that's from the Ring, they paid me for my last week, and I'm rich.",
+      "options": [
+        {
+          "text": "It's a good hook.",
+          "goto": "z"
+        },
+        {
+          "text": "You're family, Agnes.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "Hush. She'll hear you. Do you want some stew?"
+    }
+  ]
+}

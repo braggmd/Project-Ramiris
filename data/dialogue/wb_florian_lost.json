@@ -1,0 +1,27 @@
+{
+  "id": "wb_florian_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Florian Reeve, beekeeper",
+      "line": "Don't wave your arms. They can smell a person who waves his arms. There. She likes you. She's only walking on you. I had nine hives along the wall at Orchard End, and they made pear honey. You can't buy it. When the roots came they all left, in one cloud, and they went and sat in the big tree in the park and waited for me to do something.",
+      "options": [
+        {
+          "text": "The wall's still there.",
+          "goto": "z"
+        },
+        {
+          "text": "Did they come with you?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Florian Reeve, beekeeper",
+      "line": "Three hives did. The lady here thinks I'm the gardener. I'll go and tell the bees. If you don't tell them, they take it personally."
+    }
+  ]
+}

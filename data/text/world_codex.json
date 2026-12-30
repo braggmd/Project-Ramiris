@@ -765,6 +765,39 @@
    }
   },
   {
+   "id": "vellum_court",
+   "name": "Vellum Court",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A court of people who worked at night, in Inkward. Its roots lie under the paving all day and come up after dark.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.vellum_court>=seen"
+   }
+  },
+  {
+   "id": "orchard_end",
+   "name": "Orchard End",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A lane in Parkside with a pear tree a hundred and ten years old. The roots grow in pairs here, and each keeps its twin alive.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.orchard_end>=seen"
+   }
+  },
+  {
+   "id": "hammer_yard",
+   "name": "Hammer Yard",
+   "kind": "street",
+   "region": "lucendra",
+   "codex": "A crew's yard in the Veinworks. Five of them left together, and they'll only come back the same way.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.hammer_yard>=seen"
+   }
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

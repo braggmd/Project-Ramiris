@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] 12/30, written by tools/gen_district_blocks.py. Edit the tool.
+  "id": "q_orchard_end",
+  "draft": true,
+  "kind": "district",
+  "title": "Both sides of the lane",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "orchard_end",
+  "heard": [],
+  "start": [
+    "works.block.orchard_end.first.clear|works.block.orchard_end.first.found|works.block.vellum_court.grown.2|works.district.dustveil.2"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "pair",
+      "goal": "Break two twin roots on Orchard End, one soon after the other.",
+      "done": [
+        "works.block.orchard_end.first.clear"
+      ]
+    },
+    {
+      "id": "find",
+      "goal": "Find somebody who used to live on Orchard End.",
+      "done": [
+        "works.block.orchard_end.first.found"
+      ]
+    },
+    {
+      "id": "give",
+      "goal": "Give them the cleared plot, at the stake in front of it.",
+      "done": [
+        "works.block.orchard_end.first.promise|works.block.orchard_end.first.home"
+      ]
+    },
+    {
+      "id": "home",
+      "goal": "See the house stand after the next dawn.",
+      "done": [
+        "works.block.orchard_end.first.home"
+      ]
+    },
+    {
+      "id": "mended",
+      "goal": "Clear every root off Orchard End, and hold the ground until dawn.",
+      "done": [
+        "works.block.orchard_end.mended"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.orchard_end.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -213,6 +213,36 @@
    "region": "lucendra"
   },
   {
+   "id": "vellum_court",
+   "name": "Vellum Court",
+   "kind": "street",
+   "at": [
+    328,
+    231
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "orchard_end",
+   "name": "Orchard End",
+   "kind": "street",
+   "at": [
+    -82,
+    -233
+   ],
+   "region": "lucendra"
+  },
+  {
+   "id": "hammer_yard",
+   "name": "Hammer Yard",
+   "kind": "street",
+   "at": [
+    120,
+    330
+   ],
+   "region": "lucendra"
+  },
+  {
    "id": "w_lab_pyre",
    "name": "The Aetherium Observatory",
    "kind": "labyrinth",

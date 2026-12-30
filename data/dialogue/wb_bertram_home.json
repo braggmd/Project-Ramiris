@@ -1,0 +1,27 @@
+{
+  "id": "wb_bertram_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bertram Oakes, stone carver",
+      "line": "It was my own door, with my own bad letter over it. I cut that when I was nineteen. There's a B up there that looks like it's been in a fight. I was going to fix it. I got the ladder out. Then she went by, and she said she'd always liked that B. So I put the ladder back.",
+      "options": [
+        {
+          "text": "Leave it exactly as it is.",
+          "goto": "z"
+        },
+        {
+          "text": "Did you say anything?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bertram Oakes, stone carver",
+      "line": "I said it was a B."
+    }
+  ]
+}

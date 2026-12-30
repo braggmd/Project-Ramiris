@@ -1,0 +1,27 @@
+{
+  "id": "wb_tansy_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tansy Ferrel, riveter",
+      "line": "Nobody comes past here by accident. If there's a knock, it's because they meant it. I've had eleven knocks. I've been keeping count, like Greta. I got paid for the gate. I found the fourth rivet, it was in my boot. I want you to have this. I'm not being nice. It's your share. You went and asked them.",
+      "options": [
+        {
+          "text": "Then I'll take my share.",
+          "goto": "z"
+        },
+        {
+          "text": "Make it twelve knocks.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tansy Ferrel, riveter",
+      "line": "You can just come in. There's a chair. I even sit in it."
+    }
+  ]
+}

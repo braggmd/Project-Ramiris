@@ -1,0 +1,33 @@
+{
+  "id": "wb_anselm_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "Sit down if you're going to. You're standing in the Ferryman. There, that's him, with the pole.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "There used to be a chair at the end of Vellum Court, and no lamp for sixty yards. I've been looking for another place like it, and this bench is the best there is, and a guard moves me on at two. I'm seventy. I can't go back to a court where I'd be the only one in it. If I fell off the chair nobody would know until spring. Get three households in, and I'll risk the chair.",
+      "options": [
+        {
+          "text": "Three households.",
+          "goto": "z"
+        },
+        {
+          "text": "Which one's the Ferryman?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Anselm Tarrow, star watcher",
+      "line": "Follow my finger. No, my finger. You've poked the moon."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wb_casimir_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "Lens. Lens. Lens. They're all the same, and they're all for looking at very small beetles. I don't mind a beetle. But I used to cut the crystal for the street lamps. Every time it got dark in this city, that was me, putting it right. I left a good one in the vice. A big one, half cut. I think about it. It'd have been the best I ever did, or it'd have been gravel.",
+      "options": [
+        {
+          "text": "It might still be in the vice.",
+          "goto": "z"
+        },
+        {
+          "text": "The city could use the light.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "It could. I walk home through it. I know which lamps aren't mine. Tell Greta I'm coming, and tell Rufus to walk softly."
+    }
+  ]
+}

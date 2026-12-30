@@ -10,6 +10,7 @@ Every person has one wish about where they live: tag (a kind of plot), near or a
 Run: python3 tools/gen_district_blocks.py
 """
 import json, os
+import district_blocks_far as far     # Vellum Court, Orchard End, Hammer Yard (12/30)
 import district_blocks_more as more   # Hemp Walk, Kiln Court, Elbow Row and how the districts change (12/30)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -201,19 +202,24 @@ TALKS = {
 
 
 more.KILN["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in more.KILN["says"].items()}   # a court is lived in
-BLOCKS += more.BLOCKS
+far.VELLUM["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in far.VELLUM["says"].items()}
+far.HAMMER["says"] = {k: v.replace(" on {block}", " in {block}") for k, v in far.HAMMER["says"].items()}
+BLOCKS += more.BLOCKS + far.BLOCKS
+DISTRICTS = more.DISTRICTS + far.DISTRICTS
 WHO = {p["id"]: f'{p["name"]}, {p["trade"]}' for b in BLOCKS for p in b["people"]}
-for tid, (lines, a, b, end) in more.T.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
+for tid, (lines, a, b, end) in {**more.T, **far.T}.items(): TALKS["wb_" + tid] = beat(WHO[tid.split("_")[0]], *lines, a=a, b=b, end=end)
 
 
 def quest(b, start, steps, title):
     """One quest a block, data/quests/q_<block>.json: the same four steps as q_tallow_lane (hand written), plus the block's own."""
     f = f"works.block.{b['id']}.first."
-    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith('Court') else 'on'} {b['name']}.",
+    goals = {"cut": f"Break a root on one of the dead houses in {b['name']}, with a blade or with fire.", "find": f"Find somebody who used to live {'in' if b['name'].endswith(('Court', 'Yard')) else 'on'} {b['name']}.",
+             "night": f"Break a root in {b['name']} after dark, when they come up out of the ground.", "pair": f"Break two twin roots on {b['name']}, one soon after the other.",
+             "crew": f"Give all five plots in {b['name']} to the crew.", "yard": "See the whole yard stand after the next dawn.",
              "give": "Give them the cleared plot, at the stake in front of it.", "home": "See the house stand after the next dawn.",
              "heart": "Kill the root behind the kiln, so the others stop healing.", "mended": f"Clear every root off {b['name']}, and hold the ground until dawn.",
              "full": f"Give away every plot in {b['name']}, and see the houses stand."}
-    done = {"cut": f + "clear", "find": f + "found", "give": f + "promise|" + f + "home", "home": f + "home", "heart": f + "heart", "mended": f"works.block.{b['id']}.mended", "full": f"works.block.{b['id']}.full"}
+    done = {"cut": f + "clear", "night": f + "clear", "pair": f + "clear", "crew": f + "crew", "yard": f + "together", "find": f + "found", "give": f + "promise|" + f + "home", "home": f + "home", "heart": f + "heart", "mended": f"works.block.{b['id']}.mended", "full": f"works.block.{b['id']}.full"}
     return {"id": "q_" + b["id"], "draft": True, "kind": "district", "title": title, "acts": list("12345"), "where": b["id"], "heard": [], "start": [f"{f}clear|{f}found|" + start], "talk": [],
             "steps": [{"id": s, "goal": goals[s], "done": [done[s]]} for s in steps], "done_sets": [f"quest.{b['id']}.done"], "reward": {"xp": "S"}, "bot": {"main": "do", "evil": "skip"}}
 
@@ -222,11 +228,14 @@ QUESTS = [  # each leads on from the last: Tallow Lane's third home, then Hemp W
     quest(more.HEMP, "works.block.tallow_lane.grown.3", ["cut", "find", "give", "home", "mended"], "Ground that creeps"),
     quest(more.KILN, "works.block.tallow_lane.full|works.block.hemp_walk.grown.3", ["heart", "find", "give", "home", "mended"], "The root behind the kiln"),
     quest(more.ELBOW, "works.block.kiln_court.grown.2", ["cut", "find", "give", "home", "full"], "Six into five"),
+    quest(far.VELLUM, "works.district.dustveil.1|works.district.warrenrow.2", ["night", "find", "give", "home", "mended"], "What comes up after dark"),
+    quest(far.ORCHARD, "works.block.vellum_court.grown.2|works.district.dustveil.2", ["pair", "find", "give", "home", "mended"], "Both sides of the lane"),
+    quest(far.HAMMER, "works.block.vellum_court.grown.3|works.block.orchard_end.grown.3", ["cut", "find", "crew", "yard"], "All of us or none"),
 ]
 
 
 def main():
-    doc = {"about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]", "draft": True, "districts": more.DISTRICTS, "blocks": BLOCKS}
+    doc = {"about": "Corrupted city blocks the player clears and refills (tools/gen_district_blocks.py; Systems/CityWorksBlocks.cs). [DRAFT - Claude]", "draft": True, "districts": DISTRICTS, "blocks": BLOCKS}
     with open(os.path.join(ROOT, "data/economy/district_blocks.json"), "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1); f.write("\n")
     for tid, nodes in TALKS.items():

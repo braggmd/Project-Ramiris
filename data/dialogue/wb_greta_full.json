@@ -1,0 +1,27 @@
+{
+  "id": "wb_greta_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Greta Stannard, shift boss",
+      "line": "Rufus lifted the big bell back up. We'd left it lying in the yard. He took it up slowly, and nobody breathed, and then Tansy went up the ladder and hit it with a spanner. They heard it in the Ring. I know they did, because people came. They stood at the gate and they looked in, and do you know, every one of them put a hand on it.",
+      "options": [
+        {
+          "text": "They were being counted.",
+          "goto": "z"
+        },
+        {
+          "text": "That's a good sound.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Greta Stannard, shift boss",
+      "line": "It is. I'd got used to the other one. The other one was nothing."
+    }
+  ]
+}

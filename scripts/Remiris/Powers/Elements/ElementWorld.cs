@@ -465,13 +465,17 @@ public static class ElementWorld
             if (GodotObject.IsInstanceValid(b) && b.IsInsideTree() && !(Grid.TimeStopped && HeldPieces.Contains(b))) b.Tick(dt, Grid);
         long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
         _hostT += dt;
-        if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
+        if (_hostT >= ElementTuning.HostTick && !ShareFrame(_hostT, ElementTuning.HostTick, dt)) { _hostT = 0f; Bodies(); }
         ElementSense.Tick(dt);
         ElementSmoke.Tick(dt, Grid);
         long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
         double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         LastGridMs = (t1 - t0) * ms; LastPiecesMs = (t2 - t1) * ms; LastBodiesMs = (t3 - t2) * ms;
     }
+
+    /// <summary>12/30 CPU pass: the slow passes (bodies, the fire scan) come due on the same frames as the ground's own tick.
+    /// True when one that is due should wait a frame for the ground to finish; long steps (tests, catch-up) never wait.</summary>
+    internal static bool ShareFrame(float waited, float period, float dt) => Grid.Ticked && dt < ElementTuning.StepSeconds * 0.5f && waited < period + dt * 1.5f;
 
     /// <summary>Where the last Step's time went (the CPU bench and the debug overlay read these).</summary>
     public static double LastGridMs, LastPiecesMs, LastBodiesMs;

@@ -1,0 +1,27 @@
+{
+  "id": "wb_agnes_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "I rang it at noon, and I'd laid five places, and I turned round to the stove so that I wouldn't be looking at the door. And I heard the bench scrape. And then I heard it again. I burnt the stew. I've never burnt a stew in my life. They ate it all, and Casimir said it was better.",
+      "options": [
+        {
+          "text": "Was it better?",
+          "goto": "z"
+        },
+        {
+          "text": "Five places.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Agnes Thorpe, canteen cook",
+      "line": "It was dreadful. He had thirds."
+    }
+  ]
+}

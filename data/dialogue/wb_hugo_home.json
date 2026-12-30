@@ -1,0 +1,27 @@
+{
+  "id": "wb_hugo_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "I know this oven. It runs hot at the back and it tells lies. I'd dreamed about it. I got up at four, and I put my hand flat on the door and I had a word with it. It burnt everything I gave it. I cried a bit. It was lovely. Try one, the middle's all right.",
+      "options": [
+        {
+          "text": "The middle's very good.",
+          "goto": "z"
+        },
+        {
+          "text": "Is it meant to be black?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "It's meant to be sorry. It'll come round by Thursday."
+    }
+  ]
+}

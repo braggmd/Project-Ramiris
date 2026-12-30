@@ -1,0 +1,27 @@
+{
+  "id": "wb_magda_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Magda Teel, viol maker",
+      "line": "Pass me that clamp. No, the other one. I'm gluing a chair. Six years I made viols, and now I glue chairs, and they don't make any sound at all until somebody sits on them. I'm not going back to stand in an empty lane. An instrument needs a room with somebody in it. When there are two families there, there'll be somebody to tell me to stop. Then I'll start.",
+      "options": [
+        {
+          "text": "Two families.",
+          "goto": "z"
+        },
+        {
+          "text": "Your sister wants you home.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Magda Teel, viol maker",
+      "line": "Rosalind wants me to eat. It's different. It's related, but it's different."
+    }
+  ]
+}

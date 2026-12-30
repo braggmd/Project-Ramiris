@@ -1,0 +1,27 @@
+{
+  "id": "wb_rosalind_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rosalind Teel, nurse",
+      "line": "Three spoons on the wall means dinner. Two means come and look at this. One means nothing, she's just dropped something. We worked it out when we were six. She came round last night without any spoons at all. She ate two bowls and fell asleep in the chair, and I sat there. I've sat up with half this city. That was the first time I've done it for fun. Take this, please. I've been paid too much for too many sad nights.",
+      "options": [
+        {
+          "text": "Get some sleep yourself.",
+          "goto": "z"
+        },
+        {
+          "text": "What's four spoons?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rosalind Teel, nurse",
+      "line": "We've never needed four. I expect it'd be you."
+    }
+  ]
+}

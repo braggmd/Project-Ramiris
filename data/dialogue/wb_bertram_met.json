@@ -1,0 +1,27 @@
+{
+  "id": "wb_bertram_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bertram Oakes, stone carver",
+      "line": "I made her the bench. It's under the tree. She sat on one end of it. I stood there like a post, and she looked at the other end, and she looked at me. So I sat down. We were there for an hour. I didn't ask her. It didn't seem to need asking. The Hall paid me for the names, and I'd like some of it to go to somebody who puts names back on doors.",
+      "options": [
+        {
+          "text": "Eleven years, Bertram.",
+          "goto": "z"
+        },
+        {
+          "text": "What did you talk about?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bertram Oakes, stone carver",
+      "line": "The dog."
+    }
+  ]
+}

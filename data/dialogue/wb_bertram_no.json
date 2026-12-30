@@ -1,0 +1,27 @@
+{
+  "id": "wb_bertram_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bertram Oakes, stone carver",
+      "line": "That's an R. People think an O is hard. It's the R that finds you out. This one's for a boy called Robin. They want me back at Orchard End, do they? Is Ottoline there? In her house, I mean. With the door open. I wouldn't want to be there and have her not be. I'd only stand about and look at the tree, and it's her that knows what to say to it.",
+      "options": [
+        {
+          "text": "I'll see to Ottoline first.",
+          "goto": "z"
+        },
+        {
+          "text": "Have you told her that?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Bertram Oakes, stone carver",
+      "line": "Told her what? It's a remark about a tree."
+    }
+  ]
+}

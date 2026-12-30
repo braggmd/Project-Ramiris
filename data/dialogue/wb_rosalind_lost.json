@@ -1,0 +1,27 @@
+{
+  "id": "wb_rosalind_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rosalind Teel, nurse",
+      "line": "Quietly, please. He's only just gone off. He was a stonemason, he says, and he built half this street, and he wants to know who's looking after it. I'd come home tomorrow, if there was one. I've been in other people's houses for a year. You learn where they keep the cups. You learn everything about them, and then you put your coat on.",
+      "options": [
+        {
+          "text": "There's a plot for you.",
+          "goto": "z"
+        },
+        {
+          "text": "What would you tell him?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Rosalind Teel, nurse",
+      "line": "That somebody is. I'll tell him when he wakes up. It'll do him good, and then I'm going to find my sister and put some food in her."
+    }
+  ]
+}

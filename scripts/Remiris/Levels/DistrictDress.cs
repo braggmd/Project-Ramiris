@@ -27,7 +27,7 @@ public partial class DistrictDress : Node3D
     float _t;
 
     static StandardMaterial3D M(string hex, bool twoSided = false) => new() { AlbedoColor = new Color(hex), Roughness = 0.85f, CullMode = twoSided ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back };
-    static readonly StandardMaterial3D Wood = M("#5C452E"), Rope = M("#8E7C5C");
+    static readonly StandardMaterial3D Wood = M("#5C452E"), Pave = M("#8E8578"), Rope = M("#8E7C5C");
     static readonly StandardMaterial3D[] Cloths = { M("#8C3B34", true), M("#C9B48A", true), M("#3F5F7A", true), M("#D8D0BE", true), M("#5E6B45", true) };
 
     public void Raise()
@@ -49,6 +49,7 @@ public partial class DistrictDress : Node3D
     {
         if (district != Data.Id) return;
         LastLine = Data.Stages[stage];
+        if (stage < CityWorks.DistrictStage(district)) return;   // a whole street came home at once: only the last word
         Kit.Level.Player?.Post(LastLine);
         if (stage == 3) RegionKit.Tell("district_whole", Data.Name, Constants.DistrictFame, district: "");
     }
@@ -60,10 +61,14 @@ public partial class DistrictDress : Node3D
         if (Stage != CityWorks.DistrictStage(Data.Id)) Build();
     }
 
+    /// <summary>The high street, or the road named in the data for a district too near the Ring to have one (it is paved here).</summary>
+    List<Vector3> Path => _path ??= Data.Street?.Select(q => Kit.CityCentre + Kit.Level.GlobalBasis * new Vector3(q.X, 0f, q.Y)).ToList() ?? Kit.HeartStreetPaths[Data.Id];
+    List<Vector3> _path;
+
     /// <summary>Spots down the street, from its district end back toward the Ring: (middle of the street, its way).</summary>
     IEnumerable<(Vector3 at, Vector3 way)> Spots(float first, float step, int count)
     {
-        var path = Kit.HeartStreetPaths[Data.Id];
+        var path = Path;
         float want = first; int n = 0;
         for (int i = path.Count - 1; i > 0 && n < count; i--)
         {
@@ -81,6 +86,12 @@ public partial class DistrictDress : Node3D
         var root = _now = new Node3D { Name = "Now" }; AddChild(root);
         var look = new Node3D { Name = "Look" }; root.AddChild(look);
         float edge = Constants.WorldStreetHalf + 1f, floor = Kit.CityCentre.Y + 0.21f;
+        if (Data.Street != null)
+        {
+            var (a, b) = (Path[0], Path[^1]); var along = b - a;
+            var road = new Node3D(); look.AddChild(road); road.GlobalPosition = ((a + b) * 0.5f) with { Y = floor - 0.02f }; road.GlobalRotation = new Vector3(0f, Mathf.Atan2(along.X, along.Z), 0f);
+            Box(road, new Vector3(Constants.WorldStreetHalf * 2f - 2f, 0.04f, along.Length()), Vector3.Zero, Pave);
+        }
         int i = 0;
         foreach (var (c, way) in Spots(6f, Constants.DistrictDressStep, 4))
         {

@@ -1,0 +1,27 @@
+{
+  "id": "wb_greta_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Greta Stannard, shift boss",
+      "line": "I stood at the gate this morning with my chalk, and they came out of their doors. Five doors. And I couldn't do it. I'd counted it every night for a year, and I couldn't get past three. Agnes had to do it. She shouted it. The whole yard heard. Five!",
+      "options": [
+        {
+          "text": "Five.",
+          "goto": "z"
+        },
+        {
+          "text": "You got them home.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Greta Stannard, shift boss",
+      "line": "We got them home. Hand on the gate when you leave. I still count you."
+    }
+  ]
+}

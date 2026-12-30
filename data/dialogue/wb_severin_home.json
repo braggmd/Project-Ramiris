@@ -1,0 +1,27 @@
+{
+  "id": "wb_severin_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Severin Boole, clockmender",
+      "line": "I did the other half turn. It was still waiting for it. It went round with a little click, and all the brass moons set off as if I'd only stepped out for my dinner. It's a year behind. I could push it on, but that doesn't seem fair. I'll let it catch up a minute at a time.",
+      "options": [
+        {
+          "text": "How long will that take?",
+          "goto": "z"
+        },
+        {
+          "text": "It was waiting for you.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Severin Boole, clockmender",
+      "line": "A very long time. I've cleared my afternoons."
+    }
+  ]
+}

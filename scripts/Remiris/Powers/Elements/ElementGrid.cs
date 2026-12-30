@@ -649,9 +649,13 @@ public sealed class ElementGrid
 
     // ------------------------------------------------------------------ time
     /// <summary>Advance the ground by <paramref name="dt"/> seconds (fixed 0.1 s ticks inside).</summary>
+    /// <summary>The last Step moved the ground on, which is most of a frame's work here.</summary>
+    public bool Ticked { get; private set; }
+
     public void Step(float dt)
     {
         _acc += dt;
+        Ticked = _acc >= ElementTuning.StepSeconds;
         int guard = 0;
         while (_acc >= ElementTuning.StepSeconds && guard++ < 20)
         {

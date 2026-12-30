@@ -1,0 +1,27 @@
+{
+  "id": "wb_severin_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Severin Boole, clockmender",
+      "line": "Shh. Ten... eleven. There. She's four seconds slow. Nobody in this whole Ring has noticed, and they set their lives by her. The orrery in Vellum Court was never slow. I wound it, sunup and dusk, for nineteen years. The night the roots came I'd one hand on the key. I got half a turn in.",
+      "options": [
+        {
+          "text": "Come and do the other half.",
+          "goto": "z"
+        },
+        {
+          "text": "What happens when it stops?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Severin Boole, clockmender",
+      "line": "To the moons? Nothing, I suppose. They manage. It's me that stops. Who's going to tell me when it's dusk?"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wb_tansy_no",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tansy Ferrel, riveter",
+      "line": "I'm working. It's a gate. It needs four rivets, and I've got three, so I'm thinking.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tansy Ferrel, riveter",
+      "line": "I know what you're here for. Greta'll have told you, everybody goes. That's nice. But I've had people say everybody before, and then I looked round, and it was me. You find three of them. Three that say yes, out loud. Then come back and say it to me again.",
+      "options": [
+        {
+          "text": "Three. Out loud.",
+          "goto": "z"
+        },
+        {
+          "text": "Agnes says there's stew.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tansy Ferrel, riveter",
+      "line": "She always says that. Tell her... no. Don't tell her anything. Is it the one with the barley?"
+    }
+  ]
+}

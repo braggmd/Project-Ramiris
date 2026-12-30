@@ -1,0 +1,27 @@
+{
+  "id": "wb_hugo_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "There was a line this morning. Down the lane and round the corner. I went out to see what they were waiting for, and it was me. One of them had crossed the canal. Eighty if she was a day. She said it was the same. She said it twice. I gave her the tin. This is yours, from the takings.",
+      "options": [
+        {
+          "text": "It is the same.",
+          "goto": "z"
+        },
+        {
+          "text": "Save me the middle.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hugo Lamb, pastry cook",
+      "line": "The middle's always yours. I tell people it's reserved."
+    }
+  ]
+}

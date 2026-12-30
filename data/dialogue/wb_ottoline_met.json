@@ -1,0 +1,27 @@
+{
+  "id": "wb_ottoline_met",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "We've had our first windfall. One pear. It's small, and it's hard as a knuckle, and I cut it in six and took it round on a plate. Bertram kept his. He said he'd eat it later. He's got it on his windowsill. Here, this is from the market. The tree would want you to have it.",
+      "options": [
+        {
+          "text": "Thank the tree for me.",
+          "goto": "z"
+        },
+        {
+          "text": "Bertram kept it?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Ottoline Frays, orchard keeper",
+      "line": "He's a slow eater. I've often noticed it."
+    }
+  ]
+}

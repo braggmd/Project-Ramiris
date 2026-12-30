@@ -1,0 +1,27 @@
+{
+  "id": "wb_casimir_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "It was in the vice. I didn't touch it for a whole day. I sat across the room and we looked at each other. Then I gave it one tap. You only get the one. And it opened, like a door, and there was light all the way down it, and I sat on the floor.",
+      "options": [
+        {
+          "text": "The best you ever did.",
+          "goto": "z"
+        },
+        {
+          "text": "Where will it go?",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Casimir Bly, crystal cutter",
+      "line": "In the lamp by the gate. Where Greta stands. She's been in the dark long enough."
+    }
+  ]
+}
