@@ -278,7 +278,7 @@ public sealed partial class FightBot
             _mornOut = BreakIn.Standing.Values.First(x => GodotObject.IsInstanceValid(x) && x.ToLocal(p.GlobalPosition) is var l && Mathf.Abs(l.X) < x.D.Half.X && Mathf.Abs(l.Z) < x.D.Half.Y);
             _mornPath.InsertRange(0, WayOut(p.GlobalPosition, _mornPath[0])); _mornBest = 1e9f; _mornStuck = 0f; return true;
         }
-        if (d < 3f || _mornStuck > 10f) { if (_mornStuck > 10f) Note($"morning after: gave up on a point {d:0} m off at {(p.GlobalPosition - kit.CityCentre).Round()}, in the way {InTheWay(p, _mornPath[0])}"); _mornPath.RemoveAt(0); _mornBest = 1e9f; _mornStuck = 0f; return true; }
+        if (d < (_mornOut != null && _mornPath.Count > 1 && (_mornPath[1] - _mornPath[0]).Length() < 12f && BreakIn.Standing.Values.Any(x => GodotObject.IsInstanceValid(x) && x.ToLocal(_mornPath[0]).Length() < x.D.Radius + 2f) ? 0.7f : 3f) || _mornStuck > 10f) { if (_mornStuck > 10f) Note($"morning after: gave up on a point {d:0} m off at {(p.GlobalPosition - kit.CityCentre).Round()}, in the way {InTheWay(p, _mornPath[0])}"); _mornPath.RemoveAt(0); _mornBest = 1e9f; _mornStuck = 0f; return true; }
         if (d < _mornBest - 0.5f) { _mornBest = d; _mornStuck = 0f; } else _mornStuck += dt;
         Steer(p, p.GlobalPosition + (_mornPath[0] - p.GlobalPosition).Slide(Vector3.Up).Rotated(Vector3.Up, _mornStuck > 2f ? 1.1f : 0f), 0.3f, dt, false);
         return true;

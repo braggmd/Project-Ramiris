@@ -69,7 +69,7 @@ public partial class Law
     // ------------------------------------------------------------------ the run
     void SetOff(Witness w)
     {
-        if (w.Body == null || !Send(w)) return;
+        if (w.Body == null || City == null || !Send(w)) return;
         w.Runs = true;
         if (w.Npc == null) RingFolk.Instance?.Directed.Add(w.Who);
         w.T = Mathf.Max(w.T, w.Body.GlobalPosition.DistanceTo(w.Goal) / Constants.WitnessRun + 6f);   // the timer only catches one who gets stuck
