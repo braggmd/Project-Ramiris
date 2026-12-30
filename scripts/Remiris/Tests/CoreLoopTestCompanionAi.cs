@@ -128,6 +128,22 @@ public partial class CoreLoopTest
                 }
             Check(idle.Count == 0, "compai with a foe anywhere in front of the player, the companion goes round it at their own reach and strikes, clear of the player's swing", string.Join(" | ", idle), "compai");
 
+            // ---- share: her plain blows stop a foe now and then, not every time, and add half to an elite's break bar (12/30)
+            {
+                var priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                c.Held = true; c.Who = "rhen"; var fd = Foe("cultist", new Vector3(0f, 0f, -3f)); await Frames(2);
+                typeof(CompanionCombat).GetField("_flinchCd", priv).SetValue(cc, 0f);
+                fd.DebugForceWindup(); EnemyAI.TakePosture(fd, 5f, c, false, Vector3.Zero); int one = fd.Flinches;
+                fd.DebugForceWindup(); EnemyAI.TakePosture(fd, 5f, c, false, Vector3.Zero); int still = fd.Flinches; bool swings = fd.State == AiState.Windup;
+                EnemyAI.TakePosture(fd, 5f, P, false, Vector3.Zero); int player = fd.Flinches;
+                fd.PostureOverride = true; fd.DebugSetPosture(0f); fd.Enter(AiState.Chase); CompanionCombat.Marks.Clear();
+                typeof(CompanionCombat).GetMethod("Strike", priv).Invoke(cc, new object[] { fd });
+                float added = fd.Posture; c.Held = false;
+                Check(one == 1 && still == 1 && swings && player == 2 && added > 0f && added <= cc.R.Posture * Constants.CompanionElitePosture + 0.01f,
+                    "compai a companion's plain blow stops a foe's swing only now and then, the player's always; an elite's break bar takes half of it", $"one={one} still={still} swings={swings} player={player} added={added:0.0} of {cc.R.Posture}", "compai");
+                await Clear();
+            }
+
             // ---- set-ups: Rhen shocks a pack standing in water (never with the player in it); Saiya calls a set-up she can't spring
             c.Who = "rhen";
             var pool = home + new Vector3(6f, 0f, -6f);

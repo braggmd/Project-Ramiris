@@ -103,6 +103,7 @@ public partial class EnemyAI
         if (!HasPosture)
         {   // fodder: no meter. A full-bar scripted blow still reels it; any landed blow knocks it out of a windup.
             if (amount >= PostureMax) { if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break"); BreakPosture(); return; }
+            if (source != null && !Remiris.Story.CompanionCombat.MayFlinch(source)) return;   // 12/30: a companion's plain blows stop it only now and then
             if (State == AiState.Windup && source != null) { Flinches++; React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger)); }
             else if (source != null) Reel();   // fightfeel 12/16: every landed blow stops fodder for a beat
             return;
@@ -122,7 +123,7 @@ public partial class EnemyAI
         // v10 (12/10): a posture elite (not a boss) is flinched only by a hit past its poise, and not again for a while, so
         // a mashed string can't hold it in its windup for good (the fight bot never let a Warden swing)
         bool elite = GetNodeOrNull("BossRunner") == null;
-        if (State == AiState.Windup && !DuelSteady && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite))
+        if (State == AiState.Windup && !DuelSteady && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite) && Remiris.Story.CompanionCombat.MayFlinch(source))
         {
             Flinches++;
             if (elite) _flinchCd = Constants.EliteFlinchCooldown;
