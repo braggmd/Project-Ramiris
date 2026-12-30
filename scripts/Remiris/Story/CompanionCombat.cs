@@ -122,7 +122,7 @@ public partial class CompanionCombat : Node
     {
         var p = Player;
         if (p == null || !IsInstanceValid(p)) return false;
-        _swing -= d; _power -= d; _parryCd -= d; _guardCd -= d;
+        _flinchCd -= d; _swing -= d; _power -= d; _parryCd -= d; _guardCd -= d;
         PruneMarks();
         Target = ChooseTarget(p, d);   // v9 AI: held role pick, threats first (CompanionTactics)
         if (Target == null)
@@ -160,6 +160,18 @@ public partial class CompanionCombat : Node
         return true;
     }
 
+    float _flinchCd;
+    /// <summary>12/30: may this blow stop a foe, in its windup or mid-swing? The player's always may. A companion's plain blow may once
+    /// every CompanionFlinchEvery seconds: at every blow the player took a third of the damage, for a tenth of the damage dealt
+    /// (party bot). Her blow still hurts and still fills the break bar.</summary>
+    public static bool MayFlinch(Node3D source)
+    {
+        if (source is not Companion { Combat: { } cc }) return true;
+        if (cc._flinchCd > 0f) return false;
+        cc._flinchCd = Constants.CompanionFlinchEvery;
+        return true;
+    }
+
     void Strike(EnemyAI t)
     {
         _swing = R.SwingEvery; _swingN++; Strikes++; Me.CountStrike();
@@ -172,6 +184,7 @@ public partial class CompanionCombat : Node
             if (behind) { dmg *= 2f; BackStabs++; if (BackStabs % 2 == 0) SetMark(t); }
         }
         if (Who == "kaelin" && _swingN % 3 == 0) post = t.PostureMax * Constants.KaelinOverheadPosture;
+        if (t.HasPosture) post *= Constants.CompanionElitePosture;
         if (MarkOf(t) == "rattled") post *= Constants.RattledPostureMult;
         if (MarkOf(t) == "opened") post *= Constants.OpenedPostureMult;
         if (broken && Who is "saiya" or "wade") dmg *= EnemyAI.BrokenDamageMult(t, true);

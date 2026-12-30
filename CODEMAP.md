@@ -58,7 +58,7 @@ talk cards and the talk wheel UI/TalkWheelUi.cs; settings UI/SettingsMenu.cs; me
 | What | Where |
 |---|---|
 | The suite | Tests/CoreLoopTest*.cs (Check + tag), tests/core_loop_test.tscn, scripts/dev/test.sh, scripts/dev/suite_split.sh, scripts/dev/check.sh |
-| Bots | Debug/CrashBot.cs + CrashBotStory.cs (`--crash-bot`), Debug/FightBot.cs (`--fight-bot`), Debug/FightBotSlice.cs + StepWalker.cs (`--slice-bot`, walks the streets and break-ins), Debug/DevTools.cs (`--campaign-bot`, `--dump-state`, `--shot`) |
+| Bots | Debug/CrashBot.cs + CrashBotStory.cs (`--crash-bot`), Debug/FightBot.cs (`--fight-bot`), Debug/FightBotParty.cs (`--party-bot=enc_a,enc_b`: story fights with and without a companion, turn about), Debug/FightBotSlice.cs + StepWalker.cs (`--slice-bot`, walks the streets and break-ins), Debug/DevTools.cs (`--campaign-bot`, `--dump-state`, `--shot`) |
 | Dev-only text and menus | Core/DevFlag.cs (`--dev`), UI/DebugMenu.cs (F2), Tuning/ (F3, `// PROTOTYPE` numbers in Shared/Constants.cs) |
 | Run logs and crash files | Diagnostics/, logs/run_*.log next to the game |
 | Data checks | `godot --headless --path . -- --validate-data`, tools/audit_quest_flow*.py, tools/check_first_hours_dialogue.py |

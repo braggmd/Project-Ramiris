@@ -108,7 +108,7 @@ public partial class CompanionCombat
             if (rel.Normalized().Dot(fwd) > 0.5f)
             {   // in front of the player, inside their swing: step out to their side
                 var sideways = fwd.Cross(Vector3.Up) * (Flat(Me.GlobalPosition - pp).Dot(fwd.Cross(Vector3.Up)) >= 0f ? 1f : -1f);
-                goal = RoundFoe(pp, fwd, sideways) ?? pp + sideways * Constants.CompanionSwingClear + fwd * 0.5f;
+                goal = (OldPlace ? null : RoundFoe(pp, fwd, sideways)) ?? pp + sideways * Constants.CompanionSwingClear + fwd * 0.5f;
                 rel = Flat(goal - pp);
             }
         }
@@ -120,6 +120,8 @@ public partial class CompanionCombat
 
     /// <summary>12/30: out of the player's swing and still in reach of the foe, on the side she is on. Stepping out to the player's side
     /// alone left her 3.9 m from a foe 3.7 m in front of them: past her own reach, so she stood there and never struck.</summary>
+    /// <summary>Party bot only (Debug/FightBotParty.cs): stand where she stood before that, to compare.</summary>
+    internal static bool OldPlace;
     Vector3? RoundFoe(Vector3 pp, Vector3 fwd, Vector3 sideways)
     {
         if (Target == null || !IsInstanceValid(Target)) return null;

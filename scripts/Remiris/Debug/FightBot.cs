@@ -81,6 +81,7 @@ public sealed partial class FightBot
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--fight-bot-skill=") && float.TryParse(a["--fight-bot-skill=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sk)) Skill = Mathf.Clamp(sk, 0f, 1f);
             else if (a.StartsWith("--keeper-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), KeeperQueue = KeeperList(a["--keeper-bot=".Length..]) }; }
+            else if (a.StartsWith("--party-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), PartyQueue = a["--party-bot=".Length..].Split(',').ToList() }; }
             else if (a.StartsWith("--foe-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), FoeQueue = a["--foe-bot=".Length..].Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList() }; }
             else if (a == "--slice-bot" || a.StartsWith("--slice-bot="))
             {   // 12/29: the slice walked end to end (FightBotSlice.cs)
@@ -136,6 +137,7 @@ public sealed partial class FightBot
     {
         if (Done) return;
         if (KeeperQueue != null) { KeeperTick(tree, dt); return; }
+        if (PartyQueue != null) { PartyTick(tree, dt); return; }
         if (FoeQueue != null) { FoeTick(tree, dt); return; }
         RunSeconds += dt;
         var c = Campaign.Instance;

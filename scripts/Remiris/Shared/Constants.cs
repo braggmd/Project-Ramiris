@@ -327,6 +327,8 @@ public static class Constants
     public static float CompanionStandOff = 6f;        // PROTOTYPE m: how far back from an honour duel the companion stands
     public static float CompanionTargetHold = 1.5f;    // PROTOTYPE s: a pick is held this long before the role picks again
     public static float CompanionThreatReach = 5f;     // PROTOTYPE m: a foe winding up on the player this close comes first
+    public static float CompanionFlinchEvery = 10f;    // PROTOTYPE s: a companion's plain blow stops a foe, in its windup or mid-swing, at most this often (12/30 party bot)
+    public static float CompanionElitePosture = 0.5f;  // PROTOTYPE x what a companion's blow adds to an elite's break bar (12/30 party bot: two Hulks fell in 10 s without landing a blow)
     public static float CompanionSwingClear = 2.4f;    // PROTOTYPE m: the player's swing cone the companion stays out of
     public static float CompanionSetupEvery = 8f;      // PROTOTYPE s: a sprung set-up, then this long before the next
     public static float CompanionSetupCallGap = 10f;   // PROTOTYPE s: between set-up calls to the player
