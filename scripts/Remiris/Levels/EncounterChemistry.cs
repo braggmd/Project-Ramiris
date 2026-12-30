@@ -13,7 +13,7 @@ namespace Remiris.Levels;
 public partial class EncounterChemistry : Node3D
 {
     public const string File = "res://data/levels/encounter_chem.json";
-    public sealed record Piece(string Kind, string Id, string What, Vector2 At, float Y, Vector3 Size, bool Cracked, string SupportedBy, bool Outdoors, float Frozen, float Every, float Strength, float Radius);
+    public sealed record Piece(string Kind, string Id, string What, Vector2 At, float Y, Vector3 Size, bool Cracked, string SupportedBy, bool Outdoors, float Frozen, float Every, float Strength, float Radius, float Hp = 0f);
     public static readonly Dictionary<string, (string note, List<Piece> pieces)> Setups = new();
     static bool _loaded, _hooked;
     public static int Built { get; private set; }
@@ -56,7 +56,7 @@ public partial class EncounterChemistry : Node3D
                     new Vector2(at.Length > 0 ? at[0] : 0f, at.Length > 1 ? at[1] : 0f), F("y", 0f), size,
                     p.TryGetProperty("cracked", out var c) && c.ValueKind == JsonValueKind.True, S("supportedBy"),
                     !(p.TryGetProperty("outdoors", out var o) && o.ValueKind == JsonValueKind.False), F("frozen", 0f),
-                    F("every", 4f), F("strength", 0.6f), F("radius", 0.6f)));
+                    F("every", 4f), F("strength", 0.6f), F("radius", 0.6f), F("hp", 0f)));
             }
             Setups[e.Name] = (note, list);
         }
@@ -91,7 +91,7 @@ public partial class EncounterChemistry : Node3D
                     var mat = LevelChemistry.ParseMat(p.What);
                     var box = new CsgBox3D { Name = string.IsNullOrEmpty(p.Id) ? "Block" : p.Id, Size = p.Size, UseCollision = true, Material = LevelChemistry.BlockMat(mat), Position = new Vector3(p.At.X, p.Y + p.Size.Y * 0.5f, p.At.Y) };
                     root.AddChild(box);
-                    var b = new Breakable { Name = "Breakable", Mat = mat, Owned = false, Cracked = p.Cracked };
+                    var b = new Breakable { Name = "Breakable", Mat = mat, Owned = false, Cracked = p.Cracked, MaxHp = p.Hp, Outdoors = p.Outdoors };
                     box.AddChild(b);
                     if (!string.IsNullOrEmpty(p.Id)) root.Blocks[p.Id] = b;
                     if (p.SupportedBy.Length > 0) supports.Add((b, p.SupportedBy));

@@ -85,6 +85,8 @@ public partial class EncounterStage : Node
 
     // ---- 12/29 awareness: a fight may open with its foes unwarned (Story/StoryAwareness.cs)
     public Vector3 Centre => _centre;
+    /// <summary>12/30: the shelves this fight is about (an encounter with "protect": "inkward_shelves"), or null.</summary>
+    public ShelfWatch Shelves { get; private set; }
     /// <summary>The foes were set on watch round <see cref="Centre"/> instead of round the player.</summary>
     public bool Watching { get; private set; }
     /// <summary>Somebody has seen the player (always true for a fight that opened the old way). Stays true.</summary>
@@ -128,6 +130,7 @@ public partial class EncounterStage : Node
         s.Turn = turn < waves.Count ? turn : 0;
         foreach (var w in waves) s._pending.Add((w, s._pending.Count < s.Turn));
         OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
+        s.Shelves = ShelfWatch.Attach(s, p);
         if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
         s.SpawnNext(force: true);
         if (!watch) s.Talk("in");   // on watch: the line waits until they see the player
@@ -200,7 +203,11 @@ public partial class EncounterStage : Node
         End("won");
     }
 
-    IEnumerable<EnemyAI> Live(IEnumerable<EnemyAI> list) => list.Where(e => e != null && IsInstanceValid(e) && !e.Health.IsDead);
+    IEnumerable<EnemyAI> Live(IEnumerable<EnemyAI> list) => list.Where(e => e != null && IsInstanceValid(e) && !e.Health.IsDead && !e.HasMeta(OwnMeta));
+    /// <summary>12/30: an animal the fight goes on round (Encounters.Foe.Own). It is nobody's to beat and nobody's to wait for.</summary>
+    public const string OwnMeta = "own_business";
+    /// <summary>Beaten: down, or an animal that has had enough and run.</summary>
+    static bool Beaten(EnemyAI e) => e.Temper != WildTemper.None && e.BrokeOff;
 
     /// <summary>Spawns the next waves that are due. A wave with a cue waits for it; herald_alive rides the Heralds' horns.</summary>
     /// <summary>A wave's "when": it comes once every foe on the field is down.</summary>
@@ -221,7 +228,7 @@ public partial class EncounterStage : Node
                 _pending[i] = (w, true);
                 continue;
             }
-            int live = Live(Spawned).Count(e => e.Rank != WardenRank.Herald || e.WaveCaller == null);
+            int live = Live(Spawned).Count(e => !Beaten(e) && (e.Rank != WardenRank.Herald || e.WaveCaller == null));
             if (w.When == FieldClear)
             {   // 12/16 bot tuning: an elite wave that waits for an empty field (elites duel; the thinning rule stacked them)
                 if (!force && live > 0) return;
@@ -253,6 +260,7 @@ public partial class EncounterStage : Node
                 if (!EnemyDefs.Table.ContainsKey(def)) { GD.PushWarning($"[encounter] {Id}: no body for {f.Kind}"); continue; }
                 var at = near is Vector3 h ? h + new Vector3(Mathf.Sin(n * 2.4f) * 2.5f, 0.05f, Mathf.Cos(n * 2.4f) * 2.5f)
                     : Ring((WavesSpawned * 0.37f + (float)n / total) % 1f, Hot ? Constants.EncounterSpawnRadius : WavesSpawned == 1 ? Constants.WatchRing : Constants.WatchWaveRing);
+                if (f.At is { } spot) at = _centre + new Vector3(spot.X, 0.05f, spot.Y);
                 n++;
                 var e = EnemyAI.Spawn(GetParent(), def, at, 0f, null, tag);
                 e.SetMeta("kind", f.Kind);   // quests thread Loot: drops key by the encounter's foe kind
@@ -263,7 +271,8 @@ public partial class EncounterStage : Node
                 if (WardOf?.Invoke(f) is Polarity wp) EnemyWard.Attach(e, wp, 2);   // a ward named in the encounter file (quests thread: Provings, bounties)
                 else if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
                 EnemyCaster.AttachRank(e, f.CastPower, k);
-                if (Hot) Engage(e); else Watch(e, n, total);
+                if (f.Own) { e.SetMeta(OwnMeta, "true"); e.Target = null; }
+                else if (Hot) Engage(e); else Watch(e, n, total);
             }
         // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)
         // AI r9: a captain's own pack follows the captain when the wave has no Warden of its own; Hulks are led too (a fallen
@@ -325,10 +334,11 @@ public partial class EncounterStage : Node
         if (Watching) WatchTick(d);
         if (Ended) return;
         if (_p.Health.IsDead) { End("lost"); return; }
+        if (Shelves is { Lost: true }) { End("lost"); return; }
         if (Captain != null && !_sparedBefore && !string.IsNullOrEmpty(Def.CaptainWarden) && StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player")) { End("spared"); return; }   // 12/16: only a spare in this fight (a captain met again has spent its mercy)
         if (Captain != null && IsInstanceValid(Captain) && Captain.Bested) { End("won"); return; }   // 12/16: the honour duel is won; it calls the pack off
         bool wavesLeft = _pending.Any(p => !p.done) || Live(Spawned).Any(e => e.WaveCaller != null && e.WavesLeft != 0);
-        bool allDown = !wavesLeft && !Live(Spawned).Any();
+        bool allDown = !wavesLeft && Live(Spawned).All(Beaten);
         switch (Def.Win)
         {
             case "boss_down":

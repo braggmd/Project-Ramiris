@@ -34,6 +34,8 @@ public partial class Campaign : Node3D
     public static string PendingOrigin;
     /// <summary>--trial=N: open the Act 3 board and go straight into King's Trial N (0-6).</summary>
     public static int PendingTrial = -1;
+    /// <summary>--road=LAB: play that labyrinth's road fight first (a tool for pictures and tuning).</summary>
+    public static string PendingRoad = "";
     public string Chapter { get; private set; } = "";
     public string Objective { get; private set; } = "";
     public string Ending { get; private set; } = "";
@@ -430,6 +432,7 @@ public partial class Campaign : Node3D
                           || !Remiris.Systems.QuestCampaign.Current.StartsWith("q_main_sc_p_");   // story lane 12/10: a later chapter start
         if (!skipCourse) OpenFestival(g);
         if (!skipCourse) await NgWake(g);   // 12/13: a New Game+ run opens on the wake line
+        if (PendingRoad.Length > 0) { string r0 = PendingRoad; PendingRoad = ""; await RoadFight(g, r0); if (!Alive(g)) return; }
         bool board = route == Act3Route, boardRun = false;
         if (board)
         {   // story lane 12/10: Act 3 opens as the chapter did (the city's clock, crowds and law; the board's intro once)
@@ -1170,6 +1173,13 @@ public partial class Campaign : Node3D
                     break;
                 case "trial":
                     bool had = StoryFlags.Has(FlagTrial + hit.idx);
+                    if (!had && Labyrinths.All[hit.idx].Id == "draw")
+                    {   // 12/30: the only labyrinth found from the board; its road has its fight too
+                        var here = _kid.GlobalPosition;
+                        await RoadFight(g, "draw");
+                        if (!Alive(g)) return;
+                        Place(here);
+                    }
                     await Trial(g, hit.idx);
                     if (!had && StoryFlags.Has(FlagTrial + hit.idx))
                     {
@@ -1487,7 +1497,7 @@ public partial class Campaign : Node3D
         await LabRoadIn(g, i);   // story lane 12/10: the road in
         Remiris.Levels.PyreKit.Register();
         var home = _kid.GlobalPosition;
-        if (lab.Id == "dawnlight") await TombStair(g);
+        await RoadFight(g, lab.Id);
         if (!Alive(g)) return;
         await CoverForBuild(g, "labyrinth " + lab.Id);
         if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth"); return; }
@@ -1609,18 +1619,55 @@ public partial class Campaign : Node3D
         foreach (var id in st.In) if (Alive(g)) await Scene(g, id, "");
     }
     public const string TombStairFight = "enc_5_01";
-    /// <summary>12/30: the temple stair, fought before the tomb's door. It was written for this road and never played, because
-    /// a labyrinth quest skips its encounters. Played once: a save made in the tomb does not come back to it.</summary>
-    async Task TombStair(int g)
+    /// <summary>12/30: the fight written for the road to a labyrinth, and the place it happens (Story/ArenasRoad.cs). They were
+    /// written long ago and never played, because a labyrinth quest skips its encounters. Near = the player walks up the road and
+    /// the fight starts this close to it; 0 = it starts where the player arrives (its foes have not seen them yet).</summary>
+    public static readonly Dictionary<string, (string Fight, string Place, float Near)> RoadFights = new()
     {
-        if (!RouteEncountersOn || Encounters.Over(TombStairFight) || Encounters.Get(TombStairFight) is not { } d) return;
-        GoTo("tomb_stair");
-        for (int i = 0; i < 12 && Alive(g); i++) await Frame();   // the new floor and walls must be in the physics space before the guard is placed
-        if (d.Goal.Length > 0) Say(d.Goal);
-        await StageFight(g, d);
+        ["pyre"] = ("enc_1_07", "berry_slope", 0f),
+        ["hoarfrost"] = ("enc_1_10", "frozen_tarn", 19f),
+        ["aqua"] = ("enc_2_04a", "tide_flats", 0f),
+        ["draw"] = ("enc_3_07a", "warren_mouth", 17f),
+        ["dawnlight"] = (TombStairFight, "tomb_stair", 0f),
+    };
+    /// <summary>12/30: story fights that happen in a room of their own, not where the player stood when the talk ended.</summary>
+    public static readonly Dictionary<string, string> FightRooms = new() { ["enc_3_09"] = "archive" };
+    /// <summary>Played once: a save made inside the labyrinth does not come back to it. The caller puts the player back.</summary>
+    async Task RoadFight(int g, string lab)
+    {
+        if (!RouteEncountersOn || !RoadFights.TryGetValue(lab, out var r) || Encounters.Over(r.Fight) || Encounters.Get(r.Fight) is not { } d) return;
+        await FightAt(g, d, r.Place, r.Near);
         if (!Alive(g)) return;
         Encounters.Report(d.Id, "won");
         RouteEncountersPlayed++;
+    }
+    /// <summary>Take the player to a place built for this fight, in its own light, and play it there.</summary>
+    async Task FightAt(int g, Encounters.Def d, string place, float near)
+    {
+        string was = Location;
+        var a = GoTo(place);
+        for (int i = 0; i < 12 && Alive(g); i++) await Frame();   // the new floor and walls must be in the physics space before the guard is placed
+        var light = RoadLight.Raise(a, place);   // after the wait: the city's own sky has been put away by now
+        try { await OnRoad(g, d, near, a); }
+        finally { if (light != null && IsInstanceValid(light)) { light.GetParent()?.RemoveChild(light); light.QueueFree(); } }
+        Location = was;
+    }
+    async Task OnRoad(int g, Encounters.Def d, float near, Arena a)
+    {
+        if (d.Goal.Length > 0) Say(d.Goal);
+        if (near > 0f && a.Camp is { } camp)
+        {
+            var at = a.W(camp);
+            ClearMarkers(); Marker(a.W(a.Goal), new Color("#F2C94C"), "");
+            while (Alive(g) && Flat(at - _kid.GlobalPosition) > near)
+            {
+                Objective = d.Title;
+                if (_skip) { _skip = false; _kid.GlobalPosition = at + (_kid.GlobalPosition - at).Normalized() * (near - 0.5f) + Vector3.Up * 0.3f; _kid.Velocity = Vector3.Zero; break; }
+                await Frame();
+            }
+            ClearMarkers();
+        }
+        if (Alive(g)) await StageFight(g, d, a);
     }
     async Task LabWayOut(int g, int i)
     {

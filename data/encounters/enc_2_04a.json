@@ -7,7 +7,7 @@
   "scene": "sc_2_04",
   "quest": "q_lab_aqua",
   "order": "before",
-  "goal": "Win the fight: The Shallows tide.",
+  "goal": "Something is lying in the black sludge between you and the Shallows. It used to live in the sea.",
   "win": "all_down",
   "teaches": "First sign of the Mender's work.",
   "ends_on": "Two Brinejaws, before the Drowned Mercy.",
@@ -18,7 +18,17 @@
           "kind": "beast_brinejaw",
           "count": 2
         }
-      ]
+      ],
+      "note": "lying in the black sludge"
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 2
+        }
+      ],
+      "note": "12/30: two more come up when the first are nearly done (two alone lasted 7 s)"
     }
   ]
 }

@@ -54,6 +54,12 @@ public partial class SceneSwitcher : Node
                 Remiris.Story.Campaign.PendingChapter = "3";
                 CallDeferred(MethodName.Load, PlazaPath);
             }
+            if (a.StartsWith("--road="))
+            {   // 12/30: straight onto the road before a labyrinth (--road=hoarfrost; Campaign.RoadFights)
+                Remiris.Story.Campaign.PendingRoad = a["--road=".Length..];
+                Remiris.Story.Campaign.PendingChapter = Remiris.Story.Campaign.PendingRoad == "draw" ? "3" : "quest:q_lab_" + Remiris.Story.Campaign.PendingRoad;
+                CallDeferred(MethodName.Load, PlazaPath);
+            }
             if (a.StartsWith("--chapter="))
             {
                 Remiris.Story.Campaign.PendingChapter = a.Substring("--chapter=".Length);

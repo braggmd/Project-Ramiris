@@ -1,7 +1,34 @@
 {
  "_note": "[DRAFT - Claude] OPTION 12/04. Element setups round the Act 3 to 5 fights (from the fight passes). Built round the encounter's centre when EncounterStage begins (Levels/EncounterChemistry.cs). Offsets in metres: at [x, z], y = height of the block's base. Skipped: enc_3_11 (drills, no powers in the yard), enc_4_07 (Overtime chase).",
  "encounters": {
-  "enc_3_01": {
+  "enc_1_07": {
+      "note": "12/30, from Campaign's berry slope (Story/ArenasRoad.cs): dead brush at the cellar mouth, and the mouth's old timber frame. Cut both props and the cracked lintel drops on whoever is under it; no power needed yet.",
+      "pieces": [
+        {"k": "surface", "surface": "brush", "at": [-5, -4], "size": [5, 7]},
+        {"k": "surface", "surface": "grass", "at": [16, 26], "size": [14, 14]},
+        {"k": "block", "id": "c107_propL", "mat": "timber", "at": [-0.4, -9], "size": [0.5, 3, 0.5]},
+        {"k": "block", "id": "c107_propR", "mat": "timber", "at": [4.4, -9], "size": [0.5, 3, 0.5]},
+        {"k": "block", "id": "c107_lintel", "mat": "stone", "at": [2, -9], "size": [5.8, 0.8, 1.6], "y": 3, "cracked": true, "supportedBy": "c107_propL,c107_propR"}
+      ]
+    },
+    "enc_1_10": {
+      "note": "12/30, the frozen tarn: ice the wolves cross (Pyre under them and they go through), snow round it, and an ice column under a cornice by the cliff.",
+      "pieces": [
+        {"k": "surface", "surface": "snow", "at": [-8, 0], "size": [8, 16]},
+        {"k": "surface", "surface": "water", "at": [5, 0], "size": [14, 12], "frozen": 100000},
+        {"k": "block", "id": "c110_column", "mat": "ice", "at": [-13.6, 7], "size": [1, 4, 1]},
+        {"k": "block", "id": "c110_cornice", "mat": "ice", "at": [-13, 7], "size": [4, 0.8, 3], "y": 4, "supportedBy": "c110_column"}
+      ]
+    },
+    "enc_2_04a": {
+      "note": "12/30, the Shallows at low tide: black sludge the Brinejaws lie in (Pyre burns it, Aqua cleans it) and a tide pool that carries a charge.",
+      "pieces": [
+        {"k": "surface", "surface": "sludge", "at": [0, 0], "size": [8, 7]},
+        {"k": "surface", "surface": "water", "at": [9, 5], "size": [7, 6]},
+        {"k": "surface", "surface": "sludge", "at": [-10, 8], "size": [3, 4]}
+      ]
+    },
+    "enc_3_01": {
    "note": "Cells: an iron grate floor over a drain channel (Volt the grate when they cross it), a sludge pool by the warden's post (Pyre burns it, Aqua or charged Dawnlight cleans it), a cracked lintel over the cell door with a beam on it (Thrum or Draw drops it on the shield Hulk).",
    "pieces": [
     {
@@ -906,62 +933,14 @@
    ]
   },
   "enc_3_09": {
-   "note": "The archive: defend the shelves. Planks floor indoors and timber shelves; any fire here fills the room with smoke and burns the books. Water barrels by the door to put it out.",
+   "note": "The archive: defend the shelves (Story/ShelfWatch.cs, 12/30: four of them, each burns about 18 s once lit). A strip of plank floor between them carries fire from one side to the other. Water barrels by the door to put it out.",
    "pieces": [
-    {
-     "k": "surface",
-     "surface": "planks",
-     "at": [
-      0,
-      0
-     ],
-     "size": [
-      10,
-      8
-     ],
-     "outdoors": false
-    },
-    {
-     "k": "block",
-     "id": "c309_shelf1",
-     "mat": "timber",
-     "at": [
-      -3,
-      -2
-     ],
-     "size": [
-      0.6,
-      2.4,
-      4
-     ]
-    },
-    {
-     "k": "block",
-     "id": "c309_shelf2",
-     "mat": "timber",
-     "at": [
-      3,
-      -2
-     ],
-     "size": [
-      0.6,
-      2.4,
-      4
-     ]
-    },
-    {
-     "k": "surface",
-     "surface": "water",
-     "at": [
-      0,
-      4
-     ],
-     "size": [
-      2,
-      1
-     ],
-     "outdoors": false
-    }
+    {"k": "surface", "surface": "planks", "at": [0, 0], "size": [4, 9], "outdoors": false},
+    {"k": "block", "id": "c309_shelf1", "mat": "timber", "at": [-4.5, -3.6], "size": [0.6, 2.4, 3.4], "hp": 160, "outdoors": false},
+    {"k": "block", "id": "c309_shelf2", "mat": "timber", "at": [4.5, -3.6], "size": [0.6, 2.4, 3.4], "hp": 160, "outdoors": false},
+    {"k": "block", "id": "c309_shelf3", "mat": "timber", "at": [-4.5, 3.6], "size": [0.6, 2.4, 3.4], "hp": 160, "outdoors": false},
+    {"k": "block", "id": "c309_shelf4", "mat": "timber", "at": [4.5, 3.6], "size": [0.6, 2.4, 3.4], "hp": 160, "outdoors": false},
+    {"k": "surface", "surface": "water", "at": [0, 7], "size": [3, 2], "outdoors": false}
    ]
   },
   "enc_3_10": {
@@ -1820,7 +1799,7 @@
      "mat": "metal",
      "at": [
       0,
-      -7
+      -11.2
      ],
      "size": [
       4,

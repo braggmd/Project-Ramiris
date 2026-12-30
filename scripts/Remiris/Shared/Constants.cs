@@ -1480,6 +1480,13 @@ public static class Constants
     public const float KorrundLastBlow = 0.7f;           // PROTOTYPE: Korrund's blows in his only duel (enc_2_11), a share of a Paviser's
     public const float KorrundLastHealth = 0.8f;         // PROTOTYPE: and his health there
 
+    // ---- 12/30: the archive's shelves (Story/ShelfWatch.cs). PROTOTYPE
+    public const float ShelfTorchFirst = 5f, ShelfTorchEvery = 9f;   // s: from the alarm to the first torch, and between torches
+    public const float ShelfTorchPace = 0.8f, ShelfTorchGiveUp = 9f; // times his chase speed; s before he drops the idea
+    public const float ShelfLightSeconds = 1.6f;                     // s he stands at the shelf before it catches
+    public const float ShelfBeatReach = 2.2f, ShelfBeatSeconds = 1.3f;   // m and s: beating a fire out by hand
+    public const int ShelvesForTwoPages = 4, ShelvesForOnePage = 2;  // shelves standing: pages of the Field Grammar found on them
+
     // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once
     public const float SpineCartHits = 100f, SpineCartEvery = 14f, SpineCartPace = 1.9f;   // PROTOTYPE a cart's strength, s between carts, m/s

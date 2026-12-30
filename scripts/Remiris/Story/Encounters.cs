@@ -30,6 +30,10 @@ public static class Encounters
         public string WardPower { get; init; } = "";
         /// <summary>12/30: the power this foe casts at the player ("casts": a power; "" = none; AI/EnemyCaster).</summary>
         public string CastPower { get; init; } = "";
+        /// <summary>12/30: an animal with business of its own ("own": true). It keeps its temper, is not told where the player is,
+        /// and the fight can be won with it still standing. <see cref="At"/> = where it is, metres [x, z] from the fight's middle.</summary>
+        public bool Own { get; init; }
+        public Godot.Vector2? At { get; init; }
     }
     public sealed record Wave(List<Foe> Foes, string When, string Note);
     public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
@@ -69,6 +73,9 @@ public static class Encounters
     public static bool KnownKind(string kind) =>
         Remiris.AI.EnemyDefs.Table.ContainsKey(kind) || PlannedKinds.Contains(kind) || kind.StartsWith("beast_") || kind.StartsWith("wl_");
 
+    static Godot.Vector2? Spot(JsonElement f)
+        => f.TryGetProperty("at", out var a) && a.ValueKind == JsonValueKind.Array && a.GetArrayLength() == 2 ? new Godot.Vector2(a[0].GetSingle(), a[1].GetSingle()) : null;
+
     static List<Wave> ReadWaves(JsonElement r, string where, List<string> errors)
     {
         var list = new List<Wave>();
@@ -82,7 +89,7 @@ public static class Encounters
                 foreach (var f in fs.EnumerateArray())
                 {
                     int n = f.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 1;
-                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note")) { WardPower = Str(f, "ward"), CastPower = Str(f, "casts") };
+                    var foe = new Foe(Str(f, "kind"), n, Bool(f, "boss"), Str(f, "chained_to"), Str(f, "note")) { WardPower = Str(f, "ward"), CastPower = Str(f, "casts"), Own = Bool(f, "own"), At = Spot(f) };
                     if (foe.CastPower.Length > 0 && !Remiris.Shared.Elements.TryParse(foe.CastPower, out _)) errors.Add($"{where} wave {i}: casts \"{foe.CastPower}\" is not a power");
                     if (foe.WardPower.Length > 0 && !Remiris.Shared.Elements.TryParse(foe.WardPower, out _)) errors.Add($"{where} wave {i}: ward \"{foe.WardPower}\" is not a power");
                     if (!KnownKind(foe.Kind)) errors.Add($"{where} wave {i}: foe kind \"{foe.Kind}\" is not in EnemyDefs or the planned list");
