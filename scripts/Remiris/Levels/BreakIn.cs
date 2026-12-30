@@ -17,7 +17,9 @@ namespace Remiris.Levels;
 ///   - The foes inside walk their rounds and start unaware. Being seen never fails anything; it brings the fight.
 ///   - A barrier (boards, a grate) opens quietly and slowly by hand (hold Use), at once and loudly by blade, and boards
 ///     burn to anything hot.
-///   - Walking past upright in the street is nobody's business. Close to the walls, sneaking, or blade out, it is.
+///   - A crystal lock (12/30) is worked from off: it opens when all its eyes are lit in the same moment, and any cast lights an
+///     eye for a breath. One plain cast lights one eye, so it wants a cast the player built: a Fan, a leap, a line through two.
+///   - Walking past upright in the street is nobody's business. Close to the walls, sneaking, blade out or casting, it is.
 ///   - "Cover" (a bowl from the soup table) makes the player one of the crowd in the public room until they crouch,
 ///     swing, or walk out of it into the back.
 ///   - What was wanted cannot be lifted while somebody is hunting the player close by.
@@ -31,16 +33,20 @@ public partial class BreakIn : Node3D
     public sealed class Step { public Vector3 At; public string Act = ""; }
     public sealed class Way { public string Id = ""; public Vector3 Via; public readonly List<Step> Walk = new(); }
     public sealed class Shape { public string Mat = ""; public bool Cut; public Vector3 At, Size; public Vector3? From, To; public float Width; }
-    public sealed class BarrierDef { public string Id = "", Kind = ""; public Vector3 At, Size; public float Hold; }
+    public sealed class BarrierDef { public string Id = "", Kind = ""; public Vector3 At, Size; public float Hold; public readonly List<Vector3> Eyes = new(); }   // Eyes: a crystal lock's, by their middle; the first is the one to aim at
     public sealed class Data
     {
         public string Id = "", Name = "", District = "";
+        /// <summary>What the player is told: on the way, inside, on arriving, at the thing itself, at the cover.</summary>
+        public string Go = "", GoalText = "", Hint = "", Take = "", CoverText = "";
         public Vector3 At, Face, Front, Goal; public float Radius, GoalReach, Height, Roof; public float[] WindowRows = Array.Empty<float>(); public string Board = ""; public Vector2 Half; public bool GoalUse;
         public Vector3? Cover; public float CoverReach; public Aabb CoverRoom;
         public readonly List<Shape> Shapes = new(); public readonly List<BarrierDef> Barriers = new(); public readonly List<Vector3> Lamps = new();
         public readonly List<Foe> Foes = new(); public readonly List<Way> Ways = new(); public readonly List<Vector3> Folk = new();
     }
-    public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; }
+    public sealed class Barrier { public BarrierDef Def; public CsgBox3D Body; public StatusHost Host; public bool Open; public float Held; public string How = ""; public readonly List<Eye> Eyes = new(); public int Lit => Eyes.Count(e => e.Left > 0f); }
+    /// <summary>One crystal of a lock: a body casts can hit, lit for a moment by any of them.</summary>
+    public sealed class Eye { public StaticBody3D Body; public StandardMaterial3D Glass; public float Left; }
 
     static List<Data> _all;
     public static IReadOnlyList<Data> All => _all ??= Load();
@@ -63,6 +69,7 @@ public partial class BreakIn : Node3D
             var half = p.GetProperty("half"); d.Half = new Vector2(half[0].GetSingle(), half[1].GetSingle());
             var goal = p.GetProperty("goal"); d.Goal = V3(goal.GetProperty("at")); d.GoalReach = goal.GetProperty("reach").GetSingle(); d.GoalUse = B(goal, "use");
             d.Front = V3(p.GetProperty("front"));
+            if (p.TryGetProperty("words", out var wd)) { d.Go = S(wd, "go"); d.GoalText = S(wd, "goal"); d.Hint = S(wd, "hint"); d.Take = S(wd, "take"); d.CoverText = S(wd, "cover"); }
             if (p.TryGetProperty("look", out var lk))
             {   // how it looks from the street only: a gable this high (0 = flat), rows of lit windows, a painted board over the door
                 d.Roof = lk.GetProperty("roof").GetSingle(); d.WindowRows = lk.GetProperty("windows").EnumerateArray().Select(w => w.GetSingle()).ToArray(); d.Board = S(lk, "board");
@@ -75,7 +82,11 @@ public partial class BreakIn : Node3D
                 d.Shapes.Add(sh);
             }
             foreach (var b in p.GetProperty("barriers").EnumerateArray())
-                d.Barriers.Add(new BarrierDef { Id = S(b, "id"), Kind = S(b, "kind"), At = V3(b.GetProperty("at")), Size = V3(b.GetProperty("size")), Hold = b.GetProperty("hold").GetSingle() });
+            {
+                var bd = new BarrierDef { Id = S(b, "id"), Kind = S(b, "kind"), At = V3(b.GetProperty("at")), Size = V3(b.GetProperty("size")), Hold = b.TryGetProperty("hold", out var hold) ? hold.GetSingle() : 0f };
+                if (b.TryGetProperty("eyes", out var eyes)) bd.Eyes.AddRange(eyes.EnumerateArray().Select(V3));
+                d.Barriers.Add(bd);
+            }
             foreach (var l in p.GetProperty("lamps").EnumerateArray()) d.Lamps.Add(V3(l));
             foreach (var f in p.GetProperty("foes").EnumerateArray())
                 d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList(), Look = f.TryGetProperty("look", out var gaze) ? V3(gaze) : null });
@@ -204,11 +215,34 @@ public partial class BreakIn : Node3D
         {
             if (b.Body != null && IsInstanceValid(b.Body)) b.Body.QueueFree();
             b.Open = false; b.Held = 0f; b.How = "";
+            foreach (var e in b.Eyes) if (IsInstanceValid(e.Body)) e.Body.QueueFree();
+            b.Eyes.Clear();
             b.Body = new CsgBox3D { Name = "Barrier_" + b.Def.Id, Size = b.Def.Size, Position = b.Def.At, Material = MatOf(b.Def.Kind == "boards" ? "timber" : "grate"), UseCollision = true };
             AddChild(b.Body);
             b.Host = new StatusHost { Name = "StatusHost", Material = b.Def.Kind == "boards" ? MaterialKind.Timber : MaterialKind.Stone };
             b.Body.AddChild(b.Host);
+            foreach (var at in b.Def.Eyes) b.Eyes.Add(MakeEye(b, at));
         }
+    }
+
+    const float EyeDark = 0.5f, EyeLit = 4f;   // PROTOTYPE glow: found in the dark, plainly lit when struck
+    /// <summary>A lock's crystal. It carries health and statuses like a foe, so every power, shape and twist reaches it by the
+    /// code they already use (a fan's rays, a leap's next body, a Bell's burst). It never breaks, and only casts light it.</summary>
+    Eye MakeEye(Barrier b, Vector3 at)
+    {
+        // casts and leaps aim about 0.9 m over a body's feet: the body stands that far under its crystal
+        var up = Vector3.Up * Constants.BreakInEyeRise;
+        var eye = new Eye { Glass = new StandardMaterial3D { AlbedoColor = new Color("#4E6A78"), Roughness = 0.2f, EmissionEnabled = true, Emission = new Color("#8FD8FF"), EmissionEnergyMultiplier = EyeDark } };
+        eye.Body = new StaticBody3D { Name = "Eye_" + b.Def.Id, Position = at - up };
+        eye.Body.AddChild(new CollisionShape3D { Position = up, Shape = new SphereShape3D { Radius = Constants.BreakInEyeRadius } });
+        eye.Body.AddChild(new MeshInstance3D { Name = "Glass", Position = up, Mesh = new SphereMesh { Radius = Constants.BreakInEyeRadius * 0.8f, Height = Constants.BreakInEyeRadius * 1.6f, RadialSegments = 8, Rings = 4 }, MaterialOverride = eye.Glass });
+        eye.Body.AddChild(new MeshInstance3D { Name = "Setting", Position = up, Mesh = new TorusMesh { InnerRadius = Constants.BreakInEyeRadius * 0.8f, OuterRadius = Constants.BreakInEyeRadius * 1.1f }, MaterialOverride = MatOf("grate"), Rotation = b.Def.Size.Z < b.Def.Size.X ? new Vector3(Mathf.Pi * 0.5f, 0f, 0f) : new Vector3(0f, 0f, Mathf.Pi * 0.5f) });
+        eye.Body.AddChild(new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone, LabelHeight = Constants.BreakInEyeRise * 2f });
+        var hp = new HealthComponent { Name = "Health", MaxHealth = 1e6f };
+        eye.Body.AddChild(hp);
+        hp.OnDamaged += (_, src) => { if (P != null && src == P && !P.BladeInMotion && !b.Open) { eye.Left = Constants.BreakInEyeSeconds; eye.Glass.EmissionEnergyMultiplier = EyeLit; } };
+        AddChild(eye.Body);
+        return eye;
     }
 
     // ------------------------------------------------------------------ a visit
@@ -228,6 +262,9 @@ public partial class BreakIn : Node3D
     public int Down { get; private set; }
     public bool Covered { get; private set; }
     public bool Reached { get; private set; }
+    int _casts; float _castT;
+    /// <summary>The player is casting, or has just cast: no passer-by does that.</summary>
+    public bool Casting => P?.Caster is { } c && (_castT > 0f || c.ChargeFor(Remiris.Field.Hand.Left) > 0.05f || c.ChargeFor(Remiris.Field.Hand.Right) > 0.05f);
     /// <summary>Tests and the bot: Use is held this tick.</summary>
     public bool DebugUse;
     string _prompt = "";
@@ -306,6 +343,7 @@ public partial class BreakIn : Node3D
         bool use = DebugUse || Input.IsActionPressed(InputActions.Use);
         DebugUse = false;
 
+        if (P.Caster is { } caster) { _castT = caster.CastsFired != _casts ? Constants.BreakInCastShows : _castT - d; _casts = caster.CastsFired; }
         bool inside = InsideAt(l);
         if (inside && !Inside) WayIn = D.Ways.OrderBy(w => w.Via.DistanceSquaredTo(l)).First().Id;
         Inside = inside;
@@ -313,13 +351,21 @@ public partial class BreakIn : Node3D
         if (!Seen && Foes.Any(Hunts)) Seen = true;
 
         // the street is anybody's: a passer-by who walks upright and keeps off the walls is nobody's business
-        if (OffWalls(P.GlobalPosition) && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
+        if (OffWalls(P.GlobalPosition) && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion && !Casting) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
 
         string prompt = "";
         foreach (var b in Barriers)
         {
             if (b.Open) continue;
-            float gap = (l - b.Def.At with { Y = l.Y }).Length();
+            if (b.Eyes.Count > 0)
+            {
+                bool all = b.Eyes.All(e => e.Left > 0f);
+                foreach (var e in b.Eyes) if (e.Left > 0f && !all && (e.Left -= d) <= 0f) e.Glass.EmissionEnergyMultiplier = EyeDark;
+                if (all) { OpenBarrier(b, "cast"); continue; }
+                if (!inside && l.DistanceTo(b.Def.At) < Constants.BreakInEyePrompt) prompt = string.Format(Remiris.Story.StoryDraft.BreakInEyes, b.Lit, b.Eyes.Count) + (Remiris.Systems.Casts.Untried ? " " + Remiris.Story.StoryDraft.BreakInEyesBuild : "");
+                continue;
+            }
+            float gap = (l - b.Def.At with { Y = l.Y }).Length() + Mathf.Max(0f, Mathf.Abs(l.Y + 0.9f - b.Def.At.Y) - 1.4f);   // (a loft's boards are not worked from the street under them)
             if (b.Def.Kind == "boards" && (b.Host.Has(StatusIds.Heated) || b.Host.Has(StatusIds.Smolder) || b.Host.Has(StatusIds.Burn))) { OpenBarrier(b, "fire"); continue; }
             if (gap > Constants.BreakInBarrierReach) { b.Held = 0f; continue; }
             if (P.BladeInMotion) { OpenBarrier(b, "blade"); continue; }
@@ -334,7 +380,7 @@ public partial class BreakIn : Node3D
             if (Covered && (!room && l.Z > D.CoverRoom.Position.Z || P.Movement.IsCrouching || P.BladeInMotion)) Covered = false;
             else if (!Covered && !Seen && room && !P.Movement.IsCrouching && (l - cover with { Y = l.Y }).Length() <= D.CoverReach)
             {
-                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {Remiris.Story.StoryDraft.BreakInBowl}";
+                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {D.CoverText}";
                 if (use) Covered = true;
             }
             // the door is open to anyone hungry: the hands serving in the hall think nothing of a face that walks in upright
@@ -348,7 +394,7 @@ public partial class BreakIn : Node3D
             else if (Hunted) prompt = Remiris.Story.StoryDraft.BreakInHunted;
             else
             {
-                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {Remiris.Story.StoryDraft.BreakInTake}";
+                prompt = $"{Remiris.UI.Keys.Bracket(InputActions.Use)} {D.Take}";
                 if (use) Reached = true;
             }
         }
@@ -360,6 +406,12 @@ public partial class BreakIn : Node3D
         b.Open = true; b.How = how;
         if (IsInstanceValid(b.Body)) b.Body.QueueFree();
         b.Body = null; b.Host = null;
+        foreach (var e in b.Eyes)
+        {   // the ones on the door go with it; the others stay lit in the wall, and nothing aims at them any more
+            if (Mathf.Abs(e.Body.Position.X - b.Def.At.X) < b.Def.Size.X * 0.5f + 0.1f && Mathf.Abs(e.Body.Position.Z - b.Def.At.Z) < b.Def.Size.Z * 0.5f + 0.6f) { e.Body.QueueFree(); continue; }
+            foreach (var c in e.Body.GetChildren()) if (c is not MeshInstance3D) c.QueueFree();
+        }
+        if (how == "cast") Remiris.Audio.AudioHooks.Play("equinox_chime", W(b.Def.At));
         if (how == "blade") WorldNoise.Emit(GetTree(), W(b.Def.At), Constants.BreakInBarrierNoise, "breakin");
     }
 }

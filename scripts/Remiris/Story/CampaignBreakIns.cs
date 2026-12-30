@@ -17,7 +17,7 @@ namespace Remiris.Story;
 public partial class Campaign
 {
     /// <summary>Talk id to the place it happens in.</summary>
-    public static readonly Dictionary<string, string> BreakInTalks = new() { ["ch1_writ"] = "guardhouse", ["vf_tithe_book"] = "soup_hall" };
+    public static readonly Dictionary<string, string> BreakInTalks = new() { ["ch1_writ"] = "guardhouse", ["vf_tithe_book"] = "soup_hall", ["ch2_job_inside"] = "vein_warehouse", ["ch2_tally"] = "vein_tally" };
     /// <summary>Talks that come to the player wherever the last one ended: a dream asks nobody to walk back to the Ring first.</summary>
     public static readonly HashSet<string> StayTalks = new() { "ch1_dream" };
     public BreakIn CurrentBreakIn { get; private set; }
@@ -47,7 +47,9 @@ public partial class Campaign
     }
 
     /// <summary>A break-in this talk still waits for (its place stands in the world, and it has not been done this run).</summary>
-    BreakIn BreakInFor(string talk) => BreakInTalks.TryGetValue(talk, out var id) && !StoryFlags.Has($"breakin.{id}.done") && WorldHere() ? BreakIn.Of(id) : null;
+    /// <summary>With a Crown clerk's seal nobody breaks in: the steward holds the door (the talk still plays inside).</summary>
+    public static bool WalksIn(string talk) => talk == "ch2_job_inside" && StoryFlags.Has("ch2.job.seal");
+    BreakIn BreakInFor(string talk) => WalksIn(talk) ? null : BreakInTalks.TryGetValue(talk, out var id) && !StoryFlags.Has($"breakin.{id}.done") && WorldHere() ? BreakIn.Of(id) : null;
 
     /// <summary>The player has already got into this place: its talk waits inside, with nobody left on watch.</summary>
     async Task BackToBreakIn(int g, BreakIn b)
@@ -58,7 +60,7 @@ public partial class Campaign
         Marker(b.W(b.D.Front), new Color("#F2C94C"), b.D.Name);
         while (Alive(g) && IsInstanceValid(b) && (b.ToLocal(_kid.GlobalPosition) - b.D.Goal).Length() > b.D.GoalReach)
         {
-            Objective = StoryDraft.BreakInGo(b.D.Id);
+            Objective = b.D.Go;
             if (_skip) { _skip = false; _kid.TeleportTo(b.W(b.D.Goal + new Vector3(0.6f, 0.1f, -0.6f)), _kid.Rotation.Y); break; }
             await Frame();
         }
@@ -84,18 +86,18 @@ public partial class Campaign
             while (Alive(g) && IsInstanceValid(b))
             {
                 // the walk there: the place fills as the player comes near, so its foes are not ticking across the city
-                while (Alive(g) && !_skip && Flat(_kid.GlobalPosition - b.GlobalPosition) > Constants.BreakInWakeReach) { Objective = StoryDraft.BreakInGo(id); await Frame(); }
+                while (Alive(g) && !_skip && Flat(_kid.GlobalPosition - b.GlobalPosition) > Constants.BreakInWakeReach) { Objective = b.D.Go; await Frame(); }
                 if (!Alive(g)) return;
                 b.Begin(_kid);
                 _died = false;
-                if (!_skip) Say(StoryDraft.BreakInHint(id));
+                if (!_skip) Say(b.D.Hint);
                 bool away = false;
                 while (Alive(g) && !_died && !b.Reached && !away)
                 {
                     if (_skip) { _skip = false; _kid.TeleportTo(b.W(b.D.Goal + new Vector3(0.6f, 0.1f, -0.6f)), _kid.Rotation.Y); b.End(); break; }
                     if (b.Inside && _markers.Count > 0) ClearMarkers();
                     away = Flat(_kid.GlobalPosition - b.GlobalPosition) > Constants.BreakInSleepReach;   // walked off: it settles, and starts fresh next time
-                    Objective = StoryDraft.BreakInGoal(id);
+                    Objective = b.D.GoalText;
                     await Frame();
                 }
                 if (!Alive(g)) return;

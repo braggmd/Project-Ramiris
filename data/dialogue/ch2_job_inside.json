@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Inside the warehouse: what the first job finds, by the way in. It points at the Second Cascade (q_main_sc_1_12).
   // 12/13 Ch1-2 slice pass: the coal door and the open-crate roads end on the night shift (a short fight, Campaign.NightShift); the sealed order does not.
+  // 12/30: the player has already got inside when this plays (Levels/BreakIn.cs, vein_warehouse; with the seal they walk in by the front). Done unseen, there is no night shift to fight.
   "id": "ch2_job_inside",
   "draft": true,
   "start": "in",
@@ -11,7 +12,7 @@
       "line": "Crates stacked to the rafters, every one stamped with the hammer, with a small closed eye burned into the wood beneath it.",
       "options": [
         {
-          "text": "Go in through the pitch door while the carts are loading.",
+          "text": "Prise the nearest crate open while the carts are still loading.",
           "goto": "by_night",
           "need": [
             "ch2.job.night"
@@ -20,7 +21,7 @@
             "ch2.job.done"
           ],
           "tone": "investigate",
-          "short": "The pitch door"
+          "short": "Open a crate, quietly"
         },
         {
           "text": "Hand the steward the sealed order and watch his face.",
@@ -57,7 +58,7 @@
     {
       "id": "by_seal",
       "who": "Narration",
-      "line": "The steward reads the seal twice. By the time he steps aside, most of the crates have gone out through the back in the night. The ones that are left are enough. A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit."
+      "line": "The steward reads the seal twice. By the time he steps aside, most of the crates have gone out through the back in the night. The ones that are left are enough. A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit. In the corner is the stamp of the Veinworks tally house."
     },
     {
       "id": "by_force",
@@ -68,7 +69,15 @@
     {
       "id": "found_shift",
       "who": "Narration",
-      "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit. Then boots on the loading stair. The night shift has put down the crates and picked up their hooks, and they are not Veyra's men."
+      "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit. In the corner is the stamp of the Veinworks tally house. Then boots on the loading stair. The night shift has put down the crates and picked up their hooks, and they are not Veyra's men.",
+      "alts": [
+        {
+          "need": [
+            "breakin.vein_warehouse.ghost"
+          ],
+          "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit. In the corner is the stamp of the Veinworks tally house. You lay the lid back the way it was. The night shift goes on loading, and not one of them turns round. They are not Veyra's men."
+        }
+      ]
     }
   ]
 }

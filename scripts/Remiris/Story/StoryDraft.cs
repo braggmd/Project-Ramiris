@@ -252,14 +252,10 @@ public static class StoryDraft
     // [DRAFT - Claude] 12/29 the two-hour slice: break-ins (Levels/BreakIn.cs, Story/CampaignBreakIns.cs)
     public const string BreakInBoards = "Hold to work the boards loose (quiet)";
     public const string BreakInGrate = "Hold to lift the grate (quiet)";
-    public const string BreakInBowl = "Take a bowl and look hungry";
-    public const string BreakInTake = "Take the book down";
+    public const string BreakInEyes = "Crystal lock, {0} of {1} eyes lit. All of them at once will open it.";
+    public const string BreakInEyesBuild = "A cast you build yourself could do it (Skills, Foci).";
     public const string BreakInHunted = "Not with them on your heels.";
-    public static string BreakInGo(string id) => id == "guardhouse" ? "Find the cellar under the Ring guardhouse" : "Go to the Almoner's soup hall in Warrenrow";
-    public static string BreakInGoal(string id) => id == "guardhouse" ? "Get into the guardhouse cellar" : "Get the book from behind the ovens";
-    public static string BreakInHint(string id) => id == "guardhouse"
-        ? "Front stair, side window, or the drain in the side wall. Your choice."
-        : "The front door is open to anyone hungry. There's a skylight, and boards round the back.";
+    // (what each place says is in data/world/break_ins.json, "words")
 
     /// <summary>After the soup hall: the way to the first block the player can rebuild.</summary>
     public const string TallowLaneNear = "Black root shines at the end of the next street. Tallow Lane, where nothing gets mended.";

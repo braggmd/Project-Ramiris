@@ -1396,6 +1396,11 @@ public static class Constants
     public const float BreakInWakeReach = 70f;          // PROTOTYPE m: the place's people step in when the player is this near
     public const float BreakInSleepReach = 95f;         // PROTOTYPE m: and settle again when the player has walked this far off
     public const float BreakInNavHalf = 24f;            // PROTOTYPE m: half the square of walkable ground baked round the place for its foes
+    public const float BreakInEyeSeconds = 1.2f;        // PROTOTYPE s: how long a cast keeps one eye of a crystal lock lit (an echo comes 0.9 s behind)
+    public const float BreakInEyeRadius = 0.3f;         // PROTOTYPE m: an eye's size (a cast has to land on it)
+    public const float BreakInEyeRise = 0.9f;           // m: an eye's middle over its body's foot, where casts and leaps aim on any body
+    public const float BreakInEyePrompt = 9f;           // PROTOTYPE m: the lock says what it wants from this near
+    public const float BreakInCastShows = 1f;           // PROTOTYPE s: this long after a cast the player is no passer-by
     public const float BreakInFloorLift = 0f;           // PROTOTYPE m: the building's floor over the street
     public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
     public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring

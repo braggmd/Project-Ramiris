@@ -8,12 +8,34 @@
       "id": "roof",
       "who": "Narration",
       "line": "By dawn the grates are shut again and the Lumen Ring smells of wet ash. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot.",
+      "alts": [
+        {
+          "need": [
+            "ch2.carts.spoiled"
+          ],
+          "line": "By dawn the grates are shut again and the Lumen Ring smells of wet ash. In the Guard's own yard stands a cart of censers that nobody there will admit to ordering. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot."
+        }
+      ],
       "next": "vale"
     },
     {
       "id": "vale",
       "who": "Dame Ysra Vale",
       "line": "You gave the Guard a night and a place two weeks early, and they still met it with half a watch. That is the city you live in now. The censers were paid for on House Veyra's credit, and by noon every House will know a grey cloak opened their crates. You have made the right enemies early. Most of us take years. There is a Test for candidates, and you are ready for it. Come to the Old Castle by the side door in the outer wall, after dark.",
+      "alts": [
+        {
+          "need": [
+            "ch2.carts.doors"
+          ],
+          "line": "Two weeks' warning, and the Guard still met it with half a watch. But on five streets the doors were barred, because a grey cloak had come and knocked. The censers were paid for on House Veyra's credit, and by noon every House will know a grey cloak opened their crates. You have made the right enemies early. Most of us take years. There is a Test for candidates, and you are ready for it. Come to the Old Castle by the side door in the outer wall, after dark."
+        },
+        {
+          "need": [
+            "ch2.carts.flame"
+          ],
+          "line": "Five streets, and cloaks for three of them. The Guard found out when the bells did. The censers were paid for on House Veyra's credit, and by noon every House will know a grey cloak opened their crates. You have made the right enemies early. Most of us take years. There is a Test for candidates, and you are ready for it. Come to the Old Castle by the side door in the outer wall, after dark."
+        }
+      ],
       "options": [
         {
           "text": "People got out because the stair held. That's what I'll remember.",

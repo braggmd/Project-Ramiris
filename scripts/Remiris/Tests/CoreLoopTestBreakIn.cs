@@ -14,12 +14,20 @@ namespace Remiris.Tests;
 /// <summary>12/29, the two-hour slice: break-ins (data/world/break_ins.json, Levels/BreakIn.cs). Tag: breakin.</summary>
 public partial class CoreLoopTest
 {
+    /// <summary>Builds a Fire cast on the page's own call and puts Fire in the casting hand.</summary>
+    void BuiltCastInHand(string shape, string twist)
+    {
+        Casts.Build("pyre", shape, twist);
+        P.Caster.Assign(Remiris.Shared.Polarity.Thermal, Remiris.Field.Hand.Right, true);
+        P.Energy.DebugRefill();
+    }
+
     async Task BreakInTests()
     {
         ReleaseAll();
         var ids = BreakIn.All.Select(d => d.Id).ToList();
-        Check(ids.Contains("guardhouse") && ids.Contains("soup_hall") && BreakIn.All.All(d => d.Ways.Count >= 3 && d.Foes.Count >= 3 && d.Ways.All(w => w.Walk.Count > 2)),
-            "breakin the guardhouse and the soup hall load, each with three ways in and people inside", string.Join(",", ids), "breakin");
+        Check(ids.Contains("guardhouse") && ids.Contains("soup_hall") && ids.Contains("vein_warehouse") && ids.Contains("vein_tally") && BreakIn.All.All(d => d.Ways.Count >= 3 && d.Foes.Count >= 3 && d.Ways.All(w => w.Walk.Count > 2)),
+            "breakin the guardhouse, the soup hall, the Veinworks warehouse and the tally house load, each with three ways in and people inside", string.Join(",", ids), "breakin");
         {   // the soup hall behind them opens the way to Tallow Lane, and one house brought home closes that quest
             var kept = StoryFlags.All.ToList(); string act = QuestLog.Act; const string Q = "q_tallow_lane", B = "tallow_lane";
             if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
@@ -40,7 +48,10 @@ public partial class CoreLoopTest
         var floor = new CsgBox3D { Name = "BreakInFloor", Size = new Vector3(90f, 1f, 90f), UseCollision = true };
         _main.AddChild(floor);
         float x = 4000f;
-        foreach (var d in BreakIn.All)
+        var before = StoryFlags.All.ToList(); bool known0 = Casts.AllKnown; Casts.AllKnown = true;
+        // --breakin-only=id,id: some of the places, so the walks can run side by side while a plan is being drawn
+        var only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--breakin-only="))?["--breakin-only=".Length..].Split(',');
+        foreach (var d in BreakIn.All.Where(d => only == null || only.Contains(d.Id)))
         {
             var c = new Vector3(x, 300f, 4000f); x += 200f;
             floor.GlobalPosition = c + Vector3.Down * 0.5f;
@@ -56,6 +67,7 @@ public partial class CoreLoopTest
                 P.TeleportTo(first + Vector3.Up * 0.1f, 0f);
                 await Frames(4);
                 P.ClearCrouch();
+                if (way.Walk.Any(s => s.Act == "cast")) BuiltCastInHand("scatter", "leap");
                 var w = StepWalker.For(b, way.Id);
                 bool ok = true;
                 for (int i = 0; i < 60 * 60 && ok && !w.Done && !b.Reached; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); }
@@ -74,6 +86,7 @@ public partial class CoreLoopTest
                 P.TeleportTo(b.W(way.Walk[0].At) + Vector3.Up * 0.1f, 0f);
                 P.ClearCrouch();
                 await Frames(4);
+                if (way.Walk.Any(s => s.Act == "cast")) BuiltCastInHand("scatter", "leap");
                 var w = StepWalker.For(b, way.Id); w.Sneak = true; w.Watch = b;
                 bool ok = true; string by = "";
                 for (int i = 0; i < 60 * 240 && ok && !w.Done && !b.Reached && !b.Seen; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); }
@@ -81,7 +94,7 @@ public partial class CoreLoopTest
                 w.Release();
                 if (d.GoalUse) { b.DebugUse = true; b.Tick(0.016f); }
                 Check(ok && b.Reached && !b.Seen, $"breakin {d.Id}: a patient player gets in by the {way.Id} and nobody ever sees them",
-                    $"ok={ok} reached={b.Reached} seenBy={by} {w.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={w.Seconds:0}s waited={w.Waited:0}s", "breakin");
+                    $"ok={ok} reached={b.Reached} seenBy={by} {w.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={w.Seconds:0}s waited={w.Waited:0}s longest=[{w.LongWait}]", "breakin");
                 b.End(); P.ClearCrouch();
                 await Frames(2);
             }
@@ -134,6 +147,45 @@ public partial class CoreLoopTest
             b.DebugUse = true; b.Tick(bar.Def.Hold * 0.6f); bool hand = bar.Open && bar.How == "hand";
             Check(half && hand, $"breakin {d.Id}: the {bar.Def.Kind} come loose by hand if Use is held long enough", $"half={half} hand={hand}", "breakin");
 
+            // a crystal lock: no hand or blade opens it, a plain cast lights one eye for a breath, and only the right built casts light them all
+            foreach (var way in d.Ways.Where(w => w.Walk.Any(s => s.Act == "cast")))
+            {
+                var stand = b.W(way.Walk.First(s => s.Act == "cast").At) + Vector3.Up * 0.05f;
+                var got = new List<string>();
+                async Task<bool> Try(string shape, string twist, Vector3? from = null)
+                {
+                    b.Begin(P);
+                    foreach (var e in b.Foes) { e.Freeze_(true); e.GlobalPosition += Vector3.Up * 60f; }
+                    var l = b.Barriers.First(q => q.Def.Eyes.Count > 0);
+                    P.TeleportTo(from ?? stand, 0f); P.ClearCrouch();
+                    if (shape.Length > 0) BuiltCastInHand(shape, twist); else { BuiltCastInHand("scatter", "leap"); Foci.Equip("pyre", ""); }
+                    await Frames(10);
+                    int most = 0;
+                    await CastAs(P, Remiris.Shared.Polarity.Thermal, b.W(l.Def.Eyes[0]));
+                    for (int i = 0; i < 100 && !l.Open; i++) { await Frame(); most = Mathf.Max(most, l.Lit); }
+                    got.Add($"{(shape.Length > 0 ? shape + "/" + twist : "plain")}={(l.Open ? "open" : most.ToString())}");
+                    bool open = l.Open;
+                    if (twist == "echo") await Frames(70);   // its echo must not light the next try's eyes
+                    return open;
+                }
+                bool plain = await Try("", ""); string first = got[0];
+                bool leap = await Try("scatter", "leap"), leapLance = await Try("lance", "leap");
+                // the warehouse's three in a row fall to a fan alone; the tally house's pair to one line through the slit
+                bool other = d.Id == "vein_warehouse" ? await Try("scatter", "echo") && !await Try("lance", "drink")
+                    : await Try("lance", "drink", b.W(new Vector3(18.4f, 0.05f, -3.1f))) && !await Try("scatter", "echo");
+                var shut = b.Barriers.First(q => q.Def.Eyes.Count > 0);
+                b.Begin(P); foreach (var e in b.Foes) e.Freeze_(true);
+                shut = b.Barriers.First(q => q.Def.Eyes.Count > 0);
+                P.TeleportTo(b.W(shut.Def.At with { Y = 0.05f } + (stand - b.W(shut.Def.At)).Normalized().Rotated(Vector3.Up, -b.GlobalRotation.Y) * 1.3f), 0f);
+                await Frames(2);
+                for (int i = 0; i < 6; i++) { b.DebugUse = true; b.Tick(1f); }
+                bool byHand = shut.Open;
+                Check(!plain && first.EndsWith("=1") && leap && leapLance && other && !byHand,
+                    $"breakin {d.Id}: the crystal lock keeps out hands and a plain cast (one eye), and opens to a cast the player built", $"hand={byHand} {string.Join(" ", got)}", "breakin");
+                b.End();
+                b.Begin(P); foreach (var e in b.Foes) e.Freeze_(true);
+            }
+
             // somebody hunting the player close by: what they came for stays on its shelf
             if (d.GoalUse)
             {
@@ -153,6 +205,7 @@ public partial class CoreLoopTest
             await Frames(3);
         }
         floor.QueueFree();
+        StoryFlags.Load(before); Casts.AllKnown = known0; P.Energy.DebugRefill();
 
         // the slice's puzzle rule: anything that ought to work does. Fire held on the wax seals opens the cold lamps' door
         PyreKit.Register();
@@ -172,7 +225,7 @@ public partial class CoreLoopTest
         var errs = new List<string>();
         var route = Remiris.Story.QuestData.LoadRoute(Remiris.Story.Campaign.SliceRingRoute, errs, null);
         bool talksOk = true; var said = new List<string>();
-        foreach (var (talk, node, place) in new[] { ("ch1_writ", "vale", "guardhouse"), ("ch4_flame_verdict", "book", "soup_hall") })
+        foreach (var (talk, node, place) in new[] { ("ch1_writ", "vale", "guardhouse"), ("ch4_flame_verdict", "book", "soup_hall"), ("ch2_tally_ida", "ida", "vein_tally") })
         {
             StoryFlags.Clear();
             var n = Remiris.Story.Dialogue.Load(talk, errs).Nodes[node];
@@ -181,6 +234,23 @@ public partial class CoreLoopTest
             StoryFlags.Clear(); StoryFlags.Set($"breakin.{place}.loud"); string loud = Remiris.Story.Dialogue.LineNow(n);
             talksOk &= plain != ghost && ghost != loud && plain != loud; said.Add($"{talk}: {plain != ghost}/{loud != plain}");
         }
+        // the Veinworks jobs (12/30): both in New Game, one after the other, and at the end of the slice; a quiet warehouse has no
+        // night shift, the clerk's seal needs no break-in, and what was done with the cart book is remembered after the Cascade
+        StoryFlags.Clear();
+        var main = Remiris.Story.QuestData.LoadRoute(Remiris.Story.Campaign.Act1Route, errs, null)?.Quests.ToList() ?? new List<string>();
+        bool jobs = main.IndexOf("q_main_ch2_carts") == main.IndexOf("q_main_ch2_first_job") + 1 && main.Contains("q_main_ch2_carts") && route?.Quests[^1] == "q_main_ch2_carts"
+            && Remiris.Story.Campaign.BreakInTalks["ch2_job_inside"] == "vein_warehouse" && Remiris.Story.Campaign.BreakInTalks["ch2_tally"] == "vein_tally";
+        bool Changes(string talk, string node, string flag)
+        {
+            var n = Remiris.Story.Dialogue.Load(talk, errs).Nodes[node];
+            string was = Remiris.Story.Dialogue.LineNow(n); StoryFlags.Set(flag); string now = Remiris.Story.Dialogue.LineNow(n); StoryFlags.Clear(flag);
+            return was != now;
+        }
+        bool told = Changes("ch2_job_inside", "found_shift", "breakin.vein_warehouse.ghost") && Changes("ch2_after_cascade", "vale", "ch2.carts.doors")
+            && Changes("ch2_after_cascade", "vale", "ch2.carts.flame") && Changes("ch2_after_cascade", "roof", "ch2.carts.spoiled");
+        bool dug = !Remiris.Story.Campaign.WalksIn("ch2_job_inside"); StoryFlags.Set("ch2.job.seal"); dug &= Remiris.Story.Campaign.WalksIn("ch2_job_inside");
+        Check(jobs && told && dug && errs.Count == 0, "breakin the Veinworks jobs follow each other in New Game and close the slice; a seal walks in, a quiet job has no night shift, and Vale remembers who was told",
+            $"jobs={jobs} told={told} seal={dug} errs={string.Join(";", errs.Take(3))}", "breakin");
         StoryFlags.Clear();
         Check(route != null && route.Quests.Contains("q_main_ch1_writ") && errs.Count == 0 && talksOk,
             "breakin the slice route loads clean, and Dame Vale speaks to a quiet break-in and a loud one differently", $"route={route?.Quests.Length} errs={string.Join(";", errs.Take(3))} {string.Join(" ", said)}", "breakin");

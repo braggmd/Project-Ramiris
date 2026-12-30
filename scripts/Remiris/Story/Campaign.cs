@@ -987,8 +987,15 @@ public partial class Campaign : Node3D
     /// door or forced the crates. The sealed order (a day's wait) skips it: the crates had already gone.</summary>
     async Task NightShift(int g)
     {
-        if (StoryFlags.Has("ch2.job.seal")) return;
+        if (StoryFlags.Has("ch2.job.seal") || StoryFlags.Has("breakin.vein_warehouse.ghost")) return;   // 12/30: got in unseen, nobody comes
         var at = _kid.GlobalPosition;
+        // in the warehouse itself they come at the player from the loading hall, not out of its walls
+        var store = Remiris.Levels.BreakIn.Of("vein_warehouse");
+        if (store != null && Flat(at - store.GlobalPosition) < store.D.Radius)
+        {
+            await Fight(g, "The night shift: put down the carters", () => new[] { new Vector3(2f, 0.05f, 2.4f), new Vector3(-1.5f, 0.05f, 3f), new Vector3(2f, 0.05f, -2f) }.Select(q => Spawn("cultist", store.W(q))).ToArray());
+            return;
+        }
         await Fight(g, "The night shift: put down the carters", () => new[]
         {
             Spawn("cultist", at + new Vector3(5f, 0f, 6f)), Spawn("cultist", at + new Vector3(-5f, 0f, 6f)), Spawn("cultist", at + new Vector3(0f, 0f, 10f)),

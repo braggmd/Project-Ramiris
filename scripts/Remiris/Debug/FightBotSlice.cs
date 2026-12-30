@@ -48,6 +48,12 @@ public sealed partial class FightBot
                 _walker?.Release(); ReleaseAll();   // the street walk lets go of its own buttons first
                 _walkIn = b; _walkDeaths = Deaths;
                 string way = WayFor(b).Id;
+                if (WayFor(b).Walk.Any(s => s.Act == "cast"))
+                {   // 12/30: a crystal lock wants a cast the player built (the page's own call; the bot does not read menus)
+                    string why = Remiris.Systems.Casts.Build("pyre", "scatter", "leap");
+                    p.Caster.Assign(Remiris.Shared.Polarity.Thermal, Remiris.Field.Hand.Right, true);
+                    Note($"  built {Foci.Equipped("pyre")?.Name ?? "nothing"}{(why.Length > 0 ? " (" + why + ")" : "")} for the lock");
+                }
                 _walker = StepWalker.For(b, way);
                 _walker.Sneak = way != "front";
                 if (Patient && _walker.Sneak) _walker.Watch = b;

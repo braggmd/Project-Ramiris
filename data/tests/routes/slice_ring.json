@@ -1,11 +1,11 @@
 {
   // [DRAFT - Claude] 12/29, the two-hour slice (Oriid 12/29: make one slice great first): Lumen Ring and Warrenrow, from the
-  // Awakening to the Flame's Test, cut from act1.json in its own order. Everything in it is the main game's own content, so what
+  // Awakening to the Flame's Test and on into the Veinworks (12/30), cut from act1.json (the Veinworks jobs are moved to the end). Everything in it is the main game's own content, so what
   // is made better here is better in New Game too. Start it with --slice (tests, bots, a play link for Oriid).
 
  "id": "route_slice_ring",
  "draft": true,
- "about": "The two-hour slice: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), the Flame's errand (the Almoner's soup hall in Warrenrow) and the Flame's Test.",
+ "about": "The two-hour slice: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), the Flame's errand (the Almoner's soup hall in Warrenrow) the Flame's Test, and then the Veinworks (12/30): Ida Ambry's room, House Veyra's warehouse and the tally house, two more break-ins that a cast the player built can open. In New Game those three come before the Second Cascade and the Flame's errand.",
  "choices": {},
  "quests": [
   "q_main_sc_1_06",
@@ -15,11 +15,14 @@
   "q_main_sc_1_08",
   "q_main_ch1_writ",
   "q_main_ch4_flame_errand",
-  "q_main_ch4_flame_test"
+  "q_main_ch4_flame_test",
+  "q_main_ch2_safehouse",
+  "q_main_ch2_first_job",
+  "q_main_ch2_carts"
  ],
  "ending_act": {
-  "place": "old_castle",
-  "stop_after": "q_main_ch4_flame_test"
+  "place": "inkward",
+  "stop_after": "q_main_ch2_carts"
  },
  "expect": {
   "flags": [
@@ -27,8 +30,11 @@
    "power.pyre",
    "breakin.guardhouse.done",
    "breakin.soup_hall.done",
+   "breakin.vein_warehouse.done",
+   "breakin.vein_tally.done",
    "remember.unlocked",
-   "quest.main_ch4_flame_test.done"
+   "quest.main_ch4_flame_test.done",
+   "quest.main_ch2_carts.done"
   ]
  }
 }

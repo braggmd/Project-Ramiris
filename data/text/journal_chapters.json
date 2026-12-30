@@ -106,7 +106,7 @@
    "extra": [
     {
      "if": "ch2.job.night",
-     "text": "I went in by the pitch door while the carts loaded. The night shift met me with hooks."
+     "text": "I went in at night, while the carts were loading."
     },
     {
      "if": "ch2.job.seal",
@@ -115,6 +115,26 @@
     {
      "if": "ch2.job.lean",
      "text": "I walked past the steward and started opening crates. His lady will hear my name before supper."
+    }
+   ]
+  },
+  "q_main_ch2_carts": {
+   "title": "Where the carts went",
+   "goal": "Find the cart book in the Veinworks tally house, and take what it says to Ida.",
+   "start": "The slip carries the stamp of the tally house. Somebody there wrote down where the censers went.",
+   "done": "Five streets in the Lumen Ring, five grates. A steward signed for the carts, and the name above his has been cut out.",
+   "extra": [
+    {
+     "if": "ch2.carts.taken",
+     "text": "I took the cart book with me. They'll know by now."
+    },
+    {
+     "if": "ch2.carts.spoiled",
+     "text": "I changed one line in the book. The last cart will go to the Guard's own yard."
+    },
+    {
+     "if": "ch2.carts.doors",
+     "text": "I knocked on every door in five streets. About half of them listened."
     }
    ]
   },

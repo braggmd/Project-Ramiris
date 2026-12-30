@@ -1,0 +1,90 @@
+{
+  // [DRAFT - Claude] 12/30, Chapter 2 'The Writ': the second Veinworks job, after House Veyra's warehouse. Back at the room above the press: Ida Ambry hears how both break-ins went, and the player decides who is told about the five streets. Vale speaks to it after the Second Cascade (ch2_after_cascade).
+  "id": "ch2_tally_ida",
+  "draft": true,
+  "start": "press",
+  "nodes": [
+    {
+      "id": "press",
+      "who": "Narration",
+      "line": "Ida Ambry has cleared the press bed and pinned a map of the Lumen Ring to it. She reads the five streets off your list and puts a lead letter down on each.",
+      "next": "ida"
+    },
+    {
+      "id": "ida",
+      "who": "Quartermaster Ida Ambry",
+      "line": "Two doors in the Veinworks in a few days, and you came back through this one. That's a good week's work for somebody who only has a cloak and a piece of paper.",
+      "alts": [
+        {
+          "need": [
+            "breakin.vein_warehouse.ghost",
+            "breakin.vein_tally.ghost"
+          ],
+          "line": "I sent a boy down to the Veinworks to ask what the talk was. There isn't any. Two houses opened, and nobody down there knows it but you. I've had knights who couldn't manage one."
+        },
+        {
+          "need": [
+            "breakin.vein_tally.ghost"
+          ],
+          "line": "They've doubled the watch on the warehouse, and nobody has thought to look at the tally house. You learn quickly. Keep doing it that way."
+        },
+        {
+          "need": [
+            "breakin.vein_tally.loud"
+          ],
+          "line": "They say there was a fight in the tally house. They say it was six men in grey, then ten. I let them. It's cheaper than ten men."
+        }
+      ],
+      "next": "what"
+    },
+    {
+      "id": "what",
+      "who": "Quartermaster Ida Ambry",
+      "line": "Five grates and one night. I can't cover five grates. So who do we tell?",
+      "options": [
+        {
+          "text": "The Guard. It's their city to hold, and they can put a man on every one of those streets if they want to.",
+          "goto": "guard",
+          "set": [
+            "ch2.carts.guard"
+          ],
+          "tone": "reason",
+          "short": "Tell the Guard"
+        },
+        {
+          "text": "The people who live there. I'll knock on the doors myself.",
+          "goto": "doors",
+          "set": [
+            "ch2.carts.doors"
+          ],
+          "tone": "kind",
+          "short": "Knock on the doors"
+        },
+        {
+          "text": "Nobody. Let them think it's still a secret, and have the Flame waiting when they come.",
+          "goto": "flame",
+          "set": [
+            "ch2.carts.flame"
+          ],
+          "tone": "hard",
+          "short": "Tell nobody. Be waiting"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "who": "Quartermaster Ida Ambry",
+      "line": "If they want to. I'll see that it lands on the right desk, with no name on it. After that it's up to them, and that's the part I never like."
+    },
+    {
+      "id": "doors",
+      "who": "Quartermaster Ida Ambry",
+      "line": "That will take you days, and half of them will shut the door in your face. Do it anyway. The other half will remember that somebody came."
+    },
+    {
+      "id": "flame",
+      "who": "Quartermaster Ida Ambry",
+      "line": "I can find you three cloaks for five streets. You'll have to be the fourth, and we'll have to be lucky about the fifth. I'll send word to Dame Vale."
+    }
+  ]
+}

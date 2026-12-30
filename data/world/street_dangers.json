@@ -16,7 +16,9 @@
   { "id": "dustveil_kiln_court", "x": -234, "z": 290, "radius": 34 },
   { "id": "dustveil_elbow_row", "x": -390, "z": 84, "radius": 31 },
   { "id": "ring_guardhouse", "x": 57, "z": 88, "radius": 20 },
-  { "id": "warrenrow_soup_hall", "x": -330, "z": -140, "radius": 22 }
+  { "id": "warrenrow_soup_hall", "x": -330, "z": -140, "radius": 22 },
+  { "id": "veinworks_warehouse", "x": 62, "z": 318, "radius": 24 },
+  { "id": "veinworks_tally", "x": -58, "z": 346, "radius": 21 }
  ],
  "packs": [
   { "id": "ring_back_lane", "district": "lumen_ring", "angle": -62, "dist": 108, "when": "always", "walk": 7, "foes": ["cultist:raider", "cultist:raider"] },

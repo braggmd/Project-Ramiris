@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] 12/30, Chapter 2 'The Writ': the second Veinworks job, after House Veyra's warehouse. Played in the tally house's counting room once the player has got there (Story/CampaignBreakIns.cs). Who ordered the censers stays unnamed on purpose (Vale: "a name above his that nobody will say aloud yet").
+  "id": "ch2_tally",
+  "draft": true,
+  "start": "book",
+  "nodes": [
+    {
+      "id": "book",
+      "who": "Narration",
+      "line": "The cart book is as long as your arm. Every load out of the warehouse is written up in the same neat hand: so many crates, so many carts, and a street for each. There are five streets, all of them in the Lumen Ring, and every one of them has a grate.",
+      "next": "name"
+    },
+    {
+      "id": "name",
+      "who": "Narration",
+      "line": "House Veyra's steward has signed the foot of each page. There was another name above his. Somebody has cut it out of every leaf with a small sharp knife.",
+      "options": [
+        {
+          "text": "(Copy out the five streets, and leave the book open at the page you found it on.)",
+          "goto": "copied",
+          "set": [
+            "ch2.carts.copied"
+          ],
+          "tone": "reason",
+          "short": "Copy it and leave it"
+        },
+        {
+          "text": "(Take the book. Let them find the empty desk in the morning.)",
+          "goto": "taken",
+          "set": [
+            "ch2.carts.taken"
+          ],
+          "tone": "hard",
+          "short": "Take the book"
+        },
+        {
+          "text": "(Copy the streets, then pick up the clerk's pen. The last cart can go to the Guard's own yard.)",
+          "goto": "spoiled",
+          "set": [
+            "ch2.carts.spoiled"
+          ],
+          "tone": "investigate",
+          "short": "Send the last cart astray"
+        }
+      ]
+    },
+    {
+      "id": "copied",
+      "who": "Narration",
+      "line": "Five streets fit on the back of the writ, with room to spare. You square the book to the edge of the desk, the way it was."
+    },
+    {
+      "id": "taken",
+      "who": "Narration",
+      "line": "It's heavier than it looks. By breakfast somebody will have to tell somebody else that it's gone, and you'd like to see that."
+    },
+    {
+      "id": "spoiled",
+      "who": "Narration",
+      "line": "It's a neat hand, but not a hard one to copy. You blow on the ink until it dries. Carters go where the book tells them."
+    }
+  ]
+}

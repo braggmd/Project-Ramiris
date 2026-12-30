@@ -1,0 +1,44 @@
+// [DRAFT - Claude] 12/30, Chapter 2 'The Writ': the second Veinworks job. The loading slip from the warehouse carries the tally house's stamp; the cart book there names the streets. Both talks are new, both places have three ways in.
+{
+  "id": "q_main_ch2_carts",
+  "draft": true,
+  "kind": "main",
+  "title": "Where the carts went",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch2_tally",
+    "ch2_tally_ida"
+  ],
+  "steps": [
+    {
+      "id": "book",
+      "goal": "The slip is stamped by the tally house in the Veinworks. Find the cart book.",
+      "done": [
+        "scene:ch2_tally"
+      ]
+    },
+    {
+      "id": "ida",
+      "goal": "Take the five streets to Ida Ambry, above the press in Inkward.",
+      "done": [
+        "scene:ch2_tally_ida"
+      ],
+      "where": "inkward"
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch2_carts.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "veinworks"
+}

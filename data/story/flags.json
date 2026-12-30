@@ -12566,6 +12566,80 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "ch2.carts.copied",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.carts.taken",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally"
+   ],
+   "read_by": [
+    "data/text/journal_chapters.json"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.carts.spoiled",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally"
+   ],
+   "read_by": [
+    "ch2_after_cascade"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.carts.guard",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally_ida"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.carts.doors",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally_ida"
+   ],
+   "read_by": [
+    "ch2_after_cascade"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.carts.flame",
+   "type": "flag",
+   "set_by": [
+    "ch2_tally_ida"
+   ],
+   "read_by": [
+    "ch2_after_cascade"
+   ],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }
