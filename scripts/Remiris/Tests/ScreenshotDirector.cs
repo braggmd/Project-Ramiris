@@ -60,6 +60,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--wounds") >= 0) { await WoundShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foes") >= 0) { await FoeShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--powers") >= 0) { await PowerShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--oath-hall") >= 0) { await OathHallShots(); GetTree().Quit(); return; }   // 12/30
         if (System.Array.IndexOf(args, "--own-casts") >= 0) { await OwnCastShots(); GetTree().Quit(); return; }   // 12/29: build your own casts
         if (System.Array.IndexOf(args, "--auras") >= 0) { await AuraShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-flair") >= 0) { await FoeFlairShots(); GetTree().Quit(); return; }

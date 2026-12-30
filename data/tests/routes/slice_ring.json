@@ -1,11 +1,11 @@
 {
   // [DRAFT - Claude] 12/29, the two-hour slice (Oriid 12/29: make one slice great first): Lumen Ring and Warrenrow, from the
-  // Awakening to the Flame's Test and on into the Veinworks (12/30), cut from act1.json (the Veinworks jobs are moved to the end). Everything in it is the main game's own content, so what
+  // Awakening to the oath, cut from act1.json and in its order. Everything in it is the main game's own content, so what
   // is made better here is better in New Game too. Start it with --slice (tests, bots, a play link for Oriid).
 
  "id": "route_slice_ring",
  "draft": true,
- "about": "The two-hour slice: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), the Flame's errand (the Almoner's soup hall in Warrenrow) the Flame's Test, and then the Veinworks (12/30): Ida Ambry's room, House Veyra's warehouse and the tally house, two more break-ins that a cast the player built can open. In New Game those three come before the Second Cascade and the Flame's errand.",
+ "about": "The two-hour slice, in New Game's own order: the Awakening, no papers, what I saw, the Pyre labyrinth, the Chandler's lamps, the writ (break into the Ring guardhouse cellar, the paymaster, the dream that gives Remember), Ida Ambry's room, House Veyra's warehouse and the tally house in the Veinworks, the Flame's errand (the Almoner's soup hall in Warrenrow), the Flame's Test, and the oath at midnight in the great hall (12/30). New Game puts the Hoarfrost labyrinth and the Second Cascade between the tally house and the errand.",
  "choices": {},
  "quests": [
   "q_main_sc_1_06",
@@ -14,15 +14,16 @@
   "q_lab_pyre",
   "q_main_sc_1_08",
   "q_main_ch1_writ",
-  "q_main_ch4_flame_errand",
-  "q_main_ch4_flame_test",
   "q_main_ch2_safehouse",
   "q_main_ch2_first_job",
-  "q_main_ch2_carts"
+  "q_main_ch2_carts",
+  "q_main_ch4_flame_errand",
+  "q_main_ch4_flame_test",
+  "q_main_ch4_oath"
  ],
  "ending_act": {
-  "place": "inkward",
-  "stop_after": "q_main_ch2_carts"
+  "place": "w_old_castle",
+  "stop_after": "q_main_ch4_oath"
  },
  "expect": {
   "flags": [
@@ -34,7 +35,8 @@
    "breakin.vein_tally.done",
    "remember.unlocked",
    "quest.main_ch4_flame_test.done",
-   "quest.main_ch2_carts.done"
+   "quest.main_ch2_carts.done",
+   "quest.main_ch4_oath.done"
   ]
  }
 }

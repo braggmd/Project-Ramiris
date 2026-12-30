@@ -1396,6 +1396,13 @@ public static class Constants
     public const float BreakInWakeReach = 70f;          // PROTOTYPE m: the place's people step in when the player is this near
     public const float BreakInSleepReach = 95f;         // PROTOTYPE m: and settle again when the player has walked this far off
     public const float BreakInNavHalf = 24f;            // PROTOTYPE m: half the square of walkable ground baked round the place for its foes
+    // 12/30 the oath's hall (Levels/OathHall.cs)
+    public const float OathSeamLight = 1.7f;            // PROTOTYPE: light off the knights' armor, all the hall has
+    public const float OathKneelDrop = 0.42f;           // PROTOTYPE m: how far the hips come down on one knee
+    public const float OathSetOff = 0.45f;              // PROTOTYPE s: between one knight leaving the wall and the next
+    public const float OathHandSeconds = 0.45f;         // PROTOTYPE s: a hand on the player's back
+    public const float OathHandLast = 1.6f;             // PROTOTYPE s: Orren's stays longer
+    public const float OathKnightPace = 2.0f;           // PROTOTYPE m/s
     public const float BreakInEyeSeconds = 1.2f;        // PROTOTYPE s: how long a cast keeps one eye of a crystal lock lit (an echo comes 0.9 s behind)
     public const float BreakInEyeRadius = 0.3f;         // PROTOTYPE m: an eye's size (a cast has to land on it)
     public const float BreakInEyeRise = 0.9f;           // m: an eye's middle over its body's foot, where casts and leaps aim on any body

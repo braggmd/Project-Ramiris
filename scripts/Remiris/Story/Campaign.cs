@@ -130,6 +130,7 @@ public partial class Campaign : Node3D
         if (Instance == this) { Instance = null; Remiris.Audio.SceneSound.Scene = () => ""; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
+        CloseOathHall();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -324,6 +325,7 @@ public partial class Campaign : Node3D
         ["a1_job_tovik_pay"] = ((c, g) => c.TeenJobFight(g), null),
         ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),
         ["a2_mender_sickbed"] = ((c, g) => c.DigsFight(g), null),   // 12/13 Chapter 3 pacing pass: six talk quests in a row had no fight   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
+        [OathTalk] = ((c, g) => c.EnterOathHall(g), null),   // 12/30: sworn in the great hall (CampaignOath.cs), not in the street
         ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
         ["a2_winter_brin"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_pell"] = ((c, g) => c.CraneIntro(g), null),
@@ -535,7 +537,7 @@ public partial class Campaign : Node3D
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
                 FreeWaiter();
-                if (pick == "vf_oath") WearFlameAfterOath();   // Oriid 12/16: the plates from the end of Chapter 2 on
+                if (pick == OathTalk) { WearFlameAfterOath(); await LeaveOathHall(g); }   // Oriid 12/16: the plates from the end of Chapter 2 on
                 if (pick == "ch5_flame_muster" && StoryFlags.Has("flame.armor.worn")) _kid?.Rig?.WearFlame();   // 12/13: the sworn player puts on their own Flame suit
                 if (!Alive(g)) break;
                 if (due) await RunDueSetPieces(g);
@@ -602,8 +604,9 @@ public partial class Campaign : Node3D
             RestoreShadowNeedle();
             return;
         }
-        if (QuestRunDone && !PyreExitPlayed) await SliceEnd(g);
+        if (QuestRunDone && !PyreExitPlayed && RunRoute != SliceRingRoute) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
+        else if (QuestRunDone && RunRoute == SliceRingRoute) { await Card(g, StoryFlags.Has("veiled_flame.sworn") ? "slice.end_sworn" : "slice.end_walked"); Autosave(); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
 
@@ -2014,6 +2017,7 @@ public partial class Campaign : Node3D
     /// <summary>12/13: cues played as a line goes onto a card, keyed "talk:node".</summary>
     public static readonly Dictionary<string, System.Action<Campaign>> NodeCues = new()
     {
+        ["vf_oath:kneel"] = c => c.Hall?.Kneel(),
         ["ch1_writ:cloak"] = c => c.Restyle("Dame Ysra Vale"),   // the figure in the doorway throws the cloak back: the Flame armor shows
     };
 

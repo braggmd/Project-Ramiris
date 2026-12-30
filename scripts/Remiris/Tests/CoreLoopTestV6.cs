@@ -240,6 +240,7 @@ public partial class CoreLoopTest
         var pad = Remiris.Debugging.TestRoom.Live; bool padOn = IsInstanceValid(pad) && pad.IsPhysicsProcessing();
         if (padOn) pad.SetPhysicsProcess(false);
         if (TagOn("breakin")) await BreakInTests();   // 12/29 slice: the guardhouse and the soup hall, three ways in each
+        if (TagOn("oath")) await OathTests();   // 12/30: the great hall of the Old Castle, where the slice ends
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player

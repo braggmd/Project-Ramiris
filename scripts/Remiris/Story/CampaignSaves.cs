@@ -104,13 +104,13 @@ public partial class Campaign
     public int PlacesRestored { get; private set; }
 
     /// <summary>Put the player back where the save was made, if it was made in this quest. A labyrinth quest starts its
-    /// labyrinth over (the run builds it fresh), so the spot is dropped there.</summary>
+    /// labyrinth over (the run builds it fresh), so the spot is dropped there; so is one in the oath's hall.</summary>
     void TryPlacePending(string quest)
     {
         if (PendingPlace is not { } pp) return;
         if (pp.Chapter != "quest:" + quest) { PendingPlace = null; return; }
         PendingPlace = null;
-        if (quest.StartsWith("q_lab_") || _kid == null || !IsInstanceValid(_kid) || pp.At.Y < -50f) return;
+        if (quest.StartsWith("q_lab_") || quest == OathQuest && pp.At.Y > Center.Y + 40f || _kid == null || !IsInstanceValid(_kid) || pp.At.Y < -50f) return;
         _kid.RespawnAt(pp.At + Vector3.Up * 0.05f, pp.Yaw);
         _kid.SetReturnPoint(pp.At + Vector3.Up * 0.05f, pp.Yaw);
         PlacesRestored++;

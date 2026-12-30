@@ -130,6 +130,8 @@ public static class StoryDraft
         ["boss.retreat_back"] = new("Step Back", "Walk back to {name} when you are ready."),
         ["boss.statue_back"] = new("The Stone Gives Back", "What you left in the stone comes back to you."),
         ["quest.choose"] = new("Your Choice", "Which way does this go?"),
+        ["slice.end_sworn"] = new("Sworn", "The side door shuts behind you without a sound. The city is asleep under the hill, and not one lamp down there knows your name. You are its business now, and it is yours. This is where the slice ends. In New Game the winter comes next."),
+        ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
         ["3.rabbit_way"] = new("A Rumour of Burrows", "A trader with long ears under her hood leaves a scratched tile on your table and says nothing. The scratches are a map. No one in the Ring has seen this labyrinth."),
@@ -252,6 +254,8 @@ public static class StoryDraft
     // [DRAFT - Claude] 12/29 the two-hour slice: break-ins (Levels/BreakIn.cs, Story/CampaignBreakIns.cs)
     public const string BreakInBoards = "Hold to work the boards loose (quiet)";
     public const string BreakInGrate = "Hold to lift the grate (quiet)";
+    // 12/30 the oath's hall (CampaignOath.cs)
+    public const string OathWalkUp = "Walk up the hall to Dame Vale", OathOut = "Leave by the side door, the way you came in", OathOutBack = "Leave by the back door, beside the hearth";
     public const string BreakInEyes = "Crystal lock, {0} of {1} eyes lit. All of them at once will open it.";
     public const string BreakInEyesBuild = "A cast you build yourself could do it (Skills, Foci).";
     public const string BreakInHunted = "Not with them on your heels.";

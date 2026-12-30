@@ -234,11 +234,13 @@ public partial class CoreLoopTest
             StoryFlags.Clear(); StoryFlags.Set($"breakin.{place}.loud"); string loud = Remiris.Story.Dialogue.LineNow(n);
             talksOk &= plain != ghost && ghost != loud && plain != loud; said.Add($"{talk}: {plain != ghost}/{loud != plain}");
         }
-        // the Veinworks jobs (12/30): both in New Game, one after the other, and at the end of the slice; a quiet warehouse has no
+        // the Veinworks jobs (12/30): both in New Game, one after the other, and in the slice in the same order; a quiet warehouse has no
         // night shift, the clerk's seal needs no break-in, and what was done with the cart book is remembered after the Cascade
         StoryFlags.Clear();
         var main = Remiris.Story.QuestData.LoadRoute(Remiris.Story.Campaign.Act1Route, errs, null)?.Quests.ToList() ?? new List<string>();
-        bool jobs = main.IndexOf("q_main_ch2_carts") == main.IndexOf("q_main_ch2_first_job") + 1 && main.Contains("q_main_ch2_carts") && route?.Quests[^1] == "q_main_ch2_carts"
+        var ring = route?.Quests.ToList() ?? new List<string>();
+        bool inOrder = ring.Count > 9 && ring[^1] == "q_main_ch4_oath" && ring[^2] == "q_main_ch4_flame_test" && ring.Where(main.Contains).SequenceEqual(main.Where(ring.Contains));   // the slice is New Game's own order (its district quests stand where they like), and the oath follows "come at midnight"
+        bool jobs = main.IndexOf("q_main_ch2_carts") == main.IndexOf("q_main_ch2_first_job") + 1 && main.Contains("q_main_ch2_carts") && inOrder
             && Remiris.Story.Campaign.BreakInTalks["ch2_job_inside"] == "vein_warehouse" && Remiris.Story.Campaign.BreakInTalks["ch2_tally"] == "vein_tally";
         bool Changes(string talk, string node, string flag)
         {
@@ -249,7 +251,7 @@ public partial class CoreLoopTest
         bool told = Changes("ch2_job_inside", "found_shift", "breakin.vein_warehouse.ghost") && Changes("ch2_after_cascade", "vale", "ch2.carts.doors")
             && Changes("ch2_after_cascade", "vale", "ch2.carts.flame") && Changes("ch2_after_cascade", "roof", "ch2.carts.spoiled");
         bool dug = !Remiris.Story.Campaign.WalksIn("ch2_job_inside"); StoryFlags.Set("ch2.job.seal"); dug &= Remiris.Story.Campaign.WalksIn("ch2_job_inside");
-        Check(jobs && told && dug && errs.Count == 0, "breakin the Veinworks jobs follow each other in New Game and close the slice; a seal walks in, a quiet job has no night shift, and Vale remembers who was told",
+        Check(jobs && told && dug && errs.Count == 0, "breakin the Veinworks jobs follow each other in New Game, the slice keeps New Game's order and ends on the oath; a seal walks in, a quiet job has no night shift, and Vale remembers who was told",
             $"jobs={jobs} told={told} seal={dug} errs={string.Join(";", errs.Take(3))}", "breakin");
         StoryFlags.Clear();
         Check(route != null && route.Quests.Contains("q_main_ch1_writ") && errs.Count == 0 && talksOk,

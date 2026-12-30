@@ -97,7 +97,7 @@ public partial class Campaign
         }
         _atPlace = where;
         if (Flat(at - _kid.GlobalPosition) < 4f) return;
-        string who = TalkBodies.GetValueOrDefault(talk) ?? FirstSpeaker(talk);
+        string who = DoorKeepers.GetValueOrDefault(talk) ?? TalkBodies.GetValueOrDefault(talk) ?? FirstSpeaker(talk);
         FreeWaiter();
         if (who.Length > 0)
         {
