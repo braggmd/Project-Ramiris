@@ -14,10 +14,12 @@ namespace Remiris.Debugging;
 /// story's mark on foot through the streets, takes a break-in by one of its ways with the player's own buttons, leaves
 /// people who have not noticed it alone, and fights whoever hunts it. It writes down where it stuck, how long each walk
 /// took, and how each break-in went. The labyrinth's puzzle rooms are still skipped (its fights are not).
-///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane]</summary>
+///   godot --headless --path . --fixed-fps 60 -- --new-game --slice-bot=REPORT.json [--slice-ways=window,hatch] [--slice-lane] [--slice-patient]</summary>
 public sealed partial class FightBot
 {
     public bool Walks;
+    /// <summary>--slice-patient: waits for backs to turn in a break-in instead of walking straight through.</summary>
+    public bool Patient;
     /// <summary>The way to take into each break-in (the first of the place's ways that is on this list; else its first).</summary>
     public readonly List<string> Ways = new();
     public readonly List<string> WalkStucks = new(), BreakInLog = new();
@@ -48,6 +50,7 @@ public sealed partial class FightBot
                 string way = WayFor(b).Id;
                 _walker = StepWalker.For(b, way);
                 _walker.Sneak = way != "front";
+                if (Patient && _walker.Sneak) _walker.Watch = b;
                 Note($"break-in {b.D.Id}: going by the {way}");
             }
             WalkSeconds += dt;

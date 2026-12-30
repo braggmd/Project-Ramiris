@@ -87,7 +87,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
                 Campaign.QuestRoute = Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-patient") Active.Patient = true; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {

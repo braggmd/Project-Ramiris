@@ -1387,6 +1387,8 @@ public static class Constants
     public const float BreakInBarrierReach = 1.9f;      // PROTOTYPE m: boards or a grate can be opened from this close
     public const float BreakInBarrierNoise = 14f;       // PROTOTYPE m: how far a barrier smashed by a blade is heard
     public const float BreakInHuntedReach = 18f;        // PROTOTYPE m: a hunter this close stops the player taking what they came for
+    public const float BreakInBeatPace = 0.6f;            // PROTOTYPE x PatrolSpeed: guards in a break-in stroll, so a crouched player can follow behind and slip past
+    public const float BreakInBeatStand = 1.5f;           // PROTOTYPE s they stand at each point of the beat
     public const float BreakInPasserBy = 5f;            // PROTOTYPE m: a stranger who stays this far off the walls, upright, is only passing
     public const float BreakInWakeReach = 70f;          // PROTOTYPE m: the place's people step in when the player is this near
     public const float BreakInSleepReach = 95f;         // PROTOTYPE m: and settle again when the player has walked this far off

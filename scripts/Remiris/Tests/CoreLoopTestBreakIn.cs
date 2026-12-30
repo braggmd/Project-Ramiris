@@ -67,6 +67,25 @@ public partial class CoreLoopTest
                 await Frames(2);
             }
 
+            // everybody awake: a patient player who waits for backs to turn gets there by every quiet way without being seen
+            foreach (var way in d.Ways.Where(w => w.Id != "front"))
+            {
+                b.Begin(P);
+                P.TeleportTo(b.W(way.Walk[0].At) + Vector3.Up * 0.1f, 0f);
+                P.ClearCrouch();
+                await Frames(4);
+                var w = StepWalker.For(b, way.Id); w.Sneak = true; w.Watch = b;
+                bool ok = true; string by = "";
+                for (int i = 0; i < 60 * 240 && ok && !w.Done && !b.Reached && !b.Seen; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); }
+                if (b.Seen) by = string.Join(";", b.Foes.Where(BreakIn.Hunts).Select(e => $"{b.Foes.IndexOf(e)}@{b.ToLocal(e.GlobalPosition).Snapped(0.1f)}"));
+                w.Release();
+                if (d.GoalUse) { b.DebugUse = true; b.Tick(0.016f); }
+                Check(ok && b.Reached && !b.Seen, $"breakin {d.Id}: a patient player gets in by the {way.Id} and nobody ever sees them",
+                    $"ok={ok} reached={b.Reached} seenBy={by} {w.Where(P)} at={b.ToLocal(P.GlobalPosition).Snapped(0.1f)} t={w.Seconds:0}s waited={w.Waited:0}s", "breakin");
+                b.End(); P.ClearCrouch();
+                await Frames(2);
+            }
+
             // the open door, with everybody awake: a hungry face with a bowl crosses the hall and nobody turns
             if (d.Cover != null)
             {

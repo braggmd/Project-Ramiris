@@ -27,7 +27,7 @@ public partial class BreakIn : Node3D
 {
     public const string DataPath = "res://data/world/break_ins.json";
 
-    public sealed class Foe { public string Def = "", Name = ""; public bool Public, Spotter; public List<Vector3> Loop = new(); }
+    public sealed class Foe { public string Def = "", Name = ""; public bool Public, Spotter; public List<Vector3> Loop = new(); public Vector3? Look; }   // Look: where one who stands still faces (local)
     public sealed class Step { public Vector3 At; public string Act = ""; }
     public sealed class Way { public string Id = ""; public Vector3 Via; public readonly List<Step> Walk = new(); }
     public sealed class Shape { public string Mat = ""; public bool Cut; public Vector3 At, Size; public Vector3? From, To; public float Width; }
@@ -78,7 +78,7 @@ public partial class BreakIn : Node3D
                 d.Barriers.Add(new BarrierDef { Id = S(b, "id"), Kind = S(b, "kind"), At = V3(b.GetProperty("at")), Size = V3(b.GetProperty("size")), Hold = b.GetProperty("hold").GetSingle() });
             foreach (var l in p.GetProperty("lamps").EnumerateArray()) d.Lamps.Add(V3(l));
             foreach (var f in p.GetProperty("foes").EnumerateArray())
-                d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList() });
+                d.Foes.Add(new Foe { Def = S(f, "def"), Name = S(f, "name"), Public = B(f, "public"), Spotter = B(f, "spotter"), Loop = f.GetProperty("loop").EnumerateArray().Select(V3).ToList(), Look = f.TryGetProperty("look", out var gaze) ? V3(gaze) : null });
             if (p.TryGetProperty("folk", out var folk)) foreach (var f in folk.EnumerateArray()) d.Folk.Add(new Vector3(f[0].GetSingle(), 0f, f[1].GetSingle()));
             if (p.TryGetProperty("cover", out var c))
             {
@@ -247,6 +247,10 @@ public partial class BreakIn : Node3D
         {
             var loop = f.Loop.Select(W).ToList();
             var e = SpawnFoe != null ? SpawnFoe(f.Def, loop[0], loop) : EnemyAI.Spawn(GetParent(), f.Def, loop[0], 0f, loop, "breakin");
+            // 12/30: each stands and looks the way the plan says, whichever way the building is turned in the street
+            var face = W(f.Look ?? (f.Loop.Count > 1 ? f.Loop[1] : f.Loop[0] + Vector3.Forward)) - loop[0];
+            e.StandWatch(p, loop, Mathf.Atan2(-face.X, -face.Z));
+            e.BeatPace = Constants.BreakInBeatPace; e.BeatStand = Constants.BreakInBeatStand;
             if (f.Spotter) e.SetMeta("spotter", true);
             if (f.Name.Length > 0) e.SetMeta("role_name", f.Name);
             Foes.Add(e);
@@ -283,6 +287,13 @@ public partial class BreakIn : Node3D
 
     void SetPrompt(string s) { if (s == _prompt) return; _prompt = s; Prompt?.Invoke(s); }
 
+    /// <summary>Out in the street, clear of the walls: an upright stranger here is a passer-by.</summary>
+    public bool OffWalls(Vector3 world)
+    {
+        var l = ToLocal(world);
+        return Mathf.Abs(l.X) > D.Half.X + Constants.BreakInPasserBy || Mathf.Abs(l.Z) > D.Half.Y + Constants.BreakInPasserBy;
+    }
+
     bool InsideAt(Vector3 l) => Mathf.Abs(l.X) < D.Half.X && Mathf.Abs(l.Z) < D.Half.Y && l.Y < D.Height - 0.3f;
 
     public override void _PhysicsProcess(double delta) => Tick((float)delta);
@@ -302,8 +313,7 @@ public partial class BreakIn : Node3D
         if (!Seen && Foes.Any(Hunts)) Seen = true;
 
         // the street is anybody's: a passer-by who walks upright and keeps off the walls is nobody's business
-        bool offWalls = Mathf.Abs(l.X) > D.Half.X + Constants.BreakInPasserBy || Mathf.Abs(l.Z) > D.Half.Y + Constants.BreakInPasserBy;
-        if (offWalls && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
+        if (OffWalls(P.GlobalPosition) && !Seen && !P.Movement.IsCrouching && !P.BladeInMotion) foreach (var e in Foes) if (IsInstanceValid(e) && !Hunts(e)) e.Sense.Awareness = 0f;
 
         string prompt = "";
         foreach (var b in Barriers)

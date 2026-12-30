@@ -113,6 +113,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     float _yaw, _t, _cooldown, _staggerT, _searchLook;
     int _wp;
+    /// <summary>The point of its beat it is walking to.</summary>
+    public int LoopAt => _wp;
+    /// <summary>12/30: a guard on a beat a player can learn: its pace (x PatrolSpeed) and the seconds it stands at each point.</summary>
+    public float BeatPace = 1f, BeatStand;
+    /// <summary>Seconds it still stands at the point it has just reached.</summary>
+    public float BeatLeft { get; private set; }
     Vector3 _desired, _lastSet, _moveTarget;
     bool _drive = true, _hitDone;
     int _circleDir = 1;
@@ -721,8 +727,9 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 else if (Loop.Count > 1)
                 {
                     var wp = Loop[_wp];
-                    if (Flat(wp - GlobalPosition).Length() < 0.8f) _wp = (_wp + 1) % Loop.Count;
-                    MoveTo(Loop[_wp], Def.PatrolSpeed * sf);
+                    if (Flat(wp - GlobalPosition).Length() < 0.8f) { _wp = (_wp + 1) % Loop.Count; BeatLeft = BeatStand; }
+                    if (BeatLeft > 0f) { BeatLeft -= d; _stuckT = 0f; _stuckFrom = GlobalPosition; }   // stands there, looking the way it came in (standing is not being stuck)
+                    else MoveTo(Loop[_wp], Def.PatrolSpeed * BeatPace * sf);
                 }
                 if (Sense.Awareness >= Def.SuspiciousAt) Enter(AiState.Suspicious);
                 break;
