@@ -24,6 +24,9 @@ public interface IStealthTarget
     /// <summary>12/29 awareness: a grown player moving in a crouch. A foe senses them at its back only from very close
     /// (Constants.CrouchNearSense), so a careful player can get behind it.</summary>
     bool SneaksUp => false;
+    /// <summary>12/29: a grown player upright in the open: thralls see them from further off than the child their eyes were
+    /// tuned for (Constants.StandingThrallSight), and the night hides them only a little (Constants.StandingNightSight).</summary>
+    bool StandsTall => false;
 }
 
 /// <summary>
@@ -101,7 +104,8 @@ public sealed class Perception
         LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMultAt(t.Body.GlobalPosition);   // v9 weather: weather and night outdoors
         if (WorldSight != null) LastRangeMult *= WorldSight(self, t.Body.GlobalPosition, t.Body.GetNodeOrNull<Remiris.World.StatusHost>(HostPath));   // v9 living world r7 (StealthWorld)
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
-        if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
+        float range = def.IsThrall && t.StandsTall ? Mathf.Max(def.SightRange, Constants.StandingThrallSight) : def.SightRange;
+        if (dist > range * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
         float near = Engaged ? Mathf.Max(def.NearSense, Constants.EngagedSenseRadius) : t.SneaksUp ? Mathf.Min(def.NearSense, Constants.CrouchNearSense) : def.NearSense;
         bool inCone = dist <= near || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);

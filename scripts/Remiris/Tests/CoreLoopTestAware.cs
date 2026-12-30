@@ -125,6 +125,21 @@ public partial class CoreLoopTest
                 $"heights={string.Join(" ", up6.Select(e => $"{e.GlobalPosition.Y - origin.Y:0.0}"))} points={up6.Sum(e => e.SweepPointsChecked) - checked0}", T);
             await Clean(); P.DebugCrouch(false);
 
+            // ---- a new-moon street: a Hulk notices a player standing at 12 m, not one crouching there
+            string clock0 = WorldState.Get("clock.minutes"); var forced0 = Weather.Forced;
+            WorldState.Set("clock.minutes", 23 * 60); Weather.Active = true; Weather.Forced = WeatherKind.Clear;
+            var noticed = new bool[2]; float nightNow = 1f;
+            for (int low = 0; low < 2; low++)
+            {
+                await Place(origin + new Vector3(0f, 0.05f, -40f), 0f, 6); P.DebugCrouch(low == 1); await Frames(12);
+                var hk = Foe("thrall_hulk", new Vector3(0f, 0f, -52f), Mathf.Pi);
+                nightNow = Weather.SightMultAt(P.GlobalPosition);
+                for (int i = 0; i < 480 && !noticed[low]; i++) { await Frame(); noticed[low] = hk.Hunting; }
+                await Clean();
+            }
+            P.DebugCrouch(false); Weather.Active = false; Weather.Forced = forced0; WorldState.Set("clock.minutes", clock0);
+            Check(noticed[0] && !noticed[1] && nightNow < 0.85f, "aware at night a Hulk notices a player standing 12 m off in the open, but not one who crouches there", $"standing={noticed[0]} crouching={noticed[1]} night={nightNow:0.00}", T);
+
             // ---- noise draws a cultist too; LoseTrack
             await Place(origin + new Vector3(0f, 0.05f, 40f), 0f, 6); P.DebugCrouch(true);
             var ear = Foe("cultist", new Vector3(0f, 0f, 0f), 0f);

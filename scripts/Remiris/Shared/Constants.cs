@@ -277,6 +277,8 @@ public static class Constants
     public static float EngagedSenseRadius = 6f;       // PROTOTYPE
     // 12/29 stealth and awareness (AI/EnemyAIAwareness.cs, Story/StoryAwareness.cs, EncounterStage watch openings)
     public const float CrouchNearSense = 0.7f;         // PROTOTYPE m: an unwarned foe feels a crouching grown player at its back only this close
+    public const float StandingThrallSight = 16f;      // PROTOTYPE m: a thrall sees a grown player standing upright from at least this far (12 to 14 m crouched)
+    public const float StandingNightSight = 0.85f;     // PROTOTYPE: outdoors at night they are still seen from this share of it (crouched: 0.55 to 0.8 by the moon)
     public const float SneakProvokeRadius = 1.2f;      // PROTOTYPE m: a Warden senses a crouching grown player behind it only this close (4 m walking)
     public const int SearchPoints = 3;                 // PROTOTYPE: places a foe checks round where it lost the grown player
     public const float SearchLookSeconds = 1.5f;       // PROTOTYPE s: it looks round at each

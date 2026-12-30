@@ -157,8 +157,12 @@ public static class StealthWorld
         else if (Weather.Active)
         {
             var s = Weather.StateAt(feet);
-            if (s.Part is DayPart.Night or DayPart.Dawn or DayPart.Dusk && !s.Shelter && Lit(feet, self?.GetTree()))
-                m /= Mathf.Max(0.05f, Climate.NightSight(s.Part, SkyPath.MoonLight(s.Day, s.Hour)));   // seen as by day
+            if (s.Part is DayPart.Night or DayPart.Dawn or DayPart.Dusk && !s.Shelter)
+            {
+                float night = Mathf.Max(0.05f, Climate.NightSight(s.Part, SkyPath.MoonLight(s.Day, s.Hour)));
+                if (Lit(feet, self?.GetTree())) m /= night;   // seen as by day
+                else if (night < Remiris.Shared.Constants.StandingNightSight && self is EnemyAI { Target.StandsTall: true }) m *= Remiris.Shared.Constants.StandingNightSight / night;   // the dark hides those who keep low
+            }
         }
         if (self is EnemyAI e && IsSpotter(e)) m *= SpotterSight;
         return m;
