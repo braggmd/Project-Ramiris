@@ -35,7 +35,7 @@ public partial class PyreKit
         // review pass: the shaft's climbing ledges (grey slabs) wear the narrow stone ledge
         foreach (var lm in Level.Markers.Values.Where(x => x.GetMeta("kind", "").AsString() == "ledge_climb"))
             foreach (var ledge in lm.GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("Ledge")))
-                if (Put(ledge, "PY_ledge_climb", new Vector3(0f, ledge.Size.Y * 0.5f, -ledge.Size.Z * 0.5f), 0f, new Vector3(1f, 1f, ledge.Size.Z / 0.5f), true) != null) { ledge.Layers = 0; ShellPieces++; }
+                if (Put(ledge, "PY_ledge_climb", new Vector3(0f, ledge.Size.Y * 0.5f, -ledge.Size.Z * 0.5f), 0f, new Vector3(1f, 1f, ledge.Size.Z / 0.5f), true) != null) { Remiris.World.LayerSwap.Set(ledge, 0); ShellPieces++; }
         foreach (var r in Level.Data.AllRooms.Where(x => x.Round)) Rotunda(r);
         Level.DoorOpened += id => { if (Looks.TryGetValue(id, out var l)) ProxyProps.SetState(l, "open"); };
         if (Level.Arena is { } arena)
@@ -179,9 +179,9 @@ public partial class PyreKit
     /// <summary>A marker's grey shapes stop drawing (collision, logic, lights and status hosts stay).</summary>
     static void Grey(Node n)
     {
-        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { g0.Layers = 0; g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g0, 0); g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         foreach (var c in n.GetChildren())
-            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
     }
 
     // ------------------------------------------------------------------ the room shell: vaults and lamp shelves
@@ -246,7 +246,7 @@ public partial class PyreKit
             if (Put(_shell, "PY_furnace_wall", centre, Mathf.DegToRad(deg), new Vector3(k, r.H / 12f, k), false) != null) ShellPieces++;
         for (int i = 0; i < 6; i++)
             if (Put(_shell, "PY_furnace_floor", centre + Vector3.Up * 0.02f, Mathf.DegToRad(60f * i), new Vector3(k, 1f, k), false) != null) ShellPieces++;
-        if (room.GetNodeOrNull<GeometryInstance3D>("Floor") is { } f) f.Layers = 0;
+        if (room.GetNodeOrNull<GeometryInstance3D>("Floor") is { } f) Remiris.World.LayerSwap.Set(f, 0);
     }
 
     static StandardMaterial3D Tone(string hex) => new() { AlbedoColor = new Color(hex), Roughness = 1f };

@@ -228,9 +228,9 @@ public partial class HumanRig : Node3D
         if (_body != null)
         {
             _bodyHomePos = _body.Position; _bodyHomeRot = _body.Rotation;
-            _body.Layers = 0; _body.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            Remiris.World.LayerSwap.Set(_body, 0); _body.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
-        if (_visor != null) { _visor.Layers = 0; _visor.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (_visor != null) { Remiris.World.LayerSwap.Set(_visor, 0); _visor.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
 
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = _bodyMat0 = shirtMat;

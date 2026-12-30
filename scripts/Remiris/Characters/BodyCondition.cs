@@ -377,7 +377,7 @@ public partial class BodyCondition : Node
         };
         // Playtest 12/10 (Oriid): the capsule-era wound blocks (tears, red stains, wraps) floated round the real model's feet.
         // The bookkeeping stays (bandage, heal, tests); the boxes no longer render. Canon also has no blood.
-        if (name.StartsWith("Tear") || name.StartsWith("Blood") || name.StartsWith("Wrap") || name.StartsWith("Rim")) m.Layers = 0;
+        if (name.StartsWith("Tear") || name.StartsWith("Blood") || name.StartsWith("Wrap") || name.StartsWith("Rim")) Remiris.World.LayerSwap.Set(m, 0);
         if (_anchor != null && name is "PostureRead" or "BreathPuff") _anchor.AddChild(m);
         else if (name is "PostureRead" or "BreathPuff" && _body != null) _body.AddChild(m);
         return m;

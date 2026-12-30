@@ -433,21 +433,32 @@ void fragment() {
     /// colours share a material as in the chunks. Keep the root in "no_batch", or the chunks would take it too.</summary>
     public static MeshInstance3D MergeUnder(Node3D root, Material overlay = null, float range = 450f)
     {
-        var groups = new Dictionary<string, (Acc acc, Material mat)>();
+        var groups = new Dictionary<string, (Acc acc, Material mat)>(); var pals = new List<BodyMerge.ToonPalette>();
         var into = root.GlobalTransform.AffineInverse();
         foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
         {
             if (n is not MeshInstance3D m || m.Mesh == null || !m.IsVisibleInTree()) continue;
             for (int i = 0; i < m.Mesh.GetSurfaceCount(); i++)
             {
-                var (key, mat, tint, colour) = SharedIn(_loose, m.GetActiveMaterial(i) ?? NoMaterial);
+                var own = m.GetActiveMaterial(i) ?? NoMaterial;
+                var (key, mat, tint, colour) = SharedIn(_loose, own);
+                int slot = -1;
+                if (!tint && BodyMerge.ToonPalette.Fits(own))
+                {   // 12/30: kit pieces share a palette here too, as in the chunks: a lane's lamps, stalls and barrels were 40 colours and 40 draws
+                    var sm = (ShaderMaterial)own;
+                    int at = pals.FindIndex(t => t.SlotIndex(sm) >= 0);
+                    if (at < 0) at = pals.FindIndex(t => !t.Full);
+                    if (at < 0) { pals.Add(new BodyMerge.ToonPalette()); at = pals.Count - 1; }
+                    slot = pals[at].SlotOf(sm); key = "toonpal|" + at; mat = pals[at].Mat;
+                }
                 if (!groups.TryGetValue(key, out var g)) groups[key] = g = (new Acc(), mat);
-                g.acc.Append(m.Mesh, i, into * m.GlobalTransform, tint ? colour : null, 0, false, 0);
+                g.acc.Append(m.Mesh, i, into * m.GlobalTransform, tint ? colour : null, Mathf.Max(slot, 0), slot >= 0, 0);
             }
             m.Visible = false; m.QueueFree();
         }
         Acc.Cache.Clear();
         if (groups.Count == 0) return null;
+        foreach (var t in pals) t.Finish();
         var am = new ArrayMesh();
         foreach (var (acc, mat) in groups.Values) { acc.Commit(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
         var one = new MeshInstance3D { Name = "Merged", Mesh = am, MaterialOverlay = overlay, VisibilityRangeEnd = range };

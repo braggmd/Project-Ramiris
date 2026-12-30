@@ -44,7 +44,7 @@ public partial class RegionKit
 
     /// <summary>Dev and pictures: --block-demo=N starts with N homes filled and every other plot corrupted (their trades
     /// fitted out from the second home on).</summary>
-    static void Demo(CityWorks.CityBlock b, int fill)
+    internal static void Demo(CityWorks.CityBlock b, int fill)
     {
         bool first = b.Id == "tallow_lane";
         string[] plots = first ? new[] { "n2", "n1", "s1", "s2", "n3", "s3" } : b.Plots.OrderByDescending(p => p.Id == b.Heart).Select(p => p.Id).ToArray();

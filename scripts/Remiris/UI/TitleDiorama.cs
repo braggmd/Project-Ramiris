@@ -164,7 +164,7 @@ public partial class TitleDiorama : SubViewportContainer
         foreach (var (m, col) in new[] { (TrueMoon, new Color("#fff1d8")), (FalseMoon, new Color("#ffd36a")) })
         {
             if (m == null) continue;
-            foreach (var g in m.FindChildren("*", "GeometryInstance3D", true, false)) if (g is GeometryInstance3D gi) { gi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; gi.Layers = 2;
+            foreach (var g in m.FindChildren("*", "GeometryInstance3D", true, false)) if (g is GeometryInstance3D gi) { gi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; Remiris.World.LayerSwap.Set(gi, 2);
                 gi.MaterialOverlay = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BlendMode = BaseMaterial3D.BlendModeEnum.Add, AlbedoColor = col * (m == TrueMoon ? 0.75f : 0.5f), DisableFog = true }; }
             var toward = -m.Position.Normalized();
             World.AddChild(new OmniLight3D { Position = m.Position + toward * 60f, LightColor = col, LightEnergy = 6f, OmniRange = 110f, OmniAttenuation = 0.4f, LightCullMask = 2 });

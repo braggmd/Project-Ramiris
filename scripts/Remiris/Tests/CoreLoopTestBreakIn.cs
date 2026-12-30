@@ -57,6 +57,7 @@ public partial class CoreLoopTest
             floor.GlobalPosition = c + Vector3.Down * 0.5f;
             var b = BreakIn.Build(_main, d, c - d.At);
             await Frames(4);
+            BreakInLookTest(b);
 
             // a body takes every way in on its own buttons, with nobody home
             foreach (var way in d.Ways)

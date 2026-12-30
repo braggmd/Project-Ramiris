@@ -43,7 +43,7 @@ public static class ProxyCity
     static void Hide(GeometryInstance3D g)
     {
         if (g == null) return;
-        g.Layers = 0;
+        Remiris.World.LayerSwap.Set(g, 0);
         g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
     }
 

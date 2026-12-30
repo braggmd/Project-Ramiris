@@ -140,7 +140,7 @@ public static class ProxyArt
             if (node.HasMeta(ProxyMeta)) return;
             if (node is GeometryInstance3D g && !(node is Label3D) && Opaque(g))
             {
-                g.Layers = 0;
+                Remiris.World.LayerSwap.Set(g, 0);
                 g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 n++;
             }

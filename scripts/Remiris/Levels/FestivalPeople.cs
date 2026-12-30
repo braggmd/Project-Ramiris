@@ -59,7 +59,7 @@ public partial class FestivalCourse
         n.AddChild(look);
         n.AddToGroup("no_batch");   // a body moves and animates: the scenery merge must not bake it
         if (p.fx != 0f || p.fz != 0f) { var d = F(p.fx, p.fz); n.Rotation = new Vector3(0f, Mathf.Atan2(d.X, d.Z), 0f); }
-        if (n.GetNodeOrNull<GeometryInstance3D>("Body") is { } c) { c.Layers = 0; c.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (n.GetNodeOrNull<GeometryInstance3D>("Body") is { } c) { Remiris.World.LayerSwap.Set(c, 0); c.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         PeopleDressed++;
     }
 
@@ -73,7 +73,7 @@ public partial class FestivalCourse
         body.AddToGroup("no_batch");
         // the stage's marks face -Z (the cylinder had no front); turn the look to the mark's forward
         look.Rotation = new Vector3(0f, look.Rotation.Y + Mathf.Pi, 0f);
-        if (body.GetNodeOrNull<GeometryInstance3D>("Stand") is { } c) { c.Layers = 0; c.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (body.GetNodeOrNull<GeometryInstance3D>("Stand") is { } c) { Remiris.World.LayerSwap.Set(c, 0); c.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         PeopleDressed++;
     }
 

@@ -57,7 +57,7 @@ public partial class SliceKit : ActKit
                         Spots.Add(s);
                         DressSpot(s, pillar);   // a spot with its own look (act 2 art)
                         if (pillar.Layers != 0 && DressSpeaker(pillar, r.Id, o.Id) && Level.Markers.TryGetValue(o.Id, out var tm))   // v10 art: else a townsperson in place of the grey post
-                            foreach (var g in tm.GetChildren().OfType<GeometryInstance3D>()) g.Layers = 0;   // and the spot's own marker cube
+                            foreach (var g in tm.GetChildren().OfType<GeometryInstance3D>()) Remiris.World.LayerSwap.Set(g, 0);   // and the spot's own marker cube
                         break;
                     case "cot_row":
                         CotsAt = at;
@@ -68,7 +68,7 @@ public partial class SliceKit : ActKit
                         float rise = o.Num("rise", 4f);
                         int steps = Mathf.CeilToInt(rise / 0.25f);
                         for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
-                        if (Level.Markers.TryGetValue(o.Id, out var sm)) foreach (var g in sm.GetChildren().OfType<GeometryInstance3D>()) g.Layers = 0;   // v10 review pass: the marker cube at the stair foot
+                        if (Level.Markers.TryGetValue(o.Id, out var sm)) foreach (var g in sm.GetChildren().OfType<GeometryInstance3D>()) Remiris.World.LayerSwap.Set(g, 0);   // v10 review pass: the marker cube at the stair foot
                         DressAs(Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74")), "LU_muster_post", new Vector3(3f, 4f, 3f));   // v10 art: the guard post
                         break;
                     case "spawn_point":
@@ -79,7 +79,7 @@ public partial class SliceKit : ActKit
                         if (o.Id == "sl_hall_tables")
                         {
                             if (DressTables(ob) && Level.Markers.TryGetValue(o.Id, out var mk) && mk.GetNodeOrNull<GeometryInstance3D>("Shape") is { } marker)
-                                marker.Layers = 0;   // v10 art: the relief hall's long tables (and the block-out's marker box goes too)
+                                Remiris.World.LayerSwap.Set(marker, 0);   // v10 art: the relief hall's long tables (and the block-out's marker box goes too)
                         }
                         else DressObstacle(o.Id, ob);   // v10 art: the Act 2 rooms' obstacles wear models
                         break;
@@ -137,7 +137,7 @@ public partial class SliceKit : ActKit
         block.AddChild(folk);
         folk.Position = Vector3.Down * block.Size.Y * 0.5f;
         folk.Rotation = new Vector3(0f, Mathf.Pi, 0f);   // toward the room's door
-        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(block, 0); block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return true;
     }
 
@@ -181,7 +181,7 @@ public partial class SliceKit : ActKit
         block.AddChild(p);
         p.Position = Vector3.Down * block.Size.Y * 0.5f;
         p.Scale = new Vector3(block.Size.X / unit.X, block.Size.Y / unit.Y, block.Size.Z / unit.Z);
-        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(block, 0); block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
     }
 
     /// <summary>v10 art (12/04): the temple of the waking stone gets two rows of the Dawn temple's pillars along its walls,
@@ -250,7 +250,7 @@ public partial class SliceKit : ActKit
             t.Rotation = alongX ? Vector3.Zero : new Vector3(0f, Mathf.Pi * 0.5f, 0f);
             Remiris.Art.ProxyProps.SetState(t, "set");
         }
-        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(block, 0); block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return true;
     }
 

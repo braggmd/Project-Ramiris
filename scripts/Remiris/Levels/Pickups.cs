@@ -64,7 +64,7 @@ public partial class Glint : Pickup
     protected override void Build()
     {
         _mat ??= Glow("#9FE6FF", 2.2f);
-        _chip = new MeshInstance3D { Name = "Chip", Mesh = new PrismMesh { Size = new Vector3(0.16f, 0.26f, 0.16f) }, MaterialOverride = _mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _chip = new MeshInstance3D { Name = "Chip", VisibilityRangeEnd = 90f, Mesh = new PrismMesh { Size = new Vector3(0.16f, 0.26f, 0.16f) }, MaterialOverride = _mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_chip);
         Reach = 0.9f;
     }

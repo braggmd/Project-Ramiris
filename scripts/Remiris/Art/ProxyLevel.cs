@@ -36,7 +36,7 @@ public static class ProxyLevel
             int placed = kind == "wall" && !flat ? (Hole(b) is { } hole ? HoledWall(b, id, unit, hole) : Wall(b, id, unit)) : Floor(b, id, unit);
             if (placed > 0)
             {
-                b.Layers = 0;
+                Remiris.World.LayerSwap.Set(b, 0);
                 b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 n += placed;
             }
@@ -171,7 +171,7 @@ public static class ProxyLevel
         foreach (var g in greybox)
         {
             if (g == null) continue;
-            g.Layers = 0;
+            Remiris.World.LayerSwap.Set(g, 0);
             g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
         return c;

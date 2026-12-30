@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using Remiris.AI;
+using Remiris.Art;
 using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
@@ -145,7 +146,7 @@ public partial class BreakIn : Node3D
         AddChild(shell);
         foreach (var s in D.Shapes)
         {
-            var box = new CsgBox3D { Material = MatOf(s.Mat.Length > 0 ? s.Mat : "stone"), Operation = s.Cut ? CsgShape3D.OperationEnum.Subtraction : CsgShape3D.OperationEnum.Union };
+            var box = new CsgBox3D { Material = BlockLook.WallMat(Style, s.Mat, s == D.Shapes[0], s.Cut), Operation = s.Cut ? CsgShape3D.OperationEnum.Subtraction : CsgShape3D.OperationEnum.Union };
             if (s.From is { } a && s.To is { } b)
             {   // a ramp's walking face runs exactly from one point to the other; its body hangs under it
                 var along = (b - a).Normalized();
@@ -168,49 +169,35 @@ public partial class BreakIn : Node3D
         RaiseRules();
     }
 
-    /// <summary>Timber framing and lit windows on the four faces, so the building belongs to the street. No bodies: two
-    /// multimeshes and a roof. Whatever a cut (a door, a window to climb through, a drain) opens stays bare.</summary>
+    /// <summary>The outside, in its district's stone and trim (Art/BlockLook), two draws. No bodies. Whatever a cut (a door, a
+    /// window to climb through, a drain) opens stays bare.</summary>
     void DressOutside()
     {
-        var beams = new List<Transform3D>(); var panes = new List<Transform3D>();
-        var cuts = D.Shapes.Where(s => s.Cut).Select(s => new Aabb(s.At - s.Size * 0.5f, s.Size)).Concat(D.Barriers.Select(b => new Aabb(b.At - b.Size * 0.5f, b.Size))).ToList();
-        void Put(List<Transform3D> to, Vector3 at, Vector3 size, float room)
+        var cuts = D.Shapes.Where(s => s.Cut).Select(s => new Aabb(s.At - s.Size * 0.5f, s.Size)).ToList();
+        // a cut that reaches an outside face is a way in, or somewhere to look out; the hollow of a room is not
+        bool Reaches(Aabb c) => c.Position.X < -D.Half.X || c.End.X > D.Half.X || c.Position.Z < -D.Half.Y || c.End.Z > D.Half.Y;
+        var holes = cuts.Where(Reaches).Concat(D.Barriers.Select(b => new Aabb(b.At - b.Size * 0.5f, b.Size))).ToList();
+        // and nothing hangs in front of a ledge, a crate or a ramp that leads up to one
+        holes.AddRange(D.Shapes.Where(s => !s.Cut && s.From is { } && s.To is { }).Select(s => { var a = s.From.Value; var b = s.To.Value; var lo = a.Min(b) - new Vector3(s.Width * 0.5f, 0.1f, 0.2f); return new Aabb(lo, a.Max(b) + new Vector3(s.Width * 0.5f, 1.9f, 0.2f) - lo); }).Where(Reaches));
+        // crates and steps stacked outside are for climbing: keep the wall over them clear
+        holes.AddRange(D.Shapes.Where(s => !s.Cut && s.From == null && s != D.Shapes[0]).Select(s => new Aabb(s.At - s.Size * 0.5f, s.Size)).Where(a => a.GetCenter().Abs().X > D.Half.X || a.GetCenter().Abs().Z > D.Half.Y).Select(a => new Aabb(a.Position, a.Size with { Y = D.Height + 2.5f })));
+        var door = D.Shapes.Where(s => s.Cut && s.At.Z - s.Size.Z * 0.5f < -D.Half.Y).OrderBy(s => s.At.Z).Select(s => (Aabb?)new Aabb(s.At - s.Size * 0.5f, s.Size)).FirstOrDefault();
+        var m = new Mason(D.Id.Length * 31 + (int)D.Half.X);
+        BlockLook.Outside(m, Style, D.Id, D.Half.X * 2f, D.Half.Y * 2f, D.Height, D.Roof, D.WindowRows.ToList(), holes, door);
+        if (D.Board.Length > 0 && door is { } way)
         {
-            if (!cuts.Any(c => c.Grow(room).Intersects(new Aabb(at - size * 0.5f, size)))) to.Add(new Transform3D(Basis.FromScale(size), at));
+            var at = new Vector3(way.GetCenter().X, way.End.Y + 0.85f, -D.Half.Y - 0.42f); float wide = Mathf.Max(2.6f, D.Board.Length * 0.27f);
+            m.Box(new Vector3(wide + 0.16f, 0.76f, 0.08f), at, new Color("#E9E1CC")); m.Box(new Vector3(wide, 0.6f, 0.12f), at, new Color("#26313A"));
+            AddChild(new Label3D { Name = "BoardText", Text = D.Board, FontSize = 64, PixelSize = 0.006f, Modulate = new Color("#EFE6CC"), Position = at + Vector3.Forward * 0.08f, Rotation = new Vector3(0f, Mathf.Pi, 0f) });
         }
-        for (int side = 0; side < 4; side++)
-        {
-            bool endOn = side >= 2;   // 0/1 = front/back (faces z), 2/3 = the two sides (face x)
-            float sign = side % 2 == 0 ? -1f : 1f, run = endOn ? D.Half.Y : D.Half.X, face = (endOn ? D.Half.X : D.Half.Y) * sign;
-            Vector3 At(float along, float y, float off) => endOn ? new Vector3(face + off * sign, y, along) : new Vector3(along, y, face + off * sign);
-            Vector3 Size(float along, float y, float deep) => endOn ? new Vector3(deep, y, along) : new Vector3(along, y, deep);
-            int bays = Mathf.Max(2, Mathf.RoundToInt(run * 2f / 2.7f));
-            for (int i = 0; i <= bays; i++) Put(beams, At(Mathf.Lerp(-run, run, i / (float)bays), D.Height * 0.5f, 0.04f), Size(0.22f, D.Height, 0.1f), 0f);
-            for (int i = 0; i < bays; i++)
-            {
-                float mid = Mathf.Lerp(-run, run, (i + 0.5f) / bays), wide = run * 2f / bays;
-                foreach (float y in new[] { 0.12f, D.Height * 0.5f, D.Height - 0.12f }) Put(beams, At(mid, y, 0.04f), Size(wide, 0.2f, 0.1f), 0f);
-                if ((i + side) % 3 != 1) foreach (float y in D.WindowRows) Put(panes, At(mid, y, 0.03f), Size(0.9f, 1.05f, 0.06f), 0.3f);
-            }
-        }
-        void Many(string name, List<Transform3D> at, Material mat)
-        {
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh { Material = mat }, InstanceCount = at.Count };
-            for (int i = 0; i < at.Count; i++) mm.SetInstanceTransform(i, at[i]);
-            AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm });
-        }
-        Many("Frame", beams, MatOf("frame"));
-        Many("Windows", panes, new StandardMaterial3D { AlbedoColor = new Color("#E8B45A"), EmissionEnabled = true, Emission = new Color("#E0A048"), EmissionEnergyMultiplier = 0.8f });
-        if (D.Roof > 0f)
-            AddChild(new MeshInstance3D { Name = "Roof", Mesh = new PrismMesh { Size = new Vector3(D.Half.Y * 2f + 1.6f, D.Roof, D.Half.X * 2f + 1.2f), Material = MatOf("roof") }, Position = new Vector3(0f, D.Height + D.Roof * 0.5f, 0f), Rotation = new Vector3(0f, Mathf.Pi * 0.5f, 0f) });
-        if (D.Board.Length > 0)
-        {
-            var door = D.Shapes.Where(s => s.Cut).OrderBy(s => s.At.Z).First();
-            var at = new Vector3(door.At.X, door.At.Y + door.Size.Y * 0.5f + 0.5f, -D.Half.Y - 0.16f);
-            AddChild(new MeshInstance3D { Name = "Board", Mesh = new BoxMesh { Size = new Vector3(3.4f, 0.7f, 0.1f), Material = MatOf("timber") }, Position = at });
-            AddChild(new Label3D { Name = "BoardText", Text = D.Board, FontSize = 64, PixelSize = 0.006f, Modulate = new Color("#E8DDC0"), Position = at + Vector3.Forward * 0.07f, Rotation = new Vector3(0f, Mathf.Pi, 0f) });
-        }
+        m.Build(this);
+        if (door is not { } front) return;
+        var glow = new OmniLight3D { Name = "DoorLight", Position = new Vector3(front.GetCenter().X, front.End.Y + 0.2f, -D.Half.Y - 1.1f), LightColor = new Color(Style.Light), LightEnergy = 1.5f, OmniRange = 8f, DistanceFadeEnabled = true, DistanceFadeBegin = 70f, DistanceFadeLength = 25f };
+        glow.AddToGroup(StealthWorld.LightGroup);   // what looks lit is lit: the front door was never the quiet way
+        AddChild(glow);
     }
+    BlockLook.Style Style => _style ??= BlockLook.Of(D.District);
+    BlockLook.Style _style;
 
     void ShutBarriers()
     {

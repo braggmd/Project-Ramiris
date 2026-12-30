@@ -133,7 +133,7 @@ public static class PlazaDress
 
     static void Hide(GeometryInstance3D b)
     {
-        b.Layers = 0;
+        Remiris.World.LayerSwap.Set(b, 0);
         b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         b.AddToGroup("no_batch");
     }

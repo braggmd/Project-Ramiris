@@ -186,7 +186,7 @@ public static class ProxyProps
         var k = new Vector3(size.X / Mathf.Max(fit.X, 0.01f), size.Y / Mathf.Max(fit.Y, 0.01f), size.Z / Mathf.Max(fit.Z, 0.01f));
         look.Basis = (turn ? new Basis(Vector3.Up, Mathf.Pi / 2f) : Basis.Identity) * Basis.FromScale(turn ? new Vector3(k.Z, k.Y, k.X) : k);
         look.Position = new Vector3(0, -size.Y * 0.5f - bb.Position.Y * k.Y, 0);   // the box is centred, the piece stands on its floor
-        box.MaterialOverride = null; box.Visible = true; box.Layers = 0;   // collision stays, the grey render goes
+        box.MaterialOverride = null; box.Visible = true; Remiris.World.LayerSwap.Set(box, 0);   // collision stays, the grey render goes
         return look;
     }
 
@@ -206,7 +206,7 @@ public static class ProxyProps
         var k = new Vector3(K(size.X, fit.X), K(size.Y, fit.Y), K(size.Z, fit.Z));
         look.Basis = (turn ? new Basis(Vector3.Up, Mathf.Pi / 2f) : Basis.Identity) * Basis.FromScale(turn ? new Vector3(k.Z, k.Y, k.X) : k);
         look.Position = new Vector3(0, -size.Y * 0.5f - bb.Position.Y * k.Y, 0);
-        box.Layers = 0; box.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(box, 0); box.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return look;
     }
 
@@ -242,7 +242,7 @@ public static class ProxyProps
         if (look == null) return null;
         look.Name = "PropLook"; ProxyArt.Mark(look); mote.AddChild(look); Rest(look);
         look.Position = new Vector3(0, -0.35f, 0);   // the orb's centre on the mote's
-        mote.Layers = 0;
+        Remiris.World.LayerSwap.Set(mote, 0);
         return look;
     }
 

@@ -203,7 +203,7 @@ public partial class EmbodiedRemiris : Node
         visual.AddChild(OldAuraShell);
         // 12/13 flair round 3: the capsule shells stay in the tree (tests and the HUD read them) but render on no
         // layer, as Visual/Body does under HumanRig: the body aura (PowerAura.cs) carries the look now
-        AuraShell.Layers = 0; OldAuraShell.Layers = 0;
+        Remiris.World.LayerSwap.Set(AuraShell, 0); Remiris.World.LayerSwap.Set(OldAuraShell, 0);
         _light = PolarityFx.Light(Colors.White, 0f, 4.5f);
         _light.Position = new Vector3(0, 1.1f, 0);
         visual.AddChild(_light);

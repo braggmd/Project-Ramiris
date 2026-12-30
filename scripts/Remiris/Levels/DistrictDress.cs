@@ -13,7 +13,7 @@ namespace Remiris.Levels;
 /// each district changes as it fills). Dresses the last stretch of its high street, where everybody walks in, from
 /// <see cref="CityWorks.DistrictStage"/> alone:
 ///   0 dead lamps and black pools; 1 the lamps burn; 2 the pools are gone and washing hangs across the street;
-///   3 stalls down both sides, flags overhead and the district's name on a board.
+///   3 stalls down both sides, lamps strung overhead and the district's name on a board.
 /// The street packs that leave (StreetDangers) and the bigger crowd (DistrictLife) read the same stage. Holds no state.</summary>
 public partial class DistrictDress : Node3D
 {
@@ -92,6 +92,7 @@ public partial class DistrictDress : Node3D
             var road = new Node3D(); look.AddChild(road); road.GlobalPosition = ((a + b) * 0.5f) with { Y = floor - 0.02f }; road.GlobalRotation = new Vector3(0f, Mathf.Atan2(along.X, along.Z), 0f);
             Box(road, new Vector3(Constants.WorldStreetHalf * 2f - 2f, 0.04f, along.Length()), Vector3.Zero, Pave);
         }
+        var style = BlockLook.Of(Data.Id); var strung = new List<(Mason, Transform3D)>();
         int i = 0;
         foreach (var (c, way) in Spots(6f, Constants.DistrictDressStep, 4))
         {
@@ -125,8 +126,9 @@ public partial class DistrictDress : Node3D
                 Piece(f, i % 2 == 0 ? "LU_market_stall" : "FE_fest_stall", new Vector3(s * (edge + 0.8f), 0f, 11f), -s * Mathf.Pi * 0.5f);
                 var stall = new StaticBody3D(); f.AddChild(stall); stall.Position = new Vector3(s * (edge + 0.8f), 0.5f, 11f);
                 stall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.4f, 1f, 2.6f) } });
-                Box(f, new Vector3(edge * 2f, 0.03f, 0.03f), new Vector3(0f, 5.4f, 0f), Rope);
-                for (int k = 0; k < 15; k++) { var flag = Shape(f, new PrismMesh { Size = new Vector3(0.6f, 0.65f, 0.03f) }, new Vector3(-7.7f + k * 1.1f, 5.06f, 0f), Cloths[(k * 2 + i) % Cloths.Length]); flag.Rotation = new Vector3(0f, 0f, Mathf.Pi); }
+                var fm = new Mason(i); fm.LampString(new Vector3(-edge, 5.6f, 0f), new Vector3(edge, 5.6f, 0f), 0.8f, 11, new Color("#2F2A24"), new Color(style.Light)); fm.LampString(new Vector3(-edge, 5.6f, 0f), new Vector3(edge, 6.2f, 6f), 0.7f, 11, new Color("#2F2A24"), new Color(style.Light));
+                foreach (float q in new[] { -1f, 1f }) BlockLook.Standard(fm, style, new Vector3(q * (edge + 0.35f), 0f, 0f), 5.6f);
+                strung.Add((fm, f.GlobalTransform));
                 if (i == 3)
                 {
                     var name = new Label3D { Text = Data.Name.ToUpperInvariant(), FontSize = 96, PixelSize = 0.013f, Modulate = new Color("#FFE2A0"), OutlineSize = 8, VisibilityRangeEnd = 90f };
@@ -136,7 +138,8 @@ public partial class DistrictDress : Node3D
             i++;
         }
         // stalls' bodies and lamps sit under the pieces' frames: only the meshes merge
-        WorldBatcher.MergeUnder(look);
+        WorldBatcher.MergeUnder(look, null, 240f);
+        foreach (var (fm, at) in strung) { var n = new Node3D { Name = "Strung" }; root.AddChild(n); n.GlobalTransform = at; fm.Build(n); }
     }
 
     static void Piece(Node3D parent, string id, Vector3 at, float yaw = 0f, float scale = 1f)

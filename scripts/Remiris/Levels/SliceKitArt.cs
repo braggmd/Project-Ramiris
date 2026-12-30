@@ -65,7 +65,7 @@ public partial class SliceKit
         look.Rotation = new Vector3(0f, look.Rotation.Y + Mathf.Pi, 0f);
         pillar.AddToGroup("no_batch");   // a body animates: the scenery merge must not bake it
         if (p.kind != "folk") Near(look);   // the folk merge into one mesh each; the skinned and rig bodies draw piece by piece
-        pillar.Layers = 0; pillar.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(pillar, 0); pillar.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         HideMarker(s.Id);
         ArtDressed++;
     }
@@ -110,7 +110,7 @@ public partial class SliceKit
     void HideMarker(string id)
     {
         if (Level.Markers.TryGetValue(id, out var m) && m.GetNodeOrNull<CsgBox3D>("Shape") is { UseCollision: false } shape)
-        { shape.Layers = 0; shape.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        { Remiris.World.LayerSwap.Set(shape, 0); shape.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
     }
 
     void DressObstacle(string id, CsgBox3D box)

@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Levels;
+using Remiris.Player;
+using Remiris.Systems;
+using Remiris.World;
+
+namespace Remiris.Debugging;
+
+/// <summary>12/30: one run, many pictures: every rebuilt block dead, half and full, and every break-in building, from the same
+/// spot each time, so two versions of the look can be laid side by side. Drawn frames only just before each picture.
+///   xvfb-run godot --path . --rendering-driver vulkan --fixed-fps 60 -- --chapter=1.3 --clock=18.6 --weather=clear --block-shots=DIR
+///     [--block-shots-ids=wick_lane,guardhouse,...] [--block-shots-stages=dead,half,full] [--block-shots-view=mouth|street|above] [--block-shots-hours=18.4,12]</summary>
+public sealed class BlockShots
+{
+    public static BlockShots Active;
+    string _dir = "", _view = "mouth"; string[] _ids, _stages = { "dead", "half", "full" }; float[] _hours = { 18.4f };
+    readonly Queue<(string id, string stage, float hour)> _todo = new();
+    float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
+
+    public static void Boot()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs())
+        {
+            string v = a[(a.IndexOf('=') + 1)..];
+            if (a.StartsWith("--block-shots=")) Active ??= new BlockShots { _dir = v };
+            if (Active == null) continue;
+            if (a.StartsWith("--block-shots-ids=")) Active._ids = v.Split(',');
+            if (a.StartsWith("--block-shots-stages=")) Active._stages = v.Split(',');
+            if (a.StartsWith("--block-shots-hours=")) Active._hours = v.Split(',').Select(h => float.Parse(h, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            if (a.StartsWith("--block-shots-view=")) Active._view = v;
+        }
+        if (Active != null) RenderingServer.RenderLoopEnabled = false;   // needs --fixed-fps; on again for the frames before each picture
+    }
+
+    public void Tick(SceneTree tree, float dt)
+    {
+        _t += dt;
+        if (tree.GetFirstNodeInGroup("player") is not PlayerController p || WorldHome.Kit is not { } kit || kit.CityBlocks.Count == 0) { if (_t > 120f) tree.Quit(1); return; }
+        if (_t < 4f) return;
+        if (!_set)
+        {
+            _set = true; kit.FreezeFoes = true;
+            foreach (var b in kit.CityBlocks) if (_ids == null || _ids.Contains(b.Data.Id)) foreach (var s in _stages) foreach (float h in _hours) _todo.Enqueue((b.Data.Id, s, h));
+            foreach (var b in BreakIn.Standing.Values) if (_ids == null || _ids.Contains(b.D.Id)) foreach (float h in _hours) _todo.Enqueue((b.D.Id, "house", h));
+            _cam = new Camera3D { Fov = 58f, Far = 2500f }; tree.Root.AddChild(_cam);
+        }
+        foreach (var layer in tree.Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
+        if (_wait < 0)
+        {
+            if (_todo.Count == 0) { tree.Quit(); return; }
+            bool same = _now.id == _todo.Peek().id && _now.stage == _todo.Peek().stage;
+            _now = _todo.Dequeue(); _wait = same ? 35 : _now.stage == "house" ? 40 : 170;
+            CityClock.SkipTo(_now.hour); SkyDriver.Instance?.Apply(1f);   // the story holds its own hour in Chapter 1; a picture wants the light it asked for
+            if (same) return;
+            Node3D at; Vector3 eye, look;
+            if (_now.stage == "house")
+            {
+                var h = BreakIn.Of(_now.id); at = h;
+                eye = new Vector3(-h.D.Half.X - 8f, 4.6f, -h.D.Half.Y - 12f); look = new Vector3(1f, 2.6f, 0f);
+                if (_view == "above") { eye = new Vector3(h.D.Half.X + 11f, 11f, h.D.Half.Y + 11f); look = new Vector3(0f, 2f, 0f); }
+            }
+            else
+            {
+                var b = kit.CityBlocks.First(x => x.Data.Id == _now.id); at = b; float l = b.Data.Length * 0.5f;
+                CityWorks.Reset();
+                int n = b.Data.Plots.Count;
+                RegionKit.Demo(b.Data, _now.stage switch { "dead" => 0, "half" => n / 2, _ => n });
+                CityWorks.Dawn();
+                (eye, look) = _view switch
+                {
+                    "street" => (new Vector3(-l + 3f, 2f, 1.2f), new Vector3(l * 0.4f, 2.6f, -1.5f)),
+                    "above" => (new Vector3(-l - 8f, 19f, 20f), new Vector3(0f, 0f, -2f)),
+                    _ => (new Vector3(-l - 11f, 4.2f, 5.5f), new Vector3(0f, 2.8f, -1.5f)),
+                };
+            }
+            p.TeleportTo(at.ToGlobal(eye with { Y = 0.4f } * 1.25f), 0f); p.Visible = false;
+            _cam.LookAtFromPosition(at.ToGlobal(eye), at.ToGlobal(look));
+            _cam.MakeCurrent();
+            return;
+        }
+        if (_wait == 5) RenderingServer.RenderLoopEnabled = true;
+        _cam.MakeCurrent();
+        if (_wait-- > 0) return;
+        var err = DevTools.SaveShot(tree, $"{_dir}/{_now.id}_{_now.stage}{(_hours.Length > 1 ? $"_{(int)_now.hour}" : "")}.png");
+        int Drawn(Viewport.RenderInfoType t) => tree.Root.GetRenderInfo(t, Viewport.RenderInfo.DrawCallsInFrame);
+        GD.Print($"[block-shots] {_now.id} {_now.stage} {err} view={Drawn(Viewport.RenderInfoType.Visible)} shadow={Drawn(Viewport.RenderInfoType.Shadow)} draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} t={Time.GetTicksMsec() / 1000}");
+        if (OS.GetCmdlineUserArgs().Contains("--block-shots-cost")) GD.Print(Cost(tree));
+        RenderingServer.RenderLoopEnabled = false;
+    }
+
+    /// <summary>What this view is made of: surfaces in the camera's sight and inside their own range, by who they belong to.</summary>
+    string Cost(SceneTree tree)
+    {
+        var rows = new Dictionary<string, (int surf, int nodes)>(); var planes = _cam.GetFrustum(); var eye = _cam.GlobalPosition; int all = 0;
+        foreach (var g in tree.Root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>())
+        {
+            if (!g.IsVisibleInTree() || g.Layers == 0) continue;
+            var box = g.GlobalTransform * g.GetAabb(); float d = box.GetCenter().DistanceTo(eye);
+            if (g.VisibilityRangeEnd > 0f && d > g.VisibilityRangeEnd || g.VisibilityRangeBegin > 0f && d < g.VisibilityRangeBegin) continue;
+            if (planes.Any(p => Enumerable.Range(0, 8).All(i => p.IsPointOver(box.GetEndpoint(i))))) continue;
+            int n = g switch { MeshInstance3D m => m.Mesh?.GetSurfaceCount() ?? 0, MultiMeshInstance3D mm => mm.Multimesh?.Mesh?.GetSurfaceCount() ?? 0, _ => 1 };
+            if (g.MaterialOverlay != null) n *= 2;
+            if (n == 0) continue;
+            var path = g.GetPath().ToString().Split('/'); string key = g.GetClass() + " " + string.Join("/", path.Skip(3).Take(path.Length - 4).Take(3).Append(path[^1]).Select(x => System.Text.RegularExpressions.Regex.Replace(x, "[0-9]+", "#")));
+            var r = rows.GetValueOrDefault(key); rows[key] = (r.surf + n, r.nodes + 1); all += n;
+        }
+        return $"[cost] {_now.id} {_now.stage}: {all} surfaces\n" + string.Join("\n", rows.OrderByDescending(r => r.Value.surf).Take(30).Select(r => $"[cost] {r.Value.surf,5} surf {r.Value.nodes,5} nodes  {r.Key}"));
+    }
+}

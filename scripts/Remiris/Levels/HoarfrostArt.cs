@@ -144,9 +144,9 @@ public partial class HoarfrostKit
     /// <summary>A marker's grey shapes stop drawing (collision, logic, lights and status hosts stay).</summary>
     static void Grey(Node n)
     {
-        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { g0.Layers = 0; g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g0, 0); g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         foreach (var c in n.GetChildren())
-            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
     }
 
     static StandardMaterial3D Tone(string hex) => new() { AlbedoColor = new Color(hex), Roughness = 0.6f };

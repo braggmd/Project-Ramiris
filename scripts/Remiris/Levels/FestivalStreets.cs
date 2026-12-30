@@ -123,9 +123,9 @@ public partial class FestivalCourse
         ProxyProps.SetState(lamp, "lit");
         light.SetMeta("look", lamp);
         foreach (var g in new[] { parent.GetNodeOrNull<GeometryInstance3D>(name + "Post"), parent.GetNodeOrNull<GeometryInstance3D>(name + "Head") })
-            if (g != null) { g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+            if (g != null) { Remiris.World.LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         foreach (var c in parent.GetNodeOrNull<Node>(name + "Head")?.GetChildren() ?? new Godot.Collections.Array<Node>())
-            if (c is GeometryInstance3D gi) gi.Layers = 0;
+            if (c is GeometryInstance3D gi) Remiris.World.LayerSwap.Set(gi, 0);
     }
 
     /// <summary>A course lamp goes out: its kit lamp goes dark with it.</summary>

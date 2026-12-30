@@ -123,7 +123,7 @@ public partial class VoltKit
         foreach (var m in Level.Markers.Values.Where(x => x.GetMeta("kind", "").AsString() == "water_pool"))
             if (m.GetNodeOrNull<CsgBox3D>("Shape") is { } s)
             {   // round pools, not slabs: the box stays for the logic, a disc of water draws instead
-                s.Layers = 0; s.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                Remiris.World.LayerSwap.Set(s, 0); s.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 var disc = new MeshInstance3D { Name = "PoolWater", Mesh = new CylinderMesh { TopRadius = s.Size.X * 0.5f, BottomRadius = s.Size.X * 0.5f, Height = 0.06f, RadialSegments = 40 }, MaterialOverride = water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 disc.AddToGroup("no_batch");
                 m.AddChild(disc); disc.Position = s.Position;
@@ -137,7 +137,7 @@ public partial class VoltKit
     {
         if (Level.Geometry?.GetNodeOrNull<CsgCylinder3D>("Landmark") is not { } mark) return;
         var at = mark.Position - Vector3.Up * mark.Height * 0.5f;
-        if (Put(Level.Geometry, "VL_pylon_dead", at, 0.4f, Vector3.One * 2f, false) is { } p) { mark.Layers = 0; mark.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; Looks["landmark"] = p; }
+        if (Put(Level.Geometry, "VL_pylon_dead", at, 0.4f, Vector3.One * 2f, false) is { } p) { Remiris.World.LayerSwap.Set(mark, 0); mark.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; Looks["landmark"] = p; }
     }
 
     // ------------------------------------------------------------------ scatter: horizon pylons, outcrops, copper roots
@@ -197,7 +197,7 @@ public partial class VoltKit
     void OverBlock(CsgBox3D b, string piece, float scale, bool changes)
     {
         if (Put(b, piece, Vector3.Down * b.Size.Y * 0.5f, 0f, Vector3.One * scale, changes) is not { } look) return;
-        b.Layers = 0; b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        Remiris.World.LayerSwap.Set(b, 0); b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         Looks[b.Name] = look;
     }
 
@@ -215,9 +215,9 @@ public partial class VoltKit
     /// <summary>A marker's grey shapes stop drawing (collision, logic, lights and status hosts stay).</summary>
     static void Grey(Node n)
     {
-        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { g0.Layers = 0; g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+        if (n is GeometryInstance3D g0 && !g0.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g0, 0); g0.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         foreach (var c in n.GetChildren())
-            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+            if (c is GeometryInstance3D g && !c.Name.ToString().StartsWith("PropLook")) { Remiris.World.LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
     }
 
     static StandardMaterial3D Tone(string hex) => new() { AlbedoColor = new Color(hex), Roughness = 0.8f };
