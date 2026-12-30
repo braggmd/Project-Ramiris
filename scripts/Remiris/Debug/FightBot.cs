@@ -407,7 +407,7 @@ public sealed partial class FightBot
         _brazier = null;
         // lock on to the nearest foe and close in
         if (p.Lock != null && p.Lock.Target != target) { p.Lock.Targets.Clear(); p.Lock.Targets.Add(target); }
-        if (target.Rank == WardenRank.Paviser && !target.PostureBroken && target.State != AiState.Stunned && RoundTheWall(p, target, dt)) return;
+        if (target.Rank == WardenRank.Paviser && !target.PostureBroken && target.State is not (AiState.Stunned or AiState.Recover) && RoundTheWall(p, target, dt)) return;
         Steer(p, target.GlobalPosition, Constants.FightBotStrikeRange + target.Def.Radius, dt);
     }
 

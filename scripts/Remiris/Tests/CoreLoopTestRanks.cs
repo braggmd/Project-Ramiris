@@ -46,7 +46,11 @@ public partial class CoreLoopTest
         h0 = pv.Health.Current; p0 = pv.Posture;
         pv.Health.Damage(40f, hitter); pv.AddPosture(20f, hitter);
         float backDmg = h0 - pv.Health.Current, backPost = pv.Posture - p0;
+        hitter.GlobalPosition = front; pv.Enter(AiState.Recover); h0 = pv.Health.Current;
+        pv.Health.Damage(40f, hitter); float openDmg = h0 - pv.Health.Current;
+        pv.Enter(AiState.Chase);
         hitter.QueueFree();
+        Check(openDmg > backDmg * 0.6f, "ranks A Paviser gathering itself after a swing has its pavise down: bait the swing, then hit the front", $"open={openDmg:0.0} front={frontDmg:0.0} back={backDmg:0.0}", "ranks");
         Check(frontDmg < backDmg * 0.3f && frontPost < backPost * 0.5f && pv.PaviseBlocks >= 1,
             "ranks The Paviser's pavise turns most of a frontal blow and keeps its break bar; flank it",
             $"front dmg={frontDmg:0.0} posture={frontPost:0.0} back dmg={backDmg:0.0} posture={backPost:0.0} blocks={pv.PaviseBlocks}", "ranks");

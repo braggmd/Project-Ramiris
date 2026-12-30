@@ -199,10 +199,11 @@ public partial class EnemyAI
     public Vector3? Errand { get; private set; }
     /// <summary>12/30: how fast it goes there, times its chase (the night watch walks up to somebody).</summary>
     public float ErrandPace = 1f;
-    bool _errandHooked;
-    public void RunTo(Vector3 at)
+    bool _errandHooked; Vector3? _errandLook;
+    /// <param name="look">Which way it stands once there (null: as it came).</param>
+    public void RunTo(Vector3 at, Vector3? look = null)
     {
-        Errand = at;
+        Errand = at; _errandLook = look;
         if (HasToken) AttackToken.Release(this);
         if (_errandHooked) return;
         _errandHooked = true;
@@ -214,7 +215,8 @@ public partial class EnemyAI
     bool ErrandTick(float sf)
     {
         if (Errand is not { } at || State is AiState.Stunned or AiState.Staggered or AiState.Dead) return false;
-        MoveTo(at, Def.ChaseSpeed * ErrandPace * sf);
+        if (_errandLook is { } look && Flat(at - GlobalPosition).Length() < 0.7f) { FaceTo(GlobalPosition + look, (float)GetPhysicsProcessDeltaTime()); }
+        else MoveTo(at, Def.ChaseSpeed * ErrandPace * sf);
         return true;
     }
 

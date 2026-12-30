@@ -6,8 +6,8 @@
   "districts": ["lumen_ring", "warrenrow", "inkward", "veinworks", "crown_terraces"],
   "habits": {
     "lamp": {
-      "learnt": "The watch in {place} has seen its lantern go out once too often. Both of them carry one now.",
-      "book": "both guards carry a lantern"
+      "learnt": "The watch in {place} has seen its lantern go out once too often. Both of them carry one now, and they light one from the other.",
+      "book": "both guards carry a lantern, and light one from the other in a few seconds. With both out they stand still and listen"
     },
     "noise": {
       "learnt": "The watch in {place} is tired of chasing noises. They keep walking now.",
@@ -35,6 +35,8 @@
     "lost": ["Where did they go?", "They were right here."],
     "lamp_out": ["The lantern's gone. Hold on.", "Damn this wind. Give me a moment."],
     "lamp_lit": ["There. That's better."],
+    "lamp_share": ["Here. Take a light off mine."],
+    "lamp_wait": ["Both of them. Stand still and listen.", "Backs together. That was no wind."],
     "noise": ["Did you hear that?", "Stay here. I'll look."],
     "nothing": ["Nothing there.", "Rats, I suppose."],
     "bell_rung": ["That's the bell. Move!"],

@@ -114,6 +114,20 @@ public partial class CoreLoopTest
                 "compai the companion keeps out of the player's swing cone and off burning ground, and out of a fight walks a slot beside and behind the player",
                 $"inCone={inCone} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} near={ElementSense.Nearest(c.GlobalPosition, 2f)?.dist:0.0} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
 
+            // ---- reach: wherever the foe stands in front of the player, she finds a place she can strike from (12/30)
+            var idle = new List<string>();
+            foreach (var who in new[] { "kaelin", "rhen", "saiya" })
+                foreach (float ahead in new[] { 1.4f, 2.2f, 3f, 3.7f, 4.4f, 5.5f })
+                {
+                    c.Who = who; var f0 = Foe("cultist", new Vector3(0f, 0f, -ahead));
+                    c.GlobalPosition = P.GlobalPosition - fwd * 1.1f - fwd.Cross(Vector3.Up) * -1.6f;
+                    int n0 = cc.Strikes; await Frames(60 * 4);
+                    var rel = c.GlobalPosition - P.GlobalPosition; rel.Y = 0f;
+                    if (cc.Strikes - n0 < 2 || rel.Length() < Constants.CompanionSwingClear - 0.3f && rel.Normalized().Dot(fwd) > 0.6f) idle.Add($"{who}@{ahead:0.0}: {cc.Strikes - n0} strikes, {c.GlobalPosition.DistanceTo(f0.GlobalPosition):0.0} m off");
+                    await Clear();
+                }
+            Check(idle.Count == 0, "compai with a foe anywhere in front of the player, the companion goes round it at their own reach and strikes, clear of the player's swing", string.Join(" | ", idle), "compai");
+
             // ---- set-ups: Rhen shocks a pack standing in water (never with the player in it); Saiya calls a set-up she can't spring
             c.Who = "rhen";
             var pool = home + new Vector3(6f, 0f, -6f);

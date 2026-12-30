@@ -29,7 +29,7 @@ namespace Remiris.Debugging;
 public sealed class NightBot
 {
     public static NightBot Active;
-    string _report = ""; string[] _ways = { "careless", "bolter", "behind", "creep", "hider", "lamp", "noise" }, _streets, _knows = System.Array.Empty<string>();
+    string _report = ""; string[] _ways = { "careless", "bolter", "behind", "creep", "hider", "lamp", "lamps", "noise" }, _streets, _knows = System.Array.Empty<string>();
     const float Stretch = 90f, Ahead = 50f, Most = 80f, Spots = 45f;   // PROTOTYPE bot numbers (test tooling)
     readonly List<string> _lines = new();
     readonly FightBot _pilot = new();
@@ -127,7 +127,7 @@ public sealed class NightBot
         for (int i = 0; i < 20; i++) yield return null;
         GD.Print($"[night-bot]   set up in {m1 - m0} ms, first frames {Time.GetTicksMsec() - m1} ms");
         _pat = pat; _calls = 0; _callGap = 0f; _wasStopping = false; _nearest = 999f; _stuck = 0; _last = _p.GlobalPosition;
-        int stops = _w.Stops, lost = _w.Lost; float t0 = _t; bool used = false; Vector3? hide = null; float hold = 0f, side = 0f;
+        int stops = _w.Stops, lost = _w.Lost; float t0 = _t; bool used = false; Vector3? hide = null; int douse = 0; float cast = 0f, hold = 0f, side = 0f;
         _sideAt = from + 8f;
         float at = from, best = from, idle = 0f; string how = "";
         while ((at < to || pat.Now == NightWatch.Doing.Stopping && at < len - 8f) && _t - t0 < Most && _w.Stops == stops)
@@ -159,7 +159,15 @@ public sealed class NightBot
                     break;
                 case "lamp":
                     if (ahead && gap < 40f || gap < 20f) { side = Side(at); low = true; }
-                    if (ahead && gap < 24f && !used && pat.Guards.FirstOrDefault(g => g.Lit) is { } lamp) { used = pat.Guards.Count(g => g.Lit) == 1; ElementWorld.ApplyStimulusAt(lamp.Lamp.GlobalPosition, Stimulus.Wet, 0.3f, 1f, _p); how = $"lantern out at {gap:0} m"; }
+                    if (ahead && gap < 24f && !used && pat.Guards.FirstOrDefault(g => g.Lit) is { } lamp) { used = true; ElementWorld.ApplyStimulusAt(lamp.Lamp.GlobalPosition, Stimulus.Wet, 0.3f, 1f, _p); how = $"lantern out at {gap:0} m"; }
+                    break;
+                case "lamps":   // against a watch that has learnt it: both lanterns, close together in time, as near as the light allows
+                    if (ahead && gap < 40f || gap < 20f) { side = Side(at); low = true; }
+                    if (ahead && gap < (douse == 0 ? 18f : 99f) && !used && (cast -= _dt) <= 0f && pat.Guards.FirstOrDefault(g => g.Lit) is { } one)
+                    {
+                        ElementWorld.ApplyStimulusAt(one.Lamp.GlobalPosition, Stimulus.Wet, 0.3f, 1f, _p); cast = 1.5f; douse++; used = pat.Dark;
+                        how = $"{douse} put out, the last at {gap:0} m";
+                    }
                     break;
                 case "noise":
                     if (ahead && gap < 40f || gap < 20f) { side = Side(at); low = true; }

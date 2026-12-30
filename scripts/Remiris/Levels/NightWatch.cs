@@ -19,13 +19,15 @@ namespace Remiris.Levels;
 ///           (until they have learnt to). Hiding, smoke, walls and a crouch in the dark work as on any foe.
 ///   Stop    someone out late: "Stand where you are", a walk over, and a warning, a fine or a nod. Nobody is struck for being
 ///           out. Break their sight for <see cref="Constants.NightLoseSeconds"/> s and they have lost you.
+///   Lamps   a watch that has learnt the lantern trick carries two and lights one from the other in a few seconds. Both out: they stand
+///           back to back and listen until a new light is struck.
 ///   Noise   one goes to look, the other waits. A bell rung brings them all to that bell.
 ///   Fight   only someone who strikes one, or with a warrant of two or more (the same guards as StreetDangers' posts).
 /// A patrol is a point walking its street until the player is near, then it has bodies. Lives under StreetDangers.</summary>
 public partial class NightWatch : Node3D
 {
     public static NightWatch Instance { get; private set; }
-    public enum Doing { Round, Stopping, Looking, ToBell }
+    public enum Doing { Round, Stopping, Looking, ToBell, Waiting }   // Waiting: every lantern out and they have learnt that trick, so they stand back to back and listen
     public sealed class Guard { public EnemyAI E; public OmniLight3D Lamp; public MeshInstance3D Case; public float Out; public bool Lit => Lamp != null && Out <= 0f; }
     public sealed class Patrol
     {
@@ -35,7 +37,7 @@ public partial class NightWatch : Node3D
         public float Len, At; public bool Back;
         public readonly List<Guard> Guards = new();
         public Doing Now = Doing.Round;
-        public Vector3 Goal;
+        public Vector3 Goal, Facing;
         public float Notice, Called, Unseen, SeenAgo = 99f, Look, NoiseWait;
         public bool Sees, Hunted, Steps;   // Steps: it is the player's own feet they turned for
         public int Going;           // who walks to a noise
@@ -240,7 +242,8 @@ public partial class NightWatch : Node3D
             }
         }
         if (p.Hunted || busy) { if (busy) { p.Notice = 0f; if (p.Now != Doing.Round) Home(p); } return; }
-        if (look && on && !p.Sees && p.Now == Doing.Round && p.NoiseWait <= 0f && _letBe <= 0f && Mathf.Abs(me.Y - lead.E.GlobalPosition.Y) < Constants.NightRoof && gap <= P.NoiseRadius * Weather.HearMultAt(me))
+        if (p.Now == Doing.Round && p.Dark && NightRules.Knows(p.District, "lamp")) StandTogether(p);
+        if (look && on && !p.Sees && p.Now is Doing.Round or Doing.Waiting && p.NoiseWait <= 0f && _letBe <= 0f && Mathf.Abs(me.Y - lead.E.GlobalPosition.Y) < Constants.NightRoof && gap <= P.NoiseRadius * Weather.HearMultAt(me) * (p.Now == Doing.Waiting ? Constants.NightListen : 1f))
         {   // feet running up behind them: one turns round to look
             var ear = Nearest(p, me);
             p.NoiseWait = 3f; p.Now = Doing.Looking; p.Look = 1.5f; p.Goal = me; p.Going = p.Guards.IndexOf(ear); p.Steps = true;
@@ -250,6 +253,7 @@ public partial class NightWatch : Node3D
         {
             case Doing.Stopping: StopTick(p, d, me); break;
             case Doing.Looking: LookTick(p, d); break;
+            case Doing.Waiting: WaitTick(p, d); break;
             case Doing.ToBell:
                 foreach (var g in p.Up) { g.E.ErrandPace = 1f; g.E.RunTo(p.Goal); }
                 if (p.Up.Any(g => Flat(g.E.GlobalPosition - p.Goal).Length() < 3f)) { p.Now = Doing.Looking; p.Look = 7f; p.Going = -1; }
@@ -313,6 +317,25 @@ public partial class NightWatch : Node3D
         if (p.Now == Doing.Stopping) NightRules.Ran();
         Speak(g, NightRules.Say("lost"));
         p.Now = Doing.Looking; p.Look = 6f; p.Going = -1;
+    }
+
+    /// <summary>Two lanterns gone at once is no wind to a watch that has learnt it: they stop where they are, backs together.</summary>
+    void StandTogether(Patrol p)
+    {
+        p.Now = Doing.Waiting;
+        var lead = p.Up.First().E; p.Goal = lead.GlobalPosition; p.Facing = Flat(lead.Forward).Normalized();
+        Speak(p.Up.First(), NightRules.Say("lamp_wait"));
+    }
+
+    void WaitTick(Patrol p, float d)
+    {
+        if (!p.Dark) { Home(p); return; }
+        int i = 0, n = p.Up.Count();
+        foreach (var g in p.Up)
+        {   // each looks his own way, round the whole circle
+            var way = p.Facing.Rotated(Vector3.Up, Mathf.Tau * i++ / n);
+            g.E.ErrandPace = Walk(g.E); g.E.RunTo(p.Goal + way * 0.8f, way);
+        }
     }
 
     void LookTick(Patrol p, float d)
@@ -398,7 +421,7 @@ public partial class NightWatch : Node3D
             var off = i == 0 ? Vector3.Zero : side * (i == 1 ? 1.5f : -1.5f);
             var loop = p.Round.Select(q => q + off).ToList();
             loop = loop.Skip(from + 1).Concat(loop.Take(from + 1)).ToList();   // it starts with the point ahead of it
-            var at = p.Round[from] + off - dir * i * 1.6f;
+            var at = p.Round[from] + off - dir * (two && i == 1 ? Constants.NightLampApart : i * 1.6f);   // two lanterns walk far enough apart that one cast can't take both
             var e = Streets.SpawnFoe?.Invoke("cultist", StreetDangers.GuardTag, at, Mathf.Atan2(-dir.X, -dir.Z), loop);
             if (e == null) continue;
             e.SetMeta("kind", StreetDangers.GuardTag);
@@ -454,6 +477,12 @@ public partial class NightWatch : Node3D
         g.Out = Constants.NightLampOut;
         g.Lamp.Visible = g.Case.Visible = false;
         if (p.SeenAgo < 5f) NightRules.Saw(p.District, "lamp");
+        if (NightRules.Knows(p.District, "lamp"))
+        {   // the other one's flame lights it again; with both out somebody has to strike a new light
+            if (!p.Dark) g.Out = Constants.NightLampShare;
+            else foreach (var o in p.Guards) if (o.Lamp != null && Up(o.E)) o.Out = Constants.NightLampStrike;
+            if (!p.Dark) { Speak(g, NightRules.Say("lamp_share")); return; }
+        }
         Speak(g, NightRules.Say("lamp_out"));
     }
 
@@ -474,7 +503,7 @@ public partial class NightWatch : Node3D
         if (n.Kind == "bell") return;
         foreach (var p in Patrols)
         {
-            if (p.Now != Doing.Round || p.NoiseWait > 0f || p.Hunted || !p.Up.Any() || NightRules.Knows(p.District, "noise")) continue;
+            if (p.Now is not (Doing.Round or Doing.Waiting) || p.NoiseWait > 0f || p.Hunted || !p.Up.Any() || NightRules.Knows(p.District, "noise")) continue;
             var g = Nearest(p, n.At);
             if (Flat(g.E.GlobalPosition - n.At).Length() > n.Radius * 1.5f || Mathf.Abs(g.E.GlobalPosition.Y - n.At.Y) > 8f) continue;
             p.Steps = false; p.NoiseWait = Constants.NightNoiseGap; p.Now = Doing.Looking; p.Look = Constants.NightNoiseLook; p.Goal = n.At with { Y = g.E.GlobalPosition.Y }; p.Going = p.Guards.IndexOf(g);

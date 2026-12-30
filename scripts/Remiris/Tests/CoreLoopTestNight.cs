@@ -199,6 +199,22 @@ public partial class CoreLoopTest
         Check(dark && blind && wind && relit && two, "nightwatch water puts the lantern out: they see a few steps until it is lit again and blame the wind, unless they had just seen you, and then they learn",
             $"dark={dark} blind={blind} wind={wind} relit={relit} two={two}", "nightwatch");
 
+        // ---- learnt: two lanterns, one lit from the other; both out and they stand and listen, for less long than the old one took
+        await Out(); w.DebugFree(war); NightRules.Saw(War, "lamp"); NightRules.Dawn(CityClock.Day);
+        war.At = war.Len * 0.5f; war.Back = false; w.DebugStepOut(war); await Frames(5);
+        var pairLit = war.Guards.Where(g => g.Lit).ToList(); bool bothLit = pairLit.Count == 2; if (!bothLit) { Check(false, "nightwatch a watch that has learnt the lantern trick carries two", $"lit={pairLit.Count}", "nightwatch"); return; }
+        float apart = bothLit ? pairLit[0].E.GlobalPosition.DistanceTo(pairLit[1].E.GlobalPosition) : 0f;
+        ElementWorld.ApplyStimulusAt(pairLit[0].Lamp.GlobalPosition, Stimulus.Wet, 0.3f, 1f, P);
+        bool oneOnly = !pairLit[0].Lit && pairLit[1].Lit && war.Now == NightWatch.Doing.Round;
+        bool shared = await Until(() => pairLit[0].Lit, (int)(Constants.NightLampShare * 60f) + 30);
+        foreach (var g in pairLit) { ElementWorld.ApplyStimulusAt(g.Lamp.GlobalPosition, Stimulus.Wet, 0.3f, 1f, P); await Frames(30); }
+        bool stand = await Until(() => war.Now == NightWatch.Doing.Waiting, 60);
+        await Frames(240); float faces = pairLit[0].E.Forward.Dot(pairLit[1].E.Forward); bool stillDark = war.Dark;
+        Beside(0f, 9f); await Frames(60); bool passes = war.Now == NightWatch.Doing.Waiting && !war.Sees;   // still feet to one side, nine metres off
+        bool again = await Until(() => war.Guards.All(g => g.Lamp == null || g.Lit) && war.Now != NightWatch.Doing.Waiting, (int)(Constants.NightLampStrike * 60f));
+        Check(bothLit && apart > 4f && oneOnly && shared && stand && stillDark && faces < -0.5f && passes && again, "nightwatch a watch that has learnt the lantern trick carries two, lights one from the other, and with both out stands back to back until a new light is struck; the dark still hides who goes round them",
+            $"both={bothLit} apart={apart:0.0} one={oneOnly} shared={shared} stand={stand} dark={stillDark} faces={faces:0.00} passes={passes} again={again}", "nightwatch");
+
         // ---- roofs, noises
         await Out(); Beside(8f, 0f); var up = P.GlobalPosition + Vector3.Up * 6f;
         P.SetPhysicsProcess(false); P.GlobalPosition = up; await Frames(60); bool above = !war.Sees && war.Now == NightWatch.Doing.Round;
