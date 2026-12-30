@@ -152,6 +152,18 @@ public partial class CoreLoopTest
         StoryFlags.Clear();
         Campaign.LabyrinthRooms = true;
         var c3 = Campaign.Begin(root, P, "1.2");
+        {   // 12/30: Chapters 1 and 2 run without weather; the plaza's lamp rule must not read the streets as dark at noon
+            bool wx = Remiris.World.Weather.Active, childWas = P.ChildMode; var hook = Remiris.AI.Perception.LightLevelAt; string clock = WorldState.Get("clock.minutes");
+            Remiris.World.Weather.Active = false; P.SetChildMode(false);
+            var lamps = new Node3D { Name = "FakePlazaLamps" }; root.AddChild(lamps); Remiris.AI.LightSystem.Build(lamps);
+            var street = new Vector3(400f, 0f, 400f);
+            WorldState.Set("clock.minutes", 10 * 60); await Frames(2);
+            float noon = Remiris.AI.Perception.LightLevelAt(street); bool live = !Remiris.AI.StealthWorld.Paused;
+            P.SetChildMode(true); await Frames(2); float kid = Remiris.AI.Perception.LightLevelAt(street); bool kidPaused = Remiris.AI.StealthWorld.Paused;
+            P.SetChildMode(childWas); Remiris.AI.LightSystem.Clear(); lamps.QueueFree();
+            Remiris.AI.Perception.LightLevelAt = hook; Remiris.World.Weather.Active = wx; WorldState.Set("clock.minutes", clock);
+            Check(noon == 1f && live && kid == 0f && kidPaused, "campaign Chapter 1 without weather: streets past the plaza's lamps are lit by day for the grown player, and the child's Festival keeps its own dark", $"noon={noon} live={live} child={kid} paused={kidPaused}", "campaign");
+        }
         for (int i = 0; i < 600 && c3.Level == null; i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; else if (i % 20 == 19) c3.DebugComplete(); await Frames(2); }
         await Frames(6);
         var lvl = c3.Level;

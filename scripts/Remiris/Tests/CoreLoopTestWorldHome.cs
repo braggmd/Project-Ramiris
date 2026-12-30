@@ -332,6 +332,20 @@ public partial class CoreLoopTest
 
         // ---- the world goes: the plaza is a closed diorama again
         var swClose = System.Diagnostics.Stopwatch.StartNew();
+        {   // 12/30: Chapters 1 and 2 have no weather yet, but the clock's night still hides whoever keeps low out in the streets
+            bool wx = Remiris.World.Weather.Active; string clock = WorldState.Get("clock.minutes");
+            Remiris.World.Weather.Active = false;
+            var dark = at + new Vector3(0f, 300f, 0f);   // up in the open air: no lamp near
+            WorldState.Set("clock.minutes", 12 * 60); float noon = Remiris.AI.StealthWorld.WorldSight(null, dark, null);
+            WorldState.Set("clock.minutes", 23 * 60); float low = Remiris.AI.StealthWorld.WorldSight(null, dark, null);
+            var lamp = new OmniLight3D { OmniRange = 10f, LightEnergy = 2f }; _main.AddChild(lamp);
+            lamp.GlobalPosition = dark + new Vector3(0f, 3f, 0.5f); lamp.AddToGroup(Remiris.AI.StealthWorld.LightGroup); await Frames(2);
+            float lit = Remiris.AI.StealthWorld.WorldSight(null, dark + new Vector3(0f, 0f, 0.5f), null);
+            WorldHome.SetAway(true); float pocket = Remiris.AI.StealthWorld.WorldSight(null, dark, null); WorldHome.SetAway(false);
+            lamp.QueueFree(); Remiris.World.Weather.Active = wx; WorldState.Set("clock.minutes", clock);
+            Check(noon == 1f && low < 0.8f && lit == 1f && pocket == 1f, "worldhome night without weather: the dark shortens a foe's sight in the streets, a lamp or the day gives it back, and pocket places stay as they were",
+                $"noon={noon:0.00} night={low:0.00} lamp={lit:0.00} pocket={pocket:0.00} paused={Remiris.AI.StealthWorld.Paused}", "worldhome");
+        }
         WorldHome.Close(plaza);
         await Frames(3);
         long closeMs = swClose.ElapsedMilliseconds;

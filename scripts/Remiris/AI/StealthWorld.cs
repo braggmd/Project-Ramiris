@@ -71,8 +71,9 @@ public static class StealthWorld
         }
     }
 
-    /// <summary>12/29: the grown player's campaign is running under the city's own clock and sky: day, night and lamps come from there.</summary>
-    public static bool StoryLight => Weather.Active && Remiris.Story.Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.IsInsideTree() && !c.IsQueuedForDeletion() && !ChildNear();
+    /// <summary>12/29: the grown player's campaign is running: day, night and lamps come from the city's clock. Weather only
+    /// starts with Chapter 3, so it is no part of this (asking for it left Chapters 1 and 2 dark at noon).</summary>
+    public static bool StoryLight => Remiris.Story.Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.IsInsideTree() && !c.IsQueuedForDeletion() && !ChildNear();
     static bool LightIsPlazas => Perception.LightLevelAt?.Method.DeclaringType == typeof(LightSystem);
     static bool ChildNear()
     {
@@ -146,6 +147,12 @@ public static class StealthWorld
         return false;
     }
 
+    static float NightShare(DayPart part, int day, float hour) => Mathf.Max(0.05f, Climate.NightSight(part, SkyPath.MoonLight(day, hour)));
+    /// <summary>What night leaves of a foe's sight on its target: all of it by a lamp, most of it on a player standing
+    /// upright, the moon's share on one who keeps low.</summary>
+    static float NightFor(Node3D self, Vector3 feet, float night) => Lit(feet, self?.GetTree()) ? 1f
+        : self is EnemyAI { Target.StandsTall: true } ? Mathf.Max(night, Remiris.Shared.Constants.StandingNightSight) : night;
+
     public static bool IsSpotter(EnemyAI e) => e != null && (e.HasMeta("spotter") || e.Def?.Id == "cult_adept" || Factions.IsWarden(e));
 
     /// <summary>Perception.WorldSight: the multiplier on this foe's sight range on a target standing at feet.</summary>
@@ -159,11 +166,12 @@ public static class StealthWorld
             var s = Weather.StateAt(feet);
             if (s.Part is DayPart.Night or DayPart.Dawn or DayPart.Dusk && !s.Shelter)
             {
-                float night = Mathf.Max(0.05f, Climate.NightSight(s.Part, SkyPath.MoonLight(s.Day, s.Hour)));
-                if (Lit(feet, self?.GetTree())) m /= night;   // seen as by day
-                else if (night < Remiris.Shared.Constants.StandingNightSight && self is EnemyAI { Target.StandsTall: true }) m *= Remiris.Shared.Constants.StandingNightSight / night;   // the dark hides those who keep low
+                float night = NightShare(s.Part, s.Day, s.Hour);   // Perception has it already (Weather.SightMultAt)
+                m *= NightFor(self, feet, night) / night;
             }
         }
+        else if (Remiris.Levels.WorldHome.Open && !Remiris.Levels.WorldHome.Away && CityClock.Part != DayPart.Day)
+            m *= NightFor(self, feet, NightShare(CityClock.Part, CityClock.Day, CityClock.Hour));   // Chapters 1 and 2: no weather yet, but the clock's night holds in the streets
         if (self is EnemyAI e && IsSpotter(e)) m *= SpotterSight;
         return m;
     }
