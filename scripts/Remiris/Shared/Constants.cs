@@ -1659,6 +1659,7 @@ public static class Constants
     public const float MercyBasinNear = 2.5f;          // PROTOTYPE [GUESS]: m past a basin sensor's radius that still counts as "at a basin" (as_mercy_thrash)
     public const float KeeperWardLineWait = 6f;       // PROTOTYPE [GUESS]: s a Keeper's ward line may wait for the subtitle bar after the ward re-forms
     public const float BellLeanDegrees = 18f;          // PROTOTYPE [GUESS]: how far the next bell leans back the beat before it rings (ic_bell_next)
+    public const float LinesmanBlow = 0.7f, LinesmanBlowPerPost = 0.1f;   // PROTOTYPE 12/30: x his blows, less for each post taken for good (VoltLines)
     public const float LinesmanJumpStrike = 3f;        // PROTOTYPE [GUESS]: m he strikes on landing from an arc jump
     public const float LinesmanRailWidth = 1.5f;       // PROTOTYPE [GUESS]: half-width of a live rail in a ring surge
     // v9 combat round 4: Drowned Mercy, Bellwright, King's Shadow (Story/BossMovesFight.cs)

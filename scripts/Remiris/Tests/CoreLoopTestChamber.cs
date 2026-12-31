@@ -80,7 +80,7 @@ public partial class CoreLoopTest
             await Frames(60); r.Give(r.Vents[3], r.Vents[3].Holds); await Frames(60 * 11);
             bool never = r.Warden == null && r.Shut == 4 && Campaign.ChamberSettled(r) == "sealed" && !StoryFlags.Has("preview.quick"); await Gone(r);
             r = await Up(false);
-            for (int i = 0; i < 60 * 12 && r.Hunters.Count < 3; i++) { P.Health.Heal(999f); await Frames(1); }
+            for (int i = 0; i < 60 * (int)(Constants.ChamberHunterEvery * 4f) && r.Hunters.Count < 3; i++) { P.Health.Heal(999f); await Frames(1); }
             bool hunters = r.Hunters.Count == 3; foreach (var v in r.Vents.Take(3)) r.Give(v, v.Holds);
             for (int i = 0; i < 60 * 12 && r.Warden == null; i++) { P.Health.Heal(999f); await Frames(1); }
             bool comes = r.Warden != null && r.ToLocal(r.Warden.GlobalPosition).DistanceTo(r.Vents[3].At) < 4f; r.Warden?.Health.Damage(1e6f); await Frames(3);

@@ -90,7 +90,7 @@ public partial class VoltKit
         beam.RotateObjectLocal(Vector3.Right, Mathf.Pi / 2f);
         if (Lines.Count > Constants.VoltLinesNeeded && Level.Arena is { } arena && IsInstanceValid(arena)) Take(arena);
         if (FenceUp && Lines.Count >= Constants.VoltLinesNeeded) { DropFence(); if (say) Say("The third line reaches the ring, and the fence round it goes dark."); }
-        else if (say) Say(FenceUp ? $"A line of light runs to the Linesman's ring. {Lines.Count} of {Constants.VoltLinesNeeded}." : "Another line reaches the ring. One of his posts is yours now, and he can't mend it.");
+        else if (say) Say(FenceUp ? $"A line of light runs to the Linesman's ring. {Lines.Count} of {Constants.VoltLinesNeeded}." : "Another line reaches the ring. One of his posts is yours for good, and he hits softer without it.");
     }
     void Take(KeeperArena arena)
     {

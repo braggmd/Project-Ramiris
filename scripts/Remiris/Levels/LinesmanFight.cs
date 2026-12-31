@@ -115,6 +115,8 @@ public partial class LinesmanFight : Node
     {
         RailTell();
         if (Arena == null || !Alive) return;
+        Body.BlowScale = Constants.LinesmanBlow - Constants.LinesmanBlowPerPost * Arena.Taken.Count;
+        if (Runner.Moves != null) Runner.Moves.Blow = Body.BlowScale;   // every post the player has taken for good is a line his whip can't draw on
         var ward = Runner.Ward;
         // live posts feed his ward
         int live = Arena.HealingSwitches;
@@ -221,7 +223,7 @@ public partial class LinesmanFight : Node
             float dist = p.GlobalPosition.DistanceTo(Body.GlobalPosition);
             float reach = Mathf.Max(m.Range, Constants.BossMoveMinRange);
             if (dist <= reach || dist > reach + WetReach || !Carries(p.GlobalPosition)) continue;
-            float dmg = m.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
+            float dmg = m.Damage * Body.BlowScale * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
             var to = p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
             p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 2f, Body);
             WetHits++;

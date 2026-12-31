@@ -58,6 +58,9 @@ public partial class CoreLoopTest
             // live posts feed the ward
             body.Health.Damage(Remiris.Shared.Constants.WardWearDamage * 0.4f / Mathf.Max(0.01f, Remiris.Shared.Constants.WardDamageMult));
             float w0 = ward.Integrity; lf.Step(1f); feeds = ward.Integrity > w0 && va.HealingSwitches == 6;
+            // a post taken for good softens every blow of his
+            float hard = run.Moves.Blow; va.Taken.Add(5); lf.Step(0f); float soft = run.Moves.Blow; va.Taken.Remove(5); lf.Step(0f);
+            Check(soft < hard && hard < 1f && Mathf.IsEqualApprox(run.Moves.Blow, hard), $"volt: the Linesman hits softer for each post taken for good", $"volt: the Linesman does not soften ({hard} -> {soft})");
             // he mends a cut line; a hit on it first stops the mend
             va.Break(0);
             for (int i = 0; i < 12 && va.Mending < 0; i++) lf.Step(1f);
