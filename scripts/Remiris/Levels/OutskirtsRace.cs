@@ -256,7 +256,9 @@ public partial class OutskirtsRace : Node3D
     }
     public void SetFate(int farm, string fate) { if (farm < Farms.Count) Settle(Farms[farm], fate); }
     /// <summary>Ride this stretch again: back to its beginning, everything as it was.</summary>
-    public void Again() { if (_p != null && IsInstanceValid(_p) && !_p.Health.IsDead) _p.Health.Heal(Mathf.Max(0f, _p.Health.MaxHealth * Constants.OtFresh - _p.Health.Current)); Lapsed = false; SetLeg(true); Live = true; }
+    public void Again() { if (Leg == 2) RingFell = Mathf.Min(Constants.OtRing - Constants.OtRingLeast, RingFell + Ring.Count(e => !Up(e))); if (_p != null && IsInstanceValid(_p) && !_p.Health.IsDead) _p.Health.Heal(Mathf.Max(0f, _p.Health.MaxHealth * Constants.OtFresh - _p.Health.Current)); Lapsed = false; SetLeg(true); Live = true; }
+    /// <summary>12/31: thralls of the village put down in a lost try stay down in the next.</summary>
+    public int RingFell { get; private set; }
     public void Ahead(float s) => _ahead = s;
     /// <summary>Let this farm go.</summary>
     public void LetGo() { Lapsed = false; Live = true; Resolve(false); }
@@ -271,7 +273,7 @@ public partial class OutskirtsRace : Node3D
         if (move) { var at = Back(Leg); bool on = Bike.Ridden; float yaw = Heading(-at.Z + 1f); Bike.Place(W(at), yaw); if (!on && _p != null && IsInstanceValid(_p) && Leg > 0) { _p.TeleportTo(W(at + new Vector3(1.2f, 0.05f, 0.6f)), yaw); } }
         foreach (var (s, side) in Leg switch { 0 => new[] { (140f, 1f), (205f, -1f), (300f, 1f) }, 1 => new[] { (520f, -1f), (555f, 1f), (610f, -1f), (810f, 1f) }, _ => new[] { (1030f, 1f), (1090f, -1f), (1200f, 1f) } }) Hunter(s, side);
         foreach (float s in Leg switch { 1 => new[] { 760f }, 2 => new[] { 1120f }, _ => Array.Empty<float>() }) Spinner(s);
-        if (Leg == 2) for (int i = 0; i < Constants.OtRing; i++) { float a = i * Mathf.Tau / Constants.OtRing; var e = Foe("thrall_pack", f0.At + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4.6f); e.BlowScale = Constants.OtBlow; Hold(e, true); Ring.Add(e); }
+        if (Leg == 2) for (int i = 0; i < Constants.OtRing - RingFell; i++) { float a = i * Mathf.Tau / (Constants.OtRing - RingFell); var e = Foe("thrall_pack", f0.At + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4.6f); e.BlowScale = Constants.OtRingBlow; Hold(e, true); Ring.Add(e); }
     }
     public static float Heading(float s) { var d = Road(s + 6f) - Road(s); return Mathf.Atan2(-d.X, -d.Z); }
     EnemyAI Foe(string def, Vector3 at) => SpawnFoe != null ? SpawnFoe(def, W(at + Vector3.Up * 0.08f), "overtime") : EnemyAI.Spawn(this, def, W(at + Vector3.Up * 0.08f), 0f, null, "overtime");
@@ -435,7 +437,11 @@ public partial class OutskirtsRace : Node3D
         _rode = Bike.Ridden;
         CassiusTick(d); if (!Live) return;
         foreach (var r in Pack.ToList()) PackTick(r, d); foreach (var f in Flyers) FlyTick(f, d); StrandTick(d);
-        if (Ring.Any(e => Up(e) && e.FrozenByDirector) && Ring.Any(e => Up(e) && Flat(Me - L(e)) < Constants.OtRingSee)) foreach (var e in Ring) if (Up(e) && e.FrozenByDirector) Set(e);
+        if (Ring.Any(e => Up(e) && e.FrozenByDirector) && Ring.Any(e => Up(e) && Flat(Me - L(e)) < Constants.OtRingSee))
+        {   // 12/31: a bike going by draws all of them; somebody on foot gets a few at a time, and the rest stay by him
+            int room = Bike.Ridden && Bike.Speed > Constants.OtLetGo ? Ring.Count : Constants.OtRingFoot - Ring.Count(e => Up(e) && !e.FrozenByDirector);
+            foreach (var e in Ring.Where(e => Up(e) && e.FrozenByDirector).OrderBy(e => Flat(Me - L(e))).Take(Mathf.Max(0, room)).ToList()) Set(e);
+        }
         if (_fold > 0f || Here is not { } farm) return;
         Left -= d; int lit = WindowsLit; for (int i = 0; i < farm.Windows.Count; i++) farm.Windows[i].Visible = i < lit; farm.Glow.LightEnergy = 0.3f + 1.9f * lit / 6f; float gone = 1f - Mathf.Clamp(Left / LegTime(Leg), 0f, 1f); farm.Grey.Visible = gone > 0.02f; farm.Grey.Scale = new(1f + gone * 14f, 1f, 1f + gone * 14f);
         float reach = Mathf.Lerp(farm.From, farm.S, gone); foreach (var (m, s) in _far) if (m.Visible && s < reach) m.Visible = false;

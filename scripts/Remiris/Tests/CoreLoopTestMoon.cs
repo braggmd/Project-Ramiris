@@ -178,7 +178,7 @@ public partial class CoreLoopTest
         async Task Cards(int n) { for (int i = 0; i < n; i++) { if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; await Frames(1); } }
         async Task<bool> Until(System.Func<bool> done, int n) { for (int i = 0; i < n && !done(); i++) await Cards(1); return done(); }
         async Task Tap(string a) { Input.ActionPress(a); await Frames(4); Input.ActionRelease(a); await Frames(4); }
-        bool room = await Until(() => c.MoonSpots != null && c.Objective.Contains("Five places"), 4000);
+        bool room = await Until(() => c.MoonSpots != null && (c.Objective.Contains("Five places") || c.Objective.Contains("Nothing in this room")), 4000);
         var e = c.MoonSpots; string acted = ""; bool restHeard = true;
         Vector3 Beside(string place, float d) => e.Spots[place].At + c.Moon.GlobalBasis * new Vector3(0f, 0.05f, -d);
         if (room)
@@ -223,6 +223,7 @@ public partial class CoreLoopTest
                     foreach (var h in new[] { Remiris.Inventory.EquipSlot.LeftHand, Remiris.Inventory.EquipSlot.RightHand }) P.Inventory.Unequip(h);
                     foreach (var t in new[] { 0.1f, 0.3f, 0.55f, 0.8f }) { P.TeleportTo(s.At.Lerp(s.To, t) + Vector3.Up * 0.05f, 0f); await Frames(5); }
                     restHeard = pushed; acted = $"pushed={e.PushedOut} steps={e.SeamSteps}"; await Until(() => EndingPlaces.Chosen != "", 100); break;
+                case "the_unmaking": restHeard = await Until(() => c.Objective == StoryDraft.Get("5.moon_none").Body, 60); await Until(() => EndingPlaces.Chosen != "", 1200); break;   // the room says that nothing will answer
                 default: await Until(() => EndingPlaces.Chosen != "", 1200); break;
             }
         bool chose = EndingRun.Cycle == want; bool tier2 = false, tier3 = false, owed = false;

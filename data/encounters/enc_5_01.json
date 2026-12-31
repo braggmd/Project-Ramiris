@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: waves edited here by hand.
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: waves edited here by hand. 12/31: four Pack Hunters for six (every average bot was worn out before the Hulks came).
 {
   "id": "enc_5_01",
   "draft": true,
@@ -14,7 +14,7 @@
     {
       "foes": [
         { "kind": "herald", "count": 1 },
-        { "kind": "thrall_pack", "count": 6 }
+        { "kind": "thrall_pack", "count": 4 }
       ]
     },
     {

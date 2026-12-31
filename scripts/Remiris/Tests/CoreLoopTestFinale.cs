@@ -52,7 +52,7 @@ public partial class CoreLoopTest
             if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0;
             else if (i % 20 == 19) c.DebugComplete();
             sawCelestial |= c.Celestial != null;
-            sawPlaces |= c.Objective.Contains("Five places");
+            sawPlaces |= (c.Objective.Contains("Five places") || c.Objective.Contains("Nothing in this room"));
             await Frames(1);
         }
         bool bosses = c.FinaleBossesLoaded.GetValueOrDefault("merrick") == "army_wade" && c.FinaleBossesLoaded.GetValueOrDefault("cassius") == "archon_cassius"

@@ -1059,7 +1059,7 @@ public partial class Campaign : Node3D
         {
             keep = KeepThrough(keep, "enc_2_10", at);
             return new[] { Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)),
-                Spawn("skirler", at + new Vector3(0f, 0f, -8f)), Spawn("thrall_hulk", at + new Vector3(3f, 0f, 11f)) };   // 12/31: a flock with its big one, not a pair
+                Spawn("thrall_hulk", at + new Vector3(3f, 0f, 11f)) };   // 12/31: a flock with its big one, not a pair; nothing comes from behind (one whole-game bot in four gave up here)
         });
         if (keep == null || !IsInstanceValid(keep)) return;
         if (Alive(g)) keep.Settle(true); else keep.QueueFree();
@@ -1368,8 +1368,8 @@ public partial class Campaign : Node3D
             spots.Add((EndingPlaces.All[i], at));
             Marker(at, new Color("#F2E9C8"), EndingPlaces.All[i].Id.Replace('_', ' '));
         }
-        Objective = "Five places answer to what you have become. Walk to one and act.";
         bool anyAnswers = EndingPlaces.All.Any(EndingPlaces.Answers);
+        Objective = StoryDraft.Get(anyAnswers ? "5.moon_places" : "5.moon_none").Body;
         float waited = 0f;
         while (Alive(g) && EndingPlaces.Chosen.Length == 0)
         {

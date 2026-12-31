@@ -235,7 +235,7 @@ public partial class Campaign
                 await Frame(); continue;
             }
             bool use = Input.IsActionPressed(InputActions.Use), pressed = use && !usedLast; usedLast = use;
-            Objective = StoryDraft.Get("5.moon_places").Body;
+            Objective = StoryDraft.Get(anyAnswers ? "5.moon_places" : "5.moon_none").Body;   // 12/31: it said five places answer when none did, and the first touch ended the run
             Ui.Prompt = await WindowBodies(g, spots, pressed);
             await Frame();
         }

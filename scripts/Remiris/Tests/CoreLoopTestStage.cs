@@ -102,7 +102,7 @@ public partial class CoreLoopTest
         bool stairWaits = st.WavesSpawned == 1;   // one foe standing: nobody joins it
         Kill(firstWave.Take(1)); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
         Kill(st.Spawned.Where(e => !e.Health.IsDead).ToList()); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
-        Check(stairWaits && string.Join(",", turns) == "7,9,11" && st.Bosses.Count == 2, "stage enc_5_01: the temple stair's Wardens and Hulks each wait for an empty stair",
+        Check(stairWaits && string.Join(",", turns) == "5,7,9" && st.Bosses.Count == 2, "stage enc_5_01: the temple stair's Wardens and Hulks each wait for an empty stair",
             $"waits={stairWaits} turns={string.Join(",", turns)} bosses={st.Bosses.Count}", "stage");
         int lastTurn = st.Turn;
         await Done();
