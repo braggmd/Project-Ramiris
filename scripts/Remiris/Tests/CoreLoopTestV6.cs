@@ -269,6 +269,7 @@ public partial class CoreLoopTest
         if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
         if (TagOn("lanelife")) await LaneLifeTests();   // 12/31: who works, sells and needs a hand in the side streets
         if (TagOn("lanehomes")) await LaneHomeTests();   // 12/31: the lane houses that are lived in, and the jobs at their doors
+        if (TagOn("laneday")) await LaneDayTests();   // 12/31: the lane neighbours go down to their square and home again
         if (TagOn("lanefights")) await LaneFightTests();   // 12/31: the bot in the three fights at the lane doors
         if (TagOn("evenings")) await EveningTests();   // 12/31: people on the benches of the small squares
         if (TagOn("lanenight")) await LaneNightTests();   // 12/31: lamps, doors and the watch in the lanes after dark

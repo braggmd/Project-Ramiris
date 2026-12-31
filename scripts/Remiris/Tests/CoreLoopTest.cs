@@ -131,6 +131,7 @@ public partial class CoreLoopTest : Node
         ReleaseAll();
         P.Caster?.EndHover();   // 12/10: an air teleport's hover is a toggle; a test placement starts on the ground
         P.ClearCrouch();   // v5.7: crouch / prone are latched toggles
+        P.Combat?.DropSwingForDodge();   // 12/31: the last test's swing came along and cut down the next one's boss before it was one
         P.Movement.Teleport(feet, yaw);
         P.Cam.SetPitch(0f);
         await Frames(settle);
