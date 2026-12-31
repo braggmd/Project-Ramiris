@@ -37,7 +37,8 @@ public partial class ScreenshotDirector
         StoryFlags.ClearPrefix("labyrinth.volt.");
         var lvl = Blockout.Build(_main, "volt", new Vector3(0f, 1560f, 4600f), P, spawnFoes: false); await Frames(10);
         var k = (VoltKit)lvl.Kit; lvl.SetState("v3_board.done"); lvl.SetState("v6_circuit.done");
-        P.Movement.Teleport(lvl.World(lvl.Data.Keeper, new Vector3(1.7f, 0.05f, -27f) + Vector3.Down * 1f), Mathf.Pi); await Frames(60); await Snap("4_fence");
+        var foot = lvl.ToGlobal(lvl.RampFoot(lvl.Data.Keeper.Id) ?? Vector3.Zero); var up = lvl.World(lvl.Data.Keeper, Vector3.Zero) - foot;   // at the ramp's foot, looking up it
+        P.Movement.Teleport(foot + Vector3.Up * 0.05f, Mathf.Atan2(-up.X, -up.Z)); await Frames(60); await Snap("4_fence");
         cam = new Camera3D { Fov = 65f }; lvl.AddChild(cam); cam.MakeCurrent();
         cam.GlobalPosition = lvl.World(lvl.Data.Keeper, new Vector3(-40f, 26f, -70f)); cam.LookAt(lvl.World(lvl.Data.Keeper, Vector3.Up * 4f), Vector3.Up); await Frames(6); await Snap("5_hill");
         lvl.Entered.Add("volt_r5"); k.DebugBare = true; P.Movement.Teleport(k.RidgeAt(1) + new Vector3(1.2f, 0.05f, 0f), Mathf.Pi);
