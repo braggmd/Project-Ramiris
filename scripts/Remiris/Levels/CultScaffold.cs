@@ -146,7 +146,7 @@ public partial class CultScaffold : Node3D
     public void Cast(Polarity pol, Vector3 end) { if (!Live || pol != Polarity.Gravitational) return; var l = ToLocal(end); if (Decks.FirstOrDefault(d => !d.Down && (l.DistanceTo(d.Lash + Vector3.Up * 0.6f) < 2f || Mathf.Abs(l.Z - d.Near) < 0.7f && l.Y > d.Y - 0.7f)) is { } d) Drop(d); }
     public bool DoorFree => !Standing.Any(f => f.Awake && L(f.E).DistanceTo(DoorAt) < Constants.ScafHeels);
     public void DebugClear() { foreach (var f in Standing.ToList()) f.E.Health.Damage(1e6f, null); }
-    public void DebugDoor() { _open = 1f; }
+    public void DebugDoor() { _open = Mathf.Max(_open, 1f); }
 
     public override void _PhysicsProcess(double delta)
     {
