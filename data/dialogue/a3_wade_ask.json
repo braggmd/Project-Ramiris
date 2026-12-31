@@ -10,7 +10,7 @@
       "line": "He held your hand on that stair, the night of the Festival. I need to know if that was him or habit. You're the only one who's been close enough to tell.",
       "options": [
         {
-          "text": "You thanked him that night. He told me once.",
+          "text": "You thanked him that night. I saw him bow his head to you.",
           "goto": "told_line",
           "need": [
             "fest.thanked_wade"

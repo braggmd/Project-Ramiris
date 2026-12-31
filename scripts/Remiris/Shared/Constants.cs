@@ -1496,6 +1496,17 @@ public static class Constants
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
 
+    // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
+    public const float GlimpseVeil = 8f, GlimpseSeconds = 6f, GlimpseHand = 3.2f, GlimpseSit = 0.4f;   // s to wait for the loading cover at most; s the shot lasts; s until he lets the hand sink; m the hips sink onto the stone
+
+    // 12/31: the plaza door (Levels/PlazaDoor.cs), all PROTOTYPE
+    public const int DoorRows = 3, DoorCols = 4, DoorFlame = 2;                        // of the line; how many of the Flame hold the door whatever the player did
+    public const float DoorFirst = 7f, DoorGapMin = 3.4f, DoorGapMax = 5.6f, DoorTell = 1f, DoorHeave = 0.9f;   // s to the first beat; s between beats; s the fist is up before one; s their weight is on the door
+    public const float DoorBite = 0.13f, DoorBrace = 0.08f, DoorBarAgain = 0.7f, DoorHulkBite = 0.55f, DoorSlam = 18f;   // of the bar per heave; less for each one who holds it; the bar once it is back in; what a Hulk takes off it; health the leaves cost whoever stands behind them
+    public const float DoorSprawl = 7f, DoorStartle = 9f, DoorFollow = 3.5f, DoorShutAfter = 2.6f, DoorTie = 1.8f, DoorFriendPace = 4.2f;   // s on the ground; s an open door stands before the next row comes; s behind the row before; s before it can be shut; s a rope takes; m/s
+    public const float DoorBlow = 0.8f, DoorHealth = 1f, DoorBack = 2.5f, DoorDownMult = 2.5f, DoorDuelNear = 6.5f;   // x a soldier's blow and health; x a blow from behind, and on the ground; m to Wade before he salutes
+    public const float DoorHulkWind = 1.8f, DoorHulkPace = 10f, DoorHulkBlow = 28f, DoorHulkFall = 0.6f, DoorHulkDaze = 5f;   // s before it runs; m/s; health it costs whoever stands there; share of its health the trough takes; s dazed
+
     // 12/31: the causeway (Levels/Causeway.cs), all PROTOTYPE
     public const float CausePaviserHealth = 0.75f, CauseBlow = 0.65f, CauseWade = 2.8f, CauseBack = 0.45f, CauseHurt = 4f, CauseLose = 3f, CauseGape = 5f;   // x his health and his blows; m/s the Hulk wades; share of his health a blow from behind takes while he watches the road; s he looks for whoever struck him; s until he has lost a player he can't see; s his shield is down after the span breaks
     public const float CauseOrderFirst = 2f, CauseOrderReach = 13f, CauseTurnRest = 0.9f, CauseDrain = 0.3f, CauseFall = 0.25f, CauseShock = 30f;   // s to his first order; m a Hulk runs on one; s a turn of the wheel takes; ponds per s; share of its health the fall costs the Hulk; health Volt costs a player who stands in the water

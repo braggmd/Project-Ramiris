@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using Godot;
 using Remiris.AI;
 using Remiris.Art;
+using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
@@ -223,6 +225,37 @@ public partial class Causeway : Node3D
             if (HulkUp) HoldHulk(); Won = true; Tell?.Invoke(StoryDraft.CauseWon);
         }
     }
+
+    // ------------------------------------------------------------------ the glimpse (12/31, Oriid's card "Glimpse him")
+    /// <summary>Wade on his seat, for as long as the shot lasts. He never speaks. What he looks at [DRAFT - Claude]: his own open hand, the one
+    /// that held the player's on the stair. He lets it sink, and lifts his head to the tower's door.</summary>
+    public Node3D Sitting { get; private set; }
+    Camera3D _shot; float _shotT;
+    public bool Glimpsing => Sitting != null;
+    public void GlimpseBegin()
+    {
+        if (Glimpsing) return;
+        _shotT = 0f; AddChild(Sitting = new Node3D { Name = "WadeSeated", Position = SeatAt + new Vector3(-0.15f, 0.03f, -0.12f) }); Sitting.SetMeta("who", "Wade Merrick");   // a body looks down -Z: at the tower, the gate's wall behind him
+        HumanRig.MakeNpc(Sitting, HumanRig.CastHeight("Wade Merrick", 1.86f), HumanRig.CastLook("Wade Merrick") ?? new HumanRig.Look());
+        if (Sitting.GetChildren().OfType<HumanRig>().FirstOrDefault() is { } rig) rig.PoseOverlay = (r, _) =>
+        {
+            float up = Mathf.SmoothStep(0f, 1f, Mathf.Clamp((_shotT - Constants.GlimpseHand) / 0.9f, 0f, 1f));   // the hand sinks, the head comes up
+            for (int j = 0; j < HumanRig.Joint.Count; j++) r.SetTarget(j, 0f);
+            r.SetTarget(HumanRig.Joint.ThLX, 1.5f); r.SetTarget(HumanRig.Joint.ThRX, 1.42f); r.SetTarget(HumanRig.Joint.KnL, -1.45f); r.SetTarget(HumanRig.Joint.KnR, -1.35f); r.SetTarget(HumanRig.Joint.ThLZ, -0.12f); r.SetTarget(HumanRig.Joint.ThRZ, 0.12f);
+            r.SetTarget(HumanRig.Joint.SpineX, -0.2f + up * 0.12f); r.SetTarget(HumanRig.Joint.HeadX, -0.5f + up * 0.5f);
+            r.SetTarget(HumanRig.Joint.ShRX, 0.62f - up * 0.25f); r.SetTarget(HumanRig.Joint.ElR, 1.25f - up * 0.45f); r.SetTarget(HumanRig.Joint.ShLX, 0.45f); r.SetTarget(HumanRig.Joint.ElL, 0.75f);
+            r.SetRoot(Vector3.Down * Constants.GlimpseSit, Vector3.Zero); return true;
+        };
+        AddChild(_shot = new Camera3D { Name = "Glimpse", Fov = 27f, Position = new(0.7f, 1.35f, -19.3f) }); _shot.LookAt(W(SeatAt + new Vector3(-0.15f, 0.95f, 0f)), Vector3.Up); _shot.MakeCurrent();
+    }
+    /// <summary>True while it still runs.</summary>
+    public bool GlimpseTick(float d)
+    {
+        if (!Glimpsing) return false;
+        _shotT += d; if (_shot != null) _shot.Position = new(0.7f - _shotT * 0.05f, 1.35f, -19.3f + _shotT * 0.09f);
+        return _shotT < Constants.GlimpseSeconds;
+    }
+    public void GlimpseEnd() { if (Sitting != null) Sitting.QueueFree(); Sitting = null; if (_shot != null) _shot.QueueFree(); _shot = null; if (_p?.Cam?.Camera != null) _p.Cam.Camera.MakeCurrent(); }
 
     void Hands(bool pressed)
     {
