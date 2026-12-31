@@ -1,53 +1,11 @@
 {
-  // [DRAFT - Claude] Wade's thread. Katrina asks. Major choice row 14.
+  // [DRAFT - Claude] Wade's thread, days after the causeway. Major choice row 14.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // 12/31: Katrina's asking moved to a3_wade_ask; the causeway (Levels/Causeway.cs) is played between the two.
   "id": "a3_wade_thread",
   "draft": true,
-  "start": "ask",
+  "start": "end_of_thread",
   "nodes": [
-    {
-      "id": "ask",
-      "who": "Katrina",
-      "line": "He held your hand on that stair, the night of the Festival. I need to know if that was him or habit. You're the only one who's been close enough to tell.",
-      "options": [
-        {
-          "text": "You thanked him that night. He told me once.",
-          "goto": "told_line",
-          "need": [
-            "fest.thanked_wade"
-          ],
-          "tone": "kind",
-          "short": "You thanked him"
-        },
-        {
-          "text": "I'll find out.",
-          "goto": "find",
-          "need": [
-            "!fest.thanked_wade"
-          ],
-          "tone": "investigate",
-          "short": "I'll find out"
-        }
-      ]
-    },
-    {
-      "id": "told_line",
-      "who": "Narration",
-      "line": "She hears it and has to sit down.",
-      "next": "told_line_p2"
-    },
-    {
-      "id": "told_line_p2",
-      "who": "Katrina",
-      "line": "Then find out. Please. Whatever it is.",
-      "next": "end_of_thread"
-    },
-    {
-      "id": "find",
-      "who": "Katrina",
-      "line": "Then find out. Please. Whatever it is.",
-      "next": "end_of_thread"
-    },
     {
       "id": "end_of_thread",
       "who": "Katrina",

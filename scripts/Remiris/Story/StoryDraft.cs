@@ -141,6 +141,7 @@ public static class StoryDraft
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
         ["slice.end_spine"] = new("The Spine Gate", "Snow is already filling the ruts on the road. Up on the wall they have stopped counting, and people are carrying sacks in out of the cold. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
+        ["slice.end_causeway"] = new("Half a Roll", "The Guard post steps are cold, and Katrina has gone in. Across the city there is a pond with a tower in it, and a stone worn smooth by somebody who keeps coming back. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_drill"] = new("Loose", "On the Crown Terraces a whistle lies on a bench, and for once nobody picks it up. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_monastery"] = new("By Appointment", "Saiya walks ahead of you down the north road with the rite in a goat bag. She hasn't turned the crescent pin once since morning. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_vaults"] = new("Three Lines", "The stair is quiet behind you, and the Warren key has gone cold in your hand. Three old lines run round in your head like a song somebody taught you as a child. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
@@ -342,6 +343,20 @@ public static class StoryDraft
     public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
     public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
     public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
+    // 12/31: the causeway (Levels/Causeway.cs)
+    public const string CauseGoal = "Get across the causeway to the ring tower", CauseSeek = "Look at the stone seat inside the gate";
+    public const string CauseTurnOut = "Turn the wheel: empty the pond", CauseTurnIn = "Turn the wheel: fill the pond", CauseLook = "Look closer";
+    public const string CauseBegin = "A Paviser stands in the gate with his shield grounded. The Hulk in front of him walks out over the old timber span, and the timber complains.";
+    public const string CauseOrder = "The Paviser knocks twice on his shield. The Hulk lowers its head.";
+    public const string CauseSpan = "The span carried it walking. It doesn't carry it running. The Paviser lowers his shield to look.";
+    public const string CauseHeld = "It goes over the edge, and the mud under the water takes hold of its legs.";
+    public const string CauseOut = "With no water to hold it, the Hulk walks up out of the pond.";
+    public const string CauseEmpty = "The last of the water runs out through the sluice. The bed is mud and old stones, and you could walk on it.", CauseFull = "The sluice drops, and the pond comes back up to where it was.";
+    public const string CauseLostYou = "He has lost you. He turns his shield back to the road, because that's what he was told to guard.";
+    public const string CauseFront = "He's all shield from the road.";
+    public const string CauseVolt = "It runs out white across the whole pond.";
+    public const string CauseWon = "The gate is open, and nobody is left to give orders at it.";
+
     // 12/31: the drill yard (Levels/DrillYard.cs)
     public const string DrillGoal = "Get the better of the captain's line", DrillGoalCoat = "Stand between the line and the cadet", DrillCount = "{0} still standing";
     public const string DrillTake = "Take the whistle", DrillCallHold = "Whistle: fall in", DrillCallMarch = "Whistle: march";

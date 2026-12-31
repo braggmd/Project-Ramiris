@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Wade's thread: Katrina asks. Same words as before 12/31, when this was the first half of a3_wade_thread.
+  "id": "a3_wade_ask",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Katrina",
+      "line": "He held your hand on that stair, the night of the Festival. I need to know if that was him or habit. You're the only one who's been close enough to tell.",
+      "options": [
+        {
+          "text": "You thanked him that night. He told me once.",
+          "goto": "told_line",
+          "need": [
+            "fest.thanked_wade"
+          ],
+          "tone": "kind",
+          "short": "You thanked him"
+        },
+        {
+          "text": "I'll find out.",
+          "goto": "find",
+          "need": [
+            "!fest.thanked_wade"
+          ],
+          "tone": "investigate",
+          "short": "I'll find out"
+        }
+      ]
+    },
+    {
+      "id": "told_line",
+      "who": "Narration",
+      "line": "She hears it and has to sit down.",
+      "next": "told_line_p2"
+    },
+    {
+      "id": "told_line_p2",
+      "who": "Katrina",
+      "line": "Then find out. Please. Whatever it is."
+    },
+    {
+      "id": "find",
+      "who": "Katrina",
+      "line": "Then find out. Please. Whatever it is."
+    }
+  ]
+}

@@ -1496,6 +1496,10 @@ public static class Constants
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
 
+    // 12/31: the causeway (Levels/Causeway.cs), all PROTOTYPE
+    public const float CausePaviserHealth = 0.75f, CauseBlow = 0.65f, CauseWade = 2.8f, CauseBack = 0.45f, CauseHurt = 4f, CauseLose = 3f, CauseGape = 5f;   // x his health and his blows; m/s the Hulk wades; share of his health a blow from behind takes while he watches the road; s he looks for whoever struck him; s until he has lost a player he can't see; s his shield is down after the span breaks
+    public const float CauseOrderFirst = 2f, CauseOrderReach = 13f, CauseTurnRest = 0.9f, CauseDrain = 0.3f, CauseFall = 0.25f, CauseShock = 30f;   // s to his first order; m a Hulk runs on one; s a turn of the wheel takes; ponds per s; share of its health the fall costs the Hulk; health Volt costs a player who stands in the water
+
     // 12/31: the Guard's drill yard (Levels/DrillYard.cs), all PROTOTYPE
     public const int DrillSoldiers = 4, DrillMutineers = 6, DrillFriends = 2;         // in the drill; in the bout for the coat; how many step out of the line after a drill without a foul
     public const float DrillGap = 1.5f, DrillLoose = 5f, DrillFallIn = 2.4f, DrillHold = 3.5f, DrillHoldYours = 7f, DrillMarch = 4f, DrillPace = 3.4f;   // m between shoulders; s of each call (yours = blown by the player); m/s of the march
