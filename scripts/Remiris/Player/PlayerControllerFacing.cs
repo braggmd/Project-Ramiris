@@ -26,6 +26,9 @@ public partial class PlayerController
     /// <summary>The model's flat forward.</summary>
     public Vector3 FacingForward => new(-Mathf.Sin(FacingYaw), 0f, -Mathf.Cos(FacingYaw));
 
+    /// <summary>12/31: a ride moves the body in place of the feet (Levels/HoverBike.cs); the model then faces the way the ride does.</summary>
+    public System.Action<float, Remiris.Movement.MoveInput> Saddle;
+    public float? SaddleYaw;
     bool _facingInit;
     int _facingTeleports;
     float _camSwingT, _camSwingFrom, _camSwingTo;
@@ -79,6 +82,7 @@ public partial class PlayerController
     {
         _facingVis ??= GetNodeOrNull<Node3D>("Visual");
         if (_facingVis == null) return;
+        if (SaddleYaw is { } ride) { FacingYaw = ride; _camSwingT = 0f; FollowLook = InCombat; ApplyFacing(); return; }
         // a teleport (respawn, door, test placement) faces the model the way it put the body
         int tp = Movement?.TeleportCount ?? 0;
         if (!_facingInit || tp != _facingTeleports) { _facingInit = true; _facingTeleports = tp; FacingYaw = Rotation.Y; _camSwingT = 0f; }

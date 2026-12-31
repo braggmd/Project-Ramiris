@@ -131,7 +131,7 @@ public partial class Campaign : Node3D
         _gen++;
         LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
-        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway(); ClosePlazaDoor(); CloseSick(); CloseCastleYard(); CloseDGate(); CloseCoreRing(); CloseScaffold();
+        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway(); ClosePlazaDoor(); CloseSick(); CloseCastleYard(); CloseDGate(); CloseCoreRing(); CloseScaffold(); CloseOutskirts();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -352,6 +352,7 @@ public partial class Campaign : Node3D
         [DGateTalk] = (null, (c, g) => c.DGateHold(g)),   // 12/31: the gate Aldric had nobody left for (CampaignDistrictGate.cs)
         [SickTalk] = (null, (c, g) => c.SickNight(g)),   // 12/31: the infected street and Hessa's last duel (CampaignInfected.cs)
         [DoorTalk] = ((c, g) => c.SealFight(g), (c, g) => c.SealBreaks(g)),   // 12/31: the plaza door (CampaignPlazaDoor.cs)
+        [OvertimeTalk] = ((c, g) => c.OvertimeOpens(g), (c, g) => c.OvertimeRide(g)),   // 12/31: the outskirts road on the hover bike (CampaignOvertime.cs)
         ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
         ["a5_cassius"] = ((c, g) => c.CassiusApproach(g), (c, g) => c.CassiusFight(g)),
         ["after_job_cell"] = (null, (c, g) => c.AfterCell(g)),   // 12/13 After chapter (CampaignAfter.cs)
@@ -418,6 +419,7 @@ public partial class Campaign : Node3D
                 if ((Sliced(route) || Remiris.Debugging.FightBot.Active != null) && QuestLog.All.TryGetValue(q, out var behind)) Remiris.Skills.SoulProgress.GrantQuest(q, Remiris.Systems.QuestRewards.XpFor(behind));   // 12/30: what those quests would have taught, or the later fights meet a level 1 soul
             }
         }
+        if (startAt == OvertimeQuest) foreach (var pr in StoryDraft.Priests.Where(x => x.Id != "cassius")) StoryFlags.Set(FlagPriestDead + pr.Id);   // 12/31: a jump to the ride is a run where it is due
         foreach (var e in Remiris.Systems.QuestCampaign.Start(route)) GD.PushWarning("[quest campaign] " + e);
         StoryFeeds.Hook();
         if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
@@ -504,6 +506,7 @@ public partial class Campaign : Node3D
                 if (await AdvanceFestival(g)) { guard--; continue; }   // pad play 12/16: a frame of the player walking the course is not a stuck loop (4000 frames threw a person out at about 67 s)
             }
             else if (FestivalLevel != null) CloseFestival();
+            if (quest == OvertimeQuest && !OvertimeDue() && !StoryFlags.Has("scene." + OvertimeTalk)) { QuestLog.Leave(quest); Remiris.Systems.QuestCampaign.Poke(); continue; }   // 12/31: a priest still lives, so Cassius has no need to walk out there himself
             await EnterSliceRooms(g, quest);
             if (!Alive(g)) break;
             if (HubDue(route)) OpenRingHub();   // design audit 12/16: back from Pyre on the plaza, the Ring is a hub

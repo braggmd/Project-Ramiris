@@ -1,8 +1,17 @@
 {
   // [DRAFT - Claude] Overtime. Rhen on the bike line.
+  // 12/31 [DRAFT - Claude]: when every other priest is dead there are no wagons: Cassius walks the outskirts himself (World Frame III item 25).
   "id": "a4_overtime",
   "draft": true,
   "start": "ride",
+  "start_alts": [
+    {
+      "need": [
+        "overtime.walk"
+      ],
+      "start": "walk"
+    }
+  ],
   "nodes": [
     {
       "id": "ride",
@@ -15,6 +24,44 @@
           "set": [
             "overtime"
           ]
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "who": "Rhen Windmane",
+      "line": "He's out past the last milestone, on foot, and the lights go out behind him as he walks. There's nobody left to do it for him, so he's using his own hands. That road still has two farms and a village on it. The mechanic's skiff is the only thing in the city that can catch him.",
+      "options": [
+        {
+          "text": "Then we ride. Show me the road.",
+          "goto": "go",
+          "set": [
+            "overtime"
+          ],
+          "tone": "hard",
+          "short": "Ride"
+        },
+        {
+          "text": "What do I need to know about the skiff?",
+          "goto": "how",
+          "tone": "investigate",
+          "short": "Ask about the skiff"
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "who": "Rhen Windmane",
+      "line": "She flies on a road and sulks in a field. She'll hop a low wall if you kick her. And she doesn't care about water. His hounds do.",
+      "options": [
+        {
+          "text": "Good enough. Ride.",
+          "goto": "go",
+          "set": [
+            "overtime"
+          ],
+          "tone": "hard",
+          "short": "Ride"
         }
       ]
     },

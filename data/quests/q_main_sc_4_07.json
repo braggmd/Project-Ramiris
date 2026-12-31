@@ -4,7 +4,8 @@
   "draft": true,
   "kind": "main",
   "title": "Overtime",
-  // story lane 12/10: the ride is won or lost (OvertimeKit plays a4_overtime, then one of the two).
+  // story lane 12/10: the ride is won or lost (a4_overtime, then one of the two).
+  // 12/31: ridden on the outskirts road (Levels/OutskirtsRace.cs); passed over while any priest but Cassius lives.
   "acts": [
     "4"
   ],
@@ -20,6 +21,7 @@
       "id": "scene",
       "goal": "Only if every priest but Cassius is dead. He reaches for souls where death counts",
       "done": [
+        "scene:a4_overtime",
         "scene:a4_overtime_won|scene:a4_overtime_lost"
       ]
     }

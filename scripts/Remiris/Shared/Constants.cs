@@ -1510,6 +1510,24 @@ public static class Constants
     // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
     public const float GlimpseVeil = 8f, GlimpseSeconds = 6f, GlimpseHand = 3.2f, GlimpseSit = 0.4f;   // s to wait for the loading cover at most; s the shot lasts; s until he lets the hand sink; m the hips sink onto the stone
 
+    // 12/31: the hover bike (Levels/HoverBike.cs), all PROTOTYPE
+    public const float BikeTop = 30f, BikeField = 21f, BikeAccel = 11f, BikeBrake = 27f, BikeCoast = 5f, BikeDrag = 13f, BikeBack = 5f;   // m/s on a road, m/s in a field; m/s2 under power, braking, let go, over what the ground holds; m/s backward
+    public const float BikeTurn = 1.75f, BikeGrip = 4.6f, BikeGlance = 0.6f;          // rad/s; how fast the way it goes follows the nose; how square a touch may be and still slide
+    public const float BikeHover = 0.5f, BikeSeat = -0.1f, BikeKick = 7.4f, BikeFall = 18f, BikeKickRest = 1.1f, BikeSnag = 6f;   // m off the ground; m the rider sits higher; m/s up; m/s2; s; m/s with something round the keel
+    public const float BikeReach = 2.6f, BikeOffAt = 7f, BikeLookHold = 0.9f, BikeLookBack = 3.2f;   // m to get on; m/s and under to get off; s a look aside is left alone; how fast the view comes back
+    // 12/31: Overtime on the outskirts road (Levels/OutskirtsRace.cs), all PROTOTYPE
+    public static readonly float[] OtTime = { 38f, 42f, 46f };                         // s until a farm's last window goes dark
+    public const float OtPace = 26.5f, OtWake = 48f, OtLose = 75f, OtLetGo = 6f;      // m/s of a Skirler flat out; m it hears the bike; m behind that it gives up; m/s of the bike below which they fight on foot
+    public const float OtTell = 0.65f, OtAir = 0.42f, OtRest = 3.4f, OtLean = 1.7f, OtLands = 1.7f, OtMiss = 3.2f, OtDown = 3.5f, OtSlip = 4f;   // s it crouches, s in the air, s between; m that leaning on it takes; m that a spring reaches; s down after a miss, a knock, the ice
+    public const float OtSpringHurt = 9f, OtGripKeep = 0.5f, OtBlow = 0.8f, OtSkirler = 0.6f, OtBinder = 0.5f;   // health; share of speed kept; x their blows; x their health
+    public const float OtRamAt = 13f, OtRamFull = 24f, OtRamKeep = 0.82f, OtRamHurt = 0.55f, OtBumpHurts = 14f, OtBumpHurt = 6f;   // m/s to knock anyone down; m/s that breaks a full ward; share of speed kept; share of their health; m/s from which a wall hurts, and how much
+    public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
+    public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
+    public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
+    public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
+    public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
+    public const float OtSpinRest = 4.2f, OtStrand = 5f, OtSnag = 1f, OtSnagHurt = 3f, OtIce = 14f, OtAhead = 8f;   // s between lines; s one stays; s it holds; health; s the river stays frozen; s for a player who remembers the road
+
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs), all PROTOTYPE
     public const float ScafBlow = 0.85f, ScafWarden = 0.85f, ScafSee = 10f, ScafHeels = 7f, ScafDaze = 4f;            // x their blows; x the Warden's health; m a thrall sees on the floor; m from the door nobody awake may be; s dazed
     public const float ScafFall = 0.5f, ScafCrush = 0.8f, ScafFallLead = 0.35f, ScafCrushLead = 0.5f, ScafSelfOn = 16f, ScafSelfUnder = 34f;   // share of health for whoever was on a deck and under it, and for a Warden; health it costs the player

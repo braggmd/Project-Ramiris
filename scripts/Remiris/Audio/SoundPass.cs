@@ -54,6 +54,7 @@ public static class SoundPass
         Add("step_land", new(Wave.Sine, 110, 45, 0.3f, -18f, 0.002f, 14f, NoiseMix: 0.4f, Note: "landing from a jump or a drop"));
         Add("stone_defeat", new(Wave.Noise, 0, 0, 1.8f, -8f, 0.05f, 2f, Note: "the body turns to stone (Oriid 12/06)"));
         Add("stone_crack", new(Wave.Noise, 0, 0, 0.35f, -9f, 0.0f, 9f, Note: "a struck crystal, a cut line, a lashing that goes (12/31)"));
+        Add("hover_start", new(Wave.Sine, 60, 190, 0.7f, -14f, 0.05f, 2.5f, NoiseMix: 0.2f, Note: "the hover bike lifts off (12/31)"));
         Add("stone_recover", new(Wave.Noise, 0, 0, 1.4f, -12f, 0.0f, 3f, Note: "the stone shell cracks away: flesh again"));
     }
 
