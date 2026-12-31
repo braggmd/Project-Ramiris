@@ -243,6 +243,8 @@ public partial class CoreLoopTest
             var stray = DirAccess.GetFilesAt("res://audio/sfx/takes").Select(f => f.Replace(".import", "")).Where(f => f.EndsWith(".ogg")).Distinct().Where(f => { string b = f[..f.LastIndexOf('_')]; int k = int.Parse(f[(b.Length + 1)..^4]); return !AudioCatalog.Tones.ContainsKey(b) || AudioHooks.Takes(b).Length < k; }).ToList();
             Check(few.Count == 0 && twice == 0 && stray.Count == 0, "Sound feel: footsteps, blows and guards have four or more recorded takes, the same take never plays twice running, and every take file is in use",
                 $"too few [{string.Join(",", few)}] twice {twice} stray [{string.Join(",", stray)}]", T);
+            var tells = Remiris.AI.BeastTribe.TellSounds.Values.Concat(Remiris.AI.FaunaFight.TellSounds.Values).Where(k => !AudioCatalog.Tones.ContainsKey(k)).ToList();
+            Check(tells.Count == 0, "Sound feel: every beast's warning can be heard (most had no sound)", string.Join(",", tells), T);
             string root = ProjectSettings.GlobalizePath("res://scripts/Remiris");
             if (System.IO.Directory.Exists(root))
             {

@@ -151,6 +151,7 @@ player_posture_break,file,Blows and guards,0.40,2,placeholder,
 polarity_select,file,Menus and buttons,0.05,4,placeholder,
 posture_break,recording,Blows and guards,0.80,7,real,a posture bar breaks (synth stand-in until the WAV loader)
 posture_hit,recording,Blows and guards,0.30,3,real,
+rimeback_antler_rattle,recording,Story and the rest,0.70,2,real,
 rock_impact,recording,Things breaking,0.45,12,real,clack - a 10 m noise
 rock_throw,file,Things breaking,0.25,2,part,whoosh
 rx_black_ice,file,Powers,0.60,0,placeholder,
@@ -203,6 +204,7 @@ step_snow,recording,Footsteps,0.35,1,real,
 step_stone,recording,Footsteps,0.25,2,real,
 step_water,file,Footsteps,0.22,2,placeholder,
 step_wood,recording,Footsteps,0.30,1,real,
+stiltwing_beak_clack,recording,Story and the rest,0.35,2,real,
 sting_chase,tone,Story and the rest,0.60,5,placeholder,threat: a chase starts
 sting_search,tone,Story and the rest,0.70,0,placeholder,threat: a Thrall starts searching
 sting_seen,tone,Story and the rest,0.35,0,placeholder,threat: a Thrall SAW the kid

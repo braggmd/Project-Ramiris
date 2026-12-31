@@ -42,9 +42,11 @@ RECIPES = {
     "ui_codex_new": (1, .45, [R("bookFlip2")]), "save_done": (1, .55, [R("bookPlace1"), U("confirmation_002", -5, 1, .06)]),
     "bell_toll": (2, 3.2, [I("impactBell_heavy", 0, .36), I("impactBell_heavy", -8, .18)]), "hit_light": (5, .22, [I("impactPunch_medium", 0, 1.2)]), "knock_wood": (3, .3, [I("impactWood_light")]),
     "door_knock": (3, .75, [I("impactWood_medium"), I("impactWood_medium", -1, 1.03, .19), I("impactWood_medium", -2, .98, .38)]),
+    "stiltwing_beak_clack": (3, .35, [I("impactWood_light", 0, 1.7), I("impactWood_light", -1, 1.8, .11)]),
+    "rimeback_antler_rattle": (2, .7, [I("impactWood_light", 0, 1.3), I("impactWood_light", -2, 1.4, .1), I("impactWood_light", -1, 1.25, .19), I("impactWood_light", -3, 1.45, .3), I("impactWood_light", -2, 1.3, .41)]),
     "smith_hammer": (1, 1.0, [I("impactMetal_heavy"), I("impactBell_heavy", -9, 1.3), ([IMP + "impactMetal_heavy_001"], -1, 1.0, .32), ([IMP + "impactMetal_heavy_002"], 0, .97, .64)]),
 }
-NEW = {"deflect": -12.5, "equip": -16.5, "hulk_step": -10.0, "bell_toll": -9.0, "door_knock": -12.0, "knock_wood": -13.0, "hit_light": -12.0}   # no file before: a loudness like its neighbours'
+NEW = {"deflect": -12.5, "equip": -16.5, "hulk_step": -10.0, "bell_toll": -9.0, "door_knock": -12.0, "knock_wood": -13.0, "hit_light": -12.0, "stiltwing_beak_clack": -11.0, "rimeback_antler_rattle": -11.0}   # no file before: a loudness like its neighbours'
 
 
 def decode(data=None, path=None):

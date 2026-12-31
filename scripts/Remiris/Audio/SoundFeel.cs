@@ -35,6 +35,17 @@ public static class SoundFeel
         Add("knock_wood", new(Wave.Noise, 0, 0, 0.2f, -15f, 0.001f, 20f, Positional: true, Note: "a load bumps a wooden wall"));
         Add("hit_light", new(Wave.Sine, 200, 90, 0.18f, -14f, 0.001f, 14f, NoiseMix: 0.4f, Positional: true, Note: "townsfolk trade blows"));
         Add("fire_burst", new(Wave.Noise, 0, 0, 0.9f, -11f, 0.02f, 4f, Positional: true, Note: "a basket of pitch catches at once"));
+        // 12/31: the beasts' warnings (BeastTribes.TellSound) had no entry either: a tell nobody could hear
+        Add("hollowhorn_hoof_drag", new(Wave.Noise, 0, 0, 0.5f, -10f, 0.05f, 4f, Positional: true, Note: "a hoof drags over stone before the charge"));
+        Add("stiltwing_beak_clack", new(Wave.Noise, 0, 0, 0.35f, -10f, 0.001f, 14f, Positional: true, Note: "a beak clacks twice before the strike down"));
+        Add("rimeback_antler_rattle", new(Wave.Noise, 0, 0, 0.7f, -10f, 0.001f, 8f, Positional: true, Note: "antlers rattle before the spines"));
+        Add("brinejaw_jaw_hiss", new(Wave.Noise, 0, 0, 0.6f, -12f, 0.12f, 3f, Positional: true, Note: "a hiss as the jaw comes loose"));
+        Add("reef_warden_rear", new(Wave.Noise, 0, 0, 0.7f, -10f, 0.1f, 4f, Positional: true, Note: "a reef warden rears before the slam"));
+        Add("azure_drake_shriek", new(Wave.Saw, 1500, 900, 0.7f, -12f, 0.03f, 3f, NoiseMix: 0.3f, Positional: true, Note: "a drake shrieks before it dives"));
+        Add("siren_song_start", new(Wave.Sine, 520, 780, 1.1f, -12f, 0.2f, 1.5f, Positional: true, Note: "a siren draws breath and starts to sing"));
+        Add("behemoth_gape", new(Wave.Sine, 90, 55, 0.8f, -9f, 0.1f, 3f, NoiseMix: 0.35f, Positional: true, Note: "a behemoth opens its mouth"));
+        Add("veil_phantom_spread", new(Wave.Noise, 0, 0, 0.6f, -12f, 0.2f, 3f, Positional: true, Note: "a phantom spreads its veil"));
+        Add("barnacle_claw_open", new(Wave.Square, 240, 180, 0.3f, -13f, 0.001f, 10f, NoiseMix: 0.5f, Positional: true, Note: "a claw opens"));
         Add("ui_buy", new(Wave.Sine, 1200, 1500, 0.2f, -19f, 0.0f, 12f, NoiseMix: 0.1f, Note: "shop: bought (coins)", Bus: "Interface"));
         Add("ui_sell", new(Wave.Sine, 1400, 1100, 0.2f, -19f, 0.0f, 12f, NoiseMix: 0.1f, Note: "shop: sold", Bus: "Interface"));
         Add("ui_codex_new", new(Wave.Sine, 700, 1050, 0.3f, -20f, 0.01f, 8f, Note: "a new Field Note", Bus: "Interface"));

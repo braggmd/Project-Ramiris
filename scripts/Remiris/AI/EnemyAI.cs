@@ -1179,7 +1179,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             var ex = new Godot.Collections.Array<Rid> { GetRid() };
             if (tbody != null) ex.Add(tbody.GetRid());
-            foreach (var other in GetCollisionExceptions()) ex.Add(other.GetRid());   // 12/31: what it can't bump into is no wall to go round (the fifth cart's own men)
+            foreach (var other in _passes) if (IsInstanceValid(other)) ex.Add(other.GetRid());   // 12/31: what it can't bump into is no wall to go round (the fifth cart's own men)
             _feel ??= new PhysicsRayQueryParameters3D();
             _feel.Exclude = ex; _feelFor = tbody;
         }
@@ -1199,6 +1199,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     }
 
     PhysicsRayQueryParameters3D _feel; CollisionObject3D _feelFor;
+    /// <summary>12/31: the bodies this one passes through, kept here. Godot's own list keeps the freed ones: asking it then logs an error, returns a null and threw
+    /// out of the foe's whole turn, every tick, so the comrades of a fallen man stood frozen (the plaza door, the drill yard, the fifth cart).</summary>
+    readonly System.Collections.Generic.List<PhysicsBody3D> _passes = new();
+    public new void AddCollisionExceptionWith(Node body) { base.AddCollisionExceptionWith(body); if (body is PhysicsBody3D b && !_passes.Contains(b)) _passes.Add(b); _feel = null; }
+    public new void RemoveCollisionExceptionWith(Node body) { base.RemoveCollisionExceptionWith(body); if (body is PhysicsBody3D b) _passes.Remove(b); _feel = null; }
 
     // ---- v9 AI r10: navigation mesh paths (AiNav)
     Vector3[] _navPath = System.Array.Empty<Vector3>(); int _navI; Vector3 _navGoal; float _navT;
