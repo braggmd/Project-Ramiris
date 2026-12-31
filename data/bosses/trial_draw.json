@@ -6,7 +6,7 @@
   "name": "The Strung Warden-king",
   "kind": "trial",
   "body": "thrall_warden",
-  "health": 3000,
+  "health": 2600,
   "tier": 3,
   "startWard": "Gravitational",
   "reformMax": 4,
@@ -61,7 +61,7 @@
         "windup": 0.8,
         "active": 0.4,
         "recover": 0.9,
-        "damage": 22,
+        "damage": 17,
         "range": 10,
         "tell": {
           "sight": "the strings over him go taut",
@@ -79,7 +79,7 @@
         "windup": 0.9,
         "active": 0.3,
         "recover": 1.0,
-        "damage": 26,
+        "damage": 21,
         "range": 3.2,
         "tell": {
           "sight": "his arms rise, strings slack",

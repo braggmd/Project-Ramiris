@@ -106,6 +106,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public float StateTime { get; private set; }
     /// <summary>v9 round 5: the length of the windup now running (the animation driver lines the clip's hit up with it).</summary>
     public float WindupLen { get; private set; }
+    /// <summary>Seconds of the windup still to run (0 outside one).</summary>
+    public float WindupLeft => State == AiState.Windup ? Mathf.Max(0f, _t) : 0f;
     public string LastReaction { get; private set; } = "";
     public Vector3 Forward => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
     public Vector3 Eye => GlobalPosition + Vector3.Up * (Def.Height * 0.85f);
@@ -573,7 +575,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f * Morale.Of(this).AttackSpacing; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host) * Remiris.Core.CombatAssists.LeadMult; Windups++; WindupLen = _t;   // v9 combat: per-family moves
+                LeapReset();
+                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host) * Remiris.Core.CombatAssists.LeadMult; _t += LandApart(_t); Windups++; WindupLen = _t;   // v9 combat: per-family moves
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell", GlobalPosition);
                 break;
@@ -805,7 +808,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     break;
                 }
             case AiState.Windup:
-                FaceTo(Target.Body.GlobalPosition, d);
+                if (!LeapTick()) FaceTo(Target.Body.GlobalPosition, d);   // 12/31: committed to its line (EnemyAILeap.cs)
                 _t -= d * SpeedFactor;   // a rampaging Hulk still telegraphs at the readable pace
                 if (_t <= 0f) Enter(AiState.Strike);
                 break;
@@ -945,7 +948,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));
-        if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Id == "spine_rattle" ? 181f : CurMove?.Peril == Peril.Sweep ? 80f : 50f))   // the Rimeback's antlers sweep all round
+        if (to.Length() <= TouchNow + 0.6f && OnLine(to) && ang <= (CurMove?.Id == "spine_rattle" ? 181f : CurMove?.Peril == Peril.Sweep ? 80f : CurMove?.Peril == Peril.Thrust ? Constants.FoeThrustCone : 50f))   // the Rimeback's antlers sweep all round
         {
             Hits++;
             float dmg = Def.AttackDamage * BlowScale * PartDamageMult * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
