@@ -57,6 +57,8 @@ public sealed class BossData
     /// tier 3); the story flag set when the fight locks ("withdrawFlag", else hunt.&lt;id&gt;.withdrew).</summary>
     public bool Puppet, WeaveCrush; public string WithdrawFlag = "";
     public readonly Dictionary<string, (string Foe, int Count)> Summons = new();
+    /// <summary>12/31: how many answer a call when two play ("countTwo"), where that is more than the usual number.</summary>
+    public readonly Dictionary<string, int> SummonsTwo = new();
     /// <summary>v9 combat round 3: a fight move's peril ("peril": thrust / sweep / grab), answered like a foe's (EnemyMoves.cs);
     /// the Linesman's posts and water channels belong to the level's arena (Levels/LinesmanFight.cs).</summary>
     public readonly Dictionary<string, Remiris.AI.Peril> Perils = new();
@@ -146,7 +148,7 @@ public sealed class BossData
         if (f.TryGetProperty("parryReel", out var prl) && prl.ValueKind == JsonValueKind.Object) { b.ParryReelCount = (int)F(prl, "count"); b.ParryReelSeconds = F(prl, "seconds"); }
         if (f.TryGetProperty("parryReelMoves", out var prm) && prm.ValueKind == JsonValueKind.Array) foreach (var x in prm.EnumerateArray()) b.ParryReelMoves.Add(x.GetString());
         foreach (var m in f.TryGetProperty("moves", out var sm) && sm.ValueKind == JsonValueKind.Array ? sm.EnumerateArray() : default)
-            if (S(m, "summon") is { Length: > 0 } foe) b.Summons[S(m, "id")] = (foe, System.Math.Max(1, (int)F(m, "count", 1f)));
+            if (S(m, "summon") is { Length: > 0 } foe) { b.Summons[S(m, "id")] = (foe, System.Math.Max(1, (int)F(m, "count", 1f))); if ((int)F(m, "countTwo", 0f) is > 0 and var two) b.SummonsTwo[S(m, "id")] = two; }
         b.Puppet = f.TryGetProperty("puppet", out var pu) && pu.ValueKind == JsonValueKind.True;
         b.WeaveCrush = f.TryGetProperty("weaveCrush", out var wc) && wc.ValueKind == JsonValueKind.True;
         b.MantleReel = F(f, "mantleReel"); b.GuardRegen = F(f, "guardRegen", 1f);

@@ -97,7 +97,8 @@
         "does": "A Binder answers her book",
         "defend": "break it before it binds",
         "summon": "binder",
-        "count": 1
+        "count": 1,
+        "countTwo": 2
       },
       {
         "id": "hostage_bind",
