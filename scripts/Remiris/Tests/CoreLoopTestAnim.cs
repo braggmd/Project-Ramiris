@@ -42,7 +42,7 @@ public partial class CoreLoopTest
             c.Target = P; c.ForceMoveId = move; c.Enter(AiState.Windup);
             await Frames(2);
             var clip = CombatAnim.Get(drv.Playing);
-            float at = clip == null ? -1f : clip.Hit / drv.Speed;
+            float at = clip == null ? -1f : (clip.Hit + Constants.FoeSwingThrough) / drv.Speed;   // 12/31: the arm is through a moment after the marked hit
             float ours = c.WindupLen;
             c.Enter(AiState.Recover); await Frames(40);
             return (drv.Playing, at, ours);
@@ -53,7 +53,7 @@ public partial class CoreLoopTest
         var (w3, h3, o3) = await Windup("slash");
         CombatAssists.TellLead = 0;
         Check(w1 == "EN_cultist_windup" && w2 == "EN_cultist_perilous" && Mathf.Abs(h1 - o1) < 0.017f && Mathf.Abs(h2 - o2) < 0.017f && Mathf.Abs(h3 - o3) < 0.017f,
-            "anim A foe's windup clip (perilous for a perilous move) plays at the speed that puts its hit on our windup end, tell lead included",
+            "anim A foe's windup clip (perilous for a perilous move) plays at the speed that brings its arm through on our windup end, tell lead included",
             $"{w1} {h1:0.00}/{o1:0.00}  {w2} {h2:0.00}/{o2:0.00}  lead {h3:0.00}/{o3:0.00}", "anim");
 
         // broken: stretched to the reel; a crushing blow plays the finisher
