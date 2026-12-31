@@ -7,7 +7,21 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "He's alive. He's shaking. ...Good. Let him shake. I want him awake for this."
+      "line": "He's alive. He's shaking. ...Good. Let him shake. I want him awake for this.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_pq_saiya.kept_whole"
+          ],
+          "line": "Not a scratch on him. He went straight back to checking the valves, did you see that? He's shaking. ...Good. Let him shake. I want him awake for this."
+        },
+        {
+          "need": [
+            "encounter.enc_pq_saiya.kept_hurt"
+          ],
+          "line": "He's alive. Barely. Hold that cloth there, harder. No, he doesn't get to die in the middle of a sentence. I want him awake for this."
+        }
+      ]
     }
   ],
   "need": [

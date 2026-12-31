@@ -1494,7 +1494,7 @@ public static class Constants
     public const int ChargeBlows = 4;                                                  // blows before that foe turns back to the player
     public const float ChargeBlowSmall = 11f, ChargeBlowBeast = 16f, ChargeBlowHulk = 20f;   // what one blow takes
     public const float ChargePace = 0.9f, ChargeStay = 6f;                             // times its chase speed; s they stay in sight once it is won
-    public const int ChargeWhole = 70, ChargeTrust = 4;                                // % left that counts as whole; trust it earns with a companion
+    public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
     // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once

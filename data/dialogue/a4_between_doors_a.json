@@ -32,7 +32,21 @@
     {
       "id": "go",
       "who": "Bell-keeper",
-      "line": "Come back and tell the city it was worth it."
+      "line": "Come back and tell the city it was worth it.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_4_04.kept_whole"
+          ],
+          "line": "Come back and tell the city it was worth it. Start with the street by the drains. They all lived. They'll listen to you."
+        },
+        {
+          "need": [
+            "encounter.enc_4_04.kept_hurt"
+          ],
+          "line": "Come back and tell the city it was worth it. Leave the street by the drains for last. There's nobody there to tell until somebody wakes them."
+        }
+      ]
     }
   ]
 }

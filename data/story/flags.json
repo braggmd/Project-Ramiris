@@ -537,7 +537,7 @@
    "prefix": "ws.encounter.",
    "type": "value",
    "setBy": "Story/Encounters.cs",
-   "note": "ws.encounter.<enc id>.tries, ws.encounter.wins, ws.encounter.<enc id>.kept (protect share 0-100)"
+   "note": "ws.encounter.<enc id>.tries, ws.encounter.wins, ws.encounter.<enc id>.kept (protect share 0-100); encounter.<enc id>.kept_whole/.kept_hurt/.kept_lost read by later talks"
   },
   {
    "prefix": "warden.",

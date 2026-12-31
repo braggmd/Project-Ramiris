@@ -9,7 +9,21 @@
       "id": "l1",
       "who": "Narration",
       "line": "The foal sniffs your hand, and a small blue spark jumps between you.",
-      "next": "l1_s2"
+      "next": "l1_s2",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rc_foal.kept_whole"
+          ],
+          "line": "The foal trots straight at you without a scratch on her, sniffs your hand, and a small blue spark jumps between you."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rc_foal.kept_hurt"
+          ],
+          "line": "The foal limps over with one side torn from the Hollowhorns and leans on you to stay up. A small blue spark jumps between you."
+        }
+      ]
     },
     {
       "id": "l1_s2",

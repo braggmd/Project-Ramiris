@@ -1064,6 +1064,15 @@
    "step": "turn"
   },
   {
+   "talk": "qd_hessa_captives",
+   "group": "sq_lumen_rite",
+   "at": "lumen_ring",
+   "dx": -22.5,
+   "dz": 13.0,
+   "who": "Freed captive",
+   "when": ""
+  },
+  {
    "talk": "fl_tappers_door",
    "group": "fac_tappers",
    "at": "dustveil",

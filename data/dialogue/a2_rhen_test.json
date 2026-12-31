@@ -58,6 +58,20 @@
           "tone": "hard",
           "short": "The Clans get nothing"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_2_07.kept_whole"
+          ],
+          "line": "Both windstriders came through that without a mark on them, and the whole camp has heard it from me twice. So I'll ask you before I ask anyone else. The city wants our grass for its winter herds. What do the Clans get, and don't tell me a letter."
+        },
+        {
+          "need": [
+            "encounter.enc_2_07.kept_hurt"
+          ],
+          "line": "We buried what the Hunters left of the windstriders this morning. I don't say it to shame you. I say it so you know what a herd is worth here. The city wants our grass for its winter herds. What do the Clans get, and don't tell me a letter."
+        }
       ]
     },
     {

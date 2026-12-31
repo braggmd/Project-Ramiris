@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] 12/30: the people Hessa's packs took (enc_3_10), home in the Ring. How many came home is up to the fight.
+  "id": "qd_hessa_captives",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Freed captive",
+      "line": "You're the one from the packs' ground. Some of us walked home. Some of us were carried. I keep going back over who stood where, as if I could move them.",
+      "options": [
+        {
+          "text": "Hessa took you to get at me. I'm sorry.",
+          "goto": "sorry",
+          "tone": "kind",
+          "short": "I'm sorry"
+        },
+        {
+          "text": "What did Hessa want with you?",
+          "goto": "want",
+          "tone": "investigate",
+          "short": "What did she want?"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_3_10.kept_whole"
+          ],
+          "line": "You're the one from the packs' ground. We all came home, did they tell you? All of us. My neighbour has started setting your place at the table, and you don't even know where we live."
+        },
+        {
+          "need": [
+            "encounter.enc_3_10.kept_hurt"
+          ],
+          "line": "You're the one from the packs' ground. They stood the others in the square till the thaw takes the stone off them. I bring a chair and sit with mine. Sit, if you like. You were the last face they saw that wasn't hers."
+        }
+      ]
+    },
+    {
+      "id": "sorry",
+      "who": "Freed captive",
+      "line": "She said so. She said it as if it was a compliment to you. I'd rather be angry at her, if it's all the same."
+    },
+    {
+      "id": "want",
+      "who": "Freed captive",
+      "line": "To count us. She walked up and down and asked each one what we'd do if you didn't come. Then she'd nod, as if she was taking down the answer."
+    }
+  ],
+  "need": [
+    "encounter.enc_3_10.won|encounter.enc_3_10.spared"
+  ]
+}

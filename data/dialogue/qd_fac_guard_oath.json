@@ -29,6 +29,20 @@
             "guard": 1
           }
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_faction_guard.kept_whole"
+          ],
+          "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down. Six wagons went out with you, and six came in. You brought the fence in too. Take the knife. Cut your name into the roll."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_faction_guard.kept_hurt"
+          ],
+          "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down. We're still fishing that caravan out of the ditch, and I'd still rather have had you there than not. You brought the fence in. Take the knife. Cut your name into the roll."
+        }
       ]
     },
     {

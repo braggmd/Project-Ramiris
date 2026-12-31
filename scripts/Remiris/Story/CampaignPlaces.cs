@@ -237,6 +237,7 @@ public partial class Campaign
             }
             Fighting = false; HuntAll = false;
             int shelves = IsInstanceValid(stage) && stage.Shelves != null ? stage.Shelves.Standing : -1;
+            int shelfCount = shelves >= 0 ? stage.Shelves.Shelves.Count : 0;
             bool won = Alive(g) && !_died && (skipped || IsInstanceValid(stage) && stage.Outcome != "lost");
             if (IsInstanceValid(stage))
             {   // a wave that came in on the fight's last tick is the campaign's to clear too (it stayed for the retry)
@@ -249,7 +250,7 @@ public partial class Campaign
             Stage = null;
             if (watch) ClearMarkers();
             if (won && slipped) { SlippedPast++; _kid.Post(StoryDraft.WatchSlipped); }
-            if (won && shelves >= 0) ShelvesPay(shelves);
+            if (won && shelves >= 0) { ShelvesPay(shelves); Charges.Remember(d.Id, shelves * 100 / Mathf.Max(1, shelfCount), shelves == 0); }
             if (won) { StagedFights++; LastStagedFight = d.Id; BossWon(); break; }
             if (!Alive(g)) break;
             await Retry(g, start);

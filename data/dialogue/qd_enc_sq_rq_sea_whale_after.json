@@ -7,7 +7,21 @@
     {
       "id": "n0",
       "who": "Stormcaller",
-      "line": "The water's rising. They won't come back while it's deep. Now, about floating her..."
+      "line": "The water's rising. They won't come back while it's deep. Now, about floating her...",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rq_sea_whale.kept_whole"
+          ],
+          "line": "The water's rising. Not one bite in her, and she's twice the size of my boat. Nobody at home will believe that. Now, about floating her..."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rq_sea_whale.kept_hurt"
+          ],
+          "line": "The water's rising, and there's too much red in it. She's still breathing. If she's going, she should go from the sky and not from here. Now, about floating her..."
+        }
+      ]
     }
   ],
   "need": [

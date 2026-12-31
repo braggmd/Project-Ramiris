@@ -105,6 +105,24 @@ public partial class CoreLoopTest
                 Check(none == null && some != null && plain && healed, "charges a choice that leaves nobody to save leaves them out, and one that adds somebody brings them in", $"burned={(none == null ? "none" : "there")} cleansed={some != null} plain={plain} healed={healed}", "charges");
                 WorldState.Set("infected", ""); await Done();
             }
+            // ---- later talks remember: every fight that names somebody has a line for each way it went, and says it
+            {
+                var silent = new List<string>(); int lines = 0;
+                var talks = Dialogue.Ids().Select(id => Dialogue.Load(id, new List<string>())).Where(t => t != null).ToList();
+                foreach (var d in Encounters.All.Values)
+                {
+                    if (d.Protect.Length == 0 && !d.Variants.Any(v => v.Protect.Length > 0)) continue;
+                    string w = $"encounter.{d.Id}.kept_whole", h = $"encounter.{d.Id}.kept_hurt";
+                    var node = talks.SelectMany(t => t.Nodes.Values).FirstOrDefault(n => n.Alts.Any(a => a.Need.Contains(w)) && n.Alts.Any(a => a.Need.Contains(h)));
+                    if (node == null) { silent.Add(d.Id); continue; }
+                    var said = new HashSet<string>();
+                    foreach (int kept in new[] { 100, 55, 0 }) { Charges.Remember(d.Id, kept, kept == 0); said.Add(Dialogue.LineNow(node)); }
+                    if (said.Count != 3) silent.Add(d.Id + ":" + node.Id);
+                    lines++;
+                    foreach (var f in new[] { "whole", "hurt", "lost" }) StoryFlags.Clear($"encounter.{d.Id}.kept_{f}");
+                }
+                Check(silent.Count == 0 && lines >= 27, "charges every fight that names somebody is remembered later: one line for whole, one for badly hurt, one between", $"lines={lines} silent=[{string.Join(", ", silent)}]", "charges");
+            }
             // ---- the two fights the scouts' road had hidden
             {
                 Encounters.Reset(); if (!QuestLog.Loaded) QuestLog.Load(new List<string>());

@@ -22,6 +22,20 @@
             "quest.faction_grove_wardens.oath"
           ]
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_faction_grove_wardens.kept_whole"
+          ],
+          "line": "The Wardens have kept this for a long time. My carrier says nobody on that road got within a blade's length of her. Now you've heard it too. That makes you one of us, whether you swear or not."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_faction_grove_wardens.kept_hurt"
+          ],
+          "line": "The Wardens have kept this for a long time. My carrier paid to bring you the last of it, and she still says your name kindly. Now you've heard it too. That makes you one of us, whether you swear or not."
+        }
       ]
     },
     {

@@ -39,6 +39,20 @@
           ],
           "road": "iron"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_rf_sq_left.kept_whole"
+          ],
+          "line": "We went down so the stores would last. Every mark we earned came back up this mountain. And this one stood in the mill yard till every one of us was out. Ask your Elders who they'd rather have at the gate."
+        },
+        {
+          "need": [
+            "encounter.enc_rf_sq_left.kept_hurt"
+          ],
+          "line": "We went down so the stores would last. Every mark we earned came back up this mountain. We left two of ours standing in that yard, gone to stone. Leave us out here and you'll have more."
+        }
       ]
     },
     {

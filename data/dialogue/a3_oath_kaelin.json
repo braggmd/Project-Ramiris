@@ -60,7 +60,21 @@
     {
       "id": "sworn",
       "who": "Kaelin Windreed",
-      "line": "I'll keep the sound of you saying that. It's how I keep things. ...It rings clean. I'd hoped it would."
+      "line": "I'll keep the sound of you saying that. It's how I keep things. ...It rings clean. I'd hoped it would.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_3_03.kept_whole"
+          ],
+          "line": "I'll keep the sound of you saying that. I'll put it next to the grove, when the birds came down and I never lost my place, because you were there. ...It rings clean. I'd hoped it would."
+        },
+        {
+          "need": [
+            "encounter.enc_3_03.kept_hurt"
+          ],
+          "line": "I'll keep the sound of you saying that. I still can't hear the end of the memory from the grove. There's only wings where it should be. So come sooner, next time. ...It rings clean. I'd hoped it would."
+        }
+      ]
     },
     {
       "id": "later",

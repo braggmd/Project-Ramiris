@@ -31,6 +31,20 @@
           ],
           "road": "iron"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_sq_ink_reading.kept_whole"
+          ],
+          "line": "The door isn't even scorched. The primer's still open at the page we left it. Twelve children went home and not one of them knows how close it was."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_sq_ink_reading.kept_hurt"
+          ],
+          "line": "The benches are gone, and most of the wall. I got the primer out under my coat. Twelve children went home smelling of smoke, and every one of them knows how close it was."
+        }
       ]
     },
     {

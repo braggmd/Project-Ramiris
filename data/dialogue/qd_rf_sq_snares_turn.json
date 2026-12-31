@@ -22,6 +22,20 @@
             "quest.rf_sq_snares.told"
           ]
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_rf_sq_snares.kept_whole"
+          ],
+          "line": "Not a mark on him. I've looked twice. You're human. I keep forgetting that. ...I'll try to keep forgetting it."
+        },
+        {
+          "need": [
+            "encounter.enc_rf_sq_snares.kept_hurt"
+          ],
+          "line": "He's hurt. He's home. I'll be angry about the first one when I've finished being glad about the second. You're human. I keep forgetting that."
+        }
       ]
     },
     {

@@ -33,7 +33,21 @@
     {
       "id": "why",
       "who": "Scholar",
-      "line": "Nobody knows. The page after it is blank. It's clean, as if he meant to come back and finish it."
+      "line": "Nobody knows. The page after it is blank. It's clean, as if he meant to come back and finish it.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_3_09.kept_whole"
+          ],
+          "line": "Nobody knows. The page after it is blank. It's clean, as if he meant to come back and finish it. An hour ago I'd have said we'd never find out. But the shelves are standing, so now I can look."
+        },
+        {
+          "need": [
+            "encounter.enc_3_09.kept_hurt"
+          ],
+          "line": "Nobody knows. The page after it is blank. There was a shelf of his letters that might have said. You can still smell it."
+        }
+      ]
     },
     {
       "id": "again",

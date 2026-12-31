@@ -296,9 +296,7 @@ public partial class Charges : Node3D
         if (_bar != null) _bar.Visible = false;
         if (!won) return;
         int kept = Kept;
-        WorldState.Set($"encounter.{_enc}.kept", kept);
-        StoryFlags.Clear($"encounter.{_enc}.kept_whole"); StoryFlags.Clear($"encounter.{_enc}.kept_lost");
-        if (kept >= Constants.ChargeWhole) StoryFlags.Set($"encounter.{_enc}.kept_whole"); else if (Lost) StoryFlags.Set($"encounter.{_enc}.kept_lost");
+        Remember(_enc, kept, Lost);
         GD.Print($"[charges] {_enc} {Of.Id} kept={kept} raids={Raids} driven={DrivenOff} blows={Blows}");
         if (kept >= Constants.ChargeWhole && !_road)
         {
@@ -310,6 +308,14 @@ public partial class Charges : Node3D
             foreach (var c in o.Look.GetChildren().OfType<Node3D>()) LivingBodies.Play(c, "idle");
         // the stage goes at once; the people it was about stay in sight a little longer
         if (GetParent() is { } st && st.GetParent() is { } world && world.IsInsideTree()) CallDeferred(nameof(StayOn), world);
+    }
+    /// <summary>What later talks read (tools/gen_charge_talks.py): how much was left, and whether it came through whole, badly or not at all.</summary>
+    public static void Remember(string enc, int kept, bool lost)
+    {
+        string f = $"encounter.{enc}.kept";
+        WorldState.Set(f, kept);
+        foreach (var (word, on) in new[] { ("whole", kept >= Constants.ChargeWhole), ("hurt", kept < Constants.ChargeHurt), ("lost", lost) })
+            if (on) StoryFlags.Set($"{f}_{word}"); else StoryFlags.Clear($"{f}_{word}");
     }
     void StayOn(Node world) { if (!IsInsideTree()) return; Reparent(world); _stay = Constants.ChargeStay; }
 
