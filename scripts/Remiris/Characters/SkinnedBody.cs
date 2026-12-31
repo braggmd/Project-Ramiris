@@ -404,7 +404,7 @@ public partial class SkinnedBody : Node3D
 
     (float tilt, float plant) Foot(int ul, int ll, int ft, int to)
     {
-        var shin = RigRot(ll);
+        var shin = Unit(RigRot(ll));   // 12/31: a long chain drifts off length one, and turning a vector with it then threw
         var ankle = RigPos(ft);
         // planted: ankle near its standing height (8 cm); lifted: let the foot hang a little toe-down
         float plant = Mathf.Clamp(1f - (ankle.Y - 0.08f) / 0.14f, 0f, 1f);

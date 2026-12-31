@@ -66,6 +66,20 @@
           "tone": "hard",
           "short": "Own every name"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_3_08_almoner.kept_whole"
+          ],
+          "line": "The fight is over. The people she held in front of her are standing with the others now, every one of them. What's left is the choice, and they are all waiting for you to make it."
+        },
+        {
+          "need": [
+            "encounter.enc_3_08_almoner.kept_hurt"
+          ],
+          "line": "The fight is over. Between the tables stand the ones she held in front of her, gone to stone with their hands still up. What's left is the choice, and everyone who can still move is waiting for you to make it."
+        }
       ]
     },
     {

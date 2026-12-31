@@ -141,6 +141,7 @@ public static class StoryDraft
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
         ["slice.end_spine"] = new("The Spine Gate", "Snow is already filling the ruts on the road. Up on the wall they have stopped counting, and people are carrying sacks in out of the cold. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
+        ["slice.end_vaults"] = new("Three Lines", "The stair is quiet behind you, and the Warren key has gone cold in your hand. Three old lines run round in your head like a song somebody taught you as a child. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
@@ -339,6 +340,27 @@ public static class StoryDraft
     public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
     public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
     public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
+    // 12/30: the vault stair (Levels/VaultStair.cs, VaultStairRooms.cs)
+    public const string VaultGoal = "Read the three vaults", VaultCount = "{0} of {1} lines read", VaultLeave = "Every line is read. Go back up the stair";
+    public const string VaultPlaque = "ONE KEY.\nEVERY LOCK HOLDS TWO DOORS.";
+    public static string VaultName(Remiris.Levels.VaultStair.Kind k) => k switch { Remiris.Levels.VaultStair.Kind.Veil => "WHISPERING VEIL\nMind the voices. They mean well.", Remiris.Levels.VaultStair.Kind.Sunscar => "SUNSCAR DEPTHS\nWater is rationed. So is time.", _ => "ABYSSAL MIRE\nDo not wade after dark." };
+    public static string VaultShort(Remiris.Levels.VaultStair.Kind k) => k switch { Remiris.Levels.VaultStair.Kind.Veil => "Whispering Veil", Remiris.Levels.VaultStair.Kind.Sunscar => "Sunscar Depths", _ => "Abyssal Mire" };
+    public const string VaultTurnOpen = "Turn the key", VaultTurnShut = "Turn the key back";
+    public const string VaultKeyBusy = "The key is still in the door of the {0}. Turn it back first and take it with you.";
+    public const string VaultPair = "The vault opens, and across the hall a cell with the same lamp opens with it. Something in there is waking up. Both doors hang on the one lock.";
+    public const string VaultPairAgain = "The vault opens, and so does the cell that shares its lamp.";
+    public const string VaultShutIn = "The key turns back and both doors drop. Whatever is behind them stays there.";
+    public const string VaultBlocked = "Something is standing in the doorway.";
+    static readonly string[,] VeilHalves = { { "WHAT IS WET", "CARRIES THE SPARK" }, { "WHAT IS DRY", "FEEDS THE FIRE" }, { "WHAT IS FROZEN", "BREAKS IN ONE BLOW" } };
+    public static string VeilHalf(int line, int half) => VeilHalves[line, half];
+    static string Whole(int line) { string t = $"{VeilHalves[line, 0]} {VeilHalves[line, 1]}".ToLowerInvariant(); return char.ToUpperInvariant(t[0]) + t[1..]; }
+    public static string VeilLine(int line, int left) => $"\"{Whole(line)}.\" Both curtains come down. {(left == 1 ? "One line" : left + " lines")} left.";
+    public const string VeilWarden = "The roost opens and a Warden climbs down out of it. He has to push through the curtains to reach you, and they whisper for him too.";
+    public const string SunMirror = "Swing the mirror", SunBurns = "The light burns where it stands. The letters only show while it is on them, so read them from the edge.";
+    public static string SunLetter(int left) => $"The glass gives up a letter and keeps it lit. {left} still dark.";
+    public static string MireLetter(int left) => $"Your feet have read it, and the stone under the water stays bright. {left} still dark.";
+    public const string VeilRule = "The curtain whispers, and everything asleep under the roost flies to the sound.";
+    public const string MireRule = "Things under the water turn when you walk, and the tall ones on the bank turn when you stop.";
     // 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const string SpineGoal = "Get the carts through the gate", SpineCount = "{0} in, {1} on the road", SpineInside = "That was the last cart. Get inside the gate";
     public const string SpineBell = "A bell rings down the road, slow and even. Every beast that can hear it turns towards the carts.";

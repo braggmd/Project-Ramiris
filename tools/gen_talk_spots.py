@@ -92,6 +92,7 @@ FACTION_TALKS = {  # talk: (group, place, quest)
     "fl_scholars_fragment": ("fac_scholars", "inkward", "q_faction_scholars", "turn"),
     "fl_sea_wreck": ("fac_sea", "w_reef", "q_faction_sea_groups", "test"),
     "fl_windborne_run": ("fac_wind", "w_riders_camp", "q_faction_windborne", "turn"),
+    "qd_hessa_captives": ("sq_lumen_rite", "lumen_ring", ""),   # 12/30: the people Hessa took, after enc_3_10 (a shared spot: nobody else in the Ring moves)
     "fl_tappers_door": ("fac_tappers", "dustveil", ""), "fl_tappers_take": ("fac_tappers", "dustveil", ""),
     "fl_tappers_last": ("fac_tappers", "dustveil", ""),
     # the guarded-place gates' first ask (the Veiled Flame's gate is left to the story lane: it clashes with the writ arc)

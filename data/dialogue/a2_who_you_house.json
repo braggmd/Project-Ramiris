@@ -101,7 +101,21 @@
     {
       "id": "rescue",
       "who": "Narration",
-      "line": "You leave the map on the table and take your coat. Past the Veinworks there's one set of cart tracks in the snow, and they stop at a hill with a door in its side."
+      "line": "You leave the map on the table and take your coat. Past the Veinworks there's one set of cart tracks in the snow, and they stop at a hill with a door in its side.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_2_11.kept_whole"
+          ],
+          "line": "You leave the map on the table, between the good plates that came through without a chip, and take your coat. Past the Veinworks there's one set of cart tracks in the snow, and they stop at a hill with a door in its side."
+        },
+        {
+          "need": [
+            "encounter.enc_2_11.kept_hurt"
+          ],
+          "line": "You leave the map on the one chair that still stands and take your coat. Past the Veinworks there's one set of cart tracks in the snow, and they stop at a hill with a door in its side."
+        }
+      ]
     },
     {
       "id": "deal",

@@ -19,7 +19,21 @@
     {
       "id": "c",
       "who": "Widow Kell",
-      "line": "The medicine too. Sit. You'll have soup. Nobody comes over that ridge and leaves without soup."
+      "line": "The medicine too. Sit. You'll have soup. Nobody comes over that ridge and leaves without soup.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rc_post.kept_whole"
+          ],
+          "line": "The medicine too. And Petrus sent word from the hut that he's walking home on his own feet, for the first time in years. Sit. You'll have soup. Nobody comes over that ridge and leaves without soup."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rc_post.kept_hurt"
+          ],
+          "line": "The medicine too. They told me what the ridge did to Petrus. I'll go up with blankets when the wind drops. Sit first. You'll have soup. Nobody comes over that ridge and leaves without soup."
+        }
+      ]
     }
   ],
   "need": [

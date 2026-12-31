@@ -7,7 +7,21 @@
     {
       "id": "n0",
       "who": "Scholar child",
-      "line": "Are they gone? Really gone? ...Can we come down now? We can't, actually. That's the other problem."
+      "line": "Are they gone? Really gone? ...Can we come down now? We can't, actually. That's the other problem.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rq_crowns_kids.kept_whole"
+          ],
+          "line": "Are they gone? They never even got up the steps! I counted, and none of them did! ...Can we come down now? We can't, actually. That's the other problem."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rq_crowns_kids.kept_hurt"
+          ],
+          "line": "Are they gone? One of them had my sleeve. It had my sleeve. ...Can we come down now? We can't, actually. That's the other problem."
+        }
+      ]
     }
   ],
   "need": [

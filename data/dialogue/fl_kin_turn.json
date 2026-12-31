@@ -28,6 +28,20 @@
             "nomads": 1
           }
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_faction_verdant_kin.kept_whole"
+          ],
+          "line": "They need until dusk. Hold the edge till then. The medicine you carried got to the village dry, so there are fewer stretchers today than I'd planned for. Fire burns the grey back and the green won't catch. Go on. I'll be on the stair, counting. I'm good at counting."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_faction_verdant_kin.kept_hurt"
+          ],
+          "line": "They need until dusk. Hold the edge till then. There'd be fewer stretchers if that medicine had come through whole, and we both know it, so I'll only say it once. Fire burns the grey back and the green won't catch. Go on. I'll be on the stair, counting."
+        }
       ]
     },
     {

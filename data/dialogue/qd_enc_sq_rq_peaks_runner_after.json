@@ -7,7 +7,21 @@
     {
       "id": "n0",
       "who": "Warrenkin youth",
-      "line": "You didn't let me run. ...Thank you. Is it much further? Is the city loud?"
+      "line": "You didn't let me run. ...Thank you. Is it much further? Is the city loud?",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rq_peaks_runner.kept_whole"
+          ],
+          "line": "You didn't let me run. You didn't let them near me either. ...Thank you. Is it much further? Is the city loud?"
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rq_peaks_runner.kept_hurt"
+          ],
+          "line": "I should have run. I'm very fast. I'd have been fine. ...I'm not crying, it's the wind. Is it much further? Is the city loud?"
+        }
+      ]
     }
   ],
   "need": [

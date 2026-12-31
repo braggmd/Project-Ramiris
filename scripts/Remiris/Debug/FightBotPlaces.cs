@@ -15,7 +15,8 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents";
+    public string ChamberWay = "vents", VaultWay = "read";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
     float _placeNote, _throwT, _siteT; string _siteNow = ""; int _boardThrown;
@@ -152,5 +153,68 @@ public sealed partial class FightBot
         }
         if (r.Carry == want) Hand(bare.At); else Plate(want);
         return true;
+    }
+
+    /// <summary>12/30: the three vaults (Levels/VaultStair.cs), in order, with the player's own buttons.</summary>
+    bool VaultWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Vaults is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.ToLocal(p.GlobalPosition); var at = r.Area(me);
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  vaults {r.Seconds:0}s: {r.ReadCount}/3 read, open {r.OpenNow?.Kind.ToString() ?? "none"}, in {at?.Kind.ToString() ?? "hall"}, curtains {r.Curtains.Count(x => x.Down)}, letters {r.Stones.Count(x => x.Read)}, carved {r.Carved.Count(x => x.Read)}, loose {r.Loose().Count()}, hp {p.Health.Current:0}, at {me.Snapped(0.1f)}, kills {Kills}"); }
+        if (_placeNote == 5f && r.Foes().Where(e => !e.FrozenByDirector).OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault() is { } by) Note($"    nearest {by.Def.Id} {by.State} {by.GlobalPosition.DistanceTo(p.GlobalPosition):0.0} m at {r.ToLocal(by.GlobalPosition).Snapped(0.1f)}, held {string.Join("+", _held)}");
+        bool near = r.Loose().Any(e => e.GlobalPosition.DistanceTo(p.GlobalPosition) < 2.6f) || r.Foes().Any(e => !e.FrozenByDirector && e.State is AiState.Windup or AiState.Strike && e.GlobalPosition.DistanceTo(p.GlobalPosition) < 3.2f);
+        foes = r.Loose().OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        void Tap(string a) => Hold(a, !_held.Contains(a));
+        bool Key(VaultStair.Vault v, float side)
+        {   // stand in the doorway's reach on the given side and turn it
+            var spot = v.Dir * (VaultStair.DoorAtR + side);
+            if ((spot - me).Length() > 0.7f && !Go(p, r.W(spot), 0.5f, dt)) { Hold(InputActions.Use, false); return false; }
+            Tap(InputActions.Use); return true;
+        }
+        if (r.ReadCount == 3 && at == null) { Hold(InputActions.Use, false); Go(p, r.W(VaultStair.StairAt), 0.6f, dt); return true; }
+        if (at == null)
+        {
+            if (near) { Hold(InputActions.Use, false); return false; }
+            if (r.OpenNow is { } open && open.Read) { Key(open, -2f); return true; }
+            if (r.OpenNow is { } go) { Hold(InputActions.Use, false); Go(p, r.W(me.Dot(go.Dir) > 6.2f ? go.Dir * 14f : go.Dir * 6.6f), 0.4f, dt); return true; }
+            Key(r.Vaults.First(v => !v.Read), -2f); return true;
+        }
+        float t = me.Dot(at.Dir); bool floor = (me - at.Centre).Slide(Vector3.Up).Length() < VaultStair.RoomR - 0.4f;
+        if (at.Read)
+        {   // back out to the hall
+            if (!at.Open) { Key(at, 2f); return true; }
+            Hold(InputActions.Use, false); if (near) return false;
+            Go(p, r.W(t > 14.4f && (me - at.Dir * t).Length() > 0.7f ? at.Dir * 14.2f : at.Dir * 6.2f), 0.4f, dt); return true;
+        }
+        if (VaultWay == "read" && at.Open && t > 10.4f && t < 13.6f && r.Seconds > 0f) { Key(at, 2f); return true; }
+        Hold(InputActions.Use, false);
+        if (!floor) { Go(p, r.W(at.Dir * 14.6f), 0.4f, dt); return true; }
+        switch (at.Kind)
+        {
+            case VaultStair.Kind.Veil:
+            {
+                if (near) return false;
+                var want = r.Waiting is { } w ? r.Curtains.First(x => x.Line == w.Line && x.Half != w.Half) : r.Curtains.Where(x => !x.Down).OrderBy(x => (x.At - me).Length()).First();
+                if (want.Touching) { Go(p, r.W(at.Centre + (want.At - at.Centre) * 0.5f), 0.4f, dt); return true; }
+                // round the ring, inside the curtains, and out to the one it wants: brushing another on the way would make that one the last to speak
+                var a = me - at.Centre; var b = want.At - at.Centre; float turn = Mathf.Wrap(Mathf.Atan2(b.X, b.Z) - Mathf.Atan2(a.X, a.Z), -Mathf.Pi, Mathf.Pi);
+                var to = Mathf.Abs(turn) < 0.35f ? want.At : at.Centre + a.Slide(Vector3.Up).Normalized().Rotated(Vector3.Up, Mathf.Sign(turn) * Mathf.Min(0.6f, Mathf.Abs(turn))) * (a.Length() > 5f ? 4.2f : 4f);
+                Go(p, r.W(to), 0.3f, dt); return true;
+            }
+            case VaultStair.Kind.Sunscar:
+            {
+                if (VaultWay == "fire" && r.Stones.Where(x => !x.Read).OrderBy(x => (x.At - me).Length()).FirstOrDefault() is { } s) { if (Go(p, r.W(s.At + (at.Centre - s.At).Normalized() * 3f), 0.6f, dt)) Throw(p, Polarity.Thermal, r.W(s.At), dt); else _throwT = 0f; return true; }
+                // beside the light, on its inner side and a little ahead of it: whatever follows walks through it
+                var sun = (r.SunAt - at.Centre).Normalized().Rotated(Vector3.Up, 0.5f);
+                if (near && foes.Any(e => r.ToLocal(e.GlobalPosition).DistanceTo(r.SunAt) > Constants.SunSpot)) return false;
+                Go(p, r.W(at.Centre + sun * 3.4f), 0.5f, dt); return true;
+            }
+            default:
+            {
+                var s = r.Carved.Where(x => !x.Read).OrderByDescending(x => x.Load).ThenBy(x => (x.At - me).Length()).First();
+                if (near) return false;
+                Go(p, r.W(s.At), 0.5f, dt); return true;
+            }
+        }
     }
 }

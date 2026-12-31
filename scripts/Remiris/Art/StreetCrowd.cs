@@ -168,7 +168,8 @@ public partial class StreetCrowd : Node3D
         if (i >= _cap) return;
         if (!_draw.TryGetValue((k, near), out var mi))
         {
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = near ? k.Mesh : k.Far, InstanceCount = _cap, VisibleInstanceCount = 0 };
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = true, Mesh = near ? k.Mesh : k.Far, InstanceCount = _cap, VisibleInstanceCount = 0 };
+            for (int c = 0; c < _cap; c++) mm.SetInstanceColor(c, Colors.White);   // the Compatibility renderer multiplies COLOR by the instance's own, which is black until it is set
             _draw[(k, near)] = mi = new MultiMeshInstance3D { Name = $"{k.Job}_{k.Variant}{(near ? "_near" : "")}", Multimesh = mm, ExtraCullMargin = 0.6f };
             mi.AddToGroup("no_batch");
             AddChild(mi);

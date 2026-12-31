@@ -7,7 +7,21 @@
     {
       "id": "l",
       "who": "Ysolde Varn, the Almoner",
-      "line": "Your name's in my book. Everyone's name is in my book."
+      "line": "Your name's in my book. Everyone's name is in my book.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_2_08.kept_whole"
+          ],
+          "line": "My handler talked to you, and then he walked out on his own two feet. He's in my book. So are you."
+        },
+        {
+          "need": [
+            "encounter.enc_2_08.kept_hurt"
+          ],
+          "line": "You broke my handler open and then you let him go to stone. I still have his name. I have yours as well."
+        }
+      ]
     }
   ]
 }

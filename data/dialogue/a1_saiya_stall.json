@@ -42,6 +42,20 @@
           "tone": "investigate",
           "short": "You know the cloak?"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_1_11.kept_whole"
+          ],
+          "line": "I've counted the cart twice and nothing's missing, which means I owe you, and I hate owing. So. Everything on this table is for sale, and today you may haggle. People in plain grey cloaks never do. Pick something."
+        },
+        {
+          "need": [
+            "encounter.enc_1_11.kept_hurt"
+          ],
+          "line": "Half of this table was on the cart when it went over, so mind the splinters. It's all still for sale. That cloak is plain grey, which is clever, and the raiders found me anyway, which wasn't. Pick something."
+        }
       ]
     },
     {

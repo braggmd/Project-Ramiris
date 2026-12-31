@@ -60,7 +60,21 @@
     {
       "id": "sworn",
       "who": "Saiya",
-      "line": "Done. No refunds. I mean it this time. ...Don't look at me like that. I'm writing it in the ledger where I keep the things I can't sell."
+      "line": "Done. No refunds. I mean it this time. ...Don't look at me like that. I'm writing it in the ledger where I keep the things I can't sell.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_1_11.kept_whole"
+          ],
+          "line": "Done. No refunds. You stood in front of my cart once, before you even knew what I charged. I'm writing this in the ledger where I keep the things I can't sell."
+        },
+        {
+          "need": [
+            "encounter.enc_1_11.kept_hurt"
+          ],
+          "line": "Done. No refunds. You lost me most of a cart once and I still came to you with this, so think about what that says. I'm writing it in the ledger where I keep the things I can't sell."
+        }
+      ]
     },
     {
       "id": "later",

@@ -60,7 +60,21 @@
     {
       "id": "sworn",
       "who": "Lirael Mossvein",
-      "line": "Then it's planted. Don't dig it up to check on it. Things that are promised grow best when nobody pokes them."
+      "line": "Then it's planted. Don't dig it up to check on it. Things that are promised grow best when nobody pokes them.",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_3_04.kept_whole"
+          ],
+          "line": "Then it's planted. You kept that swarm off me long enough for the Wound to take the stitch, and I never once had to look up. Things that are promised grow best when nobody pokes them."
+        },
+        {
+          "need": [
+            "encounter.enc_3_04.kept_hurt"
+          ],
+          "line": "Then it's planted. The Wound has a scar where I had to let go of it. It'll hold. So will this, if you don't dig it up to check on it."
+        }
+      ]
     },
     {
       "id": "later",

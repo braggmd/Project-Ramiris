@@ -19,6 +19,20 @@
             "nomads": 2
           }
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_faction_windborne.kept_whole"
+          ],
+          "line": "Both of the windstriders you stood over are carrying riders again. They ride for the Spine gate with us at first light. After, the Sky Sentinel ridge. Ride with us, and you're Clan."
+        },
+        {
+          "need": [
+            "encounter.enc_sq_faction_windborne.kept_hurt"
+          ],
+          "line": "We're two windstriders short, so some of us will walk to the Spine gate. We leave at first light. After, the Sky Sentinel ridge. You lost those two in front of me and you didn't look away. Ride with us, and you're Clan."
+        }
       ]
     },
     {

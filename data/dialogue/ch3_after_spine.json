@@ -8,7 +8,21 @@
       "id": "wall",
       "who": "Narration",
       "line": "The Spine gate stands scorched to the hinges. On the wall above it, a knight in grey plate is counting the carts that made it through. When she turns it is Dame Ysra Vale, her cloak thrown back, the seams of her armor lit faintly teal in the cold.",
-      "next": "vale"
+      "next": "vale",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_2_14.kept_whole"
+          ],
+          "line": "The Spine gate stands scorched to the hinges. A knight in grey plate is watching the last families off the stair, every one of them walking. When she turns it is Dame Ysra Vale, her cloak thrown back, the seams of her armor lit faintly teal in the cold."
+        },
+        {
+          "need": [
+            "encounter.enc_2_14.kept_hurt"
+          ],
+          "line": "The Spine gate stands scorched to the hinges. On the stair the Guard has put a blanket round each of the stone ones, and a knight in grey plate is tying the last knot herself. When she turns it is Dame Ysra Vale, the seams of her armor lit faintly teal in the cold."
+        }
+      ]
     },
     {
       "id": "vale",

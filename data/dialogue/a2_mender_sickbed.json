@@ -10,7 +10,21 @@
       "id": "lab",
       "who": "Narration",
       "line": "Past the last of his flock, the digs open into a dark lab. Baltasar Ondrák bends over a cot, tending something that breathes too slowly.",
-      "next": "tend"
+      "next": "tend",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_2_10.kept_whole"
+          ],
+          "line": "The captives are already on the stair behind you, holding on to each other. Past the last of the Mender's flock, the digs open into a dark lab. Baltasar Ondrák bends over a cot, tending something that breathes too slowly."
+        },
+        {
+          "need": [
+            "encounter.enc_2_10.kept_hurt"
+          ],
+          "line": "You leave the captives where they stopped, grey and still, until somebody can carry them up. Past the last of the Mender's flock, the digs open into a dark lab. Baltasar Ondrák bends over a cot, tending something that breathes too slowly."
+        }
+      ]
     },
     {
       "id": "tend",

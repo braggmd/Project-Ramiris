@@ -9,13 +9,25 @@
   ],
   "heard": [],
   "start": [],
-  "talk": [],
+  // 12/30: the three vaults are places under one stair (Levels/VaultStair.cs), read in any order.
+  "talk": [
+    "mb_vault_stair"
+  ],
   "steps": [
     {
-      "id": "scene",
-      "goal": "Materials, conduit realizations and Field Grammar. No powers",
+      "id": "stair",
+      "goal": "Take the Warren key down the vault stair.",
       "done": [
-        "quest.main_sc_3_02.done"
+        "scene:mb_vault_stair"
+      ]
+    },
+    {
+      "id": "vaults",
+      "goal": "Read the line each vault keeps: the Whispering Veil, the Sunscar Depths and the Abyssal Mire, in any order.",
+      "done": [
+        "scene:mb_vault_veil",
+        "scene:mb_vault_sunscar",
+        "scene:mb_vault_mire"
       ]
     }
   ],

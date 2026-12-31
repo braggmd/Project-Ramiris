@@ -7,7 +7,21 @@
     {
       "id": "n0",
       "who": "Clan child",
-      "line": "The storm's breaking. They've gone. She's still sitting. She's still sitting!"
+      "line": "The storm's breaking. They've gone. She's still sitting. She's still sitting!",
+      "alts": [
+        {
+          "need": [
+            "encounter.enc_sq_rq_reach_birds.kept_whole"
+          ],
+          "line": "The storm's breaking. They've gone. She's still sitting, and all the eggs are there. I can see them from here! All of them!"
+        },
+        {
+          "need": [
+            "encounter.enc_sq_rq_reach_birds.kept_hurt"
+          ],
+          "line": "The storm's breaking. They've gone. She's pushing the broken shells out over the edge. ...She's still sitting. There must be one left. She wouldn't sit for nothing."
+        }
+      ]
     }
   ],
   "need": [

@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] 12/30, sc_3_02: the scholar at the foot of the vault stair (Levels/VaultStair.cs). The key's two doors, said once.
+  "id": "mb_vault_stair",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Inkward Scholar",
+      "line": "A key that opens the others. We've waited forty years to say that sentence, so please don't drop it. Each of these vaults keeps one line of the Field Grammar, and you'll have to go in and read it where it lives.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Inkward Scholar",
+      "line": "See the lamps over the doors? Each has a twin over a cell. The mason was cheap, or cruel. He hung both on one lock, so whatever you open in here, you open twice. They shut together as well. Nobody ever remembers that part.",
+      "options": [
+        {
+          "text": "What's in the cells?",
+          "goto": "n2",
+          "tone": "reason",
+          "short": "The cells"
+        },
+        {
+          "text": "Then I'll be quick with the key.",
+          "goto": "n3",
+          "tone": "kind",
+          "short": "I'll be quick"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "who": "Inkward Scholar",
+      "line": "The Cult kept its hunters down here all winter. We've been passing them soup through the bars, which I now think was a mistake. I'll be at the top of the stair. Shout if you learn anything."
+    },
+    {
+      "id": "n3",
+      "who": "Inkward Scholar",
+      "line": "Quick is good. Careful is better, and shut is best of all. I'll be at the top of the stair. Shout if you learn anything."
+    }
+  ]
+}
