@@ -164,6 +164,7 @@ public sealed partial class FightBot
         if (dead && !_wasDead)
         {
             Deaths++;
+            foreach (var bf in p.GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(x => x.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") != null)) Note($"  the boss stood at {bf.Health.Current:0} of {bf.Health.MaxHealth:0}");
             Note($"died ({c.Objective}) at {p.GlobalPosition.Snapped(0.1f)}; hurt by {string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"))}");
             _hurtBy.Clear();
         }

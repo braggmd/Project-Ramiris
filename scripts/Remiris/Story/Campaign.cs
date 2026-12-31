@@ -2266,6 +2266,11 @@ public partial class Campaign : Node3D
     public System.Collections.Generic.IReadOnlyList<string> FightBeatsPlayed => _fightBeats?.Played ?? new System.Collections.Generic.List<string>();
 
     public static BossData PriestData(string id, bool allowSpare) { var d = FinaleData(id); if (d != null && !allowSpare) d.WithdrawAt = 0f; return d; }
+    /// <summary>How many stand with Cassius on this try (the first is 1): one fewer after each defeat, never without the adept.</summary>
+    public static int CassiusEscorts(int tries) => Mathf.Clamp(Constants.CassiusEscortsFirst + 1 - tries, 1, Constants.CassiusEscortsFirst);
+    /// <summary>12/31: most of what a lost try cut out of Cassius is still open on the next (percent of his health, up to a limit), so a hard finale wears down.</summary>
+    public const string CassiusHurtKey = "boss.archon_cassius.hurt";
+    public static int CassiusKeeps(int before, float gone) => Mathf.Clamp(Mathf.Max(before, before + Mathf.RoundToInt((gone * 100f - before) * Constants.CassiusHurtKept)), 0, Constants.CassiusHurtMost);
     async Task PriestFight(int g, string id, Vector3 at, bool allowSpare)
     {
         WithdrawLeft = 0f;
@@ -2279,10 +2284,14 @@ public partial class Campaign : Node3D
         {
             ClearEnemies();
             BossRunner runner = null;
-            if (id == "cassius" && BossRunner.CassiusStep(data)) Say(StoryDraft.OtStep);
             var boss = data != null ? FinaleBoss(data, id, p.Name, at, out runner)
                 : Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
-            for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
+            float hurt = id == "cassius" ? WorldState.GetInt(CassiusHurtKey) / 100f : 0f;
+            if (hurt > 0f) { var him = boss; Callable.From(() => { if (IsInstanceValid(him)) him.Health.SetCurrent(him.Health.MaxHealth * (1f - hurt)); }).CallDeferred(); }   // after the boss file has set his health, which is a frame late too
+            if (id == "cassius" && (hurt > 0f || BossRunner.CassiusStep(data))) Say(hurt > 0f ? StoryDraft.CassiusHurt : StoryDraft.OtStep);
+            // 12/31 (bots: an average hand lost to him three times over): those who fell at the door on an earlier try don't rise with him
+            int with = id == "cassius" ? CassiusEscorts(runner?.Tries ?? 1) : 2;
+            for (int i = 0; i < with; i++)
             {
                 var escort = Spawn(i == 2 ? "beast" : id == "ondrak" && i == 1 ? "binder" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
                 if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep))
@@ -2334,7 +2343,11 @@ public partial class Campaign : Node3D
                 await Frame();
             }
             Fighting = false; WithdrawLeft = 0f;
-            if (_died) { await Retry(g, start); continue; }
+            if (_died)
+            {
+                if (id == "cassius" && IsInstanceValid(boss)) WorldState.Set(CassiusHurtKey, CassiusKeeps(WorldState.GetInt(CassiusHurtKey), 1f - boss.Health.Current / boss.Health.MaxHealth));
+                await Retry(g, start); continue;
+            }
             BossWon();
             break;
         }
