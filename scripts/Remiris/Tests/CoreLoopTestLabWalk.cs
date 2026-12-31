@@ -38,7 +38,7 @@ public partial class CoreLoopTest
             {
                 var path = BodyPath.Find(lv, P.GlobalPosition, to, GetTree().GetNodesInGroup("enemy").OfType<CollisionObject3D>().Select(e => e.GetRid()).Append(P.GetRid()), leaps: leaps);
                 if (!path.Found) { at = $"{name}: no way {Here()} to={lv.ToLocal(to).Snapped(0.1f)} nearest={lv.ToLocal(path.Nearest).Snapped(0.1f)} looked={path.Looked} {path.Why(to)}"; if (trace) GD.Print("[lab] " + at); return false; }
-                var w = new StepWalker(path.Steps) { High = 0.5f }; bool ok = true;
+                if (path.Shifted > 0) GD.Print($"[lab] {id} {name}: found from half a cell over ({path.Shifted}) {Here()}"); var w = new StepWalker(path.Steps) { High = 0.5f }; bool ok = true;
                 for (int i = 0; i < 60 * 240 && ok && !w.Done; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); if (trace && w.Stuck > 1.5f && i % 90 == 0) GD.Print($"[lab]   slow: {w.Where(P)} {Here()} v={P.Velocity.Snapped(0.1f)} floor={P.IsOnFloor()} hang={P.Traverse.Now} hits={string.Join(" ", Enumerable.Range(0, P.GetSlideCollisionCount()).Select(c => P.GetSlideCollision(c)).Select(c => (c.GetCollider() as Node)?.Name + " " + c.GetNormal().Snapped(0.1f)))} {(lv.Kit is DawnKit dk ? $"band={dk.BandX:0} push={dk.Push.Snapped(0.1f)}" : "")}"); }
                 w.Release(); at = $"{name}: {w.Where(P)} {Here()}"; if (trace) GD.Print($"[lab] {id} {at} steps={path.Steps.Count} looked={path.Looked} seconds={w.Seconds:0}");
                 if (ok && w.Done) { legs.Add(name); return true; }
