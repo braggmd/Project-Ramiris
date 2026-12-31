@@ -7,13 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A long gallery open to the cloud. Lightning comes down in the same places every time, on a beat you can almost hum.",
+      "line": "A long ridge open to the cloud. Lightning comes down on a beat you can almost hum. Three old swords stand burnt black in the ground.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Wall plaque",
-      "line": "WAIT FOR THE SKY. THEN USE IT."
+      "line": "THE SKY GOES FOR BARE STEEL. LET IT."
     }
   ]
 }

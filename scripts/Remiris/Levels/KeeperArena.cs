@@ -181,11 +181,15 @@ public partial class KeeperArena : SiteKit
         return true;
     }
 
+    /// <summary>12/30: posts a finished job took for the player before the fight. Dark, and he can't mend them.</summary>
+    public readonly HashSet<int> Taken = new();
+    public void TakePost(int i) { if (i < 0 || i >= Switches.Count) return; Taken.Add(i); Switches[i] = Hold.Open; Show(i); PieceChanged?.Invoke(i, false); }
+
     /// <summary>The Linesman re-closes a switch (it heals the ward again).</summary>
     public void BossClose(int i)
     {
         if (i == Mending) Mending = -1;
-        if (i < 0 || i >= Switches.Count || Switches[i] == Hold.Boss) return;
+        if (i < 0 || i >= Switches.Count || Switches[i] == Hold.Boss || Taken.Contains(i)) return;
         Switches[i] = Hold.Boss; Show(i);
         PieceChanged?.Invoke(i, true);
     }

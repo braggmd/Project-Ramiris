@@ -148,6 +148,7 @@ public partial class VoltKit
         if (Level.Data.Keeper != null && !sites.Contains(Level.Data.Keeper)) sites.Add(Level.Data.Keeper);
         var walks = new List<(Vector3 a, Vector3 b)>();
         for (int i = 1; i < sites.Count; i++) walks.Add((sites[i - 1].At with { Y = 0 }, sites[i].At with { Y = 0 }));
+        foreach (var s in sites) if (Level.RampFoot(s.Id) is { } foot) walks.Add((s.At with { Y = 0 }, foot with { Y = 0 }));
         bool Clear(Vector3 p, float pad)
         {
             foreach (var s in sites) if ((s.At with { Y = 0 }).DistanceTo(p) < s.Radius + pad + 6f) return false;

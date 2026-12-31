@@ -2,7 +2,7 @@
   // [DRAFT - Claude] 12/30, what comes after the oath, playable on its own (--slice-next).
   "id": "route_slice_next",
   "draft": true,
-  "about": "The slice's second part: the winter writ, the first job after the oath in Dustveil (three houses that share one squad), then the fence who names the hill, the hill with the cold door, the crane line, and the road below the Spine gate. It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
+  "about": "The slice's second part: the winter writ, the first job after the oath in Dustveil (three houses that share one squad), Stormheart, then the fence who names the hill, the Preview Chamber, the hill with the cold door, the crane line, and the road below the Spine gate. It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
   "choices": {
     "a2_who_you_house": {
       "note": "rescue"
@@ -27,7 +27,9 @@
     "q_main_ch4_oath",
     "q_main_ch3_orders",
     "q_main_ch3_market",
+    "q_lab_volt",
     "q_main_sc_2_06",
+    "q_main_sc_2_12",
     "q_main_sc_2_11",
     "q_main_sc_2_13",
     "q_main_sc_2_14"
@@ -51,6 +53,8 @@
       "quest.main_ch4_oath.done",
       "breakin.buyers_rooms.done",
       "quest.main_ch3_market.done",
+      "labyrinth.volt.cleared",
+      "quest.main_sc_2_12.done",
       "breakin.cold_pens.done",
       "quest.main_sc_2_11.done",
       "quest.main_sc_2_14.done"

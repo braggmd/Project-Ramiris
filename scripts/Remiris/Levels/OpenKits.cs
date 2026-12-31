@@ -80,6 +80,9 @@ public abstract partial class SiteKit : Node3D
         return b;
     }
 
+    /// <summary>What the player is after here, for the objective line ("" = the campaign's own words).</summary>
+    public virtual string Goal => "";
+
     protected void Say(string line) { Log.Add(line); P?.Post(line); }
 
     /// <summary>A cast of this power ended here (the caster hook; tests call it).</summary>
@@ -240,18 +243,18 @@ public partial class VoltKit : SiteKit
                 Add($"v4_pool_{i}", "water_pool", at, _poolR, (pol, _) => PoolHit(idx, pol));
             }
         }
-        // r5: the storm gallery. Eight strike spots along the ridge; three of them have a switch beside them
+        // r5: the storm gallery. Eight strike spots along the ridge and three switches away from them (the lightning's rule: VoltLines.cs)
         if (Room("volt_r5") is { } r5)
         {
             int spots = (int)(Obj("v5_strikes")?.Num("spots", 8f) ?? 8f);
             for (int i = 0; i < spots; i++) _strikeSpots.Add(Level.World(r5, new Vector3(i % 2 == 0 ? -3f : 3f, 0, -r5.Radius * 0.8f + i * (r5.Radius * 1.6f / (spots - 1)))));
             foreach (var i in new[] { 1, 4, 6 })
             {
-                var at = _strikeSpots[i] + Vector3.Right * 1.2f;
+                var at = _strikeSpots[i] + Vector3.Right * (i % 2 == 0 ? 6f : -6f);   // 12/30: across the ridge from the beat's own spots: a bolt has to be brought here
                 _ridge.Add(at);
                 int k = _ridge.Count - 1;
                 Block($"V5Switch{k}", at, new Vector3(0.5f, 1.2f, 0.5f), Copper);
-                Add($"v5_switch_{k}", "switch", at, 1.4f, (pol, _) => { if (pol == Polarity.Electrostatic) ChargeRidge(k); });
+                Add($"v5_switch_{k}", "switch", at, 1.4f, (pol, _) => { if (pol == Polarity.Electrostatic) ChargeRidge(k, false); });
             }
         }
         // r6: the long circuit. Six pylons round the hill, a break after every second one
@@ -275,6 +278,7 @@ public partial class VoltKit : SiteKit
                 Add($"v6_break_{i}", "circuit_break", _breaks[i], 1.6f, (pol, _) => { if (pol == Polarity.Aqua && k == CircuitAt) WetBridge = LevelTuning.WetBridgeSeconds; });
             }
         }
+        BuildLines();
         DressArt();   // 12/10 grounded look (VoltArt.cs)
     }
 
@@ -316,10 +320,13 @@ public partial class VoltKit : SiteKit
         if ((PlayerAt with { Y = 0 }).DistanceTo(c with { Y = 0 }) <= _poolR) { PlayerShocked = true; Say("The shock runs through the water, and through you."); }
     }
 
-    public void ChargeRidge(int k)
+    /// <summary>The sky's charge stays. One from the hand runs out after a few seconds.</summary>
+    public void ChargeRidge(int k, bool sky)
     {
-        if (RidgeSwitches[k]) return;
-        RidgeSwitches[k] = true;
+        if (RidgeSwitches[k] && !sky) { if (_ridgeLeft[k] < 1e6f) _ridgeLeft[k] = Constants.VoltHandCharge; return; }
+        if (RidgeSwitches[k] && _ridgeLeft[k] > 1e6f) return;
+        RidgeSwitches[k] = true; _ridgeLeft[k] = sky ? float.MaxValue : Constants.VoltHandCharge;
+        if (!RidgeSwitches.All(x => x)) Say(sky ? "The bolt fills the switch, and it stays full." : "The switch takes your charge, but it is leaking away already. The sky's would stay.");
         if (RidgeSwitches.All(x => x)) { Level.SetState("v5_switches.done"); Say("The third switch catches. The ridge gate grinds open."); }
     }
 
@@ -338,20 +345,8 @@ public partial class VoltKit : SiteKit
             }
         }
         foreach (var k in FrozenPools.Keys.ToList()) { FrozenPools[k] -= d; if (FrozenPools[k] <= 0f) FrozenPools.Remove(k); }
-        // the storm beat: a strike every beat on the next spot; a strike on a ridge switch charges it
-        if (_strikeSpots.Count > 0 && Level.Entered.Contains("volt_r5"))
-        {
-            BeatT += d;
-            float beat = Obj("v5_strikes")?.Num("beatSeconds", 2f) ?? 2f;
-            if (BeatT >= beat)
-            {
-                BeatT -= beat;
-                Strike = (Strike + 1) % _strikeSpots.Count;
-                var at = _strikeSpots[Strike];
-                for (int k = 0; k < _ridge.Count; k++) if (_ridge[k].DistanceTo(at) < 2f) ChargeRidge(k);
-                if (Near(at, 1.5f)) { StrikesTaken++; Say("Lightning! Watch for the glow half a beat before."); }
-            }
-        }
+        StormTick(d);
+        LinesTick(d);
         // the long circuit: hold each break for 4 s (casting Volt, or an Aqua wet bridge for 6 s); leaving early drops it
         if (_breaks.Count > 0 && CircuitAt < _breaks.Count)
         {
