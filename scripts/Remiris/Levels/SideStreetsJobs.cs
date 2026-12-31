@@ -12,10 +12,11 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>[DRAFT - Claude] 12/31. The eight small jobs that start at the lane houses' doors, one at a time, kept in the save:
+/// <summary>[DRAFT - Claude] 12/31. The nine small jobs that start at the lane houses' doors, one at a time, kept in the save:
 ///   carry: bring a thing to another door. Soup goes cold on a clock; a jar breaks on a blow, a dodge or a hard landing.
 ///   search: a cat that bolts from anyone upright, or an earring that catches the light.
 ///   guard: something comes down the lane to a door. It keeps to its way there, so it can be met from behind.
+///   round: things to leave where they belong, each worked out from what it looks like.
 ///   letter: bad news to hand over, or to lose.
 /// A thing that goes wrong can be asked for again. Every job pays a little, and the person remembers.</summary>
 public partial class SideStreets
@@ -23,7 +24,11 @@ public partial class SideStreets
     public sealed record LaneJob(string Id, string Kind, string Rule, string Giver, string To, int Marks, int Pay, float Seconds, string Thing, string Name, string Tell, string Back, string Fail, string Again, bool Shy, bool Sneak, bool Night, string[] Foes)
     {
         public string Ask => $"lanejob_{Id}_ask"; public string End => $"lanejob_{Id}_end"; public string Key => "lanes.job." + Id;
+        public JobPlace[] Places { get; init; } = Array.Empty<JobPlace>(); public JobStop[] Stops { get; init; } = Array.Empty<JobStop>();
     }
+    /// <summary>Somewhere a thing can be left: a yard (its number) or a small square, and what is said if the thing isn't from there.</summary>
+    public sealed record JobPlace(int Yard, string Square, string Name, string No);
+    public sealed record JobStop(string Name, int At, string Clue, string Done);
     public static readonly List<LaneJob> Jobs = new();
     public const int Asked = 1, Got = 2, Done = 3, DoneOther = 4;
     public static int StateOf(LaneJob j) => WorldState.GetInt(j.Key, 0);
@@ -48,8 +53,8 @@ public partial class SideStreets
 
     void Take(LaneJob j)
     {
-        SetState(j, Asked); StoryFlags.Clear(j.Key + ".yes"); _carried = ""; _came = false; _wait = 0f; ClearFound();
-        Tell(string.Format(j.Tell, NameOf(j.To), NameOf(j.Giver)) + Whither(j));
+        SetState(j, Asked); WorldState.Set(StopKey(j), 0); StoryFlags.Clear(j.Key + ".yes"); _carried = ""; _came = false; _wait = 0f; ClearFound();
+        Tell(string.Format(j.Tell, NameOf(j.To), NameOf(j.Giver)) + Whither(j) + (ThingNow is { } first ? " " + string.Format(HomeSays["next"], first.Clue) : ""));
     }
 
     /// <summary>How far and which way the errand's next door is from its first.</summary>
@@ -78,6 +83,7 @@ public partial class SideStreets
             case "carry": Carry(e, d); break;
             case "search": Search(e, d, me); break;
             case "guard": Guard(e, d, me); break;
+            case "round": if (_carried != e.Id) { _carried = e.Id; Hold(e.Thing); } break;
             case "letter": break;
         }
     }
@@ -120,6 +126,25 @@ public partial class SideStreets
         _held = new Node3D { Name = "LaneErrand" }; p.AddChild(_held); _held.AddToGroup("no_batch"); _held.Position = new Vector3(0f, p.ChildMode ? 0.75f : 1.02f, -0.42f); var m = new Mason(3); BlockLook.LaneThing(m, thing); m.Build(_held, 60f);
     }
     void Drop(bool forget = true) { if (_held != null && IsInstanceValid(_held)) { _held.GetParent()?.RemoveChild(_held); _held.QueueFree(); } _held = null; if (forget) _carried = ""; }
+
+    // ------------------------------------------------------------------ a round of lost things
+    static string StopKey(LaneJob j) => j.Key + ".stop";
+    /// <summary>The thing in hand on a round, or null.</summary>
+    public static JobStop ThingNow => Errand is { Kind: "round" } j && StateOf(j) == Asked && WorldState.GetInt(StopKey(j), 0) is var n && n < j.Stops.Length ? j.Stops[n] : null;
+    /// <summary>Where one stands to leave something: a yard's gate, or beside what is in the middle of the square.</summary>
+    public static Vector3 PlaceAt(JobPlace p)
+    {
+        if (p.Square.Length > 0) { var q = Squares.First(s => s.Id == p.Square); return new(q.X, Floor, q.Z); }
+        var y = Yards[p.Yard]; float a = Mathf.DegToRad(y.Yaw); return new(y.X + Mathf.Sin(a) * y.D * 0.5f, Floor, y.Z + Mathf.Cos(a) * y.D * 0.5f);
+    }
+    JobPlace PlaceBy(Vector3 me) => ThingNow == null ? null : Errand.Places.Where(p => Flat(PlaceAt(p), me) < Constants.LaneLeaveReach).MinBy(p => Flat(PlaceAt(p), me));
+    void Leave(JobPlace p)
+    {
+        var j = Errand; var s = ThingNow; if (j.Places[s.At] != p) { Tell(p.No + " " + s.Clue); return; }
+        int n = WorldState.GetInt(StopKey(j), 0) + 1; WorldState.Set(StopKey(j), n); Remiris.Audio.AudioHooks.Play("pickup");
+        if (n < j.Stops.Length) { Tell(s.Done + " " + string.Format(HomeSays["next"], j.Stops[n].Clue)); return; }
+        SetState(j, Got); Tell(s.Done + " " + string.Format(j.Back, "", NameOf(j.Giver)));
+    }
 
     // ------------------------------------------------------------------ looking for something
     /// <summary>Places along the lanes near a home where a lost thing may lie, nearest first.</summary>
@@ -191,9 +216,10 @@ public partial class SideStreets
     void SendOff() { foreach (var f in _foes) if (IsInstanceValid(f)) f.QueueFree(); _foes.Clear(); }
 
     // ------------------------------------------------------------------ prompts
-    string JobPrompt(Vector3 me) => Errand is { Kind: "search" } j && StateOf(j) == Asked && _found != null && Flat(_foundAt, me) < Constants.LaneHenReach && Flat(_foundAt, _foundTo) < 0.2f ? "Pick up " + j.Name : "";
+    string JobPrompt(Vector3 me) => Errand is { Kind: "search" } j && StateOf(j) == Asked && _found != null && Flat(_foundAt, me) < Constants.LaneHenReach && Flat(_foundAt, _foundTo) < 0.2f ? "Pick up " + j.Name : PlaceBy(me) is { } p ? string.Format(HomeSays["leave"], ThingNow.Name, p.Name) : "";
     bool JobUse(Vector3 me)
     {
+        if (PlaceBy(me) is { } at) { Leave(at); return true; }
         if (JobPrompt(me).Length > 0) { var j = Errand; SetState(j, Got); Remiris.Audio.AudioHooks.Play("pickup"); ClearFound(); Tell(string.Format(HomeSays["took"], j.Name) + " " + string.Format(j.Back, NameOf(j.To), NameOf(j.Giver))); return true; }
         // somebody who has asked before only has to nod
         if (Errand == null && ResidentNear(me) is { } r && OfferOf(r) is { } again && StoryFlags.Has(again.Key + ".tried")) { StoryFlags.Clear(again.Key + ".tried"); Tell($"{r.First}: {again.Again}"); SetState(again, Asked); _carried = ""; return true; }

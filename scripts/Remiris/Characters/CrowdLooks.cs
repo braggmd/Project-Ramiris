@@ -30,6 +30,10 @@ public static class CrowdLooks
         public string Idle, Work;
     }
 
+    /// <summary>12/31: the same person with the day's load set down (at home, on a bench).</summary>
+    public static string OffWork(string job) => job is "crane_worker" or "dock_porter" ? job + Off : job;
+    const string Off = "_off";
+
     /// <summary>The class a job belongs to (its outfit kit is "f_" + class).</summary>
     public static string ClassOf(string job) => job switch
     {
@@ -83,6 +87,7 @@ public static class CrowdLooks
     /// <summary>A townsperson for a job in a district. Deterministic in (job, district, seed).</summary>
     public static Person For(string job, string district, int seed, bool? woman = null)
     {
+        bool off = job.EndsWith(Off); if (off) job = job[..^Off.Length];   // the same person, without the load
         string cls = ClassOf(job);
         int variant = ((seed % Variants) + Variants) % Variants;
         // the mesh-shaping choices come from the variant; height and walk from the whole seed
@@ -108,7 +113,7 @@ public static class CrowdLooks
         {
             Shirt = shirt, Pants = pants, Skin = skin, Hair = hair, Eyes = Eyes[r.RandiRange(0, Eyes.Length - 1)],
             HairStyle = p.Woman ? WomenHair[r.RandiRange(0, WomenHair.Length - 1)] : MenHair[r.RandiRange(0, MenHair.Length - 1)],
-            Folk = "f_" + cls,
+            Folk = "f_" + cls + (off ? Off : ""),
         };
         if (!p.Woman && r.Randf() < (p.Old ? 0.55f : 0.3f)) look.Beard = r.Randf() < 0.5f ? "beard" : "moustache";
         if (p.Woman && cls is not "guard" and not "porter" and not "smith" and not "runner" and not "flame") look.Skirt = Nudge(cls == "noble" ? coat.Lightened(0.15f) : pants.Lerp(coat, 0.5f));
@@ -149,7 +154,7 @@ public static class CrowdLooks
             if (cls is "kin" or "kinhood") { x.Boot *= 1.22f; x.Thigh *= 1.14f; x.LegLen *= 1.03f; }   // strong legs, long feet
             if (p.Young) { x.Head *= 1.03f; x.Waist *= 0.96f; }
         });
-        look.CrowdKey = $"{job}|{district}|{variant}" + (woman is { } kw ? kw ? "|w" : "|m" : "");
+        look.CrowdKey = (off ? "off|" : "") + $"{job}|{district}|{variant}" + (woman is { } kw ? kw ? "|w" : "|m" : "");
         p.Look = look;
         // height and walk: the whole seed
         p.Height = (p.Woman ? w.RandfRange(1.58f, 1.7f) : w.RandfRange(1.7f, 1.83f)) + type.Taller - (p.Old ? 0.04f : 0f) - (cls is "kin" or "kinhood" ? 0.09f : 0f);
@@ -164,7 +169,7 @@ public static class CrowdLooks
         {
             "noble" => 4,   // the cane
             "guard" or "lamplighter" or "sweeper" => 4,
-            "porter" => 2,
+            "porter" => off ? 0 : 2,
             "scholar" or "trader" => 5,
             "servant" => w.Randf() < 0.5f ? 5 : 0,
             "fence" => 3,

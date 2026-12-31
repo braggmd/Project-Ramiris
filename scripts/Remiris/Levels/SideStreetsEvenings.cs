@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using Remiris.Art;
+using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Story;
@@ -119,8 +120,8 @@ public partial class SideStreets
 
     Node3D SitBody(SitPair p, int slot)
     {
-        if (slot == 0) { var h = HomeDefs.First(x => x.Id == p.Lane); string d = Houses[h.House].District; return LivingBodies.FolkReady(h.Job, d, 900 + h.House) ? Dressed(h.Job, d, 900 + h.House, "Sit_" + p.Lane) : null; }
-        var b = CityWorks.BlockOf(p.Block); var n = b.Person(p.Who); return LivingBodies.FolkReady(n.Job, b.District, n.Seed) ? Dressed(n.Job, b.District, n.Seed, "Sit_" + p.Who) : null;
+        if (slot == 0) { var h = HomeDefs.First(x => x.Id == p.Lane); string d = Houses[h.House].District; return LivingBodies.FolkReady(CrowdLooks.OffWork(h.Job), d, h.Seed) ? Dressed(CrowdLooks.OffWork(h.Job), d, h.Seed, "Sit_" + p.Lane) : null; }
+        var b = CityWorks.BlockOf(p.Block); var n = b.Person(p.Who); return LivingBodies.FolkReady(CrowdLooks.OffWork(n.Job), b.District, n.Seed) ? Dressed(CrowdLooks.OffWork(n.Job), b.District, n.Seed, "Sit_" + p.Who) : null;
     }
 
     void SitRoll(Vector3 me)

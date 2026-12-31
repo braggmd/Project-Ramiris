@@ -2252,6 +2252,7 @@ public static class Constants
     public const float LaneFoodHeal = 0.4f, LaneEggHeal = 0.15f;  // PROTOTYPE share of full health
     public const float LaneMomentFirst = 45f, LaneMomentGapMin = 150f, LaneMomentGapMax = 270f, LaneMomentAhead = 17f;  // PROTOTYPE s, s, s, m
     public const float LaneMomentSeconds = 100f, LaneMomentLose = 48f;  // PROTOTYPE s, m: when a moment is given up
+    public const float LaneLeaveReach = 3.4f;   // m from a yard's gate or a square's middle at which a lost thing can be left there // PROTOTYPE
     public const float LaneHenRun = 9.5f, LaneHenReach = 1.9f;    // PROTOTYPE m/s, m
     public const float LaneLampReach = 2.4f, LaneLampSeconds = 5f;  // PROTOTYPE m, s
     public const float LaneWalkSpeed = 2.1f, LaneWalkApart = 9f;  // PROTOTYPE m/s, m

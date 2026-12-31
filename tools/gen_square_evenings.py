@@ -59,6 +59,12 @@ PAIRS = {
  ("dask", "ada"): dict(talk=[("a", "The new breastplates pinch under the arm."), ("b", "They're meant to be stood in."), ("a", "I've unbent four men out of them this week."), ("b", "Were they running?"), ("a", "They were sitting down.")],
    ask=("Then change the pattern together.", "b", "Bring me one of the bent ones. If I've to be told, I'd sooner be told by somebody with a hammer."), no=("Polish hides a lot.", "a", "It doesn't hide the noise they make."),
    later=[("b", "We moved the strap a thumb's width. A thumb! I've been at this thirty years."), ("a", "Ada lets me sign the inside. Nobody sees it. I know it's there.")], visit=("a", "She's brought work with her. She calls it visiting.")),
+ ("sib", "cosima"): dict(talk=[("a", "I sweep up after your shows. There's always an eye."), ("b", "An eye?"), ("a", "Glass. Blue, mostly. I've a jar of them at home. I turned it to the wall, because of the looking."), ("b", "I've had eleven kings go on squinting since spring!")],
+   ask=("Bring her the jar.", "a", "I'll carry it with the lid on. You can have them all, so long as I get to see who they go to."), no=("Eleven kings is a lot of kings.", "b", "They don't last. It's the ears."),
+   later=[("b", "Every one of them can see again. The old queen's got one blue and one green, and she's better for it."), ("a", "There's a sweeper in the new show. She's got my broom. She hits a king with it.")], visit=("b", "Hold him still, Sib. He blinks when he sees the needle.")),
+ ("jonty", "philippa"): dict(talk=[("a", "You rang four late, the winter of the big snow."), ("b", "I rang it when I heard you land on the bell house roof. Every night for nine years, one thump. That night there wasn't any thump."), ("a", "I was in a gutter with my knee the wrong way round."), ("b", "I know that now. I waited as long as I dared.")],
+   ask=("You held the bell for him?", "a", "The whole Ring was late to work that day. I heard it from the gutter, and I thought, well, somebody's counting."), no=("It was a bad winter.", "b", "It was a very quiet one, after."),
+   later=[("a", "She lets me pull the rope at four. It's all in the shoulders. No landing whatever."), ("b", "He thumps on my floor with his stick when he comes in. Just the once.")], visit=("a", "One more cup, and then she's up those stairs. Two hundred and six. I've sent people up them for less.")),
 }
 SAYS = {"sit": "Sit with {0} and {1}", "friends": "{0} and {1} are friends now. {1}'s work will come along faster.", "coming": "They're still on their way to the bench."}
 

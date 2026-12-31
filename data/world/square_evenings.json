@@ -368,6 +368,52 @@
     "dask",
     "She's brought work with her. She calls it visiting."
    ]
+  },
+  {
+   "id": "sib_cosima",
+   "lane": "sib",
+   "block": "wick_lane",
+   "who": "cosima",
+   "square": "ring_wells",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "cosima",
+     "Every one of them can see again. The old queen's got one blue and one green, and she's better for it."
+    ],
+    [
+     "sib",
+     "There's a sweeper in the new show. She's got my broom. She hits a king with it."
+    ]
+   ],
+   "visit": [
+    "cosima",
+    "Hold him still, Sib. He blinks when he sees the needle."
+   ]
+  },
+  {
+   "id": "jonty_philippa",
+   "lane": "jonty",
+   "block": "wick_lane",
+   "who": "philippa",
+   "square": "ring_wells",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "jonty",
+     "She lets me pull the rope at four. It's all in the shoulders. No landing whatever."
+    ],
+    [
+     "philippa",
+     "He thumps on my floor with his stick when he comes in. Just the once."
+    ]
+   ],
+   "visit": [
+    "jonty",
+    "One more cup, and then she's up those stairs. Two hundred and six. I've sent people up them for less."
+   ]
   }
  ],
  "says": {

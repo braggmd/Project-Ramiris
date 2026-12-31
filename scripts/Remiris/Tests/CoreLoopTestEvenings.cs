@@ -21,7 +21,7 @@ public partial class CoreLoopTest
         const string T = "evenings";
         StoryFlags.Clear(); Campaign.OpenedThisRun.Clear(); CityWorks.Reset(); CityClock.SkipTo(12f); WorldState.Set("act", 1); bool imm = LivingBodies.Immediate; LivingBodies.Immediate = true; var forced = Weather.Forced; Weather.Forced = WeatherKind.Clear;
         var errs = SideStreets.LoadEvenings(true); var pairs = SideStreets.SitPairs;
-        Check(errs.Count == 0 && pairs.Count == 16 && pairs.Select(p => p.Lane).Distinct().Count() == 16 && pairs.Select(p => p.Who).Distinct().Count() == 16 && pairs.GroupBy(p => (p.Square, p.Turn)).All(g => g.Select(p => p.Bench).Distinct().Count() == g.Count()),
+        Check(errs.Count == 0 && pairs.Count == 18 && pairs.Select(p => p.Lane).Distinct().Count() == 18 && pairs.Select(p => p.Who).Distinct().Count() == 18 && pairs.GroupBy(p => (p.Square, p.Turn)).All(g => g.Select(p => p.Bench).Distinct().Count() == g.Count()),
             "evenings sixteen pairs, everybody in one of them, a square and a talk for each, and no bench given out twice", string.Join("; ", errs), T);
         var at = new Vector3(-3000f, 300f, -3000f); var plaza = TestPlaza(at); await Frames(2); P.TeleportTo(at + Vector3.Up * 0.3f, 0f); WorldHome.Quiet = false; WorldHome.Build(plaza, P); await Frames(3);
         var k = WorldHome.Kit; var ss = k.Lanes; k.SetPhysicsProcess(false); k.FreezeFoes = true; ss.MomentsManual = true;

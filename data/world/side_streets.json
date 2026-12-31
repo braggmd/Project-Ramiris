@@ -21,7 +21,8 @@
   {"id": "vein_west", "x": -95, "z": 300, "kind": "trough", "district": "veinworks"},
   {"id": "kiln_mouth", "x": -175, "z": 260, "kind": "oven", "district": "dustveil"},
   {"id": "dust_west", "x": -435, "z": 140, "kind": "well", "district": "dustveil"},
-  {"id": "dust_south", "x": -370, "z": 325, "kind": "awnings", "district": "dustveil"}
+  {"id": "dust_south", "x": -370, "z": 325, "kind": "awnings", "district": "dustveil"},
+  {"id": "ring_wells", "x": 61, "z": 199, "kind": "well", "district": "lumen_ring"}
  ],
  "lanes": [
   {"id": "warren_hub-tallow_mouth", "points": [[-303, -205], [-287.0, -213.0], [-255.0, -213.0], [-239.0, -197.0], [-229.0, -191.0], [-219.0, -189.0], [-199.0, -191.0], [-187.0, -203.0], [-187.0, -205.0]]},
@@ -77,7 +78,9 @@
   {"id": "dust_hub-elbow_mouth", "points": [[-335, 125], [-355, 60]]},
   {"id": "dust_hub-dust_west", "points": [[-335, 125], [-435, 140]]},
   {"id": "elbow_mouth-dust_west", "points": [[-355, 60], [-357.0, 123.0], [-435, 140]]},
-  {"id": "dust_west-dust_south", "points": [[-435, 140], [-293.0, 217.0], [-293.0, 241.0], [-370, 325]]}
+  {"id": "dust_west-dust_south", "points": [[-435, 140], [-293.0, 217.0], [-293.0, 241.0], [-370, 325]]},
+  {"id": "ring_wells-ring_foot", "points": [[61, 199], [29.0, 245.0], [27.0, 247.0], [25.0, 249.0], [14, 267]]},
+  {"id": "ring_wells-ring_court", "points": [[61, 199], [112, 178]]}
  ],
  "houses": [
   {"x": -237.1, "z": -270.2, "yaw": -152.0, "w": 9.2, "d": 9.5, "district": "warrenrow", "h": 7.1},
@@ -448,7 +451,13 @@
   {"x": -413.2, "z": 124.9, "yaw": 12.3, "w": 10.0, "d": 10.1, "district": "dustveil", "h": 6.7},
   {"x": -420.4, "z": 158.5, "yaw": 151.5, "w": 9.1, "d": 10.9, "district": "dustveil", "h": 9.0},
   {"x": -384.2, "z": 177.5, "yaw": 151.5, "w": 12.0, "d": 9.2, "district": "dustveil", "h": 5.0},
-  {"x": -371.7, "z": 185.0, "yaw": 151.5, "w": 12.6, "d": 10.5, "district": "dustveil", "h": 6.8}
+  {"x": -371.7, "z": 185.0, "yaw": 151.5, "w": 12.6, "d": 10.5, "district": "dustveil", "h": 6.8},
+  {"x": 77.3, "z": 206.2, "yaw": -114.0, "w": 10.7, "d": 11.6, "district": "lumen_ring", "h": 12.9},
+  {"x": 51.4, "z": 231.5, "yaw": -124.8, "w": 10.6, "d": 11.3, "district": "lumen_ring", "h": 12.7},
+  {"x": 43.1, "z": 241.8, "yaw": -124.8, "w": 11.2, "d": 11.7, "district": "lumen_ring", "h": 12.0},
+  {"x": 89.5, "z": 197.4, "yaw": -157.6, "w": 11.6, "d": 10.5, "district": "lumen_ring", "h": 10.0},
+  {"x": 78.1, "z": 180.7, "yaw": 22.4, "w": 11.3, "d": 11.9, "district": "lumen_ring", "h": 11.9},
+  {"x": 105.9, "z": 169.7, "yaw": 22.4, "w": 10.4, "d": 11.7, "district": "lumen_ring", "h": 12.9}
  ],
  "yards": [
   {"x": -218.6, "z": -284.4, "yaw": -22.8, "w": 10.9, "d": 11.7, "district": "warrenrow", "kind": "washing"},
@@ -534,6 +543,10 @@
   {"x": -346.8, "z": 343.0, "yaw": 161.6, "w": 11.0, "d": 11.7, "district": "dustveil", "kind": "pots"},
   {"x": -332.4, "z": 298.7, "yaw": -132.6, "w": 10.8, "d": 12.0, "district": "dustveil", "kind": "awning"},
   {"x": -323.7, "z": 288.3, "yaw": -132.6, "w": 11.5, "d": 10.8, "district": "dustveil", "kind": "barrels"},
-  {"x": -336.7, "z": 86.8, "yaw": -72.9, "w": 11.8, "d": 11.5, "district": "dustveil", "kind": "barrels"}
+  {"x": -336.7, "z": 86.8, "yaw": -72.9, "w": 11.8, "d": 11.5, "district": "dustveil", "kind": "barrels"},
+  {"x": 42.9, "z": 207.3, "yaw": 55.2, "w": 12.0, "d": 12.5, "district": "lumen_ring", "kind": "washing"},
+  {"x": 58.5, "z": 219.0, "yaw": -124.8, "w": 13.5, "d": 11.0, "district": "lumen_ring", "kind": "carts"},
+  {"x": 103.0, "z": 192.6, "yaw": -157.6, "w": 12.6, "d": 12.5, "district": "lumen_ring", "kind": "barrels"},
+  {"x": 92.2, "z": 175.1, "yaw": 22.4, "w": 14.5, "d": 12.8, "district": "lumen_ring", "kind": "washing"}
  ]
 }

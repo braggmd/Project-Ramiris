@@ -23,11 +23,12 @@ public partial class CoreLoopTest
         const string T = "lanehomes";
         StoryFlags.Clear(); Campaign.OpenedThisRun.Clear(); CityWorks.Reset(); CityClock.SkipTo(11f); WorldState.Set("act", 1); WorldState.Set(Purse.MoneyKey, 1000); bool imm = LivingBodies.Immediate; LivingBodies.Immediate = true; var forced = Weather.Forced; Weather.Forced = WeatherKind.Clear;
         var errs = SideStreets.LoadHomes(true); foreach (var j in SideStreets.Jobs) WorldState.Set(j.Key, 0); foreach (var h in SideStreets.HomeDefs) WorldState.Set("lanes.table." + h.Id, 0);
-        Check(errs.Count == 0 && SideStreets.HomeDefs.Count == 16 && SideStreets.Jobs.Count == 8, "lanehomes the homes, jobs and talks load", string.Join("; ", errs.Take(6)), T);
+        Check(errs.Count == 0 && SideStreets.HomeDefs.Count == 18 && SideStreets.Jobs.Count == 9, "lanehomes the homes, jobs and talks load", string.Join("; ", errs.Take(6)), T);
         var at = new Vector3(-3000f, 300f, -3000f); var plaza = TestPlaza(at); await Frames(2); P.TeleportTo(at + Vector3.Up * 0.3f, 0f);
         WorldHome.Quiet = false; WorldHome.Build(plaza, P); await Frames(3); var k = WorldHome.Kit; var ss = k?.Lanes;
-        Check(ss != null && ss.Residents.Count == 16, "lanehomes sixteen lane houses stand open", $"{ss?.Residents.Count}", T); if (ss == null) { WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; return; }
+        Check(ss != null && ss.Residents.Count == 18, "lanehomes eighteen lane houses stand open", $"{ss?.Residents.Count}", T); if (ss == null) { WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; return; }
         k.SetPhysicsProcess(false); k.FreezeFoes = true; ss.MomentsManual = true;
+        var mixed = SideStreets.HomeDefs.Where(h => Remiris.Characters.CrowdLooks.For(h.Job, SideStreets.Houses[h.House].District, h.Seed).Woman != h.She).Select(h => h.Id).ToList(); Check(mixed.Count == 0, "lanehomes everybody looks the way the others speak of them", string.Join(",", mixed), T);
         var hides = ss.Residents.Where(r => SideStreets.Jobs.Any(j => j.Kind == "search" && j.Giver == r.Def.Id)).Select(r => ss.HidingPlaces(r).Count).ToList(); Check(hides.Count == 2 && hides.All(n => n >= 5), "lanehomes there are enough places near a door for something to be lost in", string.Join(",", hides), T);
         void Go(Vector3 l) => P.TeleportTo(ss.ToGlobal(l + Vector3.Up * 0.3f), 0f);
         void Run(float s, System.Func<bool> until = null) { for (float t = 0f; t < s && until?.Invoke() != true; t += 0.1f) ss.LifeTick(0.1f, P.GlobalPosition); }
@@ -80,6 +81,16 @@ public partial class CoreLoopTest
 
         Talk("amry", 0); Talk("lorne", 1); Check(S("notice") == 4 && SideStreets.Helped(ss.ResidentOf("lorne")), "lanehomes the notice can be lost on the way", $"{S("notice")}{talkErr}", T);
 
+        Talk("sib", 0); await Frames(1); Run(0.2f); var box = J("lost_box"); bool has = S("lost_box") == 1 && P.GetNodeOrNull("LaneErrand") != null; int wrong = 0, right = 0; string offers = "";
+        void By2(SideStreets.JobPlace p) { Go(SideStreets.PlaceAt(p)); ss.LifeTick(0.1f, P.GlobalPosition); if (offers.Length < 60) offers += ss.LifePrompt + "; "; }
+        foreach (var stop in box.Stops)
+        {
+            foreach (var p in box.Places.Where(p => p != box.Places[stop.At])) { By2(p); ss.Use(P.GlobalPosition); if (SideStreets.ThingNow == stop) wrong++; }
+            By2(box.Places[stop.At]); if (ss.LifePrompt.Contains(stop.Name)) ss.Use(P.GlobalPosition); if (SideStreets.ThingNow != stop) right++;
+        }
+        float apart = box.Places.SelectMany((p, i) => box.Places.Skip(i + 1).Select(q => SideStreets.PlaceAt(p).DistanceTo(SideStreets.PlaceAt(q)))).Min(); bool full = S("lost_box") == 2; Talk("sib", 0);
+        Check(has && wrong == 9 && right == 3 && full && S("lost_box") == 3 && apart > Constants.LaneLeaveReach * 2f, "lanehomes each lost thing is taken in one place only, and the empty box goes home", $"has={has} wrong={wrong} right={right} full={full} apart={apart:0.0} state={S("lost_box")} {offers}{talkErr}", T);
+
         // the three with a fight
         async Task<string> Stand(string id, float hour)
         {
@@ -93,7 +104,7 @@ public partial class CoreLoopTest
         }
         foreach (var (id, hour, name) in new[] { ("scratching", 22f, "what scratches at the door comes by night, and is gone when it is beaten"), ("collectors", 12f, "the collectors come down the lane"), ("hounds", 22f, "the beasts come by night, wait for nobody who leaves, and come again") }) { string e = await Stand(id, hour); Check(e == "", "lanehomes " + name, e, T); }
         WorldState.Set(J("collectors").Key, 0); StoryFlags.Clear(J("collectors").Key + ".yes"); purse = Purse.Marks; CityClock.SkipTo(12f); Talk("korrin", 1); Check(S("collectors") == 4 && Purse.Marks == purse - 30, "lanehomes the debt can be paid instead", $"state={S("collectors")} paid={purse - Purse.Marks}{talkErr}", T);
-        Check(SideStreets.Errand == null && ss.ErrandDoor() == null && SideStreets.Jobs.All(j => SideStreets.StateOf(j) >= 3), "lanehomes nothing is left hanging when all eight are done", string.Join(" ", SideStreets.Jobs.Select(j => j.Id + SideStreets.StateOf(j))), T);
+        Check(SideStreets.Errand == null && ss.ErrandDoor() == null && SideStreets.Jobs.All(j => SideStreets.StateOf(j) >= 3), "lanehomes nothing is left hanging when all nine are done", string.Join(" ", SideStreets.Jobs.Select(j => j.Id + SideStreets.StateOf(j))), T);
 
         foreach (var j in SideStreets.Jobs) WorldState.Set(j.Key, 0); LivingBodies.Immediate = imm; Weather.Forced = forced; CityWorks.Reset(); StoryFlags.Clear(); P.Health.Heal(9999f); P.TeleportTo(at + Vector3.Up * 0.3f, 0f); WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; await Frames(3);
     }

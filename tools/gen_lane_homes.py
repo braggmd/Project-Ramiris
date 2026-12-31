@@ -1,4 +1,4 @@
-"""[DRAFT - Claude] 12/31. The lane houses that can be entered: who lives there, what they say, and the eight small jobs that start at
+"""[DRAFT - Claude] 12/31. The lane houses that can be entered: who lives there, what they say, and the nine small jobs that start at
 their doors. Picks two houses in each district out of data/world/side_streets.json (big enough for a room, front on a lane) and
 writes data/world/lane_homes.json and the talks data/dialogue/lanejob_*.json. All names and lines are drafts."""
 import json, math, os
@@ -23,11 +23,14 @@ FOLK = {
  "crale": ("Osk Crale", "glazier", "smith", "glass", ["Every window on the Terraces is mine, in a way. I can't afford to look through any.", "Bring me the pieces and I'll tell you who threw it.", "Hold it up to the lamp. There, that's what they pay for."]),
  "maren": ("Halda Voss", "guard's widow", "house_servant", "barrels", ["His coat's still on the hook. It keeps the draught off.", "The watch walks by twice a night. They don't look at the door.", "I brew now. It's honest and it's loud, and I like both."]),
  "dask": ("Jorun Tace", "armourer's mate", "smith", "locks", ["If it closes, I can open it. I'm not proud of that.", "Halda up the lane won't ask for help. So I'm telling you.", "Up on the hill they want everything polished. Down here I just want it to shut."]),
+ "sib": ("Sib Hallow", "sweeper of the Ring", "yard_keeper", "barrels", ["The good bits go in the box. The rest goes in the river.", "I've swept up two wedding rings and one wedding.", "Look down now and then. That's where everything is."]),
+ "jonty": ("Jonty Ferris", "messenger, retired", "dock_porter", "shoes", ["Gate to gate over the roofs in four minutes. Now it's four minutes to the well.", "It's always the landing that gets you. Nobody asks about the landing.", "That tile's loose. Third from the edge. It was loose when I was twelve."]),
 }
+SHE = {"mabet", "ruda", "sefa", "juna", "amry", "ilse", "maren", "sib"}   # how the others speak of them; the body is picked to match
 PAIRS = [("warrenrow", "mabet", "hask"), ("dustveil", "ruda", "fenn"), ("parkside", "tibb", "emmet"), ("inkward", "sefa", "tolly"),
-         ("veinworks", "korrin", "juna"), ("civic_heart", "amry", "lorne"), ("crown_terraces", "ilse", "crale"), ("citadel_spine", "maren", "dask")]
+         ("veinworks", "korrin", "juna"), ("civic_heart", "amry", "lorne"), ("crown_terraces", "ilse", "crale"), ("citadel_spine", "maren", "dask"), ("lumen_ring", "sib", "jonty")]
 
-# kind: carry (rule warm = a clock, rule careful = no blow, dodge or hard landing), search (shy = it runs), guard (foes at the door), letter
+# kind: carry (rule warm = a clock, rule careful = no blow, dodge or hard landing), round (things to leave where they belong, worked out from a clue), search (shy = it runs), guard (foes at the door), letter
 JOBS = {
  "soup": dict(kind="carry", rule="warm", seconds=75, giver="mabet", to="hask", marks=12, thing="pot", name="a pot of soup", tell="Get the soup to {0} while it's warm.", fail="The soup has gone cold.", again="Cold? Give it here. There's more on the crystal.",
    ask=["My brother's leg is bad and he won't say so, which means it's very bad. I've made soup. He'll pretend he's eaten.", "Would you run it over to him? It's no good cold. He puts it on the floor for the mice when it's cold.", "Give me the pot.", "Another time, Mabet."],
@@ -55,9 +58,18 @@ JOBS = {
    ask=["Four of them. They come down off the hill road when the bell goes, and they stop at my door. It's the coat, I think. It still smells of him, and he put a spear in one of them.", "I could burn the coat. The watch told me to burn the coat. I'd rather you waited here with me some night and burned the beasts.", "Keep the coat. I'll be here.", "Burn the coat, Halda."],
    end=["He used to come in that door just like you did then. Breathing like that, trying to look as if he'd strolled.", "Sit down a moment. It's only small beer. I'll move the coat to the inside hook. It was never for them anyway.", ("He'd have been proud of you.", "He'd have been cross I let a stranger do it. Then proud."), ("What was his name?", "Aldric. Nobody's asked me that since the funeral.")], after="The coat goes on the inside hook."),
 }
+JOBS["lost_box"] = dict(kind="round", giver="sib", marks=20, thing="box", name="Sib's box of lost things", tell="Work out where each thing in the box belongs, and leave it there.", back="Take the empty box back to {1}.",
+   # where a thing can be left (a yard by its trade, counted from the Ring, or the square), and what is said when it isn't from there
+   places=[dict(yard=("washing", 0), name="on the washing line", no="Nothing's missing from this line."), dict(yard=("washing", 1), name="on the washing line", no="Everything here has its twin. And this lane goes somewhere."),
+           dict(square="ring_wells", name="at the well", no="The well has nothing to do with it."), dict(yard=("carts", 0), name="by the carts", no="The carter turns it over twice and hands it back.")],
+   stops=[dict(name="a wet glove", at=0, clue="A wet glove. It smells of soap, and it was lying in the lane that goes nowhere.", done="You hang the glove on the line beside its twin."),
+          dict(name="a brass hook", at=2, clue="A brass hook with bucket rust on it. Somebody must be drawing water with a bent nail.", done="The bucket hangs straight again."),
+          dict(name="an axle pin", at=3, clue="An axle pin, worn on one side. Somewhere a wheel is being held on by luck.", done="The pin goes in, and the cart stops leaning.")],
+   ask=["Forty people an hour cross the Ring, and every one of them drops something. I sweep up after them. The good bits go in the box.", "I know who most of it belongs to. I can't go myself. If I stop sweeping for an hour, you'd need a boat. Take the box round for me? You'll have to use your head, they're only things. They won't tell you.", "Hand me the box.", "Finders keepers, Sib."],
+   end=["It's empty. I've had this box eleven years and I've never seen the bottom. There's a boat painted on it.", "I thought I'd feel lighter. I feel as if I should go out and find something.", ("Keep something of your own in it.", "My lunch. I'll keep my lunch in it, like a lady."), ("One of the carts was leaning.", "I heard it go by this morning. It didn't squeak. I stood there with my broom like a fool.")], after="She puts the box back on its shelf and leaves the lid open.")
 SAYS = {"asleep": "The lamp is out. Whoever lives here is asleep.", "talk": "Talk to {0}", "job": "{0} has something on their mind", "eat": "Eat with {0}", "ate": "You share {0}'s table for a while.",
         "one": "You're already busy with something in the lanes: {0}", "guest": "{0}: The door was open, so you came in. Well. That's what it's for.", "took": "You have {0}.", "wait": "They come after dark. Be here then.",
-        "come": "Somebody's coming down the lane.", "scratch": "Something is scratching at the door.", "left": "You went too far away. They've done what they came for and gone. They'll be back.", "won": "The lane is quiet again.", "bolt": "She's off over the wall. Go lower.", "paid": "Paid. The line is closed."}
+        "come": "Somebody's coming down the lane.", "scratch": "Something is scratching at the door.", "left": "You went too far away. They've done what they came for and gone. They'll be back.", "won": "The lane is quiet again.", "bolt": "She's off over the wall. Go lower.", "paid": "Paid. The line is closed.", "leave": "Leave {0} {1}", "next": "Next out of the box: {0}", "still": "{0}: Still got something in there? Let me see. {1}"}
 
 
 def lane_front(h):
@@ -93,7 +105,7 @@ def main():
         _, i, j, r = pick(district); print(f"{district}: houses {i} and {j}, {r:.0f} m apart")
         for who, no in ((a, i), (b, j)):
             n, trade, job, look, lines = FOLK[who]
-            homes.append({"id": who, "house": no, "name": n, "trade": trade, "job": job, "look": look, "lines": lines})
+            homes.append({"id": who, "house": no, "name": n, "trade": trade, "job": job, "look": look, "she": who in SHE, "lines": lines})
     jobs = []
     for jid, q in JOBS.items():
         giver = FOLK[q["giver"]][0]; to = FOLK[q["to"]][0] if "to" in q else giver; f = "lanes.job." + jid
@@ -101,8 +113,8 @@ def main():
         if q["kind"] == "guard" and "pay" in q: opts.append({"text": q["ask"][3], "goto": "p", "set": [f + ".pay"]})
         opts.append({"text": q["ask"][-1], "goto": "z"}); who = giver.split()[0]
         nodes = [{"id": "n0", "who": giver, "line": q["ask"][0], "next": "n1"}, {"id": "n1", "who": giver, "line": q["ask"][1], "options": opts},
-                 {"id": "y", "who": giver, "line": {"soup": "Straight there, now. And say I said it's only leftovers.", "jar": "Slowly. Slower than that.", "cat": "Try the walls first. She likes to be above people.", "scratching": "After the bell, then. I'll be awake. I'm always awake.", "collectors": "They'll come from both ends. They do that so you can't choose a way to run.", "notice": "I never gave you anything. I want that to be true whatever you do.", "earring": "It's small and it's white. I'm sorry, that's all I can tell you.", "hounds": "When the bell goes. I'll leave a lamp in the window so you can see them."}[jid]},
-                 {"id": "z", "who": giver, "line": {"soup": "Well, it'll keep an hour.", "jar": "Then it sits on the shelf and frightens me.", "cat": "Nine years. Not once.", "scratching": "No. Nobody can. I'll put the chair back.", "collectors": "No. It's mine. I know it is.", "notice": "That's what I'm paid for.", "earring": "She counts them, though.", "hounds": "You sound like the watch."}[jid]}]
+                 {"id": "y", "who": giver, "line": {"soup": "Straight there, now. And say I said it's only leftovers.", "jar": "Slowly. Slower than that.", "cat": "Try the walls first. She likes to be above people.", "scratching": "After the bell, then. I'll be awake. I'm always awake.", "collectors": "They'll come from both ends. They do that so you can't choose a way to run.", "notice": "I never gave you anything. I want that to be true whatever you do.", "earring": "It's small and it's white. I'm sorry, that's all I can tell you.", "hounds": "When the bell goes. I'll leave a lamp in the window so you can see them.", "lost_box": "One thing at a time, and look at it properly first."}[jid]},
+                 {"id": "z", "who": giver, "line": {"soup": "Well, it'll keep an hour.", "jar": "Then it sits on the shelf and frightens me.", "cat": "Nine years. Not once.", "scratching": "No. Nobody can. I'll put the chair back.", "collectors": "No. It's mine. I know it is.", "notice": "That's what I'm paid for.", "earring": "She counts them, though.", "hounds": "You sound like the watch.", "lost_box": "That's what the last one said. He dropped a button on his way out."}[jid]}]
         if "pay" in q: nodes.append({"id": "p", "who": giver, "line": q["paid"][0], "next": "p2"}); nodes.append({"id": "p2", "who": giver, "line": q["paid"][1]})
         talk(f"lanejob_{jid}_ask", giver, nodes)
         e = q["end"]
@@ -114,7 +126,11 @@ def main():
                 if x[1]: nodes.append({"id": k, "who": to, "line": x[1], "next": "w"})
             nodes.append({"id": "w", "who": "Narration", "line": q["after"]})
         talk(f"lanejob_{jid}_end", to, nodes)
-        jobs.append({"id": jid, **{k: v for k, v in q.items() if k not in ("ask", "end", "after", "paid")}})
+        row = {"id": jid, **{k: v for k, v in q.items() if k not in ("ask", "end", "after", "paid")}}
+        if "places" in q:   # a yard named by its trade becomes its number, nearest the Ring first
+            home = next(d for d, a, b in PAIRS if q["giver"] in (a, b))
+            row["places"] = [{**p, "yard": sorted((i for i, y in enumerate(D["yards"]) if y["district"] == home and y["kind"] == p["yard"][0]), key=lambda i: math.hypot(D["yards"][i]["x"], D["yards"][i]["z"]))[p["yard"][1]]} if "yard" in p else p for p in q["places"]]
+        jobs.append(row)
     with open(os.path.join(ROOT, "data/world/lane_homes.json"), "w", encoding="utf-8") as f:
         json.dump({"status": "DRAFT - Claude 12/31, written by tools/gen_lane_homes.py", "homes": homes, "jobs": jobs, "says": SAYS}, f, indent=1, ensure_ascii=False); f.write("\n")
 

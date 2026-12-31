@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_lost_box_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sib Hallow",
+   "line": "Forty people an hour cross the Ring, and every one of them drops something. I sweep up after them. The good bits go in the box.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Sib Hallow",
+   "line": "I know who most of it belongs to. I can't go myself. If I stop sweeping for an hour, you'd need a boat. Take the box round for me? You'll have to use your head, they're only things. They won't tell you.",
+   "options": [
+    {
+     "text": "Hand me the box.",
+     "goto": "y",
+     "set": [
+      "lanes.job.lost_box.yes"
+     ]
+    },
+    {
+     "text": "Finders keepers, Sib.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Sib Hallow",
+   "line": "One thing at a time, and look at it properly first."
+  },
+  {
+   "id": "z",
+   "who": "Sib Hallow",
+   "line": "That's what the last one said. He dropped a button on his way out."
+  }
+ ]
+}
