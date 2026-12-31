@@ -1259,6 +1259,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             float dt = state.Step;
             h = h.MoveToward(_desired + SteerAdd, (AccelOverride > 0f ? AccelOverride : Def.Accel) * dt);
+            h = PullUp(h);
             state.LinearVelocity = new Vector3(h.X, v.Y, h.Z);
         }
         _lastSet = new Vector3(state.LinearVelocity.X, 0, state.LinearVelocity.Z);
