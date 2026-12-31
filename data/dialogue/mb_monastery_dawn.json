@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] sc_3_05, 12/31: morning after. The count of pages, and what it cost.
+  "id": "mb_monastery_dawn",
+  "draft": true,
+  "start": "most",
+  "start_alts": [
+    {
+      "need": [
+        "saiya.pages_all"
+      ],
+      "start": "all"
+    },
+    {
+      "need": [
+        "saiya.pages_few"
+      ],
+      "start": "few"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "all",
+      "who": "Saiya",
+      "line": "Twelve. I counted twice, because I didn't believe it. They were in this yard all night and they never touched one page. I don't know what I owe you for that. I'm not used to not knowing.",
+      "next": "end"
+    },
+    {
+      "id": "most",
+      "who": "Saiya",
+      "line": "Some of it's gone. I know those parts by heart, I think. I'll write them out again while I still do. It's more than I'd have saved on my own, and I'd like you to know that I counted.",
+      "next": "end"
+    },
+    {
+      "id": "few",
+      "who": "Saiya",
+      "line": "This is less than half. It has the end in it, at least, and the end is the part nobody can guess. I'll sit with the old ones until we've put the rest back together. It'll take weeks. It can be done.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The lamp-keeper goes round the yard with a taper, lighting every lamp in broad daylight. Nobody tells them to stop."
+    }
+  ]
+}

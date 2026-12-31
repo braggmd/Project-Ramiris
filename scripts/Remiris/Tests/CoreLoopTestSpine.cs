@@ -128,7 +128,7 @@ public partial class CoreLoopTest
         // ---- the story round it
         {
             StoryFlags.Clear(); var errs = new List<string>(); var next = QuestData.LoadRoute(Campaign.SliceNextRoute, errs, null)?.Quests.ToList() ?? new List<string>();
-            bool route = next.SkipWhile(q => q != "q_main_sc_2_12").SequenceEqual(new[] { "q_main_sc_2_12", "q_main_sc_2_11", "q_main_sc_2_13", "q_main_sc_2_14", "q_main_sc_3_01", "q_main_sc_3_02" }) && Campaign.HasSetPiece(Campaign.SpineTalk);
+            bool route = next.SkipWhile(q => q != "q_main_sc_2_12").SequenceEqual(new[] { "q_main_sc_2_12", "q_main_sc_2_11", "q_main_sc_2_13", "q_main_sc_2_14", "q_main_sc_3_01", "q_main_sc_3_02", "q_main_sc_3_03", "q_main_sc_3_04", "q_main_sc_3_05" }) && Campaign.HasSetPiece(Campaign.SpineTalk);
             var hulk = Dialogue.Load("mb_choke3_hulk", errs); string quiet = hulk.StartNow; StoryFlags.Set("spine.hulk_loose"); string loose = hulk.StartNow;
             var vale = Dialogue.Load("ch3_after_spine", errs).Nodes["vale"]; string plain = Dialogue.LineNow(vale); StoryFlags.Set("spine.all"); string six = Dialogue.LineNow(vale); StoryFlags.Set("choke3.gate_closed_early"); string shut = Dialogue.LineNow(vale);
             Check(errs.Count == 0 && route && quiet == "quiet" && loose == "n0" && plain != six && six != shut && six.Contains("Six carts"), "spine story: the slice goes from the rescue up the crane line to the gate, and Vale's count fits the night", $"route={route} errs={string.Join(";", errs)} starts={quiet}/{loose}", "spine");

@@ -415,7 +415,7 @@ public partial class SkinnedBody : Node3D
         if (ang > 0.9f) fq = Quaternion.Identity.Slerp(fq, 0.9f / ang);
         _q[ft] = fq;
         // toes: bend back to flat when the ball is on the ground and the heel is up
-        var footWorld = shin * fq;
+        var footWorld = Unit(shin * fq);
         var toeDown = footWorld * new Vector3(0, -0.07f, -0.13f);
         float heelUp = Mathf.Clamp(-(footWorld * Vector3.Forward).Y * 3f, 0f, 1f);   // the sole points down: heel is up
         _q[to] = Rx(Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-(footWorld * Vector3.Forward).Y, -1f, 1f)), 0f, 0.7f) * heelUp * plant);

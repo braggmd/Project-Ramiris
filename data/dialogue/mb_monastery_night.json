@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] sc_3_05, 12/31: the night at the monastery. The lamp-keeper's rule is the room's rule (Levels/Monastery.cs).
+  "id": "mb_monastery_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lamp-keeper",
+      "line": "They've come up that road three nights running, and each night they walked straight to a lamp. There's nobody home behind those eyes. They see a light, they go and look for somebody under it, and when there's nobody they put it out and go to the next one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "The rite is on the shelf behind us, under the brightest lamp in the building. I'd call that poor planning. I'll stay with the pages. I can't lift the shelf, and I'm not leaving without it.",
+      "options": [
+        {
+          "text": "Is there anything here I can use?",
+          "goto": "n2",
+          "tone": "reason",
+          "short": "What can I use?"
+        },
+        {
+          "text": "Then we choose which lamps burn tonight.",
+          "goto": "n3",
+          "tone": "kind",
+          "short": "We choose the lamps"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "who": "Lamp-keeper",
+      "line": "The planks hall has a bar on the outside of its door, from when we kept goats. The cistern's frozen over, and it bears three of us if we're careful. And the bell calls everybody, friend or not. That's all we have. We were never a fortress."
+    },
+    {
+      "id": "n3",
+      "who": "Lamp-keeper",
+      "line": "You do, yes. I've spent forty years keeping them all lit. Mind the ice by the cistern lamp, it bears three. The planks hall bars from the outside. If one of the tall ones comes, the kind that thinks, he'll go looking wherever you've made it dark."
+    }
+  ]
+}

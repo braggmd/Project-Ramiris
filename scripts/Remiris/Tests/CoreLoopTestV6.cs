@@ -246,6 +246,7 @@ public partial class CoreLoopTest
         if (TagOn("chamber")) await ChamberTests();   // 12/30: the Preview Chamber
         if (TagOn("labwalk")) await LabWalkTests();   // 12/31: every labyrinth on foot, door to Keeper
         if (TagOn("vaults")) await VaultTests();   // 12/30: the vault stair
+        if (TagOn("monastery")) await MonasteryTests();   // 12/31: the night at Saiya's monastery
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
         if (TagOn("roads")) await RoadTests();   // 12/30: the fights on the roads to the labyrinths, the archive's shelves
         if (TagOn("charges")) await ChargeTests();   // 12/30: who and what a fight keeps whole (Story/Charges.cs)
