@@ -112,6 +112,7 @@ public partial class SideStreets : Node3D
                 }
             }
         }
+        RaiseLamps(v => At(Key(v.X, v.Z)), (v, at, size, mid) => Solid(Key(v.X, v.Z), at, size, mid));   // 12/31: SideStreetsNight.cs
         foreach (var (k, m) in masons)
         {   // its own frame in the middle of its ground, so the city's batcher files it in the right chunk
             var look = new Node3D { Name = $"Look_{k.Item1}_{k.Item2}" }; ProxyArt.Mark(look); AddChild(look); m.Build(look, 450f); Triangles += m.Triangles;

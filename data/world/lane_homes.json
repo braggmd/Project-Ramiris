@@ -255,7 +255,8 @@
    "foes": [
     "thrall",
     "thrall",
-    "thrall"
+    "thrall",
+    "thrall_hulk"
    ],
    "sneak": true,
    "night": true,
@@ -302,6 +303,8 @@
    "id": "hounds",
    "kind": "guard",
    "foes": [
+    "thrall_pack",
+    "thrall_pack",
     "thrall_pack",
     "thrall_pack"
    ],

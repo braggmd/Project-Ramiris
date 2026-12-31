@@ -19,7 +19,7 @@ public sealed class BlockShots
     readonly Queue<(string id, string stage, float hour)> _todo = new();
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
-    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_");
+    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_") || id.StartsWith("night_");
 
     public static void Boot()
     {
@@ -92,6 +92,11 @@ public sealed class BlockShots
                         if (j.Kind == "search") { var c = ss.FoundAt; var to = (r.Frame.Origin - c) with { Y = 0f }; look = c + Vector3.Up * 0.25f; eye = c + to.Normalized() * 2.4f + Vector3.Up * 1.1f; }
                         else if (ss.JobFoes.Count > 0) { var mid = ss.JobFoes.Aggregate(Vector3.Zero, (a, f) => a + ss.ToLocal(f.GlobalPosition)) / ss.JobFoes.Count; var f0 = ss.ToLocal(ss.JobFoes[0].GlobalPosition); var home = r.Frame * new Vector3(0f, 0f, 5.4f); look = f0 + Vector3.Up; eye = f0 + (home - f0).Normalized() * 7f + Vector3.Up * 1.8f; }
                     }
+                }
+                else if (_now.id.StartsWith("night_"))
+                {   // night_<district>: down the lane the watch walks there, two hours after dusk
+                    var l = SideStreets.WatchLane(k) ?? SideStreets.Lanes.MaxBy(SideStreets.LengthOf); float s = SideStreets.LengthOf(l) * 0.35f; CityClock.SkipTo(21f); SkyDriver.Instance?.Apply(1f);
+                    stand = SideStreets.Along(l, s) + Vector3.Up * 0.2f; eye = SideStreets.Along(l, s, 1f) + Vector3.Up * 1.8f; look = SideStreets.Along(l, s + 16f, -0.6f) + Vector3.Up * 1.7f;
                 }
                 else if (_now.id.StartsWith("busy_"))
                 {

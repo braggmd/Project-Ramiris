@@ -36,7 +36,7 @@ public partial class SideStreets
     string _talkId = "", _carried = ""; LaneJob _talkJob;
     public float Clock { get; private set; }
     readonly List<EnemyAI> _foes = new(); public IReadOnlyList<EnemyAI> JobFoes => _foes;
-    Node3D _held, _found; Vector3 _foundAt, _foundTo; int _foundNo, _bolts; OmniLight3D _glint; float _wait, _hurtMark, _fall, _away; bool _came;
+    Node3D _held, _found; Vector3 _foundAt, _foundTo; int _foundNo, _bolts; OmniLight3D _glint; float _wait, _hurtMark, _fall, _away; bool _came; string _cameFor = ""; int _down;
     public Vector3 FoundAt => _foundAt;
 
     /// <summary>The talk this person has ready now, or "".</summary>
@@ -71,7 +71,8 @@ public partial class SideStreets
     {
         if (_talkId.Length > 0 && _kit is { Talk.Running: false }) { string t = _talkId; _talkId = ""; TalkOver(t, _talkJob); }
         var e = Errand; DoorLamp(e);
-        if (e == null) { Drop(); if (_foes.Count > 0) SendOff(); return; }
+        if (_cameFor != (e?.Id ?? "")) { _cameFor = e?.Id ?? ""; _came = false; _wait = 0f; SendOff(); }   // another job, or another save: nobody has come yet
+        if (e == null) { Drop(); return; }
         switch (e.Kind)
         {
             case "carry": Carry(e, d); break;
@@ -158,9 +159,10 @@ public partial class SideStreets
         {
             bool hour = !j.Night || CityClock.Hour is >= 21f or < 4.5f; if (!hour || far > 26f || _kit.BlocksHeld) { _wait = 0f; return; }
             if ((_wait += d) < Constants.LaneGuardWait) return;
-            _came = true; _away = 0f; Send(j, r); Tell(HomeSays["come"]); return;
+            _came = true; _down = 0; _away = 0f; Send(j, r); Tell(HomeSays["come"]); return;
         }
-        _foes.RemoveAll(f => !IsInstanceValid(f) || f.State == AiState.Dead);
+        _down += _foes.RemoveAll(f => IsInstanceValid(f) && f.State == AiState.Dead); _foes.RemoveAll(f => !IsInstanceValid(f));
+        if (_foes.Count == 0 && _down == 0) { _came = false; _wait = 0f; return; }   // taken away by something else: they come again
         if (_foes.Count == 0) { SetState(j, Got); Tell(HomeSays["won"] + " " + j.Back); return; }
         _away = far > 75f || p.Health.IsDead ? _away + d : 0f;
         if (_away > 8f) { SendOff(); _came = false; _wait = -20f; Tell(HomeSays["left"]); return; }

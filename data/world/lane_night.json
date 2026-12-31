@@ -1,0 +1,22 @@
+{
+ "status": "DRAFT - Claude 12/31. Night in the lanes: how many lamps burn at each stage of a district, what is heard behind the closed doors and when, what somebody says through the door. Hours past 24 run into the night.",
+ "lit": [0.34, 0.55, 0.78, 1.0],
+ "homes": [
+  {"id": "supper", "sound": "lane_supper", "from": 18, "to": 21.5, "lines": ["We're eating. Whatever it is will be worse cold, so come back.", "If you're the cousin, there's soup. If you aren't, there isn't."]},
+  {"id": "lullaby", "sound": "lane_lullaby", "from": 19, "to": 22.5, "lines": ["Shh. I nearly had him.", "Knock again and you can come in and sing."]},
+  {"id": "snore", "sound": "lane_snore", "from": 22, "to": 29.5, "lines": ["He won't hear you. I've tried louder.", "That's my husband. The roof is still on, thank you for asking."]},
+  {"id": "quarrel", "sound": "lane_quarrel", "from": 19.5, "to": 24, "lines": ["We aren't shouting. This is how we talk.", "Good, somebody else. You tell her the shelf is straight."]},
+  {"id": "baby", "sound": "lane_baby", "from": 20, "to": 29, "lines": ["If you know a trick for teeth, come in. Otherwise go away.", "She's been at it since the bell. I think she likes the bell."]},
+  {"id": "loom", "sound": "lane_loom", "from": 18.5, "to": 25, "lines": ["I've eight more rows and one candle. Be quick.", "I can hear you without stopping, so talk."]},
+  {"id": "dog", "sound": "lane_dog", "from": 20, "to": 28.5, "lines": ["He doesn't bite. He does lean on people.", "Down! Sorry. He thinks every knock is my son."]}
+ ],
+ "says": {
+  "prompt": "Knock",
+  "from": "Behind the door: {0}",
+  "nobody": ["Nobody answers.", "You hear a chair move, and then nothing."],
+  "asleep": ["Do you know what hour it is?", "Whoever you are, you're a morning problem.", "The watch is out there. Go and bother them.", "No. Go home."],
+  "again": ["I heard you the first time.", "I'm not opening it."],
+  "day": ["Leave it on the step, please.", "If it's about the rent, she's out.", "One moment. No, wait, I can't find the key.", "I don't buy at the door.", "Is it the water? Tell me they fixed the water.", "My hands are all flour. Come back in an hour."],
+  "puff": "The lamp goes out."
+ }
+}

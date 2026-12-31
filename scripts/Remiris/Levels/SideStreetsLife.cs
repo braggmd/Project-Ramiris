@@ -264,7 +264,7 @@ public partial class SideStreets
         if (_folk == null) { _folk = new Node3D { Name = "Folk" }; _folk.AddToGroup("no_batch"); AddChild(_folk); }
         if ((_lifeT -= d) <= 0f) { _lifeT = 0.4f; LifeRoll(me); }
         foreach (var w in People) Move(w, d, me);
-        MomentTick(d, me); HomesTick(d, me); Prompts(me);
+        MomentTick(d, me); HomesTick(d, me); LampTick(d, me); DoorTick(d, me); Prompts(me);
     }
     public static bool LifeOff => OS.GetCmdlineUserArgs().Contains("--no-lane-life");
 
@@ -305,6 +305,7 @@ public partial class SideStreets
         if (MomentPrompt(me) is { Length: > 0 } mp) _prompt = $"{use}  {mp}";
         else if (HomePrompt(me) is { Length: > 0 } hp) _prompt = $"{use}  {hp}";
         else if (Near(me) is { } w) _prompt = $"{use}  " + (w.Seller && w.Slot == 1 ? LifeSays["counter"] : w.Seller && !Ate(w.Square.Id) ? string.Format(LifeSays["buy"], Foods[w.District].Food, FoodPrice(w.District)) : string.Format(LifeSays["talk"], w.Who.ToLowerInvariant()));
+        else if (DoorPrompt(me) is { Length: > 0 } dp) _prompt = $"{use}  {dp}";
         if (_prompt.Length > 0) pl.Hud?.SetRingPrompt(_prompt);
     }
 
@@ -313,7 +314,7 @@ public partial class SideStreets
     {
         if (LifeOff || _kit == null || _kit.BlocksHeld || Player is not { } pl || pl.InCombat) return false;
         var me = ToLocal(global); if (MomentUse(me) || HomeUse(me)) return true;
-        if (Near(me) is not { } w) return false;
+        if (Near(me) is not { } w) return Knock(me);
         if (w.Seller && w.Slot == 1) { _kit.OpenShop(w.District, "stall"); return true; }
         if (w.Seller && !Ate(w.Square.Id))
         {

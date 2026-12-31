@@ -2230,6 +2230,9 @@ public static class Constants
     public const float LaneLampReach = 2.4f, LaneLampSeconds = 5f;  // PROTOTYPE m, s
     public const float LaneWalkSpeed = 2.1f, LaneWalkApart = 9f;  // PROTOTYPE m/s, m
     public const float LaneProwlerSee = 9f, LaneProwlerLow = 3f, LaneProwlerRun = 7.2f, LaneProwlerReach = 2.2f;  // PROTOTYPE m, m, m/s, m
+    public const float LaneLampStep = 24f, LaneLampHit = 2.2f;  // PROTOTYPE m between lane lamps, m from a cast to the flame
+    public const int LaneLampLights = 6;                // PROTOTYPE how many lane lamps are real lights at once
+    public const float LaneVoiceReach = 15f, LaneVoiceGap = 6f, LaneKnockReach = 1.7f, LaneKnockHeard = 22f;  // PROTOTYPE m a home is heard through its door, s between, m to knock, m a knock carries
     public const float LaneJarDrop = 9f, LaneCatRun = 9f, LaneCatShy = 5.5f;  // PROTOTYPE m/s landing that breaks a jar, m/s, m
     public const int LaneCatBolts = 3;                  // PROTOTYPE times she runs before she has had enough
     public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m
