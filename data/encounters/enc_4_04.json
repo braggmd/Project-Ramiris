@@ -7,7 +7,7 @@
   "scene": "sc_4_04",
   "quest": "q_main_sc_4_04",
   "order": "after",
-  "goal": "Win the fight: Unknown Pressure.",
+  "goal": "It has come up out of the drains and there are people in the street. Stand in front of them.",
   "win": "boss_down",
   "teaches": "Break the herd lines.",
   "ends_on": "Hessa's last duel.",

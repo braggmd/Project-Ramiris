@@ -25,7 +25,7 @@ namespace Remiris.Story;
 ///   Captain  role duel: the named Warden fights (it talks first, then an honour duel); its spare ends the fight
 ///            as "spared". Role watch: it is not on the field (captains watch and leave in Act 2).
 ///   Win      all_down, boss_down (every foe marked boss, else the dueling captain), survive (SurviveSeconds),
-///            protect (<see cref="Protect"/> must live; the foes all down), spar (break a sparring partner's guard or
+///            protect (<see cref="Protect"/> and <see cref="Kept"/> must live; the foes all down), spar (break a sparring partner's guard or
 ///            take it under 40%; the player going under 15% loses, no death), reach (the player gets to <see cref="Goal"/>).
 ///   Lost     the player dies, or the protected one does.
 ///   Ward     NG+ marks some foes Ward n (Encounters.Remix): 1 = one shell, more = an adapting ward that re-forms n-1 times.
@@ -87,6 +87,8 @@ public partial class EncounterStage : Node
     public Vector3 Centre => _centre;
     /// <summary>12/30: the shelves this fight is about (an encounter with "protect": "inkward_shelves"), or null.</summary>
     public ShelfWatch Shelves { get; private set; }
+    /// <summary>12/30: who or what the fight's "protect" word names (Story/Charges.cs), or null.</summary>
+    public Charges Kept { get; private set; }
     /// <summary>The foes were set on watch round <see cref="Centre"/> instead of round the player.</summary>
     public bool Watching { get; private set; }
     /// <summary>Somebody has seen the player (always true for a fight that opened the old way). Stays true.</summary>
@@ -131,6 +133,7 @@ public partial class EncounterStage : Node
         foreach (var w in waves) s._pending.Add((w, s._pending.Count < s.Turn));
         OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
         s.Shelves = ShelfWatch.Attach(s, p);
+        s.Kept = Charges.Attach(s, p);
         if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
         s.SpawnNext(force: true);
         if (!watch) s.Talk("in");   // on watch: the line waits until they see the player
@@ -349,7 +352,7 @@ public partial class EncounterStage : Node
             }
             case "survive": if (_t >= SurviveSeconds || allDown) End("won"); break;
             case "protect":
-                if (Protect != null && (Protect.IsDead || !IsInstanceValid(Protect))) { End("lost"); break; }
+                if (Protect != null && (Protect.IsDead || !IsInstanceValid(Protect)) || Kept is { Lost: true }) { End("lost"); break; }
                 if (allDown) End("won");
                 break;
             case "spar":
@@ -384,6 +387,7 @@ public partial class EncounterStage : Node
     {
         if (Ended) return;
         Outcome = outcome;
+        Kept?.Settle(outcome != "lost");
         if (!Quiet && !(outcome != "lost" && Encounters.Over(Id))) Encounters.Report(Id, outcome);
         if (outcome != "lost" && GateId.Length > 0) StoryFlags.Set($"gate.{GateId}.forced");
         if (outcome != "lost") Talk("after");

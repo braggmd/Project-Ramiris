@@ -256,6 +256,10 @@ public static class Encounters
         Load(errs);
         if (All.Count == 0) { errs.Add("encounters: no files in data/encounters"); return errs; }
         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+        Charges.Load(errs);   // 12/30: a "protect" word nothing is written for would be a fight round an empty spot again
+        foreach (var d in All.Values)
+            foreach (var word in d.Variants.Select(v => v.Protect).Append(d.Protect))
+                if (word.Length > 0 && word != ShelfWatch.Protects && !Charges.Rows.ContainsKey(word)) errs.Add($"encounter {d.Id}: protect \"{word}\" has no row in _charges.json");
         foreach (var d in All.Values)
             if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) Godot.GD.PushWarning($"[encounters] {d.Id}: quest {d.Quest} has no file yet (story thread quests.py)");
         foreach (var q in QuestLog.All.Values)

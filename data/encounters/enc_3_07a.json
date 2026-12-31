@@ -18,6 +18,15 @@
           "count": 2
         }
       ]
+    },
+    {
+      "note": "12/30: harder. Two more were lying deeper under the snow",
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 2
+        }
+      ]
     }
   ]
 }

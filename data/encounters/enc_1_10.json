@@ -16,7 +16,7 @@
       "foes": [
         {
           "kind": "wl_grey_wolf",
-          "count": 5
+          "count": 6
         }
       ],
       "note": "snow at dusk"
@@ -25,7 +25,7 @@
       "foes": [
         {
           "kind": "wl_grey_wolf",
-          "count": 3
+          "count": 5
         }
       ],
       "note": "12/30: the rest of the pack, over the ice behind the player (five alone lasted 5 s against the fight bot)"

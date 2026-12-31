@@ -245,6 +245,7 @@ public partial class CoreLoopTest
         if (TagOn("cold")) await ColdTests();   // 12/30: the hill with the cold door
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
         if (TagOn("roads")) await RoadTests();   // 12/30: the fights on the roads to the labyrinths, the archive's shelves
+        if (TagOn("charges")) await ChargeTests();   // 12/30: who and what a fight keeps whole (Story/Charges.cs)
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow

@@ -211,6 +211,7 @@ public partial class Campaign
             var stage = Stage = watch ? EncounterStage.BeginWatch(_root, d, camp, _kid, past) : EncounterStage.BeginAt(_root, d, centre, _kid, turn);
             if (watch) { WatchOpenings++; ShowWatch(stage); }
             if (stage.Shelves is { } books) { books.Tell = line => Say(line); books.Prompt = line => { if (Ui != null) Ui.Prompt = line; }; }
+            if (stage.Kept is { } keep) keep.Tell = line => Say(line);   // 12/30: Saiya's cart, the captives (Story/Charges.cs)
             stage.Quiet = true;   // the campaign reports the win itself; a defeat here is a retry, not a lost encounter
             Fighting = true; _died = false; HuntAll = d.Win == "survive";
             bool skipped = false;
@@ -222,6 +223,7 @@ public partial class Campaign
                 {
                     _skip = false; skipped = true;
                     foreach (var e in Enemies.Where(IsInstanceValid)) e.Health.Damage(1e6f);
+                    stage.Kept?.Settle(true);
                     break;
                 }
                 RescueFallen(watch ? camp : centre);
@@ -230,6 +232,7 @@ public partial class Campaign
                 Objective = d.Win == "survive" ? $"{d.Title}: hold out" : watch && !stage.Hot ? $"{d.Title}: {(stage.Slip != null ? StoryDraft.WatchSlip : StoryDraft.WatchUnseen)}"
                     : StoryAwareness.Quiet > 3f ? $"{d.Title} ({left} left): {StoryDraft.WatchLost}" : $"{d.Title} ({left} left)";
                 if (stage.Shelves is { } still) Objective += $"\nShelves standing: {still.Standing} of {still.Shelves.Count}";
+                if (stage.Kept is { } kept) Objective += "\n" + kept.HudLine;
                 await Frame();
             }
             Fighting = false; HuntAll = false;
@@ -267,6 +270,10 @@ public partial class Campaign
         _kid?.Post($"Field Grammar {GrammarPct()}%");
     }
 
+    /// <summary>12/30: talks whose hand-built fight is only the scouts on the road there. The quest's own encounter (the birds over
+    /// Kaelin's grove, the Binders in Lirael's Wound) still plays; it was skipped with the rest.</summary>
+    public static readonly HashSet<string> RoadPieces = new() { "a3_scout_groves", "a3_scout_veil" };
+
     /// <summary>Off in tests that count a route's fights by hand.</summary>
     public static bool RouteEncountersOn = true;
     public int RouteEncountersPlayed { get; private set; }
@@ -275,11 +282,11 @@ public partial class Campaign
     /// left to its talk. A talk quest now plays its own encounter where its file says ("before" its last talk or "after"
     /// it), unless one of its talks already has a hand-built fight (SetPieces), it is a labyrinth, or the Open Board serves
     /// it. Where a quest lists several (the four District Price gates), one plays.</summary>
-    List<Encounters.Def> RouteEncounters(string quest, string order)
+    public static List<Encounters.Def> RouteEncounters(string quest, string order)
     {
         var none = new List<Encounters.Def>();
         if (!RouteEncountersOn || quest.StartsWith("q_lab_") || BoardQuests.Contains(quest)) return none;
-        if (!QuestLog.All.TryGetValue(quest, out var q) || q.Talk.Length == 0 || q.Talk.Any(HasSetPiece)) return none;
+        if (!QuestLog.All.TryGetValue(quest, out var q) || q.Talk.Length == 0 || q.Talk.Any(t => HasSetPiece(t) && !RoadPieces.Contains(t))) return none;
         var all = Encounters.Ids().Select(Encounters.Get).Where(d => d != null && d.Quest == quest && d.Win != "spar").OrderBy(d => d.Id).ToList();
         if (all.Count(d => Encounters.Over(d.Id)) >= Remiris.Shared.Constants.RouteEncountersPerQuest) return none;
         return all.Where(d => !Encounters.Over(d.Id) && (order == "" || d.Order == order)).Take(Remiris.Shared.Constants.RouteEncountersPerQuest).ToList();

@@ -7,7 +7,7 @@
   "scene": "sc_2_11",
   "quest": "q_main_sc_2_11",
   "order": "before",
-  "goal": "Win the fight: Who You House.",
+  "goal": "It has followed the household's cart. Put it down before it breaks what they have left.",
   "win": "all_down",
   "teaches": "Patience: bait the swing and hit the open side.",
   "ends_on": "Korrund duels to the death; his fall unchains his Hulk.",
