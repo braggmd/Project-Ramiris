@@ -31,7 +31,7 @@ public partial class DistrictGate : Node3D
     public sealed class Foe { public EnemyAI E; public string Kind; public bool Loose, Leads; public float Bite, Hit; public bool Took; }
 
     public const float Half = 7.5f, GateZ = 13f, End = -36f, A = -17f, B = -7f;   // A..B: the ground
-    public static readonly Vector3 StartAt = new(0f, 0f, 8f), PostAt = new(5.6f, 0f, -4.2f);
+    public static readonly Vector3 StartAt = new(0f, 0f, 8f), PostAt = new(5.6f, 0f, -4.2f), HomeAt = new(0f, 0f, 11.2f);
     static readonly Dictionary<Ground, string[][]> Waves = new()
     {
         [Ground.Lake] = new[] { new[] { "beast_brinejaw", "beast_brinejaw" }, new[] { "beast_stiltwing", "beast_stiltwing", "beast_brinejaw" }, new[] { "beast_brinejaw", "beast_stiltwing", "beast_brinejaw", "beast_stiltwing" } },
@@ -59,6 +59,7 @@ public partial class DistrictGate : Node3D
     public float Seconds { get; private set; }
     public Func<string, Vector3, string, EnemyAI> SpawnFoe;
     public Action<string> Tell, Prompt;
+    public TokenPiece BadgePiece { get; private set; }
     public bool DebugUse;
     public Polarity Answers => Here switch { Ground.Lake => Polarity.Electrostatic, Ground.Mountains => Polarity.Resonant, Ground.Plains => Polarity.Thermal, _ => Polarity.Gravitational };
 
@@ -114,6 +115,7 @@ public partial class DistrictGate : Node3D
                 }
             }
         }
+        BadgePiece = TokenPiece.Lay(this, TokenPiece.Badges, new(-3.6f, 1.5f, GateZ - 0.68f), _p);   // 12/31: the officers this gate has already cost
         // the gate and the wall of the district behind it
         foreach (float s in new[] { -1f, 1f })
         {

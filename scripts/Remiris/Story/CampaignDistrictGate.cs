@@ -30,6 +30,7 @@ public partial class Campaign
             if (!Alive(g)) return;
             FreeWaiter(); ClearMarkers();
             var r = Outer = DistrictGate.Raise(_root, Center + WorldHome.Lift + new Vector3(0f, 60f, -13100f), _kid, here);
+            HookToken(r.BadgePiece);
             r.Tell = Say; r.Prompt = line => { if (Ui != null) Ui.Prompt = line; };
             r.SpawnFoe = (kind, where, _) => { var e = DistrictGate.Body(_root, kind, where); Enemies.Add(e); HookThrallHits(e, e.Def.Id); return e; };
             await Frame(); await Frame();
@@ -56,6 +57,7 @@ public partial class Campaign
         if (Encounters.Get(id) != null && !Encounters.Over(id)) Encounters.Report(id, "won");
         BossWon(); Say(gate > 0f ? StoryDraft.DGateHeld : StoryDraft.DGateLost);
         for (float t = 0f; t < 4f && Alive(g); t += (float)GetProcessDeltaTime()) await Frame();
+        if (Alive(g) && IsInstanceValid(Outer)) await Reach(g, Outer.W(DistrictGate.HomeAt), 2.2f, StoryDraft.DGateHome, new Color("#F2C94C"));   // back in on their own feet, past the board of badges
         ClearEnemies(); await CoverForBuild(g, "district gate");
         if (Alive(g)) { _kid.RespawnAt(home + Vector3.Up * 0.05f, yaw); _kid.SetReturnPoint(home + Vector3.Up * 0.05f, yaw); }
         CloseDGate(); Remiris.UI.LoadVeil.LiftWhenSettled("district gate"); await Frame();

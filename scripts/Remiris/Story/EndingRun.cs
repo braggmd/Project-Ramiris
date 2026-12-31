@@ -86,6 +86,16 @@ public static class EndingRun
         return shape;
     }
 
+    /// <summary>12/31: what the ones left standing at the window saw, which was one blink (a5c_*_after, written long ago and never played).
+    /// Whoever lent Ramiris a shape says something else, and so does everybody when the shape was the player's own. When Saiya climbed
+    /// there is only what she left behind.</summary>
+    public static List<string> Blinked(bool saiyaClimbed)
+    {
+        if (saiyaClimbed) return new() { "a5c_saiya_ascend_after" };
+        string shape = WorldState.Get(ShapeKey, "default");
+        return Companions.Where(id => Campaign.Along(id) && !StoryFlags.Has($"companion.{id}.dead")).Select(id => shape == id ? $"a5c_{id}_after_self" : shape == "player" ? $"a5c_{id}_after_you" : $"a5c_{id}_after").ToList();
+    }
+
     /// <summary>The files that play after the commit, in order (talk ids, and cutscene ids starting cs_). Talks whose
     /// file-level need fails are skipped when played. Empty for an unknown cycle.</summary>
     public static List<string> Sequence(string cycle)
@@ -108,11 +118,14 @@ public static class EndingRun
         switch (cycle)
         {
             case "ascension":
-                s.AddRange(new[] { "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "a5_stair_climb", "cs_end_ascension", "ep_stair_descent" });
+                s.AddRange(new[] { "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "a5_stair_climb", "cs_end_ascension" });
+                s.AddRange(Blinked(StoryFlags.Has("ending.ascender=saiya")));   // 12/31: back in the window room, before the way down
+                s.Add("ep_stair_descent");
                 Epilogue("ep_afterlight", "ep_evening", "ep_charter", "ep_nomad");
                 break;
             case "saiyas_ascension":
                 s.AddRange(new[] { "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "a5_stair_saiya", "cs_end_saiya" });
+                s.AddRange(Blinked(true));
                 Epilogue("ep_afterlight", "ep_evening", "ep_saiya_visit");
                 break;
             case "the_watch":

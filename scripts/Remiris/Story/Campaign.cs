@@ -1340,7 +1340,8 @@ public partial class Campaign : Node3D
     {
         var errs = new List<string>();
         if (!EndingPlaces.Loaded) EndingPlaces.Load(errs);
-        if (!EndingPlaces.Loaded || EndingPlaces.Chosen.Length > 0) return;
+        if (!EndingPlaces.Loaded) return;
+        if (EndingPlaces.Chosen.Length > 0) { if (StoryFlags.Has(FlagCelestialOwed)) await CelestialAgain(g); return; }   // 12/31: a save made during the last fight comes back to it
         // the Unmaking's two arrival triggers: every Ring district lost, or four priests alive at the seal break with Overtime lost
         if (EndingRun.UnmakingCause() is { Length: > 0 } early) { EndingRun.Unmaking(early); return; }
         if (MoonOn && await OpenMoon(g, WindowRoom)) { TryPlacePending("end"); await MoonWindow(g); return; }   // 12/31: the window room itself

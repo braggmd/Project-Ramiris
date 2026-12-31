@@ -16,7 +16,6 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string EndingWay = Way("--ending-way", "auto");
-    static readonly string[] StorySet = Way("--story-set", "").Split(',', System.StringSplitOptions.RemoveEmptyEntries);
     bool _storySet; string _moonLeg = "", _moonActed = ""; StepWalker _moonWalk; int _moonTries, _moonRung = -1, _moonPuppet; float _legT, _pressRest;
     static readonly Polarity[] StairOrder = { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic, Polarity.Aqua, Polarity.Resonant, Polarity.Gravitational, Polarity.Luminous };
 
@@ -24,11 +23,7 @@ public sealed partial class FightBot
     {
         if (_storySet) return;
         _storySet = true;
-        foreach (var s in StorySet)
-            if (s.StartsWith("grammar=") && int.TryParse(s["grammar=".Length..], out int pct)) { for (int i = 0; i < Campaign.GrammarFragments && Campaign.GrammarPct() < pct; i++) StoryFlags.Set(Campaign.FlagGrammar + i); }
-            else if (s == "powers") foreach (var l in Labyrinths.All) StoryFlags.Set("power." + l.Id);
-            else StoryFlags.Set(s);
-        if (StorySet.Length > 0) Note($"story set for this run: {string.Join(", ", StorySet)}");
+        if (LateStart.Apply() is { Length: > 0 } set) Note($"story set for this run: {set}");
     }
 
     /// <summary>On foot to a point of the prison, by a route a body can take. True once there.</summary>
@@ -137,7 +132,12 @@ public sealed partial class FightBot
                 if (way == "saiya" && p.GlobalPosition.Y > middle.Y + 1f) { MoonStop(); Go(p, e.Sockets[0] + (e.Sockets[0] - e.Sockets[^1]).Slide(Vector3.Up).Normalized() * 4f, 0.5f, dt, false); return true; }   // back down the steps
                 if (way == "saiya") { Hold(InputActions.MoveForward, _moonWalk != null && _held.Contains(InputActions.MoveForward)); if (c.WindowBody("saiya") is { } s && MoonTo(c, p, "Saiya", s + (p.GlobalPosition - s).Slide(Vector3.Up).Normalized() * 1.6f, dt, true)) TapUse(dt); return true; }
                 if (Near(e.Sockets[^1], 0.9f) && Mathf.Abs(e.Sockets[^1].Y - p.GlobalPosition.Y) < 1.2f) { _moonWalk?.Release(); Throw(p, StairOrder[e.GivenUp.Count], e.Sockets[^1] + Vector3.Up * 0.05f + (e.Sockets[^1] - e.Sockets[0]).Slide(Vector3.Up).Normalized() * 0.5f, dt, 0.15f, 0.9f); return true; }
-                if (MoonTo(c, p, "the top step", e.Sockets[^1], dt, true)) MoonStop();
+                // a stair that was lit already (the last run of all) is climbed a step at a time, as one that lights on the way up is
+                int on = -1; for (int i = 0; i < e.Sockets.Count; i++) if (Near(e.Sockets[i], 1.7f) && Mathf.Abs(e.Sockets[i].Y - p.GlobalPosition.Y) < 1.2f) on = i;
+                if (on < 0 && p.GlobalPosition.Y > middle.Y + 1f && _moonLeg.StartsWith("climb")) { MoonTo(c, p, _moonLeg, e.Sockets[int.Parse(_moonLeg["climb ".Length..])], dt, true); return true; }   // between two of them
+                if (on < 0 && !Near(e.Sockets[0] + (e.Sockets[0] - e.Sockets[^1]).Slide(Vector3.Up).Normalized() * 4f, 1.5f) && !_moonLeg.StartsWith("climb")) { MoonTo(c, p, "the stair's foot", (e.Sockets[0] + (e.Sockets[0] - e.Sockets[^1]).Slide(Vector3.Up).Normalized() * 4f) with { Y = middle.Y }, dt, true); return true; }
+                int next = Mathf.Min(on + 1, e.Sockets.Count - 1);
+                if (MoonTo(c, p, $"climb {next}", e.Sockets[next], dt, true)) MoonStop();
                 return true;
             case "seal" when name.Length > 0:
                 if (e.CompanionInRing == name) { MoonTo(c, p, "out of the ring", By("seal_stone", LevelTuning.SealRing + 3f), dt); return true; }

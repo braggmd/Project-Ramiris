@@ -168,7 +168,7 @@ public partial class Campaign
     readonly Dictionary<string, Node3D> _windowBodies = new();
     /// <summary>Tests and bots: where a companion stands in the window room.</summary>
     public Vector3? WindowBody(string id) => _windowBodies.TryGetValue(id, out var n) && IsInstanceValid(n) ? n.GlobalPosition : null;
-    static bool Along(string id) => StoryFlags.Has($"companion.{id}.oath") || StoryFlags.Has($"companion.{id}.recruited") || id == "saiya" && StoryFlags.Has("companion.saiya.met");
+    public static bool Along(string id) => StoryFlags.Has($"companion.{id}.oath") || StoryFlags.Has($"companion.{id}.recruited") || id == "saiya" && StoryFlags.Has("companion.saiya.met");
     static bool Sworn(string id) => StoryFlags.Has($"companion.{id}.oath") && !StoryFlags.Has($"companion.{id}.dead");
 
     /// <summary>The companions who came stand round the First King's stone: that is where the kneeling is done, and none of them is far
@@ -204,7 +204,9 @@ public partial class Campaign
         }
         if (!Alive(g) || !MoonUp) return;
         StoryFlags.Set(FlagMoonWindow);
-        await Scene(g, Virtues.SevenSeen() && StoryFlags.Has("ending.best_ready") ? "a5_final_king" : "a5_moon", "Companion");
+        bool last = Virtues.SevenSeen() && StoryFlags.Has("ending.best_ready");
+        if (last) spots.LightStair();
+        await Scene(g, last ? "a5_final_king" : "a5_moon", "Companion");
         if (!Alive(g) || !MoonUp) return;
         ClearMarkers();
         StandAtWindow();

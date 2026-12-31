@@ -420,6 +420,27 @@ public static class StoryDraft
     public const string CRingDown = "One line fewer. The light in the shaft has sunk a little.", CRingLast = "The last line is out. Down in the shaft something draws a breath, and doesn't get as much of it as it wanted.";
 
     // 12/31: the district gates (Levels/DistrictGate.cs)
+    // 12/31: what each of the last fight's moves asks, said the first time it comes (Story/CampaignFinale.cs)
+    public static string CelestialHint(string kind) => kind switch
+    {
+        "sin_orbs" => "Seven lights come at you, one after another. Each goes out when you cast the power of its own colour.",
+        "horizon_fold" => "The sky is folding shut. Get onto one of the stopped birds, or the cloud.",
+        "sky_tear" => "A white crack runs across the air. Be somewhere else when it opens.",
+        "mirror_flight" => "Something wears your shape and goes where you have just been. Keep moving, and don't go back.",
+        _ => "",
+    };
+    public const string DGateHome = "Go back in through the gate";
+    // 12/31: the three things that fit the iron ring (Levels/TokenPiece.cs)
+    public static string TokenTake(string item) => item switch
+    {
+        Remiris.Levels.TokenPiece.Seal => "Take the Council's seal", Remiris.Levels.TokenPiece.Signet => "Take the ring from the empty place", _ => "Take the fallen officers' badges",
+    };
+    public static string TokenTaken(string item) => item switch
+    {
+        Remiris.Levels.TokenPiece.Seal => "There is a thumb print in the wax, forty years old. Whoever locked this stair for the Council never came back for it.",
+        Remiris.Levels.TokenPiece.Signet => "Nobody stops you. A dozen helmets turn a little, and turn back.",
+        _ => "Six badges, and a name scratched on the back of each. They weigh more than they look.",
+    };
     public const string DGateGoal = "Keep the beasts off the gate · {0} in the hundred left of it", DGateGoalLost = "The gate is gone. Finish it";
     public const string DGateLake = "The lake has come up over the planks. Above them hangs the lamp cable that feeds the whole shore, and it is live.";
     public const string DGateMountains = "Nobody at this gate speaks above a whisper. All winter's snow is sitting on the shelf over the pass.";

@@ -165,6 +165,7 @@ public partial class CoreLoopTest
         if (want is "the_parting" or "saiyas_ascension" or "iron_seal") { StoryFlags.Set("companion.saiya.met"); StoryFlags.Set("companion.saiya.oath"); }
         if (want == "saiyas_ascension") StoryFlags.Set("saiya.mastered");
         if (want == "the_final_king") foreach (var id in new[] { "ascension", "saiyas_ascension", "the_watch", "the_parting", "redemption", "iron_seal", "damnation" }) StoryFlags.Set("ngplus.seen." + id);
+        if (want == "ascension") { StoryFlags.Set("companion.saiya.met"); StoryFlags.Set("companion.rhen.recruited"); StoryFlags.Set("companion.kaelin.oath"); StoryFlags.Set("companion.kaelin.dead"); StoryFlags.Set("romance.saiya"); }
         var c = Campaign.Begin(GetTree().CurrentScene, P, "end");
         async Task Cards(int n) { for (int i = 0; i < n; i++) { if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; await Frames(1); } }
         async Task<bool> Until(System.Func<bool> done, int n) { for (int i = 0; i < n && !done(); i++) await Cards(1); return done(); }
@@ -192,6 +193,7 @@ public partial class CoreLoopTest
                 case "ascension":
                 case "saiyas_ascension":
                 case "the_final_king":
+                    bool waiting = e.StairLit == (want == "the_final_king"); restHeard = waiting;   // on the last run the stair is lit before anybody casts
                     var pols = new[] { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic, Polarity.Aqua, Polarity.Resonant, Polarity.Gravitational, Polarity.Luminous };
                     for (int i = 0; i < 200 && !e.StairLit; i++) { P.TeleportTo(e.Sockets[e.SocketsLit] + Vector3.Up * 0.1f, 0f); e.Hit(pols[e.SocketsLit], e.Sockets[e.SocketsLit]); await Cards(3); }
                     acted = "lit=" + e.SocketsLit;
@@ -212,19 +214,28 @@ public partial class CoreLoopTest
                     restHeard = pushed; acted = $"pushed={e.PushedOut} steps={e.SeamSteps}"; await Until(() => EndingPlaces.Chosen != "", 100); break;
                 default: await Until(() => EndingPlaces.Chosen != "", 1200); break;
             }
-        bool chose = EndingRun.Cycle == want; bool tier2 = false, tier3 = false;
+        bool chose = EndingRun.Cycle == want; bool tier2 = false, tier3 = false, owed = false;
         for (int i = 0; i < 6000 && c.Ending.Length == 0; i++)
         {
+            if (!tier2 && c.Celestial?.Now == CelestialFight.Phase.Tier2) { await Frames(2); owed = StoryFlags.Has(Campaign.FlagCelestialOwed) && P.GlobalPosition.DistanceTo(c.Celestial.Body.GlobalPosition) < 14f; }   // a save made now comes back to the fight, and the player stands in it
             tier2 |= c.Celestial?.Now == CelestialFight.Phase.Tier2; tier3 |= c.Celestial?.Now == CelestialFight.Phase.Tier3;
             if (i % 90 == 89) c.DebugComplete();
             await Cards(1);
         }
-        bool fought = want is not ("ascension" or "saiyas_ascension" or "the_final_king" or "damnation") || tier2;
+        bool fought = want is not ("ascension" or "saiyas_ascension" or "the_final_king" or "damnation") || tier2 && owed && !StoryFlags.Has(Campaign.FlagCelestialOwed);
         bool open = Campaign.OpensAfter(want), after = await Until(() => c.Finished || c.Chapter.StartsWith("quest:q_after"), 6000);
         bool on = open ? c.Chapter.StartsWith("quest:q_after") : c.Finished;
         bool out_ = c.Moon == null;
-        Check(room && restHeard && chose && fought && after && on && out_, $"moon the ending {want}: done by its own act at its own place, " + (open ? "then the After begins back in the city" : "and the run ends there"),
-            $"room={room} rest={restHeard} acted=\"{acted}\" chosen={EndingPlaces.Chosen} cycle={EndingRun.Cycle} tier2={tier2} tier3={tier3} ending={c.Ending} chapter={c.Chapter} finished={c.Finished} out={out_} objective=\"{c.Objective}\"", "moon");
+        // 12/31: what the ones at the window saw. Saiya lent Ramiris her shape, Rhen didn't, and the dead say nothing.
+        bool Said(string who) => StoryFlags.Has("scene.a5c_" + who);
+        bool blinked = want switch
+        {
+            "ascension" => Said("saiya_after_self") && Said("rhen_after") && !Said("saiya_after") && !Said("kaelin_after") && !Said("saiya_ascend_after"),
+            "saiyas_ascension" => Said("saiya_ascend_after") && !Said("saiya_after"),
+            _ => !Said("saiya_after") && !Said("saiya_ascend_after"),
+        };
+        Check(room && restHeard && chose && fought && after && on && out_ && blinked, $"moon the ending {want}: done by its own act at its own place, " + (open ? "then the After begins back in the city" : "and the run ends there"),
+            $"blinked={blinked} room={room} rest={restHeard} acted=\"{acted}\" chosen={EndingPlaces.Chosen} cycle={EndingRun.Cycle} tier2={tier2} owed={owed} tier3={tier3} ending={c.Ending} chapter={c.Chapter} finished={c.Finished} out={out_} objective=\"{c.Objective}\"", "moon");
         c.Shutdown(); QuestCampaign.Stop(); await Frames(3); ReleaseAll();
         Virtues.GrammarPct = fg; Campaign.UnmakingWait = wait; Campaign.AfterRestarts = restarts; Campaign.WritesSoul = soul; MoonClean(); P.Inventory.LoadDebugKit(); AgeStage.Set(Age.Adult);
     }

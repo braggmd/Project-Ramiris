@@ -51,6 +51,7 @@ public partial class VaultStair : Node3D
     public float Seconds { get; private set; }
     /// <summary>Times the key shut a door on hunters that were still in their cell, or had followed the player into a vault.</summary>
     public int ShutIn { get; private set; }
+    public TokenPiece SealPiece { get; private set; }
     public Node3D Scholar;
     public Func<string, Vector3, string, EnemyAI> SpawnFoe;
     public Action<string> Tell, Prompt;
@@ -139,6 +140,7 @@ public partial class VaultStair : Node3D
             Dress(v.Bars, new BoxMesh { Size = new(2.4f, 0.16f, 0.14f) }, Vector3.Up * 0.3f, Brass);
             Dress(this, new TorusMesh { InnerRadius = 0.3f, OuterRadius = 0.42f, Rings = 24, RingSegments = 8 }, v.CellDir * (HallR - 0.12f) + Vector3.Up * 3.9f, v.Lamp, new(90f, cell, 0f));
         }
+        SealPiece = TokenPiece.Lay(this, TokenPiece.Seal, new(0f, 1f, 0f), _p);   // 12/31: the Council locked this stair, and its seal has lain here since
         BuildVeil(); BuildSunscar(); BuildMire();
 
         Scholar = new Node3D { Name = "ScholarBody", Position = new(-1.6f, 0f, 2.4f), Rotation = new(0f, Mathf.Atan2(-1.5f, -1.6f), 0f) }; Scholar.SetMeta("who", ScholarWho); AddChild(Scholar);

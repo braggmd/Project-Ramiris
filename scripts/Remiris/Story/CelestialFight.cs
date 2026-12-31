@@ -33,6 +33,7 @@ public partial class CelestialFight : Node
     public readonly List<string> Lines = new();
     PlayerController _p;
     Vector3 _centre;
+    public Vector3 Centre => _centre;
     Remiris.Levels.BossArenaChemistry _arena;
     Remiris.Levels.FightBeats _beats;
     /// <summary>Tests: the committed ending (defaults to ws.ending).</summary>

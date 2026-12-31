@@ -29,6 +29,7 @@ public partial class Campaign
         {
             FreeWaiter(); ClearMarkers();
             Hall = OathHall.Raise(_root, Center + WorldHome.Lift + new Vector3(0f, 60f, -5200f), _kid);
+            HookToken(Hall.SignetPiece);
             HallsRaised++; OathHands = 0;
             foreach (var b in new[] { Hall.ValeBody, Hall.IdaBody, Hall.Knights[^1] }) Speakers.Add(b.Node);   // their cards sit over them
             await Frame(); await Frame();
