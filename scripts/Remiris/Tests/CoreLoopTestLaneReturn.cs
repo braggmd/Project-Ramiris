@@ -50,6 +50,24 @@ public partial class CoreLoopTest
         int p1 = Merchants.PriceOf(War, item); float m1 = SideStreets.StreetPrice(War); foreach (var x in CityWorks.Blocks.Where(x => x.District == War)) RegionKit.Demo(x, x.Plots.Count); float m3 = SideStreets.StreetPrice(War); int p3 = Merchants.PriceOf(War, item); bool says = SideStreets.StreetPriceNote(War).Length > 0; Run(1f); int left = Empties(War);
         Check(away && one && heard && quiet && says && m1 < 1f && m3 < m1 && p3 < p0 && SideStreets.StreetPrice(Dust) == 1f && left == 0, "lanereturn a week on their things are indoors, and a fuller district sells for less and says so", $"away={away} one={one} heard={heard} \"{P.LastMessage}\" {item} {p0}/{p1}/{p3} x{m1:0.00}/{m3:0.00} quiet={quiet} says={says} still empty {left}", T);
 
+        // 4b. every family has a name of its own and one of each of two stages has a room; an empty house shows no light
+        var back = Enumerable.Range(0, SideStreets.Houses.Count).Where(i => SideStreets.FamilyName(i).Length > 0).ToList(); int names = back.Select(SideStreets.FamilyName).Distinct().Count(); 
+        CityWorks.Reset(); StoryFlags.Clear(); Run(1f); int dark = ss.LitHouses; var homes = ss.Kin.ToList(); var hopeless = new List<string>();
+        foreach (var r in homes)
+        {   // before: nailed, dark, no way in. The day they come: one at the door. Later: the door opens, both are in, the table is laid, and it all fits
+            string d = r.House.District; Vector3 In(float x, float z) => ss.ToGlobal(r.Frame * new Vector3(x, 0.4f, z)); string bad = ""; int st = r.Fam.Stage; CityWorks.Reset(); StoryFlags.Clear(); CityClock.SkipTo(12f);
+            P.TeleportTo(In(0f, 5.3f), 0f); Run(1f); if (r.Home.Swing > 0f || r.Body != null || !ss.LifePrompt.Contains("Try the door")) bad += " open while empty"; int lit0 = ss.LitHouses;
+            for (int n = 1; n <= st; n++) { StoryFlags.Set($"works.district.{d}.{n}"); WorldState.Set($"works.district.{d}.day{n}", CityClock.Day); }
+            P.TeleportTo(In(2.4f, 7f), 0f); Run(8f, () => r.Body != null && ss.People.Any(w => w.House == r.Def.House)); Run(0.6f); if (r.Body is not { Visible: true } || r.At != "door" || !ss.People.Any(w => w.House == r.Def.House && w.Who.StartsWith(r.Fam.With.First))) bad += $" not at the door on the day ({r.At}, {ss.People.Count(w => w.House == r.Def.House)})"; if (ss.LitHouses <= lit0) bad += " still dark";
+            P.TeleportTo(ss.ToGlobal(r.Pos + Vector3.Up * 0.2f + r.Frame.Basis * new Vector3(0.3f, 0f, 1f)), 0f); Run(0.3f); r.Said = 0; ss.Use(P.GlobalPosition); if (!P.LastMessage.Contains(r.Fam.Moving)) bad += $" said \"{P.LastMessage}\"";
+            P.TeleportTo(In(0f, 30f), 0f); Run(2f); CityClock.Advance(1440 * 5); CityClock.SkipTo(20f); WorldState.Set("lanes.table." + r.Def.Id, 0); P.TeleportTo(In(0f, 6f), 0f); Run(40f, () => r.At == "table" && r.Way.Count == 0 && ss.People.All(w => w.House != r.Def.House)); P.TeleportTo(In(0f, 1.5f), 0f); await Frames(2); Run(1.5f); if (!r.Home.Open || !r.Settled || r.Other is not { Visible: true } || r.Body is not { Visible: true }) bad += $" not both in ({r.Home.Open} {r.Settled} {r.Other?.Visible} {r.Body?.Visible} {r.At})";
+            P.Health.Damage(5f, null, default); P.TeleportTo(In(-0.7f, 0.6f), 0f); Run(0.3f); float hp = P.Health.Current; bool eats = ss.LifePrompt.Contains("Eat with " + r.First); ss.Use(P.GlobalPosition); if (!eats || P.Health.Current <= hp) bad += $" no table \"{ss.LifePrompt}\"";
+            if (r.Other != null) { P.TeleportTo(ss.ToGlobal(r.OtherAt + Vector3.Up * 0.2f + r.Frame.Basis * new Vector3(0.9f, 0f, 0.4f)), 0f); Run(0.3f); ss.Use(P.GlobalPosition); if (!r.Fam.With.Lines.Any(P.LastMessage.Contains)) bad += $" the other said \"{P.LastMessage}\""; }
+            if (Campaign.StreetBlocked(In(0f, 6.2f), 0.3f)) bad += " something stands before the door"; if (bad.Length > 0) hopeless.Add(r.Def.Id + ":" + bad);
+        }
+        Check(back.Count == names && back.Count == districts.Sum(d => Enumerable.Range(1, 3).Sum(n => SideStreets.Families(d, n))) && dark == 0 && homes.Count == 18 && homes.GroupBy(r => r.House.District).All(g => g.Count() == 2) && hopeless.Count == 0, "lanereturn every family that comes back has a name, their windows light again, and eighteen of them have a room to walk into", $"{names} names for {back.Count}, lit at first {dark}, homes {homes.Count} {string.Join("; ", hopeless)}", T);
+        CityWorks.Reset(); StoryFlags.Clear(); CityClock.SkipTo(12f);
+
         // 5. new jobs open with the district, and each can be asked for once it has come that far
         var late = SideStreets.Jobs.Where(j => j.Stage > 0).ToList(); var wrong = new List<string>();
         foreach (var j in late)

@@ -18,8 +18,9 @@ namespace Remiris.Debugging;
 /// It starts each block knowing nothing: it takes the nearest root and learns the rule when the block tells it.
 ///   godot --headless --path . --fixed-fps 60 -- --chapter=1.3 --block-bot=REPORT.txt [--block-bot-ids=kiln_court,...]
 ///     [--block-bot-seek] (goes out for every neighbour instead of waiting for word to bring them)
-///     [--block-bot-skill=0..1] [--block-bot-knows] (plays each rule well from the start) [--block-bot-roots] (stops when the ground is clear) [--block-bot-late=HOUR] (starts each block then; 9 if left out)</summary>
-public sealed class BlockBot
+///     [--block-bot-skill=0..1] [--block-bot-knows] (plays each rule well from the start) [--block-bot-roots] (stops when the ground is clear) [--block-bot-late=HOUR] (starts each block then; 9 if left out)
+///     [--block-bot-city] (all of them in one game, looking after each at what the district got for it: BlockBotCity.cs) [--block-bot-back] (last one first)</summary>
+public sealed partial class BlockBot
 {
     public static BlockBot Active;
     string _report = ""; string[] _ids; float _skill = 1f, _startHour = 9f; bool _knowsAll, _rootsOnly, _seek;
@@ -46,6 +47,8 @@ public sealed class BlockBot
             if (a == "--block-bot-roots") Active._rootsOnly = true;
             if (a == "--block-bot-seek") Active._seek = true;
             if (a == "--block-bot-knows") Active._knowsAll = true;
+            if (a == "--block-bot-city") Active._city = true;
+            if (a == "--block-bot-back") Active._back = true;
         }
     }
 
@@ -55,7 +58,8 @@ public sealed class BlockBot
     {
         if (_done) return;
         _t += dt; _dt = dt; _tree = tree;
-        if (tree.GetFirstNodeInGroup("player") is not PlayerController p || WorldHome.Kit is not { } kit || kit.CityBlocks.Count == 0) { if (_t > 90f) Finish("no city after 90 s"); return; }
+        if (tree.GetFirstNodeInGroup("player") is not PlayerController p || WorldHome.Kit is not { } kit || kit.CityBlocks.Count == 0) { if (_t > 90f && !_away) Finish("no city after 90 s"); return; }
+        if (_away) { Reattach(p, kit); return; }
         if (_run.Count == 0)
         {
             if (_t < 5f) return;
@@ -83,6 +87,7 @@ public sealed class BlockBot
     IEnumerator<object> All()
     {
         Note($"health {_p.Health.MaxHealth:0}, skill {_skill:0.0}, {(_knowsAll ? "knows the rules" : "learns each rule on the way")}, starts at {_startHour:0}:00");
+        if (_city) { yield return City(); yield break; }
         foreach (var b in _kit.CityBlocks.Where(b => _ids == null || _ids.Contains(b.Data.Id)).ToList()) yield return Play(b);
     }
 
@@ -93,7 +98,7 @@ public sealed class BlockBot
         CityClock.SkipTo(_startHour); _p.Health.Heal(9999f);
         float t0 = _t, cleared = 0f, waited = 0f; int day0 = CityClock.Day, lastPlots = -1;
         var want = Homes(d);
-        if (d.Deed > 0 && Purse.Marks < d.Deed * d.Plots.Count) { Note($"    {d.Name} costs {d.Deed * d.Plots.Count} marks in deeds; the bot brings them"); Purse.Earn(d.Deed * d.Plots.Count - Purse.Marks); }
+        if (d.Deed > 0 && Purse.Marks < d.Deed * d.Plots.Count) { Note($"    {d.Name} costs {d.Deed * d.Plots.Count} marks in deeds; the bot brings them"); _brought += d.Deed * d.Plots.Count - Purse.Marks; Purse.Earn(d.Deed * d.Plots.Count - Purse.Marks); }
         // on a petition row a player who has not learnt the rule gives the plots out as they come
         string For(DistrictBlock.PlotNode n) => d.Rule == "petition" && !_knows ? d.People[d.Plots.FindIndex(p => p.Id == n.Def.Id)].Id : want[n.Def.Id];
         var rows = new List<string>();
