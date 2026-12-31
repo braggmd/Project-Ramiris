@@ -86,12 +86,14 @@ public partial class BossMoves
         return broken;
     }
 
-    /// <summary>12/31: seconds an archon still reels from a broken ward. The boss file always asked for it (staggerSeconds), but the moves ran on
-    /// through it, so a clean parry bought nothing. Archons only: the Keepers were tuned without it.</summary>
+    /// <summary>12/31: seconds a boss still reels from a broken ward. The boss files always asked for it (staggerSeconds), but the moves ran on
+    /// through it, so a broken ward bought nothing. Archons and Keepers.</summary>
     public float ReelLeft { get; private set; }
+    /// <summary>The Keeper bot's comparison run (--keeper-reel=off); true in play.</summary>
+    public static bool KeepersReel = true;
     void WardReel()
     {
-        if (Data.Kind != "archon" || Data.StaggerSeconds <= 0f) return;
+        if (Data.StaggerSeconds <= 0f || !(Data.Kind == "archon" || Data.Kind == "keeper" && KeepersReel)) return;
         if (Now is Step.Windup or Step.Active) { Interrupts++; LastTell = "staggered out of " + Current?.Name; }
         Now = Step.Idle; Current = null; Body.Freeze_(false); ReelLeft = Data.StaggerSeconds;
     }
@@ -865,7 +867,7 @@ public partial class BossMoves
     {
         var m = Data.Moves.FirstOrDefault(x => x.Id == id);
         if (m == null) return;
-        Current = m; Now = Step.Windup; _t = m.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;
+        ReelLeft = 0f; Current = m; Now = Step.Windup; _t = m.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;
         Used[m.Id] = Used.TryGetValue(m.Id, out var n) ? n + 1 : 1;
         Body.Freeze_(true); LastTell = m.Sight; ShowTell(m);
     }

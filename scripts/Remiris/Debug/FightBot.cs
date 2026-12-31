@@ -316,7 +316,7 @@ public sealed partial class FightBot
             var dir = (p.GlobalPosition - near.GlobalPosition) with { Y = 0f };
             p.GlobalPosition = ClearSpotNear(p, near, 2f);
             p.Velocity = Vector3.Zero;
-            Note($"  unstuck beside {near.Def.Id} (gap was {gap:0.0} m, child={p.ChildMode}, locked={p.Lock?.Locked} drop={p.Lock?.LastDrop}, inCombat={p.InCombat}, hits={hits}, L={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} R={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} weapon={p.Combat?.WeaponName} phase={p.Combat?.Phase} presses={Presses} swings={p.Combat?.SwingsStarted} dy={near.GlobalPosition.Y - p.GlobalPosition.Y:0.0} foeState={near.State} yawGap={Mathf.RadToDeg(Mathf.Wrap(Mathf.Atan2(-(near.GlobalPosition - p.GlobalPosition).X, -(near.GlobalPosition - p.GlobalPosition).Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)):0} last={p.Combat?.LastResult})");
+            Note($"  unstuck beside {near.Def.Id}, against {InTheWay(p)} (gap was {gap:0.0} m, child={p.ChildMode}, locked={p.Lock?.Locked} drop={p.Lock?.LastDrop}, inCombat={p.InCombat}, hits={hits}, L={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} R={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} weapon={p.Combat?.WeaponName} phase={p.Combat?.Phase} presses={Presses} swings={p.Combat?.SwingsStarted} dy={near.GlobalPosition.Y - p.GlobalPosition.Y:0.0} foeState={near.State} yawGap={Mathf.RadToDeg(Mathf.Wrap(Mathf.Atan2(-(near.GlobalPosition - p.GlobalPosition).X, -(near.GlobalPosition - p.GlobalPosition).Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)):0} last={p.Combat?.LastResult})");
         }
         // 12/16: a double toll rings twice ("dodge twice, on each bell"): the second dodge, a beat after the first
         if (_secondDodgeT > 0f && (_secondDodgeT -= dt) <= 0f && _dodgeFrames <= 0)
@@ -409,7 +409,11 @@ public sealed partial class FightBot
         }
 
         // powers: a ward a held power answers, the bells, the live posts (FightBotPowers.cs)
-        if (PowerTick(p, foes.FirstOrDefault(Boss), dt)) { _stuckT = 0f; return; }
+        if (PowerTick(p, foes.FirstOrDefault(Boss), dt))
+        {   // 12/31: walking up to cast counts as standing still when no ground is won (it pushed against a piece of the Linesman's yard for ever)
+            if (!_held.Contains(InputActions.MoveForward) || p.Velocity.Slide(Vector3.Up).Length() > 1f) _stuckT = 0f;
+            return;
+        }
 
         // a Keeper whose ward is fed by lit braziers: put the braziers out first (a swing beside one), as the fight teaches
         var target = foes[0];

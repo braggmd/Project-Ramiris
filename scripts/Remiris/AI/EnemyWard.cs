@@ -110,8 +110,8 @@ public partial class EnemyWard : Node
         return w;
     }
 
-    public override void _EnterTree() => All.Add(this);
-    public override void _ExitTree() => All.Remove(this);
+    public override void _EnterTree() { All.Add(this); ElementWorld.Cast += OnWorldCast; }
+    public override void _ExitTree() { All.Remove(this); ElementWorld.Cast -= OnWorldCast; }
 
     static Shader _shellShader;
     static Shader ShellShader => _shellShader ??= new Shader { Code = @"shader_type spatial;
@@ -160,8 +160,19 @@ void fragment() {
         {
             if (!added || !Up) return;
             var p = PowerOfMark(id);
-            if (p != null && Answered(p.Value)) Break(PowerName(p.Value), p);
+            if (p != null && Answered(p.Value) && !_own.Contains(p.Value)) Break(PowerName(p.Value), p);
         };
+    }
+
+    /// <summary>12/31: elements this body threw last itself. The Rime Bride chilled on her own ice and the Cinder Warden warmed at its own fire, and
+    /// that broke their own wards. Such a mark counts again once anybody else throws the element close to them.</summary>
+    readonly HashSet<Polarity> _own = new();
+    void OnWorldCast(Vector3 at, Polarity el, Node source)
+    {
+        if (_e == null || !IsInstanceValid(_e)) return;
+        if (source == _e) { _own.Add(el); return; }
+        if (_own.Count == 0 || at.DistanceTo(_e.GlobalPosition) > Constants.WardOwnClear || !_own.Remove(el) || !Up || !Answered(el)) return;
+        if (_e.Host.Active.Keys.Any(s => PowerOfMark(s) == el)) Break(PowerName(el), el);   // the mark was on them already
     }
 
     /// <summary>Playtest r4: a floating word near a warded body dims the ward label for a moment instead of drawing over it.</summary>

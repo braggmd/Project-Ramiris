@@ -91,6 +91,12 @@ public sealed partial class FightBot
             if (_boss != null) { ClearBoss(); if (_attempt >= Constants.FightBotKeeperTries) { Row(false, "out of tries"); _keeper = ""; } else _setupT = 0.5f; }
             return;
         }
+        if (_attemptT - dt < _standoffAt && _attemptT >= _standoffAt)
+        {   // 12/31: nobody has hurt anybody for a while: say where both stand, so a stall can be told from a hard fight
+            if (_boss.Health.Current >= _boss.Health.MaxHealth && p.Health.Current >= p.Health.MaxHealth)
+                Note($"keeper {_keeper}: a stand-off after {_attemptT:0} s; player at {p.GlobalPosition - _home:0.0} floor={p.IsOnFloor()}, Keeper at {_boss.GlobalPosition - _home:0.0} state={_boss.State} v={_boss.LinearVelocity:0.0}, target={(_boss.Target?.Body as Node)?.Name}, in the way: {InTheWay(p)}, move {_boss.GetNodeOrNull<BossRunner>("BossRunner")?.Moves?.Now}");
+            _standoffAt += 20f;
+        }
         if (_attemptT > Constants.FightBotKeeperAttemptSeconds)
         {   // too long: count it as a loss (the bot can't open this one)
             ClearBoss(); p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
@@ -109,7 +115,14 @@ public sealed partial class FightBot
         return f == null ? waves : $"; bells answered {f.Stuns}, missed {f.Misses}, patterns run {f.Opens}{waves}";
     }
 
+    static string InTheWay(PlayerController p)
+    {
+        var s = string.Join(" | ", Enumerable.Range(0, p.GetSlideCollisionCount()).Select(i => p.GetSlideCollision(i).GetCollider() as Node).Where(n => n != null).Select(n => n.GetPath().ToString()).Distinct());
+        return s.Length > 0 ? s : "nothing";
+    }
+
     bool _keeperInit;
+    float _standoffAt = 20f;
     Remiris.Levels.Blockout _hall;
 
     void KeeperInit(PlayerController p)
@@ -124,6 +137,7 @@ public sealed partial class FightBot
                 BossRunner.KeeperDamageTry = float.Parse(kt[1], System.Globalization.CultureInfo.InvariantCulture);
                 Note($"keeper tune: health x{kt[0]}, damage x{kt[1]}");
             }
+            if (a == "--keeper-reel=off") { BossMoves.KeepersReel = false; Note("keepers fight on through a broken ward, as before 12/31"); }
             if (a.StartsWith("--keeper-powers=")) PowerMode = a["--keeper-powers=".Length..];
         }
         Remiris.Player.StanceMode.ArmCombat();
@@ -159,7 +173,7 @@ public sealed partial class FightBot
         Campaign.AttachKeeperFight(_hall, runner);
         if (Arena != null && GodotObject.IsInstanceValid(Arena)) { Arena.PlaceDais(spot, _home); Arena.Wake(); }
         DefeatRules.NewFight();
-        _attempt++; _attemptT = 0f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false; _wardRoll = -1; _bellCast = -1;
+        _attempt++; _attemptT = 0f; _standoffAt = 20f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false; _wardRoll = -1; _bellCast = -1;
         Note($"keeper {_keeper}: attempt {_attempt} (health {data.Health}, skill {Skill:0.00}, powers {string.Join("/", PowersHeld.Select(Remiris.Story.Affinity.Name))})");
         return true;
     }

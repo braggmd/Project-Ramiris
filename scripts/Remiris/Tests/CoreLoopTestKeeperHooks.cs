@@ -6,6 +6,7 @@ using Remiris.AI;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Shared;
+using Remiris.World;
 using Remiris.Story;
 
 namespace Remiris.Tests;
@@ -138,7 +139,7 @@ public partial class CoreLoopTest
             run.Moves.Calm(30f);
             for (int i = 0; i < 300 && (a.BellsPending || run.Moves.Now != BossMoves.Step.Idle); i++) await Frame();   // the bell rung above
             var f = BellFight.Attach(a, run);
-            // 12/31: he lets his bells ring out before the next toll; after two defeats the fight helps
+            // 12/31: he lets his bells ring out before the next toll; after a defeat the fight helps
             a.StartPattern(new[] { 0, 1, 2 });
             run.Moves.Calm(0.01f);
             int tolls0 = run.Moves.Tolls;
@@ -147,9 +148,9 @@ public partial class CoreLoopTest
             bool free = !run.Moves.HeldByArena(); int missed = f.Misses, tolls = run.Moves.Tolls - tolls0;
             bool alone = !a.BellHelp;
             f.Free();
-            WorldState.Set(Tries, 3);
+            WorldState.Set(Tries, 2);
             f = BellFight.Attach(a, run);
-            Check(waits && free && missed == 3 && tolls == 0 && alone && a.BellHelp, "keeperhooks the Bellwright starts no toll while his bells still ring, and from the third try his bells stay open longer",
+            Check(waits && free && missed == 3 && tolls == 0 && alone && a.BellHelp, "keeperhooks the Bellwright starts no toll while his bells still ring, and from the second try his bells stay open longer",
                 $"waits={waits} free={free} missed={missed} tolls={tolls} alone={alone} help={a.BellHelp}", "keeperhooks");
             WorldState.Set(Tries, tries);
             run.Moves.DebugStart("silence");
@@ -159,6 +160,37 @@ public partial class CoreLoopTest
                 $"leaned={leaned} back={back} next={next} silence={silence} leans={a.Leans}", "keeperhooks");
             await Through(run);
             body.QueueFree(); lv.QueueFree(); await Frames(3);
+        }
+
+        // ---- 12/31: every Keeper reels when their ward breaks: the move in hand is dropped and nothing starts until it is over
+        {
+            string bad = ""; int held = 0;
+            foreach (var (id, move) in new[] { ("keeper_cinder_warden", "lamp_slam"), ("keeper_rime_bride", "veil_cut"), ("keeper_linesman", "line_whip"), ("keeper_drowned_mercy", "undertow"), ("keeper_bellwright", "toll"), ("keeper_kings_shadow", "your_kit") })
+            {
+                var (body, run) = await Keeper(id, P.GlobalPosition + Vector3.Forward * 5f);
+                body.Freeze_(false); run.Moves.DebugStart(move); bool busy = run.Moves.Now == BossMoves.Step.Windup, up = run.Ward is { Up: true };
+                run.Ward?.Break("test"); await Frames(3);
+                float left = run.Moves.ReelLeft; int begun = run.Moves.Started; bool dropped = run.Moves.Now == BossMoves.Step.Idle;
+                await Frames(150);
+                bool still = run.Moves.Started == begun, stands = body.State is AiState.Stunned;
+                for (int i = 0; i < 200 && run.Moves.ReelLeft > 0f; i++) await Frame();
+                if (busy && up && dropped && still && stands && left > run.Data.StaggerSeconds - 0.5f && run.Moves.ReelLeft <= 0f) held++;
+                else bad += $" {id}: busy={busy} up={up} dropped={dropped} still={still} state={body.State} left={left:0.0};";
+                body.QueueFree(); await Frames(3);
+            }
+            Check(held == 6, "keeperhooks every Keeper you fight reels when their ward breaks, starts nothing until it is over, and then fights on", bad, "keeperhooks");
+        }
+
+        // ---- 12/31: her own ice doesn't break the Rime Bride's ward; the player's does
+        {
+            var (body, run) = await Keeper("keeper_rime_bride", P.GlobalPosition + Vector3.Forward * 5f);
+            var w = run.Ward; bool up = w is { Up: true };
+            ElementWorld.ApplyElementAt(body.GlobalPosition, Polarity.Kinetic, 1f, 0.8f, body); body.Host.Apply(StatusIds.Chilled); await Frames(3);
+            bool holds = w is { Up: true };
+            ElementWorld.ApplyElementAt(body.GlobalPosition, Polarity.Kinetic, 1f, 0.8f, P); await Frames(3);
+            bool broke = w is { Up: false };
+            Check(up && holds && broke, "keeperhooks the Rime Bride's own ice doesn't break her ward, and the player's ice does", $"up={up} holds={holds} broke={broke} power={w?.Power}", "keeperhooks");
+            body.QueueFree(); ElementWorld.Reset(); await Frames(3);
         }
 
         // ---- the King's Shadow throws the player's own arts back: ft_shadow_kit on the first your_kit

@@ -6,7 +6,7 @@
   "name": "The Bellwright",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 1500,
+  "health": 1300,
   "tier": 3,
   "startWard": "Kinetic",
   "reformMax": 3,
@@ -102,7 +102,7 @@
         "windup": 0.83,
         "active": 0.6,
         "recover": 0.8,
-        "damage": 16,
+        "damage": 12,
         "range": 9,
         "tell": {
           "sight": "two roots lift",
@@ -120,7 +120,7 @@
         "windup": 1.66,
         "active": 1.0,
         "recover": 1.0,
-        "damage": 15,
+        "damage": 12,
         "range": 24,
         "tell": {
           "sight": "every leaf turns silver",

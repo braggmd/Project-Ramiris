@@ -1087,6 +1087,7 @@ public static class Constants
     // v9 wards trial (AI/EnemyWard.cs)
     public const float WardDamageMult = 0.2f;            // PROTOTYPE [GUESS] share of damage a warded foe takes
     public const float WardWearDamage = 30f;             // PROTOTYPE [GUESS] damage let through before a ward is worn down
+    public const float WardOwnClear = 4f;            // PROTOTYPE m: another's cast this close to a warded body counts against its ward again
     public const float WardBreakStun = 1.4f;             // PROTOTYPE [GUESS]
     public const float ParryCastWindow = 2.5f;           // PROTOTYPE [GUESS] seconds the free cast lasts after a clean parry
     public const float ParryWardBreakRadius = 5f;        // PROTOTYPE [GUESS]
@@ -1466,7 +1467,7 @@ public static class Constants
     public const float FightBotReticleSlack = 0.4f;   // PROTOTYPE 12/16: m from the mark the camera line may pass for the bot to let go
     public const float FightBotBellOffDeg = 45f;      // PROTOTYPE 12/16: the bot stands this far round from the next bell (3.6 m from it: casts from 3-6 m ring it)
     public const float FightBotCastGap = 0.6f;        // PROTOTYPE: s between the fight bot's casts
-    public const float FightBotKeeperAttemptSeconds = 360f;   // PROTOTYPE s: an attempt longer than this counts as lost            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
+    public const float FightBotKeeperAttemptSeconds = 150f;   // PROTOTYPE s: an attempt longer than this counts as lost            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
     public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
     // combat options: camera follow (Off / Gentle / Strong), off by default
     public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed
@@ -1777,8 +1778,8 @@ public static class Constants
     public const float BellTollGap = 0.83f;        // boss data: a double toll rings again one beat (0.83 s) later
     public const float BellDoubleTollRange = 9f;   // boss data: double toll reaches 9 m
     public const float BellSilenceSeconds = 4f;    // boss data: silence hides tells 4 s
-    public const int BellHelpAfter = 2;            // boss data: defeats before the fight helps (longer window, beat ring shown)
-    public const float BellMissMult = 0.4f;        // x his toll's damage when a bell goes unanswered (0.5 until 12/31)
+    public const int BellHelpAfter = 1;            // PROTOTYPE (2 until 12/31): defeats before the fight helps (longer window, beat ring shown)
+    public const float BellMissMult = 0.3f;        // PROTOTYPE x his toll's damage when a bell goes unanswered (0.5 until 12/31)
     public const float BellStaggerSeconds = 1.5f;  // boss data: a bell answered on the beat stuns him 1.5 s
     public const float BellFinisherSeconds = 6f;   // boss data: a run of three bells opens a 6 s stagger
     public const float ShadowStepBehind = 1.6f;    // PROTOTYPE [GUESS]: m behind the player he appears
