@@ -67,6 +67,7 @@ public partial class SideStreets : Node3D
         var s = new SideStreets { Name = "SideStreets", _kit = kit }; kit.AddChild(s); _standing = s;
         s.GlobalTransform = new Transform3D(kit.Level.GlobalBasis, kit.CityCentre);
         s.Raise();
+        PlanDays();
         s.BuiltMs = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000L / System.Diagnostics.Stopwatch.Frequency);
         GD.Print($"[side-streets] {Houses.Count} houses, {Yards.Count} yards, {Squares.Count} squares, {s.Triangles} triangles in {s.BuiltMs} ms");
         return s;

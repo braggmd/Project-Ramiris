@@ -234,14 +234,14 @@ public partial class CoreLoopTest
         bool glow = EnemyAI.LastWoundKind == "glow" && clean.WoundsShown == 1 && _main.GetNodeOrNull("WoundGlow") != null;
         cult.Health.Damage(20f, P); await Frames(1);
         bool black = EnemyAI.LastWoundKind == "black" && cult.Corrupted && _main.FindChildren("WoundBlack*", "Node3D", false, false).Count > 0;
-        int stoneBefore = GetTree().GetNodesInGroup("calcified").Count;
+        var stoneOld = GetTree().GetNodesInGroup("calcified").ToHashSet(); int stoneBefore = stoneOld.Count;
         var fellAt = cult.GlobalPosition;
         cult.Freeze_(false);
         cult.Health.Damage(9999f, P);
         for (int i = 0; i < 90 && !cult.Calcified; i++) await Frame();
         bool flash = cult.GetNodeOrNull("SoulFlash") != null;
         var stones = GetTree().GetNodesInGroup("calcified").OfType<Node3D>().ToList();
-        var statue = stones.LastOrDefault();
+        var statue = stones.FirstOrDefault(s => !stoneOld.Contains(s));   // earlier fights leave their own stone bodies, some of them later in the tree
         bool stone = cult.Calcified && stones.Count == stoneBefore + 1 && statue != null && statue.GetChildCount() > 0
             && statue.GetChildren().OfType<MeshInstance3D>().All(m => m.MaterialOverride is StandardMaterial3D sm && sm.AlbedoColor.R > 0.85f && sm.AlbedoColor.B > 0.8f);
         for (int i = 0; i < 200 && IsInstanceValid(cult); i++) await Frame();

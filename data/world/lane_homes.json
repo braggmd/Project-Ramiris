@@ -13,7 +13,13 @@
     "Wipe your feet. I've only just told the floor it's clean.",
     "My brother lives two lanes over. We wave with lamps.",
     "I can hear who's passing by their heels. You're new."
-   ]
+   ],
+   "day": {
+    "before": "Half the street's empty, so the well's quiet. I'd rather queue.",
+    "morning": "Two buckets before nine. One for the floor and one for Hask, if he'd ever ask.",
+    "noon": "Broth I didn't make. I'm going to stand here and find fault with it.",
+    "full": "I buy thread on the square now. I used to walk to the Ring for it."
+   }
   },
   {
    "id": "hask",
@@ -27,7 +33,13 @@
     "If my sister sent you, I've eaten. If she didn't, I haven't.",
     "This leg's no good on wet stone, so I pick my days.",
     "Sit if you like. The rope won't mind."
-   ]
+   ],
+   "day": {
+    "before": "There's nobody on the square to sell a man a bowl of anything. I eat rope dust.",
+    "morning": "The leg wants a walk before it'll do a day's work. So we go to the well, the two of us.",
+    "noon": "Barley broth. Don't tell Mabet it's better than hers. She'd know somebody had asked me.",
+    "full": "Every house lit from here to the corner. I've orders for nine washing lines."
+   }
   },
   {
    "id": "ruda",
@@ -41,7 +53,13 @@
     "Don't stamp. There's a shelf drying.",
     "The wind here puts grit in the glaze. I tell people it's on purpose.",
     "I sold one to a captain once. He keeps boots in it."
-   ]
+   ],
+   "day": {
+    "before": "I could fire forty pots. Who would I fire them for? Look at the street.",
+    "morning": "I warm my hands at the town oven first. Cold hands make thick pots.",
+    "noon": "Beans. The plate's one of mine, see? They've chipped it already.",
+    "full": "I sold six bowls on the square yesterday, and I didn't have to make one joke."
+   }
   },
   {
    "id": "fenn",
@@ -55,7 +73,13 @@
     "Sneeze that way, please.",
     "A pinch of this on beans and you'd swear there was meat in them.",
     "The road brings me one sack in four these days. I've learned to sell small."
-   ]
+   ],
+   "day": {
+    "before": "There's no cook on the square, so there's nobody to buy pepper. I season the wind.",
+    "morning": "I stand under the awnings and smell who's cooking. It's how I know what to grind.",
+    "noon": "Taste that. That's my pepper in there. I'm paying to eat my own pepper.",
+    "full": "The trader on the square takes a twist of saffron a week. I'd have danced, if anyone had been looking."
+   }
   },
   {
    "id": "tibb",
@@ -69,7 +93,13 @@
     "I gave the bees away. They visit.",
     "She has her own chair. That one. Not you, the cat.",
     "Quiet lane, this. I complained about that for years and now I'd fight for it."
-   ]
+   ],
+   "day": {
+    "before": "Nobody's sown the beds on the square. The bees look at me as if I'd done it.",
+    "morning": "I come and count who's landed on the beds. That one's from my old hive. I know the walk of her.",
+    "noon": "A baked apple. I'll save the core. I won't say who for.",
+    "full": "There's honey on the square again. I bought back a jar of my own bees' work."
+   }
   },
   {
    "id": "emmet",
@@ -83,7 +113,13 @@
     "If you see a black cat on my wall, you didn't.",
     "I grow beans up the front so nobody sees the paint.",
     "Old Tibb next lane talks to his cat all day. I think she answers."
-   ]
+   ],
+   "day": {
+    "before": "The tree on the square drops its leaves and nobody sweeps. I've started doing it at night.",
+    "morning": "I have a word with the tree before I have one with anybody else. It doesn't give advice.",
+    "noon": "I grew that apple. It's a different apple with honey on it.",
+    "full": "I sell beans by the bag now. People ask for them by my name."
+   }
   },
   {
    "id": "sefa",
@@ -97,7 +133,13 @@
     "I read them before I bind them. It's the only pay I've ever asked for twice.",
     "I sleep with a chair against the door. You would too.",
     "Mind the glue."
-   ]
+   ],
+   "day": {
+    "before": "I walk to the board and back at noon. The only new thing on it was the rain.",
+    "morning": "Once round by the board while it's light. I count who's about, and then I go home and put the chair back.",
+    "noon": "Black tea and a bun, standing up, with people all round me. I'm practising.",
+    "full": "I left the chair by the wall last night. There were voices on the lane until ten. I slept."
+   }
   },
   {
    "id": "tolly",
@@ -111,7 +153,13 @@
     "It's meant to sound like that. Give it a year.",
     "I play at night so the lane knows somebody's up.",
     "Sefa across the way knocks on the wall when she likes a tune. She's knocked once."
-   ]
+   ],
+   "day": {
+    "before": "I play to six windows and four of them are boards.",
+    "morning": "I pin a tune to the board every morning. Somebody's been taking them. I choose to be flattered.",
+    "noon": "The tea's terrible. I come for the kettle. It sings a clean fifth.",
+    "full": "They asked me to play on the square. Outdoors! With people in front of it!"
+   }
   },
   {
    "id": "korrin",
@@ -125,7 +173,13 @@
     "I kept one stone from every gallery that let me out again.",
     "My ears ring. If I shout, that's all it is.",
     "My girl counts the money now. She's better at it and it scares me."
-   ]
+   ],
+   "day": {
+    "before": "There were forty of us at the trough of a morning once. You had to shout. I still do.",
+    "morning": "Head in the trough, first thing. It's the only time the ringing stops.",
+    "noon": "Miner's stew. If the spoon falls over, send it back.",
+    "full": "There's a queue at the trough again. I got an elbow in the ribs this morning. Lovely."
+   }
   },
   {
    "id": "juna",
@@ -139,7 +193,13 @@
     "Father thinks I don't know what he owed. I wrote the receipts.",
     "I moved out so he'd have to cook. He eats at mine.",
     "This one's for the lower galleries. It'll never see a window."
-   ]
+   ],
+   "day": {
+    "before": "I light lamps for a street nobody's on. The crystal doesn't mind. I do.",
+    "morning": "I check every lamp from here to the trough. Father says I'm checking on him.",
+    "noon": "I get two bowls and take him one. He thinks the cook likes him.",
+    "full": "I've run out of dark corners on this street. I'm going to have to find another street."
+   }
   },
   {
    "id": "amry",
@@ -153,7 +213,13 @@
     "They let me take work home. That's how they put it.",
     "Every letter's either too late or bad news. I deliver both.",
     "I know every name in this quarter and nobody knows mine."
-   ]
+   ],
+   "day": {
+    "before": "I've letters for nine doors in this quarter that nobody opens. I keep them in a drawer.",
+    "morning": "I walk to the statue so I've been somewhere. He never asks if there's any post.",
+    "noon": "A clerk's pie. It's folded like an envelope. I always look for the seal.",
+    "full": "The drawer's empty. I took the last of them round myself and stayed for tea at two."
+   }
   },
   {
    "id": "lorne",
@@ -167,7 +233,13 @@
     "Those soles won't see spring. I'm only saying.",
     "Thirty years on one bench. It fits me better than my bed.",
     "They're raising the rents again. You can tell by the paint."
-   ]
+   ],
+   "day": {
+    "before": "No feet on the street means no work on the bench. I've resoled my own boots twice.",
+    "morning": "I sit and look at boots going past the statue. That one's mine. That one should be.",
+    "noon": "Pie in one hand and somebody's heel in the other. I've never been so behind. It's wonderful.",
+    "full": "They stopped me on the square to ask when I'm free. I've never been asked that about shoes."
+   }
   },
   {
    "id": "ilse",
@@ -181,7 +253,13 @@
     "I'm off until six. Then I'm invisible again.",
     "You learn a great deal by holding a coat.",
     "This is my own cup. Nobody hands it to me."
-   ]
+   ],
+   "day": {
+    "before": "Half the stairs on the hill are dark. You'd think it'd be less work. It's only less company.",
+    "morning": "I draw the water before they wake. For ten minutes the fountain's mine.",
+    "noon": "Almond cake. On a plate. That I'm holding for myself.",
+    "full": "The trader curtsied to me by mistake. I've thought about it all day."
+   }
   },
   {
    "id": "crale",
@@ -195,7 +273,13 @@
     "Every window on the Terraces is mine, in a way. I can't afford to look through any.",
     "Bring me the pieces and I'll tell you who threw it.",
     "Hold it up to the lamp. There, that's what they pay for."
-   ]
+   ],
+   "day": {
+    "before": "There's more boards than panes on this hill now. Boards don't break. That's all I've got to say for them.",
+    "morning": "I set my watch by the clock, and then I check its glass. The glass is right more often.",
+    "noon": "You can see the whole square in a cake tin lid if you tilt it. Look. There's you.",
+    "full": "Thirty windows ordered this week. Every one of them's for looking out of."
+   }
   },
   {
    "id": "maren",
@@ -209,7 +293,13 @@
     "His coat's still on the hook. It keeps the draught off.",
     "The watch walks by twice a night. They don't look at the door.",
     "I brew now. It's honest and it's loud, and I like both."
-   ]
+   ],
+   "day": {
+    "before": "The soldiers' houses are empty behind me. You notice it when you're used to boots.",
+    "morning": "Water for the barrels. I carry it full and I don't stop. If I stop I think.",
+    "noon": "Soldier's bread. He used to say you could shoe a horse with it. They've started making it softer, and I haven't forgiven them.",
+    "full": "There's children on the lane. One of them asked about the coat, so I told her."
+   }
   },
   {
    "id": "dask",
@@ -223,7 +313,13 @@
     "If it closes, I can open it. I'm not proud of that.",
     "Halda up the lane won't ask for help. So I'm telling you.",
     "Up on the hill they want everything polished. Down here I just want it to shut."
-   ]
+   ],
+   "day": {
+    "before": "I mend plate for a guard with nobody left to guard on this side. It's quiet work.",
+    "morning": "I rinse my hands at the trough. It takes longer every year to find them.",
+    "noon": "I bring my own knife for the bread. The first day I brought a hammer.",
+    "full": "Somebody wanted a lock today to keep a door open. I had to think about it."
+   }
   },
   {
    "id": "sib",
@@ -237,7 +333,13 @@
     "The good bits go in the box. The rest goes in the river.",
     "I've swept up two wedding rings and one wedding.",
     "Look down now and then. That's where everything is."
-   ]
+   ],
+   "day": {
+    "before": "There's less to sweep since the lanes emptied. You'd think that'd please me.",
+    "morning": "I draw a bucket for the steps and then one for me. The steps go first. They've been walked on.",
+    "noon": "Hot chestnuts. Drop the shells if you like. It's me that'll find them.",
+    "full": "I bought something on the square today. First new thing I've had that nobody dropped."
+   }
   },
   {
    "id": "jonty",
@@ -251,7 +353,13 @@
     "Gate to gate over the roofs in four minutes. Now it's four minutes to the well.",
     "It's always the landing that gets you. Nobody asks about the landing.",
     "That tile's loose. Third from the edge. It was loose when I was twelve."
-   ]
+   ],
+   "day": {
+    "before": "I could do the whole lane in one jump now. There's nobody underneath to shout at me.",
+    "morning": "Four minutes to the well. Yesterday it was four and a half. I'm in training.",
+    "noon": "I get them to throw me the chestnuts. I still catch everything. It's landing I've given up.",
+    "full": "There are washing lines across the lane again. You can't run under those. I've never been so happy to be in the way."
+   }
   }
  ],
  "jobs": [
@@ -412,6 +520,7 @@
   }
  ],
  "says": {
+  "out": "Nobody's in. {0} has gone down to the square.",
   "asleep": "The lamp is out. Whoever lives here is asleep.",
   "talk": "Talk to {0}",
   "job": "{0} has something on their mind",
