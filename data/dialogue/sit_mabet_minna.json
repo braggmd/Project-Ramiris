@@ -1,0 +1,47 @@
+{
+ "id": "sit_mabet_minna",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Mabet Orrin",
+   "line": "You're the one who's opened up on Hemp Walk. I do seams. Two streets off from you, twenty-six years.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Minna Orrel",
+   "line": "I know. Half the coats that come to me have your hem in them. I can't get it out without a knife.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Mabet Orrin",
+   "line": "You're not meant to get it out.",
+   "options": [
+    {
+     "text": "You two should share a table.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.mabet_minna"
+     ]
+    },
+    {
+     "text": "I'll leave you to it.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Minna Orrel",
+   "line": "I've got more cuffs than I have evenings. Bring your thimble. We'll see who's finished first."
+  },
+  {
+   "id": "z",
+   "who": "Mabet Orrin",
+   "line": "She'll want my thread next."
+  }
+ ]
+}

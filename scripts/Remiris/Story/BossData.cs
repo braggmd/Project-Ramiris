@@ -252,7 +252,7 @@ public partial class BossRunner : Node
     /// <summary>v10 job 7 (12/10, tuned with the Keeper bot): a Keeper's health and the damage its moves deal, over the
     /// boss file's numbers.</summary>
     public static float KindHealthMult(BossData d) => d?.Kind == "keeper" ? KeeperHealthTry ?? Constants.KeeperHealthMult : CassiusStep(d) ? Constants.OtStepHealth : 1f;
-    public static float KindDamageMult(BossData d) => d?.Kind == "keeper" ? KeeperDamageTry ?? Constants.KeeperDamageMult : CassiusStep(d) ? Constants.OtStepBlow : 1f;
+    public static float KindDamageMult(BossData d) => d?.Kind == "keeper" ? KeeperDamageTry ?? Constants.KeeperDamageMult : d?.Id == "archon_cassius" ? (CassiusStep(d) ? Constants.OtStepBlow : 1f) * (1f - Constants.CassiusHurtSoft * WorldState.GetInt(Campaign.CassiusHurtKey) / 100f) : 1f;
     /// <summary>What he took from the outskirts is in him at the door (Oriid's card 12/31: a power step, a harder finale).</summary>
     public static bool CassiusStep(BossData d) => d?.Id == "archon_cassius" && WorldState.GetInt(Remiris.Systems.DistrictPrice.OvertimeLostKey) >= 1;
     /// <summary>The Keeper bot's trial numbers (--keeper-tune); null in play.</summary>
@@ -395,12 +395,13 @@ public partial class BossMoves : Node
         if (Ward != null)
         {
             bool up = Ward.Up;
-            if (_wardWasUp && !up) { Breaks++; int next = System.Math.Min(Breaks, Data.MaxStage); if (next != Stage) EnterStage(next); HandOnBreak(); }
+            if (_wardWasUp && !up) { Breaks++; int next = System.Math.Min(Breaks, Data.MaxStage); if (next != Stage) EnterStage(next); HandOnBreak(); WardReel(); }
             _wardWasUp = up;
         }
         foreach (var k in _cool.Keys.ToList()) _cool[k] = Mathf.Max(0f, _cool[k] - d);
         if (_p == null || !IsInstanceValid(_p)) { CoopPick(d); if (_p == null || !IsInstanceValid(_p)) return; }   // v9 co-op: its player left
         VoiceTick();   // v9 combat voice: Keeper lines (BossMovesFight.cs)
+        if (ReelLeft > 0f) { ReelLeft -= d; return; }   // 12/31: an archon whose ward breaks reels (BossMovesFight.cs)
         if (PostureHold()) return;   // v9 combat round 2: a posture break stops the move (BossMovesFight.cs)
         if (Now == Step.Idle) CoopPick(d);   // v9 co-op: between moves the Keeper may turn to the nearer player (BossMovesCoop.cs)
         float dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);

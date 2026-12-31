@@ -1,0 +1,53 @@
+{
+ "id": "sit_sefa_isolde",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sefa Inch",
+   "line": "Your paper takes the glue badly.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Isolde Pennick",
+   "line": "Your glue takes the paper badly.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Sefa Inch",
+   "line": "I've a hundred and forty leaves of it at home, and they all want to curl up and die.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Isolde Pennick",
+   "line": "Which way do they curl?",
+   "options": [
+    {
+     "text": "Take her a sheet to look at.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.sefa_isolde"
+     ]
+    },
+    {
+     "text": "Try a heavier press.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Isolde Pennick",
+   "line": "If it's toward the thread I've dried it wrong and I'll owe you a hundred and forty. Put the lamp on. I'll come after supper."
+  },
+  {
+   "id": "z",
+   "who": "Sefa Inch",
+   "line": "I've got a chair on it. Then I need the chair for the door."
+  }
+ ]
+}

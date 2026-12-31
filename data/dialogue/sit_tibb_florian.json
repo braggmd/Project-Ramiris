@@ -1,0 +1,53 @@
+{
+ "id": "sit_tibb_florian",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Florian Reeve",
+   "line": "There's a swarm that won't stay in my hives. Every noon they go over the wall and sit on some old man's sill.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Tibb Arlow",
+   "line": "Grey ones? A bit slow on the turn?",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Florian Reeve",
+   "line": "You know them?",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Tibb Arlow",
+   "line": "I gave them away in spring. I told them to go. They don't listen.",
+   "options": [
+    {
+     "text": "Then come and see them.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.tibb_florian"
+     ]
+    },
+    {
+     "text": "Bees do as they like.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Florian Reeve",
+   "line": "Come at noon and sit by the boxes. If they've got you there they might stay home."
+  },
+  {
+   "id": "z",
+   "who": "Tibb Arlow",
+   "line": "They do. I always liked that about them."
+  }
+ ]
+}

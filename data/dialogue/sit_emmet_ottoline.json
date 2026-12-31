@@ -1,0 +1,53 @@
+{
+ "id": "sit_emmet_ottoline",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Ottoline Frays",
+   "line": "You're cutting your beans back too early.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Emmet Rill",
+   "line": "I'm cutting them back because they've covered the window.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Ottoline Frays",
+   "line": "Then move the window.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Emmet Rill",
+   "line": "Is she always like this?",
+   "options": [
+    {
+     "text": "Give her a row and see.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.emmet_ottoline"
+     ]
+    },
+    {
+     "text": "They look fine to me.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Emmet Rill",
+   "line": "One row. The one by the drain. If it does better than mine I'll never hear the end of it, will I."
+  },
+  {
+   "id": "z",
+   "who": "Ottoline Frays",
+   "line": "They look fine from there."
+  }
+ ]
+}

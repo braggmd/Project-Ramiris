@@ -50,7 +50,7 @@ public partial class FifthCart : BackStreet
     public Vector3 PinAt => new(WheelSide * 1.55f, 0f, -CartAlong + WheelBack);
     public IEnumerable<EnemyAI> Everyone => Carters.Concat(Hooks).Where(Up);
     readonly Dictionary<EnemyAI, bool> _hit = new(); readonly HashSet<EnemyAI> _gone = new();
-    AnimatableBody3D _cart; Node3D _look; Node3D _smoke; EnemyAI _pusher; float _more, _burn, _missed = -1f, _back, _creak, _smokeTick; bool _toldBack, _toldPin; int _spoil;
+    AnimatableBody3D _cart; Node3D _look; Node3D _smoke; EnemyAI _pusher; float _more, _burn, _missed = -1f, _back, _creak, _smokeTick; bool _toldBack, _toldPin, _driven; int _spoil;
 
     public static FifthCart Raise(Node parent, Vector3 at, PlayerController p, int more = 0)
     {
@@ -80,7 +80,7 @@ public partial class FifthCart : BackStreet
     {
         EnemyAI One(Vector3 at, string tag, List<EnemyAI> into)
         {
-            var e = Foe("cultist", at, 0f, "raider " + tag); Mind(e); e.Freeze_(true); e.AddCollisionExceptionWith(_cart); into.Add(e); _hit[e] = false; e.Health.OnDamaged += (amt, _) => { if (amt > 0f) _hit[e] = true; };
+            var e = Foe("cultist", at, 0f, "raider " + tag); Mind(e); e.Freeze_(true); e.AddCollisionExceptionWith(_cart); into.Add(e); _hit[e] = false; e.Health.OnDamaged += (amt, by) => { if (amt <= 0f) return; _hit[e] = true; if (e == _pusher && by is not EnemyAI) _driven = true; };
             if (tag == "hook") { var m = new Mason(3); var pole = new Color("#6B4F35"); var iron = new Color("#4A4C52"); m.Box(new(0.045f, 1.75f, 0.045f), new(0f, 1.15f, 0.3f), pole, Pat.Planks, rot: new(0f, 0f, 0.42f)); m.Limb(new[] { new Vector3(-0.35f, 1.93f, 0.3f), new(-0.45f, 2.13f, 0.3f), new(-0.34f, 2.24f, 0.3f), new(-0.2f, 2.17f, 0.3f), new(-0.2f, 2.04f, 0.3f) }, 0.028f, 0.012f, iron, Pat.Metal); m.Build(e); }   // slung on his back
             return e;
         }
@@ -157,6 +157,17 @@ public partial class FifthCart : BackStreet
     }
     void Creak(float d) { if ((_creak -= d) > 0f) return; _creak = 2.6f; Remiris.Audio.AudioHooks.Play("hulk_scrape", _cart.GlobalPosition, 1.5f, -12f); }
 
+    /// <summary>The way to the shafts from beside or behind the cart: out from the crates by the walls first, then down the open strip along the cart.
+    /// Straight at them he got caught in the gap between a stack of crates and the wall.</summary>
+    static Vector3 ToShafts(Vector3 at, Vector3 hand)
+    {
+        if (at.Z < hand.Z + 1.3f) return hand;
+        float side = at.X < 0f ? -CartSide : CartSide, x = Mathf.Abs(at.X);
+        if (x > CartSide + 0.5f) return new(side * 0.9f, 0f, at.Z);
+        return x > 1.6f || at.Z > hand.Z + 3.5f ? new(side, 0f, hand.Z - 0.3f) : hand;
+    }
+    const float CartSide = 2f;   // m from the middle of the lane // PROTOTYPE
+
     void Fight(float d)
     {
         if (_more > 0f && (_more -= d) <= 0f)
@@ -167,15 +178,15 @@ public partial class FifthCart : BackStreet
         if (Down) return;
         if (_pusher != null)
         {
-            if (!Up(_pusher) || _pusher.Errand == null || _pusher.State is AiState.Stunned or AiState.Staggered) { if (Up(_pusher)) Wake(_pusher); _pusher = null; _back = Constants.CartBack; return; }
-            var hand = new Vector3(0f, 0f, -CartAlong - 2f); _pusher.RunTo(W(hand), Vector3.Forward);
+            if (!Up(_pusher) || _pusher.Errand == null || _pusher.State is AiState.Stunned or AiState.Staggered) { if (Up(_pusher)) Wake(_pusher); _back = _driven || !Up(_pusher) ? Constants.CartBack : Constants.CartBackSoon; _pusher = null; return; }   // your blow keeps them off it; a stumble only for a moment
+            var hand = new Vector3(0f, 0f, -CartAlong - 2f); _pusher.RunTo(W(ToShafts(L(_pusher), hand)), Vector3.Forward);
             if (Flat(L(_pusher) - hand) < 1f) { CartAlong = Mathf.Min(GrateAt, CartAlong + Constants.CartPaceAlone * d); Place(); Creak(d); }
             return;
         }
         if ((_back -= d) > 0f) return;
         _pusher = Carters.Where(e => Up(e) && e.State is not (AiState.Windup or AiState.Strike or AiState.Stunned or AiState.Staggered)).OrderBy(e => e.GlobalPosition.DistanceTo(_cart.GlobalPosition)).FirstOrDefault();
         if (_pusher == null) { _back = 0.5f; return; }
-        _pusher.ErrandPace = 0.8f; _pusher.RunTo(W(new(0f, 0f, -CartAlong - 2f)), Vector3.Forward); if (!_toldBack) { _toldBack = true; Tell?.Invoke(StoryDraft.CartGoesBack); }
+        _driven = false; _pusher.ErrandPace = 0.8f; _pusher.RunTo(W(ToShafts(L(_pusher), new(0f, 0f, -CartAlong - 2f))), Vector3.Forward); if (!_toldBack) { _toldBack = true; Tell?.Invoke(StoryDraft.CartGoesBack); }
     }
 
     void Smoke(float d)

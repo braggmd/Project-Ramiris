@@ -1,0 +1,47 @@
+{
+ "id": "sit_ruda_aldo",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Aldo Brask",
+   "line": "Is it true you make them so thin you can see your hand through the side?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Ruda Vell",
+   "line": "Is it true you make them so thick you can stand on them?",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Aldo Brask",
+   "line": "I had a cart go over one once. It kept its lid on.",
+   "options": [
+    {
+     "text": "Make one between you.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.ruda_aldo"
+     ]
+    },
+    {
+     "text": "People need both kinds.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Ruda Vell",
+   "line": "Thick at the foot and thin at the lip. Oh, that would be a horrible thing to fire. I want to try it."
+  },
+  {
+   "id": "z",
+   "who": "Aldo Brask",
+   "line": "They need mine first."
+  }
+ ]
+}

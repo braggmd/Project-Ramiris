@@ -1,0 +1,47 @@
+{
+ "id": "sit_lorne_thea",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Lorne Bissel",
+   "line": "Stop there. Lift your foot. No, the other one. How far do you go in those?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Thea Colby",
+   "line": "Civic Heart to the Ring and back, nine times on a slow day.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Lorne Bissel",
+   "line": "On that heel? You're walking on the nail, girl. You're walking on the nail!",
+   "options": [
+    {
+     "text": "Get them mended. I'll wait with you.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.lorne_thea"
+     ]
+    },
+    {
+     "text": "She seems fast enough.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Lorne Bissel",
+   "line": "Sit. I've my small hammer. I've always got my small hammer. It'll take as long as it takes and you'll keep quiet."
+  },
+  {
+   "id": "z",
+   "who": "Thea Colby",
+   "line": "Fastest in the quarter. I just don't like stairs."
+  }
+ ]
+}

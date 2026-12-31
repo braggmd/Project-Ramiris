@@ -1,0 +1,59 @@
+{
+ "id": "sit_dask_ada",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Jorun Tace",
+   "line": "The new breastplates pinch under the arm.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Ada Brandt",
+   "line": "They're meant to be stood in.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Jorun Tace",
+   "line": "I've unbent four men out of them this week.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Ada Brandt",
+   "line": "Were they running?",
+   "next": "n4"
+  },
+  {
+   "id": "n4",
+   "who": "Jorun Tace",
+   "line": "They were sitting down.",
+   "options": [
+    {
+     "text": "Then change the pattern together.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.dask_ada"
+     ]
+    },
+    {
+     "text": "Polish hides a lot.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Ada Brandt",
+   "line": "Bring me one of the bent ones. If I've to be told, I'd sooner be told by somebody with a hammer."
+  },
+  {
+   "id": "z",
+   "who": "Jorun Tace",
+   "line": "It doesn't hide the noise they make."
+  }
+ ]
+}

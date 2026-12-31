@@ -1,0 +1,47 @@
+{
+ "id": "sit_juna_casimir",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Juna Dray",
+   "line": "You cut the crystal for the new lamps. It throws light on the ceiling. Nobody works on a ceiling.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Casimir Bly",
+   "line": "It's a beautiful cut.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Juna Dray",
+   "line": "It's a beautiful ceiling, now that we can see it.",
+   "options": [
+    {
+     "text": "Cut one for the floor.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.juna_casimir"
+     ]
+    },
+    {
+     "text": "I'd like a lit ceiling.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Casimir Bly",
+   "line": "For the floor. Upside down, then. That's an awful idea, and I've already thought how. Have you got one I can spoil?"
+  },
+  {
+   "id": "z",
+   "who": "Casimir Bly",
+   "line": "Thank you. One person in this city."
+  }
+ ]
+}

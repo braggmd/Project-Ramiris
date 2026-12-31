@@ -140,7 +140,9 @@ public static class ElementSense
             foreach (var c in ElementWorld.Grid.Active)
             {
                 if (!c.Burning) continue;
-                int i = acc.FindIndex(a => (a.first - c.Center).LengthSquared() <= 16f);
+                int i = -1;
+                var mid = c.Center;
+                for (int k = 0; k < acc.Count; k++) if (acc[k].first.DistanceSquaredTo(mid) <= 16f) { i = k; break; }
                 var by = c.By != null && GodotObject.IsInstanceValid(c.By) ? c.By : null;
                 if (i < 0) acc.Add((c.Center, c.Center, 1, by));
                 else acc[i] = (acc[i].first, acc[i].sum + c.Center, acc[i].n + 1, acc[i].by ?? by);
@@ -196,8 +198,15 @@ public static class ElementSense
         foreach (var f in fires)
         {
             float j2 = FireJoin * FireJoin;
-            var t = _tracked.Concat(groups.Keys).Distinct().FirstOrDefault(x =>
-                x.Parts.Any(p => (p - f.Centre).LengthSquared() <= j2) || groups.TryGetValue(x, out var gl) && gl.Any(g => (g.Centre - f.Centre).LengthSquared() <= j2));
+            Tracked t = null;   // plain loops: a wide grass fire is a hundred clusters (CPU pass 12/31)
+            foreach (var x in _tracked) if (Joins(x, f.Centre)) { t = x; break; }
+            if (t == null) foreach (var x in groups.Keys) if (Joins(x, f.Centre)) { t = x; break; }
+            bool Joins(Tracked x, Vector3 at)
+            {
+                foreach (var p in x.Parts) if (p.DistanceSquaredTo(at) <= j2) return true;
+                if (groups.TryGetValue(x, out var gl)) foreach (var g in gl) if (g.Centre.DistanceSquaredTo(at) <= j2) return true;
+                return false;
+            }
             if (t == null)
             {
                 t = new Tracked { Centre = f.Centre, Cause = f.Cause, Parts = { f.Centre } };

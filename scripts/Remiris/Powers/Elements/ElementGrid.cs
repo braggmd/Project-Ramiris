@@ -28,6 +28,8 @@ public sealed class ElementCell
     public float Dark;
     /// <summary>Grid time this cell went to sleep (only its regrow or thaw timer was left, or rain keeps it wet); -1 awake.</summary>
     internal double SleptAt = -1;
+    /// <summary>Painted over or taken away while the ground's tick was still under way: the rest of the tick skips it.</summary>
+    internal bool Gone;
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
     public Vector3 Center => new((X + 0.5f) * ElementTuning.Cell, Top, (Z + 0.5f) * ElementTuning.Cell);
     public bool IsWet => Wet > 0f || Now == Surface.Water;
@@ -96,7 +98,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DouseScale = 1f; DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; Dew = 0f; _emberRng = new(9173); }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DouseScale = 1f; DirtyChunks.Clear(); _active.Clear(); _scratch.Clear(); _at = 0; _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; Dew = 0f; _emberRng = new(9173); }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -156,7 +158,7 @@ public sealed class ElementGrid
         {
             var c = _cells[k];
             if (c.Burning) BurningCount--;
-            _active.Remove(c);
+            _active.Remove(c); c.Gone = true;
             _cells.Remove(k);
             Unindex(c);
         }
@@ -174,7 +176,7 @@ public sealed class ElementGrid
             for (int z = z0; z <= z1; z++)
             {
                 var c = new ElementCell { X = x, Z = z, Level = LevelOf(center.Y + 0.05f), Top = center.Y, Base = s, Now = s, Outdoors = outdoors, Fuel = Stimuli.Fuel(s) };
-                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); if (old.SleptAt >= 0) { old.SleptAt = -1; Sleeping--; } Unindex(old); }
+                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); old.Gone = true; if (old.SleptAt >= 0) { old.SleptAt = -1; Sleeping--; } Unindex(old); }
                 _cells[Key(x, z, c.Level)] = c;
                 Index(c);
                 n++;
@@ -660,10 +662,29 @@ public sealed class ElementGrid
     /// <summary>The last Step moved the ground on, which is most of a frame's work here.</summary>
     public bool Ticked { get; private set; }
 
+    // 12/31 CPU pass: a big fire's tick is shared out over the frames up to the next one, so no single frame carries all of
+    // it. Every cell still gets exactly one turn a tick, in the same order; small ground finishes at once as before.
+    int _at;          // how far the tick under way has come in _scratch
+    float _share;     // work per frame while it is under way
+    const float BurnCost = 8f, SmallTick = 500f;   // PROTOTYPE a burning cell looks at eight neighbours; under SmallTick a frame is never split
+    bool Busy => _at < _scratch.Count;
+
     public void Step(float dt)
     {
         _acc += dt;
-        Ticked = _acc >= ElementTuning.StepSeconds;
+        Ticked = _acc >= ElementTuning.StepSeconds || Busy;
+        bool shared = dt < ElementTuning.StepSeconds * 0.4f;   // long steps (tests, catch-up, a slow machine) do all of it
+        if (_acc < ElementTuning.StepSeconds) { if (Busy) Turn(shared ? _share : float.MaxValue); return; }
+        if (shared && _acc < ElementTuning.StepSeconds * 2f)
+        {
+            Turn(float.MaxValue);   // whatever the last tick left, first
+            _acc -= ElementTuning.StepSeconds;
+            Begin(ElementTuning.StepSeconds);
+            int frames = Mathf.Max(1, Mathf.FloorToInt(ElementTuning.StepSeconds / dt * 0.7f));   // the frames left over are for the slow passes (ElementWorld.ShareFrame)
+            _share = Mathf.Max(SmallTick, (_scratch.Count + BurningCount * BurnCost) / frames * 1.05f);
+            Turn(_share);
+            return;
+        }
         int guard = 0;
         while (_acc >= ElementTuning.StepSeconds && guard++ < 20)
         {
@@ -672,7 +693,10 @@ public sealed class ElementGrid
         }
     }
 
-    void Tick(float h)
+    void Tick(float h) { Turn(float.MaxValue); Begin(h); Turn(float.MaxValue); }
+
+    /// <summary>Opens a tick: the clock moves on, sleepers due now wake, and every active cell is lined up for its turn.</summary>
+    void Begin(float h)
     {
         _now += h;
         while (_sleepQ.TryPeek(out var due, out double at) && at <= _now)
@@ -684,8 +708,18 @@ public sealed class ElementGrid
         _wasRaining = Raining;
         _scratch.Clear();
         _scratch.AddRange(_active);
-        foreach (var c in _scratch)
+        _at = 0;
+    }
+
+    /// <summary>Gives the next cells in line their turn, up to about <paramref name="work"/> cells' worth.</summary>
+    void Turn(float work)
+    {
+        const float h = ElementTuning.StepSeconds;
+        while (_at < _scratch.Count && work > 0f)
         {
+            var c = _scratch[_at++];
+            work -= c.Burning ? 1f + BurnCost : 1f;
+            if (c.Gone) continue;
             if (TimeStopped && _held.Contains(c)) continue;
             if (c.Burning) TickFire(c, h);
             else if (c.Heat > 0f) c.Heat = Mathf.Max(0f, c.Heat - ElementTuning.CoolPerSec * h);
@@ -803,6 +837,6 @@ public sealed class ElementGrid
         }
         foreach (var c in _cells.Values) c.SleptAt = -1;
         _sleepQ.Clear(); _rainSleep.Clear(); Sleeping = 0;
-        _active.Clear(); BurningCount = 0; MarkAll();
+        _active.Clear(); _scratch.Clear(); _at = 0; BurningCount = 0; MarkAll();
     }
 }

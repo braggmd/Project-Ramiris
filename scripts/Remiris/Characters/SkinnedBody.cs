@@ -105,6 +105,7 @@ public partial class SkinnedBody : Node3D
         b.BuildSkeleton();
         (ArrayMesh mesh, Skin skin, int verts) cached = default;
         bool hit = false;
+        b._skirt = look?.Skirt;
         if (crowd && look?.CrowdKey != null) lock (_crowdLock) hit = _crowdMeshes.TryGetValue(look.CrowdKey + "|" + b.Shape.Id, out cached);
         if (hit)
         {   // 12/13 crowd: the same person-kind shares one mesh and skin (each body keeps its own skeleton)
@@ -427,6 +428,29 @@ public partial class SkinnedBody : Node3D
         return (Mathf.Acos(Mathf.Clamp(up.Dot(Vector3.Up), -1f, 1f)), plant);
     }
 
+    Color? _skirt; Node3D _lapCloth; bool _lapOn;
+    /// <summary>12/31: a long skirt is stiff from hip to hem, so the knees of a seated body came through it. Seated, the hanging one is folded
+    /// away and one that goes over the lap and down past the knees is worn instead.</summary>
+    void Lap(Color cloth, bool sits)
+    {
+        if (sits == _lapOn) return; _lapOn = sits; var size = sits ? new Vector3(0.05f, 0.05f, 0.05f) : Vector3.One; Skeleton.SetBonePoseScale(BTailL, size); Skeleton.SetBonePoseScale(BTailR, size);
+        if (sits && _lapCloth == null)
+        {
+            float up = Mathf.Max(0.01f, _rig.GlobalBasis.Scale.Y), hip = (Constants.SeatHigh + 0.1f) / up, th = ThighLength; var (hx, hz) = HipClear(Shape); var m = new Remiris.Art.Mason(5); const int n = 18, rows = 13;
+            Vector3 On(int row, int k)
+            {   // a tube along the thighs that bends down at the knee: its ring turns with it
+                float u = row / (float)(rows - 1), a = k * Mathf.Tau / n, bend = Mathf.SmoothStep(0.42f, 0.66f, u) * Mathf.Pi * 0.5f; Vector3 mid;
+                if (u < 0.5f) mid = new(0f, hip + 0.01f, Mathf.Lerp(0.05f, -th + 0.02f, u / 0.5f)); else mid = new(0f, Mathf.Lerp(hip - 0.02f, 0.15f, (u - 0.5f) / 0.5f), -th + 0.02f - 0.04f * Mathf.Sin((u - 0.5f) * Mathf.Pi));
+                float w = Mathf.Lerp(hx, hx + 0.07f, u), h = u < 0.5f ? Mathf.Lerp(hz * 0.95f, 0.115f, u / 0.5f) : Mathf.Lerp(0.115f, 0.16f, (u - 0.5f) / 0.5f); float fold = 1f + 0.035f * Mathf.Sin(a * 6f) * u;
+                var along = new Vector3(0f, Mathf.Cos(bend), -Mathf.Sin(bend));   // the ring's own up: up on the lap, forward at the shins
+                return mid + new Vector3(Mathf.Cos(a) * w * fold, 0f, 0f) + along * (Mathf.Sin(a) * h * fold);
+            }
+            for (int i = 0; i + 1 < rows; i++) for (int k = 0; k < n; k++) { m.Quad(On(i, k), On(i + 1, k), On(i + 1, k + 1), On(i, k + 1), cloth, Remiris.Art.Pat.Plaster); if (i > rows / 2) m.Quad(On(i, k + 1), On(i + 1, k + 1), On(i + 1, k), On(i, k), cloth.Darkened(0.35f), Remiris.Art.Pat.Plaster); }
+            _lapCloth = new Node3D { Name = "LapCloth" }; AddChild(_lapCloth); m.Build(_lapCloth, 60f);
+        }
+        if (_lapCloth != null) _lapCloth.Visible = sits;
+    }
+
     void Tails(float d)
     {
         var r = _rig;
@@ -452,6 +476,7 @@ public partial class SkinnedBody : Node3D
         // positive X swings the bottom forward; the tail sits behind the thigh, so it only follows, never cuts through
         _q[BTailL] = Rx(_tailL) * Rz(-0.05f);
         _q[BTailR] = Rx(_tailR) * Rz(0.05f);
+        if (_skirt is { } cloth) Lap(cloth.Darkened(0.25f), r.NpcSit > 0 && r.Pose == "sit");
     }
 
     static void Spring(ref float x, ref float v, float target, float d)

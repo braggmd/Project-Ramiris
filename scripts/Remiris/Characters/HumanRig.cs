@@ -152,6 +152,8 @@ public partial class HumanRig : Node3D
     // ---- 12/13 crowd: each townsperson's own walk and stance (set by CrowdLooks / LivingBodies.Play)
     /// <summary>Gait speed in rig m/s when the owner moves the body in steps (the city's life step); -1 = from motion.</summary>
     public float NpcGaitSpeed = -1f;
+    /// <summary>12/31: seated on something SeatHigh above the ground the body stands on. 1 = hands on the knees, 2 = talking, 3 = eating, 0 = up.</summary>
+    public int NpcSit;
     /// <summary>Stride length and arm swing (1 = the default walk), and a forward stoop in radians (the old, the tired).</summary>
     public float NpcStride = 1f, NpcArmAmp = 1f, NpcHunch;
     /// <summary>12/29: a heavy body rolls from foot to foot as it walks (radians of side-to-side sway).</summary>
@@ -1060,6 +1062,24 @@ public partial class HumanRig : Node3D
         Set(Joint.HeadY, _target[Joint.HeadY] + diff * 0.65f + diff * 0.35f * 1.1f);   // the head joint subtracts SpineY x1.1
     }
 
+    /// <summary>A body on a seat: hips down to it, thighs forward, feet flat. Whoever talks moves a hand; whoever eats bends to the bowl.</summary>
+    void Seated()
+    {
+        Pose = "sit"; float t = _t + GetInstanceId() % 11; var up = GlobalBasis.Scale.Y; if (up < 0.01f) up = 1f;
+        Set(Joint.HipDrop, (Constants.SeatHigh + 0.1f) / up - _hipY); Set(Joint.ThLX, 1.42f); Set(Joint.ThRX, 1.34f); Set(Joint.KnL, -1.42f); Set(Joint.KnR, -1.3f); Set(Joint.ThLZ, -0.1f); Set(Joint.ThRZ, 0.1f);
+        float br = Mathf.Sin(t * 1.9f) * 0.02f; Set(Joint.SpineX, -0.1f); Set(Joint.ChestX, -0.04f + br); Set(Joint.HeadX, 0.08f); Set(Joint.HeadY, Mathf.Sin(t * 0.37f) * 0.22f);
+        Set(Joint.ShLX, 0.52f); Set(Joint.ShRX, 0.55f); Set(Joint.ElL, 0.72f); Set(Joint.ElR, 0.68f); Set(Joint.ShLZ, 0.02f); Set(Joint.ShRZ, -0.02f);
+        if (NpcSit == 2)
+        {
+            float g = Mathf.Sin(t * 2.3f), h = Mathf.Sin(t * 1.1f); Set(Joint.ShRX, 0.72f + g * 0.14f); Set(Joint.ElR, 1.35f + h * 0.3f); Set(Joint.ShRZ, 0.12f + h * 0.12f); Set(Joint.HeadX, 0.06f + g * 0.07f); Set(Joint.SpineX, -0.16f + h * 0.03f);
+        }
+        else if (NpcSit == 3)
+        {   // the spoon up and down, with a rest between
+            float c = Mathf.PosMod(t, 5.2f), lift = c < 1.8f ? Mathf.Sin(c / 1.8f * Mathf.Pi) : 0f; Set(Joint.SpineX, -0.24f); Set(Joint.ShLX, 0.62f); Set(Joint.ElL, 1.15f); Set(Joint.ShLZ, -0.15f);
+            Set(Joint.ShRX, 0.66f + lift * 0.45f); Set(Joint.ElR, 1.1f + lift * 1.05f); Set(Joint.ShRZ, -0.12f - lift * 0.18f); Set(Joint.HeadX, 0.02f - lift * 0.12f);
+        }
+    }
+
     void NpcAnimate(float d)
     {
         Array.Clear(_target, 0, _target.Length);
@@ -1117,6 +1137,7 @@ public partial class HumanRig : Node3D
                 if (ic.RootY != null) _rootPosT = new Vector3(0f, RootYAt(ic, Mathf.PosMod(_t * NpcIdleRate + NpcIdlePhase, ic.Length)), 0f);
             }
         }
+        if (NpcSit > 0 && hs < 0.3f) { Seated(); return; }
         if (NpcSway != 0f && walkN > 0f)
         {
             _rootRotT.Z += s * NpcSway * walkN;

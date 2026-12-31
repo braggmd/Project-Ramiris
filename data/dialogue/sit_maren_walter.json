@@ -1,0 +1,47 @@
+{
+ "id": "sit_maren_walter",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Walter Keane",
+   "line": "I had the gate the night your husband went out. He told me to leave it on the latch, he'd not be long.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Halda Voss",
+   "line": "He said that to me about the soup.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Walter Keane",
+   "line": "I left it on the latch till morning. They wrote me up for it. I'd do it again.",
+   "options": [
+    {
+     "text": "Have you told anyone else that?",
+     "goto": "y",
+     "set": [
+      "lanes.friends.maren_walter"
+     ]
+    },
+    {
+     "text": "I'm sorry. Both of you.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Halda Voss",
+   "line": "No. Nobody told me either. Come and have a cup of something. You can hang your coat next to his."
+  },
+  {
+   "id": "z",
+   "who": "Walter Keane",
+   "line": "He was a good one to open a gate for."
+  }
+ ]
+}

@@ -188,7 +188,7 @@ public static class DistrictPosts
                     int g = WorldState.GetInt(Key(p.Id) + ".grown");
                     if (g >= Constants.PostGrown3) continue;
                     int help = Math.Min(Constants.PostSupplyHelp, rounds - (post.Kind == "supply" ? 1 : 0));
-                    WorldState.Set(Key(p.Id) + ".grown", Math.Min(Constants.PostGrown3, g + Constants.PostGrowth + help + (CityWorks.Fitted(b.Id, p.Id) ? 1 : 0)));
+                    WorldState.Set(Key(p.Id) + ".grown", Math.Min(Constants.PostGrown3, g + Constants.PostGrowth + help + (CityWorks.Fitted(b.Id, p.Id) ? 1 : 0) + (Remiris.Levels.SideStreets.HasFriend(p.Id) ? Constants.FriendGrowth : 0)));
                 }
                 if (took > 0) WorldState.Add(At(d) + ".chest", took);
             }

@@ -468,6 +468,7 @@ public static class ElementWorld
         foreach (var b in Breakable.All.ToArray())
             if (GodotObject.IsInstanceValid(b) && b.IsInsideTree() && !(Grid.TimeStopped && HeldPieces.Contains(b))) b.Tick(dt, Grid);
         long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
+        _turnTaken = Grid.Ticked;
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick && !ShareFrame(_hostT, ElementTuning.HostTick, dt)) { _hostT = 0f; Bodies(); }
         ElementSense.Tick(dt);
@@ -477,9 +478,17 @@ public static class ElementWorld
         LastGridMs = (t1 - t0) * ms; LastPiecesMs = (t2 - t1) * ms; LastBodiesMs = (t3 - t2) * ms;
     }
 
-    /// <summary>12/30 CPU pass: the slow passes (bodies, the fire scan) come due on the same frames as the ground's own tick.
-    /// True when one that is due should wait a frame for the ground to finish; long steps (tests, catch-up) never wait.</summary>
-    internal static bool ShareFrame(float waited, float period, float dt) => Grid.Ticked && dt < ElementTuning.StepSeconds * 0.5f && waited < period + dt * 1.5f;
+    /// <summary>12/30 CPU pass, 12/31 one at a time: the slow passes (bodies, the fire scan, smoke) come due together and on
+    /// the ground's own frames. True when one that is due should wait for a quiet frame; one that goes ahead takes the frame,
+    /// so the next waits its turn. Nobody waits longer than one ground tick, and long steps (tests, catch-up) never wait.</summary>
+    internal static bool ShareFrame(float waited, float period, float dt)
+    {
+        if (dt >= ElementTuning.StepSeconds * 0.4f) return false;
+        if (_turnTaken && waited < period + ElementTuning.StepSeconds + dt) return true;
+        _turnTaken = true;
+        return false;
+    }
+    static bool _turnTaken;
 
     /// <summary>Where the last Step's time went (the CPU bench and the debug overlay read these).</summary>
     public static double LastGridMs, LastPiecesMs, LastBodiesMs;

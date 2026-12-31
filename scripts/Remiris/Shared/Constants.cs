@@ -1504,7 +1504,7 @@ public static class Constants
     public const float PorterPace = 1.7f, PorterLook = 2.4f, PorterTell = 1.1f, PorterSight = 26f, PorterSpot = 0.7f, PorterEars = 0.8f;   // m/s; s he looks back, and s he stands with his back turned first; m he sees; s in plain sight; x the noise a player makes
     public const float PorterLead = 27f, PorterLose = 5f, PorterKnock = 2.6f, PorterSecond = 3f;   // m ahead that is too far, and for how many s; s at the gate; s after the whistle to the second door
     public const int CartHooks = 2;                                                   // hook-men by the page (one more if the book was taken, one fewer if it was spoiled)
-    public const float CartPace = 0.8f, CartPaceAlone = 0.65f, CartBack = 12f;        // m/s with both carters, with one; s of a fight before one goes back to it
+    public const float CartPace = 0.8f, CartPaceAlone = 0.65f, CartBack = 12f, CartBackSoon = 2f;        // m/s with both carters, with one; s of a fight before one goes back to it; s before the next try when it was not your blow that stopped him // PROTOTYPE
     public const float CartRound = 7f, CartLook = 2.4f, CartSight = 16f, CartSpot = 0.8f, CartMissed = 9f, CartMoreAfter = 4f;   // s of a hook-man's round and how long he looks back in it; m; s in plain sight; s before somebody misses a man, and from the alarm until two more come
     public const float CartPinTime = 1.8f, CartCatch = 2.4f, CartBurn = 6f, CartSmoke = 4.2f, CartSmokeFoe = 0.11f, CartSmokePlayer = 7f;   // s at the pin; m a flame catches from; s of smoke, m, share of a foe's health a second, damage a second
     // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
@@ -1524,8 +1524,10 @@ public static class Constants
     public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
     public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
     public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
-    public const int CassiusEscortsFirst = 3;       // PROTOTYPE: who stands with him on the first try; one fewer after each defeat, never under one
-    public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 60;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
+    public const float RushCalmSeconds = 0.5f, RushCalmSpeed = 4f, GapCloseShort = 0.9f;   // PROTOTYPE: after a boss's rush nothing throws it faster than this for this long (s, m/s); a gap closer stops this far off the player (m, on top of its own size)
+    public const int CassiusEscortsFirst = 2;       // PROTOTYPE: who stands with him on the first try (the adept and a cultist); one fewer after a defeat, never under one
+    public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 70;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
+    public const float CassiusHurtSoft = 0.6f;       // PROTOTYPE: how much lighter his blows land for the hurt he carried in (x the share: 0.7 open takes 0.42 off)
     public const float OtStepHealth = 1.15f, OtStepBlow = 1.1f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
     public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
     public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
@@ -2262,6 +2264,9 @@ public static class Constants
     public const float LaneJarDrop = 9f, LaneCatRun = 9f, LaneCatShy = 5.5f;  // PROTOTYPE m/s landing that breaks a jar, m/s, m
     public const int LaneCatBolts = 3;                  // PROTOTYPE times she runs before she has had enough
     public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m
+    public const float SeatHigh = 0.48f;                 // m: a bench on a square, a stool at a table
+    public const float SitFrom = 16.5f, SitTo = 18.4f, VisitFrom = 19f, VisitTo = 21f, SitReach = 2.6f;   // PROTOTYPE hours people share a bench on a small square and a friend's table, and how near the player joins in (m)
+    public const int SitMinutes = 20, FriendGrowth = 1;   // PROTOTYPE minutes a talk on the bench takes, and what a friend adds to somebody's work each dawn
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5

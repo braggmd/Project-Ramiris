@@ -2266,7 +2266,7 @@ public partial class Campaign : Node3D
     public System.Collections.Generic.IReadOnlyList<string> FightBeatsPlayed => _fightBeats?.Played ?? new System.Collections.Generic.List<string>();
 
     public static BossData PriestData(string id, bool allowSpare) { var d = FinaleData(id); if (d != null && !allowSpare) d.WithdrawAt = 0f; return d; }
-    /// <summary>How many stand with Cassius on this try (the first is 1): one fewer after each defeat, never without the adept.</summary>
+    /// <summary>How many stand with Cassius on this try (the first is 1): one fewer after a defeat, never without the adept.</summary>
     public static int CassiusEscorts(int tries) => Mathf.Clamp(Constants.CassiusEscortsFirst + 1 - tries, 1, Constants.CassiusEscortsFirst);
     /// <summary>12/31: most of what a lost try cut out of Cassius is still open on the next (percent of his health, up to a limit), so a hard finale wears down.</summary>
     public const string CassiusHurtKey = "boss.archon_cassius.hurt";

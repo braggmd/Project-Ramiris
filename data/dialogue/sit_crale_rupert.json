@@ -1,0 +1,47 @@
+{
+ "id": "sit_crale_rupert",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Rupert Slade",
+   "line": "I clean the long windows on the hill. There's one with a bubble in it, low down on the left.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Osk Crale",
+   "line": "The third one. My second year. I've waited nineteen years for somebody to see that.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Rupert Slade",
+   "line": "I tell the children it's a fish.",
+   "options": [
+    {
+     "text": "I'd like to see the fish.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.crale_rupert"
+     ]
+    },
+    {
+     "text": "Would you ever replace it?",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Osk Crale",
+   "line": "A fish! I thought it was the worst thing I ever did. Come by the shop, I've a boxful of fish."
+  },
+  {
+   "id": "z",
+   "who": "Rupert Slade",
+   "line": "Don't you dare touch it."
+  }
+ ]
+}

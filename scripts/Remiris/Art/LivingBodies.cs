@@ -18,6 +18,8 @@ public static class LivingBodies
     public const string FolkPath = "res://data/anim/clips_folk.json";
     public const string FolkFolder = "res://art/proxy/anim/folk/";
     public static readonly string[] FolkWords = { "idle", "walk", "work", "run", "cry", "cower", "shout" };
+    /// <summary>12/31: seated, for bodies on a rig only (a glb body has no such clip and idles).</summary>
+    public static readonly string[] SitWords = { "sit", "sit_talk", "sit_eat" };
     public static readonly string[] WildWords = { "idle", "walk", "graze", "run", "fly", "lie", "hunker", "stun", "slip", "swim" };
     /// <summary>One-shot words; the rest loop.</summary>
     static readonly HashSet<string> Once = new() { "cry", "shout" };
@@ -382,11 +384,11 @@ public static class LivingBodies
     /// "crowd_" + the word it took.</summary>
     static string PlayCrowd(Node3D look, Remiris.Characters.HumanRig rig, string word)
     {
-        if (!FolkWords.Contains(word ?? "")) word = "idle";
+        if (!FolkWords.Contains(word ?? "") && !SitWords.Contains(word)) word = "idle";
         float speed = look.GetMeta("living_speed", 1.4f).AsSingle();
         string idle = look.GetMeta("living_idle", "").AsString(), work = look.GetMeta("living_work", "").AsString();
         rig.NpcPanic = word is "run" or "cower";
-        rig.NpcSwing = 0f;
+        rig.NpcSwing = 0f; rig.NpcSit = word switch { "sit" => 1, "sit_talk" => 2, "sit_eat" => 3, _ => 0 };
         switch (word)
         {
             case "walk": rig.NpcGaitSpeed = speed; rig.NpcIdleClip = idle; break;

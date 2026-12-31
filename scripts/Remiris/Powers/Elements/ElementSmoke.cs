@@ -55,7 +55,7 @@ public static class ElementSmoke
 
     public static void Tick(float dt, ElementGrid grid)
     {
-        if ((_feedT += dt) >= 0.5f) { Feed(grid, _feedT); _feedT = 0f; }
+        if ((_feedT += dt) >= 0.5f && !ElementWorld.ShareFrame(_feedT, 0.5f, dt)) { Feed(grid, _feedT); _feedT = 0f; }
         var wind = grid.Wind;
         for (int i = Clouds.Count - 1; i >= 0; i--)
         {
@@ -71,7 +71,7 @@ public static class ElementSmoke
             // the AI director hears a room filling with choking smoke once (foes may hold back, or wait at the door)
             if (c.Indoor && !c.Steam && !c.Alerted && c.Density >= ElementTuning.ChokeDensity) { c.Alerted = true; ElementSense.Raise(ElementSense.AlertKind.SmokeRoom, c.At, c.Radius); }
         }
-        if ((_chokeT += dt) >= 0.5f) { Choke(_chokeT); _chokeT = 0f; }
+        if ((_chokeT += dt) >= 0.5f && !ElementWorld.ShareFrame(_chokeT, 0.5f, dt)) { Choke(_chokeT); _chokeT = 0f; }
     }
 
     // every burning cell and structure feeds the cloud nearest above it (or starts one)
@@ -89,16 +89,19 @@ public static class ElementSmoke
 
     static void Add(Vector3 at, float amount, bool indoor, bool steam = false, bool harmless = false)
     {
-        Cloud best = null; float bd = float.MaxValue;
+        // every burning cell comes through here twice a second, so one plain pass finds both answers (CPU pass 12/31)
+        Cloud best = null, any = null; float bd = float.MaxValue, ad = float.MaxValue;
         foreach (var c in Clouds)
         {
-            if (c.Indoor != indoor || c.Steam != steam || c.Harmless != harmless) continue;
-            float d = c.At.DistanceTo(at);
-            if (d < Mathf.Max(3f, c.Radius * 0.8f) && d < bd) { bd = d; best = c; }
+            float d = c.At.DistanceSquaredTo(at);
+            if (d < ad) { ad = d; any = c; }
+            if (d >= bd || c.Indoor != indoor || c.Steam != steam || c.Harmless != harmless) continue;
+            float r = Mathf.Max(3f, c.Radius * 0.8f);
+            if (d < r * r) { bd = d; best = c; }
         }
         if (best == null)
         {
-            if (Clouds.Count >= ElementTuning.SmokeCap) { best = Clouds.OrderBy(c => c.At.DistanceSquaredTo(at)).First(); }
+            if (Clouds.Count >= ElementTuning.SmokeCap) best = any;
             else { best = new Cloud { At = at, Radius = 1.2f, Indoor = indoor, Steam = steam, Harmless = harmless }; Clouds.Add(best); }
         }
         best.Density = Mathf.Min(ElementTuning.SmokeMax, best.Density + amount);

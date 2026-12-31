@@ -75,7 +75,7 @@ public partial class CoreLoopTest
             if (table) GD.Print($"[pack] {key} round {round}: {(won ? "won" : "lost")} in {t:0.0}s, took {taken:0}, lowest {low:0}, calls {PackHunt.Calls - c0} cut {PackHunt.CallsCut - x0}");
             await Clear(foes); if (P.Health.IsDead) { P.Health.SetCurrent(9999f); await Frames(4); }
         }
-        foreach (float sk in table ? new[] { 0.3f, 0.6f, 0.9f } : new[] { 0.6f }) foreach (int n in table ? new[] { 2, 3 } : new[] { 2 }) for (int r = 0; r < (table ? 4 : 3); r++) foreach (bool on in new[] { false, true }) await Fight(on, sk, n, r);
+        foreach (float sk in table ? new[] { 0.3f, 0.6f, 0.9f } : new[] { 0.6f }) foreach (int n in table ? new[] { 2, 3 } : new[] { 2 }) for (int r = 0; r < (table ? 4 : 8); r++) foreach (bool on in new[] { false, true }) await Fight(on, sk, n, r);
         var o = sum["old n=2 skill=0.6"]; var w = sum["new n=2 skill=0.6"];
         Check(w.won == w.n && w.sec > o.sec * 1.5f && w.hurt > o.hurt, "pack: a pair that hunts together lasts longer and hurts more than two that walk straight up, and a fair player still wins", string.Join("; ", sum.Select(kv => $"{kv.Key}: {kv.Value.won}/{kv.Value.n} won, {kv.Value.sec / kv.Value.n:0.0}s, took {kv.Value.hurt / kv.Value.n:0}")), "pack");
         PackHunt.On = was; FightBot.Skill = skill0; P.Health.SetCurrent(9999f); P.TeleportTo(_main.GlobalPosition + Vector3.Up, 0f); floor.QueueFree(); await Frames(3);

@@ -1,0 +1,53 @@
+{
+ "id": "sit_amry_osbert",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Osbert Nye",
+   "line": "I write to that office twelve times a month. I always get the same hand back. Very small, leans to the left.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Amry Stote",
+   "line": "That's me.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Osbert Nye",
+   "line": "You're the one who puts 'with regret' when they've only told you to put 'no'.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Amry Stote",
+   "line": "They haven't noticed. Please don't tell them.",
+   "options": [
+    {
+     "text": "Tell him which words work.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.amry_osbert"
+     ]
+    },
+    {
+     "text": "Your secret's safe.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Amry Stote",
+   "line": "Don't write 'request'. They've a box for requests. Write 'as agreed'. Nobody remembers what they agreed to."
+  },
+  {
+   "id": "z",
+   "who": "Amry Stote",
+   "line": "It's the only one I've got."
+  }
+ ]
+}
