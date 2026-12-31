@@ -99,6 +99,9 @@ public partial class ClimateDress : Node3D
     public const float Cell = 200f;
     public float Radius = 700f;
     public RegionKit Kit;
+    /// <summary>One look for the whole place, whatever its map point says (a look nobody knows dresses nothing: the place dresses itself).</summary>
+    public string Only = "";
+    string Look2(float x, float z) => Only.Length > 0 ? Only : LookOf(x, z);
     readonly Dictionary<Vector2I, Node3D> _loaded = new();
     readonly List<(Vector2 at, float r, float h)> _hills = new();
     float _t;
@@ -181,7 +184,7 @@ public partial class ClimateDress : Node3D
     static readonly Color PeakGlass = new("#AEB4C8"), PeakCap = new("#F2F0F8");
     void TintPeaks()
     {
-        if (Kit?.Level == null) return;
+        if (Kit?.Level == null || Only.Length > 0) return;
         foreach (var c in Kit.GetChildren().OfType<CsgCylinder3D>())
         {
             if (!c.Name.ToString().StartsWith("Hill_")) continue;
@@ -230,7 +233,7 @@ public partial class ClimateDress : Node3D
         Kit.Level.AddChild(node);
         node.Position = new Vector3(c.X * Cell, 0f, c.Y * Cell);
         var mid = new Vector2((c.X + 0.5f) * Cell, (c.Y + 0.5f) * Cell);
-        var zone = LookOf(mid.X, mid.Y);
+        var zone = Look2(mid.X, mid.Y);
         if (!Zones.TryGetValue(zone, out var look)) return node;
         if (look.Ground.Length > 0)
         {
@@ -249,7 +252,7 @@ public partial class ClimateDress : Node3D
             for (int i = 0, tries = 0; i < n && tries < n * 3; tries++)
             {
                 var p = new Vector2(c.X * Cell + rng.Randf() * Cell, c.Y * Cell + rng.Randf() * Cell);
-                if (LookOf(p.X, p.Y) != zone) continue;
+                if (Look2(p.X, p.Y) != zone) continue;
                 float y = 0f;
                 if (it.OnHills) { if (HillY(p) is not float hy || Kit != null && !Kit.TreeFree(p)) continue; y = hy - 0.6f; }
                 else if (!Free(p)) continue;

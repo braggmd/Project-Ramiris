@@ -81,9 +81,24 @@ public partial class ElementView : Node3D
         return mi;
     }
 
+    /// <summary>12/30: a tuft of nine thin leaning blades (0.42 m, its middle at the origin), where it was a small prism.</summary>
+    static ArrayMesh Tussock()
+    {
+        var v = new System.Collections.Generic.List<Vector3>(); var n = new System.Collections.Generic.List<Vector3>();
+        for (int i = 0; i < 9; i++)
+        {
+            float a = i * 2.4f, r = 0.02f + 0.013f * i, lean = 0.05f + 0.022f * i, h = 0.44f - 0.02f * i;
+            Vector3 way = new(Mathf.Sin(a), 0f, Mathf.Cos(a)), side = new(way.Z * 0.02f, 0f, -way.X * 0.02f), foot = way * r + Vector3.Down * 0.21f, tip = way * (r + lean) + Vector3.Up * (h - 0.21f);
+            var up = (way * 0.5f + Vector3.Up).Normalized();
+            foreach (var p in new[] { foot - side, tip, foot + side, foot + side, tip, foot - side }) { v.Add(p); n.Add(up); }
+        }
+        var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max); arr[(int)Mesh.ArrayType.Vertex] = v.ToArray(); arr[(int)Mesh.ArrayType.Normal] = n.ToArray();
+        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); return mesh;
+    }
+
     public override void _Ready()
     {
-        _tufts = Layer("Tufts", new PrismMesh { Size = new Vector3(0.16f, 0.42f, 0.16f) }, Colors.White);
+        _tufts = Layer("Tufts", Tussock(), Colors.White);
         _ash = Layer("Ash", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
         _mud = Layer("Mud", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
         _ice = Layer("Ice", new BoxMesh { Size = new Vector3(1.02f, 0.3f, 1.02f) }, new Color(1, 1, 1, 0.92f));

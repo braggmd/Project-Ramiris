@@ -91,6 +91,10 @@ public partial class LevelChemistry
             var stack = new CsgBox3D { Name = $"WarrenHay_{i}", Size = new Vector3(2f, 1.6f, 2f), UseCollision = true };
             w.AddChild(stack);
             stack.GlobalPosition = w.BurrowAt + Level.GlobalBasis * new Vector3(-6f + i * 4f, 0.8f, 10f);
+            if (WarrenKit.LookOn && Remiris.Art.ProxyArt.On)
+            {   // under the box, so a stack that burns takes its look with it
+                Remiris.Art.PlazaDress.Hide(stack); var m = new Remiris.Art.Mason(370 + i); Remiris.Art.WarrenLook.Hay(m); m.Build(stack, 160f).Position = Vector3.Down * 0.8f;
+            }
             var hay = Add(stack, StructMat.Cloth, owned: false, hp: 30f);
             hay.Broke += _ => WorldState.Set("rf.hay.burned", Hay.Count(h => h.Broken));
             Hay.Add(hay);

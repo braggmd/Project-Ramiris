@@ -1589,6 +1589,21 @@ public partial class CoreLoopTest
         k1.Step(0.1f); if (k1.Talk.Running) Drain(k1);
         Check(k1.KinCount == WarrenKit.VillageFolk + 5 && k1.KinShown >= WarrenKit.VillageFolk && k1.Folk.Kinds.All(q => q.Person.Class == "kin") && k1.Folk.Draws <= 12,
             "levels (the Warren): the Warrenkin are at home, round the burrow, at the gate and on the Listeners' posts", $"kin={k1.KinCount} shown={k1.KinShown} draws={k1.Folk?.Draws}", "levels");
+        // 12/30: the valley is built: homes in a ring, and every trodden way can be walked by a body, the gate's too once it is open
+        var space = v1.GetWorld3D().DirectSpaceState; var trunk = new PhysicsShapeQueryParameters3D { Shape = new CapsuleShape3D { Radius = 0.4f, Height = 1.5f }, CollisionMask = 1u };
+        string stuck = ""; int walked = 0;
+        foreach (var way in k1.Ways)
+            for (int i = 0; i + 1 < way.Length; i++)
+                for (float t = 0f; t <= 1f; t += 0.75f / way[i].DistanceTo(way[i + 1]))
+                {
+                    var p = way[i].Lerp(way[i + 1], t); if (p.DistanceTo(way[0]) < 1.5f && way == k1.Ways[0] || p.DistanceTo(new Vector2(0f, -466f)) < 2f) continue;
+                    trunk.Transform = new Transform3D(Basis.Identity, L(v1, p.X, p.Y) + Vector3.Up * 1.25f); walked++;
+                    var hit = space.IntersectShape(trunk, 1); if (hit.Count > 0 && stuck.Length < 300) stuck += $" ({p.X:0},{p.Y:0}):{((Node)hit[0]["collider"].AsGodotObject()).Name}";
+                }
+        bool nimClose = k1.Ways[3][^1].DistanceTo(new Vector2(v1.ToLocal(k1.NimTunnel).X, v1.ToLocal(k1.NimTunnel).Z)) < 3f;
+        for (int i = 0; i < 40; i++) k1.Step(0.1f);
+        Check(k1.Homes == 18 && k1.Ways.Count == 6 && walked > 1000 && stuck == "" && nimClose && k1.PlaceTriangles < 160000,
+            "levels (the Warren): the valley is built, with eighteen homes round the great burrow, and every trodden way in it can be walked", $"homes={k1.Homes} walked={walked} stuck={stuck} nim={nimClose} tris={k1.PlaceTriangles}", "levels");
         k1.Feet = L(v1, 0, -470); k1.Step(0.1f); k1.Step(0.1f);
         bool mouth = level == "draw" && WorldState.Get("place") == "draw_gate" && StoryFlags.Has("rf.in_draw");
         k1.Feet = null; v1.QueueFree(); await Frames(2);

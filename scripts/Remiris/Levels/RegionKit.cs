@@ -70,6 +70,9 @@ public partial class RegionKit : SliceKit
     /// its exit lanes are kept clear of the city's own pieces, and the world's own centre marks are left out.</summary>
     public bool Heart { get; private set; }
 
+    /// <summary>A place off the marked map names its own dress (ClimateDress); empty = the zone it stands in.</summary>
+    protected virtual string DressName => "";
+
     protected override void Build()
     {
         Heart = WorldHome.BuildingHeart;
@@ -112,7 +115,7 @@ public partial class RegionKit : SliceKit
         PlaceBlocks();       // 12/29 rebuilding districts: Tallow Lane in Warrenrow (RegionKitBlocks)
         FarCull();
         // v9 regional art: climate-zone dress and the ground look of the weather
-        if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });
+        if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this, Only = DressName });
         AddChild(WeatherArt = new Remiris.Art.WeatherLook());
         HookMap();
     }
@@ -429,7 +432,7 @@ public partial class RegionKit : SliceKit
     readonly List<(Vector2 c, Vector2 r)> _ellipses = new();
     readonly List<float> _riverWidth = new();
 
-    bool NearLine(List<Vector3> line, Vector2 p, float within)
+    protected bool NearLine(List<Vector3> line, Vector2 p, float within)
     {
         for (int i = 0; i + 1 < line.Count; i++)
         {
