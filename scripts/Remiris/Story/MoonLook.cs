@@ -10,7 +10,7 @@ public static class MoonLook
     const int Stars = 420; const float Far = 900f;
     public static void Raise(Blockout moon)
     {
-        RoadLight.Raise(moon, "moon_prison");
+        var light = RoadLight.Raise(moon, "moon_prison"); if (moon.Kit is MoonKit k) k.Dark = light;
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = Vector2.One * 1.7f }, InstanceCount = Stars };
         var rng = new RandomNumberGenerator { Seed = 1231 };
         for (int i = 0; i < Stars; i++)

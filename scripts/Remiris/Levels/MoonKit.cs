@@ -50,7 +50,7 @@ public partial class MoonKit : SiteKit
         {
             var wall = ObjAt("h1_far_wall", new Vector3(0, 2f, -0.3f));
             Add("h1_far_wall", "door_light_held", wall, 4f, (pol, at) => OnWall(pol, at)).Held = true;
-            _door = Block("WallLight", ObjAt("h1_far_wall", new Vector3(0f, 0f, -0.55f)), new Vector3(2.4f, 0.05f, 0.08f), Lit, false); _door.Visible = false;
+            _door = Block("WallLight", ObjAt("h1_far_wall", new Vector3(0f, 0f, -0.55f)), new Vector3(2.4f, 0.05f, 0.08f), Mat("#E6EEFF", 1.1f), false); _door.Visible = false;
         }
         foreach (var id in new[] { "h2_sludge_a", "h2_sludge_b", "h2_sludge_crack" })
         {
@@ -73,12 +73,14 @@ public partial class MoonKit : SiteKit
         if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) { Endings = Attach<EndingSpots>(Level); Starter = CelestialStart.Attach(Endings); }   // integration glue: the window room starts the Celestial fight
         // g_gravity: from the gate on, gravity is lighter (jump height x1.3). Nothing says why.
         if (Obj("g_gravity") != null) Ground.GravityScale = 1f / LevelTuning.MoonJump;
+        PlaceBuild();   // 12/31: the look (MoonKitPlace.cs)
     }
 
     public override void _ExitTree()
     {
         if (_slow != null) Ground.Slows.Remove(_slow);
         Ground.GravityScale = 1f;
+        if (Place != null) Remiris.World.SkyDriver.OffWorld = false;
     }
 
     /// <summary>True when a point stands in live sludge.</summary>
@@ -133,6 +135,7 @@ public partial class MoonKit : SiteKit
 
     protected override void Tick(float d)
     {
+        LookTick(d);
         // h1
         bool inHall1 = Room("moon_hall1") is { } h1 && Level.RoomAt(Level.ToLocal(PlayerAt)) == h1.Id;
         if (inHall1 && !WallOpen) InHall += d;
