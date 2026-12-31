@@ -131,7 +131,7 @@
   },
   "q_main_sc_2_12": {
    "title": "The Preview Chamber",
-   "goal": "Answer in pairs.",
+   "goal": "Work through the Preview Chamber. Its doors answer to two powers at once.",
    "start": "A chamber under the Crucible. It answers in pairs: hot and cold, push and pull.",
    "done": "I did it under pressure. I didn't argue with it.",
    "extra": []
@@ -165,21 +165,21 @@
   },
   "q_lab_volt": {
    "title": "Stormheart",
-   "goal": "Walk the circuits. Don't rush.",
+   "goal": "Cross Stormheart along its live circuits and reach the Keeper.",
    "start": "Under Thunder's Crown, a door that remembers a rider. Rhen says it makes you do everything twice.",
    "done": "A young King tested every switch twice, and a Windborne rider walked beside him. I'm not sure how that ends.",
    "extra": []
   },
   "q_lab_aqua": {
    "title": "The Shallows",
-   "goal": "Heal what the tide gave back.",
+   "goal": "Cross the Shallows, reef by reef, to the pool at the end.",
    "start": "In the Shallows the water is dark and a pale shape lies beneath it. Black runs from five sores along its side.",
    "done": "It isn't angry. It's hurting. Whatever the sores were, the tide took them.",
    "extra": []
   },
   "q_lab_thrum": {
    "title": "Ironroot Cathedral",
-   "goal": "Give what the room asks.",
+   "goal": "Go through Ironroot Cathedral, one root room at a time.",
    "start": "A door that rings: leave what you came with. The trees bend apart when I do.",
    "done": "The last ring died away, and the tree was quiet for the first time in nine hundred years.",
    "extra": []

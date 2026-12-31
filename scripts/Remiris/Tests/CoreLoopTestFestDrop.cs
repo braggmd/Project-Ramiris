@@ -28,5 +28,16 @@ public partial class CoreLoopTest
         Check(storyKept && dropped.Count >= 8,
             "Festival after a lost stair fight: the night's talks not met are dropped (not played after the wake); talks met stay played, other origins and the spare's choice untouched",
             $"dropped {dropped.Count} [{string.Join(",", dropped)}] gone={optionalGone} met={metKept} otherOrigins={otherOrigins} leftNext=[{string.Join(",", after)}]", tag);
+        // 12/31: what the child did on the street is the answer: one mark, and the runner's card never asks again
+        string[] marks = { "fest.mercy.public", "fest.took_satchel", "fest.mercy.left" }; var bad = new System.Collections.Generic.List<string>();
+        foreach (var (choice, mark) in new[] { ("lift", marks[0]), ("take", marks[1]), ("past", marks[2]) })
+        {
+            StoryFlags.Load(saved); foreach (var m in marks.Append("scene.pro_spare")) StoryFlags.Clear(m);
+            Remiris.Levels.FestivalCourse.SettleSpareTalk(choice, true);
+            string got = string.Join("+", marks.Where(StoryFlags.Has)); if (got != mark || !StoryFlags.Has("scene.pro_spare")) bad.Add($"{choice}:{got}");
+        }
+        StoryFlags.Load(saved);
+        bool plain = QuestLog.All.TryGetValue("q_main_sc_p_06", out var spare) && !spare.DoneSets.Any(marks.Contains);
+        Check(bad.Count == 0 && plain, "Festival: the choice at the fallen stall is made once, on the street, and finishing the night never marks a mercy nobody showed", $"bad=[{string.Join(",", bad)}] quest={plain}", tag);
     }
 }

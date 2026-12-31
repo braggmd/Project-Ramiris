@@ -6,6 +6,7 @@ using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Levels;
+using Remiris.Shared;
 
 namespace Remiris.Story;
 
@@ -115,14 +116,64 @@ public partial class Campaign
         ClearMarkers();
         Marker(at, new Color("#F2C94C"), gate.Name);
         string goal = Remiris.Systems.QuestTracker.Objective(quest);
+        var cart = CartFor(at, where, gate.Name);
         while (Alive(g) && Flat(at - _kid.GlobalPosition) > Remiris.Shared.Constants.QuestPlaceReach)
         {
             Objective = goal.Length > 0 ? goal : "Go to " + gate.Name;
+            if (cart != null && CartTick(cart, at)) break;
             if (_skip) { _skip = false; _kid.GlobalPosition = at + Vector3.Up * 0.3f; _kid.Velocity = Vector3.Zero; break; }
             await Frame();
         }
+        if (cart != null && IsInstanceValid(cart)) cart.QueueFree();
+        CartNow = null;
         ClearMarkers();
         PlacesWalked++; LastPlaceWalked = where;
+    }
+
+    /// <summary>Rides taken from the plaza to a place far outside it (tests).</summary>
+    public int CartRides { get; private set; }
+    /// <summary>The carter's cart that waits for this trip, if any.</summary>
+    public Node3D CartNow { get; private set; }
+
+    /// <summary>Where the cart stands on the plaza and where it sets the player down, for a talk met at <paramref name="at"/>.</summary>
+    public static (Vector3 Stand, Vector3 Down) CartPoints(Vector3 at, Vector3 plaza)
+    {
+        var dir = ((at - plaza) with { Y = 0f }).Normalized(); var side = dir.Cross(Vector3.Up);
+        Vector3 Open(Vector3 p)
+        {
+            for (int i = 0; i < 24; i++) { var t = p + side * ((i % 6 + 1) / 2 * 2.4f * (i % 2 == 0 ? 1f : -1f)) - dir * (i / 6 * 3f); if (!StreetBlocked(t + Vector3.Up * 0.1f, 1.5f)) return t; }
+            return p;
+        }
+        return (Open(plaza + dir * Constants.CartStandOut), Open(at - dir * Constants.CartSetDown));
+    }
+
+    /// <summary>[DRAFT - Claude] 12/31: a talk far from the plaza (the Old Castle's side door is 500 m out, 740 on foot from Ida's room)
+    /// has a carter waiting at the plaza's edge on the way there. Use rides; whoever wants the streets can walk.</summary>
+    Node3D CartFor(Vector3 at, string where, string name)
+    {
+        if (WorldHome.Kit == null || Flat(at - Center) < Constants.CartRideFrom || Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) || Flat(at - _kid.GlobalPosition) < Constants.CartRideFrom * 0.6f) return null;
+        var dir = ((at - Center) with { Y = 0f }).Normalized(); var spot = GroundUnder(CartPoints(at, Center).Stand + Vector3.Up * 2f, 6f);
+        var n = new Node3D { Name = "CarterCart" }; AddChild(n); n.GlobalPosition = spot; n.LookAt(spot + dir.Cross(Vector3.Up), Vector3.Up);
+        var m = new Remiris.Art.Mason(12); Remiris.Art.BlockLook.Cart(m, Remiris.Art.BlockLook.Of("dustveil"), false); m.Build(n, 90f);
+        var body = new StaticBody3D { Name = "CartBody" }; body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.1f, 1.4f, 1.1f) }, Position = Vector3.Up * 0.75f }); n.AddChild(body);
+        n.SetMeta("to", name.Split(',')[0]); Marker(spot, new Color("#8FC7E8"), "A cart to " + (name.StartsWith("The ") ? "the " + name[4..].Split(',')[0] : name.Split(',')[0]), 1.9f);
+        return CartNow = n;
+    }
+
+    /// <summary>True when the player took the ride and stands near the place.</summary>
+    bool _cartUse = true;
+    bool CartTick(Node3D cart, Vector3 at)
+    {
+        bool use = Input.IsActionPressed(InputActions.Use), pressed = use && !_cartUse; _cartUse = use;
+        if (!IsInstanceValid(cart) || _kid.InCombat || _kid.CutsceneLock || Flat(cart.GlobalPosition - _kid.GlobalPosition) > Constants.CartRideReach) return false;
+        string to = (string)cart.GetMeta("to", ""); if (to.StartsWith("The ")) to = "the " + to[4..];
+        _kid.Hud?.SetRingPrompt($"{Remiris.UI.Keys.Bracket(InputActions.Use)}  Ride to {to}");
+        if (!pressed) return false;
+        Remiris.UI.LoadVeil.Cover(GetTree(), "cart"); Remiris.UI.LoadVeil.LiftWhenSettled("cart");
+        var back = ((Center - at) with { Y = 0f }).Normalized(); var stand = GroundUnder(CartPoints(at, Center).Down + Vector3.Up * 2f, 6f);
+        _kid.TeleportTo(stand + Vector3.Up * 0.1f, Mathf.Atan2(back.X, back.Z)); _kid.Velocity = Vector3.Zero;
+        Remiris.World.CityClock.Advance(Constants.CartMinutes); CartRides++; cart.QueueFree(); CartNow = null; GD.Print($"[cart] rode to {to}, {Flat(at - _kid.GlobalPosition):0} m left to walk");
+        return false;   // the last steps are walked
     }
 
     /// <summary>World home: does a talk set in <paramref name="where"/> first walk the player back into the plaza? Only a

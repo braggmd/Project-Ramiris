@@ -29,7 +29,7 @@
   },
   "q_main_sc_p_02": {
    "title": "Equinox in the Ring",
-   "goal": "Enjoy the Festival. Nothing is wrong yet.",
+   "goal": "Enjoy the Festival: the lamp tender, the stalls, the bell post.",
    "start": "The lamps are up, the stalls are open, and it smells of fried dough. Nobody has a thing to do.",
    "done": "My hands smell of honey and salt. Somebody up on the balcony is about to speak.",
    "extra": [
@@ -49,21 +49,21 @@
   },
   "q_main_sc_p_03": {
    "title": "The speech",
-   "goal": "Listen. Then watch the grey ranks.",
+   "goal": "Listen to the speech from under the stage.",
    "start": "People in grey climbed up where nobody saw them. A man stepped out on the Dais.",
    "done": "He said somebody always pays. Then he said Wake, and the whole Ring answered.",
    "extra": []
   },
   "q_main_sc_p_04": {
    "title": "The Cascade",
-   "goal": "Get away from the grates.",
+   "goal": "Run from the grates. Hide in the alley behind the stalls.",
    "start": "Three horn notes. The grates are lifting.",
    "done": "I don't know how I got off the Ring. Three Guards fell and didn't get up.",
    "extra": []
   },
   "q_main_sc_p_05": {
    "title": "The hooded child",
-   "goal": "Stay low. Stay quiet. Don't breathe.",
+   "goal": "Hide with the hooded child. Keep still until they pass.",
    "start": "Something small pulled me into a gap under the stage. They counted. They never showed their face.",
    "done": "The gap was empty when I looked again. I don't know who they were. I'd know their hand.",
    "extra": [
@@ -95,7 +95,7 @@
   },
   "q_main_sc_p_07": {
    "title": "The Citadel stair",
-   "goal": "Climb. Keep your hand where he put it.",
+   "goal": "Get up the Citadel stair.",
    "start": "Something with teeth got my forearm. A knight in filed-down Guard plate took the stair three steps at a time and killed it.",
    "done": "He pressed my hand over the bite, held it too long, and went back down alone. Katrina called him Wade.",
    "extra": [
@@ -121,14 +121,14 @@
   },
   "q_main_sc_1_03": {
    "title": "The Almoner's hall",
-   "goal": "Eat. Say thank you. Don't forget the name.",
+   "goal": "Eat at the Almoner's hall and speak to the woman who runs it.",
    "start": "The Almoner's hall feeds the shelter. The woman who runs it remembers every name.",
    "done": "Ysolde Varn gave me a second roll. She looked at my satchel strap one beat too long.",
    "extra": []
   },
   "q_main_sc_1_04": {
    "title": "Time passes",
-   "goal": "Grow up.",
+   "goal": "Train with your household while the winters go by.",
    "start": "Winter. The lamps come on one cell at a time.",
    "done": "The city hasn't changed. I have. They stopped asking for my story.",
    "extra": []
@@ -142,7 +142,7 @@
   },
   "q_main_sc_1_06": {
    "title": "The Awakening",
-   "goal": "Lay a hand on the Stone.",
+   "goal": "Lay a hand on the Stone in the temple.",
    "start": "The temple keeper says if nothing happens I go home no worse.",
    "done": "Something happened. A hand with a flame, pointing west. It was shaking.",
    "extra": [
@@ -158,7 +158,7 @@
   },
   "q_lab_pyre": {
    "title": "The Lamp Cellars",
-   "goal": "Go down. Light only what you must.",
+   "goal": "Go down into the Lamp Cellars and find the first flame.",
    "start": "An iron oven door under the Observatory, cold for nine hundred years, opened warm.",
    "done": "The Keeper's lamp went out and the braziers stayed lit. I'm still shaking. It spilled over, and he said that was good.",
    "extra": [

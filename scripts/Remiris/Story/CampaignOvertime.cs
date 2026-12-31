@@ -44,8 +44,8 @@ public partial class Campaign
         r.Begin(0);
         while (Alive(g))
         {
+            if (again) { _kid.RespawnAt(r.Bike.GlobalPosition + new Vector3(1.2f, 0.05f, 0f), _kid.Rotation.Y); r.Again(); if (onBike) r.Bike.Mount(_kid); again = false; }   // 12/31: out of the stone first; without it the ride never went on after a defeat
             _kid.Health.Heal(_kid.Health.MaxHealth); StoryAwareness.NewFight(_kid); Fighting = true; _died = false; HuntAll = false;
-            if (again) { r.Again(); if (onBike) r.Bike.Mount(_kid); again = false; }
             while (Alive(g) && !_died && IsInstanceValid(r) && (r.Live || r.Lapsed))
             {
                 if (_skip) { _skip = false; r.DebugBreak(); }

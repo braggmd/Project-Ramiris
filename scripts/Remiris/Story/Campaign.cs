@@ -37,7 +37,8 @@ public partial class Campaign : Node3D
     /// <summary>--road=LAB: play that labyrinth's road fight first (a tool for pictures and tuning).</summary>
     public static string PendingRoad = "";
     public string Chapter { get; private set; } = "";
-    public string Objective { get; private set; } = "";
+    string _objective = "";
+    public string Objective { get => _objective; private set { _objective = value; Remiris.Debug.PromptTrail.Goal(value); } }
     public string Ending { get; private set; } = "";
     public bool Finished { get; private set; }
     public int Deaths { get; private set; }
@@ -471,7 +472,7 @@ public partial class Campaign : Node3D
             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
             foreach (var (ch, st) in QuestActStart) if (st.Route == route && st.Quest == quest) StoryFlags.Set(FlagChapter + ch);   // the chapter this quest begins
-            Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
+            if (!(quest.StartsWith("q_main_sc_p_") && FestivalLevel?.Course is { Done: false })) Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
             TitleChapter();
             _questsThisRun.Add(quest);
@@ -743,6 +744,7 @@ public partial class Campaign : Node3D
             course.Step(at, 0.5f, false);
             course.Step(at, 0.5f, false);
         }
+        Objective = course.GoalNow;
         await Frame();
         return FestivalLevel != null;
     }

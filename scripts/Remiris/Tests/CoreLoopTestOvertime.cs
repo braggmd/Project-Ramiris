@@ -89,7 +89,28 @@ public partial class CoreLoopTest
             var route = QuestData.LoadRoute("act4", new List<string>(), null); int at = route.Quests.ToList().IndexOf(Campaign.OvertimeQuest); bool placed = at > 0 && route.Quests[at - 1] == "q_main_sc_4_06" && route.Quests[at + 1] == "q_main_sc_4_08";
             Check(none && due && placed && Campaign.HasSetPiece(Campaign.OvertimeTalk), "overtime story: it stands after the Seal Break, and only when every priest but Cassius is dead", $"none={none} due={due} placed={placed}", tag); Check(words && wagons && ask != null && ask.Nodes.Count == 3, "overtime story: Rhen speaks of the man on the road, and a farm about to go has its question", $"words={words} wagons={wagons} ask={ask != null}", tag);
         }
+        await OvertimeDefeat(tag);
         for (int i = 1; i <= 3; i++) WorldState.Set($"overtime.rite.{i}", ""); ReleaseAll(); P.Health.Heal(999f); P.TeleportTo(new Vector3(0f, 0.1f, 8f), 0f); await Frames(4);
         static bool Up2(EnemyAI e) => e != null && IsInstanceValid(e) && !e.Health.IsDead;
+    }
+
+    /// <summary>12/31: a defeat on the road, on foot and in the saddle: out of the stone, back on the bike, the same stretch again (the player used to stay stone for good).</summary>
+    async Task OvertimeDefeat(string tag)
+    {
+        var dead = StoryDraft.Priests.Where(p => p.Id != "cassius").Select(p => Campaign.FlagPriestDead + p.Id).ToDictionary(f => f, StoryFlags.Has); foreach (var f in dead.Keys) StoryFlags.Set(f);
+        bool restarts = Campaign.AfterRestarts; Campaign.AfterRestarts = false; P.DebugIFrames(0f);
+        var c = Campaign.Begin(GetTree().CurrentScene, P, "quest:" + Campaign.OvertimeQuest); string notes = ""; int back = 0;
+        for (int go = 0; go < 2; go++)
+        {
+            bool Riding() => c.Outskirts is { Live: true } o && IsInstanceValid(o) && c.Fighting && !P.IsStone && !P.Health.IsDead;
+            for (int i = 0; i < 6000 && !Riding(); i++) { if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else if (go == 0 && c.Outskirts == null && i % 40 == 39) c.DebugComplete(); await Frames(1); }
+            if (!Riding()) { notes += $" no ride {go}"; break; }
+            var r = c.Outskirts; if (go == 0) { if (r.Bike.Ridden) r.Bike.Dismount(); } else if (!r.Bike.Ridden) r.Bike.Mount(P); await Frames(5);
+            int had = c.Restarts, leg = r.Leg; P.DebugIFrames(0f); P.Health.Damage(99999f, r.Cassius); await Frames(2); bool fell = P.Health.IsDead || P.IsStone;
+            for (int i = 0; i < 60 * 12 && !(c.Restarts > had && Riding() && r.Bike.Ridden); i++) await Frames(1);
+            bool up = fell && c.Restarts == had + 1 && Riding() && r.Bike.Ridden && r.Leg == leg && P.Health.Current >= P.Health.MaxHealth * 0.99f; if (up) back++; notes += $" go {go}: fell={fell} restarts={c.Restarts - had} stone={P.IsStone} dead={P.Health.IsDead} ridden={r.Bike.Ridden} live={r.Live} leg={r.Leg}/{leg};";
+        }
+        Check(back == 2, "overtime defeat: on foot or in the saddle, the player comes out of the stone and rides the same stretch again", notes, tag);
+        c.Shutdown(); QuestCampaign.Stop(); Campaign.AfterRestarts = restarts; foreach (var (f, had) in dead) if (!had) StoryFlags.Clear(f); await Frames(3); if (P.Health.IsDead) P.RespawnAt(new Vector3(0f, 0.1f, 8f), 0f);
     }
 }

@@ -129,6 +129,31 @@ public partial class FestivalCourse : Node3D
     public bool SpeechGated => SpeechGate && !Attacked && PlayBeatsReached < Mathf.Min(Remiris.Shared.Constants.FestivalSpeechPlayBeats, Beats.Count(b => PlayBeats.Contains(b.Data.Id)));
     public int GateHints { get; private set; }
     float _gateHintT;
+    /// <summary>[DRAFT - Claude] 12/31: the goal line follows the night. It could say "Get to the Festival" until the child was in the
+    /// Citadel, because it waited for quests whose talks a player may walk past.</summary>
+    public string GoalNow
+    {
+        get
+        {
+            string last = Beats.LastOrDefault(b => b.Reached)?.Data.Id ?? "";
+            if (StairFightEnd.Length > 0) return "Climb the stair to the Citadel gate.";
+            if (StairFighting || last == "citadel_stair") return "Fight the Pack Hunter on the stair. Guard just before it bites.";
+            if (last == "the_spare" && Spare == "") return "A cult runner is pinned under the stall. Lift it, take the satchel, or walk past.";
+            return last switch
+            {
+                "" or "origin_family" => "Get to the Festival before the horn.",
+                "the_spare" or "spine_street" => "Run up the street to the Citadel stair.",
+                "grab_corner" => "Keep going up the cross street, to the Citadel.",
+                "bell_alley" => "Get through the narrow alley without being caught.",
+                "lamp_row" => "Follow the lamp row away from the plaza. The dark side hides you.",
+                "hooded_alley" => "Get out of the plaza, along the row of lamps.",
+                "crawl_gap" or "cascade_run" => "Run from the grates. Hide in the alley behind the stalls.",
+                _ => SpeechGated ? "Enjoy the Festival: the lamp tender, the stalls, the bell post."
+                    : "Crawl under the front of the stage to see the speech.",
+            };
+        }
+    }
+
     void GateHint(float d)
     {
         if ((_gateHintT -= d) > 0f) return;
@@ -853,6 +878,18 @@ public partial class FestivalCourse : Node3D
         if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair");
     }
 
+    /// <summary>12/31: what the child did on the street is the answer. The runner's card used to come up a second time once the child
+    /// had woken in the shelter, and could be answered the other way. The card's own option is taken here, with all it records
+    /// (heart, road, the first major choice), and the card counts as played.</summary>
+    internal static void SettleSpareTalk(string choice, bool always = false)
+    {
+        if (StoryFlags.Has("scene.pro_spare") || !always && !Remiris.Systems.QuestCampaign.Enabled) return;
+        if (Dialogue.Load("pro_spare", new System.Collections.Generic.List<string>()) is not { } data) return;
+        var run = new Dialogue.Session(data); string flag = choice switch { "lift" => "fest.mercy.public", "take" => "fest.took_satchel", _ => "fest.mercy.left" };
+        for (int guard = 0; guard < 8 && run.Current != null; guard++) run.Choose(Mathf.Max(0, run.Options.FindIndex(o => o.Set.Contains(flag))));
+        StoryFlags.Set("scene.pro_spare");
+    }
+
     public void Choose(string choice)
     {
         if (Spare != "") return;
@@ -865,6 +902,7 @@ public partial class FestivalCourse : Node3D
             case "take": Raise("course.fest.spare.take", "pro_spare", "bark", "took"); StoryFlags.Set("item.fest_bread_stamp"); if (AutoStages) PlayStage("spare_take"); break;
             default: Raise("course.fest.spare.walk"); _walkT = 0f; break;
         }
+        SettleSpareTalk(choice);
         SpareChosen?.Invoke(choice);
         if (choice == "lift" && _frame != null) _frame.RotationDegrees = new Vector3(0, 0, 70f);
         if (choice == "take" && _satchel != null) _satchel.Visible = false;

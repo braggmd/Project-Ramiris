@@ -40,7 +40,7 @@ public partial class StoryUi : CanvasLayer
     public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
     public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
     public bool PromptLineVisible => _prompt != null && _prompt.Visible;
-    public string Prompt { get => _prompt.Text; set { _promptRaw = value ?? ""; _prompt.Text = Remiris.UI.Keys.Live(_promptRaw); } }
+    public string Prompt { get => _prompt.Text; set { _promptRaw = value ?? ""; _prompt.Text = Remiris.UI.Keys.Live(_promptRaw); Remiris.Debug.PromptTrail.Prompt(_prompt.Text); } }
     string _promptRaw = "";
     Control _panel;
     VBoxContainer _col;

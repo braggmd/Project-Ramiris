@@ -175,7 +175,7 @@
   },
   "q_lab_hoarfrost": {
    "title": "The Ice Dungeon",
-   "goal": "Cross as you came.",
+   "goal": "Cross the Ice Dungeon and find the power at the bottom.",
    "start": "A frozen doorway with a snowflake cut into the arch. The first bridge is narrow.",
    "done": "At the bottom there was a plaque. He came back for no one.",
    "extra": [
@@ -187,14 +187,14 @@
   },
   "q_lab_draw": {
    "title": "The Deep Warren",
-   "goal": "Ask once. Then listen.",
+   "goal": "Go down through the Deep Warren and find its power.",
    "start": "A burrow mouth in the Peaks. The Warrenkin carved the first words, low, where I'd see them if I knelt.",
    "done": "The Warren listens. It heard what I asked, and what I didn't.",
    "extra": []
   },
   "q_lab_dawnlight": {
    "title": "The First King's tomb",
-   "goal": "Walk toward the light.",
+   "goal": "Go into the First King's tomb and follow the light.",
    "start": "Under the north-west temple, a long nave and a bench for waiting. He sleeps lightly.",
    "done": "Seven doors answered. He waited here, and now so have I.",
    "extra": []
@@ -287,7 +287,7 @@
   },
   "q_main_sc_4_06": {
    "title": "The plaza door",
-   "goal": "Stand at the door.",
+   "goal": "Hold the plaza door against Wade's line.",
    "start": "The plaza door was opened for the Equinox every year. Tonight it opens from the other side.",
    "done": "The moon split along a white line. Wade stood where he stood.",
    "extra": [

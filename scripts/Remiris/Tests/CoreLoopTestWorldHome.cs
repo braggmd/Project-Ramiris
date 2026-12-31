@@ -363,6 +363,19 @@ public partial class CoreLoopTest
         Check(spotsOk, "worldhome a story talk set in a district is met in that district (its street, on the side facing the Ring, clear of houses; the Citadel's up its road on the hilltop), and one out in the land at the wall toward it",
             string.Join(" ", spots), "worldhome");
 
+        // ---- 12/31: a talk far outside has a cart waiting on the plaza, and it sets the player down a few steps short, both on open ground
+        {
+            var carts = new List<string>(); bool cartsOk = true;
+            foreach (var d in new[] { "w_old_castle", "endless_reach", "gr_kaelin" })
+            {
+                if (Campaign.WorldSpot(d) is not { } sp) continue;
+                var (stand, down) = Campaign.CartPoints(sp, c); float off = WorldFlat(down - sp);
+                bool ok = WorldFlat(stand - c) < 26f && !WorldBodyAt(world, stand + Vector3.Up * 1.3f, 1f) && !WorldBodyAt(world, down + Vector3.Up * 1.3f, 1f) && off is > 6f and < 30f;
+                cartsOk &= ok; carts.Add($"{d}:{(ok ? "ok" : "BAD")}@{WorldFlat(stand - c):0}>{off:0}");
+            }
+            Check(cartsOk && carts.Count == 3, "worldhome a story talk far outside the city has a cart waiting at the plaza's edge that sets the player down a few steps short of it, on open ground at both ends", string.Join(" ", carts), "worldhome");
+        }
+
         // ---- a talk in the Ring (or the city at large) walks the player back to the plaza from out in the world's streets
         {
             var mid = c; var vein = Campaign.WorldSpot("veinworks") ?? c;

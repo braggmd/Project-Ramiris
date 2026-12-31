@@ -1108,6 +1108,7 @@ public static class Constants
     public const float PlazaFightRadius = 38f;            // PROTOTYPE 12/16: a story fight in the plaza is centred no further out than this (floor radius 57, spawn ring 11)
     public const float PlazaFightZone = 90f;              // PROTOTYPE 12/16: nearer the plaza's middle than this, a fight counts as a plaza fight
     public const float WorldRingWalkBack = 60f;           // PROTOTYPE 12/16: out in the world farther than this from the plaza's middle, a Ring talk walks the player back first
+    public const float CartRideFrom = 340f, CartStandOut = 19f, CartRideReach = 3.2f, CartSetDown = 16f; public const int CartMinutes = 25;   // PROTOTYPE 12/31: a talk this far from the plaza has a cart waiting this far from its middle; reach of Use; metres before the place it sets you down; minutes on the road
     public const float WorldRingSpotIn = 10f;             // PROTOTYPE 12/16: and is met this far from the plaza's middle, on the side the player comes from
     public const float FightFoeFallBelow = 4f;            // PROTOTYPE 12/16: a story-fight foe this far under the fight's floor is set back in the middle
     public const int RouteEncountersPerQuest = 1;         // PROTOTYPE 12/16: a talk quest plays this many of its own encounters
