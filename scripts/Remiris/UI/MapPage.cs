@@ -10,7 +10,8 @@ namespace Remiris.UI;
 /// as marks, the tracked quest as a pin (or a rumour circle when its place is unknown), and you as an arrow. The list on the
 /// right is every travel point you can reach; picking one travels (Systems/WorldMap). Opened from the pause menu.
 /// 12/30: inside Lucendra it opens on the city sheet instead: every district with the share of its dead blocks that is lived in
-/// again, every plot of every block, and which roots are still alive (CityWorks.DistrictCount). One button turns the sheet over.</summary>
+/// again, every plot of every block, and which roots are still alive (CityWorks.DistrictCount). One button turns the sheet over.
+/// 12/31: from the city sheet one district, then one street, can be looked at up close (MapPageDistrict.cs).</summary>
 public partial class MapPage : Control
 {
     public event System.Action Back;
@@ -22,7 +23,7 @@ public partial class MapPage : Control
     public int Draws { get; private set; }
     MapSheet _sheet;
     VBoxContainer _list;
-    Label _status, _quest, _where, _about;
+    Label _status, _quest, _where, _about, _title;
     Button _turn;
     ScrollContainer _scroll;
     /// <summary>The city sheet is up (false = the whole world).</summary>
@@ -50,19 +51,20 @@ public partial class MapPage : Control
         AddChild(UiKit.Center(panel));
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 18); panel.AddChild(row);
         var left = new VBoxContainer(); left.AddThemeConstantOverride("separation", 8); row.AddChild(left);
-        left.AddChild(UiKit.Text("MAP", 40, UiKit.Gold, true, HorizontalAlignment.Center));
-        _sheet = new MapSheet { Page = this, CustomMinimumSize = new Vector2(720, 720) };
+        _title = UiKit.Text("MAP", 40, UiKit.Gold, true, HorizontalAlignment.Center); left.AddChild(_title);
+        _sheet = new MapSheet { Page = this, CustomMinimumSize = new Vector2(720, 720), ClipContents = true };
         left.AddChild(_sheet);
         var right = new VBoxContainer { CustomMinimumSize = new Vector2(560, 760) }; right.AddThemeConstantOverride("separation", 10); row.AddChild(right);
         _where = UiKit.Text("", 22, UiKit.Ink); right.AddChild(_where);
         _about = UiKit.Text("", 18, UiKit.Muted); _about.AutowrapMode = TextServer.AutowrapMode.WordSmart; _about.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_about);
         _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
         _turn = UiKit.MenuButton("", new Vector2(520, 48), 18); _turn.Pressed += () => { City = !City; Refresh(); }; right.AddChild(_turn);
-        right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
+        _closer = UiKit.MenuButton("", new Vector2(520, 48), 18); _closer.Pressed += Closer; right.AddChild(_closer);
+        _head = UiKit.Text("TRAVEL", 26, UiKit.Gold, true); right.AddChild(_head);
         var scroll = _scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(540, 380) }; right.AddChild(scroll);
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 6); scroll.AddChild(_list);
         _status = UiKit.Text("", 19, new Color(1f, 0.75f, 0.55f)); _status.AutowrapMode = TextServer.AutowrapMode.WordSmart; _status.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_status);
-        var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; right.AddChild(back);
+        var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += () => { if (!StepOut()) Close(); }; right.AddChild(back);
         _back = back;
         WorldMap.Changed += OnChanged;
     }
@@ -72,8 +74,8 @@ public partial class MapPage : Control
 
     Button _back;
     /// <summary>Menus pass 2 (12/11): with nowhere to travel yet the map opened with no highlight (a pad dead end); BACK takes it.</summary>
-    public void Open() { Visible = true; _status.Text = ""; City = WorldMap.PlayerAt?.Invoke() is { } at && WorldMap.RegionAt(at.x, at.z)?.Id == "lucendra"; Refresh(); if (TravelButtons.FirstOrDefault(b => b.Visible && !b.Disabled) is { } t) t.GrabFocus(); else _back?.GrabFocus(); }
-    public void Close() { Visible = false; Back?.Invoke(); }
+    public void Open() { Visible = true; _status.Text = ""; District = ""; Street = ""; Plan = null; City = WorldMap.PlayerAt?.Invoke() is { } at && WorldMap.RegionAt(at.x, at.z)?.Id == "lucendra"; Refresh(); if (TravelButtons.FirstOrDefault(b => b.Visible && !b.Disabled) is { } t) t.GrabFocus(); else _back?.GrabFocus(); }
+    public void Close() { Visible = false; Plan = null; Back?.Invoke(); }
 
     public void Refresh()
     {
@@ -92,7 +94,7 @@ public partial class MapPage : Control
             : (mk.Exact ? $"Tracked: {mk.Label}. It's marked." : $"Tracked: {mk.Label}. Somewhere in the circle.") + (near != null ? $" Nearest stone: {near.Name}." : "");
         foreach (var b in TravelButtons) b.QueueFree();
         TravelButtons.Clear();
-        foreach (var p in WorldMap.Points().Where(WorldMap.Lit))
+        foreach (var p in WorldMap.Points().Where(p => WorldMap.Lit(p) && District.Length == 0))
         {
             string why = WorldMap.Refusal(p);
             string w = why.Length == 0 ? WorldMap.Weather(p, WorldMap.Hours(p)) : "";
@@ -105,7 +107,8 @@ public partial class MapPage : Control
             if (codex.Length > 0) { b.FocusEntered += () => _about.Text = codex; b.MouseEntered += () => _about.Text = codex; }
             _list.AddChild(b); TravelButtons.Add(b);
         }
-        if (TravelButtons.Count == 0) _status.Text = "Light a waystone, or walk a district of the city, to travel from here.";
+        RefreshClose();
+        if (TravelButtons.Count == 0 && District.Length == 0) _status.Text = "Light a waystone, or walk a district of the city, to travel from here.";
         _sheet?.QueueRedraw();
     }
 
@@ -134,6 +137,7 @@ public partial class MapPage : Control
     public override void _Input(InputEvent e)
     {
         if (!Visible) return;
+        if (e.IsActionPressed("ui_cancel") && StepOut()) { GetViewport().SetInputAsHandled(); return; }
         if (e.IsActionPressed("ui_cancel") || e.IsActionPressed(Remiris.Core.InputActions.Map)) { Close(); GetViewport().SetInputAsHandled(); }   // v9: the remappable map key
     }
 
@@ -145,14 +149,16 @@ public partial class MapPage : Control
         public bool HasArt => _art != null;
         const float CityEdge = 520f;   // the wall
         bool City => Page?.City ?? false;
-        float Span => City ? CityEdge * 1.06f : WorldMap.Marked * 1.15f;
-        Vector2 ToPx(float x, float z) => new((x / Span * 0.5f + 0.5f) * Size.X, (z / Span * 0.5f + 0.5f) * Size.Y);
+        float Span => Page?.District.Length > 0 ? Frame(Page.District, Page.Street).Half : City ? CityEdge * 1.06f : WorldMap.Marked * 1.15f;
+        Vector2 Mid => Page?.District.Length > 0 ? Frame(Page.District, Page.Street).Mid : Vector2.Zero;
+        Vector2 ToPx(float x, float z) => new(((x - Mid.X) / Span * 0.5f + 0.5f) * Size.X, ((z - Mid.Y) / Span * 0.5f + 0.5f) * Size.Y);
         float Px(float metres) => metres / (2f * Span) * Size.X;
 
         public override void _Draw()
         {
             if (Page != null) Page.Draws++;
             DrawRect(new Rect2(Vector2.Zero, Size), Paper);
+            if (Page?.District.Length > 0) { DrawClose(); DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f); Marks(); return; }
             if (City) { DrawCity(); DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f); Marks(); return; }
             _art ??= ResourceLoader.Exists(SheetArt) ? GD.Load<Texture2D>(SheetArt) : null;
             if (_art != null) DrawTextureRect(_art, new Rect2(Vector2.Zero, Size), false);   // the sheet spans the same +-Span square

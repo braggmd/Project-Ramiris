@@ -100,7 +100,7 @@ public partial class ElementView : Node3D
     {
         _tufts = Layer("Tufts", Tussock(), Colors.White);
         _ash = Layer("Ash", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
-        _mud = Layer("Mud", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
+        _mud = Layer("Mud", new CylinderMesh { TopRadius = 0.8f, BottomRadius = 0.9f, Height = 0.04f, RadialSegments = 11, Rings = 0, CapBottom = false }, Colors.White);   // 12/31: round, a little wider than its cell, so that a puddle has a worn edge and no square corners
         _ice = Layer("Ice", new BoxMesh { Size = new Vector3(1.02f, 0.3f, 1.02f) }, new Color(1, 1, 1, 0.92f));
         _wet = Layer("Wet", new BoxMesh { Size = new Vector3(1f, 0.02f, 1f) }, new Color(1, 1, 1, 0.5f), true);
         _flames = Layer("Flames", new QuadMesh { Size = new Vector2(1.1f, 1.6f), CenterOffset = new Vector3(0, 0.7f, 0) }, new Color(1, 0.55f, 0.15f, 0.95f), true, true, 0.6f, true);   // fire refinement: low glow so the flame colours (and the red of dying embers) read, not white
@@ -284,6 +284,13 @@ public partial class ElementView : Node3D
     static long DrawKeyOf(ElementCell c) => DrawKey(ElementGrid.ChunkKey(c.X, c.Z));
     readonly List<ElementCell> _drawCells = new();
 
+    /// <summary>A cell at the corner of a puddle is drawn a little way in, so the puddle is round there.</summary>
+    static Vector3 Tuck(ElementGrid g, ElementCell c)
+    {
+        bool Same(int dx, int dz) => g.Peek(c.X + dx, c.Z + dz, c.Level) is { } o && o.Base == c.Base;
+        bool e = Same(1, 0), w = Same(-1, 0), n = Same(0, 1), s = Same(0, -1); if (e == w || n == s) return Vector3.Zero;
+        return new Vector3(e ? 0.32f : -0.32f, 0f, n ? 0.32f : -0.32f);
+    }
     int DrawChunk(ElementGrid g, long chunk)
     {
         var cells = _drawCells; cells.Clear();
@@ -313,10 +320,10 @@ public partial class ElementView : Node3D
                     Put(ash, p + Vector3.Up * 0.03f, 1f, 0f, 1f, new Color(0.09f, 0.08f, 0.08f));
                     break;
                 case Surface.Sludge:
-                    Put(mud, p + Vector3.Up * 0.035f, 1f, 0f, 1f, new Color(0.05f, 0.06f, 0.05f).Lerp(new Color(0.18f, 0.3f, 0.32f), Mathf.Clamp(c.Clean, 0f, 1f)));
+                    Put(mud, p + Tuck(g, c) + Vector3.Up * 0.035f, 1f, seed & 7, 1f, new Color(0.05f, 0.06f, 0.05f).Lerp(new Color(0.18f, 0.3f, 0.32f), Mathf.Clamp(c.Clean, 0f, 1f)));
                     break;
                 case Surface.Water when c.Cleaned:
-                    Put(mud, p + Vector3.Up * 0.035f, 1f, 0f, 1f, new Color(0.25f, 0.62f, 0.95f));
+                    Put(mud, p + Tuck(g, c) + Vector3.Up * 0.035f, 1f, seed & 7, 1f, new Color(0.25f, 0.62f, 0.95f));
                     break;
                 case Surface.Mud:
                     if (c.Base != Surface.Mud) Put(mud, p + Vector3.Up * 0.03f, 1f, 0f, 1f, new Color(0.32f, 0.24f, 0.17f));

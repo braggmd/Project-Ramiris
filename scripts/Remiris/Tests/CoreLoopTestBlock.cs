@@ -611,6 +611,8 @@ public partial class CoreLoopTest
         string words = map.About; int d0 = map.Draws;
         map.TurnButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
         bool turned = !map.City && map.Draws > d0 && !map.About.Contains("restored");
+        map.TurnButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(1);
+        await MapUpClose(map);
         map.QueueFree();
         Check(sheet && turned, "block inside the city the map opens on the city sheet: each district's restored share and which streets still have living roots; one button turns it to the whole world", $"sheet={sheet} turned={turned} words={words.Replace("\n", " / ")}", "block");
 
@@ -619,5 +621,43 @@ public partial class CoreLoopTest
         var tl = CityWorks.BlockOf("tallow_lane");
         bool held = At(tl.X, tl.Z) && !At(286f, -165f) && !At(CityWorks.BlockOf("kiln_court").X, CityWorks.BlockOf("kiln_court").Z);
         Check(held, "block the dawn's repairs ask the city's blocks: ground by Tallow Lane's roots is refused, a cleared court's is not", $"held={held}", "block");
+    }
+
+    /// <summary>12/31: the map one step closer (a district) and two (a street): the plan is the city as it stands, and the words follow the state.</summary>
+    async System.Threading.Tasks.Task MapUpClose(UI.MapPage map)
+    {
+        async System.Threading.Tasks.Task Survey() { for (int i = 0; i < 40 && !map.Plan.Done; i++) await Frames(1); }
+        bool offer = map.CloserButton.Visible && map.CloserButton.Text.StartsWith("LOOK CLOSER AT ");
+        var bad = new List<string>(); var seen = new HashSet<string>(); float least = 1f, most = 0f; ulong t0 = Time.GetTicksMsec();
+        map.CloserButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(1);
+        for (int i = 0; i < WorldMap.Districts.Count; i++)
+        {
+            await Survey();
+            if (!seen.Add(map.District)) bad.Add("again " + map.District);
+            if (!map.Plan.Done || map.Plan.Picture == null) bad.Add("no plan " + map.District);
+            least = Mathf.Min(least, map.Plan.Built); most = Mathf.Max(most, map.Plan.Built);
+            if (GetViewport().GuiGetFocusOwner() is not Button f || !f.IsVisibleInTree()) bad.Add("no focus " + map.District);
+            int streets = CityWorks.Blocks.Count(b => b.District == map.District);
+            if (map.Rows.Count < streets || map.TravelButtons.Count > 0) bad.Add($"rows {map.District} {map.Rows.Count}");
+            map.CloserButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(1);
+        }
+        Check(offer && bad.Count == 0 && seen.Count == WorldMap.Districts.Count && least > 0.02f && most < 0.6f,
+            "block from the city sheet every district can be looked at up close, one button after another, on a plan surveyed from the houses that stand there", $"offer={offer} bad={string.Join(",", bad)} built={least:0.000}-{most:0.000} ms={Time.GetTicksMsec() - t0}", "block");
+
+        // a street: what its roots do, who is ready, who is still out there and where
+        bool look = map.Look("warrenrow", "tallow_lane"); await Frames(1);
+        string lane = map.About; bool wrong = map.Look("dustveil", "tallow_lane");
+        CityWorks.Find("hemp_walk", "ines"); map.Look("warrenrow", "hemp_walk"); await Survey();
+        string walk = map.About; float street = map.Plan.Built;
+        bool full = CityWorks.BlockFull("kiln_court"); map.Look("dustveil", "kiln_court"); string court = map.About;
+        bool back = map.StepOut() && map.District == "dustveil" && map.Street == "" && map.StepOut() && map.City && map.District == "" && !map.StepOut();
+        Check(look && !wrong && full && !court.Contains("root") && court.Contains("5 of 5") && walk.Contains("5 of 5") && lane.Contains("houses lived in") && back && street > 0.05f,
+            "block one street up close: its homes, the rule its roots follow while any lives, and who is still looking for a home; stepping out goes street, district, city", $"look={look} wrong={wrong} full={full} back={back} built={street:0.000} lane={lane.Replace("\n", " / ")} walk={walk.Replace("\n", " / ")} court={court.Replace("\n", " / ")}", "block");
+
+        var asked = CityWorks.Blocks.Select(b => (b, l: UI.MapPage.StreetLines(b.Id))).ToList();
+        var silent = asked.Where(x => CityWorks.PlotsClear(x.b.Id) < x.b.Plots.Count && x.l.Count < 2).Select(x => x.b.Id).ToList();
+        bool waits = UI.MapPage.SeenIn("lumen_ring").All(x => UI.MapPage.PersonKnown(x.Block, x.Who) && !CityWorks.Found(x.Block.Id, x.Who.Id));
+        int before = UI.MapPage.SeenIn("civic_heart").Count(); CityWorks.Find("ledger_row", CityWorks.BlockOf("ledger_row").People[0].Id); int after = UI.MapPage.SeenIn("civic_heart").Count();
+        Check(silent.Count == 0 && waits, "block the map says the rule of every street that still has a root, and marks only people the player has been told about", $"silent={string.Join(",", silent)} waits={waits} heart {before}->{after}", "block");
     }
 }

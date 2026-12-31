@@ -589,6 +589,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     void React(string why, float stagger)
     {
+        if (_packRush && why == "flinch" && State is (AiState.Chase or AiState.Windup)) stagger = 0f;   // 12/31: a Pack Hunter in full rush runs through a light cut (a heavy blow or a parry stops it)
         bool fresh = State != AiState.Staggered || LastReaction != why;   // count events, not frames
         LastReaction = why;
         if (fresh) Reactions[why] = Reactions.TryGetValue(why, out var n) ? n + 1 : 1;
@@ -718,6 +719,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Errand is null && WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
         if (ErrandTick(sf)) { UpdateLook(); return; }   // 12/30: a guard on the way to the bell
         if (FleeTick(d, sf)) { UpdateLook(); return; }
+        if (PackTick(d, sf)) { UpdateLook(); return; }   // 12/31: Pack Hunters hunt together (EnemyAIPack.cs)
         switch (State)
         {
             case AiState.Idle:
@@ -939,7 +941,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
             if (OnAttackLanded == null && LastAttackKind == ThrallAttack.Grab && Kind == ThrallKind.Warden) { Target.TakeHit(0f, Vector3.Zero, this); OnCaught?.Invoke(this); }
-            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage((EliteOn ? EliteStrikeDamage : GrownHit) * BlowScale * PartDamageMult * Remiris.Systems.DifficultyRows.FoeDamageMult(Target.Body is not Remiris.Player.PlayerController epc || !epc.ChildMode)), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage((EliteOn ? EliteStrikeDamage : GrownHit) * PackBite * BlowScale * PartDamageMult * Remiris.Systems.DifficultyRows.FoeDamageMult(Target.Body is not Remiris.Player.PlayerController epc || !epc.ChildMode)), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));

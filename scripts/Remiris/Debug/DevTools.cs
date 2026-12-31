@@ -157,7 +157,10 @@ public static class DevTools
                 case "pause": pm?.Open(); break;
                 case "pack": pm?.Open(); pm?.OpenPack(); break;
                 case "block": pm?.BlockUi?.Open(up, "tallow_lane", "n2"); break;   // with --block-demo=N
-                case "map": pm?.Open(); pm?.MapUi?.Open(); break;
+                case "map":   // --map-look=dustveil or --map-look=dustveil/kiln_court: up close
+                    pm?.Open(); pm?.MapUi?.Open();
+                    if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map-look="))?["--map-look=".Length..].Split('/') is { } look) pm?.MapUi?.Look(look[0], look.Length > 1 ? look[1] : "");
+                    break;
                 case "skills": pm?.Open(); pm?.SkillsUi?.Open(); break;
                 case "casts": pm?.Open(); pm?.SkillsUi?.Open(); pm?.SkillsUi?.OpenFoci(); pm?.SkillsUi?.FociUi?.OpenCast(); break;
                 case "foci": pm?.Open(); pm?.SkillsUi?.Open(); pm?.SkillsUi?.OpenFoci(); break;

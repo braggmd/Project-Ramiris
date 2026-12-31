@@ -441,7 +441,8 @@ public partial class CoreLoopTest
     void CitySkyTests(Node plaza)
     {
         bool active0 = Weather.Active; var forced0 = Weather.Forced; string clock0 = WorldState.Get("clock.minutes");
-        CitySky.End(); Weather.Active = false; Weather.Forced = WeatherKind.Rain;
+        CitySky.End(); if (SkyDriver.Instance is { } left && IsInstanceValid(left)) { left.GetParent().RemoveChild(left); left.QueueFree(); }   // a sky the campaign's tests put up: it would be taken over below, and its look is not the scene's own
+        Weather.Active = false; Weather.Forced = WeatherKind.Rain;
         WorldState.Set("clock.minutes", 1440 + 12 * 60);
         var envs = GetTree().Root.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().ToList();
         var look0 = envs.Select(e => e.Environment).ToList();

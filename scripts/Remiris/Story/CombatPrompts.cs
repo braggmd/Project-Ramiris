@@ -150,7 +150,7 @@ public partial class CombatPromptWatch : Node
     public override void _Ready()
     {
         _p = GetParent() as PlayerController; _weaves = _p?.Weaves ?? 0;
-        var layer = new CanvasLayer { Layer = 40, Name = "PromptLayer" };
+        var layer = new CanvasLayer { Layer = 34, Name = "PromptLayer" };   // under the pause menu and its pages (35): a card stood over the map
         AddChild(layer);
         _row = new HBoxContainer { Name = "PromptRow", Alignment = BoxContainer.AlignmentMode.Center, AnchorLeft = 0.15f, AnchorRight = 0.85f, AnchorTop = 0.74f, AnchorBottom = 0.82f, Visible = false };
         _row.AddThemeConstantOverride("separation", 14);
