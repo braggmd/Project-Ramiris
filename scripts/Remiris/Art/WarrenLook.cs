@@ -10,7 +10,7 @@ namespace Remiris.Art;
 /// Nim's lean-to, the falls and the old round door down to the Draw labyrinth. All numbers PROTOTYPE.
 /// Rules kept: grounded stylized realism, warm lamps in blue snow, lamps on ropes in place of cloth flags, no chimneys.
 /// Frames: x east, z south, y 0 the ground, in the level's own frame. A front faces +Z.</summary>
-public static class WarrenLook
+public static partial class WarrenLook
 {
     static Color C(string hex) => new(hex);
     public static readonly Color Snow = C("#BAC4D0"), SnowShade = C("#98A8BD"), SnowEdge = C("#AEBAC9"), Rock = C("#6B6F7C"), RockDark = C("#4C505E"), Stone = C("#8B857B"), StoneDark = C("#635E58"), Timber = C("#5C4330"), Root = C("#4A3526"),

@@ -27,7 +27,8 @@ public abstract partial class SidesKit : SiteKit
     /// <summary>"lantern", "iron" or "plain": how the Trial was passed (WorldState trial.&lt;power&gt;.finish).</summary>
     public string Finish { get; protected set; } = "";
     public event Action TrialStarted, TrialPassed, StepPassed;
-    protected Vector3 TrialStone, StepStone;
+    public Vector3 TrialStone { get; protected set; }
+    public Vector3 StepStone { get; protected set; }
 
     public static readonly Dictionary<string, Func<Blockout, SidesKit>> For = new()
     {
@@ -114,6 +115,9 @@ public partial class DrawSides : SidesKit
     float _pullFor, _since = 99f;
     readonly List<CsgBox3D> _rubble = new();
     CsgBox3D _throne;
+    public CsgBox3D ThroneBox => _throne;
+    /// <summary>The broken throne's stair has just been laid (the place dresses it).</summary>
+    public System.Action<IReadOnlyList<CsgBox3D>> RubbleLaid;
 
     DrawKit Walk => Level.Kit as DrawKit;
 
@@ -198,6 +202,7 @@ public partial class DrawSides : SidesKit
             var at = WellFloor + Level.GlobalBasis * new Vector3(Mathf.Sin(a) * (LevelTuning.WellRadius - 1.5f), (i + 1) * LevelTuning.WeightStep - 0.5f, Mathf.Cos(a) * (LevelTuning.WellRadius - 1.5f));
             _rubble.Add(Block($"Rubble_{i}", at, new Vector3(2f, 0.5f, 2f), Mat("#7A6A58")));
         }
+        RubbleLaid?.Invoke(_rubble);
         PassStep("The throne falls into the well and breaks into a stair. The Last Listener: \"He tried for seven hundred years to do that. Thank you.\"");
     }
     public int RubbleSteps => _rubble.Count;

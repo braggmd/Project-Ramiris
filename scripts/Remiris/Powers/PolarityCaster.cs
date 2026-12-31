@@ -196,6 +196,9 @@ public partial class PolarityCaster : Node
     /// <summary>(element, charge, end point, normal, hit) after a successful cast (once per element on a combo) - feedback / audio.</summary>
     public event Action<Polarity, float, Vector3, Vector3, bool> OnCast;
     public event Action<string> OnCastRefused;
+    public int CastListeners => OnCast?.GetInvocationList().Length ?? 0;
+    /// <summary>Hear casts only while this node stands in the tree. (12/31: a labyrinth that listened on after it was gone broke every cast that followed.)</summary>
+    public void HearCasts(Node who, Action<Polarity, float, Vector3, Vector3, bool> heard) { OnCast += heard; who.TreeExiting += () => OnCast -= heard; }
     public RuneSeal ChargeSeal { get; private set; }
     /// <summary>v5.1: ground seal of the second charging hand, offset from the first so both read.</summary>
     public RuneSeal SecondaryChargeSeal { get; private set; }

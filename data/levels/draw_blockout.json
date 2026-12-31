@@ -291,7 +291,7 @@
     78
    ],
    "size": {
-    "w": 3,
+    "w": 9,
     "l": 60,
     "h": 3,
     "shape": "a winding tunnel with three side drops"
@@ -390,7 +390,7 @@
      "pos": [
       0,
       12,
-      14
+      16
      ]
     }
    ],

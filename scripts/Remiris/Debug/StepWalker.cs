@@ -223,6 +223,10 @@ public sealed class StepWalker
         var (at, act) = Steps[At];
         var to = (at - p.GlobalPosition) with { Y = 0f };
         float gap = to.Length(), rise = at.Y - p.GlobalPosition.Y;
+        if (act == "climb" && At + 1 < Steps.Count && Steps[At + 1].Act == "climb" && p.IsOnFloor() && Steps[At + 1].At - p.GlobalPosition is var on && (on with { Y = 0f }).Length() <= Near && Mathf.Abs(on.Y) < 0.4f)
+        {   // 12/30: one jump took two steps of a stair: carry on from the higher one
+            At++; _best = 1e9f; Stuck = 0f; return true;
+        }
         bool there = gap <= Near && Mathf.Abs(rise) <= High && (act != "climb" || Mathf.Abs(rise) < 0.4f && p.IsOnFloor());
         if (there && (ActDone?.Invoke(act) ?? true)) { At++; _best = 1e9f; Stuck = 0f; Hold(InputActions.Use, false); Hold(InputActions.Jump, false); if (Done) Release(); return true; }
         // Duck is a tap that latches (held, it goes prone): tap when the body is not as low as it should be

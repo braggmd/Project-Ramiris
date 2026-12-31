@@ -366,6 +366,7 @@ public partial class CoreLoopTest
             await Frames(2);
         }
         await GravityLightTests(origin);
+        await DrawWalkTest();
         await SidesEndingsRebirthTests(origin);
         await FiveSidesTests(origin);
         await HoarfrostPolishTests(origin);
@@ -499,7 +500,7 @@ public partial class CoreLoopTest
         {
             var lv = Blockout.Build(this, name, origin, null, spawnFoes: false);
             await Frames(3);
-            bool floor = lv.Data.Rooms.Take(3).All(r => FloorY(lv.World(r, r.Open ? new Vector3(r.Radius * 0.5f, 6, 0) : new Vector3(0, 2, Mathf.Min(2f, r.L * 0.5f)))) is { } y && Mathf.Abs(y - (origin.Y + r.At.Y)) < 0.8f);
+            bool floor = lv.Data.Rooms.Take(3).All(r => FloorY(lv.World(r, r.Open ? new Vector3(r.Radius * 0.5f, 6, 0) : new Vector3(0, 0.9f, Mathf.Min(2f, r.L * 0.5f)))) is { } y && Mathf.Abs(y - (origin.Y + r.At.Y)) < 0.8f);
             built &= lv.Data.Errors.Count == 0 && floor && lv.Data.Keeper != null;
             more += $"{name}: rooms={lv.Data.Rooms.Count} errors={lv.Data.Errors.Count} floor={floor}; ";
             lv.QueueFree(); await Frames(2);

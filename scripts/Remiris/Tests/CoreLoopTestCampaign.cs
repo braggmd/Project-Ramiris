@@ -204,8 +204,27 @@ public partial class CoreLoopTest
             $"inside={inside} power={powerInside} keeper={keeperThere} home={backHome} rooms={c3.RoomsWalked} objective=\"{c3.Objective}\" fought={c3.KeepersFought}", "campaign");
         Check(labSound == "lab_pyre" && labSet >= 1 && c3.SoundScene() != "lab_pyre", "campaign the Pyre labyrinth plays its own sound bed and motif while inside, and lets go on the way out",
             $"inside={labSound} set={labSet} after=\"{c3.SoundScene()}\"", "campaign");
+        {   // 12/30: the Open Board's Draw is the built labyrinth: the mouth, the power at the seam, her hall, and nobody leaves before her story
+            var stood = P.GlobalPosition; int heard0 = P.Caster.CastListeners; int di = System.Array.FindIndex(Labyrinths.All, l => l.Id == "draw"); bool roadsOn = Campaign.RouteEncountersOn; Campaign.RouteEncountersOn = false; StoryFlags.ClearPrefix("labyrinth.draw"); StoryFlags.Clear("power.draw");
+            var trip = c3.DebugBoardTrial(di); void Cards() { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; }
+            for (int i = 0; i < 900 && c3.Level == null; i++) { Cards(); await Frames(2); }
+            await Frames(8); var dl = c3.Level; bool mouth = dl?.Kit is Remiris.Levels.DrawKit { Place: not null } && P.GlobalPosition.DistanceTo(dl.Entry("draw_gate")) < 4f;
+            StoryFlags.Set("power.draw"); for (int i = 0; i < 300 && !Labyrinths.Cleared("draw"); i++) { Cards(); await Frames(2); }
+            bool power = Labyrinths.Cleared("draw"); for (int i = 0; i < 40; i++) { Cards(); await Frames(2); }
+            // (this campaign's own story goes on beside the trip, so the test walks and listens for itself)
+            if (dl != null) P.TeleportTo(dl.KeeperSpot.pos + dl.GlobalBasis * new Vector3(0f, 0.3f, -6f), 0f);
+            string goal = ""; for (int i = 0; i < 90; i++) { Cards(); if (c3.Objective.Contains("Last Listener")) goal = c3.Objective; await Frames(2); }
+            bool stays = c3.Level != null && !trip.IsCompleted && goal != "";
+            StoryFlags.Set(Campaign.DrawHeard); for (int i = 0; i < 600 && !trip.IsCompleted; i++) { Cards(); await Frames(2); }
+            Check(mouth && power && stays && trip.IsCompleted && c3.Level == null && StoryFlags.Has(Campaign.DrawHeard), "campaign the Open Board's Draw labyrinth is its built rooms: the player stands at the root gate, the power is taken inside, and the way home opens once the Last Listener has been heard",
+                $"mouth={mouth} power={power} stays={stays} goal=\"{goal}\" home={trip.IsCompleted} level={c3.Level != null} at={P.GlobalPosition.Snapped(0.1f)}", "campaign");
+            await Frames(4); int heard1 = P.Caster.CastListeners;
+            Check(heard1 <= heard0, "campaign a labyrinth that has been left no longer listens to the player's casts (it broke every cast afterwards)", $"before={heard0} after={heard1}", "campaign");
+            Campaign.RouteEncountersOn = roadsOn; P.GlobalPosition = stood; P.Velocity = Vector3.Zero;
+        }
         Campaign.LabyrinthRooms = false;
         c3.Shutdown();
+        P.CutsceneLock = false;   // (its story went on beside the Draw trip and may be cut off in the middle of a talk)
         AgeStage.Set(Age.Adult);
         await Frames(3);
 

@@ -54,6 +54,8 @@ public partial class Blockout : Node3D
     public readonly Dictionary<string, List<EnemyAI>> FoesByRoom = new();
     /// <summary>States puzzle code sets ("r1_sconce_l.lit"); door conditions read them beside story flags.</summary>
     public readonly HashSet<string> States = new();
+    /// <summary>Rooms whose kit catches a fall itself (Draw's shaft and side drops): the pit rule leaves them alone.</summary>
+    public readonly HashSet<string> KitFalls = new();
     public int Respawns { get; private set; }
 
     Node3D _geo;
@@ -875,7 +877,7 @@ public partial class Blockout : Node3D
         float lowest = _bounds.Values.Select(b => b.min.Y).DefaultIfEmpty(-50f).Min();
         var cur = Data.RoomById(CurrentRoom);
         bool inPit = cur != null && !cur.Shaft && !cur.Round && !cur.Open && p.Y < cur.At.Y + Mathf.Min(0f, FloorAt(cur, p.Z - cur.At.Z)) - 2.5f;
-        if (inPit || p.Y < lowest - 10f) { _lowT += d; if (_lowT >= LevelTuning.PitRespawnSeconds) Respawn(); }
+        if (!KitFalls.Contains(CurrentRoom) && (inPit || p.Y < lowest - 10f)) { _lowT += d; if (_lowT >= LevelTuning.PitRespawnSeconds) Respawn(); }
         else _lowT = 0f;
     }
 

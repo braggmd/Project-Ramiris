@@ -1091,7 +1091,7 @@ public partial class Campaign : Node3D
             await Converse(g, "companion_recruit", Companion.DisplayName);
         }
         Companion.SpawnBeside(_root, _kid);
-        if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
+        if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await BoardTrial(g, t0); }
         var hunts = new (string id, string sign)[] { ("kessel", "Sign_Veinworks"), ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional") };   // the Vestal was cut (Oriid card, 12/02/2026 17:07 ET)
         var bell = GatePoint("Sign_Citadel", 14f);
         while (Alive(g))
@@ -1101,7 +1101,7 @@ public partial class Campaign : Node3D
             for (int i = 0; i < hunts.Length; i++)
                 if (!PriestResolved(hunts[i].id)) spots.Add((Marker(GatePoint(hunts[i].sign, 10f), new Color("#E05050"), StoryDraft.Priests.First(p => p.Id == hunts[i].id).Name), "hunt", i));
             for (int i = 0; i < StoryDraft.Trials.Length; i++)
-                if (!StoryFlags.Has(FlagTrial + i) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
+                if ((!StoryFlags.Has(FlagTrial + i) || Labyrinths.All[i].Id == "draw" && !StoryFlags.Has(DrawHeard)) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
             for (int i = 0; i < GrammarFragments; i++)
                 if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "Field Grammar", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
@@ -1175,17 +1175,11 @@ public partial class Campaign : Node3D
                     break;
                 case "trial":
                     bool had = StoryFlags.Has(FlagTrial + hit.idx);
-                    if (!had && Labyrinths.All[hit.idx].Id == "draw")
-                    {   // 12/30: the only labyrinth found from the board; its road has its fight too
-                        var here = _kid.GlobalPosition;
-                        await RoadFight(g, "draw");
-                        if (!Alive(g)) return;
-                        Place(here);
-                    }
-                    await Trial(g, hit.idx);
+                    await BoardTrial(g, hit.idx);
+                    if (!Alive(g)) return;
                     if (!had && StoryFlags.Has(FlagTrial + hit.idx))
                     {
-                        await PowerCard(g, hit.idx);
+                        if (Labyrinths.All[hit.idx].Id != "draw") await PowerCard(g, hit.idx);   // the rooms showed it where the power was taken
                         await FeedAffinity(g);
                         if (!StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Labyrinths.All.Where(d => d.How == Labyrinths.Found.MapAfterSecond).All(d => Labyrinths.Cleared(d.Id)))
                         {   // placeholder until the Rabbit Folk exist in the build: word of the hidden one reaches the player
@@ -1493,6 +1487,11 @@ public partial class Campaign : Node3D
     /// <summary>The labyrinth sound scene in force now ("" outside one).</summary>
     public string LabScene => _labScene;
 
+    /// <summary>12/30: a labyrinth begun from the Open Board. Draw is the only one found there, and its rooms are built
+    /// (Levels/DrawKitPlace): the road's fight, the walk down, the Last Listener. Any other is the ring course.</summary>
+    Task BoardTrial(int g, int i) => Labyrinths.All[i].Id == "draw" ? RoomsLabyrinth(g, i) : Trial(g, i);
+    public Task DebugBoardTrial(int i) => BoardTrial(_gen, i);
+    public const string DrawHeard = "labyrinth.draw.keeper";
     async Task RoomsLabyrinthInner(int g, int i)
     {
         var lab = Labyrinths.All[i];
@@ -1532,6 +1531,12 @@ public partial class Campaign : Node3D
         }
         if (Alive(g)) StoryFlags.Set($"labyrinth.{lab.Id}.walk");   // the rooms are walked once the Keeper's hall is reached
         if (Alive(g)) await KeeperFight(g, i, keeperAt);
+        if (Alive(g) && lab.Id == "draw")
+        {   // 12/30: her labyrinth ends with her story, so nobody is taken away before they have sat down
+            Objective = $"{StoryDraft.Trials[i]}: sit with the Last Listener";
+            while (Alive(g) && IsInstanceValid(level) && !StoryFlags.Has(DrawHeard)) { if (_skip) { _skip = false; StoryFlags.Set(DrawHeard); } await Frame(); }
+            while (Alive(g) && IsInstanceValid(level) && level.Arena is { Sitting: true }) await Frame();
+        }
         if (Alive(g)) await LabWayOut(g, i);   // story lane 12/10: the way out, after the Keeper's last words
         if (!Alive(g)) return;
         _kid.GlobalPosition = home; _kid.Velocity = Vector3.Zero;
