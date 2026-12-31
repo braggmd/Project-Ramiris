@@ -172,6 +172,7 @@ public partial class TestRoom : Node3D
         if (Live == null || !IsInstanceValid(Live)) Live = this;
         if (_player == null || !IsInstanceValid(_player) || GetNodeOrNull("Shell") == null) return;
         var p = _player.GlobalPosition;
+        if (Mathf.Abs(p.Z) > 1000f && Remiris.Story.Campaign.Instance is { Finished: false } story && IsInstanceValid(story)) return;   // 12/31: a story fight in its own far place; an open test room used to pull the player out of it for good
         bool outside = Mathf.Abs(p.X) > Half - 1f || Mathf.Abs(p.Z) > Half - 1f || p.Y > Inner - 1f;
         bool fell = _legacyParked && p.Y < -1f;
         if (outside || fell) PlacePlayer(SetupPad, SpawnYaw);

@@ -34,6 +34,7 @@ public partial class ScreenshotDirector
         for (int i = 0; i < 3; i++) { r.Turn(); await Quick(60); } P.Movement.Teleport(r.W(new(8.5f, Causeway.Bed + 0.05f, -6f)), 0f); await Quick(260); Cam(new(13f, 3.4f, 0f), new(2f, -1f, -9f)); await Frames(4); await Snap("4_empty");
         P.Movement.Teleport(r.W(new(0f, 0.05f, -13.6f)), Mathf.Pi); Cam(new(2.6f, 2.4f, -17.5f), new(0f, 1f, -8f)); await Quick(12); await Snap("5_behind");
         Cam(new(2f, 1.7f, -18f), new(3.7f, 0.9f, -13f)); await Frames(4); await Snap("6_seat");
+        r.GlimpseBegin(); for (int i = 0; i < 100; i++) { r.GlimpseTick(1f / 60f); await Frames(1); } await Snap("8_glimpse_hand"); for (int i = 0; i < 170; i++) { r.GlimpseTick(1f / 60f); await Frames(1); } await Snap("9_glimpse_door"); r.GlimpseEnd(); cam.MakeCurrent();
         Cam(new(13f, 17f, 27f), new(0f, -1f, -4f)); await Frames(4); await Snap("7_above");
     }
 }
