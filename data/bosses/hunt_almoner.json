@@ -70,7 +70,7 @@
         "recover": 0.6,
         "damage": 12,
         "range": 2.6,
-        "cooldown": 2,
+        "cooldown": 3,
         "fromStage": 0,
         "tell": {
           "sight": "the purse swings back",
@@ -88,16 +88,17 @@
         "recover": 0.8,
         "damage": 0,
         "range": 30,
-        "cooldown": 14,
+        "cooldown": 20,
         "fromStage": 0,
         "tell": {
           "sight": "she writes your name",
           "sound": "a pen scratch"
         },
-        "does": "Two binders answer her book",
-        "defend": "break them before they bind",
+        "does": "A Binder answers her book",
+        "defend": "break it before it binds",
         "summon": "binder",
-        "count": 2
+        "count": 1,
+        "countTwo": 2
       },
       {
         "id": "hostage_bind",
@@ -108,7 +109,7 @@
         "recover": 0.9,
         "damage": 14,
         "range": 8,
-        "cooldown": 8,
+        "cooldown": 11,
         "fromStage": 1,
         "tell": {
           "sight": "a binder's coil thrown from her hand",
@@ -127,7 +128,7 @@
         "recover": 1.0,
         "damage": 13,
         "range": 26,
-        "cooldown": 12,
+        "cooldown": 15,
         "fromStage": 2,
         "tell": {
           "sight": "coins lift off the floor",
@@ -145,7 +146,7 @@
         "recover": 1.0,
         "damage": 16,
         "range": 6,
-        "cooldown": 9,
+        "cooldown": 12,
         "fromStage": 3,
         "tell": {
           "sight": "a chain of seals round her wrist",

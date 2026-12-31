@@ -2282,6 +2282,21 @@ public partial class Campaign : Node3D
     /// <summary>12/31: most of what a lost try cut out of Cassius is still open on the next (percent of his health, up to a limit), so a hard finale wears down.</summary>
     public const string CassiusHurtKey = "boss.archon_cassius.hurt";
     public static int CassiusKeeps(int before, float gone) => Mathf.Clamp(Mathf.Max(before, before + Mathf.RoundToInt((gone * 100f - before) * Constants.CassiusHurtKept)), 0, Constants.CassiusHurtMost);
+    /// <summary>12/31: the priest breaks off and lets go of the called: thralls and Binders, who have no will of their own, stand where they are, and cultists
+    /// run. What is left is the pursuit, not a second fight (test bots kept falling after they had won). A Warden keeps a mind, never runs and fights on
+    /// (Oriid 12/04). Returns how many stopped.</summary>
+    public int LetGo(EnemyAI boss)
+    {
+        int n = 0;
+        foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>())
+        {
+            if (e == boss || e.Health.IsDead || Remiris.AI.Factions.IsWarden(e) || Remiris.AI.Factions.Of(e) == Remiris.AI.WorldSide.Townsfolk || Flat(e.GlobalPosition - boss.GlobalPosition) > Constants.PriestLetGoReach || Mathf.Abs(e.GlobalPosition.Y - boss.GlobalPosition.Y) > 20f) continue;
+            if (Remiris.AI.Factions.MayFlee(e)) { var m = Morale.Of(e); m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, Constants.PriestWithdrawWindow); }
+            else e.StunFor(Constants.PriestWithdrawWindow);
+            n++;
+        }
+        return n;
+    }
     async Task PriestFight(int g, string id, Vector3 at, bool allowSpare)
     {
         WithdrawLeft = 0f;
@@ -2335,6 +2350,7 @@ public partial class Campaign : Node3D
                     spareOffered = true; Withdrawals++;
                     FightBeat(HuntOf(id), "withdraw");
                     WithdrawLeft = Constants.PriestWithdrawWindow;
+                    LetGo(boss);
                     Ui.Subtitle(StoryDraft.Get("3.priest_withdraws").Body.Replace("{name}", p.Name));
                     Remiris.Audio.AudioHooks.Play("boss_phase");
                 }
