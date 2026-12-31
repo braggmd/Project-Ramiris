@@ -81,12 +81,12 @@ public partial class SideStreets : Node3D
         Mason At((int, int) k) => masons.TryGetValue(k, out var m) ? m : masons[k] = new Mason(k.Item1 * 97 + k.Item2 * 13);
         StaticBody3D Body((int, int) k) { if (bodies.TryGetValue(k, out var b)) return b; b = bodies[k] = new StaticBody3D { Name = $"Walls_{k.Item1}_{k.Item2}" }; AddChild(b); return b; }
         void Solid((int, int) k, Transform3D at, Vector3 size, Vector3 mid) => Body(k).AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Transform = at * new Transform3D(Basis.Identity, mid) });
-        int no = 0;
+        int no = 0; LoadReturn();
         foreach (var h in Houses)
         {
             var k = Key(h.X, h.Z); var at = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(h.Yaw)), new Vector3(h.X, 0f, h.Z)); no++;
             if (RaiseOpen(no - 1, h, v => At(Key(v.X, v.Z)))) continue;
-            At(k).Frame(at, () => BlockLook.CityHouse(At(k), BlockLook.Of(h.District), 1000 + no * 7, new Vector3(h.W, h.H, h.D)));
+            At(k).Lit = LightsOf(no - 1); At(k).Frame(at, () => BlockLook.CityHouse(At(k), BlockLook.Of(h.District), 1000 + no * 7, new Vector3(h.W, h.H, h.D))); At(k).Lit = null;
             Solid(k, at, new Vector3(h.W, h.H, h.D), Vector3.Up * h.H * 0.5f);
         }
         foreach (var y in Yards)

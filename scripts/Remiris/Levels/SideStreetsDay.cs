@@ -182,7 +182,8 @@ public partial class SideStreets
     string LineOf(Resident r)
     {
         int n = r.Said++; if (r.Out != null && n % 2 == 0 && r.Def.Day.TryGetValue(r.Out.Kind, out var go)) return go;
-        int stage = CityWorks.DistrictStage(r.House.District); string street = stage == 0 ? "before" : stage >= 3 ? "full" : ""; var own = r.Def.Lines.ToList(); if (street.Length > 0 && r.Def.Day.TryGetValue(street, out var s)) own.Insert(0, s);
+        int stage = CityWorks.DistrictStage(r.House.District); if (r.Fam is { } fam) return MovingIn(r.Def.House) && n == 0 ? fam.Moving : fam.Lines[Mathf.Max(0, n - (MovingIn(r.Def.House) ? 1 : 0)) % fam.Lines.Length];
+        string street = stage == 0 ? "before" : stage >= 3 ? "full" : ""; var own = r.Def.Lines.ToList(); if (street.Length > 0 && r.Def.Day.TryGetValue(street, out var s)) own.Insert(0, s);
         return own[(r.Out != null ? n / 2 : n) % own.Count];
     }
     Resident OutNear(Vector3 me) => Residents.FirstOrDefault(r => r.Out != null && Flat(Door(r), me) < 2.2f);

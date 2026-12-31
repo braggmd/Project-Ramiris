@@ -65,6 +65,8 @@ public partial class SideStreets
         public HomeDef Def; public Box House; public DistrictBlock.Home Home; public BlockLook.Style Style; public Vector3 Goal; public readonly Queue<Vector3> Way = new();
         public string At = ""; public float Pause, Sit; public int Turn; public bool Greeted;
         public string First => Def.Name.Split(' ')[0];
+        /// <summary>12/31: a family that comes back with its district (SideStreetsReturn.cs), and whoever else lives with this one.</summary>
+        public Family Fam; public Node3D Other; public Vector3 OtherAt; public int OtherSaid; public bool Settled;
         /// <summary>The house's own frame: front +Z, the door in the middle of the front.</summary>
         public Transform3D Frame;
     }
@@ -79,12 +81,12 @@ public partial class SideStreets
     /// <summary>Raises house number <paramref name="no"/> as a home, its shell drawn with the lane's others. False: it is one of the closed ones.</summary>
     bool RaiseOpen(int no, Box h, Func<Vector3, Mason> piece)
     {
-        if (HomesOff || HomeDefs.FirstOrDefault(d => d.House == no) is not { } def) return false;
+        var kin = FamilyAt(no); if (HomesOff || (HomeDefs.FirstOrDefault(d => d.House == no) ?? kin?.Def) is not { } def) return false;
         var s = BlockLook.Of(h.District); int seed = 1000 + no * 7; float tall = BlockLook.Tall(s, seed); var at = OpenFrame(h);
-        var m = piece(at.Origin); m.Frame(at, () => BlockLook.House(m, s, seed, tall, open: true));
+        var m = piece(at.Origin); m.Lit = LightsOf(no); m.Frame(at, () => BlockLook.House(m, s, seed, tall, open: true)); m.Lit = null;
         var f = new Node3D { Name = "LaneHome_" + def.Id }; AddChild(f); f.Transform = at;
         var home = DistrictBlock.RaiseHome(f, s, tall, 70f); home.Leaf.AddToGroup("no_batch");
-        Residents.Add(new Resident { Def = def, House = h, Home = home, Style = s, Frame = at, Job = def.Job, District = h.District, Seed = def.Seed, Label = "Resident_" + def.Id, Square = SquareOf(def.Id) }); return true;
+        (kin == null ? Residents : Kin).Add(new Resident { Fam = kin, Def = def, House = h, Home = home, Style = s, Frame = at, Job = def.Job, District = h.District, Seed = def.Seed, Label = "Resident_" + def.Id, Square = kin == null ? SquareOf(def.Id) : null }); return true;
     }
 
     // ------------------------------------------------------------------ the people
@@ -93,7 +95,7 @@ public partial class SideStreets
     public static float BedOf(string id) => id is "tolly" || Jobs.Any(j => j.Night && j.Giver == id && StateOf(j) < Done) ? 28.5f : 23f;
     public bool Awake(Resident r) => Open(CityClock.Hour, Wake, BedOf(r.Def.Id)) || Within(r, _me);
     static bool Within(Resident r, Vector3 local) { var l = r.Frame.AffineInverse() * local; return Mathf.Abs(l.X) < 4.7f && Mathf.Abs(l.Z) < 4.3f && l.Y > -1f && l.Y < r.Home.First; }
-    public Resident HomeWith(Vector3 local) => Residents.FirstOrDefault(r => Within(r, local));
+    public Resident HomeWith(Vector3 local) => Lived_.FirstOrDefault(r => Within(r, local));
     static Vector3 Door(Resident r) => r.Frame * new Vector3(0f, Floor, 5.6f);
     Vector3 _me;
     static readonly Vector3 OwnStool = new(BlockLook.HomeTable.X, HomeFloor, BlockLook.HomeTable.Z - 0.92f);
@@ -127,18 +129,19 @@ public partial class SideStreets
     string PlaceNow(Resident r)
     {
         if (_foes.Count > 0 && Errand is { Kind: "guard" } g && g.Giver == r.Def.Id) return "table";   // indoors while it goes on outside
+        if (r.Fam != null && CityClock.Hour is >= Constants.ReturnFrom and < Constants.ReturnTo && MovingIn(r.Def.House) && !Within(r, _me)) return "door";
         if (Within(r, _me)) return r.At is "" or "door" ? "table" : r.At;   // with a guest in, they stay in
         if (LaneOut(r.Def.Id)) return "out";   // 12/31: on a bench on the square (SideStreetsEvenings.cs)
         float h = CityClock.Hour; if (h is < 8f or > 18.5f) return "table";
-        return r.Turn % 3 == 2 ? "bench" : "door";
+        return r.Fam != null ? r.Turn % 3 == 1 ? "door" : "table" : r.Turn % 3 == 2 ? "bench" : "door";   // a family's bench is the other one's
     }
 
     void HomesTick(float d, Vector3 me)
     {
         _me = me;
-        foreach (var r in Residents)
+        foreach (var r in Lived_)
         {
-            if (DayTick(r, d, me)) { DistrictBlock.SwingDoor(r.Home, false, d); continue; }
+            if (r.Fam == null && DayTick(r, d, me)) { DistrictBlock.SwingDoor(r.Home, false, d); continue; }
             float far = Flat(r.Frame.Origin, me); bool near = far < Constants.LaneFolkSee, awake = near && Awake(r), inside = near && Within(r, me);
             bool show = near && awake; if (show && r.Body == null)
             {
@@ -147,11 +150,12 @@ public partial class SideStreets
             }
             if (r.Body != null && !near) { Undress(r); r.At = ""; }
             bool open = inside || awake && (Flat(Door(r), me) < Constants.HomeDoorReach || r.Body != null && r.Way.Count > 0 && Flat(Door(r), r.Pos) < 2.6f);
-            if (near && open) DistrictBlock.Furnish(r.Home, r.Style, r.Def.Look, Helped(r), 340 + r.Def.House);
-            DistrictBlock.SwingDoor(r.Home, open, d);
+            if (r.Fam != null && r.Home.Room != null && r.Home.Swing <= 0f && r.Settled != Settled(r)) { r.Home.Room.QueueFree(); r.Home.Room = null; }
+            if (near && open) { if (r.Home.Room == null) r.Settled = Settled(r); DistrictBlock.Furnish(r.Home, r.Style, r.Def.Look, r.Fam != null ? r.Settled : Helped(r), 340 + r.Def.House); }
+            DistrictBlock.SwingDoor(r.Home, open, d); if (r.Fam != null) OtherTick(r, near, me, d);
             if (r.Body == null) continue;
             r.Body.Visible = show && (r.At != "out" || r.Way.Count > 0) && (r.At == "door" || r.Way.Count > 0 || r.Home.Swing > 0f);   // behind a shut door nobody is drawn
-            if (inside && !r.Greeted && r.Body.Visible) { r.Greeted = true; if (!Helped(r) && Errand == null) Tell(string.Format(HomeSays["guest"], r.First)); }
+            if (inside && !r.Greeted && r.Body.Visible) { r.Greeted = true; if (r.Fam == null && !Helped(r) && Errand == null) Tell(string.Format(HomeSays["guest"], r.First)); }
             r.Walking = false;
             if (r.Way.Count > 0) { r.Walking = Step(r.Body, ref r.Pos, r.Way.Peek(), Constants.LaneFolkWalk, d); if (!r.Walking) { r.Way.Dequeue(); r.Walking = r.Way.Count > 0; } }
             else
@@ -171,17 +175,18 @@ public partial class SideStreets
 
     // ------------------------------------------------------------------ talk and table
     /// <summary>Has the player done something for whoever lives here (or for the one they care about)?</summary>
-    public static bool Helped(Resident r) => Jobs.Any(j => StateOf(j) >= Done && (j.Giver == r.Def.Id || j.To == r.Def.Id));
+    public static bool Helped(Resident r) => r.Fam != null || Jobs.Any(j => StateOf(j) >= Done && (j.Giver == r.Def.Id || j.To == r.Def.Id));
     static string TableKey(string id) => "lanes.table." + id;
     public bool CanShare(Resident r) => Helped(r) && r.At == "table" && r.Way.Count == 0 && WorldState.GetInt(TableKey(r.Def.Id), 0) != CityClock.Day;
     Resident TableBy(Vector3 me) => HomeWith(me) is { Body.Visible: true } r && CanShare(r) && Flat(r.Frame * BlockLook.HomeTable, me) < Constants.HomeTableReach ? r : null;
-    Resident ResidentNear(Vector3 me) => Residents.Where(r => r.Body is { Visible: true } && Flat(r.Pos, me) < Constants.BlockUseReach && Mathf.Abs(me.Y - r.Pos.Y) < 2f).MinBy(r => Flat(r.Pos, me));
-    Resident SleeperNear(Vector3 me) => Residents.FirstOrDefault(r => Flat(Door(r), me) < 2.2f && !Awake(r));
+    Resident ResidentNear(Vector3 me) => Lived_.Where(r => r.Body is { Visible: true } && Flat(r.Pos, me) < Constants.BlockUseReach && Mathf.Abs(me.Y - r.Pos.Y) < 2f).MinBy(r => Flat(r.Pos, me));
+    Resident SleeperNear(Vector3 me) => Lived_.FirstOrDefault(r => Flat(Door(r), me) < 2.2f && !Awake(r));
 
     string HomePrompt(Vector3 me)
     {
         if (JobPrompt(me) is { Length: > 0 } jp) return jp;
         if (GoerFirst(me) is { } g) return string.Format(HomeSays["talk"], g.First);
+        if (OtherNear(me) is { } o) return string.Format(HomeSays["talk"], o.Fam.With.First);
         if (ResidentNear(me) is { } r)
         {
             if (TalkFor(r).Length == 0 && TableBy(me) == r) return string.Format(HomeSays["eat"], r.First);
@@ -194,6 +199,7 @@ public partial class SideStreets
     {
         if (JobUse(me)) return true;
         if (GoerFirst(me) is { } g) { g.Hold = 6f; Tell($"{g.First}: {LineOf(g)}"); return true; }
+        if (OtherNear(me) is { } o) { Tell($"{o.Fam.With.First}: {o.Fam.With.Lines[1 + o.OtherSaid++ % (o.Fam.With.Lines.Length - 1)]}"); return true; }
         var r = ResidentNear(me);
         if (r != null && TalkFor(r) is { Length: > 0 } talk) { _kit.Talk.Start(talk); _talkId = _kit.Talk.Running ? talk : ""; _talkJob = Errand ?? OfferOf(r); return true; }
         if (TableBy(me) is { } t && Player is { } pl)

@@ -54,7 +54,7 @@ public partial class SideStreets
     public sealed class Worker
     {
         public string Id = "", Who = "", Job = "", District = "", State = "work";   // coming, work, leaving
-        public string[] Lines = Array.Empty<string>(); public int Yard = -1, House = -1, Slot, Seed; public Spot Square;
+        public string[] Lines = Array.Empty<string>(); public int Yard = -1, House = -1, Slot, Seed; public bool Named; public Spot Square;
         public Node3D Body; public Vector3 Pos, Face; public readonly Queue<Vector3> Way = new(); public float Pause; public bool Walking; public int Said;
         internal Vector3[] Stands = Array.Empty<Vector3>(); internal int At;
         public bool Seller => Square != null;
@@ -306,7 +306,7 @@ public partial class SideStreets
         if (MomentPrompt(me) is { Length: > 0 } mp) _prompt = $"{use}  {mp}";
         else if (SitPrompt(me) is { Length: > 0 } sp) _prompt = $"{use}  {sp}";
         else if (HomePrompt(me) is { Length: > 0 } hp) _prompt = $"{use}  {hp}";
-        else if (Near(me) is { } w) _prompt = $"{use}  " + (w.Seller && w.Slot == 1 ? LifeSays["counter"] : w.Seller && !Ate(w.Square.Id) ? string.Format(LifeSays["buy"], Foods[w.District].Food, FoodPrice(w.District)) : string.Format(LifeSays["talk"], w.Who.ToLowerInvariant()));
+        else if (Near(me) is { } w) _prompt = $"{use}  " + (w.Seller && w.Slot == 1 ? LifeSays["counter"] : w.Seller && !Ate(w.Square.Id) ? string.Format(LifeSays["buy"], Foods[w.District].Food, FoodPrice(w.District)) : string.Format(LifeSays["talk"], w.Named ? w.Who : w.Who.ToLowerInvariant()));
         else if (DoorPrompt(me) is { Length: > 0 } dp) _prompt = $"{use}  {dp}";
         if (_prompt.Length > 0) pl.Hud?.SetRingPrompt(_prompt);
     }

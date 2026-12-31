@@ -65,7 +65,18 @@ public sealed class Mason
     public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col, Pat p, float low = 1f, float high = 1f) => Put(_solid, a, b, c, d, true, Dim(col, low), Dim(col, high), (int)p / 16f, false);
     public void Tri(Vector3 a, Vector3 b, Vector3 c, Color col, Pat p, float low = 1f, float high = 1f) => Put(_solid, a, b, c, c, false, Dim(col, low), Dim(col, high), (int)p / 16f, false);
     /// <summary>A face that glows. A window goes dark by day; a lamp does not.</summary>
-    public void Shine(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col, bool window) => Put(_glow, a, b, c, d, true, col, col, window ? 0.5f : 1f, true);
+    public void Shine(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col, bool window)
+    {
+        if (Lit == null) { Put(_glow, a, b, c, d, true, col, col, window ? 0.5f : 1f, true); return; }
+        Quad(a, b, c, d, new Color("#2A3444"), Pat.Glass); var was = Lit.At; Lit.At = At; var o = (b - a).Cross(c - a).Normalized() * 0.012f; Lit.Shine(a + o, b + o, c + o, d + o, col, window); Lit.At = was;
+    }
+    /// <summary>12/31: set while a house is laid that may stand empty: its lights go here and dark glass goes in their place.</summary>
+    public Mason Lit;
+    /// <summary>Adds what glows in another one.</summary>
+    public void TakeGlow(Mason o)
+    {
+        int n = _glow.V.Count; _glow.V.AddRange(o._glow.V); _glow.N.AddRange(o._glow.N); _glow.U.AddRange(o._glow.U); _glow.C.AddRange(o._glow.C); foreach (int i in o._glow.I) _glow.I.Add(n + i);
+    }
 
     /// <summary>A quad with its own colour at each corner (ground that runs from burnt to mended).</summary>
     public void Blend(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ca, Color cb, Color cc, Color cd, Pat p)
