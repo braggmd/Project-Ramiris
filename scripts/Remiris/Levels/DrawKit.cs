@@ -107,7 +107,7 @@ public partial class DrawKit : SiteKit
         _ledge["seam"] = At("draw_r1", new Vector3(w * 0.5f - 1f, -20f, 4.5f));
         _ledge["moss"] = At("draw_r1", new Vector3(0, -depth, l * 0.5f));
         _ledge["top"] = At("draw_r1", new Vector3(0, 0, 1f));
-        Add("r1_seam", "seam", At("draw_r1", new Vector3(w * 0.5f, -20f, 4f)), 5f, (pol, _) => { if (pol == Polarity.Gravitational) _pull = LevelTuning.HoldWindow; });
+        Add("r1_seam", "seam", At("draw_r1", new Vector3(w * 0.5f, -20f, 4f)), 5f, (pol, _) => { if (pol == Polarity.Gravitational) _pull = LevelTuning.HoldWindow; }).Held = true;
     }
 
     bool InRoom(string id, Vector3 world, float below = 0f, float above = 6f)
@@ -376,7 +376,7 @@ public partial class DrawKit : SiteKit
             Add($"r6_small_{i}", "liftable", loose, 1.2f, (pol, _) => { if (pol == Polarity.Gravitational) Lift(n); });
         }
         _great = Block("GreatStone", At("draw_r6", new Vector3(4f, 0, 6f)), new Vector3(3f, 2.5f, 3f), Mat("#5E5348"));
-        Add("r6_big", "great_stone", At("draw_r6", new Vector3(4f, 1f, 6f)), 2.5f, (pol, _) => { if (pol == Polarity.Gravitational) _greatHeld = LevelTuning.HoldWindow; });
+        Add("r6_big", "great_stone", At("draw_r6", new Vector3(4f, 1f, 6f)), 2.5f, (pol, _) => { if (pol == Polarity.Gravitational) _greatHeld = LevelTuning.HoldWindow; }).Held = true;
     }
     float _greatHeld;
     readonly HashSet<int> _lifted = new();

@@ -1,8 +1,17 @@
 {
-  // [DRAFT - Claude] Overtime lost [Oriid via card - 17:20 - 12/02/2026]: a district pays. The cargo gets through, and the district at the route's end starts the District Price dark. Sets ws.overtime_lost.
+  // [DRAFT - Claude] Overtime lost: a district pays (Oriid card 12/02 17:20).
+  // 12/31 [DRAFT - Claude]: when every other priest is dead there are no wagons: Cassius walks the outskirts himself (World Frame III item 25).
   "id": "a4_overtime_lost",
   "draft": true,
   "start": "a",
+  "start_alts": [
+    {
+      "need": [
+        "overtime.walk"
+      ],
+      "start": "walk"
+    }
+  ],
   "nodes": [
     {
       "id": "a",
@@ -14,6 +23,17 @@
       "id": "b",
       "who": "Rhen Windmane",
       "line": "Whatever they were carrying, it's in the city now. Look at the lights down there. One district's already gone dark."
+    },
+    {
+      "id": "walk",
+      "who": "Rhen Windmane",
+      "line": "He got some of what he walked out here for. I knocked at that door for a long time.",
+      "next": "walk_b"
+    },
+    {
+      "id": "walk_b",
+      "who": "Rhen Windmane",
+      "line": "Whatever he does with it, he's doing it already. Look at the lights down there. One district's gone dark."
     }
   ]
 }

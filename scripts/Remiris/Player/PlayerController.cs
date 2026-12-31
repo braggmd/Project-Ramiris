@@ -860,11 +860,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
         // Reversed by Oriid direct, Nov 14, 2026. The stealth key no longer makes you quiet. Crouch does.
         StealthHeld = false;
-        CrouchTick(d, blocked || stag);
+        CrouchTick(d, blocked || stag || Saddle != null);
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
         var moveRaw = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
         _moveStickLen = blocked || stag ? 0f : moveRaw.Length();   // combat overhaul: lock-on run (PlayerControllerFacing.LockRunning)
-        DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
+        DodgeTick(d, blocked || wheel || Saddle != null, stag, ref pressL0, ref pressR0, moveRaw);
         bool heldL0 = Held(InputActions.HandLeft) && !blocked;
         bool heldR0 = Held(InputActions.HandRight) && !blocked;
         PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
@@ -897,7 +897,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Movement.UnlimitedWallRun = Embodied.UnlimitedWallRun;
             Movement.VerticalWallRun = Embodied.VerticalWallRun;
             Movement.NoWallSpeedLoss = Embodied.NoWallSpeedLoss;
-            if (!TraverseStep(d, mi)) Movement.Tick(d, mi);   // traversal lane 12/10: ledges, ropes, swings first
+            if (Saddle != null) Saddle(d, mi);   // 12/31: the hover bike carries the body (Levels/HoverBike.cs)
+            else if (!TraverseStep(d, mi)) Movement.Tick(d, mi);   // traversal lane 12/10: ledges, ropes, swings first
             SampleMotion(d);
             CrouchAfterMove();
             bool air = !IsOnFloor();

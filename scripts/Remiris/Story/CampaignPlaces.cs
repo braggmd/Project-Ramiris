@@ -70,6 +70,7 @@ public partial class Campaign
     /// <summary>Before a quest talk: if it happens in another district, walk there first. The speaker waits at the gate.</summary>
     async Task WalkToPlace(int g, string quest, string talk)
     {
+        if (MoonUp) return;   // 12/31: what is said in the prison is said there (Cassius's memories waited for the player back on the plaza)
         if (Signs() == null || _kid == null || quest.StartsWith("q_lab_") || quest.StartsWith("q_main_sc_p_")) return;
         string where = PlaceOf(quest);
         WorldHere();   // (the world's away state, fresh: this can run the frame a labyrinth set the player back down)
@@ -291,7 +292,7 @@ public partial class Campaign
         if (!QuestLog.All.TryGetValue(quest, out var q) || q.Talk.Length == 0 || q.Talk.Any(t => HasSetPiece(t) && !RoadPieces.Contains(t))) return none;
         var all = Encounters.Ids().Select(Encounters.Get).Where(d => d != null && d.Quest == quest && d.Win != "spar").OrderBy(d => d.Id).ToList();
         if (all.Count(d => Encounters.Over(d.Id)) >= Remiris.Shared.Constants.RouteEncountersPerQuest) return none;
-        return all.Where(d => !Encounters.Over(d.Id) && (order == "" || d.Order == order)).Take(Remiris.Shared.Constants.RouteEncountersPerQuest).ToList();
+        return all.Where(d => !Encounters.Over(d.Id) && !(MoonOn && d.Id == ScaffoldFight) && (order == "" || d.Order == order)).Take(Remiris.Shared.Constants.RouteEncountersPerQuest).ToList();
     }
 
     async Task PlayRouteEncounters(int g, string quest, string order)

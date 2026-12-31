@@ -60,6 +60,7 @@ public partial class Campaign
     {
         var f = Celestial;
         if (f == null || !IsInstanceValid(f)) return;
+        f.Step();   // the committed act decides the route before the loop looks
         Fighting = true; _died = false;
         while (Alive(g) && IsInstanceValid(f) && f.Now != CelestialFight.Phase.Done)
         {

@@ -26,6 +26,8 @@ public abstract partial class SiteKit : Node3D
         public string Id = "", Kind = "", Room = "";
         public Vector3 At;
         public float Reach = 2f;
+        /// <summary>A piece that wants the power held on it: the button kept down counts, not only casts let go.</summary>
+        public bool Held;
         public Action<Polarity, Vector3> OnHit;
         public Node3D Node;
     }
@@ -41,7 +43,7 @@ public abstract partial class SiteKit : Node3D
     protected static readonly StandardMaterial3D Copper = Mat("#B8733A", 0.2f), Lit = Mat("#FFE08A", 1.2f), Water = Mat("#4A8A96", 0f, 0.55f),
         Sludge = Mat("#1C1822"), Coral = Mat("#D9A08A"), Bark = Mat("#4A3A2A"), Glow = Mat("#BFE8FF", 1f, 0.5f), Dead = Mat("#5A5A60");
 
-    protected static StandardMaterial3D Mat(string hex, float emit = 0f, float alpha = 1f)
+    public static StandardMaterial3D Mat(string hex, float emit = 0f, float alpha = 1f)
     {
         var m = new StandardMaterial3D { AlbedoColor = new Color(hex) { A = alpha }, Roughness = 0.7f };
         if (alpha < 1f) m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
@@ -94,6 +96,13 @@ public abstract partial class SiteKit : Node3D
                 p.OnHit(power, world);
     }
 
+    /// <summary>The player keeps a Dawnlight or Draw button down, aimed here.</summary>
+    public void HeldOn(Polarity power, Vector3 world)
+    {
+        foreach (var p in Pieces.ToList())
+            if (p.Held && p.OnHit != null && (p.At with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= p.Reach && Mathf.Abs(p.At.Y - world.Y) < p.Reach + 4f) p.OnHit(power, world);
+    }
+
     /// <summary>True while casts of this power keep landing (a held cast).</summary>
     public bool Holding(Polarity power) => _lastCast.TryGetValue(power, out var t) && t <= LevelTuning.HoldWindow;
 
@@ -101,6 +110,7 @@ public abstract partial class SiteKit : Node3D
     {
         var caster = P != null && IsInstanceValid(P) ? P.FindChildren("*", "", true, false).OfType<Remiris.Field.PolarityCaster>().FirstOrDefault() : null;
         caster?.HearCasts(this, (pol, _, end, _, _) => Hit(pol, end));
+        caster?.HearHolds(this, HeldOn);
         Build();
     }
 
@@ -142,7 +152,7 @@ public abstract partial class SiteKit : Node3D
         foreach (var s in Remiris.Coop.PlayableRoster.Players(GetTree()))
         {
             if (s == P || s.Caster == null || !_seatCasters.Add(s.Caster)) continue;
-            s.Caster.OnCast += (pol, _, end, _, _) => { if (IsInstanceValid(this)) Hit(pol, end); };
+            s.Caster.HearCasts(this, (pol, _, end, _, _) => { if (IsInstanceValid(this)) Hit(pol, end); }); s.Caster.HearHolds(this, HeldOn);
         }
     }
 

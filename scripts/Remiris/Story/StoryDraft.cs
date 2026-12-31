@@ -163,7 +163,14 @@ public static class StoryDraft
 
         // ---------------------------------------------------------------- Act 5: The Celestial Door
         ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
-        ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the core."),
+        ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the door."),
+        // [DRAFT - Claude] 12/31: the goal lines in the moon prison (CampaignMoon.cs)
+        ["5.moon_gate"] = new("The final gate", "Go through the final gate."),
+        ["5.moon_wall"] = new("The cold door", "The hall ends in bare stone. Find the way on."),
+        ["5.moon_scaffold"] = new("The Cult's scaffold", "Climb the Cult's scaffold to the way out at the top."),
+        ["5.moon_ramp"] = new("The long ramp", "Walk up the ramp to the light."),
+        ["5.moon_door"] = new("The window room", "The door is open. Go through."),
+        ["5.moon_places"] = new("The window room", "Five places answer to what you have become. Walk to one and act."),
         // [DRAFT - Claude] design audit 12/16, job 9: the goal line while the Celestial's last two tiers are fought
         // [DRAFT - Claude] design audit 12/16, job 8: the Ring hub's shrine
         ["hub.shrine_rest"] = new("The Ring Shrine", "You sit with your back to the crystal until the ache goes out of you."),
@@ -372,6 +379,27 @@ public static class StoryDraft
     public const string CartGhost = "By the time they've found the wheel, you're two streets away with the pin in your pocket. That grate will stay shut.";
     public const string CartWon = "The cart stands in the middle of the road with nobody left to pull it. That grate will stay shut.";
     public const string CartReached = "The crates go down through the grate one after the other, and the men scatter. You know which street it was. That's all you have.";
+    // 12/31: Overtime on the outskirts road (Levels/OutskirtsRace.cs)
+    public static readonly string[] OtGoal = { "Stop him at the steading. Windows still lit: {0}", "Stop him at the Clans' camp. Windows still lit: {0}", "Stop him in the village. Windows still lit: {0}" };
+    public const string OtMount = "Get on";
+    public const string OtBegin = "Out past the last milestone a window goes dark, and then the one after it.";
+    public const string OtRide = "The bike lifts under you and pulls at the road. Rhen's lantern is already moving.";
+    public const string OtPack = "Something low breaks out of the hedge and runs with you.";
+    public const string OtLean = "You lean on it before it can spring, and it goes under the hedge.";
+    public const string OtMissed = "It springs at the place where you were going to be, and rolls away behind you.";
+    public const string OtCaught = "It lands on the hull with all its weight. The keel drags, and then it slides off.";
+    public const string OtOutrun = "The last of them drops back, and the road is yours.";
+    public const string OtRiver = "They stop dead at the water, then turn and run for the bridge.";
+    public const string OtIced = "The river goes white from bank to bank.";
+    public const string OtSlip = "They come straight out onto the ice, and their feet go four different ways.";
+    public const string OtLine = "Up ahead a Binder draws a green line across half of the road.";
+    public const string OtWard = "The ward round him dims where you hit it. It's filling again already.";
+    public const string OtShared = "The thralls round him jerk with the blow and he hardly moves. They've seen you now, though, and they come after the bike.";
+    public const string OtThrust = "He sets one foot back and looks along the blade at you.";
+    public static readonly string[] OtHurry = { "Two windows left at the steading.", "Two lights left in the camp.", "Two windows left in the village." };
+    public static readonly string[] OtSaved = { "He reels back off the earth, and the grey drains out of the yard. In the house a dog starts to bark.", "The grey runs back toward him and he lets go of it. Somebody lifts a tent flap and looks out.", "His hand comes off the ground. All round the square people open their shutters." };
+    public static readonly string[] OtLost = { "The last window goes dark. The steading is very quiet.", "The last lantern goes out in the camp. Nobody comes to see why.", "The last window goes dark, and nothing in the village moves." };
+
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs)
     public const string ScafGoal = "Climb to the door at the top of the scaffold";
     public const string ScafCut = "Cut the lashing", ScafOpen = "Open the door", ScafHeels = "They're too close to turn your back on";

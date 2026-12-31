@@ -299,10 +299,17 @@ public partial class BossMoves
     {
         var away = _p.GlobalPosition - Body.GlobalPosition; away.Y = 0f;
         away = away.LengthSquared() > 0.01f ? away.Normalized() : -Body.GlobalBasis.Z;
-        _p.GlobalPosition += away * Constants.CelCaughtKnockback;
+        ThrowBack(away);
         Caught++;
         LastTell = "caught";
         OnCaught?.Invoke();
+    }
+
+    /// <summary>12/31: thrown along the floor and stopped by what stands there (it put the player inside the stair's stone, with no way out).</summary>
+    void ThrowBack(Vector3 away)
+    {
+        if (!_p.IsInsideTree()) { _p.GlobalPosition += away * Constants.CelCaughtKnockback; return; }
+        _p.MoveAndCollide(Vector3.Up * 0.3f); _p.MoveAndCollide(away * Constants.CelCaughtKnockback); _p.MoveAndCollide(Vector3.Down * 0.3f);
     }
 
     /// <summary>Tests: a cast of this power just now.</summary>

@@ -209,7 +209,7 @@ public partial class Monastery : Node3D
     {
         Live = true; Seconds = 0f; Wave = 0; NextIn = early ? Constants.MonPrepareEarly : Constants.MonPrepare;
         if (Keeper != null && IsInstanceValid(Keeper)) Keeper.Visible = false;   // in with the others
-        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.OnCast += OnCast; }
+        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.HearCasts(this, OnCast); }
         Tell?.Invoke(StoryDraft.MonBegin);
     }
     void OnCast(Polarity pol, float charge, Vector3 end, Vector3 normal, bool hit) { if (IsInstanceValid(this) && Live) Cast(pol, end); }

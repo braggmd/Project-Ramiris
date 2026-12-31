@@ -251,6 +251,8 @@ public partial class CoreLoopTest
         if (TagOn("monastery")) await MonasteryTests();   // 12/31: the night at Saiya's monastery
         if (TagOn("causeway")) await CausewayTests();   // 12/31: the causeway in Wade's thread
         if (TagOn("porter")) await PorterTests();   // 12/31: the chandlers' porter and the cart on the fifth street
+        if (TagOn("moon")) await MoonTests();   // 12/31: the end of Chapter 5 in the moon prison, every ending by its own act
+        if (TagOn("overtime")) await OvertimeTests();   // 12/31: the hover bike and the outskirts road
         if (TagOn("scaffold")) await ScaffoldTests();   // 12/31: the Cult's scaffold
         if (TagOn("corering")) await CoreRingTests();   // 12/31: the leader hunts, in the gallery over the core
         if (TagOn("districtgate")) await DistrictGateTests();   // 12/31: the four district gates

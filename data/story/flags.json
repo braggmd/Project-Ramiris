@@ -4891,10 +4891,26 @@
    ]
   },
   {
+   "name": "overtime.walk",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Story/CampaignOvertime.cs"
+   ],
+   "read_by": [
+    "a4_overtime",
+    "a4_overtime_lost",
+    "a4_overtime_won"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "overtime.again",
    "type": "flag",
    "set_by": [
-    "a4_overtime_again"
+    "a4_overtime_again",
+    "a4_overtime_farm"
    ],
    "read_by": [
     "scripts/Remiris/Levels/Act5Kits.cs"
@@ -12509,7 +12525,8 @@
    "name": "ch5.overtime.ahead",
    "type": "flag",
    "set_by": [
-    "a4_overtime_again"
+    "a4_overtime_again",
+    "a4_overtime_farm"
    ],
    "read_by": [],
    "from": [

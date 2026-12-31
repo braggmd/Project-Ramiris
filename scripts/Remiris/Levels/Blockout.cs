@@ -123,7 +123,7 @@ public partial class Blockout : Node3D
         _wall = new StandardMaterial3D { AlbedoColor = w, Roughness = 0.9f };
         _pit = new StandardMaterial3D { AlbedoColor = p, Roughness = 0.6f };
         _prop = new StandardMaterial3D { AlbedoColor = w.Lightened(0.25f) };
-        _door = new StandardMaterial3D { AlbedoColor = new Color(Data.Labyrinth == "pyre" ? "#3A3C46" : "#6B4E33") };
+        _door = new StandardMaterial3D { AlbedoColor = new Color(Data.Labyrinth == "pyre" ? "#3A3C46" : Data.Labyrinth == "moon" ? "#A8A396" : "#6B4E33") };
         _mark = new StandardMaterial3D { ResourceName = Remiris.World.Skyline.MarkName, AlbedoColor = new Color(1f, 0.85f, 0.4f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
     }
 
@@ -736,6 +736,19 @@ public partial class Blockout : Node3D
             case "black_seam":
                 if (o.To != null) Slab(n, "Seam", Vector3.Up * 0.03f, o.To.Value - o.Pos + Vector3.Up * 0.03f, o.Num("width", 2f), 0.05f, _pit);
                 break;
+            case "tether_line":
+                {   // 12/31: the chain of black stones from the anchor up the glass, a cold glint on each (it was an empty floor with a prompt)
+                    Box(n, "Anchor", new Vector3(0f, 0.45f, 0f), new Vector3(1.1f, 0.9f, 1.1f), SiteKit.Mat("#14121A", 0f));
+                    if (o.To is not { } far) break;
+                    var span = far - o.Pos; int stones = 12;
+                    for (int i = 1; i <= stones; i++)
+                    {
+                        var p = span * (i / (float)stones);
+                        Box(n, $"Tether{i}", p + Vector3.Up * 0.4f, new Vector3(0.6f, 0.6f, 0.6f), SiteKit.Mat("#14121A", 0f));
+                        Box(n, $"TetherLink{i}", span * ((i - 0.5f) / stones) + Vector3.Up * 0.4f, new Vector3(0.12f, 0.12f, 0.12f), SiteKit.Mat("#7FC8A0", 1.4f));
+                    }
+                    break;
+                }
             case "lamp_line":
                 if (o.To != null)
                 {
@@ -919,6 +932,16 @@ public partial class Blockout : Node3D
         var fwd = -Player.GlobalBasis.Z with { Y = 0 };
         if (Climb(Player.GlobalPosition, up ? 1 : down ? -1 : 0, fwd, (float)delta) is { } feet)
         {
+            // 12/31: with a real body the climb never left the ground: the floor snap took back each frame's four centimetres, and the
+            // forward press walked the body off the ladder's line. Off the floor with the first rung, and held close to the line.
+            if (up && Player.IsOnFloor() && OnLadder != null) feet += Vector3.Up * LevelTuning.LadderFirstRung;
+            if (OnLadder is { } on)
+            {
+                var p = ToLocal(feet); var seg = on.Top - on.Bottom;
+                var line = on.Bottom + seg * Mathf.Clamp((p.Y - on.Bottom.Y) / Mathf.Max(0.1f, seg.Y), 0f, 1f);
+                var hang = (p - line) with { Y = 0f };
+                if (hang.Length() > LevelTuning.LadderHang) feet = ToGlobal((line + hang.Normalized() * LevelTuning.LadderHang) with { Y = p.Y });
+            }
             Player.Velocity = Vector3.Zero;
             Player.GlobalPosition = feet;
         }
@@ -936,6 +959,23 @@ public partial class Blockout : Node3D
     /// <summary>The ladder the player is on (null when not climbing).</summary>
     public Ladder OnLadder { get; private set; }
     public event Action<string> LadderTopped;
+
+    /// <summary>12/31: off the top the way the player faces, unless there is nothing to stand on there: then the nearest way round that
+    /// has a floor. (Facing the wrong way at the top of a ladder dropped the player the whole climb.)</summary>
+    Vector3 StepOffTo(Vector3 top, Vector3 dir)
+    {
+        if (!IsInsideTree() || dir.LengthSquared() < 0.01f) return dir;
+        var space = GetWorld3D().DirectSpaceState;
+        for (int i = 0; i < 16; i++)
+        {
+            var d = dir.Rotated(Vector3.Up, (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * Mathf.Pi / 8f);
+            var at = ToGlobal(top + d * LevelTuning.LadderStepOff + Vector3.Up * 0.5f);
+            var q = PhysicsRayQueryParameters3D.Create(at, at + Vector3.Down * 1.2f, 1);
+            if (Player != null && IsInstanceValid(Player)) q.Exclude = new() { Player.GetRid() };
+            if (space.IntersectRay(q).Count > 0) return d;
+        }
+        return dir;
+    }
 
     /// <summary>One climb step: on a ladder (feet within reach of its line), up or down moves along it at ClimbSpeed and
     /// holds the player there (no gravity); at the top they step off forward, at the bottom they let go. Returns the new
@@ -962,7 +1002,7 @@ public partial class Blockout : Node3D
             OnLadder = null;
             LadderTopped?.Invoke(best.Id);
             var step = forward.LengthSquared() > 0.01f ? ToLocal(GlobalPosition + forward.Normalized()) - ToLocal(GlobalPosition) : (line with { Y = 0 }).Normalized();
-            return ToGlobal(best.Top + step.Normalized() * LevelTuning.LadderStepOff + Vector3.Up * 0.05f);
+            return ToGlobal(best.Top + StepOffTo(best.Top, step.Normalized()) * LevelTuning.LadderStepOff + Vector3.Up * 0.05f);
         }
         if (t2 <= 0f) { OnLadder = null; return ToGlobal(best.Bottom + (keep with { Y = 0 })); }
         return ToGlobal(best.Bottom + line * t2 + (keep with { Y = 0 }));
@@ -1015,6 +1055,7 @@ public static class LevelTuning
     public const float HallCycle = 60f;            // dawnlight awakening: guard a full 60 s cycle.
     public const float StairTopReach = 3f;         // PROTOTYPE [GUESS]. Standing this close to the top socket is "at the top".
     public const float SealSeconds = 12f;          // ending_places seal_stone: the powers go out over about twelve seconds.
+    public const float CaughtGrace = 3f;           // PROTOTYPE [GUESS] 12/31. Thrown back mid-hold: seconds to get hands on it again.
     public const float SealReach = 1.8f;           // PROTOTYPE [GUESS]. Hands on the stone (or the anchor) from this close.
     public const float SealRing = 6f;              // moon lr_seal_stone ringRadius.
     public const float RingReach = 3f;             // PROTOTYPE [GUESS]. The iron ring takes tokens from this close.
@@ -1024,6 +1065,9 @@ public static class LevelTuning
     public const float SeamWidth = 2f;             // moon lr_black_seam width.
     public const float MoonJump = 1.3f;            // moon_prison g_gravity: jump height x1.3 (gravity / 1.3).
     public const float LadderReach = 1f;           // PROTOTYPE [GUESS]. Within this of a ladder's line, forward climbs it.
+    public const float LadderFirstRung = 0.4f;     // PROTOTYPE [GUESS] 12/31. The first step up, clear of the floor's snap.
+    public const float StepSafe = 12f;             // PROTOTYPE [GUESS] 12/31. After the Celestial darkens a step of the stair, the rest hold this long.
+    public const float LadderHang = 0.35f;         // PROTOTYPE [GUESS] 12/31. How far from the ladder's line a climbing body hangs.
     public const float ClimbSpeed = 2.5f;          // PROTOTYPE [GUESS]. m/s up or down a ladder or chain.
     public const float LadderStepOff = 1.2f;       // PROTOTYPE [GUESS]. At the top the player steps this far forward.
     public const float EddaTalkReach = 2.4f;       // as FestivalTuning.ChatRadius: walk up within this.

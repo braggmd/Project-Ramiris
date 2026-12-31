@@ -1333,6 +1333,7 @@ public static class Constants
     public const float FightBotStrikeRange = 1.5f;     // PROTOTYPE m: from the foe's edge, close enough to swing
     public const float FightBotPressEvery = 0.12f;     // PROTOTYPE s: between weapon presses (press, release)
     public const float FightBotParryLead = 0.12f;      // PROTOTYPE s: parry this long before the windup ends
+    public const float HoldShines = 0.35f, HoldShinesEvery = 0.2f;   // PROTOTYPE s: a held Dawnlight or Draw button works on a "hold" piece after this long, this often
     public const float FightBotStuckSeconds = 6f;      // PROTOTYPE s: no hit and no ground gained this long -> the bot is put beside its target
     public const float FightBotTurnRate = 9f;          // PROTOTYPE rad/s: how fast the bot turns to its foe (a quick stick flick)
     public const float FightBotDodgeLead = 0.25f;      // PROTOTYPE s: dodge a sweep or grab this long before it lands
@@ -1353,6 +1354,8 @@ public static class Constants
     public const float WorldHeartLaneLength = 140f;     // PROTOTYPE m: how far out from the centre a road's lane is kept clear
     public const float WorldHeartShrineBearing = 120f;  // PROTOTYPE deg (atan2(z, x)): where the Lumen shrine stands, between the Veinworks road (90) and the Dustveil road (150)
     public const float WorldPocketLift = 1500f;         // PROTOTYPE m: labyrinths, arenas and trial courses stand this high over the map while the world is open
+    public const float MoonStandRing = 4.8f;             // PROTOTYPE m: how far from the seal stone the companions stand, inside its ring
+    public const float MoonTalkReach = 2.6f;             // PROTOTYPE m: a companion in the window room answers from this close
     public const float WorldAwayHeight = 700f;          // PROTOTYPE m: above this the player is in a pocket place and the world is put away
     public const float WorldRingRadius = 132f;          // PROTOTYPE m: the Lumen Ring's own ground, from the plaza's centre
     public const float WorldDistrictRadius = 105f;      // PROTOTYPE m: a district's own ground, from its centre (story talks are met just inside it)
@@ -1506,6 +1509,24 @@ public static class Constants
     public const float CartPinTime = 1.8f, CartCatch = 2.4f, CartBurn = 6f, CartSmoke = 4.2f, CartSmokeFoe = 0.11f, CartSmokePlayer = 7f;   // s at the pin; m a flame catches from; s of smoke, m, share of a foe's health a second, damage a second
     // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
     public const float GlimpseVeil = 8f, GlimpseSeconds = 6f, GlimpseHand = 3.2f, GlimpseSit = 0.4f;   // s to wait for the loading cover at most; s the shot lasts; s until he lets the hand sink; m the hips sink onto the stone
+
+    // 12/31: the hover bike (Levels/HoverBike.cs), all PROTOTYPE
+    public const float BikeTop = 30f, BikeField = 21f, BikeAccel = 11f, BikeBrake = 27f, BikeCoast = 5f, BikeDrag = 13f, BikeBack = 5f;   // m/s on a road, m/s in a field; m/s2 under power, braking, let go, over what the ground holds; m/s backward
+    public const float BikeTurn = 1.75f, BikeGrip = 4.6f, BikeGlance = 0.6f;          // rad/s; how fast the way it goes follows the nose; how square a touch may be and still slide
+    public const float BikeHover = 0.5f, BikeSeat = -0.1f, BikeKick = 7.4f, BikeFall = 18f, BikeKickRest = 1.1f, BikeSnag = 6f;   // m off the ground; m the rider sits higher; m/s up; m/s2; s; m/s with something round the keel
+    public const float BikeReach = 2.6f, BikeOffAt = 7f, BikeLookHold = 0.9f, BikeLookBack = 3.2f;   // m to get on; m/s and under to get off; s a look aside is left alone; how fast the view comes back
+    // 12/31: Overtime on the outskirts road (Levels/OutskirtsRace.cs), all PROTOTYPE
+    public static readonly float[] OtTime = { 38f, 42f, 46f };                         // s until a farm's last window goes dark
+    public const float OtPace = 26.5f, OtWake = 48f, OtLose = 75f, OtLetGo = 6f;      // m/s of a Skirler flat out; m it hears the bike; m behind that it gives up; m/s of the bike below which they fight on foot
+    public const float OtTell = 0.65f, OtAir = 0.42f, OtRest = 3.4f, OtLean = 1.7f, OtLands = 1.7f, OtMiss = 3.2f, OtDown = 3.5f, OtSlip = 4f;   // s it crouches, s in the air, s between; m that leaning on it takes; m that a spring reaches; s down after a miss, a knock, the ice
+    public const float OtSpringHurt = 9f, OtGripKeep = 0.5f, OtBlow = 0.8f, OtSkirler = 0.6f, OtBinder = 0.5f;   // health; share of speed kept; x their blows; x their health
+    public const float OtRamAt = 13f, OtRamFull = 24f, OtRamKeep = 0.82f, OtRamHurt = 0.55f, OtBumpHurts = 14f, OtBumpHurt = 6f;   // m/s to knock anyone down; m/s that breaks a full ward; share of speed kept; share of their health; m/s from which a wall hurts, and how much
+    public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
+    public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
+    public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
+    public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
+    public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
+    public const float OtSpinRest = 4.2f, OtStrand = 5f, OtSnag = 1f, OtSnagHurt = 3f, OtIce = 14f, OtAhead = 8f;   // s between lines; s one stays; s it holds; health; s the river stays frozen; s for a player who remembers the road
 
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs), all PROTOTYPE
     public const float ScafBlow = 0.85f, ScafWarden = 0.85f, ScafSee = 10f, ScafHeels = 7f, ScafDaze = 4f;            // x their blows; x the Warden's health; m a thrall sees on the floor; m from the door nobody awake may be; s dazed

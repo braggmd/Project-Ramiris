@@ -23,6 +23,7 @@ public partial class RoadLight : Node3D
         ["ironroot"] = new("#1E2A22", "#58614A", "#98A494", 0.8f, "#59664E", 0.0075f, "#FFD09A", 0.95f, -46f, 36f),   // under the wood: light comes down in shafts
         ["porter_lane"] = new("#2A3260", "#B07A78", "#8088AC", 0.72f, "#6E6680", 0.006f, "#E0A890", 0.5f, -28f, -34f),   // 12/31: back lanes after the shops have shut
         ["fifth_street"] = new("#2C3768", "#C48A70", "#8C90AC", 0.75f, "#8A7684", 0.005f, "#F0B088", 0.6f, -24f, -28f),   // the Lumen Ring at the end of the light
+        ["moon_prison"] = new("#030308", "#0A0A12", "#7E8AA8", 0.55f, "#0C0E16", 0.0022f, "#DCE6FF", 1.05f, -34f, 14f),   // 12/31: no air, no dusk: a black sky and one hard cold light in through the open roof
         ["archive"] = new("#1A1620", "#2A2224", "#A8927C", 0.62f, "#4A3C34", 0.004f, "#FFD0A0", 0.55f, -52f, -28f),   // indoors: the high windows and the lamps
     };
 
