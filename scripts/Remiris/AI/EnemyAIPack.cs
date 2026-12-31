@@ -33,9 +33,10 @@ public sealed class PackHunt
     float _callerHp; bool _bit; ulong _frame; static readonly RandomNumberGenerator Rng = new();
 
     static bool Lives(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && !e.Health.IsDead && e.State != AiState.Dead;
-    public static bool Fit(EnemyAI e) => On && e.Kind == EnemyAI.ThrallKind.PackHunter && Lives(e) && !e.Dormant && !e.FleeingNow && !e.Blind && !e.BladeProof && e.Errand is null && !Squads.IsFeral(e) && !Squads.IsRouted(e)
+    public static bool Fit(EnemyAI e) => On && e.Kind == EnemyAI.ThrallKind.PackHunter && Lives(e) && !e.Dormant && !e.FleeingNow && !e.Blind && !e.BladeProof && !e.HeldByDuel && e.Errand is null && !Squads.IsFeral(e) && !Squads.IsRouted(e)
         && e.Target?.Body is PlayerController { ChildMode: false } p && !p.Health.IsDead
         && (e.State is AiState.Chase or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Staggered or AiState.Stunned || Fit2(e));
+    // HeldByDuel: a Warden's honour duel and the Pack Law come before the hunt (they were ignored, tag elite)
     /// <summary>A thrall that reeled looks about for a moment first: still in the hunt.</summary>
     static bool Fit2(EnemyAI e) => e.State == AiState.Search && e.Sense.SinceSeen < 1f && e.StateTime < 0.5f;
 
@@ -130,7 +131,7 @@ public partial class EnemyAI
         var h = PackHunt.For(this); if (PackLast > 0f) PackLast -= d;
         if (h == null)
         {
-            if (PackLast <= 0f || !_packRush) { _packRush = false; return LastOfPack(d, sf); }
+            if (PackLast <= 0f || !_packRush || HeldByDuel) { _packRush = false; return LastOfPack(d, sf); }
             if (State != AiState.Chase) return false;
             MoveTo(Target.Body.GlobalPosition, PackHunt.RushSpeed * sf); if (Target.Catchable && Flat(Target.Body.GlobalPosition - GlobalPosition).Length() <= StealthTuning.ThrallAttackReach + Def.Radius + 0.3f) { PackLast = 0f; Enter(AiState.Windup); }
             return true;
