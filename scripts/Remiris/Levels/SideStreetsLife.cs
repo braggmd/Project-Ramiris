@@ -265,7 +265,7 @@ public partial class SideStreets
         if (_folk == null) { _folk = new Node3D { Name = "Folk" }; _folk.AddToGroup("no_batch"); AddChild(_folk); }
         if ((_lifeT -= d) <= 0f) { _lifeT = 0.4f; LifeRoll(me); if (!SitOff) { LoadEvenings(); SitRoll(me); } }
         foreach (var w in People) Move(w, d, me);
-        MomentTick(d, me); SitTick(d, me); HomesTick(d, me); GoersTick(d, me); ReturnTick(d, me); LampTick(d, me); DoorTick(d, me); Prompts(me);
+        MomentTick(d, me); SitTick(d, me); HomesTick(d, me); GoersTick(d, me); ReturnTick(d, me); TaleTick(d, me); LampTick(d, me); DoorTick(d, me); Prompts(me);
     }
     public static bool LifeOff => OS.GetCmdlineUserArgs().Contains("--no-lane-life");
 
@@ -307,6 +307,7 @@ public partial class SideStreets
         else if (SitPrompt(me) is { Length: > 0 } sp) _prompt = $"{use}  {sp}";
         else if (HomePrompt(me) is { Length: > 0 } hp) _prompt = $"{use}  {hp}";
         else if (Near(me) is { } w) _prompt = $"{use}  " + (w.Seller && w.Slot == 1 ? LifeSays["counter"] : w.Seller && !Ate(w.Square.Id) ? string.Format(LifeSays["buy"], Foods[w.District].Food, FoodPrice(w.District)) : string.Format(LifeSays["talk"], w.Named ? w.Who : w.Who.ToLowerInvariant()));
+        else if (ThingPrompt(me) is { Length: > 0 } tp) _prompt = $"{use}  {tp}";
         else if (DoorPrompt(me) is { Length: > 0 } dp) _prompt = $"{use}  {dp}";
         if (_prompt.Length > 0) pl.Hud?.SetRingPrompt(_prompt);
     }
@@ -316,10 +317,11 @@ public partial class SideStreets
     {
         if (LifeOff || _kit == null || _kit.BlocksHeld || Player is not { } pl || pl.InCombat) return false;
         var me = ToLocal(global); if (MomentUse(me) || SitUse(me) || HomeUse(me)) return true;
-        if (Near(me) is not { } w) return Knock(me);
+        if (Near(me) is not { } w) return ThingUse(me) || Knock(me);
         if (w.Seller && w.Slot == 1) { _kit.OpenShop(w.District, "stall"); return true; }
         if (w.Seller && !Ate(w.Square.Id))
         {
+            if (Treat(w.District) is { } friend) { WorldState.Set(AteKey(w.Square.Id), CityClock.Day); pl.Health.Heal(pl.Health.MaxHealth * Constants.LaneFoodHeal); pl.Post($"{w.Who}: {friend}"); return true; }
             int cost = FoodPrice(w.District); if (!Purse.Pay(cost, "a meal on the square")) { pl.Post($"{w.Who}: {string.Format(LifeSays["poor"], "", cost)}"); return true; }
             WorldState.Set(AteKey(w.Square.Id), CityClock.Day); pl.Health.Heal(pl.Health.MaxHealth * Constants.LaneFoodHeal); Remiris.Audio.AudioHooks.Play("ui_buy"); pl.Post($"{w.Who}: {Line(w)}"); return true;
         }

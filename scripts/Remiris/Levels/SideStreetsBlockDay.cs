@@ -53,7 +53,7 @@ public partial class SideStreets
     {
         if (BlockWith(who) is not { } b || !_blockWays.TryGetValue(b.Id, out var w) || w.Square == null) return new();
         var q = w.Square; var mid = new Vector2(q.X, q.Z); var way = w.Way.SkipLast(1).Select(p => new Vector3(p.X, Floor, p.Y)).ToList(); float a = (w.Way[^1] - mid).Angle(), r = cart < 0 ? MiddleOf(q.Kind) + 0.75f : CartR - 1.15f;
-        var held = HomeDefs.Where(h => SquareOf(h.Id) == q).Select(h => WayToSquare(h.Id, cart)).Where(v => v.Count > 0).Select(v => v[^1]).ToList();
+        var held = HomeDefs.Concat(Families_.Select(f => f.Def)).Where(h => SquareOf(h.Id) == q).Select(h => WayToSquare(h.Id, cart)).Where(v => v.Count > 0).Select(v => v[^1]).ToList();
         int turn = NoOf(b, who) % 3;   // only whoever goes for the same thing on the same day is ever there with them
         foreach (var o in CityWorks.Blocks.Where(o => BlockSquare(o.Id) == q)) foreach (var p in o.People) { if (p.Id == who) goto mine; if (NoOf(o, p.Id) % 3 == turn) held.Add(BlockWay(p.Id, cart)[^1]); }
     mine:

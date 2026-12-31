@@ -56,7 +56,7 @@ public partial class SideStreets : Node3D
         return false;
     }
 
-    RegionKit _kit; readonly Dictionary<string, (Node3D node, int stage)> _squares = new(); float _t;
+    RegionKit _kit; readonly Dictionary<string, (Node3D node, int stage, bool told)> _squares = new(); float _t;
     public int BuiltMs { get; private set; }
     public int Triangles { get; private set; }
 
@@ -67,7 +67,7 @@ public partial class SideStreets : Node3D
         var s = new SideStreets { Name = "SideStreets", _kit = kit }; kit.AddChild(s); _standing = s;
         s.GlobalTransform = new Transform3D(kit.Level.GlobalBasis, kit.CityCentre);
         s.Raise();
-        PlanDays(); foreach (var e in LoadBlockDay().Concat(LoadReturn())) GD.PushWarning(e);
+        var said = LoadReturn(); PlanDays(); foreach (var e in LoadBlockDay().Concat(said)) GD.PushWarning(e);
         s.BuiltMs = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000L / System.Diagnostics.Stopwatch.Frequency);
         GD.Print($"[side-streets] {Houses.Count} houses, {Yards.Count} yards, {Squares.Count} squares, {s.Triangles} triangles in {s.BuiltMs} ms");
         return s;
@@ -132,21 +132,21 @@ public partial class SideStreets : Node3D
     void Dress(Spot q)
     {
         int stage = CityWorks.DistrictStage(q.District);
-        if (_squares.TryGetValue(q.Id, out var was)) { if (was.stage == stage) return; was.node.Name = "Old"; was.node.QueueFree(); }
+        if (_squares.TryGetValue(q.Id, out var was)) { if (was.stage == stage && was.told == Told(q)) return; was.node.Name = "Old"; was.node.QueueFree(); }
         var n = new Node3D { Name = "SquareLook_" + q.Id }; n.AddToGroup("no_batch"); ProxyArt.Mark(n); AddChild(n); n.Position = new Vector3(q.X, 0f, q.Z);
-        var m = new Mason(q.Id.Length * 31 + (int)q.X); BlockLook.Square(m, BlockLook.Of(q.District), q.Kind, SquareR, stage); Carts(m, q, n, stage); m.Build(n, 170f);
+        var m = new Mason(q.Id.Length * 31 + (int)q.X); BlockLook.Square(m, BlockLook.Of(q.District), q.Kind, SquareR, stage); Carts(m, q, n, stage); TaleThing(m, q, n, stage); m.Build(n, 170f);
         if (stage >= 1)
         {
             var l = new OmniLight3D { Name = "SquareLamp", LightColor = new Color("#FFC982"), LightEnergy = 1.3f, OmniRange = 15f, ShadowEnabled = false, DistanceFadeEnabled = true, DistanceFadeBegin = 70f, DistanceFadeLength = 20f };
             n.AddChild(l); l.Position = Vector3.Up * 4.4f; l.AddToGroup(Remiris.AI.StealthWorld.LightGroup);
         }
-        _squares[q.Id] = (n, stage);
+        _squares[q.Id] = (n, stage, Told(q));
     }
     public int StageOf(string square) => _squares.TryGetValue(square, out var s) ? s.stage : -1;
 
     public override void _Process(double delta)
     {
         if ((_t -= (float)delta) > 0f) return; _t = 1f;
-        foreach (var q in Squares) if (StageOf(q.Id) != CityWorks.DistrictStage(q.District)) { Dress(q); break; }   // one a second: nobody is looking at two at once
+        foreach (var q in Squares) if (StageOf(q.Id) != CityWorks.DistrictStage(q.District) || _squares[q.Id].told != Told(q)) { Dress(q); break; }   // one a second: nobody is looking at two at once
     }
 }
