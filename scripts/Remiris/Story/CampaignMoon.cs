@@ -20,6 +20,7 @@ public partial class Campaign
     public static bool MoonOn = !OS.GetCmdlineUserArgs().Contains("--no-moon");
     public const string GateQuest = "q_main_sc_5_04", CassiusQuest = "q_main_sc_5_02", GateTalk = "ch5_flame_holds", ScaffoldFight = "enc_5_04";
     public const string FlagMoonWalked = "labyrinth.moon.walked", FlagMoonWindow = "labyrinth.moon.window";
+    public const string MoonName = "The moon prison";
     const string LandingRoom = "moon_door_landing", WindowRoom = "moon_last_room";
     /// <summary>What the companions say on the way in, by the hall it is said in. What is left over is said on the landing.</summary>
     static readonly Dictionary<string, string[]> MoonTalks = new()
@@ -53,7 +54,7 @@ public partial class Campaign
         MoonBuilds++;
         MoonLook.Raise(Moon);
         Level = Moon;
-        _labScene = "lab_moon";
+        _labScene = "lab_moon"; Location = MoonName;
         Moon.RoomEntered += r => MoonRooms.Add(r);
         await Frame(); await Frame();
         if (!Alive(g) || !MoonUp) return false;
@@ -93,7 +94,7 @@ public partial class Campaign
     {
         if (MoonUp) { if (Level == Moon) Level = null; Moon.QueueFree(); }
         Moon = null;
-        if (_labScene == "lab_moon") _labScene = "";
+        if (_labScene == "lab_moon") { _labScene = ""; Location = "Lumen Ring"; }
     }
 
     /// <summary>The two quests that happen in the prison. True when it moved the story on; false lets the quest's own talks play.</summary>

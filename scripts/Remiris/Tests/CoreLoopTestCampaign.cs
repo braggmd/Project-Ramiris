@@ -106,7 +106,7 @@ public partial class CoreLoopTest
         var c2 = Campaign.Begin(root, P, "quest:q_main_sc_5_02");   // story lane 12/10: the door quest (Cassius's words, then his fight)
         for (int i = 0; i < 400 && c2.Bosses.Count == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
         var boss = c2.Bosses.FirstOrDefault();
-        bool bossOk = boss != null && boss.Key == "cassius" && c2.Location == "The Ramiri core";
+        bool bossOk = boss != null && boss.Key == "cassius" && c2.Location == Campaign.MoonName;
         var cassiusWard = boss == null ? null : Remiris.AI.EnemyWard.Of(boss.Enemy);
         var adeptWard = c2.Enemies.Select(Remiris.AI.EnemyWard.Of).FirstOrDefault(x => x != null && x != cassiusWard);
         bool tiers = cassiusWard != null && cassiusWard.Tier == 3 && cassiusWard.Up && adeptWard != null && adeptWard.Tier == 2
@@ -121,7 +121,7 @@ public partial class CoreLoopTest
             await Frames(3);
             bossOk = bossOk && boss.Phase == 1 && boss.Enemy.BossSpeed > 1f && c2.Ui.BossShown && c2.Ui.SubtitleText.Contains("listening");
         }
-        Check(bossOk, "campaign Cassius fights at the core with a boss bar; at two-thirds health he enters phase 2 (faster, a bark, reinforcements)",
+        Check(bossOk, "campaign Cassius fights on the prison's door landing with a boss bar; at two-thirds health he enters phase 2 (faster, a bark, reinforcements)",
             $"boss={boss?.Key} location={c2.Location} phase={boss?.Phase} speed={boss?.Enemy.BossSpeed} bar={c2.Ui?.BossShown} line={c2.Ui?.SubtitleText}", "campaign");
         // the Pyre labyrinth's Keeper, run from its boss file
         StoryFlags.Clear("keeper.keeper_cinder_warden"); StoryFlags.Clear("labyrinth.pyre.keeper");
