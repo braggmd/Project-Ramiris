@@ -75,7 +75,7 @@ public partial class CoreLoopTest
                     }
                     else { onStageVault |= QuestLog.All.TryGetValue(Remiris.Systems.QuestCampaign.Current, out var now) && !now.Talk.Any(); if (i % 20 == 19) c.DebugComplete(); }
                 }
-                else if (i % 20 == 19) c.DebugComplete();
+                else { onStageVault |= c.Gallery != null; if (i % 20 == 19) c.DebugComplete(); }   // 12/31: the one quest with no talk (the leader hunts) has a place of its own now
                 await Frames(1);
             }
             over = Encounters.Over("enc_3_01");
@@ -97,7 +97,7 @@ public partial class CoreLoopTest
             "route encounters: a talk quest plays its own encounter in front of its last talk, on the encounter stage with the file's bodies (the Paviser as a Paviser; its Wardens come one at a time, each elite wave on a clear field), and the win is recorded",
             $"first staged='{stagedId}' before={before} bodies=[{string.Join(",", waveBodies.GroupBy(b => b).Select(x => x.Key + "x" + x.Count()))}] paviser={paviser} stacked={stacked} over={over} routePlayed={routePlayed}", tag);
         Check(vaults && onStageVault,
-            "main-quest fights: a quest with no talk plays its encounters on the encounter stage too",
+            "main-quest fights: a quest with no talk plays its encounters too, on the encounter stage or in a place of their own",
             $"vaults={vaults} onStage={onStageVault}", tag);
     }
 }

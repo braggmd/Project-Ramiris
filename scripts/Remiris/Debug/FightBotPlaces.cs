@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span", DoorWay = "bar";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span", DoorWay = "bar", SickWay = "drains", YardWay = "hold", GateWay = "ground", RingWay = "crystal", ScaffoldWay = "decks";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -363,6 +363,140 @@ public sealed partial class FightBot
         if (!r.Open && inside) { bool by = Walk(PlazaDoor.BarAt + new Vector3(0.9f, 0f, 0.5f), 0.4f) || me.DistanceTo(PlazaDoor.BarAt) < 1.8f;   // (a stone soldier can stand on the spot)
             if (by && (DoorWay == "fight" || r.Heaving)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
         Hold(InputActions.Use, false); Cross(new(4.5f, 0f, 6f), 0.8f); return true;
+    }
+
+    bool _scafFought;
+    /// <summary>12/31: the Cult's scaffold (Levels/CultScaffold.cs). decks: cuts both lashings. fight: takes the stairs.</summary>
+    bool ScaffoldWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Works is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); int lv = r.LevelOf(me); float st = CultScaffold.Step; void Tap(string a) => Hold(a, !_held.Contains(a));
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  scaffold {r.Seconds:0}s: level {lv}, up {string.Join(",", r.Standing.Select(f => $"{f.E.Def.Id.Replace("thrall_", "")}{(f.Awake ? "!" : "")}@{f.Level}:{f.E.Health.Current:0}"))}, slid {r.Slid} crushed {r.Crushed}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt, false) && (to - me).Slide(Vector3.Up).Length() < near + 0.15f;
+        var up = r.Standing.Where(f => f.Awake && (f.Level == lv || r.L(f.E).DistanceTo(me) < 4f && Mathf.Abs(r.L(f.E).Y - me.Y) < 1.4f) && f.E.State != AiState.Dead).OrderBy(f => f.E.GlobalPosition.DistanceTo(p.GlobalPosition)).Select(f => f.E).ToList();
+        if (up.Count > 0) { foes = up; Hold(InputActions.Use, false); _scafFought = true; return false; }
+        if (_scafFought) { _scafFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the scaffold"); return true; }
+        bool decks = ScaffoldWay == "decks"; var d0 = r.Decks[0]; var d1 = r.Decks[1];
+        if (lv == 0 && me.Y < 0.4f && r.Standing.FirstOrDefault(f => f.Level == 0) is { } low && !d0.Down) { Walk(r.L(low.E), 3f); Hold(InputActions.Use, false); return true; }
+        if (decks && !d0.Down && me.Y < 0.4f) { if (Walk(d0.Lash + new Vector3(-0.9f, 0f, 0.6f), 0.5f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        Hold(InputActions.Use, false);
+        if (me.Z > -8.8f && me.Y < st - 0.25f)
+        {   // up to the ledge: the slope if the deck is down, else the stair
+            float x = d0.Down ? Mathf.Clamp(me.X, -5f, 7f) : -9f; if (me.Y < 0.4f && Mathf.Abs(me.X - x) > 0.5f && me.Z < 2.5f && !d0.Down && me.X > -7.6f) { Walk(new(me.X, 0f, 3.2f), 0.4f); return true; }
+            if (me.Y < 0.4f && !d0.Down && Mathf.Abs(me.X - x) > 0.5f) { Walk(new(x, 0f, 2.6f), 0.4f); return true; }
+            Walk(new(x, 0f, -10f), 0.4f); return true;
+        }
+        if (me.Y < st + 0.4f && me.Z > -9.2f) { Walk(new(Mathf.Clamp(me.X, -7f, 7f), 0f, -10f), 0.4f); return true; }
+        if (decks && !d1.Down && me.Y < st + 0.4f) { if (Walk(d1.Lash + new Vector3(0.9f, 0f, 0.3f), 0.5f)) Tap(InputActions.Use); return true; }
+        if (d1.Down && me.Z > -12.2f && me.Y < st + 0.5f) { Walk(me.X > -5.6f && me.Z < -10.4f ? new(me.X, 0f, -9.7f) : me.X > -5.6f ? new(-6.4f, 0f, -9.7f) : new(-6.4f, 0f, -12.8f), 0.4f); return true; }   // round the foot of the stair
+        if (!d1.Down && me.Z < -12.2f && me.Y < 2f * st - 0.3f) { Walk(me.X > -6f ? new(-6.4f, 0f, -13f) : new(-6.4f, 0f, -10f), 0.4f); return true; }   // it came down under the second deck
+        if (me.Z > -12.2f && me.Y < 2f * st - 0.3f && !d1.Down)
+        {   // the second stair runs along the ledge
+            if (me.Y < st + 0.3f && me.X > -4.8f && Mathf.Abs(me.Z + 11.2f) > 0.4f || me.Y < st + 0.3f && me.X < -5.4f && Mathf.Abs(me.Z + 11.2f) > 0.3f) { Walk(me.X > -4.8f ? new(-6f, 0f, -9.7f) : new(-6f, 0f, -11.2f), 0.3f); return true; }
+            Walk(new(9f, 0f, -11.2f), 0.4f); return true;
+        }
+        if (Walk(CultScaffold.DoorAt + new Vector3(0f, 0f, 0.6f), 0.7f)) Tap(InputActions.Use); return true;
+    }
+
+    bool _ringFought;
+    /// <summary>12/31: the gallery over the core (Levels/CoreRing.cs). crystal: strikes a cluster as a Hulk comes past, then finishes it, and leaves.
+    /// fight: walks up to them. all: the same as crystal, and then every line is cut. sneak: once round the ring and out.</summary>
+    bool RingWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Gallery is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); void Tap(string a) => Hold(a, !_held.Contains(a)); var up = r.Standing.OrderBy(h => h.E.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  gallery {r.Seconds:0}s: hulks {string.Join(",", up.Select(h => $"{h.E.Health.Current:0}/{h.E.Health.MaxHealth:0}{(h.Awake ? "!" : "")}"))}, feeding {r.Feeding.Count()}, bursts {r.Bursts} hit {r.Hit}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        float A(Vector3 v) => Mathf.Atan2(v.X, v.Z);
+        bool Walk(Vector3 to, float near)
+        {   // round the shaft, not across it
+            float a = A(me), turn = Mathf.Wrap(A(to) - a, -Mathf.Pi, Mathf.Pi); var next = Mathf.Abs(turn) > 0.5f ? CoreRing.Round(a + Mathf.Sign(turn) * 0.4f, 11f) : to;
+            return Go(p, r.W(next), Mathf.Abs(turn) > 0.5f ? 0.3f : near, dt, Mathf.Abs(turn) > 0.5f) && Mathf.Abs(turn) <= 0.5f && (to - me).Slide(Vector3.Up).Length() < near + 0.2f;
+        }
+        if (up.FirstOrDefault(h => h.Awake) is { } hot || RingWay == "fight" && up.Count > 0 && (hot = up[0]) != null) { if (r.L(hot.E).DistanceTo(me) > 5f && !hot.Awake) { Hold(InputActions.Use, false); Walk(r.L(hot.E), 2f); return true; } foes = up.Where(h => h.Awake || h == hot).Select(h => h.E).ToList(); Hold(InputActions.Use, false); _ringFought = true; return false; }
+        if (up.Count == 0) p.ClearCrouch(); if (_ringFought) { _ringFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the gallery"); return true; }
+        if (up.Count > 0 && RingWay != "sneak")
+        {
+            if (up.FirstOrDefault(h => h.E.State == AiState.Stunned) is { } sat) { foes = new() { sat.E }; Hold(InputActions.Use, false); _ringFought = true; return false; }
+            if (r.Crystals.FirstOrDefault(x => x.Hum > 0f && x.At.DistanceTo(me) < 4.4f) is { } loud) { p.ClearCrouch(); Hold(InputActions.Use, false); Walk(CoreRing.Round(A(loud.At) + 0.7f, 9.2f), 0.4f); return true; }
+            // behind the nearest one, and the cluster it is about to pass
+            var h0 = up[0]; var hp0 = r.L(h0.E); float ha = A(hp0); var ahead = r.Crystals.Where(x => !x.Spent && x.Hum <= 0f).OrderBy(x => Mathf.Wrap(A(x.At) - ha, 0f, Mathf.Tau)).FirstOrDefault(); if (ahead == null) { foes = new() { h0.E }; _ringFought = true; return false; }
+            float gap = Mathf.Wrap(A(ahead.At) - ha, 0f, Mathf.Tau) * CoreRing.Path; if (gap < 12f && !p.Movement.IsCrouching) Tap(InputActions.Duck); else Hold(InputActions.Duck, false); if (Walk(CoreRing.Round(A(ahead.At), 8.6f), 1f) && gap < 6.4f) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true;
+        }
+        if (RingWay == "all" && r.Feeding.OrderBy(d => d.At.DistanceTo(me)).FirstOrDefault() is { } door) { if (Walk(door.In, 0.8f) || (door.At - me).Slide(Vector3.Up).Length() < 3f) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        if (r.Seconds < 3f) { Walk(CoreRing.Round(0.7f, 11f), 0.6f); return true; }
+        if (Walk(CoreRing.StairAt + new Vector3(0f, 0f, -0.6f), 0.8f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true;
+    }
+
+    bool _gateFought;
+    /// <summary>12/31: a district gate (Levels/DistrictGate.cs). ground: waits at the post and uses the ground when they are on it. fight: only the sword.</summary>
+    bool GateWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Outer is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); void Tap(string a) => Hold(a, !_held.Contains(a)); var up = r.Standing.OrderBy(f => f.E.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  gate {r.Here} {r.Seconds:0}s: wave {r.Wave}/{r.WaveCount}, gate {r.Gate:0.00}, up {string.Join(",", up.Select(f => $"{f.Kind.Replace("beast_", "")}{(f.Loose ? "!" : "")}@{r.L(f.E).Z:0}:{f.E.Health.Current:0}/{f.E.Health.MaxHealth:0}"))}, used {r.Used}, caught {r.Caught}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt, (to - me).Length() > 3f) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        var on = up.Where(f => DistrictGate.On(r.L(f.E))).ToList(); bool wait = GateWay == "ground" && r.Ready && (r.Here == DistrictGate.Ground.Lake || r.Wave >= 2 || r.Wave < 1) && !up.Any(f => f.Loose && r.L(f.E).DistanceTo(me) < 6f) && !up.Any(f => r.L(f.E).Z > DistrictGate.B + 1f);
+        if (wait)
+        {
+            bool by = Walk(DistrictGate.PostAt, 0.7f); bool now = r.Here == DistrictGate.Ground.Mountains ? up.Any(f => r.L(f.E).Z is > DistrictGate.A - 4f and < DistrictGate.A + 3f) : on.Count > 0 && on.Count >= Mathf.Min(2, up.Count);
+            if (by && now && (r.Here != DistrictGate.Ground.Plains || r.WindOut)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true;
+        }
+        Hold(InputActions.Use, false);
+        var near = up.Where(f => r.L(f.E).Z > DistrictGate.B - 2f || f.Loose || f.E.State == AiState.Stunned).ToList();
+        if (near.Count > 0) { if (r.L(near[0].E).DistanceTo(me) > 6f) { Walk(r.L(near[0].E), 3f); return true; } foes = near.Select(f => f.E).ToList(); _gateFought = true; return false; }
+        if (_gateFought) { _gateFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the gate"); return true; }
+        Walk(new(0f, 0f, 2f), 1.5f); return true;
+    }
+
+    bool _yardFought;
+    /// <summary>12/31: the castle yard (Levels/CastleYard.cs). hold: plants both standards in the ways whose fires sink. trap: lets them in and
+    /// shuts the way behind them. fight: leaves the standards where they stand.</summary>
+    bool YardWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Yard4 is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); void Tap(string a) => Hold(a, !_held.Contains(a));
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  yard {r.Seconds:0}s: rush {r.Rush}, up {r.Standing.Count()} ({r.Standing.Count(f => f.In)} in), wall {r.AtTheWall}, cut {r.CutOff}, thrown {r.Thrown}, held {string.Join("", r.Ways.Select(w => r.Held(w) ? "1" : "0"))}, boss {(r.Boss is { } b && GodotObject.IsInstanceValid(b.E) ? $"{b.E.Health.Current:0}/{b.E.Health.MaxHealth:0}" : "-")}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt, (to - me).Length() > 3f) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        var up = r.Standing.Where(f => f.In).Select(f => f.E).OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        bool trap = YardWay == "trap" && up.Count > 0 && r.CutOff == 0;
+        if (up.Count > 0 && !trap && r.Carried == null) { foes = up; Hold(InputActions.Use, false); _yardFought = true; return false; }
+        if (_yardFought) { _yardFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the yard"); return true; }
+        if (YardWay != "fight")
+        {
+            var want = trap ? r.Ways.Where(w => r.Standing.Any(f => f.In && f.By == w)).ToList() : r.Ways.Where(w => w.Warn > 0f && (YardWay == "hold" || r.Rush > 0)).ToList();
+            if (r.Boss != null || r.Rush >= 3) want.Clear();
+            want = want.Where(w => !r.Standards.Any(s => s.Holds == w)).OrderBy(w => w.At.DistanceTo(me)).ToList();
+            if (r.Carried != null) { if (want.Count == 0) { Tap(InputActions.Use); return true; } if (Walk(want[0].In, 0.8f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+            if (want.Count > 0 && r.Standards.Where(s => s.Holds == null || s.Holds.Warn <= 0f && !r.Standing.Any(f => f.By == s.Holds && !f.In)).OrderBy(s => s.At.DistanceTo(me)).FirstOrDefault() is { } take) { if (Walk(take.At, 1.2f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        }
+        Hold(InputActions.Use, false); if (r.Rush >= 3) { Walk(r.Open.In - r.Open.Out * 2f, 1f); return true; }
+        Walk(new(0f, 0f, 1f), 1.5f); return true;
+    }
+
+    bool _sickFought;
+    /// <summary>12/31: the infected street (Levels/InfectedStreet.cs). drains: shuts the three covers, then fights what stays. lines: walks up to
+    /// each Warden with people behind him. duel: straight to Hessa. In the Clear answer every way but duel knocks at the doors and lights the street.</summary>
+    bool SickWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Sick is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); void Tap(string a) => Hold(a, !_held.Contains(a)); bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && !e.Health.IsDead;
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  street {r.Seconds:0}s: shut {r.ShutCount}, inside {r.Inside}, lost {r.Lost}, freed {r.Freed}, lines {string.Join(",", r.Lines.Select(l => l.S + (l.LeadLoose ? "!" : "")))}, foes {r.Foes.Count()}, duel {r.Duel}, hessa {(Alive(r.Hessa) ? $"{r.Hessa.Health.Current:0}/{r.Hessa.Health.MaxHealth:0}" : "-")}, calls {(Alive(r.Hessa) ? r.Hessa.Calls : 0)}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt, (to - me).Length() > 3f) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        var up = r.Foes.Where(e => !e.FrozenByDirector).OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        if (r.Duel && up.Count(e => e != r.Hessa) == 0 && r.Drains.FirstOrDefault(d => d.Open) is { } odd && Alive(r.Hessa) && r.Hessa.WavesLeft != 0 && !r.Hessa.Talking && SickWay != "duel") { if (Walk(odd.At, 1.3f)) Tap(InputActions.Use); return true; }
+        if (up.Count > 0 && (r.Duel || r.L(up[0]).DistanceTo(me) < 7f)) { foes = up; Hold(InputActions.Use, false); _sickFought = true; return false; }
+        if (_sickFought) { _sickFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the street"); return true; }
+        if (SickWay != "duel" && r.How == InfectedStreet.Stance.Clear && !r.Burning)
+        {
+            if (r.Houses.Where(h => h.People > 0).OrderBy(h => h.Door.DistanceTo(me)).FirstOrDefault() is { } ho) { if (Walk(ho.Step, 0.8f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+            if (r.CanLight) { if (Walk(InfectedStreet.BasketAt + new Vector3(1.4f, 0f, 0f), 0.4f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        }
+        if (SickWay == "drains" && r.Drains.Where(d => d.Open).OrderBy(d => d.At.DistanceTo(me)).FirstOrDefault() is { } dr) { if (Walk(dr.At + new Vector3(-Mathf.Sign(dr.At.X) * 1.2f, 0f, 0f), 0.5f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        Hold(InputActions.Use, false);
+        if (SickWay != "duel" && r.Leading.Where(l => !l.LeadLoose).OrderByDescending(l => l.S == InfectedStreet.Do.March).ThenBy(l => r.L(l.Lead).DistanceTo(me)).FirstOrDefault() is { } line) { Walk(r.L(line.Lead) + new Vector3(0f, 0f, -2f), 0.6f); return true; }
+        if (Alive(r.Hessa) && !r.Duel) { Walk(InfectedStreet.HessaAt, 4f); return true; }
+        if (up.Count > 0) { Walk(r.L(up[0]), 3f); return true; }
+        return true;
     }
 
     /// <summary>12/31: the night at the monastery (Levels/Monastery.cs). lamps: dark but for one, bar the door, then the ice. fire: the

@@ -205,6 +205,7 @@
    "start": "A number is scratched into every bell, and it is dropping. The Rabbit Folk heard it first.",
    "done": "The Counter has started. They stopped talking to me about it.",
    "extra": [
+      { "if": "yard.standards", "text": "Both standards were still up when it went quiet. The Flame noticed that before I did." },
     {
      "if": "clock.on",
      "text": "They told me what they were singing. I wish they hadn't."
@@ -217,6 +218,8 @@
    "start": "Each district is in one state: open, shut or lost. I can't hold them all.",
    "done": "The first wall is up. I'll know what it cost when I see who's behind it.",
    "extra": [
+      { "if": "district.gate_held", "text": "The gate held. People slept behind it." },
+      { "if": "district.gate_lost", "text": "The gate went. I was standing next to it." },
     {
      "if": "ws.shield_first=poor",
      "text": "I shielded the poorest district. They had nothing else."
@@ -236,7 +239,9 @@
    "goal": "Find every living priest before the end.",
    "start": "Six names on the Guard's board, some crossed out. Each is found a different way.",
    "done": "I know where they are. I know how long I have.",
-   "extra": []
+   "extra": [
+      { "if": "hunt.unseen", "text": "I went round the gallery once and came out again. The lines are still burning." }
+    ]
   },
   "q_main_sc_4_04": {
    "title": "Unknown pressure",
@@ -244,6 +249,8 @@
    "start": "It spreads from the core, house to house. Somebody has drawn a small sheaf on the wall.",
    "done": "The street is quiet. I did what I thought best.",
    "extra": [
+      { "if": "street.all", "text": "Nobody from that street walked into the core." },
+      { "if": "hessa.unanswered", "text": "Hessa blew her horn and nothing climbed out. She came down to me anyway." },
     {
      "if": "ws.infected=cleansed",
      "text": "It took all night. By dawn the street was grey and quiet and alive."

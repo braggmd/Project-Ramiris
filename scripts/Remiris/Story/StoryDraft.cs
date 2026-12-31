@@ -372,6 +372,81 @@ public static class StoryDraft
     public const string CartGhost = "By the time they've found the wheel, you're two streets away with the pin in your pocket. That grate will stay shut.";
     public const string CartWon = "The cart stands in the middle of the road with nobody left to pull it. That grate will stay shut.";
     public const string CartReached = "The crates go down through the grate one after the other, and the men scatter. You know which street it was. That's all you have.";
+    // 12/31: the Cult's scaffold (Levels/CultScaffold.cs)
+    public const string ScafGoal = "Climb to the door at the top of the scaffold";
+    public const string ScafCut = "Cut the lashing", ScafOpen = "Open the door", ScafHeels = "They're too close to turn your back on";
+    public const string ScafBegin = "Black iron and timber climb one side of a wall that has no seam in it. All of it hangs on rope.";
+    public const string ScafFell = "The lashing parts. One edge of the deck comes down like a lid, and everything on it comes down too.";
+    public const string ScafFellEmpty = "The lashing parts and one edge of the deck comes down with a crash. What's left is a slope.";
+    public const string ScafNames = "Names are cut into the stone here, one under another. Somebody kept count of who had come to work on the door.";
+    public const string ScafDoor = "There are tool marks all over the door. It opens for you like any other.";
+
+    // 12/31: the gallery over the core (Levels/CoreRing.cs)
+    public const string CRingGoal = "Cut the priests' lines, or leave them burning · {0} still feeding the core", CRingGoalHulks = "Deal with the Hulks, or slip out", CRingGoalLeave = "Go back up the stair";
+    public const string CRingUseLine = "Cut {0}'s line", CRingUseCrystal = "Strike the crystal", CRingLeave = "Go back up", CRingLeaveSome = "Go back up and leave {0} of them burning";
+    public const string CRingBegin = "Green light runs out from under the doors, over the rail, and down. Behind each lit door somebody is praying out loud.";
+    public const string CRingEmpty = "Five doors, all of them dark. Only the Hulks still walk round the shaft, the way somebody told them to.";
+    public const string CRingBack = "The gallery is quiet. The doors that were lit are lit still.";
+    public const string CRingSeen = "The Hulk stops in the middle of a step. It has seen you.", CRingBurst = "The crystal goes off like a dropped window, and the Hulk sits down hard.";
+    public const string CRingCutHulks = "The line snaps and the praying stops. All round the ring heavy feet turn and come your way.", CRingCut = "The line snaps. Behind the door the praying stops, and a bolt slides back.";
+    public const string CRingDown = "One line fewer. The light in the shaft has sunk a little.", CRingLast = "The last line is out. Down in the shaft something draws a breath, and doesn't get as much of it as it wanted.";
+
+    // 12/31: the district gates (Levels/DistrictGate.cs)
+    public const string DGateGoal = "Keep the beasts off the gate · {0} in the hundred left of it", DGateGoalLost = "The gate is gone. Finish it";
+    public const string DGateLake = "The lake has come up over the planks. Above them hangs the lamp cable that feeds the whole shore, and it is live.";
+    public const string DGateMountains = "Nobody at this gate speaks above a whisper. All winter's snow is sitting on the shelf over the pass.";
+    public const string DGatePlains = "It hasn't rained on this side for a month. A red flag cracks over the dry grass, and every so often it swings round.";
+    public const string DGateRiver = "The bridge to this gate hangs on two ropes. Somebody has tied both of them to one iron pin.";
+    public const string DGateCome = "They come up the lane with their heads down. They want the gate and nothing else.", DGateLast = "The last of them come together.";
+    public const string DGatePaviser = "A great shield fills the pass, and behind it somebody is walking.", DGateHerald = "Down the lane a horn sounds. Whatever drove the herd here has come to see why it stopped.", DGateHulk = "The planks groan. The thing on them has a claw as long as a door.";
+    public const string DGateUseLake = "Let the cable down", DGateUseMountains = "Strike the gong", DGateUsePlains = "Kick the fire into the grass", DGateUseRiver = "Pull the pin", DGateWinding = "The winch is still winding the cable up";
+    public const string DGateCable = "The cable comes down, and the wet planks turn white from edge to edge.";
+    public const string DGateGong = "The sound goes up the pass and stays there. Then the whole shelf lets go.";
+    public const string DGateFire = "The wind takes it down the lane with a roar.", DGateFireHome = "The wind is wrong. The fire runs across the grass and up against the gate.";
+    public const string DGateRopes = "Both ropes go at once. The bridge folds in the middle and drops into the river.";
+    public const string DGateWindTurns = "The flag swings round. The wind has changed.";
+    public const string DGateHit = "The gate jumps on its hinges.", DGateBroke = "The gate goes over backward. Behind it people run, and the beasts turn round to look at you.";
+    public const string DGateHeld = "The gate held. Somebody on the wall starts to laugh and can't stop.", DGateLost = "The lane is quiet. Behind the broken gate the lamps go out, one street after another.";
+
+    // 12/31: the first bell in the castle yard (Levels/CastleYard.cs)
+    public const string YardGoal = "Hold the castle yard with the Flame", YardGoalWarden = "Bring down the Warden";
+    public const string YardTake = "Take up the standard", YardPlant = "Plant the standard", YardPlantWay = "Plant it here and hold this way";
+    public const string YardBegin = "The Flame wait in the open yard, three to a standard. The singing comes up through the stones, and the fires lean away from it.";
+    public const string YardFirst = "Somewhere under the city a bell counts one. At the gate the fires sink and go green.";
+    public const string YardNext = "The bell counts again, and more of the fires go green.", YardLast = "The bell again. The Rabbit Folk said it would get faster.";
+    public const string YardHeld = "Three knights step into the gap and lock their shoulders. Nothing small is coming through that.";
+    public const string YardShut = "The hunters pull up short. They came for a yard full of people, and there is a wall of lit plate in the way.";
+    public const string YardRound = "They give up on the shut way and run off along the wall outside. Somewhere else the fires are sinking.";
+    public const string YardCutOff = "The way they came in by is shut behind them. The hunters stop and turn to look for it.";
+    public const string YardWarden = "The bell doesn't stop this time. A Warden is coming in by the way that nobody holds.";
+    public const string YardThrown = "He takes the standard by the pole and throws it down, and the knights go down with it.";
+    public const string YardEnd = "The ringing stops. Dame Ysra Vale counts her people, gets to the same number twice, and lets her breath go.";
+    public const string YardEndShut = "The ringing stops. Not one hunter set foot in the yard. Dame Ysra Vale looks at the clean stones and says nothing for a while.";
+
+    // 12/31: the infected street (Levels/InfectedStreet.cs)
+    public const string SickGoal = "Shut the drains and stop the lines · {0} of {1} drains shut", SickGoalClear = "Get everybody out, then light the street · {0} still inside", SickGoalHessa = "Hessa, the Widow", SickGoalLast = "Stop the last line";
+    public const string SickCover = "Push the cover over the drain", SickKnock = "Knock, and tell them to run", SickLight = "Light the street", SickNotYet = "There are still people in the houses";
+    public const string SickBegin = "Light shows behind the shutters. Between the houses a Warden is walking to somebody's door.";
+    public const string SickBeginClear = "Light shows behind the shutters. A fire basket burns at the canal end, and the pitch is already down.";
+    public const string SickBeginBurn = "The street is burning from end to end. Hessa stands by the core and watches it.";
+    public const string SickOut = "The door opens before he knocks twice. They come out in their nightclothes and walk behind him, one after another, toward the core.";
+    public const string SickStood = "He stops in front of you, and the line stops with him. Behind him people wake up and run.";
+    public const string SickBroke = "The Warden turns round. The people behind him blink at the street, and then they run.";
+    public const string SickLost = "They walk into the grey without slowing down, and they don't come out of it.";
+    public const string SickShut = "The stone grinds across and drops into place. The grey along the gutter starts to dry.";
+    public const string SickHeard = "The stone grinds across the drain, and heads come up all along the street.";
+    public const string SickIced = "The drain chokes on ice without a sound. It won't hold for long.";
+    public const string SickNoPull = "Nothing pulls at the doors any more. The hunters sniff at the dry gutter and slip away over the roofs. The Warden stays.";
+    public const string SickEmpty = "The last light goes out behind the last shutter. The houses are empty.";
+    public const string SickLit = "The pitch takes. Fire runs down both gutters toward the core.", SickBurnt = "The fire has reached the last drain. Nothing is coming up through that.";
+    public const string SickChild = "A child sits on a doorstep with both hands on their knees. The line has gone right past, and nobody reached for them.";
+    public const string SickHorn = "Something climbs out of every open drain.", SickNobody = "The horn goes out over the roofs. Nobody comes.";
+    public const string SickHessaDown = "The horn lies where she dropped it, and grey stone closes over her hand.";
+    public const string SickEnd = "It takes the rest of the night. By dawn the street is grey and quiet and alive.";
+    public const string SickEndNone = "It takes the rest of the night. By dawn the street is clean, and every door in it stands open.";
+    public const string SickEndClear = "The last family is over the canal when the last roof falls in.";
+    public const string SickEndBurn = "It was quick. The infection stopped at the firebreak. So did everything else.";
+
     // 12/31: the plaza door (Levels/PlazaDoor.cs)
     public const string DoorGoal = "Hold the plaza door and break Wade's line", DoorGoalWade = "Walk out to Wade", DoorGoalDuel = "Wade Merrick";
     public const string DoorPull = "Pull the bar", DoorBeat = "Beat the drum";
