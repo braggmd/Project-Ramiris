@@ -32,7 +32,7 @@ public partial class SideStreets
     public static bool DayHeld;
     static readonly Dictionary<string, (List<Vector3> way, float len)> _dayWays = new(); static readonly Dictionary<(string id, int carts), List<Trip>> _days = new();
     /// <summary>Works out everybody's ways while the city loads, so nobody pays for them on the street.</summary>
-    static void PlanDays() { if (!DayOff) foreach (var h in HomeDefs) for (int stage = 0; stage < 4; stage++) DayOf(h.Id, stage); }
+    static void PlanDays() { if (!DayOff) foreach (var h in HomeDefs.Concat(Families_.Select(f => f.Def))) for (int stage = 0; stage < 4; stage++) DayOf(h.Id, stage); }
 
     // ------------------------------------------------------------------ the way to the square
     /// <summary>The small square somebody goes to: the nearest one of their own district by the lanes.</summary>
@@ -41,7 +41,7 @@ public partial class SideStreets
     static (Spot Square, List<Vector2> Way) RouteOf(string id)
     {
         if (_routes.TryGetValue(id, out var known)) return known;
-        var def = HomeDefs.First(h => h.Id == id); var house = Houses[def.House]; var door = OpenFrame(house) * new Vector3(1.35f, 0f, 5.75f); var (lane, seg, at) = NearestLane(new(door.X, door.Z));
+        var def = DefOf(id); var house = Houses[def.House]; var door = OpenFrame(house) * new Vector3(1.35f, 0f, 5.75f); var (lane, seg, at) = NearestLane(new(door.X, door.Z));
         // the lanes as a net: points that lie together are one crossing
         var pts = new List<Vector2>(); var next = new List<List<int>>(); int Id(Vector2 p) { int i = pts.FindIndex(q => q.DistanceTo(p) < 0.6f); if (i < 0) { i = pts.Count; pts.Add(p); next.Add(new()); } return i; }
         foreach (var l in Lanes) for (int i = 0; i + 1 < l.Points.Count; i++) { int a = Id(l.Points[i]), b = Id(l.Points[i + 1]); next[a].Add(b); next[b].Add(a); }
@@ -49,7 +49,8 @@ public partial class SideStreets
         foreach (int e in new[] { Id(lane.Points[seg]), Id(lane.Points[seg + 1]) }) { float d = pts[e].DistanceTo(at); if (d < far[e]) { far[e] = d; open.Enqueue(e, d); } }
         while (open.TryDequeue(out int u, out float du)) { if (du > far[u]) continue; foreach (int v in next[u]) { float d = du + pts[u].DistanceTo(pts[v]); if (d < far[v]) { far[v] = d; from[v] = u; open.Enqueue(v, d); } } }
         (Spot, List<Vector2>) best = (null, null); float near = float.MaxValue;
-        foreach (var q in Squares.Where(q => q.District == house.District)) for (int i = 0; i < pts.Count; i++)
+        var one = Tales.FirstOrDefault(t => t.Fam == id) is { } tale ? RouteOf(tale.Lane).Square : null;   // whoever has a story with a neighbour goes where that neighbour goes
+        foreach (var q in Squares.Where(q => one != null ? q == one : q.District == house.District)) for (int i = 0; i < pts.Count; i++)
             {
                 if (far[i] >= near || pts[i].DistanceTo(new(q.X, q.Z)) > SquareR + 1f) continue;
                 near = far[i]; var way = new List<Vector2>(); for (int u = i; u >= 0; u = from[u]) way.Add(pts[u]); way.Add(at); way.Reverse(); best = (q, way);
@@ -61,7 +62,7 @@ public partial class SideStreets
     /// <summary>From the door to the middle of the square (cart -1), its food cart (0) or its counter (1), in city metres.</summary>
     public static List<Vector3> WayToSquare(string id, int cart)
     {
-        var (q, lane) = RouteOf(id); if (q == null) return new(); var def = HomeDefs.First(h => h.Id == id); var house = Houses[def.House]; var mid = new Vector2(q.X, q.Z);
+        var (q, lane) = RouteOf(id); if (q == null) return new(); var def = DefOf(id); var house = Houses[def.House]; var mid = new Vector2(q.X, q.Z);
         var way = new List<Vector3> { OpenFrame(house) * new Vector3(1.35f, Floor, house.District == "lumen_ring" ? 6.7f : 5.75f) }; var last = lane[0];
         for (int i = 0; i < lane.Count; i++)
         {
@@ -71,9 +72,9 @@ public partial class SideStreets
             last = p;
         }
         // round the middle, never through it; two neighbours stand side by side
-        float side = HomeDefs.Where(h => Houses[h.House].District == house.District).TakeWhile(h => h.Id != id).Count() % 2 == 0 ? -1f : 1f, a = (last - mid).Angle(), to = cart < 0 ? a + side * 0.5f : CartAngle(q, cart) + side * 0.11f;
+        var fam = FamilyBy(id); float side = fam != null ? FamilySide(fam) : HomeDefs.Where(h => Houses[h.House].District == house.District).TakeWhile(h => h.Id != id).Count() % 2 == 0 ? -1f : 1f, a = (last - mid).Angle(), to = cart < 0 ? a + side * (fam != null ? 0.95f : 0.5f) : CartAngle(q, cart) + side * (fam != null ? 0.28f : 0.11f);
         way.Add(OnRim(q, a, SquareR * 0.95f) with { Y = 0.23f }); way.AddRange(Round(q, a, to));
-        way.Add(OnRim(q, to, cart < 0 ? MiddleOf(q.Kind) + 0.6f : CartR - 1.15f) with { Y = 0.23f }); return way;
+        way.Add(OnRim(q, to, cart < 0 ? MiddleOf(q.Kind) + (fam != null ? 1.5f : 0.6f) : CartR - 1.15f) with { Y = 0.23f }); return way;
     }
 
     static IEnumerable<Vector3> Round(Spot q, float a, float to)
@@ -105,6 +106,11 @@ public partial class SideStreets
             var (way, len) = DayWay(id, cart); var t = new Trip(kind, there, Constants.LaneTripStay, way, len);
             if (t.From >= Wake + 0.3f && t.To <= Constants.SitFrom - 0.05f && (day.Count == 0 || t.From >= day[^1].To + 0.1f)) day.Add(t);
         }
+        if (FamilyBy(id) is { } fam)
+        {   // 12/31: the first family of a district comes for its dinner, the second for water and, once there is one, the counter
+            if (fam.Stage == 1 || DayWay(id, -1).len > Constants.LaneTripFar) { if (carts >= 1) Add("noon", Constants.LaneTripNoon, 0); return day; }
+            Add("morning", Constants.LaneTripMorning, -1); if (carts >= 2) Add("trade", Constants.LaneTripTrade, 1); return day;
+        }
         bool distant = DayWay(id, -1).len > Constants.LaneTripFar;   // a long way off: one walk a day, at noon
         if (!distant) Add("morning", Constants.LaneTripMorning, -1);
         if (carts >= 1) Add("noon", Constants.LaneTripNoon, 0); else if (distant) Add("morning", Constants.LaneTripNoon, -1);
@@ -115,9 +121,9 @@ public partial class SideStreets
     /// <summary>What somebody is out for now, or null: they are at home.</summary>
     public static Trip TripOf(string id)
     {
-        if (DayOff || DayHeld || Off || Wet || Errand is { } e && (e.Giver == id || e.To == id)) return null;
+        if (DayOff || DayHeld || Off || Wet || Errand is { } e && (e.Giver == id || e.To == id)) return null; var def = DefOf(id); if (FamilyBy(id) != null && (Empty(def.House) || MovingIn(def.House))) return null;
         float h = CityClock.Hour; if (h < Wake || h > Constants.SitFrom) return null;
-        foreach (var t in DayOf(id, CityWorks.DistrictStage(Houses[HomeDefs.First(x => x.Id == id).House].District))) if (h >= t.From && h < t.To) return t;
+        foreach (var t in DayOf(id, CityWorks.DistrictStage(Houses[def.House].District))) if (h >= t.From && h < t.To) return t;
         return null;
     }
 
@@ -125,7 +131,8 @@ public partial class SideStreets
     /// <summary>Somebody out on a walk of the day: a lane neighbour, or somebody from a rebuilt block (SideStreetsBlockDay.cs).</summary>
     public class Stroller
     {
-        public Node3D Body, Thing; public Vector3 Pos; public Trip Out; public float Along, Hold, WalkT; public string Has = ""; public bool Walking; public int Said;
+        public Node3D Body, Thing; public Vector3 Pos; public Trip Out; public float Along, Hold, WalkT; public string Has = ""; public bool Walking; public int Said; public Stroller With; public float Call;   // Call: seconds left of calling out to somebody; With: who they are talking to
+       
         public string Job = "", District = "", Label = ""; public int Seed; public Spot Square;
     }
 
@@ -161,7 +168,7 @@ public partial class SideStreets
         if (r.Hold <= 0f) r.Along = Mathf.MoveToward(r.Along, goal, Constants.LaneFolkWalk * d * (!same ? 1.7f : behind > 3f ? 1.4f : 1f));
         bool walks = Mathf.Abs(r.Along - was) > 0.0005f; r.WalkT = walks ? 0.35f : Mathf.Max(0f, r.WalkT - d); r.Walking = r.WalkT > 0f;   // the clock steps by the minute: no stop between two of them
         r.Pos = AtLength(r.Out.Way, r.Along, out var ahead); r.Body.Position = r.Pos; r.Body.Visible = true; bool there = r.Along >= r.Out.Length - 0.05f, talks = r.Hold > 0f || !r.Walking && Flat(r.Pos, me) < 3f;
-        Turn(r.Body, talks ? me - r.Pos : r.Along < was ? -ahead : ahead, d * 6f); Show(r.Body, r.Walking ? "walk" : there && !talks && r.Out.Kind == "morning" && Carried(r) == "bucket" ? "work" : "idle");
+        Turn(r.Body, talks ? (r.With?.Pos ?? me) - r.Pos : r.Along < was ? -ahead : ahead, d * 6f); r.Call = Mathf.Max(0f, r.Call - d); Show(r.Body, r.Walking ? "walk" : r.Call > 0f ? "shout" : there && !talks && r.Out.Kind == "morning" && Carried(r) == "bucket" ? "work" : "idle");
         Carry(r, Carried(r), same && plan.Back(hour) || !same && r.Along < r.Out.Length * 0.99f);
         if (!same && r.Along <= 0.01f) { r.Out = null; return false; }
         return true;
@@ -181,10 +188,11 @@ public partial class SideStreets
     /// <summary>The next thing somebody says: about where they are going, else about the state of their street first, else one of their own lines.</summary>
     string LineOf(Resident r)
     {
+        if (TaleWord(r) is { Length: > 0 } word) return word;
         int n = r.Said++; if (r.Out != null && n % 2 == 0 && r.Def.Day.TryGetValue(r.Out.Kind, out var go)) return go;
         int stage = CityWorks.DistrictStage(r.House.District); if (r.Fam is { } fam) return MovingIn(r.Def.House) && n == 0 ? fam.Moving : fam.Lines[Mathf.Max(0, n - (MovingIn(r.Def.House) ? 1 : 0)) % fam.Lines.Length];
         string street = stage == 0 ? "before" : stage >= 3 ? "full" : ""; var own = r.Def.Lines.ToList(); if (street.Length > 0 && r.Def.Day.TryGetValue(street, out var s)) own.Insert(0, s);
         return own[(r.Out != null ? n / 2 : n) % own.Count];
     }
-    Resident OutNear(Vector3 me) => Residents.FirstOrDefault(r => r.Out != null && Flat(Door(r), me) < 2.2f);
+    Resident OutNear(Vector3 me) => Lived_.FirstOrDefault(r => r.Out != null && Flat(Door(r), me) < 2.2f);
 }

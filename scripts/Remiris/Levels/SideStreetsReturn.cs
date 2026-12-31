@@ -31,7 +31,7 @@ public partial class SideStreets
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(ReturnPath)); var r = doc.RootElement; static string[] L(JsonElement e) => e.ValueKind == JsonValueKind.Array ? e.EnumerateArray().Select(x => x.GetString()).ToArray() : new[] { e.GetString() };
         _emptyShare = r.GetProperty("empty").EnumerateArray().Select(x => x.GetSingle()).ToArray(); _stagePrice = r.GetProperty("price").EnumerateArray().Select(x => x.GetSingle()).ToArray();
         foreach (var s in r.GetProperty("says").EnumerateObject()) _backSays[s.Name] = L(s.Value); MovingLines = L(r.GetProperty("moving")); StepLines = L(r.GetProperty("step"));
-        LoadFamilies(r, errs);
+        LoadFamilies(r, errs); errs.AddRange(LoadTales());
         if (_emptyShare.Length != 4 || _stagePrice.Length != 4 || _backSays.GetValueOrDefault("price")?.Length != 4) errs.Add("lane return: four shares, prices and price lines, one a stage");
         for (int i = 1; i < 4 && errs.Count == 0; i++) if (_emptyShare[i] > _emptyShare[i - 1] || _stagePrice[i] > _stagePrice[i - 1]) errs.Add("lane return: a fuller district never has more empty houses or dearer goods");
         return errs;
@@ -82,7 +82,7 @@ public partial class SideStreets
     void ReturnTick(float d, Vector3 me)
     {
         if (ReturnOff || (_returnT -= d) > 0f) return; _returnT = 0.5f; LoadReturn(); LoadNight();
-        int key = 0; foreach (string q in _districtsHere ??= Houses.Select(h => h.District).Distinct().ToArray()) key = key * 4 + ReachedStage(q);
+        DoorsTick(); int key = 0; foreach (string q in _districtsHere ??= Houses.Select(h => h.District).Distinct().ToArray()) key = key * 4 + ReachedStage(q);
         if (key != _nailedKey)
         {   // planks over the doors of the empty ones, all of them one draw
             _nailedKey = key;

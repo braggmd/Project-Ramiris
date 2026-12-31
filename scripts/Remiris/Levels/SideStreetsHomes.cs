@@ -86,7 +86,7 @@ public partial class SideStreets
         var m = piece(at.Origin); m.Lit = LightsOf(no); m.Frame(at, () => BlockLook.House(m, s, seed, tall, open: true)); m.Lit = null;
         var f = new Node3D { Name = "LaneHome_" + def.Id }; AddChild(f); f.Transform = at;
         var home = DistrictBlock.RaiseHome(f, s, tall, 70f); home.Leaf.AddToGroup("no_batch");
-        (kin == null ? Residents : Kin).Add(new Resident { Fam = kin, Def = def, House = h, Home = home, Style = s, Frame = at, Job = def.Job, District = h.District, Seed = def.Seed, Label = "Resident_" + def.Id, Square = kin == null ? SquareOf(def.Id) : null }); return true;
+        (kin == null ? Residents : Kin).Add(new Resident { Fam = kin, Def = def, House = h, Home = home, Style = s, Frame = at, Job = def.Job, District = h.District, Seed = def.Seed, Label = "Resident_" + def.Id, Square = SquareOf(def.Id) }); return true;
     }
 
     // ------------------------------------------------------------------ the people
@@ -141,7 +141,7 @@ public partial class SideStreets
         _me = me;
         foreach (var r in Lived_)
         {
-            if (r.Fam == null && DayTick(r, d, me)) { DistrictBlock.SwingDoor(r.Home, false, d); continue; }
+            if (DayTick(r, d, me)) { if (r.Fam != null) OtherTick(r, Flat(r.Frame.Origin, me) < Constants.LaneFolkSee, me, d); DistrictBlock.SwingDoor(r.Home, false, d); continue; }
             float far = Flat(r.Frame.Origin, me); bool near = far < Constants.LaneFolkSee, awake = near && Awake(r), inside = near && Within(r, me);
             bool show = near && awake; if (show && r.Body == null)
             {
@@ -166,7 +166,7 @@ public partial class SideStreets
             }
             bool down = r.At == "table" && r.Way.Count == 0; r.Sit = Mathf.MoveToward(r.Sit, down ? 1f : 0f, d * 1.8f);   // 12/31: they sit at their table
             r.Body.Position = r.Pos.Lerp(r.Frame * OwnStool, r.Sit); if (r.Sit > 0.1f) { Turn(r.Body, FaceAt(r, "table"), 99f); Show(r.Body, Sitters.Any(s => s.State == "visit" && s.Pair.Lane == r.Def.Id) ? "sit_talk" : "sit_eat"); continue; }
-            Show(r.Body, r.Walking ? "walk" : r.At == "bench" && Flat(r.Pos, me) > 3.6f ? "work" : "idle");
+            r.Call = Mathf.Max(0f, r.Call - d); Show(r.Body, r.Walking ? "walk" : r.Call > 0f ? "shout" : r.At == "bench" && Flat(r.Pos, me) > 3.6f ? "work" : "idle");
         }
         JobTick(d, me);
     }
@@ -179,7 +179,7 @@ public partial class SideStreets
     static string TableKey(string id) => "lanes.table." + id;
     public bool CanShare(Resident r) => Helped(r) && r.At == "table" && r.Way.Count == 0 && WorldState.GetInt(TableKey(r.Def.Id), 0) != CityClock.Day;
     Resident TableBy(Vector3 me) => HomeWith(me) is { Body.Visible: true } r && CanShare(r) && Flat(r.Frame * BlockLook.HomeTable, me) < Constants.HomeTableReach ? r : null;
-    Resident ResidentNear(Vector3 me) => Lived_.Where(r => r.Body is { Visible: true } && Flat(r.Pos, me) < Constants.BlockUseReach && Mathf.Abs(me.Y - r.Pos.Y) < 2f).MinBy(r => Flat(r.Pos, me));
+    Resident ResidentNear(Vector3 me) => Lived_.Where(r => r.With == null && r.Body is { Visible: true } && Flat(r.Pos, me) < Constants.BlockUseReach && Mathf.Abs(me.Y - r.Pos.Y) < 2f).MinBy(r => Flat(r.Pos, me));
     Resident SleeperNear(Vector3 me) => Lived_.FirstOrDefault(r => Flat(Door(r), me) < 2.2f && !Awake(r));
 
     string HomePrompt(Vector3 me)
@@ -199,7 +199,7 @@ public partial class SideStreets
     {
         if (JobUse(me)) return true;
         if (GoerFirst(me) is { } g) { g.Hold = 6f; Tell($"{g.First}: {LineOf(g)}"); return true; }
-        if (OtherNear(me) is { } o) { Tell($"{o.Fam.With.First}: {o.Fam.With.Lines[1 + o.OtherSaid++ % (o.Fam.With.Lines.Length - 1)]}"); return true; }
+        if (OtherNear(me) is { } o) { Tell($"{o.Fam.With.First}: {(o.OtherSaid % 3 == 1 ? HintOf(o) : null) ?? o.Fam.With.Lines[1 + o.OtherSaid++ % (o.Fam.With.Lines.Length - 1)]}"); return true; }
         var r = ResidentNear(me);
         if (r != null && TalkFor(r) is { Length: > 0 } talk) { _kit.Talk.Start(talk); _talkId = _kit.Talk.Running ? talk : ""; _talkJob = Errand ?? OfferOf(r); return true; }
         if (TableBy(me) is { } t && Player is { } pl)

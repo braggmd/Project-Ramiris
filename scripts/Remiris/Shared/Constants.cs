@@ -2278,6 +2278,8 @@ public static class Constants
     public const float SeatHigh = 0.48f;                 // m: a bench on a square, a stool at a table
     public const float SitFrom = 16.5f, SitTo = 18.4f, VisitFrom = 19f, VisitTo = 21f, SitReach = 2.6f;   // PROTOTYPE hours people share a bench on a small square and a friend's table, and how near the player joins in (m)
     public const float LaneTripMorning = 8.9f, LaneTripNoon = 12.2f, LaneTripTrade = 15f, LaneTripStay = 0.5f, LaneTripFar = 110f, BlockTripLead = 0.2f, ReturnFrom = 8.5f, ReturnTo = 18f;   // PROTOTYPE hours a lane neighbour gets to their square, how long they stay, and from how many metres off they go once a day
+    public const float TaleHear = 7f, TaleLose = 12f, TaleLineBase = 1.7f, TaleLineLetter = 0.045f, LaneGreetGap = 25f;  // PROTOTYPE m a story on the square is heard and lost at, s a line stays plus s a letter, s between two who call out
+    public const int ViewDeeds = 2, ViewRound = 2, ViewGlad = 4, LaneTreatDays = 3, LaneTreatGlad = 3;  // PROTOTYPE the district's opinion that wins over whoever looks at the player, points to come round and to be glad (SideStreetsTales.cs), days between two paid dinners, how many must be glad
     public const int FamilySettles = 3;                 // PROTOTYPE days until a family that came back has its room in order
     public const int SitMinutes = 20, FriendGrowth = 1;   // PROTOTYPE minutes a talk on the bench takes, and what a friend adds to somebody's work each dawn
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes

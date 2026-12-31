@@ -67,7 +67,7 @@ public partial class CoreLoopTest
         Check(cook != null && trader != null, "lanelife a lived-in district's square has its cook and its trader", $"{ss.StageOf(sq.Id)}", T);
         if (cook != null)
         {
-            Go(SideStreets.CartAt(sq, 0) + (new Vector3(sq.X, 0f, sq.Z) - SideStreets.CartAt(sq, 0)).Normalized() * 1.2f); P.Health.Heal(9999f); P.Health.Damage(P.Health.MaxHealth * 0.6f); Purse.Earn(50, "test"); Run(0.2f); float hp = P.Health.Current; int purse = Purse.Marks; string offer = ss.LifePrompt; bool bought = ss.Use(P.GlobalPosition); float hp2 = P.Health.Current; int paid = purse - Purse.Marks; ss.Use(P.GlobalPosition);
+            Go(SideStreets.CartAt(sq, 0) + (new Vector3(sq.X, 0f, sq.Z) - SideStreets.CartAt(sq, 0)).Normalized() * 1.2f); P.Health.Heal(9999f); P.Health.Damage(P.Health.MaxHealth * 0.6f); Purse.Earn(50, "test"); WorldState.Set("lanes.treat.warrenrow", CityClock.Day); Run(0.2f); float hp = P.Health.Current; int purse = Purse.Marks; string offer = ss.LifePrompt; bool bought = ss.Use(P.GlobalPosition); float hp2 = P.Health.Current; int paid = purse - Purse.Marks; ss.Use(P.GlobalPosition);
             Check(offer.Contains("barley broth") && bought && paid == SideStreets.FoodPrice("warrenrow") && hp2 > hp && Purse.Marks == purse - paid && SideStreets.Ate(sq.Id), "lanelife a meal on the square costs a few marks, heals, and is once a day", $"offer={offer} paid={paid} {hp:0}->{hp2:0}", T);
         }
 

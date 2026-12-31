@@ -47,7 +47,6 @@ public static class ElementPerf
         if (OS.GetCmdlineUserArgs().Contains("--chem-bench-detail")) ElementWorld.ProfileListeners = new();
         var times = new List<double>();
         var tags = new List<string>();
-        var sw = new Stopwatch();
         const float dt = 1f / 60f;
         float t = 0f, nextCast = 0f, nextStrike = 0f;
         ElementWorld.ApplyStimulusAt(origin + new Vector3(-40f, 0.05f, -10f), Stimulus.Heat, 1.5f, 2f);
@@ -58,7 +57,7 @@ public static class ElementPerf
             bool storm = t >= fireSeconds;
             ElementWorld.Raining = storm;
             ElementWorld.ListenMs = 0; ElementWorld.ListenEvents = 0;
-            sw.Restart();
+            var sw = Remiris.Core.CpuClock.Start();
             string tag = "";
             if (t >= nextCast)
             {
@@ -81,8 +80,7 @@ public static class ElementPerf
                 r.Strikes++;
             }
             ElementWorld.Step(dt);
-            sw.Stop();
-            times.Add(sw.Elapsed.TotalMilliseconds);
+            times.Add(sw.Ms);
             tags.Add($"t={t:0.00} grid={ElementWorld.LastGridMs:0.00} pieces={ElementWorld.LastPiecesMs:0.00} bodies={ElementWorld.LastBodiesMs:0.00} listen={ElementWorld.ListenMs:0.00}/{ElementWorld.ListenEvents} active={ElementWorld.Grid.Active.Count} {tag}");
             r.PeakBurning = Mathf.Max(r.PeakBurning, ElementWorld.Grid.BurningCount);
             r.PeakActive = Mathf.Max(r.PeakActive, ElementWorld.Grid.Active.Count);

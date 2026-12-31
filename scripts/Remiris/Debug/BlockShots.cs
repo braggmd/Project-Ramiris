@@ -20,7 +20,7 @@ public sealed class BlockShots
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
     static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_") || id.StartsWith("night_") || id.StartsWith("sit_") || id.StartsWith("visit_") || DayShot(id);
-    static bool DayShot(string id) => id.StartsWith("morning_") || id.StartsWith("noon_") || id.StartsWith("trade_") || id.StartsWith("way_") || id.StartsWith("goes_") || id.StartsWith("goway_") || id.StartsWith("nailed_") || id.StartsWith("moving_") || id.StartsWith("fam");
+    static bool DayShot(string id) => id.StartsWith("morning_") || id.StartsWith("noon_") || id.StartsWith("trade_") || id.StartsWith("way_") || id.StartsWith("goes_") || id.StartsWith("goway_") || id.StartsWith("nailed_") || id.StartsWith("moving_") || id.StartsWith("fam") || id.StartsWith("tale_") || id.StartsWith("kept_");
 
     public static void Boot()
     {
@@ -117,6 +117,15 @@ public sealed class BlockShots
                     Weather.Forced = WeatherKind.Clear; var r = ss.Kin.First(v => v.Fam.Id == k); string d = r.House.District, w = _now.id[..^(k.Length + 1)]; CityClock.SkipTo(w == "famday" ? 10.5f : 20.5f); for (int n = 1; n <= 3; n++) { Remiris.Core.StoryFlags.Clear($"works.district.{d}.{n}"); if (w != "famdark" && n <= r.Fam.Stage) { Remiris.Core.StoryFlags.Set($"works.district.{d}.{n}"); Remiris.Story.WorldState.Set($"works.district.{d}.day{n}", w == "famday" ? CityClock.Day : CityClock.Day - 9); } }
                     SkyDriver.Instance?.Apply(1f); bool room = w == "famroom"; stand = r.Frame * (room ? new Vector3(3.2f, 0.4f, 2f) : new Vector3(-3.4f, 0.4f, 9.5f)); (eye, look) = room ? (r.Frame * new Vector3(3.9f, 2.15f, 3.7f), r.Frame * new Vector3(-2.2f, 0.75f, -1.9f)) : (r.Frame * new Vector3(-2.8f, 1.8f, 10.4f), r.Frame * new Vector3(0.5f, w == "famday" ? 1.3f : 2.6f, 4.5f));
                     if (room) { p.TeleportTo(ss.ToGlobal(r.Frame * new Vector3(0f, 0.4f, 16f)), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition); } p.TeleportTo(ss.ToGlobal(stand), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition);
+                }
+                else if (_now.id.StartsWith("tale_") || _now.id.StartsWith("kept_"))
+                {   // tale_<district> its story being told at the cart at noon, kept_<district> what stands there afterwards
+                    Weather.Forced = WeatherKind.Clear; bool over = _now.id.StartsWith("kept_"); var t = SideStreets.Tales.First(v => v.District == k); var q = SideStreets.SquareOf(t.Fam); for (int n = 1; n <= 3; n++) { Remiris.Core.StoryFlags.Set($"works.district.{k}.{n}"); Remiris.Story.WorldState.Set($"works.district.{k}.day{n}", CityClock.Day - 9); }
+                    Remiris.Story.WorldState.Set(t.Key, over ? t.Parts.Length : 1); Remiris.Story.WorldState.Set(t.Key + ".day", CityClock.Day - 1); CityClock.SkipTo(over ? 17.6f : 12.3f); SkyDriver.Instance?.Apply(1f); for (int i = 0; i < 40; i++) ss._Process(1.1);
+                    var a = SideStreets.WayToSquare(t.Fam, 0)[^1]; var c = a.Lerp(SideStreets.WayToSquare(t.Lane, 0)[^1], 0.5f); var inw = (new Vector3(q.X, c.Y, q.Z) - c).Normalized(); stand = c + inw * 3.2f + Vector3.Up * 0.3f; p.TeleportTo(ss.ToGlobal(new Vector3(-900f, 0f, -900f)), 0f); for (int i = 0; i < 10; i++) ss.LifeTick(0.1f, p.GlobalPosition);
+                    p.TeleportTo(ss.ToGlobal(stand), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition); eye = c + inw * 3.4f + new Vector3(inw.Z, 0f, -inw.X) * 1.2f + Vector3.Up * 1.65f; look = c + Vector3.Up * 1.1f;
+                    if (over) { var kept = SideStreets.KeptAt(k); if (t.Thing == "doors") { var h = SideStreets.Houses[ss.YellowHouse]; var f = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(h.Yaw)), new Vector3(h.X, 0f, h.Z)); kept = f * new Vector3(0f, 0f, h.D * 0.5f); inw = f.Basis.Z; } else if (t.Thing == "bunting") { kept = new Vector3(q.X, 2.2f, q.Z); inw = -inw; eye = kept + inw * 10.5f; } else inw = (new Vector3(q.X, kept.Y, q.Z) - kept).Normalized();
+                        if (t.Thing != "bunting") eye = kept + inw * (t.Thing == "doors" ? 6f : 2.6f) + new Vector3(inw.Z, 0f, -inw.X) * 1.1f + Vector3.Up * 1.6f; look = kept + Vector3.Up * 0.95f; stand = kept + inw * 9f + new Vector3(inw.Z, 0f, -inw.X) * 4f + Vector3.Up * 0.3f; p.TeleportTo(ss.ToGlobal(stand), 0f); for (int i = 0; i < 30; i++) ss.LifeTick(0.1f, p.GlobalPosition); }
                 }
                 else if (_now.id.StartsWith("goes_") || _now.id.StartsWith("goway_"))
                 {   // goes_<person of a rebuilt block> at their district's square at noon, goway_<person> on the way home
