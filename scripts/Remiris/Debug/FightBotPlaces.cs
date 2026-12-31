@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -216,5 +216,44 @@ public sealed partial class FightBot
                 Go(p, r.W(s.At), 0.5f, dt); return true;
             }
         }
+    }
+
+    /// <summary>12/31: the night at the monastery (Levels/Monastery.cs). lamps: dark but for one, bar the door, then the ice. fire: the
+    /// same, and burns the hall. bell: rings and fights what comes. fight: only the sword.</summary>
+    bool MonWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Cloister is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.ToLocal(p.GlobalPosition); Monastery.Room At(Monastery.Hall h) => r[h];
+        Vector3 L(EnemyAI e) => r.ToLocal(e.GlobalPosition);
+        var up = r.Foes().Where(e => !r.Held(e)).OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  cloister {r.Seconds:0}s: wave {r.Wave}, pages {r.Pages}, up {up.Count}, held {r.Foes().Count(r.Held)}, lamps {string.Join("", r.Rooms.Select(x => x.Lit ? "1" : "0"))}, drowned {r.Drowned}, burnt {r.BurntIn}, bar {(r.BarBroken ? "broken" : r.Barred ? r.Bar.ToString("0.00") : "up")}, ice {(r.IceOpen ? "open" : "shut")}, in {string.Join(",", up.Select(e => $"{e.Def.Id.Replace("thrall_", "")}:{(r.RoomOf(L(e))?.Kind.ToString() ?? "yard")}{(e.HasMeta("calm") ? "" : "!")}"))}, hp {p.Health.Current:0}, at {me.Snapped(0.1f)}, kills {Kills}"); }
+        foes = up;
+        void Tap(string a) => Hold(a, !_held.Contains(a));
+        bool Walk(Vector3 to, float near) => Go(p, r.W(r.Via(me, to)), r.Via(me, to).DistanceTo(to) < 0.1f ? near : 0.4f, dt) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        bool Lamp(Monastery.Room x) { if (Walk(x.LampAt - x.Dir * 1.2f, 0.45f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        bool angry = up.Any(e => !e.HasMeta("calm") && e.GlobalPosition.DistanceTo(p.GlobalPosition) < 5f);
+        bool Fight() { Hold(InputActions.Use, false); return false; }
+        if (MonWay == "fight") { if (up.Count == 0) { Walk(new(0f, 0f, 5f), 1f); return true; } if (r.RoomOf(L(up[0])) != r.RoomOf(me) || L(up[0]).DistanceTo(me) > 5f) { Walk(L(up[0]), 2f); return true; } return Fight(); }
+        if (angry) return Fight();
+        bool thieves = up.Any(e => r.RoomOf(L(e))?.Kind == Monastery.Hall.Rite), wardenUp = up.Contains(r.Warden);
+        bool Bell() { if (Walk(new(0f, 0f, me.Z < 0f ? -2.1f : 2.1f), 0.5f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        if (thieves) return Bell();
+        if (MonWay == "bell") { if (up.Count > 0 && L(up[0]).Length() < 6f && L(up[0]).DistanceTo(me) < 5f) return Fight(); return Bell(); }
+        if (At(Monastery.Hall.Rite).Lit) return Lamp(At(Monastery.Hall.Rite));
+        var hall = At(Monastery.Hall.Planks); var pool = At(Monastery.Hall.Cistern);
+        bool hallOpen = !r.HallBurnt && !r.BarBroken && r.Fire <= 0f;
+        if (hallOpen && !r.Barred)
+        {
+            if (pool.Lit && r.Wave < 2) return Lamp(pool);
+            if (!hall.Lit && !up.Any(e => r.RoomOf(L(e)) == hall)) return Lamp(hall);
+            int inside = up.Count(e => r.RoomOf(L(e)) == hall && L(e).X < -Monastery.Half - 1.2f);
+            if (inside >= Mathf.Min(3, up.Count) && inside > 0) { if (Walk(new(-Monastery.Half + 1.5f, 0f, 0f), 0.5f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+            Hold(InputActions.Use, false); Walk(new(-Monastery.Half + 3f, 0f, 5.5f), 0.8f); return true;
+        }
+        if (MonWay == "fire" && r.Barred && r.Fire <= 0f) { if (Walk(new(-Monastery.Half + 6f, 0f, 0f), 0.8f)) Throw(p, Polarity.Thermal, r.W(hall.Door + Vector3.Up), dt); else _throwT = 0f; Hold(InputActions.Use, false); return true; }
+        if (!r.IceOpen && !pool.Lit && !up.Any(e => r.RoomOf(L(e)) == pool)) return Lamp(pool);
+        if (r.RoomOf(me) == pool) { Walk(new(8f, 0f, -7f), 0.8f); Hold(InputActions.Use, false); return true; }
+        if (up.Count > 0 && up.Count <= 2 && r.Wave >= Constants.MonWaves && !up.Any(e => r.RoomOf(L(e)) == pool)) { if (L(up[0]).DistanceTo(me) > 4f) { Hold(InputActions.Use, false); Walk(L(up[0]), 2f); return true; } return Fight(); }
+        Hold(InputActions.Use, false); Walk(new(8f, 0f, -7f), 0.8f); return true;
     }
 }

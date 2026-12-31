@@ -1495,6 +1495,15 @@ public static class Constants
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
 
+    // 12/31: the night at the monastery (Levels/Monastery.cs), all PROTOTYPE
+    public const int MonPages = 12, MonWaves = 3, MonBarBears = 3, MonIceBears = 3;   // pages on the shelf; waves; bodies the barred door and the ice bear
+    public const float MonPrepare = 14f, MonPrepareEarly = 26f, MonWaveEvery = 45f;   // s before the first wave (and for a player who remembered); s between waves at most
+    public const float MonLook = 5f, MonSearch = 14f, MonPageEvery = 3.2f, MonNear = 2.6f, MonWardenSees = 6f, MonRouse = 5f;   // s at a lamp before it is put out; s a dark room is searched; s a page; m a thrall minds the player at; m a Warden does; s a hit thrall stays on the player
+    public const float MonBellPull = 6f, MonBellRest = 14f, MonCastReach = 2.4f;      // s everybody stands at the bell; s until it can ring again; m from a lamp a cast works at
+    public const float MonBarHold = 75f, MonHulkPush = 9f, MonFire = 9f, MonBurnFoe = 22f, MonBurnPlayer = 9f;   // body-seconds the bar holds; bodies a Hulk pushes like; s of fire; a second in it
+    public const float MonIceGives = 0.5f, MonRefreeze = 22f, MonColdBath = 14f;      // s of too much weight; s of open water; health a cold bath costs
+    public const float MonBlow = 0.6f, MonHealth = 0.85f, MonHulkHealth = 0.7f;       // x a raider's blow; x health
+
     // ---- 12/30: Stormheart's lines, fence and lightning (Levels/VoltLines.cs)
     public const int VoltLinesNeeded = 3;                                // PROTOTYPE finished sites that drop the fence (of five)
     public const float VoltFenceRadius = 20.5f;                          // PROTOTYPE m: between the Linesman's posts and the edge of his hill

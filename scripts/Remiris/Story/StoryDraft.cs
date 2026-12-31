@@ -141,6 +141,7 @@ public static class StoryDraft
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
         ["slice.end_spine"] = new("The Spine Gate", "Snow is already filling the ruts on the road. Up on the wall they have stopped counting, and people are carrying sacks in out of the cold. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
+        ["slice.end_monastery"] = new("By Appointment", "Saiya walks ahead of you down the north road with the rite in a goat bag. She hasn't turned the crescent pin once since morning. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_vaults"] = new("Three Lines", "The stair is quiet behind you, and the Warren key has gone cold in your hand. Three old lines run round in your head like a song somebody taught you as a child. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
@@ -340,6 +341,27 @@ public static class StoryDraft
     public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
     public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
     public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
+    // 12/31: the night at the monastery (Levels/Monastery.cs)
+    public const string MonGoal = "Keep the rite on its shelf until the Cult is done", MonCount = "{0} of {1} pages left";
+    public const string MonLampOut = "Put the lamp out", MonLampOn = "Light the lamp", MonRing = "Ring the bell", MonBar = "Bar the door", MonUnbar = "Lift the bar";
+    public const string MonBegin = "It's nearly dark. They will walk to whatever lamp is burning, and the rite is lying under one.";
+    public const string MonWave1 = "Shapes come in through the gate, in no hurry. Every head turns to the nearest light.";
+    public const string MonWave2 = "More of them, and the ground shakes a little. One of these is a Hulk.";
+    public const string MonWave3 = "The last of them come in behind a Warden. He isn't looking at the lamps. He's looking at the dark.";
+    public const string MonLure = "They crowd round the lamp and look for somebody under it. In a moment they'll put it out and go on.";
+    public const string MonBell = "The bell rolls round the yard, and everything with ears comes to stand under it.";
+    public const string MonWardenBell = "The bell rolls round the yard. The Warden stops, and turns, and comes to answer it himself.";
+    public const string MonWardenFooled = "The Warden walks straight to the lamp you put out.";
+    public const string MonBarBlocked = "Something is standing in the doorway.";
+    public const string MonBarFew = "The bar drops. They push at the door, slowly, and it holds.", MonBarMany = "The bar drops, and the door jumps against it. That's more weight than it was made for.";
+    public const string MonBarBreaks = "The bar splits down its length and the hall door comes open.";
+    public const string MonFire = "The straw takes, and the whole planks hall goes up from the floor.", MonBurnt = "The roof beams of the planks hall come down. The fire is over, and so is the hall.";
+    public const string MonIceGroans = "The ice groans. It has a number in mind.";
+    public const string MonIce = "The ice lets go. Gone under: {0}. The water is already skinning over.", MonIceYou = "The ice lets go under you. It's very cold and very quick.";
+    public const string MonPagesGo = "They've found the shelf. A page of the rite goes into the snow.", MonPagesFew = "Four pages left on the shelf.";
+    public const string MonStripped = "The shelf is bare. This isn't how the night went. Try it again.";
+    public const string MonDawn = "The yard is quiet, and there's a grey line over the wall.", MonDawnShut = "The yard is quiet. Behind the barred door they've stopped pushing. The monks will sit on it until the Guard comes.";
+
     // 12/30: the vault stair (Levels/VaultStair.cs, VaultStairRooms.cs)
     public const string VaultGoal = "Read the three vaults", VaultCount = "{0} of {1} lines read", VaultLeave = "Every line is read. Go back up the stair";
     public const string VaultPlaque = "ONE KEY.\nEVERY LOCK HOLDS TWO DOORS.";

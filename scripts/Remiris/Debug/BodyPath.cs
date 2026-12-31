@@ -16,6 +16,8 @@ public sealed class BodyPath
     /// <summary>The nearest it got, when there is no way.</summary>
     public Vector3 Nearest { get; private set; }
     public int Looked { get; private set; }
+    /// <summary>Which half-cell shift found it, 0 = the grid as it stands on the body.</summary>
+    public int Shifted { get; private set; }
 
     readonly PhysicsDirectSpaceState3D _space;
     readonly Godot.Collections.Array<Rid> _skip;
@@ -33,7 +35,16 @@ public sealed class BodyPath
     /// <summary>The way from one place to another, or the nearest it can get.</summary>
     public static BodyPath Find(Node3D world, Vector3 from, Vector3 to, IEnumerable<Rid> skip, int most = 60000, System.Func<Vector3, bool> avoid = null, bool leaps = false)
     {
-        var p = new BodyPath(world, skip, avoid, leaps); p.Search(from, to, most); return p;
+        var p = new BodyPath(world, skip, avoid, leaps); p.Search(from, to, most);
+        // The grid is counted from the body, so a lip between two cells can shut a way that stands open: look again from half a cell over
+        for (int i = 1; i < 4 && !p.Found; i++)
+        {
+            var o = from + new Vector3((i & 1) * Cell * 0.5f, 0f, (i >> 1) * Cell * 0.5f);
+            var q = new BodyPath(world, skip, avoid, leaps); if (!q.Fits(o) || !q.Clear(from, o)) continue;
+            q.Search(o, to, most); if (!q.Found) continue;
+            q.Steps.Insert(0, (o, "")); q.Shifted = i; return q;
+        }
+        return p;
     }
 
     bool Fits(Vector3 feet)
