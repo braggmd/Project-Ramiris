@@ -1,19 +1,58 @@
 {
-  // [DRAFT - Claude] sc_3_11: Warrior or Soldier, said once, before the last Lattice quest.
+  // [DRAFT - Claude] sc_3_11: Warrior or Soldier, said once, after the yard. 12/31: fits what the player did there.
   "id": "mb_lattice_choice",
   "draft": true,
-  "start": "n0",
-  "nodes": [
+  "start": "obeyed",
+  "start_alts": [
     {
-      "id": "n0",
-      "who": "Lattice clerk",
-      "line": "Last thing. The Vein Court asks everyone. Do you fight for yourself or for the line next to you?",
-      "next": "n1"
+      "need": [
+        "lattice.warrior",
+        "lattice.coat_lost"
+      ],
+      "start": "lost"
     },
     {
-      "id": "n1",
+      "need": [
+        "lattice.warrior"
+      ],
+      "start": "kept"
+    },
+    {
+      "need": [
+        "lattice.paid"
+      ],
+      "start": "paid"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "kept",
+      "who": "Cadet",
+      "line": "You could have been hurt over a coat. It isn't even a good one. Two of the line came over and told me they're finished here. They said they'd sooner bite the hand than be it. I think I'm going with them. I don't know where yet.",
+      "next": "end"
+    },
+    {
+      "id": "lost",
+      "who": "Cadet",
+      "line": "One of them gave it back. They walked over from the bench with it, and they'd brushed the mud off. They said nobody told them to. I don't think they'd ever said that before.",
+      "next": "end"
+    },
+    {
+      "id": "paid",
+      "who": "Cadet",
+      "line": "I'll pay you back by the thaw. I'll put it in writing. You should have seen the line's faces. They had an order, and then there wasn't anything left to do with it.",
+      "next": "end"
+    },
+    {
+      "id": "obeyed",
+      "who": "Yard captain",
+      "line": "That's a soldier. The Houses will hear you can be relied on. You'll find a few doors up here open easier now. Don't look at the cadet. It's not a long walk.",
+      "next": "end"
+    },
+    {
+      "id": "end",
       "who": "Narration",
-      "line": "Nobody writes the answer down. Everybody remembers it."
+      "line": "The Vein Court asks everyone who comes up the hill the same thing: do you fight for yourself, or for the one standing next to you? Nobody writes the answer down. Everybody remembers it."
     }
   ]
 }

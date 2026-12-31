@@ -2,7 +2,7 @@
   // [DRAFT - Claude] 12/30, what comes after the oath, playable on its own (--slice-next).
   "id": "route_slice_next",
   "draft": true,
-  "about": "The slice's second part: the winter writ, the first job after the oath in Dustveil (three houses that share one squad), Stormheart, then the fence who names the hill, the Preview Chamber, the hill with the cold door, the crane line, the road below the Spine gate, then Chapter 4's first pieces: the Warren key and the three vaults it opens, Kaelin, Lirael, and the night at Saiya's monastery. It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
+  "about": "The slice's second part: the winter writ, the first job after the oath in Dustveil (three houses that share one squad), Stormheart, then the fence who names the hill, the Preview Chamber, the hill with the cold door, the crane line, the road below the Spine gate, then Chapter 4's first pieces: the Warren key and the three vaults it opens, Kaelin, Lirael, the night at Saiya's monastery, and the drill yard on the Crown Terraces. It holds the first part's quests as well, so they count as done; --slice-next starts at q_main_ch3_orders.",
   "choices": {
     "a2_who_you_house": {
       "note": "rescue"
@@ -40,11 +40,12 @@
     "q_main_sc_3_02",
     "q_main_sc_3_03",
     "q_main_sc_3_04",
-    "q_main_sc_3_05"
+    "q_main_sc_3_05",
+    "q_main_sc_3_11"
   ],
   "ending_act": {
     "place": "lucendra",
-    "stop_after": "q_main_sc_3_05"
+    "stop_after": "q_main_sc_3_11"
   },
   "expect": {
     "flags": [
@@ -68,7 +69,8 @@
       "quest.main_sc_2_14.done",
       "quest.main_sc_3_01.done",
       "quest.main_sc_3_02.done",
-      "quest.main_sc_3_05.done"
+      "quest.main_sc_3_05.done",
+      "quest.main_sc_3_11.done"
     ]
   }
 }

@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -218,6 +218,47 @@ public sealed partial class FightBot
         }
     }
 
+    /// <summary>12/31: the drill yard (Levels/DrillYard.cs). back: walks round a line that holds. ditch: stands with the ditch behind it when
+    /// the line falls in, and steps aside. whistle: takes the whistle first, then plays ditch with it. fight: only the sword, from wherever it stands.</summary>
+    bool DrillWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Yard is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.ToLocal(p.GlobalPosition); var up = r.Standing().OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList(); foes = up;
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 4f; Note($"  yard {r.Seconds:0}s: {r.Now} {(r.Formed ? "formed " : "")}{r.CallLeft:0.0}s, up {up.Count}, ditched {r.Ditched}, whistle {(r.Whistle ? "mine" : "his")}, blocked {r.Blocked}, shoved {r.Shoved}, coat {(r.CoatTaken ? "gone" : "kept")}, hp {p.Health.Current:0}, at {me.Snapped(0.1f)}"); }
+        void Tap(string a) => Hold(a, !_held.Contains(a));
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        if (up.Count == 0) return false;
+        if (me.Y < -0.6f) { Hold(InputActions.Use, false); if (me.Z < 7.6f || me.X > 11.5f) Walk(new(me.Z < 7.6f ? 12.4f : 12.4f, 0f, 9.2f), 0.5f); else Walk(new(8f, 0f, 9.2f), 0.4f); if (me.Z > 7.6f) Walk(new(7.5f, 0f, 9.2f), 0.4f); return true; }   // out by the steps
+        if (DrillWay == "fight") { Hold(InputActions.Use, false); return false; }
+        var mid = up.Aggregate(Vector3.Zero, (a, e) => a + r.ToLocal(e.GlobalPosition)) / up.Count; mid.Y = 0f; var face = r.Facing; var side = face.Cross(Vector3.Up).Normalized();
+        if (DrillWay == "whistle" && !r.Whistle && r.Now != DrillYard.Call.March)
+        {
+            if (r.BehindCaptain) { Tap(InputActions.Use); return true; }
+            var cap = DrillYard.CaptainAt; var from = me.X < cap.X ? -1f : 1f; Hold(InputActions.Use, false);
+            Walk(me.Z > cap.Z - 0.4f && Mathf.Abs(me.X - cap.X) < 1.9f ? new(cap.X + from * 2.6f, 0f, cap.Z) : me.Z > cap.Z - 0.6f && Mathf.Abs(me.X - cap.X) > 3f ? new(cap.X + from * 2.4f, 0f, cap.Z - 1.4f) : cap + Vector3.Forward * 1.2f, 0.3f); return true;
+        }
+        bool lure = DrillWay is "ditch" or "whistle"; var brink = new Vector3(DrillYard.Edge - 0.8f, 0f, 0f);
+        if (r.Now == DrillYard.Call.March)
+        {   // out of its way, whichever side is nearer
+            Hold(InputActions.Use, false); float off = (me - mid).Dot(side); if (Mathf.Abs(off) < up.Count * 0.75f + 1.2f && (me - mid).Dot(face) > -1f) { var to = mid + side * (off >= 0f ? 1f : -1f) * (up.Count * 0.75f + 2.2f) + face * (me - mid).Dot(face); to.X = Mathf.Min(to.X, DrillYard.Edge - 0.9f); to.Z = Mathf.Clamp(to.Z, -8.6f, 8.2f); Walk(to, 0.3f); return true; }
+            return true;
+        }
+        if (r.Now == DrillYard.Call.Hold && !(lure && !(r.Mutiny && !r.Whistle && !r.CoatTaken) && face.X > 0.5f))
+        {   // round behind the line, and at the nearest back
+            Hold(InputActions.Use, false); var near = up[0]; var at = r.ToLocal(near.GlobalPosition); float ahead = (me - at).Dot(face);
+            if (ahead < -0.5f) return false;
+            float off = (me - mid).Dot(side), wide = up.Count * 0.75f + 1.3f; float s = off >= 0f ? 1f : -1f; var turn = mid + side * s * wide; if (turn.X > DrillYard.Edge - 0.8f || turn.X < DrillYard.West + 0.8f || Mathf.Abs(turn.Z) > 8.4f) { s = -s; turn = mid + side * s * wide; }
+            if (Mathf.Abs(off) < wide - 0.5f && ahead > -0.5f) { Walk(turn + face * Mathf.Max(0.4f, Mathf.Min(ahead, 1.6f)), 0.4f); return true; }
+            Walk(turn - face * 1.6f, 0.4f); return true;
+        }
+        if (lure)
+        {   // the ditch at its back when they fall in; then to the side
+            if (r.Now == DrillYard.Call.Loose && r.CallLeft > 3.4f && !(r.Whistle && (brink - me).Length() < 1.5f)) { if (r.Whistle) { Hold(InputActions.Use, false); Walk(brink, 0.5f); return true; } Hold(InputActions.Use, false); return false; }
+            if (r.Now == DrillYard.Call.Loose || !r.Formed) { if ((me - brink).Slide(Vector3.Up).Length() > 0.9f) { Hold(InputActions.Use, false); Walk(brink, 0.4f); } else if (r.Whistle && r.Now == DrillYard.Call.Loose) Tap(InputActions.Use); else { Hold(InputActions.Use, false); Hold(InputActions.MoveForward, false); } return true; }
+            Hold(InputActions.Use, false); var away = new Vector3(Mathf.Min(me.X, DrillYard.Edge - 1f), 0f, mid.Z > 0.5f ? -up.Count * 0.75f - 2.6f : up.Count * 0.75f + 2.6f); if (Walk(away, 0.5f) && r.Whistle) Tap(InputActions.Use); return true;
+        }
+        Hold(InputActions.Use, false); return false;
+    }
     /// <summary>12/31: the night at the monastery (Levels/Monastery.cs). lamps: dark but for one, bar the door, then the ice. fire: the
     /// same, and burns the hall. bell: rings and fights what comes. fight: only the sword.</summary>
     bool MonWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)

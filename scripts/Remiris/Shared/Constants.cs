@@ -1495,6 +1495,13 @@ public static class Constants
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
 
+    // 12/31: the Guard's drill yard (Levels/DrillYard.cs), all PROTOTYPE
+    public const int DrillSoldiers = 4, DrillMutineers = 6, DrillFriends = 2;         // in the drill; in the bout for the coat; how many step out of the line after a drill without a foul
+    public const float DrillGap = 1.5f, DrillLoose = 5f, DrillFallIn = 2.4f, DrillHold = 3.5f, DrillHoldYours = 7f, DrillMarch = 4f, DrillPace = 3.4f;   // m between shoulders; s of each call (yours = blown by the player); m/s of the march
+    public const float DrillFront = 0.35f, DrillBack = 1.7f, DrillShove = 9f, DrillFoul = 12f;   // cosine a shield covers; x a blow from behind; health a marching line costs; s everybody comes after a foul
+    public const float DrillReach = 1.7f, DrillBreath = 1.6f, DrillBlow = 0.9f, DrillHealth = 3.6f, DrillHitCap = 0.26f, DrillHitFront = 0.4f;   // m to the whistle; s between two calls of the player's; x a soldier's blow and health; most of their health one blow takes from behind, and x that from anywhere else
+    public const int DrillCoatPrice = 400;                                            // marks the cadet owes for the coat
+
     // 12/31: the night at the monastery (Levels/Monastery.cs), all PROTOTYPE
     public const int MonPages = 12, MonWaves = 3, MonBarBears = 3, MonIceBears = 3;   // pages on the shelf; waves; bodies the barred door and the ice bear
     public const float MonPrepare = 14f, MonPrepareEarly = 26f, MonWaveEvery = 45f;   // s before the first wave (and for a player who remembered); s between waves at most

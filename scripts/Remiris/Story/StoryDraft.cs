@@ -141,6 +141,7 @@ public static class StoryDraft
         ["slice.end_walked"] = new("Your Own Way", "The back door shuts, and the wall looks as if it never had a door. The city is asleep under the hill. You will look after it your own way, and nobody will be watching how. This is where the slice ends. In New Game the winter comes next."),
         ["slice.end_cold"] = new("Who You House", "The kettle is on. Nobody in the house has asked you anything yet, and you're grateful for it. This is where the slice's second part ends. In New Game the winter goes on from here."),
         ["slice.end_spine"] = new("The Spine Gate", "Snow is already filling the ruts on the road. Up on the wall they have stopped counting, and people are carrying sacks in out of the cold. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
+        ["slice.end_drill"] = new("Loose", "On the Crown Terraces a whistle lies on a bench, and for once nobody picks it up. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_monastery"] = new("By Appointment", "Saiya walks ahead of you down the north road with the rite in a goat bag. She hasn't turned the crescent pin once since morning. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_vaults"] = new("Three Lines", "The stair is quiet behind you, and the Warren key has gone cold in your hand. Three old lines run round in your head like a song somebody taught you as a child. This is where the slice's second part ends. In New Game the whole city's board opens from here."),
         ["slice.end_market"] = new("What a Road Costs", "It starts snowing over Dustveil. Somewhere past the wall a cart is moving again, on a road that was shut this morning. This is where the slice's second part ends. In New Game the way out to the Reach is open now."),
@@ -341,6 +342,23 @@ public static class StoryDraft
     public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
     public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
     public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
+    // 12/31: the drill yard (Levels/DrillYard.cs)
+    public const string DrillGoal = "Get the better of the captain's line", DrillGoalCoat = "Stand between the line and the cadet", DrillCount = "{0} still standing";
+    public const string DrillTake = "Take the whistle", DrillCallHold = "Whistle: fall in", DrillCallMarch = "Whistle: march";
+    public const string DrillBegin = "The whistle goes once, and four soldiers close up until their shields touch.";
+    public const string DrillMutiny = "\"Line. That coat.\" The shields come round and point at the cadet.";
+    public const string DrillCalledHold = "One blast. They fall in, facing where you're standing.", DrillCalledMarch = "Two blasts. The line walks straight ahead, and it isn't going to stop.", DrillCallLoose = "\"Loose!\" The line breaks up, and they come at you each in their own way.";
+    public const string DrillCallCoat = "One blast. They fall in, facing the cadet.";
+    public const string DrillFront = "From the front it's all shield. They haven't been told to look behind them.";
+    public const string DrillDitch = "The line reached the ditch before it reached another order.";
+    public const string DrillFoul = "\"Powers! In my yard!\" There are no more calls. They all come at once.";
+    public const string DrillTaken = "The whistle comes off the captain's belt. It's warm. The line looks at it, and then at you.";
+    public const string DrillYourHold = "One blast. They fall in for you as neatly as they did for the captain.", DrillYourMarch = "Two blasts, and off they go.";
+    public const string DrillNoCall = "No new order comes. After a while they remember they can fight on their own.";
+    public const string DrillWon = "The last of them walks to the bench. The captain hasn't blown the whistle in a while.", DrillMutinyWon = "Nobody is left in the line. The captain looks at the bench, and nobody on it looks back.";
+    public const string DrillLost = "You're on one knee, and the whistle goes. \"Again,\" says the captain.";
+    public const string DrillCoat = "A shield takes the cadet in the chest and a hand takes the coat.";
+
     // 12/31: the night at the monastery (Levels/Monastery.cs)
     public const string MonGoal = "Keep the rite on its shelf until the Cult is done", MonCount = "{0} of {1} pages left";
     public const string MonLampOut = "Put the lamp out", MonLampOn = "Light the lamp", MonRing = "Ring the bell", MonBar = "Bar the door", MonUnbar = "Lift the bar";

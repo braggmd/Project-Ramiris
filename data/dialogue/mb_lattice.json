@@ -1,19 +1,43 @@
 {
-  // [DRAFT - Claude] sc_3_11: the Lattice hub opens. The cells' quests are posted together.
+  // [DRAFT - Claude] sc_3_11, 12/31: the drill yard on the Crown Terraces, before the drill. The captain's rule is the yard's rule (Levels/DrillYard.cs).
   "id": "mb_lattice",
   "draft": true,
   "start": "n0",
   "nodes": [
     {
       "id": "n0",
-      "who": "Narration",
-      "line": "With the cells open, the Lattice comes alive. House runners and Vein Court clerks all want a word with you at once.",
+      "who": "Yard captain",
+      "line": "You're the one with the key to every cell on this hill. The Houses send me their cadets, and I send them back able to stand in a line. That's what a soldier is. A line does what it's told, exactly what it's told, and it stops when it's told to stop. You want something from the Lattice, you stand in my yard first.",
       "next": "n1"
     },
     {
       "id": "n1",
-      "who": "Lattice clerk",
-      "line": "You're the one with the key. Everyone's got a door they want opened. Take a number. Take several."
+      "who": "Yard captain",
+      "line": "It's a drill. Nobody gets broken. One blast on the whistle and they fall in, two and they march. Keep your powers in your pockets, or they'll all come for you at once and I'll let them.",
+      "options": [
+        {
+          "text": "And if you give them a bad order?",
+          "goto": "n2",
+          "tone": "investigate",
+          "short": "And a bad order?"
+        },
+        {
+          "text": "Blow your whistle, then.",
+          "goto": "n3",
+          "tone": "hard",
+          "short": "Blow the whistle"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "who": "Yard captain",
+      "line": "Then it's done badly, and very neatly. Last spring I had a line walk into that ditch, because I sneezed before I could say halt. I was proud of them. Take your place."
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "The whistle hangs on the captain's belt, at the back, where they can reach it without looking. They only ever look at the line."
     }
   ]
 }

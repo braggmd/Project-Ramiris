@@ -131,10 +131,10 @@
    ]
   },
   "q_main_sc_3_11": {
-   "title": "The cells",
-   "goal": "See to the cells, one house at a time.",
-   "start": "The Houses, the Vein Court and the cadets all want something from me.",
-   "done": "Some of it I did right. Some of it I did quickly.",
+   "title": "Do as you are told",
+   "goal": "Go up to the drill yard on the Crown Terraces, where the Houses send their cadets, and take a place in the line.",
+   "start": "The Lattice won't talk to me until I've stood in the Guard's yard.",
+   "done": "A line does exactly what it's told. I got to see what that's good for, and what it isn't.",
    "extra": []
   },
   "q_main_sc_3_12": {
