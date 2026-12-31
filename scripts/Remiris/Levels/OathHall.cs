@@ -28,6 +28,9 @@ public partial class OathHall : Node3D
     public bool Kneeling { get; private set; }
     PlayerController _p; System.Func<HumanRig, float, bool> _kneel;
     Node3D _bundle;
+    /// <summary>12/31: the ring at the empty place. Once the answer is given it can be taken, and nobody says a word.</summary>
+    public TokenPiece SignetPiece { get; private set; }
+    public bool Answered { get; private set; }
 
     static StandardMaterial3D Mat(string hex, float rough = 0.95f) => new() { AlbedoColor = new Color(hex), Roughness = rough };
 
@@ -77,6 +80,8 @@ public partial class OathHall : Node3D
         var logs = Mat("#2A2420");
         for (int i = 0; i < 3; i++)
             AddChild(new MeshInstance3D { Name = "Log", Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.12f, Height = 1.3f, Material = logs }, Position = new(0f, i == 2 ? 0.34f : 0.13f, -HalfZ + 0.4f + (i == 2 ? 0.13f : i * 0.27f)), Rotation = new(0f, 0f, Mathf.Pi * 0.5f) });
+        SignetPiece = TokenPiece.Lay(this, TokenPiece.Signet, new(1.75f, 0.9f, -9.25f), _p);
+        if (SignetPiece != null) SignetPiece.Ready = () => Answered;
         // shutters: closed leaves with a hair of moonlight between them
         var moon = new StandardMaterial3D { AlbedoColor = new Color("#8FA6D8"), EmissionEnabled = true, Emission = new Color("#8FA6D8"), EmissionEnergyMultiplier = 0.9f };
         foreach (float s in new[] { -1f, 1f })
@@ -164,6 +169,7 @@ public partial class OathHall : Node3D
     /// <summary>On their feet again (the card is read, or the hall is coming down).</summary>
     public void Rise()
     {
+        Answered = true;
         if (_p?.Rig is { } rig && IsInstanceValid(rig) && rig.PoseOverlay == _kneel) rig.PoseOverlay = null;
         _kneel = null;
         foreach (var k in Knights.Where(k => k.Path.Count > 0 && !k.Touched)) { k.Path.Clear(); k.Path.Add(k.Home); }   // a player who gets up early does not wait for the rest

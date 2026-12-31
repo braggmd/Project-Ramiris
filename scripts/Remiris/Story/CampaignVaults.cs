@@ -20,6 +20,13 @@ public partial class Campaign
     static readonly (string Talk, string Fight, string Pay)[] VaultRows = { ("mb_vault_veil", "enc_3_02a", "veilshard"), ("mb_vault_sunscar", "enc_3_02b", "aetherium"), ("mb_vault_mire", "enc_3_02c", "teraforge") };
     Vector3 _vaultHome; float _vaultYaw; bool _vaultHomeSet;
 
+    /// <summary>12/31: the thing lying in this place speaks and prompts through the campaign.</summary>
+    void HookToken(TokenPiece t)
+    {
+        if (t == null) return;
+        t.Tell = Say; t.Prompt = line => { if (Ui != null) Ui.Prompt = line; };
+    }
+
     async Task RaiseVaults(int g, Vector3 at)
     {
         CloseVaults();
@@ -29,7 +36,7 @@ public partial class Campaign
         {
             FreeWaiter(); ClearMarkers();
             Vaults = VaultStair.Raise(_root, Center + WorldHome.Lift + new Vector3(0f, 60f, -7400f), _kid);
-            Vaults.Tell = Say;
+            Vaults.Tell = Say; HookToken(Vaults.SealPiece);
             Vaults.Prompt = line => { if (Ui != null) Ui.Prompt = line; };
             Vaults.SpawnFoe = (def, where, tag) =>
             {

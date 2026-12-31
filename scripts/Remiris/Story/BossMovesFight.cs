@@ -228,6 +228,7 @@ public partial class BossMoves
         {
             if (s?.Caster == null || !_castersSeen.Add(s.Caster)) continue;
             s.Caster.HearCasts(this, (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); CelCast(pol); } });
+            s.Combat?.HearWeaves(this, pol => { if (IsInstanceValid(this)) CelCast(pol); });   // a mote is put out by its power in the blade as well
         }
         _castHooked = _castersSeen.Count > 0;
     }

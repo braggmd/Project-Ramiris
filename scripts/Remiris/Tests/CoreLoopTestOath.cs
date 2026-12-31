@@ -31,6 +31,8 @@ public partial class CoreLoopTest
             return false;
         }
         bool up = await Walk(OathHall.Before);
+        // 12/31: the ring at the empty place is out of reach until the answer is given, and can then be taken once
+        bool sealedRing = hall.SignetPiece != null; if (sealedRing) { var was = P.GlobalPosition; P.TeleportTo(hall.SignetPiece.GlobalPosition with { Y = hall.GlobalPosition.Y + 0.05f } + Vector3.Back * 1f, 0f); await Frames(4); hall.SignetPiece.DebugUse = true; await Frames(3); sealedRing = !hall.SignetPiece.Taken; P.TeleportTo(was, 0f); await Frames(4); }
         bool people = hall.Knights.Count == 13 && hall.Knights[^1].Who == OathHall.Orren && hall.Knights.Count(k => k.Who == "Veiled knight") == 12
             && hall.Knights.Append(hall.ValeBody).Append(hall.IdaBody).All(a => hall.Knights.Append(hall.ValeBody).Append(hall.IdaBody).All(b => a == b || a.Home.DistanceTo(b.Home) > 0.9f));
         bool cued = Campaign.NodeCues.ContainsKey("vf_oath:kneel") && Campaign.DoorKeepers[Campaign.OathTalk] == "Veiled knight" && Campaign.StoryHours[Campaign.OathTalk] == 0f;
@@ -47,6 +49,14 @@ public partial class CoreLoopTest
         float stood = P.Rig.Hips.GlobalPosition.Y - P.GlobalPosition.Y;
         Check(hall.Hands == 13 && lastLast && home && P.Rig.PoseOverlay == null && stood - hips > 0.2f, "oath kneeling: every knight lays a hand on the player's back, Orren last, and all go back to their places; the player stands up again",
             $"hands={hall.Hands} in {t / 60f:0.0}s orrenLast={lastLast} home={home} hips {hips:0.00} then {stood:0.00}", "oath");
+        bool ring = false; if (hall.SignetPiece is { } piece)
+        {
+            await Walk(hall.ToLocal(piece.GlobalPosition) with { Y = 0f } + Vector3.Back * 0.9f);
+            piece.DebugUse = true; await Frames(3);
+            ring = piece.Taken && Remiris.Systems.Items.Has(TokenPiece.Signet) && EndingSpots.Carried("veiled_flame");
+            Remiris.Systems.Items.Take(TokenPiece.Signet);
+        }
+        Check(sealedRing && ring, "oath the signet at the empty place can be taken once the answer is given, on foot, and it fits the iron ring", $"before={sealedRing} after={ring} at={hall.ToLocal(P.GlobalPosition)}", "oath");
         bool back = await Walk(OathHall.BackDoor), side = await Walk(OathHall.DoorIn);
         Check(back && side, "oath both doors can be walked to, the back door past the table and the side door the length of the hall", $"back={back} side={side} at={hall.ToLocal(P.GlobalPosition)}", "oath");
         hall.QueueFree();

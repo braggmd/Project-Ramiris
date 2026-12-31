@@ -81,6 +81,9 @@ public partial class BossMoves
     int _tearsDone, _echoDone; bool _foldDone;
     Vector3 _tearDir, _tearAt;
 
+    /// <summary>12/31: the power that puts out the next mote on its way, or none (the fight bot reads the colours a player sees).</summary>
+    public Polarity? NextMote => Current?.Kind == "sin_orbs" && Now == Step.Active ? _motes.FirstOrDefault(m => !m.Done && !m.Cancelled)?.Sin.Pol : null;
+
     void CelTick(float d)
     {
         if (!OutsideTime) return;

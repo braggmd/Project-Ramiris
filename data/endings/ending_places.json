@@ -81,7 +81,7 @@
     "heart.evil_run"
    ],
    "refusal": "a5_refused",
-   "act": "Set one group's tokens into the ring's sockets. The tokens are carried, so the choice of whom to pay with is made by what the player took during the game: companion oath tokens (given on each oath), the Council's seal (taken from the Council Hall), the Veiled Flame's signet (Old Castle), or the Guard officers' badges (Gate Ward Office). One full set is enough.",
+   "act": "Set one group's tokens into the ring's sockets. The tokens are carried, so the choice of whom to pay with is made by what the player took during the game: companion oath tokens (given on each oath), the Council's seal (on the plinth of the vault stair, Chapter 4), the Veiled Flame's signet (at the empty place in the Old Castle's hall, once the oath is answered), or the Guard officers' badges (by the district gate, Chapter 5). One full set is enough.",
    "groups": {
     "companions": "has:oath_token_<id> for every sworn companion",
     "council": "has:council_seal",

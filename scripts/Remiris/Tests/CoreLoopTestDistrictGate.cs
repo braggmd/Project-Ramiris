@@ -30,7 +30,9 @@ public partial class CoreLoopTest
         // ---- the gate, and what they look at
         {
             var r = await Up(Ground.Lake); bool blind = await Until(16f, () => r.Standing.Any(f => r.L(f.E).Z > 0f)) && r.Standing.All(f => !f.Loose); bool hit = await Until(12f, () => r.Gate < 1f); Stand(r, new(0f, 0f, 8f)); var one = r.Standing.First(); one.E.Health.Damage(3f, P); await Frames(2); bool turns = one.Loose && r.Standing.Count(f => f.Loose) <= 2; Stand(r, new(6.5f, 0f, -30f)); await Gone(r);
-            r = await Up(Ground.Lake, 0, 0.08f); bool broke = await Until(30f, () => r.Broken); await Frames(3); bool all = r.Standing.All(f => f.Loose); r.DebugEnd(); await Frames(4); Check(blind && hit && turns, "districtgate: beasts run for the gate and look at nothing else until they are struck", $"blind={blind} hit={hit} turns={turns}", tag);
+            r = await Up(Ground.Lake, 0, 0.08f); bool broke = await Until(30f, () => r.Broken); await Frames(3); bool all = r.Standing.All(f => f.Loose); r.DebugEnd(); await Frames(4);
+            Stand(r, new(-3f, 0f, 11.4f)); await Frames(4); bool lies = r.BadgePiece is { Taken: false }; if (lies) r.BadgePiece.DebugUse = true; await Frames(3); bool took = lies && r.BadgePiece.Taken && EndingSpots.Carried("guard_officers"); Remiris.Systems.Items.Take(TokenPiece.Badges); Check(took, "districtgate: the fallen officers' badges can be taken off the gate post when the fight is over, and they fit the iron ring", $"lies={lies} took={took}", tag);
+            Check(blind && hit && turns, "districtgate: beasts run for the gate and look at nothing else until they are struck", $"blind={blind} hit={hit} turns={turns}", tag);
             Check(broke && all && r.Won, "districtgate: a gate that falls turns them on the player and the fight is still won", $"broke={broke} all={all} won={r.Won}", tag); await Gone(r);
         }
         // ---- the ground, by hand and by its own power, at each gate

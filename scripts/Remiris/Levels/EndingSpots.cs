@@ -40,7 +40,7 @@ public partial class EndingSpots : SiteKit
     public Func<string, bool> HasTokens = Carried;
     /// <summary>12/31: what the player really carries. Every sworn companion has given an oath token; the other three sets are items
     /// (ending_places.json groups).</summary>
-    static bool Carried(string g) => StoryFlags.Has("token." + g) || g switch
+    public static bool Carried(string g) => StoryFlags.Has("token." + g) || g switch
     {
         "companions" => EndingRun.Companions.Any(c => StoryFlags.Has($"companion.{c}.oath")),
         "council" => StoryFlags.Has("item.council_seal"),
@@ -135,6 +135,12 @@ public partial class EndingSpots : SiteKit
         Commit?.Invoke(ending);
     }
 
+    /// <summary>12/31: on the last run of all the seven sockets are burning before the player comes in (a5_final_king says so).</summary>
+    public void LightStair()
+    {
+        while (SocketsLit < Sockets.Count) Block($"StepLit_{++SocketsLit}", Sockets[SocketsLit - 1], new Vector3(1f, 0.1f, 1f), Lit, false);
+    }
+
     // ---- the Stair of Seven
     void StairCast(int socket, Polarity pol)
     {
@@ -223,7 +229,7 @@ public partial class EndingSpots : SiteKit
         }
     }
 
-    /// <summary>What the place in reach asks for, in one line ("" with none in reach).</summary>
+    /// <summary>What the place in reach asks for, in one line ("" with none in reach). One that has already said no is not offered again.</summary>
     public string Hint()
     {
         if (Committed != "" || CompanionInRing != "") return CompanionInRing != "" ? "Step out of the ring to close the seal" : "";
@@ -233,10 +239,10 @@ public partial class EndingSpots : SiteKit
             int next = Mathf.Min(SocketsLit, Sockets.Count - 1);
             if (!StairLit && Near(Sockets[next], 9f)) return $"Cast {Order[next].power} into the step's socket";
         }
-        if (Spots.TryGetValue("seal_stone", out var seal) && Near(seal.At, LevelTuning.SealReach + 0.6f)) return "Hold E: both hands on the stone";
-        if (Spots.TryGetValue("tether_line", out var anchor) && Near(anchor.At, LevelTuning.SealReach + 0.6f)) return "Hold E: pull the anchor stone";
-        if (Spots.TryGetValue("iron_ring", out var ring) && Near(ring.At, LevelTuning.RingReach)) return "E: set tokens in the ring";
-        if (Spots.TryGetValue("black_seam", out var seam) && Near(seam.At, 5f)) return Armed?.Invoke() == true ? "Empty both hands to walk into the seam" : "Walk into the seam";
+        if (Spots.TryGetValue("seal_stone", out var seal) && !seal.Refused && Near(seal.At, LevelTuning.SealReach + 0.6f)) return "Hold E: both hands on the stone";
+        if (Spots.TryGetValue("tether_line", out var anchor) && !anchor.Refused && Near(anchor.At, LevelTuning.SealReach + 0.6f)) return "Hold E: pull the anchor stone";
+        if (Spots.TryGetValue("iron_ring", out var ring) && !ring.Refused && Near(ring.At, LevelTuning.RingReach)) return "E: set tokens in the ring";
+        if (Spots.TryGetValue("black_seam", out var seam) && !seam.Refused && Near(seam.At, 5f)) return Armed?.Invoke() == true ? "Empty both hands to walk into the seam" : "Walk into the seam";
         return "";
     }
 

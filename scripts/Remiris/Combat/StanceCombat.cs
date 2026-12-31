@@ -69,6 +69,9 @@ public partial class StanceCombat : Node
     /// <summary>(target, damage, hit point, swing direction) for feedback.</summary>
     public event Action<Node, float, Vector3, Vector3> OnHitDetail;
     public event Action OnSwing;
+    /// <summary>12/31: a power went into the blade in place of a cast (up close, in a string, that is what the power's button does).</summary>
+    public event Action<Polarity> OnWeave;
+    public void HearWeaves(Node who, Action<Polarity> heard) { OnWeave += heard; who.TreeExiting += () => OnWeave -= heard; }
     /// <summary>12/29 perks (Systems/Builds binds these): a share per target on each weapon hit, targets with no front, and
     /// every weapon hit landed (after the hit's own effects).</summary>
     public static System.Func<StanceCombat, Node, float> TargetMult;
@@ -611,7 +614,7 @@ public partial class StanceCombat : Node
         var step = WeaponMovesets.Step(Weapon, next);
         if (StepOverride != null) step = StepOverride(step);
         step = StyleWeaponStep(step, next);   // combat overhaul: the step's damage type and aim; the primary style bends it
-        if (_pendingWeave is Polarity wp) { step = WeaveArts.Merge(wp, step); CurrentWeave = wp; _pendingWeave = null; WeavesStarted++; Say($"{WeaveArts.Table[wp].Name}!"); }
+        if (_pendingWeave is Polarity wp) { step = WeaveArts.Merge(wp, step); CurrentWeave = wp; _pendingWeave = null; WeavesStarted++; Say($"{WeaveArts.Table[wp].Name}!"); OnWeave?.Invoke(wp); }
         CurrentStep = step; LastStepName = step.Name;
         if (step.Finisher) FinishersStarted++;
         _swingDmgMult *= step.DmgMult;

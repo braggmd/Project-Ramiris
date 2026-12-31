@@ -53,6 +53,10 @@ public partial class CoreLoopTest
             await Stand(r, Vector3.Zero + Vector3.Back * 3f, 1); int was = r.ShutIn; bool turned = r.Turn(veil); await Heal(240);
             bool locked = turned && r.ShutIn == was + 1 && veil.Pack.All(e => r.Area(L(r, e)) == veil);
             Check(out_ && followed && locked, "vaults key: the hunters come out of the cell, follow the player through the hall into the vault, and stay there when the key is turned on them", $"out={out_} followed={followed} locked={locked}", tag);
+            // 12/31: the Council's seal lies on the plinth, and can be taken or left
+            await Stand(r, new Vector3(0f, 0f, 1.3f), 3); var piece = r.SealPiece; bool lies = piece != null && !piece.Taken && !EndingSpots.Carried("council"); if (piece != null) piece.DebugUse = true; await Frames(3);
+            bool took = piece != null && piece.Taken && EndingSpots.Carried("council"); await Gone(r); r = await Up(true); bool once = r.SealPiece == null; Remiris.Systems.Items.Take(TokenPiece.Seal);
+            Check(lies && took && once, "vaults the Council's seal can be taken off the plinth once, and it fits the iron ring", $"lies={lies} took={took} once={once}", tag);
             await Gone(r);
         }
         // ---- the Veil: halves, the flock, the Warden

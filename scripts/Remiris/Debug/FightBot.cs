@@ -232,6 +232,7 @@ public sealed partial class FightBot
                 return;
             }
             if (DuelSaved.Length > 0 && DuelReplayed.Length == 0 && foes.Select(Named).Contains(DuelSaved)) { DuelReplayed = DuelSaved; Note($"  {DuelSaved} came round again after the load"); }
+            if (CelestialRules(c, p, dt)) return;
             Pilot(p, foes, dt);
             return;
         }

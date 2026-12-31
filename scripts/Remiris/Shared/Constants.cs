@@ -1539,6 +1539,7 @@ public static class Constants
     public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.32f, CRingDaze = 5f, CRingSelf = 20f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
 
     // 12/31: the district gates (Levels/DistrictGate.cs), all PROTOTYPE
+    public const float TokenReach = 1.9f;   // m: the seal, the signet and the badges (Levels/TokenPiece.cs)
     public const float DGateFirst = 6f, DGateRest = 5f, DGateRun = 4.6f, DGateWalk = 2.2f, DGateWade = 0.45f, DGateInWay = 1.6f, DGateLeader = 5f;   // s to the first rush; s between; m/s of a beast and of whoever leads; x in the water; m in front of a beast that turns it; m at which a leader looks up
     public const float DGateGap = 1.5f, DGateBite = 0.055f, DGateBiteLeader = 0.08f, DGateHome = 0.4f, DGateAgain = 0.5f, DGateBlow = 1.3f;             // s between blows at the gate; share of it a blow takes; what a fire that comes home takes; what it has at least on another try; x blows at the player
     public const float DGateHurt = 0.6f, DGateHurtLeader = 0.4f, DGateDaze = 3.5f, DGateSelf = 24f;                 // share of health the ground takes from a beast, and from a leader; s dazed; health it costs the player who stands on it
@@ -1865,6 +1866,7 @@ public static class Constants
     public const float CelSweepGap = 1.5f;          // PROTOTYPE tier 1 sweep: half width of the band's gap (+1 m after 4 catches)
     public const float CelLullRadius = 6f;          // PROTOTYPE tier 1 lull: the half-speed circle
     public const float CelGatherPull = 2.5f;        // PROTOTYPE tier 1 gather: pull speed toward it
+    public const float CelStandOff = 9f;              // m from its middle the player stands when tiers 2 and 3 begin
     public const float CelUndoBelow = 0.2f;           // PROTOTYPE tiers 2-3: once a phase, a hit that would take the player below this share is undone
     public const float CelPullDownAt = 0.01f;         // PROTOTYPE tier 2: at this health share it pulls you both down (tier 3)
     public const float CelStepSeconds = 1.5f;         // PROTOTYPE tiers 2-3: a perfect dodge stops the attack this long (step through time)
