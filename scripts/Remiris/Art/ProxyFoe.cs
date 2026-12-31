@@ -139,8 +139,9 @@ public partial class ProxyFoe : Node3D
         }
         if (_joltT <= 0f) return;
         _joltT -= d;
-        float k = Mathf.Max(0f, _joltT / Remiris.Shared.Constants.HitJoltSeconds);
-        Quaternion = _joltT <= 0f || Foe.Health.IsDead ? Quaternion.Identity : new Quaternion(_joltAxis.Normalized(), _joltAmt * k * k);
+        float full = Remiris.Shared.Constants.HitJoltSeconds, gone = full - _joltT, rise = Remiris.Shared.Constants.HitJoltRise;
+        float k = gone < rise ? gone / rise : Mathf.Max(0f, _joltT / (full - rise));   // over in a snap, back slower
+        Quaternion = _joltT <= 0f || Foe.Health.IsDead ? Quaternion.Identity : new Quaternion(_joltAxis.Normalized(), _joltAmt * Mathf.SmoothStep(0f, 1f, k));
     }
 
     /// <summary>Hide the greybox, except tells, cones, chains, wards and status effects.</summary>
@@ -154,6 +155,7 @@ public partial class ProxyFoe : Node3D
     public override void _Process(double delta)
     {
         JoltTick((float)delta);
+        LeapLookTick((float)delta);
         // parts added a moment after the spawn (roles, gear) get hidden too
         if (_hideT >= 0.3f) return;
         _hideT += (float)delta;

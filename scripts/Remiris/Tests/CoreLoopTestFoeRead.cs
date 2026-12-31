@@ -77,6 +77,25 @@ public partial class CoreLoopTest
         var stepped = rows.Where(r => r.Move is "thrust" or "drag_charge").ToList();
         Check(stepped.Count >= 2 && stepped.All(r => !r.LateStepHit), "foeread a thrust and a charge keep their line: a step to the side beats them", string.Join(" ", stepped.Select(r => $"{r.Kind}/{r.Move}:{(r.LateStepHit ? "hit" : "clear")}")), tag);
 
+        // the model goes the way the body does: legs that run, feet that leave the ground, a flyer that comes down
+        var seen = new List<string>(); bool looks = true, model = true;
+        foreach (var (kind, move, want) in new[] { ("beast_hollowhorn", "drag_charge", Remiris.Art.ProxyFoe.LeapLook.Gallop), ("skirler", "dive", Remiris.Art.ProxyFoe.LeapLook.Spring), ("binder", "dive", Remiris.Art.ProxyFoe.LeapLook.Dip) })
+        {
+            var (def, etag) = Remiris.Story.EncounterStage.BodyFor(kind);
+            await Place(new Vector3(-40f, 0.05f, 40f), 0f, 4);
+            var foe = EnemyAI.Spawn(_main, def, P.GlobalPosition + new Vector3(0f, 0.05f, -5f), Mathf.Pi, null, etag);
+            await Frames(4); foe.Target = P; foe.ForceMoveId = move; foe.DebugForceWindup();
+            if (foe.GetNodeOrNull<Remiris.Art.ProxyFoe>(Remiris.Art.ProxyArt.LookName) is not { } pl) { model = false; foe.QueueFree(); continue; }
+            string ran = "";
+            for (int i = 0; i < 150 && foe.State == AiState.Windup; i++) { await Frame(); if (foe.Leapt && ran == "") ran = pl.LeapClip; }
+            float peak = pl.LeapPeak; await Frames(60);
+            bool down = Mathf.Abs(pl.Model.Position.Y) < 0.02f || foe.State is AiState.Windup or AiState.Strike;
+            looks &= pl.Leaping == want && down && want switch { Remiris.Art.ProxyFoe.LeapLook.Gallop => ran.EndsWith("_run"), Remiris.Art.ProxyFoe.LeapLook.Spring => peak > 0.4f, _ => peak < -0.4f };
+            seen.Add($"{kind}:{pl.Leaping} clip={ran} peak={peak:0.00} down={down}"); foe.QueueFree(); await Frames(2);
+        }
+        if (model) Check(looks, "foeread a leap shows on the model: a charge runs, a pounce leaves the ground, a dive comes down, and all stand level again", string.Join(" | ", seen), tag);
+        else GD.Print("[foe-read] no models here: the look of a leap is not checked");
+
         // two foes at once: their blows come one after the other
         await Place(new Vector3(-40f, 0.05f, 40f), 0f, 4);
         var a = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(-1f, 0.05f, -1.2f), Mathf.Pi, null, "raider");

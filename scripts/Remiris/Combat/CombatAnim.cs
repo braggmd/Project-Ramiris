@@ -250,7 +250,9 @@ public partial class CombatAnimDriver : Node
         {
             bool peril = _foe.CurrentPeril != Peril.None;
             var c = CombatAnim.Get($"EN_{_family}_{(peril ? "perilous" : "windup")}");
-            Play(c?.Name, CombatAnim.SpeedFor(c, _foe.WindupLen));
+            // 12/31: on the two-legged bodies the hand is still over the head at the marked hit and through 0.05 s later
+            bool armed = c != null && c.Hit > 0f && !_family.StartsWith("beast_");
+            Play(c?.Name, armed ? CombatAnim.SpeedFor(c with { Hit = c.Hit + Constants.FoeSwingThrough }, _foe.WindupLen) : CombatAnim.SpeedFor(c, _foe.WindupLen));
         }
         else if (s is AiState.Idle or AiState.Patrol or AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search or AiState.Suspicious
                  && _lastState is AiState.Recover or AiState.Stunned or AiState.Staggered or AiState.Strike)
