@@ -268,7 +268,7 @@ public partial class StreetCrowd : Node3D
         fa[(int)Godot.Mesh.ArrayType.Vertex] = fv.ToArray(); fa[(int)Godot.Mesh.ArrayType.Normal] = fn.ToArray();
         fa[(int)Godot.Mesh.ArrayType.Color] = fc.ToArray(); fa[(int)Godot.Mesh.ArrayType.Custom0] = fu.ToArray(); fa[(int)Godot.Mesh.ArrayType.Index] = fi;
         var far = new ArrayMesh();
-        far.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, fa, null, null, (Godot.Mesh.ArrayFormat)fmt);
+        far.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, fa, null, null, (Godot.Mesh.ArrayFormat)fmt); System.GC.KeepAlive(fa);
         return (whole, far);
     }
 

@@ -512,7 +512,7 @@ public partial class BodyMerge : Node
         {
             var mk = (key.Item2, key.Item3);
             if (!meshes.TryGetValue(mk, out var am)) { am = new ArrayMesh(); meshes[mk] = am; }
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, groups[key].Arrays());
+            var arrays = groups[key].Arrays(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
             am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, key.Item1);
         }
         int k = 0;
