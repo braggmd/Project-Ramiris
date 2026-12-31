@@ -6,7 +6,7 @@
   "name": "The Linesman",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 2000,
+  "health": 2700,
   "tier": 3,
   "startWard": "Aqua",
   "reformMax": 3,
@@ -83,7 +83,7 @@
         "windup": 0.6,
         "active": 0.3,
         "recover": 0.7,
-        "damage": 14,
+        "damage": 17,
         "range": 9,
         "tell": {
           "sight": "a cable lifts off the floor",

@@ -6,7 +6,7 @@
   "name": "The Cinder Warden",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 1500,
+  "health": 1700,
   "tier": 3,
   "startWard": "Kinetic",
   "reformMax": 3,

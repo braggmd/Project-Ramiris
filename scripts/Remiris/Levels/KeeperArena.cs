@@ -219,7 +219,8 @@ public partial class KeeperArena : SiteKit
     /// <summary>12/31: the run of bells answered. Three open him, and a miss takes one back (the boss data's own rule), so a double
     /// toll answered whole opens him by itself. Before, it took three whole patterns with no miss.</summary>
     public int BellsInRow { get; private set; }
-    /// <summary>12/31: after two defeats the fight helps (boss data "assist"): bells stay open longer and the beat ring shows.</summary>
+    /// <summary>12/31: after a defeat the fight helps (boss data "assist"): bells stay open longer, the beat ring shows, and a missed bell no
+    /// longer takes one back from the run.</summary>
     public bool BellHelp;
     public bool KaelinHums;   // the game thread sets it when Kaelin is in the party
     readonly List<CsgBox3D> _bells = new(); public IReadOnlyList<CsgBox3D> Bells => _bells;
@@ -285,7 +286,7 @@ public partial class KeeperArena : SiteKit
     {
         if (_answerLeft >= 0f && (_answerLeft -= d) < 0f)
         {
-            if (!_answered) { BellsInRow = Mathf.Max(0, BellsInRow - 1); Missed?.Invoke(); }
+            if (!_answered) { if (!BellHelp) BellsInRow = Mathf.Max(0, BellsInRow - 1); Missed?.Invoke(); }
             _ringing = -1;
         }
         if (_pattern.Count > 0 && _leaning < 0 && _beatLeft - d <= LevelTuning.BellBeat * 0.5f)
