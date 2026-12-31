@@ -73,7 +73,7 @@ public partial class StreetCrowd : Node3D
                         catch (Exception e) { _failed = true; GD.PushWarning($"[street crowd] {Job} {Variant}: {e.Message}"); }
                         _making = false;
                     }
-                    if (LivingBodies.Immediate) Work(); else Task.Run(Work);
+                    if (LivingBodies.Immediate) Work(); else Remiris.Core.Workers.Run(Work);
                     return;
                 }
             }
@@ -240,6 +240,7 @@ public partial class StreetCrowd : Node3D
                     cu.Add((byte)(glow ? 255 : cloth.Contains(col.ToRgba32()) ? 128 : 0));
                 }
                 foreach (var k in arr[(int)Godot.Mesh.ArrayType.Index].AsInt32Array()) idx.Add(k + o);
+                System.GC.KeepAlive(arr);
             }
         var outA = new Godot.Collections.Array(); outA.Resize((int)Godot.Mesh.ArrayType.Max);
         outA[(int)Godot.Mesh.ArrayType.Vertex] = v.ToArray(); outA[(int)Godot.Mesh.ArrayType.Normal] = n.ToArray();
@@ -247,7 +248,7 @@ public partial class StreetCrowd : Node3D
         outA[(int)Godot.Mesh.ArrayType.Index] = idx.ToArray();
         ulong fmt = (ulong)Godot.Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift;
         var im = new ImporterMesh();
-        im.AddSurface(Godot.Mesh.PrimitiveType.Triangles, outA, null, null, null, "crowd", fmt);
+        im.AddSurface(Godot.Mesh.PrimitiveType.Triangles, outA, null, null, null, "crowd", fmt); System.GC.KeepAlive(outA);
         if (!SkinnedBody.NoCrowdLods) im.GenerateLods(25f, 60f, new Godot.Collections.Array());
         var whole = im.GetMesh(null);
         // the lighter body: the same vertices, the triangles of the level nearest a quarter of them

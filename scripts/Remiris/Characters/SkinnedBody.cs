@@ -170,7 +170,7 @@ public partial class SkinnedBody : Node3D
             _crowdPending.Add(key);
         }
         CrowdMats();
-        System.Threading.Tasks.Task.Run(() =>
+        Remiris.Core.Workers.Run(() =>
         {
             SkinnedBody tmp = null;
             try
@@ -223,7 +223,10 @@ public partial class SkinnedBody : Node3D
     {
         var im = new ImporterMesh();
         for (int i = 0; i < m.GetSurfaceCount(); i++)
-            im.AddSurface(m.SurfaceGetPrimitiveType(i), m.SurfaceGetArrays(i), null, null, m.SurfaceGetMaterial(i), m.SurfaceGetName(i), 0UL);
+        {
+            var a = m.SurfaceGetArrays(i);
+            im.AddSurface(m.SurfaceGetPrimitiveType(i), a, null, null, m.SurfaceGetMaterial(i), m.SurfaceGetName(i), 0UL); System.GC.KeepAlive(a);
+        }
         im.GenerateLods(25f, 60f, new Godot.Collections.Array());
         var lm = im.GetMesh(null);
         if (lm == null || lm.GetSurfaceCount() != m.GetSurfaceCount()) return m;
