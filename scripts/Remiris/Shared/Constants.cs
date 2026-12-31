@@ -1652,6 +1652,7 @@ public static class Constants
     public const float CompanionStepInStaggerFoe = 0.9f; // PROTOTYPE s: the foe's swing is broken for this long
     public const float CompanionStepInPosture = 0.35f;   // PROTOTYPE: share of the foe's break bar the step-in blow fills
     // quest encounters (EncounterStage)
+    public const float TurnBreath = 0.7f;                // PROTOTYPE share of health a player has at least when the next pair of elites comes to an empty field
     public const float EncounterSpawnRadius = 11f;       // PROTOTYPE m: waves come in on a ring this far from the centre
     public const int EncounterNextWaveAt = 2;            // PROTOTYPE: the next wave comes when the field is down to this many
     public const float EncounterSurviveSeconds = 90f;    // PROTOTYPE s: survive's clock

@@ -218,6 +218,11 @@ public partial class EndingSpots : SiteKit
     {
         if (Committed != "" || GivenUp.Count > 0) return;
         _grace = LevelTuning.CaughtGrace;
+        if (SealHeld > 0f || TetherHeld > 0f)
+        {   // 12/31: as on the stair, thrown off again soon after costs the time but nothing more (at a throw every four seconds an average bot had hold of the anchor for two minutes and got nowhere)
+            if (_stepSafe > 0f) { Say("Thrown off, but nothing slips back. Get your hands on it again."); return; }
+            _stepSafe = LevelTuning.StepSafe;
+        }
         if (SealHeld > 0f) { SealHeld = Mathf.Max(0.01f, SealHeld - LevelTuning.SealSeconds / 7f); Say("Thrown off the stone. One power comes back. Get your hands on it again."); }
         else if (TetherHeld > 0f) { TetherHeld = Mathf.Max(0.01f, TetherHeld - LevelTuning.DistrictSeconds); Say("Thrown off the anchor. One district lights again."); }
         else if (SocketsLit > 0 && !StairLit && _stepSafe <= 0f)

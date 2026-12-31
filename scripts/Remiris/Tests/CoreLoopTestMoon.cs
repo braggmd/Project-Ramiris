@@ -193,6 +193,11 @@ public partial class CoreLoopTest
                     P.TeleportTo(Beside(place, 1.3f), 0f); await Until(() => e.SealHeld + e.TetherHeld > 0.5f, 200);
                     Input.ActionRelease(InputActions.Use); await Cards(60); bool kept = e.SealHeld + e.TetherHeld > 0f; Input.ActionPress(InputActions.Use);   // a hand off for a second is not letting go
                     restHeard &= kept;
+                    if (kept)
+                    {   // 12/31: thrown off twice in a row costs one step, and only one
+                        await Until(() => e.SealHeld + e.TetherHeld > 4.5f, 600); float h0 = e.SealHeld + e.TetherHeld; e.Caught(); float h1 = e.SealHeld + e.TetherHeld; e.Caught(); float h2 = e.SealHeld + e.TetherHeld;
+                        restHeard &= h1 < h0 - 1f && h2 >= h1 && h2 > 0f;
+                    }
                     for (int i = 0; i < 60 * 60 && EndingPlaces.Chosen == ""; i++) { if (i % 30 == 0) P.TeleportTo(Beside(place, 1.3f), 0f); await Cards(1); }
                     Input.ActionRelease(InputActions.Use); acted = $"held caught={c.Celestial?.Games?.CaughtBy}"; break;
                 }

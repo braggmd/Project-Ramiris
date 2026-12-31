@@ -100,15 +100,17 @@ public partial class CoreLoopTest
         var firstWave = st.Spawned.ToList();
         Kill(firstWave.Skip(1)); await Frames(8); Hold();
         bool stairWaits = st.WavesSpawned == 1;   // one foe standing: nobody joins it
-        Kill(firstWave.Take(1)); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
+        P.Health.GodMode = false; P.Health.Damage(P.Health.Current - 5f, null); P.Health.GodMode = true; Kill(firstWave.Take(1)); await Frames(4); float breath = P.Health.Current / P.Health.MaxHealth; Hold(); turns.Add(st.Spawned.Count);
         Kill(st.Spawned.Where(e => !e.Health.IsDead).ToList()); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
-        Check(stairWaits && string.Join(",", turns) == "5,7,9" && st.Bosses.Count == 2, "stage enc_5_01: the temple stair's Wardens and Hulks each wait for an empty stair",
+        Kill(st.Spawned.Where(e => !e.Health.IsDead).ToList()); await Frames(4); Hold(); turns.Add(st.Spawned.Count);
+        Check(stairWaits && string.Join(",", turns) == "4,5,6,8" && st.Bosses.Count == 2, "stage enc_5_01: the temple stair's Wardens and Hulks each wait for an empty stair",
             $"waits={stairWaits} turns={string.Join(",", turns)} bosses={st.Bosses.Count}", "stage");
+        Check(breath > Constants.TurnBreath - 0.02f && breath < 0.99f, "stage enc_5_01: whoever is worn down gets their breath before the next pair comes", $"{breath:0.00}", "stage");
         int lastTurn = st.Turn;
         await Done();
         st = EncounterStage.BeginAt(_main, Encounters.Get("enc_5_01"), home + new Vector3(0f, 0f, -4f), P, lastTurn);
         await Frames(3); Hold();
-        bool onlyHulks = lastTurn == 2 && st.Spawned.Count == 2 && st.Bosses.Count == 2;
+        bool onlyHulks = lastTurn == 3 && st.Spawned.Count == 2 && st.Bosses.Count == 2;
         Kill(st.Spawned); for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
         Check(onlyHulks && st.Outcome == "won", "stage enc_5_01: a defeat at the Hulks is taken up again at the Hulks", $"turn={lastTurn} foes={st.Spawned.Count} outcome={st.Outcome}", "stage");
         await Done();
