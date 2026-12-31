@@ -82,6 +82,7 @@ public partial class Campaign
             await Frame();
         }
         if (IsInstanceValid(Pond)) Pond.GlimpseEnd();
+        _skip = false;   // a skip here ends the shot, not the fight after it
         if (_kid != null && IsInstanceValid(_kid)) _kid.CutsceneLock = had;
     }
     public int GlimpsesShown { get; private set; }
