@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span", DoorWay = "bar";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -320,6 +320,49 @@ public sealed partial class FightBot
         if (me.Z < Causeway.Isle && Mathf.Abs(me.X) > 1.2f && me.Z < pv.Z) { Walk(new(0f, 0f, -14.8f), 0.4f); return true; }
         if ((pv - me).Length() > 3.5f) { if (me.Z < pv.Z) Walk(pv, 2f); else if (Mathf.Abs(me.X) > 1.6f && me.Z > Causeway.Bank - 1f) Walk(new(0f, 0f, Causeway.Bank + 1f), 0.6f); else Road(pv.Z, 2f); return true; }
         return false;
+    }
+
+    /// <summary>12/31: the plaza door (Levels/PlazaDoor.cs). bar: pulls it on the beat. drum: over the wall, takes the drum and beats it. duel: over
+    /// the wall and straight to Wade, his whole line round them. fight: pulls the bar at once and fights what walks in.</summary>
+    bool _doorFought;
+    bool DoorWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Gate4 is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); bool inside = me.Z > 0f; var up = r.Left.Where(m => m.S is PlazaDoor.St.Loose or PlazaDoor.St.Down).ToList(); void Tap(string a) => Hold(a, !_held.Contains(a));
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 5f; Note($"  door {r.Seconds:0}s: {(r.Open ? "open" : "shut")} bar {r.Bar:0.00}, left {r.Left.Count()} ({up.Count} loose or down), tied {r.Tied}, drummer {r.DrumBeats}, hulk {(r.HulkUp ? $"{r.Hulk.Health.Current:0}{(r.Loosed ? " loose" : "")}" : "dead")}, duel {r.Duel}, wade {(r.Wade != null && GodotObject.IsInstanceValid(r.Wade) ? $"{r.Wade.Health.Current:0}/{r.Wade.Health.MaxHealth:0}" : "-")}, hp {p.Health.Current:0}, me {me.Snapped(0.1f)}"); }
+        if (r.Duel) { foes = foes.Where(e => e == r.Wade || !r.Line.Any(m => m.E == e)).ToList(); Hold(InputActions.Use, false); return false; }
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt, (to - me).Length() > 3f) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        bool Cross(Vector3 to, float near)
+        {   // to the other side of the wall: the door if it is open, else the stair or the crates
+            if (inside == to.Z > 0f && me.Y < 1.5f) return Walk(to, near);
+            if (me.Y > 1.5f) { Walk(new(me.X, 0f, inside && to.Z > 0f ? 6f : to.Z > 0f ? 5f : -4f), 0.4f); return false; }
+            if (r.Open) { Walk(Mathf.Abs(me.X) > 1.8f ? new(0f, 0f, inside ? 3.6f : -3.6f) : new(0f, 0f, inside ? -3.6f : 3.6f), 0.4f); return false; }
+            if (inside) Walk(Mathf.Abs(me.X - PlazaDoor.Stair.X) > 0.6f ? PlazaDoor.Stair : new(PlazaDoor.Stair.X, 0f, -3f), 0.4f); else Walk(new(0f, 0f, -4.5f), 1f);
+            return false;
+        }
+        var near = up.Where(m => (r.L(m.E) - me).Length() < 6f && r.L(m.E).Z > 0f == inside).Select(m => m.E).ToList(); if (r.HulkUp && r.Loosed && r.L(r.Hulk).Z > 0f == inside) near.Add(r.Hulk);
+        if (near.Count > 0) { foes = near.OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList(); Hold(InputActions.Use, false); _doorFought = true; return false; }
+        if (_doorFought) { _doorFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the door"); return true; }
+        if (DoorWay == "duel") { Cross(PlazaDoor.WadeAt, 4f); return true; }
+        if (r.HulkRuns && !r.Open && inside) { if (Walk(PlazaDoor.BarAt + new Vector3(0.9f, 0f, 0.5f), 0.4f) || me.DistanceTo(PlazaDoor.BarAt) < 1.8f) Tap(InputActions.Use); return true; }   // open it, and let the thing through
+        if (r.HulkRan && r.HulkUp && !r.Loosed) { Walk(inside ? new(9f, 0f, 7f) : new(9f, 0f, -15f), 0.6f); return true; }
+        if (r.Broken) { Cross(PlazaDoor.WadeAt, 4f); return true; }
+        if (DoorWay == "drum" || r.Front < 0)
+        {   // the drummer, then his drum
+            if (r.DrumMan is { } d && GodotObject.IsInstanceValid(d.E) && !d.E.Health.IsDead && d.S != PlazaDoor.St.Held)
+            {
+                if (r.Front < 0 && r.HulkUp && r.DrumBeats) { Walk(PlazaDoor.BarAt + new Vector3(0.9f, 0f, 0.5f), 0.4f); return true; }   // the next beat brings the Hulk
+                var at = r.L(d.E); if (inside != at.Z > 0f || (at - me).Length() > 3f) { Cross(at + new Vector3(me.X < 0f ? -1.5f : 1.5f, 0f, -0.2f), 0.6f); return true; }
+                foes = new() { d.E }; _doorFought = true; return false;
+            }
+            if (r.Front < 0 && r.Loosed || r.Open && r.Front >= 0 && up.Count == 0 && inside) { if (up.Count > 0) { Cross(r.L(up[0].E), 2f); return true; } if (r.Loosed && r.HulkUp) { Cross(r.L(r.Hulk), 3f); return true; } }
+            if (r.Front < 0 && !r.HulkUp) { if (up.Count > 0) Cross(r.L(up[0].E), 2f); return true; }
+            if (Cross(PlazaDoor.DrumAt + new Vector3(0f, 0f, -1.4f), 0.4f) && (!r.Open || r.Front < 0)) Tap(InputActions.Use); else Hold(InputActions.Use, false);
+            return true;
+        }
+        if (!r.Open && inside) { bool by = Walk(PlazaDoor.BarAt + new Vector3(0.9f, 0f, 0.5f), 0.4f) || me.DistanceTo(PlazaDoor.BarAt) < 1.8f;   // (a stone soldier can stand on the spot)
+            if (by && (DoorWay == "fight" || r.Heaving)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+        Hold(InputActions.Use, false); Cross(new(4.5f, 0f, 6f), 0.8f); return true;
     }
 
     /// <summary>12/31: the night at the monastery (Levels/Monastery.cs). lamps: dark but for one, bar the door, then the ice. fire: the

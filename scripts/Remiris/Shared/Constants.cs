@@ -1504,6 +1504,16 @@ public static class Constants
     public const float CartPace = 0.8f, CartPaceAlone = 0.65f, CartBack = 12f;        // m/s with both carters, with one; s of a fight before one goes back to it
     public const float CartRound = 7f, CartLook = 2.4f, CartSight = 16f, CartSpot = 0.8f, CartMissed = 9f, CartMoreAfter = 4f;   // s of a hook-man's round and how long he looks back in it; m; s in plain sight; s before somebody misses a man, and from the alarm until two more come
     public const float CartPinTime = 1.8f, CartCatch = 2.4f, CartBurn = 6f, CartSmoke = 4.2f, CartSmokeFoe = 0.11f, CartSmokePlayer = 7f;   // s at the pin; m a flame catches from; s of smoke, m, share of a foe's health a second, damage a second
+    // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
+    public const float GlimpseVeil = 8f, GlimpseSeconds = 6f, GlimpseHand = 3.2f, GlimpseSit = 0.4f;   // s to wait for the loading cover at most; s the shot lasts; s until he lets the hand sink; m the hips sink onto the stone
+
+    // 12/31: the plaza door (Levels/PlazaDoor.cs), all PROTOTYPE
+    public const int DoorRows = 3, DoorCols = 4, DoorFlame = 2;                        // of the line; how many of the Flame hold the door whatever the player did
+    public const float DoorFirst = 7f, DoorGapMin = 3.4f, DoorGapMax = 5.6f, DoorTell = 1f, DoorHeave = 0.9f;   // s to the first beat; s between beats; s the fist is up before one; s their weight is on the door
+    public const float DoorBite = 0.13f, DoorBrace = 0.08f, DoorBarAgain = 0.7f, DoorHulkBite = 0.55f, DoorSlam = 18f;   // of the bar per heave; less for each one who holds it; the bar once it is back in; what a Hulk takes off it; health the leaves cost whoever stands behind them
+    public const float DoorSprawl = 7f, DoorStartle = 9f, DoorFollow = 3.5f, DoorShutAfter = 2.6f, DoorTie = 1.8f, DoorFriendPace = 4.2f;   // s on the ground; s an open door stands before the next row comes; s behind the row before; s before it can be shut; s a rope takes; m/s
+    public const float DoorBlow = 0.8f, DoorHealth = 1f, DoorBack = 2.5f, DoorDownMult = 2.5f, DoorDuelNear = 6.5f;   // x a soldier's blow and health; x a blow from behind, and on the ground; m to Wade before he salutes
+    public const float DoorHulkWind = 1.8f, DoorHulkPace = 10f, DoorHulkBlow = 28f, DoorHulkFall = 0.6f, DoorHulkDaze = 5f;   // s before it runs; m/s; health it costs whoever stands there; share of its health the trough takes; s dazed
 
     // 12/31: the causeway (Levels/Causeway.cs), all PROTOTYPE
     public const float CausePaviserHealth = 0.75f, CauseBlow = 0.65f, CauseWade = 2.8f, CauseBack = 0.45f, CauseHurt = 4f, CauseLose = 3f, CauseGape = 5f;   // x his health and his blows; m/s the Hulk wades; share of his health a blow from behind takes while he watches the road; s he looks for whoever struck him; s until he has lost a player he can't see; s his shield is down after the span breaks
@@ -2176,6 +2186,11 @@ public static class Constants
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop
     public const float BlockUpHour = 6.5f, BlockBedHour = 20.5f;  // PROTOTYPE hour: neighbours are out between these
+    // 12/31 homes on the rebuilt blocks can be entered
+    public const float HomeDoorReach = 3f, HomeDoorPerson = 1.7f, HomeDoorSeconds = 0.55f;  // PROTOTYPE m, m, s: how near opens a door, and how long it swings
+    public const float HomeEveningHour = 18.75f, HomeMorningHour = 7.5f, HomeDayChance = 0.4f;  // PROTOTYPE hour, hour, chance: when people are in their own room
+    public const float HomeTableReach = 2.1f;           // PROTOTYPE m
+    public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5
     public const int PostCost = 100, PostCostHelped = 60;   // PROTOTYPE marks to open a post / once another district runs whole

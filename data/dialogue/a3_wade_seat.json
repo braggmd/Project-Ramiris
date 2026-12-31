@@ -1,6 +1,6 @@
 {
-  // [DRAFT - Claude] 12/31, inside the gate of the Old Castle's causeway. Wade isn't here. The roll is the baker's (mh_old_castle_town).
-  // Open canon question: what he looks at from the seat, and whether he may be seen here.
+  // [DRAFT - Claude] 12/31, inside the gate of the Old Castle's causeway. Wade was here before the crossing (Campaign.WadeGlimpse, Oriid's card "Glimpse him", 12/31). The roll is the baker's (mh_old_castle_town).
+  // What he looked at is a Claude draft: his own open hand.
   "id": "a3_wade_seat",
   "draft": true,
   "start": "seat",

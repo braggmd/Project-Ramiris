@@ -85,7 +85,7 @@ public partial class RegionKit
         {
             var l = b.GlobalTransform.AffineInverse() * p;
             return Mathf.Abs(l.X) < b.Size.X * 0.5f + 1.5f && Mathf.Abs(l.Z) < b.Size.Z * 0.5f + 1.5f;
-        }) && !Spots.Any(s => Flat(s.At - p) < 7f) && !Places.Values.Any(q => Flat(q - p) < 3f);
+        }) && !(Level.GlobalBasis.Inverse() * (p - CityCentre) is var q0 && SideStreets.Taken(q0.X, q0.Z, 1.5f)) && !Spots.Any(s => Flat(s.At - p) < 7f) && !Places.Values.Any(q => Flat(q - p) < 3f);
         for (int ring = 0; ring <= 12; ring++)
             for (int i = 0; i < (ring == 0 ? 1 : 12); i++)
             {

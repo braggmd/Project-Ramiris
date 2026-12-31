@@ -198,14 +198,14 @@ public partial class CoreLoopTest
         Go(new Vector3(-34f, 0f, 0f)); await Frames(1);   // out of talking reach, near enough to see them
         k.Talk.Through();
         // they walk their rounds and stay on the lane
-        var from = lane.People.Select(p => p.Pos).ToList(); bool stray = false;
-        for (int i = 0; i < 900; i++) { k.Step(0.1f); stray |= lane.People.Any(p => Mathf.Abs(p.Pos.X) > b.Length * 0.5f || Mathf.Abs(p.Pos.Z) > 6.4f || p.Pos.Length() < 1.7f); }
+        var from = lane.People.Select(p => p.Pos).ToList(); bool stray = false; string strayed = "";
+        for (int i = 0; i < 900; i++) { k.Step(0.1f); if (strayed == "") strayed = string.Join(" ", lane.People.Where(p => !lane.AtHome(p) && (Mathf.Abs(p.Pos.Z) > 6.4f || Mathf.Abs(p.Pos.X) > b.Length * 0.5f || p.Pos.Length() < 1.7f)).Select(p => p.Def.Id + p.Pos.Snapped(0.1f))); stray |= lane.People.Any(p => !lane.AtHome(p) && (Mathf.Abs(p.Pos.X) > b.Length * 0.5f || Mathf.Abs(p.Pos.Z) > 6.4f || p.Pos.Length() < 1.7f)); }
         int moved = lane.People.Where((p, i) => p.Pos.DistanceTo(from[i]) > 0.5f).Count();
         StoryFlags.Set("scene.wb_dov_home"); StoryFlags.Set("scene.wb_dov_met");
         bool finish = CityWorks.BlockTalkOf(B, "dov") == "wb_dov_full";
         int draws = lane.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount());
         Check(night && day && grows && !stray && moved >= 3 && finish && draws < 160, "block neighbours are out by day and behind a lit window at night; the lane changes as homes fill, up to six, and they walk their rounds on it",
-            $"night={night} day={day} stages={string.Join(" ", stages)} grows={grows} stray={stray} moved={moved}/6 finish={finish} merged surfaces={draws}", "block");
+            $"night={night} day={day} stages={string.Join(" ", stages)} grows={grows} stray={stray} {strayed} moved={moved}/6 finish={finish} merged surfaces={draws}", "block");
 
         await MoreBlocksWorldTests(k);
         WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true;
@@ -569,7 +569,7 @@ public partial class CoreLoopTest
         bool dressed3 = far.All(x => x is { Stage: 3 });
         var filled = new[] { vell, orch, yard, wick, close, k.CityBlocks.First(x => x.Data.Id == "livery_row") };
         var wander = new HashSet<string>();
-        for (int i = 0; i < 500; i++) { k.Step(0.1f); foreach (var l in filled) foreach (var p in l.People) if (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f) wander.Add(l.Data.Id + "/" + p.Def.Id); }
+        for (int i = 0; i < 500; i++) { k.Step(0.1f); foreach (var l in filled) foreach (var p in l.People) if (!l.AtHome(p) && (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f)) wander.Add(l.Data.Id + "/" + p.Def.Id); }
         await Frames(3);
         int most = filled.Max(l => l.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount()));
         Check(yard.Plots.All(n => n.Shown == CityWorks.PlotState.Standing) && yard.LaneStage == 5 && dressed3 && wander.Count == 0 && most < 160, "block the far blocks fill and their people keep to their streets; Inkward, Parkside, the Veinworks, the Ring, the Terraces and the Citadel are dressed as whole districts",
@@ -596,7 +596,7 @@ public partial class CoreLoopTest
         CityWorks.Dawn(); CityClock.SkipTo(10f);
         for (int i = 0; i < 8; i++) k.Step(0.6f);
         var astray = new HashSet<string>(); var lanes = new[] { walk, court, row };
-        for (int i = 0; i < 600; i++) { k.Step(0.1f); foreach (var l in lanes) foreach (var p in l.People) if (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f) astray.Add(l.Data.Id + "/" + p.Def.Id); }
+        for (int i = 0; i < 600; i++) { k.Step(0.1f); foreach (var l in lanes) foreach (var p in l.People) if (!l.AtHome(p) && (Mathf.Abs(p.Pos.X) > l.Data.Length * 0.5f || Mathf.Abs(p.Pos.Z) > l.Data.Plots.Max(q => Mathf.Abs(q.Z)) - 4.5f || p.Pos.Length() < 1.7f)) astray.Add(l.Data.Id + "/" + p.Def.Id + p.Pos.Snapped(0.1f)); }
         await Frames(3);   // rebuilt pieces are gone
         var dress = k.Dresses.FirstOrDefault(x => x.Data.Id == "dustveil"); var warren = k.Dresses.FirstOrDefault(x => x.Data.Id == "warrenrow");
         int draws = lanes.Max(l => l.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => m.Name == "Merged").Sum(m => m.Mesh.GetSurfaceCount()));

@@ -44,7 +44,7 @@ public sealed class BlockShots
             _set = true; kit.FreezeFoes = true;
             foreach (var b in kit.CityBlocks) if (_ids == null || _ids.Contains(b.Data.Id)) foreach (var s in _stages) foreach (float h in _hours) _todo.Enqueue((b.Data.Id, s, h));
             foreach (var b in BreakIn.Standing.Values) if (_ids == null || _ids.Contains(b.D.Id)) foreach (float h in _hours) _todo.Enqueue((b.D.Id, "house", h));
-            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_") || i.StartsWith("plaza_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
+            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_") || i.StartsWith("plaza_") || i.StartsWith("lane_") || i.StartsWith("roofs_") || i.StartsWith("yard_") || i.StartsWith("home_") || i.StartsWith("door_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
             _cam = new Camera3D { Fov = 58f, Far = 2500f }; tree.Root.AddChild(_cam);
         }
         foreach (var layer in tree.Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
@@ -64,6 +64,31 @@ public sealed class BlockShots
                     "gate" => (G(39f, 2.6f, -20f), G(0f, 3f, 0f)), "walk" => (G(-10f, 2f, 40f), G(-46f, 3f, 12f)), "dais" => (G(-13f, 2.4f, 13f), G(4f, 3f, -8f)),
                     "stalls" => (G(-27f, 2f, 6f), G(-42f, 1.6f, 4f)), "north" => (G(4f, 2f, -20f), G(-14f, 3f, -46f)), "crowd" => (G(-14f, 1.9f, 26f), G(6f, 1.2f, 12f)), "people" => (G(-26f, 1.7f, 12f), G(-10f, 1.1f, 20f)), "exit" => (G(28f, 1.9f, -14f), G(47f, 4.5f, -27f)), _ => (G(-49f, 8f, 14f), G(10f, 1f, -8f)),
                 };
+            }
+            else if (_now.id.StartsWith("home_") || _now.id.StartsWith("door_"))
+            {   // 12/31: home_<person> stands inside that person's house, door_<person> before its open door
+                string w = _now.id[5..]; var b = kit.CityBlocks.First(x => x.Data.People.Any(q => q.Id == w)); at = b;
+                if (!CityWorks.Homed(b.Data.Id, w)) { RegionKit.Demo(b.Data, b.Data.Plots.Count); for (int i = 0; i < 40; i++) b.Tick(0.1f, b.GlobalPosition); }
+                var h = b.Plots.First(q => q.Who == w).Home; Vector3 G(float x, float y, float z) => b.ToLocal(h.Frame.ToGlobal(new Vector3(x, y, z)));
+                (eye, look) = _now.id.StartsWith("home_") ? (G(3.9f, 2.15f, 3.7f), G(-2.2f, 0.75f, -1.9f)) : (G(1.6f, 1.9f, 9f), G(-0.3f, 1.5f, 2f));
+                p.TeleportTo(at.ToGlobal(_now.id.StartsWith("home_") ? G(3.2f, 0.4f, 2f) : G(0.8f, 0.4f, 6.4f)), 0f); p.Visible = false; for (int i = 0; i < 12; i++) b.Tick(0.1f, p.GlobalPosition);
+                _cam.LookAtFromPosition(at.ToGlobal(eye), at.ToGlobal(look)); _cam.MakeCurrent(); return;
+            }
+            else if (_now.id.StartsWith("lane_") || _now.id.StartsWith("roofs_") || _now.id.StartsWith("yard_"))
+            {   // 12/31: lane_<square> walks up to a small square, roofs_<square> looks over its quarter, yard_<kind> into the first yard of a kind
+                string k = _now.id[(_now.id.IndexOf('_') + 1)..]; at = kit.GetNode<Node3D>("SideStreets");
+                if (_now.id.StartsWith("yard_"))
+                {
+                    var y = SideStreets.Yards.First(v => v.Kind == k); float a = Mathf.DegToRad(y.Yaw); var f = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var c = new Vector3(y.X, 0f, y.Z);
+                    eye = c + f * (y.D * 0.5f + 3.2f) + new Vector3(f.Z, 0f, -f.X) * 1.2f + Vector3.Up * 2.7f; look = c - f * 2f + Vector3.Up * 0.8f;
+                }
+                else
+                {
+                    var q = SideStreets.Squares.First(v => v.Id == k); var c = new Vector3(q.X, 0f, q.Z); var mid = new Vector2(q.X, q.Z);
+                    var l = SideStreets.Lanes.Select(v => v.Points[0].DistanceTo(mid) < 1f ? v.Points : v.Points[^1].DistanceTo(mid) < 1f ? v.Points.AsEnumerable().Reverse().ToList() : null).First(v => v != null);
+                    var go = (l[1] - l[0]).Normalized(); var w = new Vector3(go.X, 0f, go.Y); eye = c + w * Mathf.Min(24f, l[0].DistanceTo(l[1]) - 1f) + Vector3.Up * 2.1f; look = c + Vector3.Up * 2.4f;
+                    if (_now.id.StartsWith("roofs_")) { eye = c + w * 34f + new Vector3(-w.Z, 0f, w.X) * 26f + Vector3.Up * 30f; look = c + Vector3.Up * 2f; }
+                }
             }
             else if (_now.stage == "old")
             {   // the older city: high_<district> looks down its high street, mid_<district> across its middle

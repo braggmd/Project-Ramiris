@@ -56,7 +56,13 @@ public partial class CoreLoopTest
             Stand(r, new(8f, Causeway.Bed, 3f)); await Frames(20); P.Health.SetCurrent(P.Health.MaxHealth); float hp = P.Health.Current; r.Cast(Polarity.Electrostatic, r.W(new(8f, Causeway.Bed, 0f))); await Frames(2); bool both = !r.HulkUp && P.Health.Current < hp;
             Check(held && fire && both, "causeway water: Volt runs through it to the Hulk and to a player who stands in it", $"held={held} fire={fire} both={both} hp={hp:0}->{P.Health.Current:0}", tag); await Gone(r);
         }
-        // ---- the talks: Katrina asks first, Wade has no line and isn't there, and the answer keeps its three ways
+        // ---- the glimpse: Wade on the seat for a few seconds, silent, and gone afterwards with the player's own view back
+        {
+            var r = await Up(); r.GlimpseBegin(); await Frames(3); bool on = r.Glimpsing && r.Sitting.GetMeta("who").AsString() == "Wade Merrick" && GetViewport().GetCamera3D()?.Name == "Glimpse"; int n = 0; while (r.GlimpseTick(1f / 60f) && n < 2000) { n++; await Frames(1); }
+            r.GlimpseEnd(); await Frames(3); bool gone = !r.Glimpsing && r.GetNodeOrNull("WadeSeated") == null && GetViewport().GetCamera3D() == P.Cam.Camera;
+            Check(on && gone && n > 200 && told.Count(t => t.Contains("Wade")) == 0, "causeway glimpse: Wade is seen on his seat for a few seconds, without a word, and is gone after it", $"on={on} gone={gone} frames={n}", tag); await Gone(r);
+        }
+        // ---- the talks: Katrina asks first, Wade has no line and isn't there to talk to, and the answer keeps its three ways
         {
             var errs = new List<string>(); var all = new[] { Campaign.WadeAsk, Campaign.WadeSeat, Campaign.WadeTalk }.Select(t => Dialogue.Load(t, errs)).ToList();
             bool silent = all.All(t => t != null && t.Nodes.Values.All(n => n.Who != "Wade")); var ends = all[2]?.Nodes["end_of_thread"].Options.Count ?? 0;

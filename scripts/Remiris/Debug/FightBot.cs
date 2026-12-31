@@ -95,7 +95,7 @@ public sealed partial class FightBot
             {
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
                 Campaign.ReadBotWants();
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-until=")) Active.UntilFlag = b["--fight-bot-until=".Length..];
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-until=")) Active.UntilFlag = b["--fight-bot-until=".Length..]; else if (b.StartsWith("--door-way=")) Active.DoorWay = b["--door-way=".Length..];
                 foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-seconds=") && float.TryParse(b["--fight-bot-seconds=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lim)) Active.TimeLimit = lim;   // 12/16: a whole New Game runs past the default limit
                 if (Campaign.QuestRoute.Length == 0 && Active.UntilFlag.Length == 0) Campaign.QuestRoute = "slice_v1";
             }
@@ -209,7 +209,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
-        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
+        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;

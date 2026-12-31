@@ -159,7 +159,7 @@ public static class StoryDraft
         ["4.intro"] = new("The Seal Clock", "Cassius Thorne begins the rite. Every action you take before you reach him costs the seal. Each priest still alive feeds it. Each one you spared walks in willing."),
         ["4.objective"] = new("The Seal Clock", "Break through Wade Merrick's line in the plaza."),
         ["4.spared_die"] = new("The Seal Breaks", "The spared priests kneel in a ring around the core. Cassius ends them one by one and the seal cracks with each."),
-        ["4.done"] = new("The Seal Breaks", "Merrick falls. Above the city the moon splits along a line of white light. Something on the other side notices you."),
+        ["4.done"] = new("The Seal Breaks", "The plaza has gone quiet. Above the city the moon splits along a line of white light. Something on the other side notices you."),
 
         // ---------------------------------------------------------------- Act 5: The Celestial Door
         ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
@@ -372,6 +372,24 @@ public static class StoryDraft
     public const string CartGhost = "By the time they've found the wheel, you're two streets away with the pin in your pocket. That grate will stay shut.";
     public const string CartWon = "The cart stands in the middle of the road with nobody left to pull it. That grate will stay shut.";
     public const string CartReached = "The crates go down through the grate one after the other, and the men scatter. You know which street it was. That's all you have.";
+    // 12/31: the plaza door (Levels/PlazaDoor.cs)
+    public const string DoorGoal = "Hold the plaza door and break Wade's line", DoorGoalWade = "Walk out to Wade", DoorGoalDuel = "Wade Merrick";
+    public const string DoorPull = "Pull the bar", DoorBeat = "Beat the drum";
+    public const string DoorBegin = "Shields grate against the other side of the door. The people who came to hold it have their shoulders to the wood.";
+    public const string DoorFist = "Across the plaza Wade lifts his fist. The drum answers him, and the whole row leans back to throw itself at the door.";
+    public const string DoorFell = "The bar comes out on the beat. The front row had all its weight on that door, and now there is no door.";
+    public const string DoorWalked = "The door swings in and nobody was leaning on it. They walk through with their shields up.";
+    public const string DoorShut = "The leaves swing shut and the bar drops back in. Out in the plaza the next row moves up.";
+    public const string DoorBurst = "The bar snaps.", DoorNext = "The next row has seen that the door is still open.";
+    public const string DoorTied = "Somebody who came to hold the door kneels on a soldier's back and pulls a rope tight.";
+    public const string DoorFront = "From the front there is nothing to hit but shield.", DoorTurn = "They never looked back. They do now, and that row lets go of the door.";
+    public const string DoorNoDrum = "The sticks fall. The line waits for a beat that doesn't come.";
+    public const string DoorYourDrum = "You hit it once, hard. The whole line leans. They never look to see who is playing. Wade does, and he doesn't make a sound.";
+    public const string DoorHulk = "With nobody left to lean, the drum calls the Hulk. It puts its head down.", DoorHulkShut = "The whole wall shakes. The bar is still there, most of it.";
+    public const string DoorTrough = "It runs in through the open door, across the yard, and into the horse trough.";
+    public const string DoorBroken = "The plaza is quiet. Wade is still standing where he stood, with his hand on his sword.";
+    public const string DoorRing = "He lifts a fist. What is left of his line lets go of everything else and locks shields round the two of you.", DoorAlone = "He lifts a fist, and nobody answers. He looks at the empty stones for a moment, and then at you.";
+
     // 12/31: the causeway (Levels/Causeway.cs)
     public const string CauseGoal = "Get across the causeway to the ring tower", CauseSeek = "Look at the stone seat inside the gate";
     public const string CauseTurnOut = "Turn the wheel: empty the pond", CauseTurnIn = "Turn the wheel: fill the pond", CauseLook = "Look closer";

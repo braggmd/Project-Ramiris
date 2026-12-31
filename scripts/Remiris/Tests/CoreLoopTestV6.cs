@@ -251,6 +251,7 @@ public partial class CoreLoopTest
         if (TagOn("monastery")) await MonasteryTests();   // 12/31: the night at Saiya's monastery
         if (TagOn("causeway")) await CausewayTests();   // 12/31: the causeway in Wade's thread
         if (TagOn("porter")) await PorterTests();   // 12/31: the chandlers' porter and the cart on the fifth street
+        if (TagOn("plazadoor")) await PlazaDoorTests();   // 12/31: Choke 4 at the plaza door
         if (TagOn("drill")) await DrillTests();   // 12/31: the Guard's drill yard
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
         if (TagOn("roads")) await RoadTests();   // 12/30: the fights on the roads to the labyrinths, the archive's shelves
@@ -258,6 +259,8 @@ public partial class CoreLoopTest
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
+        if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
+        if (TagOn("homes")) await HomeTests();   // 12/31: the homes on the rebuilt blocks can be walked into
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
         if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects
         if (TagOn("posts")) await DistrictPostsTests();   // 12/30: rebuilt districts at work

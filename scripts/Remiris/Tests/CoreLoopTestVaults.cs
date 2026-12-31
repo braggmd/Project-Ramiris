@@ -49,7 +49,7 @@ public partial class CoreLoopTest
             await Stand(r, Vector3.Forward * -2.5f, 2); r.Turn(veil); await Heal((int)(Constants.VaultPackWake * 60f) + 30);
             bool out_ = false; for (int i = 0; i < 300 && !out_; i++) { P.Health.Heal(999f); await Frames(1); out_ = veil.Pack.Any(e => L(r, e).Length() < 5f); }
             await Stand(r, veil.Centre + new Vector3(-9f, 0f, 0f), 1);
-            bool followed = false; for (int i = 0; i < 720 && !followed; i++) { P.Health.Heal(999f); await Frames(1); followed = veil.Pack.All(e => r.Area(L(r, e)) == veil && L(r, e).DistanceTo(veil.Centre) < 10f); }
+            bool followed = false; for (int i = 0; i < 720 && !followed; i++) { P.Health.Heal(999f); await Frames(1); followed = veil.Pack.All(e => r.Area(L(r, e)) == veil && L(r, e).Dot(veil.Dir) > VaultStair.RoomAt - VaultStair.RoomR + 1f); }   // (inside the room, past the way in; 12/31: hunting as a pair, one goes round behind the player)
             await Stand(r, Vector3.Zero + Vector3.Back * 3f, 1); int was = r.ShutIn; bool turned = r.Turn(veil); await Heal(240);
             bool locked = turned && r.ShutIn == was + 1 && veil.Pack.All(e => r.Area(L(r, e)) == veil);
             Check(out_ && followed && locked, "vaults key: the hunters come out of the cell, follow the player through the hall into the vault, and stay there when the key is turned on them", $"out={out_} followed={followed} locked={locked}", tag);

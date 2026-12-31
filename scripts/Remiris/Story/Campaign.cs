@@ -131,7 +131,7 @@ public partial class Campaign : Node3D
         _gen++;
         LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
-        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway();
+        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway(); ClosePlazaDoor();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -349,7 +349,7 @@ public partial class Campaign : Node3D
         ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
         ["a3_bell_push_post"] = ((c, g) => c.BellPush(g), null),   // the bell plaza stair held for three pushes before the Vow (pacing fix P2)
         ["a4_counter_starts"] = (null, (c, g) => c.Act4Clock(g)),
-        ["a4_wade_door"] = ((c, g) => c.SealFight(g), null),
+        [DoorTalk] = ((c, g) => c.SealFight(g), (c, g) => c.SealBreaks(g)),   // 12/31: the plaza door (CampaignPlazaDoor.cs)
         ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
         ["a5_cassius"] = ((c, g) => c.CassiusApproach(g), (c, g) => c.CassiusFight(g)),
         ["after_job_cell"] = (null, (c, g) => c.AfterCell(g)),   // 12/13 After chapter (CampaignAfter.cs)
@@ -413,7 +413,7 @@ public partial class Campaign : Node3D
             foreach (var q in r.Quests.TakeWhile(q => q != startAt)) if (QuestLog.State(q) is not ("done" or "failed"))
             {
                 QuestLog.ForceDone(q);
-                if (Sliced(route) && QuestLog.All.TryGetValue(q, out var behind)) Remiris.Skills.SoulProgress.GrantQuest(q, Remiris.Systems.QuestRewards.XpFor(behind));   // 12/30: what those quests would have taught, or the later fights meet a level 1 soul
+                if ((Sliced(route) || Remiris.Debugging.FightBot.Active != null) && QuestLog.All.TryGetValue(q, out var behind)) Remiris.Skills.SoulProgress.GrantQuest(q, Remiris.Systems.QuestRewards.XpFor(behind));   // 12/30: what those quests would have taught, or the later fights meet a level 1 soul
             }
         }
         foreach (var e in Remiris.Systems.QuestCampaign.Start(route)) GD.PushWarning("[quest campaign] " + e);
@@ -1263,7 +1263,6 @@ public partial class Campaign : Node3D
         }
     }
 
-    /// <summary>Choke 4 at the Citadel gate: break Wade Merrick's line.</summary>
     /// <summary>Read-through 12/10: a Cult scout squad shuts a road (Act 3, before Kaelin and Lirael).</summary>
     async Task ScoutFight(int g)
     {
@@ -1281,50 +1280,6 @@ public partial class Campaign : Node3D
             Spawn(i % 3 == 2 ? "cultist" : "thrall", FoeRing(_kid.GlobalPosition, i * 1.7f, 24f)));   // 12/31: they came to the plaza while the player stood up at the Citadel
         if (!Alive(g)) return;
         ClearEnemies();
-    }
-
-    async Task SealFight(int g)
-    {
-        await Card(g, "4.objective");
-        var a = GoTo("citadel_gate", Mathf.Pi);
-        // 12/16 bot tuning: the line came all at once (twelve bodies with Wade, a Warden, two beasts and a Binder) and beat the
-        // fight bot three times in every run. It now breaks in three parts, each won before the next: the line, its heavy
-        // rear, then Wade himself. A defeat starts the part again, not the whole line.
-        const string seal = "The Seal Clock: break Wade Merrick's line";
-        await Fight(g, seal, () =>
-        {
-            var list = new List<EnemyAI>();
-            for (int i = 0; i < 3; i++) list.Add(Spawn("cultist", a.W(new Vector3(-8f + i * 8f, 0.05f, 10f))));
-            for (int i = 0; i < 4; i++) list.Add(Spawn("skirler", a.W(new Vector3(-6f + i * 4f, 0.05f, 14f))));
-            list.Add(Spawn("binder", a.W(new Vector3(0f, 0.05f, 12f))));
-            return list.ToArray();
-        });
-        if (!Alive(g)) return;
-        await Fight(g, seal, () =>
-        {
-            var list = new List<EnemyAI>();
-            for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
-            if (EnemyWard.Enabled)
-            {   // tier 2: a Warden (an Act 1 boss) back as one of the line
-                var oldBoss = Spawn("thrall_warden", a.W(new Vector3(6f, 0.05f, 12f)));
-                if (EnemyWard.Answerable(Polarity.Kinetic, Labyrinths.Holds) is Polarity wardenWard) EnemyWard.Attach(oldBoss, wardenWard, 2);
-                list.Add(oldBoss);
-            }
-            return list.ToArray();
-        });
-        if (!Alive(g)) return;
-        await Fight(g, seal, () =>
-        {
-            // design audit 12/16 (job 9): Wade fights on his own file (army_wade: longsword kit, tier 2 Draw ward) when it loads
-            var wadeData = FinaleData("merrick");
-            var wade = wadeData != null ? FinaleBoss(wadeData, "merrick", "Wade Merrick", a.W(new Vector3(0f, 0.05f, 18f)), out _)
-                : Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick");
-            if (wadeData == null && EnemyWard.Enabled && EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(wade, wadeWard, 2);   // tier 2: Wade's own ward (his file carries its own)
-            return new[] { wade };
-        });
-        if (!Alive(g)) return;
-        StoryFlags.Set("campaign.merrick.down");
-        await Card(g, "4.done");
     }
 
     /// <summary>Act 5 opens: the companion, the act's card, and what the last scenes read (evil run, priests alive, best ready).
