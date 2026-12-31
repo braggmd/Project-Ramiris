@@ -1,0 +1,236 @@
+id,made,group,seconds,places,state,note
+ai_sfx_guard_alert,file,Foes,0.40,0,placeholder,
+ai_sfx_guard_death,file,Foes,0.80,0,placeholder,
+ai_sfx_guard_hurt,file,Foes,0.20,0,placeholder,
+ai_sfx_guard_tell,file,Foes,0.30,0,placeholder,
+ai_sfx_hulk_alert,file,Foes,0.40,0,placeholder,
+ai_sfx_hulk_death,file,Foes,0.80,0,placeholder,
+ai_sfx_hulk_hurt,file,Foes,0.20,0,placeholder,
+ai_sfx_hulk_tell,file,Foes,0.30,0,placeholder,
+ai_sfx_pack_alert,file,Foes,0.40,0,placeholder,
+ai_sfx_pack_death,file,Foes,0.80,0,placeholder,
+ai_sfx_pack_hurt,file,Foes,0.20,0,placeholder,
+ai_sfx_pack_tell,file,Foes,0.30,1,placeholder,
+ai_sfx_thrall_alert,file,Foes,0.40,1,placeholder,
+ai_sfx_thrall_death,file,Foes,0.80,0,placeholder,
+ai_sfx_thrall_hurt,file,Foes,0.20,0,placeholder,
+ai_sfx_thrall_tell,file,Foes,0.30,0,placeholder,
+ai_sfx_warden_alert,file,Foes,0.40,0,placeholder,
+ai_sfx_warden_death,file,Foes,0.80,0,placeholder,
+ai_sfx_warden_hurt,file,Foes,0.20,0,placeholder,
+ai_sfx_warden_tell,file,Foes,0.30,0,placeholder,
+binder_whine,tone,Foes,0.60,1,placeholder,a Binder's wings whine before its dive
+blade_take,tone,Story and the rest,0.25,1,placeholder,
+block,file,Blows and guards,0.30,28,placeholder,blade block clang
+boss_phase,file,Foes,1.00,6,placeholder,a boss enters its next phase
+break_cloth,file,Things breaking,0.30,0,placeholder,
+break_creak,file,Things breaking,0.50,5,placeholder,"span telegraph. A low strain, not a recorded creak."
+break_crystal,file,Things breaking,0.80,0,placeholder,
+break_glass,file,Things breaking,0.70,0,placeholder,
+break_ice,file,Things breaking,0.60,0,placeholder,
+break_metal,file,Things breaking,1.00,0,placeholder,
+break_rope,file,Things breaking,0.30,0,placeholder,
+break_stone,file,Things breaking,0.90,0,placeholder,
+break_timber,file,Things breaking,0.70,0,placeholder,
+cast_aqua,file,Powers,0.40,1,placeholder,
+cast_electrostatic,file,Powers,0.30,1,placeholder,
+cast_gravitational,file,Powers,0.45,1,placeholder,
+cast_kinetic,file,Powers,0.40,1,placeholder,
+cast_luminous,file,Powers,0.40,1,placeholder,
+cast_refused,file,Powers,0.12,1,placeholder,
+cast_resonant,file,Powers,1.00,0,placeholder,deep hum: Thrum is gravity heard as a hum (Oriid card 12/11); rises where Draw's falls
+cast_thermal,file,Powers,0.45,1,placeholder,
+cel_voice_false,tone,Story and the rest,1.20,1,placeholder,"the lure game: the false voice, a touch flat"
+cel_voice_real,tone,Story and the rest,1.20,1,placeholder,the lure game: the voice you know
+child_hit,tone,Story and the rest,0.16,1,placeholder,v5.3 Festival run: the child takes a hit
+combo_land,tone,Story and the rest,0.35,1,placeholder,two players' powers met: a co-op combo lands
+conduit_ring,file,Powers,1.20,4,placeholder,bell
+consume,file,"Eating, finding, buying",0.18,1,placeholder,
+coop_back_to_back,file,Two players,0.29,2,placeholder,
+coop_call,file,Two players,0.22,2,placeholder,
+coop_clap,file,Two players,0.09,2,placeholder,
+coop_clasp,file,Two players,0.18,2,placeholder,
+coop_clink,file,Two players,0.45,2,placeholder,
+coop_embrace,file,Two players,0.55,2,placeholder,
+coop_emote,file,Two players,0.32,2,placeholder,
+coop_left_hanging,file,Two players,0.35,2,placeholder,
+coop_mark,file,Two players,0.50,5,placeholder,
+coop_offer,file,Two players,0.22,2,placeholder,
+coop_reply,file,Two players,0.08,2,placeholder,
+coop_trade_close,file,Two players,0.12,2,placeholder,
+coop_trade_done,file,Two players,0.39,2,placeholder,
+coop_trade_offer,file,Two players,0.08,2,placeholder,
+coop_trade_open,file,Two players,0.34,2,placeholder,
+coop_trade_ready,file,Two players,0.16,2,placeholder,
+coop_trade_unready,file,Two players,0.16,3,placeholder,
+coop_wheel_open,file,Two players,0.12,2,placeholder,
+coop_wheel_page,file,Two players,0.13,2,placeholder,
+coop_wheel_pick,file,Two players,0.13,2,placeholder,
+coop_wheel_tick,file,Two players,0.02,3,placeholder,
+crowd_murmur,tone,Story and the rest,1.40,0,placeholder,festival chatter bed
+deflect,file,Blows and guards,0.90,5,placeholder,
+dodge,file,Blows and guards,0.21,10,placeholder,v5.7 slide dodge
+el_brittle,file,"Fire, water and weather",0.25,2,placeholder,
+el_burnout,file,"Fire, water and weather",0.59,2,placeholder,
+el_cleanse,file,"Fire, water and weather",0.60,2,placeholder,
+el_condense,file,"Fire, water and weather",0.49,2,placeholder,
+el_detonate,file,"Fire, water and weather",1.00,2,placeholder,
+el_douse,file,"Fire, water and weather",0.70,2,placeholder,
+el_electrify,file,"Fire, water and weather",0.50,2,placeholder,
+el_fan,file,"Fire, water and weather",0.39,2,placeholder,
+el_fire_loop,file,"Fire, water and weather",2.00,4,placeholder,
+el_freeze,file,"Fire, water and weather",0.60,2,placeholder,
+el_glyph_glow,file,"Fire, water and weather",1.00,2,placeholder,
+el_ignite,file,"Fire, water and weather",0.60,2,placeholder,
+el_live_water_loop,file,"Fire, water and weather",2.00,3,placeholder,
+el_overcharge,file,"Fire, water and weather",0.80,2,placeholder,
+el_rain_spark,file,"Fire, water and weather",0.60,2,placeholder,
+el_regrow,file,"Fire, water and weather",0.90,2,placeholder,
+el_shatter,file,"Fire, water and weather",0.70,2,placeholder,
+el_steam,file,"Fire, water and weather",1.00,2,placeholder,
+el_struct_break,file,"Fire, water and weather",0.60,2,placeholder,
+el_struct_ignite,file,"Fire, water and weather",0.90,2,placeholder,
+el_thaw,file,"Fire, water and weather",0.79,2,placeholder,
+enemy_tell,file,Foes,0.08,4,placeholder,an enemy winds up to attack
+equinox_chime,tone,Story and the rest,1.00,1,placeholder,chime-seller's chimes
+equip,file,Menus and buttons,0.12,5,placeholder,
+festival_tune,tone,Story and the rest,1.20,1,placeholder,festival music placeholder
+finisher_crush,file,Blows and guards,0.80,2,placeholder,
+forage_eat,file,"Eating, finding, buying",0.27,2,placeholder,
+guard_clash,file,Blows and guards,0.25,2,placeholder,guard blade on Thrall
+guard_up,file,Blows and guards,0.06,1,placeholder,v5.7 context tap in combat (parry window opens)
+heartbeat,tone,Story and the rest,0.20,3,placeholder,speeds up as the pursuer closes / at low hits
+hit_blunt,file,Blows and guards,0.30,3,placeholder,
+hit_heavy,file,Blows and guards,0.35,5,placeholder,layered under heavy hits
+hit_jab,file,Blows and guards,0.09,2,placeholder,
+hit_pierce,file,Blows and guards,0.10,2,placeholder,
+hit_slash,file,Blows and guards,0.14,4,placeholder,
+hit_unarmed,file,Blows and guards,0.10,2,placeholder,
+hulk_claw_clack,tone,Foes,0.10,2,placeholder,a claw-hand Hulk clacks its claw
+hulk_fingers_crack,tone,Foes,0.14,1,placeholder,an empty-hand Hulk cracks its fingers
+hulk_roar,tone,Foes,0.90,5,placeholder,Hulk chase / windup
+hulk_scrape,tone,Foes,0.45,7,placeholder,a Hulk's glove scrapes stone before its charge
+hulk_shield_scrape,tone,Foes,0.35,1,placeholder,a shield-hand Hulk drags its shield
+hulk_step,tone,Foes,0.16,1,placeholder,heavy step
+lamp_flicker,tone,Homes and lanes,0.25,0,placeholder,lamps flicker - the attack starts
+lamp_shatter,file,Homes and lanes,0.50,1,placeholder,glass
+lane_baby,file,Homes and lanes,3.60,0,placeholder,
+lane_dog,file,Homes and lanes,1.90,0,placeholder,
+lane_knock,file,Homes and lanes,0.75,2,placeholder,
+lane_loom,file,Homes and lanes,4.00,0,placeholder,
+lane_lullaby,file,Homes and lanes,5.20,0,placeholder,
+lane_puff,file,Homes and lanes,0.40,2,placeholder,
+lane_quarrel,file,Homes and lanes,4.00,0,placeholder,
+lane_snore,file,Homes and lanes,4.20,0,placeholder,
+lane_supper,file,Homes and lanes,3.40,0,placeholder,
+lockdown_horn,tone,Story and the rest,1.60,2,placeholder,"Lockdown, Day 1: the horn"
+mat_crystal,file,"Fire, water and weather",0.60,2,placeholder,
+mat_ice,file,"Fire, water and weather",0.30,3,placeholder,
+mat_metal,file,"Fire, water and weather",0.45,5,placeholder,
+mat_sludge,file,"Fire, water and weather",0.14,3,placeholder,
+mat_stone,file,"Fire, water and weather",0.12,2,placeholder,
+mat_ward,file,"Fire, water and weather",0.35,0,placeholder,
+mat_wood,file,"Fire, water and weather",0.20,2,placeholder,
+nomad_whistle,tone,Story and the rest,0.35,3,placeholder,Tovik's night whistle
+objective_done,file,Menus and buttons,0.54,1,placeholder,objective complete
+overload_critical,file,Powers,0.14,2,placeholder,
+overload_exploding,file,Powers,0.70,2,placeholder,
+overload_warning,file,Powers,0.14,2,placeholder,
+parry,file,Blows and guards,0.60,17,placeholder,parry ring
+perilous_horn,file,Foes,0.55,6,placeholder,a perilous or unblockable attack starts (synth stand-in until the WAV loader)
+perilous_horn_grab,file,Foes,0.55,2,placeholder,
+perilous_horn_sweep,file,Foes,0.55,2,placeholder,
+perilous_sweep,tone,Foes,0.45,1,placeholder,a perilous sweep winds up (Ysgar's crook)
+pickup,file,"Eating, finding, buying",0.13,12,placeholder,
+player_hurt,file,Blows and guards,0.14,3,placeholder,
+player_posture_break,file,Blows and guards,0.40,2,placeholder,
+polarity_select,file,Menus and buttons,0.05,4,placeholder,
+posture_break,file,Blows and guards,0.70,7,placeholder,a posture bar breaks (synth stand-in until the WAV loader)
+posture_hit,file,Blows and guards,0.18,3,placeholder,
+rock_impact,file,Things breaking,0.12,12,placeholder,clack - a 10 m noise
+rock_throw,file,Things breaking,0.15,2,placeholder,whoosh
+rx_black_ice,file,Powers,0.60,0,placeholder,
+rx_breaker_wave,file,Powers,0.90,0,placeholder,
+rx_conductive_surge,file,Powers,0.60,0,placeholder,
+rx_firestorm,file,Powers,1.00,0,placeholder,
+rx_flame_wave,file,Powers,0.70,0,placeholder,
+rx_frozen_chain,file,Powers,0.40,0,placeholder,
+rx_glitter_mist,file,Powers,0.80,0,placeholder,
+rx_hail_well,file,Powers,0.80,0,placeholder,
+rx_lightstep_pull,file,Powers,0.30,0,placeholder,
+rx_maelstrom,file,Powers,0.99,0,placeholder,
+rx_plasma_burst,file,Powers,0.60,0,placeholder,
+rx_prism_mist,file,Powers,0.80,0,placeholder,
+rx_radiant_step,file,Powers,0.60,0,placeholder,
+rx_shatter_blast,file,Powers,0.80,0,placeholder,
+rx_solar_flare,file,Powers,0.60,0,placeholder,
+rx_steam_veil,file,Powers,1.00,1,placeholder,
+rx_storm_well,file,Powers,0.60,0,placeholder,
+rx_thunderclap,file,Powers,1.00,0,placeholder,
+save_done,file,Menus and buttons,0.40,3,placeholder,game saved
+scream_far,tone,Story and the rest,0.90,0,placeholder,distant scream
+scream_near,tone,Story and the rest,0.70,1,placeholder,close scream
+skill_hit,tone,Story and the rest,0.22,3,placeholder,skill check hit
+skill_miss,tone,Story and the rest,0.35,2,placeholder,skill check missed
+skill_warning,tone,Story and the rest,0.09,1,placeholder,skill check opens (warning tick)
+sludge_burn,file,"Fire, water and weather",0.60,3,placeholder,corrupting sludge hiss
+smith_hammer,file,Things breaking,0.80,2,placeholder,
+spell_block,file,Powers,0.30,1,placeholder,Warden negates a quick cast
+spotted_sting,tone,Foes,0.45,0,placeholder,a Thrall spotted the kid
+st_burn,file,"Fire, water and weather",0.30,0,placeholder,
+st_calcified,file,"Fire, water and weather",0.58,0,placeholder,
+st_charged,file,"Fire, water and weather",0.20,0,placeholder,
+st_chilled,file,"Fire, water and weather",0.25,0,placeholder,
+st_dazzled,file,"Fire, water and weather",0.35,0,placeholder,
+st_frozen,file,"Fire, water and weather",0.35,0,placeholder,
+st_oil,file,"Fire, water and weather",0.20,0,placeholder,
+st_rattled,file,"Fire, water and weather",0.40,0,placeholder,
+st_revealed,file,"Fire, water and weather",0.40,0,placeholder,
+st_sludged,file,"Fire, water and weather",0.30,0,placeholder,
+st_stunned,file,"Fire, water and weather",0.40,0,placeholder,
+st_wet,file,"Fire, water and weather",0.18,0,placeholder,
+stealth_on,tone,Story and the rest,0.20,0,placeholder,v5.5.1 stealth hold on (soft hush)
+step_dirt,file,Footsteps,0.22,1,placeholder,
+step_grass,file,Footsteps,0.22,1,placeholder,
+step_ice,file,Footsteps,0.22,1,placeholder,
+step_land,file,Footsteps,0.30,4,placeholder,
+step_metal,file,Footsteps,0.22,1,placeholder,
+step_snow,file,Footsteps,0.22,1,placeholder,
+step_stone,file,Footsteps,0.22,2,placeholder,
+step_water,file,Footsteps,0.22,2,placeholder,
+step_wood,file,Footsteps,0.22,1,placeholder,
+sting_chase,tone,Story and the rest,0.60,5,placeholder,threat: a chase starts
+sting_search,tone,Story and the rest,0.70,0,placeholder,threat: a Thrall starts searching
+sting_seen,tone,Story and the rest,0.35,0,placeholder,threat: a Thrall SAW the kid
+stone_defeat,file,Story and the rest,1.80,3,placeholder,
+stone_recover,file,Story and the rest,1.40,2,placeholder,
+story_card,file,Menus and buttons,0.30,2,placeholder,a story card opens
+swing,file,Blows and guards,0.18,15,placeholder,whoosh
+swing_blunt,file,Blows and guards,0.29,2,placeholder,
+swing_jab,file,Blows and guards,0.20,2,placeholder,
+swing_pierce,file,Blows and guards,0.19,2,placeholder,
+swing_slash,file,Blows and guards,0.19,2,placeholder,
+tell_chain,file,Foes,0.06,2,placeholder,
+thrall_growl,tone,Foes,0.70,1,placeholder,Thrall starts a chase
+thrall_snarl,tone,Foes,0.30,1,placeholder,lunge windup
+thrall_sniff,tone,Foes,0.50,1,placeholder,checking a hide spot
+thrall_step,tone,Footsteps,0.07,1,placeholder,wet hoof step
+thrum_wave,tone,Powers,0.90,1,placeholder,the strong Thrum push: a low hum that drops as the wave goes out
+toggle,file,Menus and buttons,0.03,2,placeholder,
+ui_back,file,Menus and buttons,0.16,3,placeholder,menu back
+ui_buy,file,Menus and buttons,0.25,5,placeholder,
+ui_close,file,Menus and buttons,0.08,4,placeholder,
+ui_codex_new,file,Menus and buttons,0.34,2,placeholder,
+ui_confirm,file,Menus and buttons,0.16,18,placeholder,menu confirm
+ui_denied,file,Menus and buttons,0.15,2,placeholder,
+ui_move,file,Menus and buttons,0.04,13,placeholder,menu move
+ui_open,file,Menus and buttons,0.08,2,placeholder,
+ui_sell,file,Menus and buttons,0.20,2,placeholder,
+upgrade,file,Menus and buttons,0.60,1,placeholder,an upgrade is chosen
+weave_aqua,file,Powers,0.60,0,placeholder,
+weave_dawnlight,file,Powers,0.70,0,placeholder,
+weave_draw,file,Powers,0.50,0,placeholder,
+weave_hoarfrost,file,Powers,0.50,0,placeholder,
+weave_pyre,file,Powers,0.60,1,placeholder,
+weave_thrum,file,Powers,1.20,0,placeholder,
+weave_volt,file,Powers,0.40,0,placeholder,

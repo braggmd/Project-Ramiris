@@ -1,0 +1,378 @@
+{
+ "status": "DRAFT - Claude 12/31, written by tools/gen_square_evenings.py",
+ "pairs": [
+  {
+   "id": "mabet_minna",
+   "lane": "mabet",
+   "block": "hemp_walk",
+   "who": "minna",
+   "square": "warren_well",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "minna",
+     "She pulled out my whole left sleeve last night. She was right, too."
+    ],
+    [
+     "mabet",
+     "I've told her about the buttons at the river gate. I've never told anyone that."
+    ]
+   ],
+   "visit": [
+    "minna",
+    "Mind the pins. There's one of us in every chair."
+   ]
+  },
+  {
+   "id": "hask_ines",
+   "lane": "hask",
+   "block": "hemp_walk",
+   "who": "ines",
+   "square": "warren_well",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "hask",
+     "She's got me doing the left-hand lay. I've sworn at it in front of my sister."
+    ],
+    [
+     "ines",
+     "He keeps the tail ends of everything. There's a whole wall of tail ends in there."
+    ]
+   ],
+   "visit": [
+    "hask",
+    "Hold that end. No, tighter. Good. Now don't sneeze."
+   ]
+  },
+  {
+   "id": "ruda_aldo",
+   "lane": "ruda",
+   "block": "kiln_court",
+   "who": "aldo",
+   "square": "kiln_mouth",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "aldo",
+     "We've had nine crack. The tenth rang like a bell and then it cracked."
+    ],
+    [
+     "ruda",
+     "Aldo's kiln is hotter than mine. I haven't said so out loud, and you won't either."
+    ]
+   ],
+   "visit": [
+    "ruda",
+    "Don't touch the one on the sill. It's thinking about it."
+   ]
+  },
+  {
+   "id": "fenn_yusa",
+   "lane": "fenn",
+   "block": "elbow_row",
+   "who": "yusa",
+   "square": "dust_south",
+   "bench": 0,
+   "turn": 1,
+   "later": [
+    [
+     "fenn",
+     "I sell a twist of it for the stomach now. Same sack. It costs more, because it's medicine."
+    ],
+    [
+     "yusa",
+     "Fenn sent me home with a pepper I don't have a name for. I've been sneezing in Latin."
+    ]
+   ],
+   "visit": [
+    "yusa",
+    "Drink it while it's hot, and don't ask what the green is."
+   ]
+  },
+  {
+   "id": "tibb_florian",
+   "lane": "tibb",
+   "block": "orchard_end",
+   "who": "florian",
+   "square": "north_far",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "tibb",
+     "I go up at noon now. We don't do anything. We sit, and they land on us."
+    ],
+    [
+     "florian",
+     "He hums to them. I tried it when he'd gone home. They didn't care for mine."
+    ]
+   ],
+   "visit": [
+    "tibb",
+    "Mind the cat's chair. She's allowed for you to be here, but she hasn't agreed to it."
+   ]
+  },
+  {
+   "id": "emmet_ottoline",
+   "lane": "emmet",
+   "block": "orchard_end",
+   "who": "ottoline",
+   "square": "north_green",
+   "bench": 0,
+   "turn": 1,
+   "later": [
+    [
+     "emmet",
+     "Her row's up to my shoulder. I water mine twice a day now, and I do it when nobody's looking."
+    ],
+    [
+     "ottoline",
+     "He talks to them. I heard him apologise to a bean."
+    ]
+   ],
+   "visit": [
+    "ottoline",
+    "We're having beans. We're having them until autumn."
+   ]
+  },
+  {
+   "id": "sefa_isolde",
+   "lane": "sefa",
+   "block": "vellum_court",
+   "who": "isolde",
+   "square": "ink_north",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "isolde",
+     "It was the drying. I've never been so pleased to be wrong, she'd have been unbearable."
+    ],
+    [
+     "sefa",
+     "She knocks twice and then once. So I know it's her, and I don't get up with the scissors."
+    ]
+   ],
+   "visit": [
+    "sefa",
+    "Sit anywhere there isn't a page. So, there."
+   ]
+  },
+  {
+   "id": "tolly_anselm",
+   "lane": "tolly",
+   "block": "vellum_court",
+   "who": "anselm",
+   "square": "ink_north",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "anselm",
+     "It has an end. It's in the wrong key, and I asked him to play it again."
+    ],
+    [
+     "tolly",
+     "He showed me a star that isn't on the maps. He's named it after a tune, and it's one of mine."
+    ]
+   ],
+   "visit": [
+    "anselm",
+    "Shh. This is the part he gets wrong."
+   ]
+  },
+  {
+   "id": "korrin_greta",
+   "lane": "korrin",
+   "block": "hammer_yard",
+   "who": "greta",
+   "square": "vein_west",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "korrin",
+     "She came round. We didn't talk about it. She mended my step."
+    ],
+    [
+     "greta",
+     "He gave me a stone from that gallery. It's on my shelf, where I have to look at it."
+    ]
+   ],
+   "visit": [
+    "korrin",
+    "You'll have to shout, both of you. Shout at once if you like. It's livelier."
+   ]
+  },
+  {
+   "id": "juna_casimir",
+   "lane": "juna",
+   "block": "hammer_yard",
+   "who": "casimir",
+   "square": "vein_west",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "juna",
+     "First gallery's got them. Somebody found a boot they lost four winters ago."
+    ],
+    [
+     "casimir",
+     "She's sent back seven. The eighth she kept, and she didn't say anything. I nearly wept."
+    ]
+   ],
+   "visit": [
+    "casimir",
+    "She fits them by feel. Watch. Her eyes are shut."
+   ]
+  },
+  {
+   "id": "amry_osbert",
+   "lane": "amry",
+   "block": "ledger_row",
+   "who": "osbert",
+   "square": "heart_east",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "osbert",
+     "Nine granted this month. Nine! I wrote 'as agreed' on every one."
+    ],
+    [
+     "amry",
+     "I leave the lamp on late, and he comes and reads me the good ones. I'd never heard a good one before."
+    ]
+   ],
+   "visit": [
+    "osbert",
+    "Listen to this one. It's about a goat. It's the finest thing I've ever put my name near."
+   ]
+  },
+  {
+   "id": "lorne_thea",
+   "lane": "lorne",
+   "block": "ledger_row",
+   "who": "thea",
+   "square": "heart_east",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "thea",
+     "I did eleven runs yesterday. I went round again because I could."
+    ],
+    [
+     "lorne",
+     "She pays me in gossip. I knew about the bridge before the bridge did."
+    ]
+   ],
+   "visit": [
+    "lorne",
+    "Feet off the rung. I've only just done the rung."
+   ]
+  },
+  {
+   "id": "ilse_clemence",
+   "lane": "ilse",
+   "block": "livery_row",
+   "who": "clemence",
+   "square": "crown_south",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "clemence",
+     "We've agreed a signal, with the umbrellas. It means 'I'm bored'. We've worn it out already."
+    ],
+    [
+     "ilse",
+     "She poured my tea. I didn't know where to put my hands."
+    ]
+   ],
+   "visit": [
+    "clemence",
+    "Nobody gets up. That's the rule in here. If you want the pot, you reach for it."
+   ]
+  },
+  {
+   "id": "crale_rupert",
+   "lane": "crale",
+   "block": "livery_row",
+   "who": "rupert",
+   "square": "east_cross",
+   "bench": 0,
+   "turn": 1,
+   "later": [
+    [
+     "crale",
+     "I made a pane with four in it. On purpose. It took me all week to get them bad enough."
+    ],
+    [
+     "rupert",
+     "I took one up to the nursery. Nobody's asked where it came from. There's been a good deal of looking."
+    ]
+   ],
+   "visit": [
+    "rupert",
+    "Hold it up to the lamp. There. That one's a whale."
+   ]
+  },
+  {
+   "id": "maren_walter",
+   "lane": "maren",
+   "block": "old_guard_close",
+   "who": "walter",
+   "square": "west_foot",
+   "bench": 0,
+   "turn": 0,
+   "later": [
+    [
+     "maren",
+     "Walter comes by. We talk about the soup, mostly. It was a terrible soup."
+    ],
+    [
+     "walter",
+     "There's two coats on that hook now. I noticed it on my way out, and I had to stop a minute."
+    ]
+   ],
+   "visit": [
+    "maren",
+    "To the latch. Go on, drink up, it's what we say here."
+   ]
+  },
+  {
+   "id": "dask_ada",
+   "lane": "dask",
+   "block": "old_guard_close",
+   "who": "ada",
+   "square": "west_foot",
+   "bench": 2,
+   "turn": 1,
+   "later": [
+    [
+     "ada",
+     "We moved the strap a thumb's width. A thumb! I've been at this thirty years."
+    ],
+    [
+     "dask",
+     "Ada lets me sign the inside. Nobody sees it. I know it's there."
+    ]
+   ],
+   "visit": [
+    "dask",
+    "She's brought work with her. She calls it visiting."
+   ]
+  }
+ ],
+ "says": {
+  "sit": "Sit with {0} and {1}",
+  "friends": "{0} and {1} are friends now. {1}'s work will come along faster.",
+  "coming": "They're still on their way to the bench."
+ }
+}

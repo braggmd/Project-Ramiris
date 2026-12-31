@@ -56,7 +56,8 @@ public partial class DistrictBlock : Node3D
         public Node3D Body;
         public SliceKit.Spot Spot;
         public readonly Queue<Vector3> Way = new(); public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
-        public float Pause; public int Stop; public bool Placed, Said;
+        public float Pause, Sit; public int Stop; public bool Placed, Said;
+        public bool Leaving; public Vector3 Exit;   // on the way out to a friend
         public bool Gathered;             // lost, but come to the lantern by themselves
         public string Where = "";         // lost, waiting, home, abed or away
     }
@@ -767,6 +768,7 @@ public partial class DistrictBlock : Node3D
         day |= DistrictPosts.Opened(p.Def.Id) && DistrictPosts.Of(p.Def.Id)?.Kind == "beat";   // 12/30: a beat is walked by night too
         p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day || HomeOf(p) is { } mine && Kit.Level.Player is { } guest && Within(mine.Home, guest.GlobalPosition) ? "home" : "abed";   // nobody goes to bed on a guest
         if (p.Where is "home" or "abed" && plot.Length == 0) plot = CityWorks.LodgesAt(Data.Id, p.Def.Id);
+        if (p.Where == "home" && GoesOut(p, was)) p.Where = "out";   // 12/31: with a friend on a square or at their table (SideStreetsEvenings.cs)
         bool there = p.Where == "lost" && CityWorks.Here(Data.Id, p.Def.Id) && (p.Gathered || !p.Placed || Kit.Level.Player is not { } me || me.GlobalPosition.DistanceTo(p.Lost) > Constants.BlockWordLeave);
         if (p.Where == was && p.Placed && p.Gathered == there) return;
         p.Gathered = there;
@@ -774,6 +776,7 @@ public partial class DistrictBlock : Node3D
         if (p.Where == "waiting") p.Pos = p.Goal = Waiting(p);
         else if (p.Where is "home" or "abed" && HomeOf(p) is { } own && (was == "abed" || Evening && !OnNightBeat(p))) p.Pos = p.Goal = SeatOf(own);   // up from bed, or in for the evening
         else if (p.Where is "home" or "abed") p.Pos = p.Goal = DoorOf(plot);
+        if (was == "out" && p.Where == "home" && InSight(p)) { p.Pos = MouthOf(p); p.Way.Clear(); Send(p, Evening && HomeOf(p) is { } own2 ? SeatOf(own2) : DoorOf(plot)); p.Spot.At = ToGlobal(p.Pos); return; }
         p.Way.Clear();
         p.Spot.At = p.Where == "lost" ? LostAt(p) : ToGlobal(p.Pos);
     }
@@ -842,6 +845,13 @@ public partial class DistrictBlock : Node3D
             p.Spot.At = ToGlobal(p.Pos);
         }
         p.Body.GlobalPosition = at;
+        bool seated = !walking && p.Where == "home" && p.Stop == 0 && HomeOf(p) is { } table && (p.Pos - SeatOf(table)).Length() < 0.4f;
+        p.Sit = Mathf.MoveToward(p.Sit, seated ? 1f : 0f, d * 1.8f);
+        if (p.Sit > 0f && HomeOf(p) is { } my)
+        {   // 12/31: at their own table they sit
+            p.Body.Position = p.Body.Position.Lerp(InHome(my, BlockLook.HomeTable.X, BlockLook.HomeTable.Z - 0.92f) with { Y = Ground + 0.03f }, p.Sit);
+            if (seated) { p.Body.Rotation = new Vector3(0f, my.Face > 0f ? 0f : Mathf.Pi, 0f); if (p.Body.GetChildOrNull<Node3D>(0) is { } s) LivingBodies.Play(s, "sit_eat"); return; }
+        }
         if (!walking && at.DistanceTo(me) < 7f)
         {   // they look at whoever walks up
             var v = ToLocal(me) - ToLocal(at);

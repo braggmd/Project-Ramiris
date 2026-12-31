@@ -2258,6 +2258,9 @@ public static class Constants
     public const float LaneJarDrop = 9f, LaneCatRun = 9f, LaneCatShy = 5.5f;  // PROTOTYPE m/s landing that breaks a jar, m/s, m
     public const int LaneCatBolts = 3;                  // PROTOTYPE times she runs before she has had enough
     public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m
+    public const float SeatHigh = 0.48f;                 // m: a bench on a square, a stool at a table
+    public const float SitFrom = 16.5f, SitTo = 18.4f, VisitFrom = 19f, VisitTo = 21f, SitReach = 2.6f;   // PROTOTYPE hours people share a bench on a small square and a friend's table, and how near the player joins in (m)
+    public const int SitMinutes = 20, FriendGrowth = 1;   // PROTOTYPE minutes a talk on the bench takes, and what a friend adds to somebody's work each dawn
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5

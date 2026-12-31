@@ -1,0 +1,53 @@
+{
+ "id": "sit_ilse_clemence",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Brisa Marl",
+   "line": "Which house?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Clemence Abel",
+   "line": "The one with the blue stair. And you?",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Brisa Marl",
+   "line": "The one across from it. We've stood on opposite steps holding umbrellas over other people for six years.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Clemence Abel",
+   "line": "You had the yellow gloves!",
+   "options": [
+    {
+     "text": "Six years, and you never spoke?",
+     "goto": "y",
+     "set": [
+      "lanes.friends.ilse_clemence"
+     ]
+    },
+    {
+     "text": "They must have been good gloves.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Brisa Marl",
+   "line": "You don't, on the steps. My evening's Thursday. Come at six, when I stop being invisible."
+  },
+  {
+   "id": "z",
+   "who": "Brisa Marl",
+   "line": "They weren't mine."
+  }
+ ]
+}

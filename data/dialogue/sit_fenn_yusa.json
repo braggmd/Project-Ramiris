@@ -1,0 +1,47 @@
+{
+ "id": "sit_fenn_yusa",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Fenn Tarry",
+   "line": "Smell this and tell me what it's for.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Yusa Fennel",
+   "line": "It's for a bad stomach.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Fenn Tarry",
+   "line": "It's for beans! It's been for beans all my life. Give it back.",
+   "options": [
+    {
+     "text": "Maybe it's for both.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.fenn_yusa"
+     ]
+    },
+    {
+     "text": "I'd eat the beans.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Yusa Fennel",
+   "line": "If you'd put it in the tea and not on the beans, half this row would sleep through. I'll show you. Bring the sack."
+  },
+  {
+   "id": "z",
+   "who": "Fenn Tarry",
+   "line": "You see? There's a person with sense."
+  }
+ ]
+}

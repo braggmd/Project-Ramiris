@@ -1,0 +1,47 @@
+{
+ "id": "sit_tolly_anselm",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Anselm Tarrow",
+   "line": "Somebody plays at night. Low, about the third bell. I lose count of the stars every time it stops.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Tolly Marsh",
+   "line": "I stop when I see your lamp go out. I thought I was keeping you up.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Anselm Tarrow",
+   "line": "I put the lamp out so I can see. I'm still there.",
+   "options": [
+    {
+     "text": "So you've been company for years.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.tolly_anselm"
+     ]
+    },
+    {
+     "text": "It carries a long way at night.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Tolly Marsh",
+   "line": "Years! Well then. I'll play it through to the end tonight. There is an end. Nobody's ever heard it."
+  },
+  {
+   "id": "z",
+   "who": "Anselm Tarrow",
+   "line": "Everything does. That's what night's for."
+  }
+ ]
+}

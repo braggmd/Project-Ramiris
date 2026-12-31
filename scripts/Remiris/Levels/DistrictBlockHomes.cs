@@ -104,6 +104,18 @@ public partial class DistrictBlock
         p.Way.Enqueue(to); p.Goal = p.Way.Dequeue();
     }
 
+    // ---- out with a friend
+    bool InSight(Person p) => Kit.Level.Player is { } me && IsInstanceValid(me) && Flat(ToGlobal(Vector3.Zero), me.GlobalPosition) < Data.Length;
+    Vector3 MouthOf(Person p) => new((p.Pos.X < 0f ? -1f : 1f) * (Data.Length * 0.5f + 1f), Ground, Side - 2.6f);
+    /// <summary>Somebody with company elsewhere leaves by the street's mouth if anyone is there to see it, and is simply gone if nobody is.</summary>
+    bool GoesOut(Person p, string was)
+    {
+        if (!SideStreets.BlockOut(p.Def.Id) || HomeOf(p) is { } n && Kit.Level.Player is { } me && Within(n.Home, me.GlobalPosition)) { p.Leaving = false; return false; }
+        if (was != "home" || !InSight(p) || p.Body is not { Visible: true }) { p.Leaving = false; return true; }
+        if (!p.Leaving) { p.Leaving = true; p.Exit = MouthOf(p); Send(p, p.Exit); p.Pause = 60f; p.Stop = 1; }
+        return (p.Pos - p.Exit).Length() < 0.6f;
+    }
+
     // ---- the table
     string AteKey(string who) => $"works.block.{Data.Id}.ate.{who}";
     /// <summary>The home whose table is in reach, or null.</summary>

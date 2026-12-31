@@ -1,0 +1,47 @@
+{
+ "id": "sit_hask_ines",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Hask Orrin",
+   "line": "Four strands, that belt of yours. Who taught you four strands?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Ines Marrow",
+   "line": "My mother. Who taught you to stare at people's middles?",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Hask Orrin",
+   "line": "Rope did. You lay it left-handed. I thought there was nobody left who laid it left-handed.",
+   "options": [
+    {
+     "text": "Show each other how it's done.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.hask_ines"
+     ]
+    },
+    {
+     "text": "It holds. That's enough.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Hask Orrin",
+   "line": "My leg won't walk a rope, but my hands will sit and argue about it all night. Come by."
+  },
+  {
+   "id": "z",
+   "who": "Ines Marrow",
+   "line": "Spoken like somebody who's never hung off one."
+  }
+ ]
+}

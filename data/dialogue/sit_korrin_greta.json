@@ -1,0 +1,47 @@
+{
+ "id": "sit_korrin_greta",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Greta Stannard",
+   "line": "Dray. You were on the lower galleries the year the props went.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Korrin Dray",
+   "line": "I was the one shouting.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Greta Stannard",
+   "line": "I was the one who told them it was nothing and to get back to it. I've wanted to say that to you for eleven years.",
+   "options": [
+    {
+     "text": "Say it, then. He's right here.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.korrin_greta"
+     ]
+    },
+    {
+     "text": "That was a long time ago.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Greta Stannard",
+   "line": "It was my shift, and I was wrong, and you got nine people out. There. That's all of it."
+  },
+  {
+   "id": "z",
+   "who": "Korrin Dray",
+   "line": "It's every morning, if you ask my ears."
+  }
+ ]
+}

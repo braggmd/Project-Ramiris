@@ -48,7 +48,7 @@ public partial class SideStreets
     public sealed class Resident
     {
         public HomeDef Def; public Box House; public DistrictBlock.Home Home; public BlockLook.Style Style; public Node3D Body; public Vector3 Pos, Goal; public readonly Queue<Vector3> Way = new();
-        public string At = ""; public float Pause; public int Turn, Said; public bool Greeted, Walking;
+        public string At = ""; public float Pause, Sit; public int Turn, Said; public bool Greeted, Walking;
         public string First => Def.Name.Split(' ')[0];
         /// <summary>The house's own frame: front +Z, the door in the middle of the front.</summary>
         public Transform3D Frame;
@@ -81,17 +81,30 @@ public partial class SideStreets
     public Resident HomeWith(Vector3 local) => Residents.FirstOrDefault(r => Within(r, local));
     static Vector3 Door(Resident r) => r.Frame * new Vector3(0f, Floor, 5.6f);
     Vector3 _me;
+    static readonly Vector3 OwnStool = new(BlockLook.HomeTable.X, HomeFloor, BlockLook.HomeTable.Z - 0.92f);
 
-    static Vector3 StandAt(Resident r, string at) => r.Frame * (at switch { "bench" => new Vector3(-3.05f, HomeFloor, -2.35f), "table" => BlockLook.HomeSeat with { Y = HomeFloor }, _ => new Vector3(1.35f, Floor, 5.75f) });
+    /// <summary>From the door out to the lane and along it toward the square, as far as anybody looks.</summary>
+    static List<Vector3> OutWay(Resident r)
+    {
+        var door = Door(r); var (l, seg, at) = NearestLane(new(door.X, door.Z)); var way = new List<Vector3> { new(at.X, Floor, at.Y) }; if (l == null) return way;
+        var q = SitPairs.FirstOrDefault(p => p.Lane == r.Def.Id) is { } pair ? Squares.First(s => s.Id == pair.Square) : null; var to = q == null ? at : new Vector2(q.X, q.Z);
+        bool on = l.Points[^1].DistanceTo(to) < l.Points[0].DistanceTo(to); float left = Constants.LaneFolkSee * 0.9f; var last = at;
+        for (int i = on ? seg + 1 : seg; i >= 0 && i < l.Points.Count && left > 0f; i += on ? 1 : -1) { float leg = last.DistanceTo(l.Points[i]); var p = leg > left ? last.Lerp(l.Points[i], left / leg) : l.Points[i]; way.Add(new(p.X, Floor, p.Y)); left -= leg; last = l.Points[i]; }
+        return way;
+    }
+
+    static Vector3 StandAt(Resident r, string at) => r.Frame * (at switch { "bench" => new Vector3(-3.05f, HomeFloor, -2.35f), "table" => BlockLook.HomeSeat with { Y = HomeFloor }, "out" => r.Frame.AffineInverse() * OutWay(r)[^1], _ => new Vector3(1.35f, Floor, 5.75f) });
     static Vector3 FaceAt(Resident r, string at) => r.Frame.Basis * (at switch { "bench" => Vector3.Left, _ => Vector3.Back });
 
     void Send(Resident r, string at)
     {
-        if (r.At == at) return; bool from = r.At is "bench" or "table", into = at is "bench" or "table"; r.At = at; r.Way.Clear();
+        if (r.At == at) return; string was = r.At; bool back = false, from = r.At is "bench" or "table", into = at is "bench" or "table"; r.At = at; r.Way.Clear();
         Vector3 G(float x, float z, float y) => r.Frame * new Vector3(x, y, z);
         if (from) r.Way.Enqueue(G(-0.25f, -1.6f, HomeFloor));
         if (from && !into) { r.Way.Enqueue(G(0f, 3.2f, HomeFloor)); r.Way.Enqueue(G(0f, 5.7f, Floor)); }
         if (!from && into) { r.Way.Enqueue(G(0f, 5.7f, Floor)); r.Way.Enqueue(G(0f, 3.2f, HomeFloor)); r.Way.Enqueue(G(-0.25f, -1.6f, HomeFloor)); }
+        if (was == "out") foreach (var p in OutWay(r).AsEnumerable().Reverse().Skip(1).Concat(r.Way).ToList()) { if (!back) { r.Way.Clear(); back = true; } r.Way.Enqueue(p); }
+        if (at == "out") { foreach (var p in OutWay(r)) r.Way.Enqueue(p); return; }
         r.Way.Enqueue(StandAt(r, at));
     }
 
@@ -100,6 +113,7 @@ public partial class SideStreets
     {
         if (_foes.Count > 0 && Errand is { Kind: "guard" } g && g.Giver == r.Def.Id) return "table";   // indoors while it goes on outside
         if (Within(r, _me)) return r.At is "" or "door" ? "table" : r.At;   // with a guest in, they stay in
+        if (LaneOut(r.Def.Id)) return "out";   // 12/31: on a bench on the square (SideStreetsEvenings.cs)
         float h = CityClock.Hour; if (h is < 8f or > 18.5f) return "table";
         return r.Turn % 3 == 2 ? "bench" : "door";
     }
@@ -120,7 +134,7 @@ public partial class SideStreets
             if (near && open) DistrictBlock.Furnish(r.Home, r.Style, r.Def.Look, Helped(r), 340 + r.Def.House);
             DistrictBlock.SwingDoor(r.Home, open, d);
             if (r.Body == null) continue;
-            r.Body.Visible = show && (r.At == "door" || r.Way.Count > 0 || r.Home.Swing > 0f);   // behind a shut door nobody is drawn
+            r.Body.Visible = show && (r.At != "out" || r.Way.Count > 0) && (r.At == "door" || r.Way.Count > 0 || r.Home.Swing > 0f);   // behind a shut door nobody is drawn
             if (inside && !r.Greeted && r.Body.Visible) { r.Greeted = true; if (!Helped(r) && Errand == null) Tell(string.Format(HomeSays["guest"], r.First)); }
             r.Walking = false;
             if (r.Way.Count > 0) { r.Walking = Step(r.Body, ref r.Pos, r.Way.Peek(), Constants.LaneFolkWalk, d); if (!r.Walking) { r.Way.Dequeue(); r.Walking = r.Way.Count > 0; } }
@@ -130,7 +144,9 @@ public partial class SideStreets
                 if (_kit is { BlocksHeld: false }) Send(r, PlaceNow(r));
                 bool talks = Flat(r.Pos, me) < 3.6f; Turn(r.Body, talks ? me - r.Pos : FaceAt(r, r.At), d * 4f);
             }
-            r.Body.Position = r.Pos; Show(r.Body, r.Walking ? "walk" : r.At == "bench" && Flat(r.Pos, me) > 3.6f ? "work" : "idle");
+            bool down = r.At == "table" && r.Way.Count == 0; r.Sit = Mathf.MoveToward(r.Sit, down ? 1f : 0f, d * 1.8f);   // 12/31: they sit at their table
+            r.Body.Position = r.Pos.Lerp(r.Frame * OwnStool, r.Sit); if (r.Sit > 0.1f) { Turn(r.Body, FaceAt(r, "table"), 99f); Show(r.Body, Sitters.Any(s => s.State == "visit" && s.Pair.Lane == r.Def.Id) ? "sit_talk" : "sit_eat"); continue; }
+            Show(r.Body, r.Walking ? "walk" : r.At == "bench" && Flat(r.Pos, me) > 3.6f ? "work" : "idle");
         }
         JobTick(d, me);
     }

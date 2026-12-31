@@ -19,7 +19,7 @@ public sealed class BlockShots
     readonly Queue<(string id, string stage, float hour)> _todo = new();
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
-    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_") || id.StartsWith("night_");
+    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_") || id.StartsWith("night_") || id.StartsWith("sit_") || id.StartsWith("visit_");
 
     public static void Boot()
     {
@@ -97,6 +97,13 @@ public sealed class BlockShots
                 {   // night_<district>: down the lane the watch walks there, two hours after dusk
                     var l = SideStreets.WatchLane(k) ?? SideStreets.Lanes.MaxBy(SideStreets.LengthOf); float s = SideStreets.LengthOf(l) * 0.35f; CityClock.SkipTo(21f); SkyDriver.Instance?.Apply(1f);
                     stand = SideStreets.Along(l, s) + Vector3.Up * 0.2f; eye = SideStreets.Along(l, s, 1f) + Vector3.Up * 1.8f; look = SideStreets.Along(l, s + 16f, -0.6f) + Vector3.Up * 1.7f;
+                }
+                else if (_now.id.StartsWith("sit_") || _now.id.StartsWith("visit_"))
+                {   // sit_<person> a lane resident and a neighbour on their bench, visit_<person> the same two at the table that evening
+                    SideStreets.LoadEvenings(); var pair = SideStreets.SitPairs.First(v => v.Lane == k); bool visit = _now.id.StartsWith("visit_"); if (visit) Remiris.Core.StoryFlags.Set(pair.Flag); Weather.Forced = WeatherKind.Clear;
+                    CityClock.SkipTo(12f); while ((CityClock.Day + pair.Turn) % 2 == (visit ? 0 : 1)) CityClock.Advance(1440); CityClock.SkipTo(visit ? 19.5f : 17.2f); SkyDriver.Instance?.Apply(1f); var r = ss.ResidentOf(k);
+                    if (visit) { stand = r.Frame * new Vector3(3.2f, 0.4f, 2f); eye = r.Frame * new Vector3(1.6f, 1.75f, 2.6f); look = r.Frame * new Vector3(-2.1f, 0.85f, 0.3f); p.TeleportTo(ss.ToGlobal(r.Frame * new Vector3(0f, 0.4f, 16f)), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition); }
+                    else { var q = SideStreets.Squares.First(v => v.Id == pair.Square); var c = SideStreets.BenchSeat(pair, 0).Lerp(SideStreets.BenchSeat(pair, 1), 0.5f); var inw = (new Vector3(q.X, c.Y, q.Z) - c).Normalized(); eye = c + inw * 3.1f + new Vector3(inw.Z, 0f, -inw.X) * 1.1f + Vector3.Up * 1.5f; look = c + Vector3.Up * 0.75f; stand = c + inw * 9f + Vector3.Up * 0.3f; }
                 }
                 else if (_now.id.StartsWith("busy_"))
                 {
