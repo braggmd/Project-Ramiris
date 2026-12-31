@@ -13,7 +13,7 @@ public partial class CoreLoopTest
 {
     public static readonly string[] EarlyFoes = { "raider", "cult_adept", "thrall", "thrall_pack", "thrall_warden", "herald", "paviser", "binder", "skirler", "beast_hollowhorn", "beast_brinejaw", "beast_rimeback", "beast_stiltwing", "wl_grey_wolf", "wl_bear" };
 
-    sealed record FoeRead(string Kind, string Move, float Tell, float Fill, bool Hit, float HitAt, float Gap0, float GapHit, float Went, float Open, bool LateStepHit);
+    sealed record FoeRead(string Kind, string Move, float Tell, float Fill, bool Hit, float HitAt, float Gap0, float GapHit, float Went, float Open, bool LateStepHit, float Stood = 9f, float Need = 0f);
 
     async Task<FoeRead> ReadMove(string kind, FoeMove m, float side)
     {
@@ -32,7 +32,7 @@ public partial class CoreLoopTest
         gap0 = Gap();
         var from = foe.GlobalPosition;
         foe.Freeze_(false); foe.ForceMoveId = m?.Id; foe.DebugForceWindup();
-        float tell = foe.WindupLen, fill = 0f, t = 0f, hitAt = -1f, gapHit = -1f, open = 0f; int hits = foe.Hits, att = foe.Attacks;
+        float tell = foe.WindupLen, fill = 0f, t = 0f, hitAt = -1f, gapHit = -1f, open = 0f, stood = 9f, need = 0f; int hits = foe.Hits, att = foe.Attacks;
         for (int i = 0; i < 240; i++)
         {
             await Frame(); t += 1f / 60f;
@@ -40,13 +40,13 @@ public partial class CoreLoopTest
             if (foe.State == AiState.Windup && foe.Attacks == att) { fill = foe.TellK; if (side > 0f && foe.WindupLeft < 0.3f) P.GlobalPosition += Vector3.Right * side / 60f; }
             else if (side > 0f && hitAt < 0f && foe.State == AiState.Strike) P.GlobalPosition += Vector3.Right * side / 60f;
             if (foe.Hits > hits && hitAt < 0f) { hitAt = t; gapHit = Gap(); }
-            if (foe.State == AiState.Recover) open += 1f / 60f;
+            if (foe.State == AiState.Recover) { open += 1f / 60f; if (foe.Leapt && open > 0.3f) { stood = Mathf.Min(stood, Gap()); need = foe.NoseRoom; } }
             else if (open > 0f || foe.State is not (AiState.Windup or AiState.Strike or AiState.Recover)) break;
         }
         float went = IsInstanceValid(foe) ? (foe.GlobalPosition - from).Slide(Vector3.Up).Length() : 0f;
         if (IsInstanceValid(foe)) foe.QueueFree();
         await Frames(2);
-        return new FoeRead(kind, m?.Id ?? "lunge", tell, fill, hitAt >= 0f, hitAt, gap0, gapHit, went, open, false);
+        return new FoeRead(kind, m?.Id ?? "lunge", tell, fill, hitAt >= 0f, hitAt, gap0, gapHit, went, open, false, stood, need);
     }
 
     async Task FoeReadTests()
@@ -67,7 +67,7 @@ public partial class CoreLoopTest
                 var r = await ReadMove(kind, m, 0f);
                 var s = await ReadMove(kind, m, 4.5f);
                 r = r with { LateStepHit = s.Hit }; rows.Add(r);
-                GD.Print($"[foe-read] {r.Kind,-18} {r.Move,-12} tell {r.Tell:0.00} fill {r.Fill:0.00} {(r.Hit ? $"hit@{r.HitAt:0.00} gap {r.Gap0:0.0}->{r.GapHit:0.0}" : $"NO HIT gap {r.Gap0:0.0}")} went {r.Went:0.0} of {m?.Lunge ?? 0f:0.0} open {r.Open:0.00} late step {(r.LateStepHit ? "still hit" : "clears")}");
+                GD.Print($"[foe-read] {r.Kind,-18} {r.Move,-12} tell {r.Tell:0.00} fill {r.Fill:0.00} {(r.Hit ? $"hit@{r.HitAt:0.00} gap {r.Gap0:0.0}->{r.GapHit:0.0}" : $"NO HIT gap {r.Gap0:0.0}")} went {r.Went:0.0} of {m?.Lunge ?? 0f:0.0} stood {r.Stood:0.0} open {r.Open:0.00} late step {(r.LateStepHit ? "still hit" : "clears")}");
             }
         }
         bool all = rows.All(r => r.Hit), full = rows.All(r => r.Fill >= 0.9f);
@@ -76,6 +76,9 @@ public partial class CoreLoopTest
         Check(lines.Count >= 7 && far.Count == 0, "foeread a leap or a charge brings the body to the player before it hurts (no blow lands from across the ground)", $"leaps={lines.Count} far={string.Join(",", far.Select(r => $"{r.Kind}/{r.Move}:{r.GapHit:0.0}"))}", tag);
         var stepped = rows.Where(r => r.Move is "thrust" or "drag_charge").ToList();
         Check(stepped.Count >= 2 && stepped.All(r => !r.LateStepHit), "foeread a thrust and a charge keep their line: a step to the side beats them", string.Join(" ", stepped.Select(r => $"{r.Kind}/{r.Move}:{(r.LateStepHit ? "hit" : "clear")}")), tag);
+
+        var inside = rows.Where(r => r.Need > 0f && r.Stood < r.Need - 0.15f).ToList();
+        Check(rows.Count(r => r.Need > 0f) >= 7 && inside.Count == 0, "foeread after a leap the body stands clear of the player, nose and all", $"leapt={rows.Count(r => r.Need > 0f)} inside={string.Join(",", inside.Select(r => $"{r.Kind}/{r.Move}:{r.Stood:0.00}<{r.Need:0.00}"))}", tag);
 
         // the model goes the way the body does: legs that run, feet that leave the ground, a flyer that comes down
         var seen = new List<string>(); bool looks = true, model = true;
