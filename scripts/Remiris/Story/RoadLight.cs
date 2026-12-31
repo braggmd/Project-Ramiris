@@ -18,6 +18,7 @@ public partial class RoadLight : Node3D
         ["tide_flats"] = new("#3E5480", "#E8AA78", "#8C96A4", 0.75f, "#C8A890", 0.008f, "#FFB070", 1.15f, -15f, 68f),
         ["warren_mouth"] = new("#37426E", "#A894B8", "#8494B8", 0.7f, "#8E90AE", 0.012f, "#D8B0C0", 0.8f, -24f, -40f),
         ["tomb_stair"] = new("#3C4878", "#E4A880", "#98909A", 0.7f, "#C8A08C", 0.007f, "#FFBC88", 1.2f, -22f, -38f),
+        ["deep_warren"] = new("#0A0705", "#0A0705", "#A0948E", 0.5f, "#120D0A", 0.012f, "#000000", 0f, -60f, 0f),   // no sky: a little warm light in the earth itself (Levels/DrawKitPlace sets it room by room)
         ["archive"] = new("#1A1620", "#2A2224", "#A8927C", 0.62f, "#4A3C34", 0.004f, "#FFD0A0", 0.55f, -52f, -28f),   // indoors: the high windows and the lamps
     };
 
@@ -48,8 +49,11 @@ public partial class RoadLight : Node3D
         env.AmbientLightSource = Environment.AmbientSource.Color; env.AmbientLightColor = new Color(k.Ambient); env.AmbientLightEnergy = k.AmbientE;
         env.FogEnabled = true; env.FogLightColor = new Color(k.Fog); env.FogDensity = k.FogD; env.FogSkyAffect = 0.15f;
         _we.Environment = env;
-        AddChild(new DirectionalLight3D { Name = "RoadSun", ShadowEnabled = true, LightColor = new Color(k.Sun), LightEnergy = k.SunE, RotationDegrees = new Vector3(k.Pitch, k.Yaw, 0f) });
+        if (k.SunE > 0f) AddChild(new DirectionalLight3D { Name = "RoadSun", ShadowEnabled = true, LightColor = new Color(k.Sun), LightEnergy = k.SunE, RotationDegrees = new Vector3(k.Pitch, k.Yaw, 0f) });
     }
+
+    /// <summary>How much light the place itself gives (a dark room in it).</summary>
+    public void Ambient(float e) { if (_mine != null) _mine.AmbientLightEnergy = e; }
 
     public override void _ExitTree()
     {

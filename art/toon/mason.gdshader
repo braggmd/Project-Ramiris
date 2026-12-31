@@ -62,6 +62,7 @@ void fragment() {
 	else if (k == 10) { c *= 1.0 + mott * 0.75 + (vnoise(uv * 9.0) - 0.5) * 0.3 * clamp(1.5 - px.x * 9.0, 0.0, 1.0); }                       // earth, char, leaves
 	else if (k == 11) { w = courses(uv, vec2(1.7, 1.2), 0.02, 0.4, px); c *= 1.0 + w.x * 0.1 - w.y * 0.38 + mott * 0.2; }                    // flagstones
 	else if (k == 12) { rough = 0.12; metal = 0.2; }                                                   // dark glass
+	else if (k == 13) { float s = vnoise(uv * vec2(34.0, 1.7)) - 0.5; c *= 1.0 + s * 0.9 * clamp(1.6 - px.x * 26.0, 0.0, 1.0) + mott * 0.4; }   // bark: ridges along the limb
 	else { c *= 1.0 + mott * 0.14; }
 	ALBEDO = clamp(c, vec3(0.0), vec3(1.0));
 	ROUGHNESS = rough;
@@ -76,5 +77,6 @@ void light() {
 	DIFFUSE_LIGHT += (1.0 - smoothstep(0.0, 0.6, w)) * vec3(0.36, 0.36, 0.5) * 0.4 * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION);
 	vec3 h = normalize(LIGHT + VIEW);
 	float gloss = ROUGHNESS < 0.3 ? 120.0 : 28.0;
-	SPECULAR_LIGHT += pow(clamp(dot(NORMAL, h), 0.0, 1.0), gloss) * clamp(d, 0.0, 1.0) * ATTENUATION * mix(0.7, 0.14, step(0.3, ROUGHNESS)) * LIGHT_COLOR;
+	bool dull = v_kind > 9.5 && v_kind < 10.5 || v_kind > 12.5;   // earth and bark do not shine
+	if (!dull) SPECULAR_LIGHT += pow(clamp(dot(NORMAL, h), 0.0, 1.0), gloss) * clamp(d, 0.0, 1.0) * ATTENUATION * mix(0.7, 0.14, step(0.3, ROUGHNESS)) * LIGHT_COLOR;
 }

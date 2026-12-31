@@ -77,6 +77,10 @@ public partial class DrawKit : SiteKit
         BuildCube();
         BuildDark();
         BuildWeight();
+        // 12/30: the loader joins r1 to r2 with a slanted corridor, but the way between them is the shaft: its walls stood across the crawl
+        if (Level.Geometry.GetNodeOrNull("Corridor_draw_r1_draw_r2") is { } slant) { slant.GetParent().RemoveChild(slant); slant.QueueFree(); }
+        Level.KitFalls.Add("draw_r1"); Level.KitFalls.Add("draw_r5");
+        PlaceBuild();
     }
 
     // ------------------------------------------------------------------ r1 The Fall
@@ -215,8 +219,13 @@ public partial class DrawKit : SiteKit
     {
         var r = Room("draw_r3");
         if (r == null) return;
-        Block("ForkSplit", At("draw_r3", new Vector3(0, 0, 10f)), new Vector3(2f, r.H, 4f), Dead);
-        Block("LeftMouth", At("draw_r3", new Vector3(-r.W * 0.5f + 1.5f, 0, r.L - 0.6f)), new Vector3(3f, 2.4f, 0.2f), Sludge, false);
+        Block("ForkSplit", At("draw_r3", new Vector3(-1.9f, 0, 9.65f)), new Vector3(1.2f, r.H, 4.7f), Dead);   // 12/30: it stood across the way on; now it parts the two ways
+        Block("LeftMouth", At("draw_r3", new Vector3(-4.4f, 0, r.L - 0.1f)), new Vector3(2f, 2.2f, 0.2f), Sludge, false);
+        if (Level.Geometry.GetNodeOrNull<CsgBox3D>("Room_draw_r3/WallFront") is { } wall)
+        {   // the left way's own opening
+            var cut = new CsgBox3D { Name = "LeftHole", Operation = CsgShape3D.OperationEnum.Subtraction, Size = new Vector3(2f, 2.2f, 1f) };
+            wall.AddChild(cut); cut.GlobalPosition = At("draw_r3", new Vector3(-4.4f, 1.1f, r.L + 0.25f));
+        }
         if (!HasGuide)
             Block("ListenerStatue", At("draw_r3", new Vector3(0, 0, 6f)), new Vector3(0.8f, 1.2f, 0.8f), Mat("#8C8A80"));
     }
@@ -232,7 +241,7 @@ public partial class DrawKit : SiteKit
             Level.SetState("r3_fork.asked");
             Say(HasGuide ? "She points right without looking up." : "The seated Listener's stone hand points right.");
         }
-        if (local.Y > -1f && local.Y < 3f && local.X < -r.W * 0.5f + 3f && local.Z > r.L - 1.5f && local.Z < r.L + 0.5f) TakeLeft();
+        if (local.Y > -1f && local.Y < 3f && local.X < -3f && local.Z > r.L + 1f && local.Z < r.L + 4f) TakeLeft();
     }
 
     /// <summary>The left way: a loop back to the fork (tests call it).</summary>
@@ -269,15 +278,19 @@ public partial class DrawKit : SiteKit
         var ceiling = Block("Ceiling", At("draw_r4", new Vector3(0, r.H, s * 0.5f)), new Vector3(s + 1f, 0.4f, s + 1f), Dead);
         ceiling.Reparent(Pivot, true);
         Level.Geometry.GetNodeOrNull<Node3D>("Room_draw_r4")?.Reparent(Pivot, true);
-        _ledge["far"] = At("draw_r4", new Vector3(0, Level.ExitY("draw_r4"), r.L - 1.25f));
+        _ledge["far"] = At("draw_r4", new Vector3(0, Level.ExitY("draw_r4"), LookOn ? r.L + 1f : r.L - 1.25f));
         foreach (var (face, local) in FaceLocal)
         {
             string f = face;
-            Add("r4_" + face, "face", Pivot.ToGlobal(local), face == "far" ? 5f : 6f, (pol, _) => Pull(pol, f));
+            // one cast turns one face: the next face comes round to where this one was, so the same cast would find it too
+            Add("r4_" + face, "face", Pivot.ToGlobal(local), face == "far" ? 5f : 6f, (pol, _) => { if (_turnRest > 0f || !NearFace(f)) return; if (Pull(pol, f)) _turnRest = TurnRest; });
         }
         for (int i = 0; i < 6; i++)   // loose stones lie on whatever is the floor (the room's tell when it turns)
             _stones.Add(Block($"LooseStone_{i}", At("draw_r4", new Vector3(-3f + (i % 3) * 3f, 0, 4f + (i / 3) * 4f)), new Vector3(0.6f, 0.5f, 0.6f), Mat("#7A6A58"), false));
     }
+
+    float _turnRest; const float TurnRest = 1f;   // PROTOTYPE s
+    bool NearFace(string f) => InRoom("draw_r4", PlayerAt, -1f, 13f) || Feet != null || P == null;
 
     /// <summary>A Draw cast landed on a face (Hit routes here; tests call it with the face's name).</summary>
     public bool Pull(Polarity pol, string face)
@@ -294,6 +307,7 @@ public partial class DrawKit : SiteKit
         // up for the player, in the hall's original frame (for a controller that turns its own gravity instead)
         var up = face switch { "east" => -Level.GlobalBasis.X, "west" => Level.GlobalBasis.X, "ceiling" => -Level.GlobalBasis.Y, "far" => -Level.GlobalBasis.Z, _ => Level.GlobalBasis.Y };
         FaceChanged?.Invoke(face, up);
+        LookTurn(deg);
         foreach (var st in _stones) st.Rotation = new Vector3(0, Face * 0.7f, 0);   // they tumble to the new floor
         Level.SetState($"r4_faces.{face}");
         if (face == "far") { Level.SetState("r4_faces.done"); Say("The far face is down. The way on is under your feet."); }
@@ -308,11 +322,11 @@ public partial class DrawKit : SiteKit
         if (r == null) return;
         for (int i = 0; i < 3; i++)
         {
-            float z = r.L * (i + 1) / 4f;
-            var at = At("draw_r5", new Vector3(r.W * 0.5f - 0.5f, 0.02f, z));
+            float z = Pits[i].z;
+            var at = At("draw_r5", PitMiddle(i) + Vector3.Up * 0.02f);
             _drops.Add(at);
             Block($"SideDrop_{i}", at, new Vector3(1f, 0.04f, 1.6f), Sludge, false);
-            Block($"DropLadder_{i}", At("draw_r5", new Vector3(r.W * 0.5f - 0.1f, 0, z + 0.9f)), new Vector3(0.1f, 1.2f, 0.5f), Bark, false);
+            Block($"DropLadder_{i}", At("draw_r5", new Vector3(Wind(z) + Pits[i].side * 1.4f, 0, z + 0.9f)), new Vector3(0.1f, 1.2f, 0.5f), Bark, false);
         }
         Listener = new Node3D { Name = HasGuide ? "Listener" : "Drips" };
         AddChild(Listener);
@@ -323,6 +337,7 @@ public partial class DrawKit : SiteKit
                 Block($"Drip_{i}", At("draw_r5", new Vector3(0, 0.02f, 4f + i * 7f)), new Vector3(0.3f, 0.04f, 0.3f), Water, false);
     }
 
+    float _inPit; const float PitSeconds = 1.3f;   // PROTOTYPE: in the spoil this long, then up the ladder
     void TickDark(float d)
     {
         var r = Room("draw_r5");
@@ -331,18 +346,19 @@ public partial class DrawKit : SiteKit
         {
             var local = Level.ToLocal(PlayerAt) - r.At;
             float z = Mathf.Clamp(local.Z + LevelTuning.ListenerLead, 2f, r.L - 1f);
-            var want = At("draw_r5", new Vector3(0, 0, z));
-            Listener.GlobalPosition = Listener.GlobalPosition.MoveToward(want, LevelTuning.EchoWalkSpeed * 2f * d);
+            // she keeps to the winding, never through a wall, and never walks back
+            float at = (Level.ToLocal(Listener.GlobalPosition) - r.At).Z; at = Mathf.Min(Mathf.Max(at, z), at + LevelTuning.EchoWalkSpeed * 2f * d);
+            Listener.GlobalPosition = At("draw_r5", new Vector3(SafeX(at), 0, at));
         }
         for (int i = 0; i < _drops.Count; i++)
-            if ((PlayerAt with { Y = 0 }).DistanceTo(_drops[i] with { Y = 0 }) < 0.7f && Mathf.Abs(PlayerAt.Y - _drops[i].Y) < 1f) StepInDrop(i);
+            if ((PlayerAt with { Y = 0 }).DistanceTo(_drops[i] with { Y = 0 }) < (Place != null ? 1.6f : 0.7f) && (Place != null ? PlayerAt.Y < _drops[i].Y - PitDepth + 0.8f && PlayerAt.Y > _drops[i].Y - PitDepth - 1f : Mathf.Abs(PlayerAt.Y - _drops[i].Y) < 1f)) { if (Place == null || (_inPit += d) > PitSeconds) StepInDrop(i); }
     }
 
     /// <summary>A side drop: 3 m into soft spoil and the ladder back up (tests call it).</summary>
     public void StepInDrop(int i)
     {
-        Drops++;
-        Move(At("draw_r5", new Vector3(0, 0, Room("draw_r5").L * (i + 1) / 4f - 1.5f)));
+        Drops++; _inPit = 0f;
+        float back = Pits[i].z - 1.8f; Move(At("draw_r5", new Vector3(SafeX(back), 0.05f, back)));
         Say("You drop three metres into soft spoil, and climb the ladder back. Follow the footfalls.");
     }
 
@@ -372,7 +388,7 @@ public partial class DrawKit : SiteKit
     {
         if (i < 0 || i >= _stair.Count || !_lifted.Add(i)) return false;
         StonesLifted++;
-        _stair[i].GlobalPosition = StepFor(i) + Vector3.Up * 0.375f;
+        var was = _stair[i].GlobalPosition; _stair[i].GlobalPosition = StepFor(i) + Vector3.Up * 0.375f; Fly(_stair[i], was, "StoneLook");
         Pieces.RemoveAll(p => p.Id == $"r6_small_{i}");
         if (StonesLifted == LevelTuning.WeightStones) { Level.SetState("r6_small.stair"); Say("The stair stands halfway up. The last step is the great stone."); }
         return true;
@@ -388,16 +404,20 @@ public partial class DrawKit : SiteKit
         else if (!pulling) GreatHold = Mathf.Max(0f, GreatHold - d);
         if (GreatHold >= LevelTuning.GreatStoneSeconds) RaiseGreat();
     }
+    public const int UpperSteps = 8;   // PROTOTYPE
+    public int UpperSteps_ { get; private set; }
     const string Alone = "It doesn't move for one. It needs two.";
 
     void RaiseGreat()
     {
         GreatStoneUp = true;
-        var r = Room("draw_r6");
-        _great.GlobalPosition = At("draw_r6", new Vector3(-4f, LevelTuning.WeightStones * LevelTuning.WeightStep, 5f + LevelTuning.WeightStones * 1.1f + 1.5f));
-        _great.Size = new Vector3(3f, 0.6f, 3f);
-        // and the last climb: a ledge from the great stone to the exit at y 12
-        Block("TopLedge", At("draw_r6", new Vector3(-4f, 11.7f, r.L - 2f)), new Vector3(3f, 0.3f, 5f), Dead);
+        var was = _great.GlobalPosition; float mid = LevelTuning.WeightStones * LevelTuning.WeightStep;
+        // its top is the landing at the head of the lower stair
+        _great.GlobalPosition = At("draw_r6", new Vector3(-4.2f, mid + 0.4f - _great.Size.Y * 0.5f, 14.1f)); Fly(_great, was, "GreatLook");
+        // 12/30: what it held down comes up with it, the other half of the stair, along the far wall to the way out (the great stone alone left six metres of air)
+        var upper = new List<CsgBox3D>(); float up = Level.ExitY("draw_r6");
+        for (int i = 0; i < UpperSteps; i++) upper.Add(Block($"Upper_{i}", At("draw_r6", new Vector3(-2.1f + i * 1.15f, mid + (up - mid) * (i + 1) / UpperSteps - 0.7f, 12.1f)), new Vector3(1.3f, 0.7f, 2.6f), Mat("#7A6A58")));
+        UpperSteps_ = upper.Count; UpperStones(upper);
         Level.SetState("r6_big.up");
         Level.OpenDoor("r6_exit");
         Say(HasGuide ? "You and the Listener pull together, and the great stone rises." : "A pale figure pulls beside you. You were never doing it alone. The great stone rises.");
@@ -414,6 +434,7 @@ public partial class DrawKit : SiteKit
     protected override void Tick(float d)
     {
         StoryTick();
+        _turnRest -= d; PlaceStep(d);
         if (BumpLeft > 0f && (BumpLeft -= d) <= 0f && P != null && IsInstanceValid(P)) P.CutsceneLock = false;
         TickFall(d);
         TickFork();

@@ -266,7 +266,7 @@
     "kind": "chem_surface",
     "surface": "grass",
     "pos": [
-     0.9,
+     2.77,
      0,
      10
     ],
@@ -283,7 +283,7 @@
     "kind": "chem_surface",
     "surface": "grass",
     "pos": [
-     -0.9,
+     -2.76,
      0,
      25
     ],
@@ -299,7 +299,7 @@
     "kind": "chem_surface",
     "surface": "grass",
     "pos": [
-     0.9,
+     2.75,
      0,
      40
     ],

@@ -5,7 +5,7 @@ using Godot;
 namespace Remiris.Art;
 
 /// <summary>The surface a Mason face shows (art/toon/mason.gdshader works it out; ids must match).</summary>
-public enum Pat { Plain, Plaster, Ashlar, Brick, Boards, Planks, Tiles, Thatch, Setts, Metal, Earth, Flags, Glass }
+public enum Pat { Plain, Plaster, Ashlar, Brick, Boards, Planks, Tiles, Thatch, Setts, Metal, Earth, Flags, Glass, Bark }
 
 /// <summary>[DRAFT - Claude] 12/30. Builds scenery straight into two surfaces: everything solid, and everything that glows.
 /// A dressed house, its trim, its roof and its lamps cost two draws however much is on it. Colours ride in the vertices.
@@ -74,6 +74,16 @@ public sealed class Mason
         Put(_solid, a, b, c, d, true, ca, cc, (int)p / 16f, false);
         _solid.C[i + 1] = cb with { A = (int)p / 16f }; _solid.C[i + 3] = cd with { A = (int)p / 16f };
     }
+
+    /// <summary>12/30: a face of a rounded thing: a normal, a colour and a place in the pattern at each corner, so the light runs on
+    /// from one face to the next and no seam shows. Corners counter-clockwise seen from the front.</summary>
+    public void Soft(Vector3[] at, Vector3[] n, Color[] c, Vector2[] uv, Pat p)
+    {
+        int i = _solid.V.Count;
+        for (int k = 0; k < 4; k++) { _solid.V.Add(At * at[k]); _solid.N.Add((At.Basis * n[k]).Normalized()); _solid.U.Add(uv[k]); _solid.C.Add(c[k] with { A = (int)p / 16f }); }
+        foreach (int k in SoftOrder) _solid.I.Add(i + k);
+    }
+    static readonly int[] SoftOrder = { 0, 2, 1, 0, 3, 2 };
 
     /// <summary>A box by its middle. <paramref name="low"/> darkens its foot (damp, grime, shade under eaves is 'high').</summary>
     public void Box(Vector3 size, Vector3 at, Color col, Pat p = Pat.Plain, float low = 1f, float high = 1f, Vector3 rot = default) => Solid(size, at, col, p, low, high, rot, false);
