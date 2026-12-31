@@ -38,7 +38,7 @@ public partial class CoreLoopTest
         bool fightOn = IsInstanceValid(c) && c.Fighting && c.Objective.StartsWith("Pens on the Crane Line");
         var foes = c.Enemies.Where(IsInstanceValid).ToList();
         bool followed = p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && session.Follows >= 1;
-        bool tougher = foes.Count == 3 && foes.All(f => f.HasMeta("coop_base_hp") && f.Health.MaxHealth > (float)f.GetMeta("coop_base_hp") * 1.5f);
+        bool tougher = foes.Count == 5 && foes.All(f => f.HasMeta("coop_base_hp") && f.Health.MaxHealth > (float)f.GetMeta("coop_base_hp") * 1.5f);
 
         // player 2 walks up to the far foe; it turns to the nearer player
         var far = foes.OrderBy(f => f.GlobalPosition.DistanceTo(P.GlobalPosition)).Last();
@@ -61,7 +61,7 @@ public partial class CoreLoopTest
         P.ScriptedUse = false;
         bool up = !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && c.Fighting;
 
-        // both land the blows: player 2 finishes two foes, player 1 the third
+        // both land the blows: player 2 finishes two foes of every three
         int turn = 0;
         for (int i = 0; i < 600 && IsInstanceValid(c) && c.Fighting; i++)
         {

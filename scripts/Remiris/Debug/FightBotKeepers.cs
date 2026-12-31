@@ -36,7 +36,11 @@ public sealed partial class FightBot
     }
 
     static List<string> KeeperList(string arg)
-        => arg == "all" ? Campaign.Keepers.Keys.ToList() : arg.Split(',').Select(x => x.Trim()).Where(Campaign.Keepers.ContainsKey).ToList();
+        => arg == "all" ? Campaign.Keepers.Keys.ToList() : arg == "trials" ? Campaign.Keepers.Keys.Select(k => "trial_" + k).ToList()
+        : arg.Split(',').Select(x => x.Trim()).Where(x => Campaign.Keepers.ContainsKey(x) || FileAccess.FileExists(BossData.Folder + x + ".json")).ToList();
+    /// <summary>12/31: a queue entry is a Keeper's labyrinth ("pyre"), a King's Trial ("trial_pyre", in the same hall) or any other boss file
+    /// ("hunt_thunderhoof", in the Linesman's yard, with the powers held by then).</summary>
+    static string HallOf(string entry) => Campaign.Keepers.ContainsKey(entry) ? entry : entry.StartsWith("trial_") ? entry["trial_".Length..] : "volt";
 
     void KeeperTick(SceneTree tree, float dt)
     {
@@ -137,7 +141,6 @@ public sealed partial class FightBot
                 BossRunner.KeeperDamageTry = float.Parse(kt[1], System.Globalization.CultureInfo.InvariantCulture);
                 Note($"keeper tune: health x{kt[0]}, damage x{kt[1]}");
             }
-            if (a == "--keeper-reel=off") { BossMoves.KeepersReel = false; Note("keepers fight on through a broken ward, as before 12/31"); }
             if (a.StartsWith("--keeper-powers=")) PowerMode = a["--keeper-powers=".Length..];
         }
         Remiris.Player.StanceMode.ArmCombat();
@@ -148,18 +151,18 @@ public sealed partial class FightBot
     bool BuildHall(SceneTree tree, PlayerController p)
     {
         if (_hall != null && GodotObject.IsInstanceValid(_hall)) { _hall.QueueFree(); }
-        _hall = Remiris.Levels.Blockout.Build(tree.CurrentScene, _keeper, new Vector3(4000f, 400f, 4000f), p, spawnFoes: false);
+        _hall = Remiris.Levels.Blockout.Build(tree.CurrentScene, HallOf(_keeper), new Vector3(4000f, 400f, 4000f), p, spawnFoes: false);
         if (_hall?.Data?.Keeper == null) return false;
         _home = _hall.Entry(_hall.Data.Keeper.Id);
-        Arena = _hall.Arena;
-        SetPowersFor(_keeper, p);
+        Arena = Campaign.Keepers.ContainsKey(_keeper) ? _hall.Arena : null;   // a King's Trial meets its beast at the sides, away from the Keeper's bells and posts
+        SetPowersFor(HallOf(_keeper), p);
         return true;
     }
 
     bool SpawnKeeper(SceneTree tree, PlayerController p)
     {
         var errs = new List<string>();
-        var data = BossData.Load(Campaign.Keepers[_keeper].Boss, errs);
+        var data = BossData.Load(Campaign.Keepers.TryGetValue(_keeper, out var k) ? k.Boss : _keeper, errs);
         if (data == null || errs.Count > 0 || data.NoFight) return false;
         var (spot, _) = _hall.KeeperSpot;
         p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
@@ -170,7 +173,7 @@ public sealed partial class FightBot
         _boss = EnemyAI.Spawn(tree.CurrentScene, data.Body, spot, 0f);
         _boss.TakesTurns = false;
         var runner = BossRunner.Attach(_boss, data, p, pol => PowersHeld.Contains(pol));
-        Campaign.AttachKeeperFight(_hall, runner);
+        if (Arena != null) Campaign.AttachKeeperFight(_hall, runner);
         if (Arena != null && GodotObject.IsInstanceValid(Arena)) { Arena.PlaceDais(spot, _home); Arena.Wake(); }
         DefeatRules.NewFight();
         _attempt++; _attemptT = 0f; _standoffAt = 20f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false; _wardRoll = -1; _bellCast = -1;

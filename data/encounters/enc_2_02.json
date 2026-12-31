@@ -10,13 +10,13 @@
   "goal": "Win the fight: Roads after the wall.",
   "win": "boss_down",
   "teaches": "Dodge a charge. Run from what you can't fight yet.",
-  "ends_on": "The Hollowhorn. The dusk Binder is optional.",
+  "ends_on": "The pair of Hollowhorns. The dusk Binder is optional.",
   "waves": [
     {
       "foes": [
         {
           "kind": "beast_hollowhorn",
-          "count": 1,
+          "count": 2,
           "boss": true
         }
       ]

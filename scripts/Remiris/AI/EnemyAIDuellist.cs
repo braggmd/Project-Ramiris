@@ -15,7 +15,7 @@ public partial class EnemyAI
 {
     /// <summary>Duels like an elite: the streets' leads and guards, the named fighters (set there), and any Warden met by a grown player.</summary>
     public bool DuelsAsElite;
-    public bool Duellist => (DuelsAsElite || EliteOn) && TargetGrown && !Raging && !HasMeta("boss") && !HasMeta("story_boss") && Tag != "captain" && GetNodeOrNull("BossRunner") == null;
+    public bool Duellist => (DuelsAsElite || EliteOn && !HasMeta("story_boss")) && TargetGrown && !Raging && !HasMeta("boss") && Tag != "captain" && GetNodeOrNull("BossRunner") == null;
     public bool GuardUp => _dGuardT > 0f;
     public bool Answering { get; private set; }
     public int GuardsRaised { get; private set; }

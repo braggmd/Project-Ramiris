@@ -156,6 +156,14 @@ public partial class CoreLoopTest
         bool safe = kit.WarmPushes == 1;
         kit.Step(kit.BridgeSeconds);
         bool melted = !kit.OnBridge(P.GlobalPosition) && kit.WarmPushes >= 1;
+        // 12/31: it pushes back every time, and burns no more often than every WarmBurnRest seconds
+        bool god = P.Health.GodMode; P.Health.GodMode = false; P.Health.SetCurrent(P.Health.MaxHealth);
+        P.TeleportTo(hoar.World(r3, new Vector3(0, 0.2f, 5f)), 0f); await Frames(1); kit.Step(LevelTuning.WarmBurnRest + 0.1f);
+        int push0 = kit.WarmPushes; float whole = P.Health.Current;
+        for (int i = 0; i < 3; i++) { P.TeleportTo(hoar.World(r3, new Vector3(0, 0.2f, 11.5f)), 0f); await Frames(1); kit.Step(0.05f); }
+        float burnt = whole - P.Health.Current; P.Health.GodMode = god;
+        Check(kit.WarmPushes >= push0 + 3 && burnt > 0f && burnt <= LevelTuning.WarmBurn + 0.01f, "levels The warm trench pushes back every time and burns once", $"pushes={kit.WarmPushes - push0} burnt={burnt:0.0}", "levels");
+        P.Health.SetCurrent(P.Health.MaxHealth);
         // the lantern hand
         var c = P.Caster;
         bool before = c.HandCanCast(c.SecondaryHand), primary = c.HandCanCast(c.PrimaryHand);

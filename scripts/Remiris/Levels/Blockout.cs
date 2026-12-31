@@ -1022,6 +1022,7 @@ public static class LevelTuning
     public const float StatueShove = 6f;           // hoarfrost_blockout r5: a shove back 6 m, never damage.
     public const float LanternReach = 2f;
     public const float WarmBurn = 5f;
+    public const float WarmBurnRest = 2f;          // PROTOTYPE s. The trench always pushes back, but burns no more often than this (a fight across it burned a player to death).
     public const int BeastHealCasts = 6;            // PROTOTYPE [GUESS]. Aqua's Trial beast is calmed by this many Aqua casts landing on it.
     // Act 5's ring tower (PROTOTYPE [GUESS])
     public const float StairInner = 3f, StairOuter = 8.5f;   // the ramp runs between the column and the wall (radius 9)

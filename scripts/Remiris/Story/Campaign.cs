@@ -991,9 +991,11 @@ public partial class Campaign : Node3D
         // 12/29 slice: the duel is in the cellar itself when the player has just got into it
         var cellar = Remiris.Levels.BreakIn.Of("guardhouse");
         bool inCellar = cellar != null && StoryFlags.Has("breakin.guardhouse.done") && Flat(_kid.GlobalPosition - cellar.GlobalPosition) < cellar.D.Radius;
-        await Fight(g, "Under the guardhouse: bring down the paymaster", () => new[]
-        {
-            Boss("handler", inCellar ? cellar.W(cellar.D.Goal + new Vector3(-2.2f, 0.05f, -2.2f)) : Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
+        await Fight(g, "Under the guardhouse: bring down the paymaster", () => 
+        {   // 12/31: he stood on the handler's body, which has no blow at all, so the duel never tested anybody. Now he fights as the streets' elites do.
+            var e = Boss("cultist", inCellar ? cellar.W(cellar.D.Goal + new Vector3(-2.2f, 0.05f, -2.2f)) : Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster");
+            Remiris.Levels.StreetDangers.Tough(e, 1f);
+            return new[] { e };
         });
     }
 
@@ -1056,7 +1058,8 @@ public partial class Campaign : Node3D
         await Fight(g, "Under the digs: get past the Mender's flock", () =>
         {
             keep = KeepThrough(keep, "enc_2_10", at);
-            return new[] { Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)) };
+            return new[] { Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)),
+                Spawn("skirler", at + new Vector3(0f, 0f, -8f)), Spawn("thrall_hulk", at + new Vector3(3f, 0f, 11f)) };   // 12/31: a flock with its big one, not a pair
         });
         if (keep == null || !IsInstanceValid(keep)) return;
         if (Alive(g)) keep.Settle(true); else keep.QueueFree();
@@ -1087,6 +1090,7 @@ public partial class Campaign : Node3D
         await Fight(g, "Pens on the Crane Line: clear the yard", () => new[]
         {
             Spawn("cultist", a.W(new Vector3(-8f, 0.05f, 4f))), Spawn("cultist", a.W(new Vector3(8f, 0.05f, 2f))), Spawn("thrall", a.W(new Vector3(0f, 0.05f, -4f))),
+            Spawn("cultist", a.W(new Vector3(0f, 0.05f, 6f))), Spawn("thrall", a.W(new Vector3(4f, 0.05f, -5f))),   // 12/31: three of them never touched an average player
         });
         await Card(g, "2.1.pens");   // story lane 12/10 read-through: Kessel is not here; he walks behind the Choke 3 assault and is hunted in Act 3 (q_hunt_shepherd)
         GoHome();
@@ -1578,6 +1582,7 @@ public partial class Campaign : Node3D
         var errs = new List<string>();
         var data = BossData.Load(k.Boss, errs);
         if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
+        _kid.Health.Heal(_kid.Health.MaxHealth);   // 12/31: the shrine at the Keeper's door (a player walked in with 3 health left from the rooms before)
         await Scene(g, k.Scene, k.Speaker);
         await Scene(g, "bf_" + data.Id.Replace("keeper_", "") + "_intro", k.Speaker);   // v9 combat voice: the Keeper's two-line intro, first time only
         if (i > 0)
@@ -2350,6 +2355,7 @@ public partial class Campaign : Node3D
                 await Frame();
             }
             Fighting = false; WithdrawLeft = 0f;
+            if (!Alive(g)) return;   // left mid-duel: nobody fell
             if (_died)
             {
                 if (id == "cassius" && IsInstanceValid(boss)) WorldState.Set(CassiusHurtKey, CassiusKeeps(WorldState.GetInt(CassiusHurtKey), 1f - boss.Health.Current / boss.Health.MaxHealth));
