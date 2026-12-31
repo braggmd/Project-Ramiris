@@ -123,6 +123,25 @@ public partial class CoreLoopTest
                 }
                 Check(silent.Count == 0 && lines >= 27, "charges every fight that names somebody is remembered later: one line for whole, one for badly hurt, one between", $"lines={lines} silent=[{string.Join(", ", silent)}]", "charges");
             }
+            // ---- 12/31: the Mender's digs, a fight the campaign builds by hand: the captives stand in it and the talk after it knows
+            {
+                await Done(); var saved = StoryFlags.All.ToList(); bool lock0 = P.CutsceneLock, god0 = Remiris.Shared.DebugSettings.GodmodePreset; Campaign c = null; Charges k = null; bool raided = false; int stood = 0; string line = "";
+                try
+                {
+                    StoryFlags.Clear(); QuestLog.Reset(); c = Campaign.Begin(GetTree().CurrentScene, P, "quest:q_main_sc_2_10");
+                    for (int i = 0; i < 6000 && k == null; i++) { if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; await Frames(1); if (c.Fighting) k = GetTree().Root.FindChildren("*", "", true, false).OfType<Charges>().FirstOrDefault(); else if (i % 30 == 29) c.DebugComplete(); }
+                    stood = k?.Standing.Count() ?? 0;
+                    for (int i = 0; i < 1200 && k != null && k.Raider == null; i++) await Frames(1);
+                    raided = k?.Raider != null;
+                    foreach (var e in c.Enemies.Where(IsInstanceValid).ToList()) e.Health.Damage(1e6f);
+                    for (int i = 0; i < 300 && !StoryFlags.Has("encounter.enc_2_10.kept_whole"); i++) await Frames(1);
+                    line = Dialogue.LineNow(Dialogue.Load("a2_mender_sickbed", new List<string>()).Nodes["lab"]);
+                }
+                finally { if (c != null && IsInstanceValid(c)) c.Shutdown(); }
+                bool whole = StoryFlags.Has("encounter.enc_2_10.kept_whole"); await Frames(3);
+                Remiris.Systems.QuestCampaign.Stop(); QuestLog.Reset(); StoryFlags.Load(saved); P.CutsceneLock = lock0; Remiris.Shared.DebugSettings.GodmodePreset = god0; P.Health.GodMode = true;
+                Check(stood == 2 && raided && whole && line.StartsWith("The captives are already on the stair"), "charges the Mender's digs: two captives stand in the fight, one of the flock goes for them, and the talk after it knows they came through", $"stood={stood} raided={raided} whole={whole} line={line[..System.Math.Min(40, line.Length)]}", "charges");
+            }
             // ---- the two fights the scouts' road had hidden
             {
                 Encounters.Reset(); if (!QuestLog.Loaded) QuestLog.Load(new List<string>());

@@ -52,7 +52,7 @@ public partial class CoreLoopTest
             bool all = r.Through == Constants.SpineCarts && r.Lost == 0; float t = r.Seconds; await Frames(30); bool waits = !r.Dropped;
             P.TeleportTo(r.W(SpineRoad.HomeAt + Vector3.Up * 0.06f), 0f); await Frames(6);
             bool down = r.Dropped && !r.ByHand && r.ShutOut == 0; Campaign.SpineSettled(r);
-            Check(all && waits && down && StoryFlags.Has("spine.all") && !StoryFlags.Has("spine.few") && !StoryFlags.Has("choke3.gate_closed_early") && told.Contains(StoryDraft.SpineCartIn(6, 6)), "spine road: with nothing after them all six carts get in, and the gate comes down once the player is inside", $"in={r.Through} t={t:0} waits={waits} down={down}", "spine");
+            Check(all && waits && down && StoryFlags.Has("spine.all") && StoryFlags.Has("encounter.enc_2_14.kept_whole") && !StoryFlags.Has("spine.few") && !StoryFlags.Has("choke3.gate_closed_early") && told.Contains(StoryDraft.SpineCartIn(6, 6)), "spine road: with nothing after them all six carts get in, and the gate comes down once the player is inside", $"in={r.Through} t={t:0} waits={waits} down={down}", "spine");
             await Gone(r);
         }
         // ---- the firm rule: in earshot a beast goes for the cart and walks past the player; when the bell stops it wants the player
@@ -113,7 +113,7 @@ public partial class CoreLoopTest
             for (int i = 0; i < 60 * 12 && !r.Thawed; i++) { r.DebugUse = true; await Frames(1); }
             bool thawed = r.Thawed; for (int i = 0; i < 120; i++) await Frames(1); bool stays = !r.Dropped;
             for (int i = 0; i < 60 * 4 && !r.Dropped; i++) { r.DebugUse = true; await Frames(1); }
-            Campaign.SpineSettled(r); bool early = r.ByHand && r.ShutOut == Constants.SpineCarts && StoryFlags.Has("choke3.gate_closed_early") && StoryFlags.Has("spine.few");
+            Campaign.SpineSettled(r); bool early = r.ByHand && r.ShutOut == Constants.SpineCarts && StoryFlags.Has("choke3.gate_closed_early") && StoryFlags.Has("spine.few") && StoryFlags.Has("encounter.enc_2_14.kept_lost");
             Check(frozen && still && thawed && stays && early, "spine winch: it is frozen until somebody beats the ice off it, and shutting the carts out takes the player's own hand", $"frozen={frozen} still={still} thawed={thawed} stays={stays} early={early} out={r.ShutOut}", "spine");
             await Gone(r);
         }
@@ -132,6 +132,9 @@ public partial class CoreLoopTest
             var hulk = Dialogue.Load("mb_choke3_hulk", errs); string quiet = hulk.StartNow; StoryFlags.Set("spine.hulk_loose"); string loose = hulk.StartNow;
             var vale = Dialogue.Load("ch3_after_spine", errs).Nodes["vale"]; string plain = Dialogue.LineNow(vale); StoryFlags.Set("spine.all"); string six = Dialogue.LineNow(vale); StoryFlags.Set("choke3.gate_closed_early"); string shut = Dialogue.LineNow(vale);
             Check(errs.Count == 0 && route && quiet == "quiet" && loose == "n0" && plain != six && six != shut && six.Contains("Six carts"), "spine story: the slice goes from the rescue up the crane line to the gate, and Vale's count fits the night", $"route={route} errs={string.Join(";", errs)} starts={quiet}/{loose}", "spine");
+            var wall = Dialogue.Load("ch3_after_spine", errs).Nodes["wall"]; var said = new List<string>();
+            foreach (var (through, lost) in new[] { (6, 0), (5, 1), (3, 3), (1, 5), (0, 6) }) { Charges.Remember(Campaign.SpineFight, Campaign.SpineKept(through, lost, 6), through == 0); said.Add(Dialogue.LineNow(wall)); }
+            Check(said[0].Contains("every one of them walking") && said[1] == said[2] && said[1] != said[0] && said[3].Contains("stone ones") && said[4] == said[3], "spine story: the first sight of the gate afterwards goes by the carts that came in, and one lost family is not everybody", string.Join(" | ", said.Select(x => x[..40])), "spine");
         }
         StoryFlags.Clear(); foreach (var f in kept) StoryFlags.Set(f);
         ReleaseAll(); P.TeleportTo(new Vector3(0f, 0.2f, 0f), 0f); P.Health.Heal(999f); await Frames(4);
