@@ -110,7 +110,7 @@
    ],
    "refusal": "a5_refused",
    "act": "Take hold of the anchor stone and pull. Through the window, the tethers part one district at a time and the green haven goes dark, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
-   "commit": "Holding past the sixth district.",
+   "commit": "The sixth district going dark.",
    "talk": [
     "a5_tether_line"
    ],

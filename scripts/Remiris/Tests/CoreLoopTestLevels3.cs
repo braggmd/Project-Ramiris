@@ -110,7 +110,8 @@ public partial class CoreLoopTest
             var seal = e.Spots["seal_stone"].At;
             e.Feet = seal + mp.GlobalBasis.Z * -1.2f;
             e.Step(4f, true); e.Step(0.1f, false);
-            bool letGo = e.SealHeld == 0f && e.Committed == "";
+            bool stays = e.SealHeld > 0f; e.Step(LevelTuning.LetGoGrace, false);   // a moment off it is a parry, longer is letting go
+            bool letGo = stays && e.SealHeld == 0f && e.Committed == "";
             for (int i = 0; i < 13 && e.Committed == ""; i++) e.Step(1f, true);
             bool sealed_ = e.Committed == "seal_stone" && StoryFlags.Has("ending.chosen") && EndingPlaces.Chosen != "";
             Remiris.Systems.Virtues.GrammarPct = fgWas;
@@ -165,7 +166,7 @@ public partial class CoreLoopTest
             bool body = screen.Reborn && Rebirth.CurrentBody().ToString() == picked.ToString() && picked.ToString() != new Rebirth.Body().ToString();
             StoryFlags.Clear(); Remiris.Skills.SoulProgress.Reset(); SkillBook.Attrs.Reset(); SkillBook.State.Remove(skill); EndingPlaces.Reset();
             Check(five && stairDark && letGo && sealed_ && sealRefused && pushed && seam && gathered && wrote && read != null && soul && carries && resets && body,
-                "levels (endings and rebirth): the window room's five places are playable: the stair refuses a run that isn't ready, the seal stone takes 12 s of held hands (letting go gives the powers back) and commits; on a dark run the seal refuses, the seam pushes the armed out and the third step commits. The rebirth gathers the soul at an ending (skills, attributes, Soul XP, the ending's power, what was seen, major choices, marks capped at 1000), writes and reads it, and the rebirth screen applies it with a new body while the rest resets",
+                "levels (endings and rebirth): the window room's five places are playable: the stair refuses a run that isn't ready, the seal stone takes 12 s of held hands (a hand off for a moment keeps it, letting go gives the powers back) and commits; on a dark run the seal refuses, the seam pushes the armed out and the third step commits. The rebirth gathers the soul at an ending (skills, attributes, Soul XP, the ending's power, what was seen, major choices, marks capped at 1000), writes and reads it, and the rebirth screen applies it with a new body while the rest resets",
                 $"places={five} stair={stairDark} seal={letGo}/{sealed_} dark={sealRefused}/{pushed}/{seam} rebirth={gathered}/{wrote}/{read != null}/{soul}/{carries}/{resets}/{body}", "levels");
         }
     }

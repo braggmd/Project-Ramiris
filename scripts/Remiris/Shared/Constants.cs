@@ -1524,7 +1524,9 @@ public static class Constants
     public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
     public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
     public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
-    public const float OtStepHealth = 1.2f, OtStepBlow = 1.15f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
+    public const int CassiusEscortsFirst = 3;       // PROTOTYPE: who stands with him on the first try; one fewer after each defeat, never under one
+    public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 60;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
+    public const float OtStepHealth = 1.15f, OtStepBlow = 1.1f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
     public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
     public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
     public const float OtSpinRest = 4.2f, OtStrand = 5f, OtSnag = 1f, OtSnagHurt = 3f, OtIce = 14f, OtAhead = 8f;   // s between lines; s one stays; s it holds; health; s the river stays frozen; s for a player who remembers the road
@@ -1535,7 +1537,7 @@ public static class Constants
 
     // 12/31: the gallery over the core (Levels/CoreRing.cs), all PROTOTYPE
     public const int CRingCrystals = 6;
-    public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 1.4f, CRingHulk = 1.5f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
+    public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 1.1f, CRingHulk = 1.35f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
     public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.32f, CRingDaze = 5f, CRingSelf = 20f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
 
     // 12/31: the district gates (Levels/DistrictGate.cs), all PROTOTYPE
