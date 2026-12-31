@@ -105,7 +105,7 @@ public partial class AudioHooks : Node
         if (slot < 0) { SoundFeel.CountDrop(); return; }
         if (voices[slot].Ringing) SoundFeel.CountSteal();
         voices[slot] = new SoundFeel.Voice { Id = id, Seq = ++_inst._seq, Frame = frame, Ringing = true };
-        var stream = StreamAny(id);
+        var stream = NextTake(id);
         if (is3)
         {
             var pl = _inst._p3[slot];
@@ -125,7 +125,7 @@ public partial class AudioHooks : Node
     public const string SfxFolder = "res://audio/sfx/";
     /// <summary>Off: every sound is the generated tone (tests that measure the tone switch it off).</summary>
     public static bool UseFiles = true;
-    public static void ClearCache() { _cache.Clear(); _any.Clear(); }
+    public static void ClearCache() { _cache.Clear(); _any.Clear(); _takes.Clear(); }
     static readonly Dictionary<string, AudioStream> _any = new();
 
     /// <summary>Sound pass 12/10: what Play sends out. A compressed file (res://audio/sfx/&lt;id&gt;.ogg, the repo's
@@ -138,6 +138,23 @@ public partial class AudioHooks : Node
         a ??= Stream(id);
         _any[id] = a;
         return a;
+    }
+    static readonly Dictionary<string, AudioStream[]> _takes = new();
+    static readonly Dictionary<string, int> _take = new();
+    /// <summary>12/31: a sound can have several recorded takes: res://audio/sfx/ID plus takes/ID_2.ogg, ID_3.ogg and on.</summary>
+    public static AudioStream[] Takes(string id)
+    {
+        if (_takes.TryGetValue(id, out var t)) return t;
+        var all = new List<AudioStream> { StreamAny(id) };
+        for (int k = 2; UseFiles && ResourceLoader.Exists($"{SfxFolder}takes/{id}_{k}.ogg"); k++) all.Add(ResourceLoader.Load<AudioStream>($"{SfxFolder}takes/{id}_{k}.ogg"));
+        return _takes[id] = all.ToArray();
+    }
+    /// <summary>The takes go round in order, so the same one never plays twice running (the pitch walk is longer: they don't line up).</summary>
+    public static AudioStream NextTake(string id)
+    {
+        var t = Takes(id); if (t.Length == 1) return t[0];
+        int n = _take[id] = (_take.TryGetValue(id, out var had) ? had + 1 : 0) % t.Length;
+        return t[n];
     }
     public static bool HasFile(string id) => ResourceLoader.Exists(SfxFolder + id + ".ogg") || ResourceLoader.Exists(SfxFolder + id + ".wav");
     public static AudioStreamWav Stream(string id)

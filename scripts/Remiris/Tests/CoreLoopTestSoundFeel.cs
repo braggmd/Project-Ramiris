@@ -236,6 +236,21 @@ public partial class CoreLoopTest
                 "Sound feel: moving the highlight ticks once on every menu page (the shared focus tracker), never twice for one move, and not during play",
                 $"move {afterMove} +echo {afterEcho} +no menu {afterPlay} +page's own {afterOwn} ticks {SoundFeel.MenuTicks - ticks0}", T);
 
+            // ---- recorded takes (12/31): several of each blow and step, never the same one twice running; every take prompt and short
+            var many = new[] { "step_stone", "step_wood", "step_grass", "hit_slash", "hit_heavy", "block", "parry", "swing_slash", "rock_impact", "mat_metal" };
+            var few = many.Where(k => AudioHooks.Takes(k).Length < 4).ToList(); int twice = 0;
+            foreach (var k in many) { AudioStream had = null; for (int i = 0; i < 12; i++) { var now = AudioHooks.NextTake(k); if (now == had) twice++; had = now; } }
+            var stray = DirAccess.GetFilesAt("res://audio/sfx/takes").Select(f => f.Replace(".import", "")).Where(f => f.EndsWith(".ogg")).Distinct().Where(f => { string b = f[..f.LastIndexOf('_')]; int k = int.Parse(f[(b.Length + 1)..^4]); return !AudioCatalog.Tones.ContainsKey(b) || AudioHooks.Takes(b).Length < k; }).ToList();
+            Check(few.Count == 0 && twice == 0 && stray.Count == 0, "Sound feel: footsteps, blows and guards have four or more recorded takes, the same take never plays twice running, and every take file is in use",
+                $"too few [{string.Join(",", few)}] twice {twice} stray [{string.Join(",", stray)}]", T);
+            string root = ProjectSettings.GlobalizePath("res://scripts/Remiris");
+            if (System.IO.Directory.Exists(root))
+            {
+                var mute = System.IO.Directory.GetFiles(root, "*.cs", System.IO.SearchOption.AllDirectories).Where(f => !f.Contains("Tests"))
+                    .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(f), "AudioHooks\\.Play\\((?:[^\"();]*\\?[^\"();]*)?\"([a-z0-9_]+)\"").Select(m => m.Groups[1].Value)).Distinct().Where(k => !AudioCatalog.Tones.ContainsKey(k) && k != "id").ToList();
+                Check(mute.Count == 0, "Sound feel: every sound the game asks for by name is in the catalog (five in the story fights were not, and stayed silent)", string.Join(",", mute), T);
+            }
+
             // ---- the files: reachable, prompt, centred, under full scale
             var files = DirAccess.GetFilesAt("res://audio/sfx").Where(f => f.EndsWith(".wav") || f.EndsWith(".ogg") || f.EndsWith(".wav.import") || f.EndsWith(".ogg.import"))
                 .Select(f => f.Replace(".import", "")).Select(f => f[..f.LastIndexOf('.')]).Distinct().ToList();

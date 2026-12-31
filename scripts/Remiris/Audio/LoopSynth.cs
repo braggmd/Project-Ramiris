@@ -102,6 +102,7 @@ public static class LoopSynth
     {
         if (_cache.TryGetValue(id, out var s)) return s;
         s = LoadFile(AmbFolder + id);
+        if (s is AudioStreamOggVorbis rec) rec.Loop = true;   // a recorded bed (rain): the import leaves looping off
         if (s == null)
         {
             var rc = RecipeFor(id) ?? new Recipe { Hush = 0.2f };

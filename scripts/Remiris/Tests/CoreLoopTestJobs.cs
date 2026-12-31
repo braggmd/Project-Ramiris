@@ -173,6 +173,12 @@ public partial class CoreLoopTest
             StoryFlags.Set("breakin.tally_house.done"); QuestLog.Refresh(); string e = QuestLog.State("q_tally_house");
             QuestLog.Act = act;
             var said = BreakIn.All.Where(d => d.Job).SelectMany(d => new[] { d.Go, d.Hint, StoryDraft.JobWon(d.Id), d.GoalText, d.Take }).ToList();
+            // 12/31: the ways in, as the goal line says them, fit the line and stand where the words say (seen from the street); the spoken hints agree
+            var lines = BreakIn.All.Select(d => StoryDraft.WaysIn(d.Ways.Select(w => StoryDraft.WayIn(w.Id, BreakIn.SideOf(d, w))).ToList())).ToList();
+            var stood = new BreakIn(); AddChild(stood); stood.GlobalRotation = new Vector3(0f, 0.7f, 0f); var look = stood.GlobalBasis.Z; bool plusXLeft = look.Cross(Vector3.Up).Dot(stood.GlobalBasis.X) < 0f; stood.QueueFree();
+            string Hint(string id) => BreakIn.Get(id)?.Hint ?? "";
+            Check(plusXLeft && lines.All(x => x.Length <= Constants.JournalGoalMaxChars) && lines.Distinct().Count() >= 6 && Hint("vein_warehouse").Contains("crates on the left") && Hint("vein_tally").Contains("drain on the right") && Enumerable.Range(1, 4).All(n => StoryDraft.JobsLeft(n).Length <= Constants.JournalGoalMaxChars),
+                "jobs goal lines: outside a house they name its ways in, on the side the player sees them, and fit the line", string.Join(" | ", lines.Select(x => $"{x.Length}:{x}")) + $" left={plusXLeft}", "jobs");
             var talked = Deeds.Validate();
             bool pins = BreakIn.All.Where(d => d.Job).All(d => WorldMap.Resolve(d.Id) is { place: true });
             Check(gone.Count >= 4 && gone.All(real.Contains) && unless.Count == 3 && unless.All(real.Contains) && a != "active" && b == "active" && e == "done" && said.Distinct().Count() == said.Count && pins && talked.Count == 0 && Deeds.Kinds.ContainsKey("duel_won"),
