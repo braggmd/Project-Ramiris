@@ -98,7 +98,7 @@ public partial class Campaign
                     if (_skip) { _skip = false; _kid.TeleportTo(b.W(b.D.Goal + new Vector3(0.6f, 0.1f, -0.6f)), _kid.Rotation.Y); b.End(); break; }
                     if (b.Inside && _markers.Count > 0) ClearMarkers();
                     away = Flat(_kid.GlobalPosition - b.GlobalPosition) > Constants.BreakInSleepReach;   // walked off: it settles, and starts fresh next time
-                    Objective = b.D.GoalText;
+                    Objective = b.GoalNow;
                     await Frame();
                 }
                 if (!Alive(g)) return;

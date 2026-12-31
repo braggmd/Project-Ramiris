@@ -179,7 +179,7 @@ public partial class Campaign
                 marked = open.Count; ClearMarkers();
                 foreach (var b in open) Marker(b.W(b.D.Front), new Color(b.D.Id == q.Final ? "#E07A5F" : "#F2C94C"), b.D.Name);
             }
-            Objective = CurrentJob is { } j && IsInstanceValid(j) ? j.D.GoalText : q.Left(open.Count);
+            Objective = CurrentJob is { } j && IsInstanceValid(j) ? j.GoalNow : q.Left(open.Count);
             await Frame();
         }
         ClearMarkers();
