@@ -362,7 +362,7 @@ public partial class Campaign : Node3D
     /// <summary>The chapter that follows each act on quest files.</summary>
     public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5", [Act5Route] = "end", [AfterRoute] = "done" };
     /// <summary>The act route a saved quest belongs to (the latest act route that holds it, else act1).</summary>
-    static string ActRouteOf(string quest)
+    public static string ActRouteOf(string quest)
         => new[] { AfterRoute, Act5Route, Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
     /// <summary>Act 3's quests the Open Board serves in the player's own order; the bell ends the board.</summary>
     public static readonly HashSet<string> BoardQuests = new() { "q_lab_draw", "q_hunt_shepherd", "q_hunt_almoner", "q_hunt_mender", "q_hunt_reader", "q_hunt_chandler" };

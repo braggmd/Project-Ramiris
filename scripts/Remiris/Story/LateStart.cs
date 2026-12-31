@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.Core;
@@ -9,6 +10,32 @@ namespace Remiris.Story;
 /// cruel (one of the story's great choices taken the evil way, which is what the evil endings ask).</summary>
 public static class LateStart
 {
+    /// <summary>Soul XP a whole game has when each act begins, read off the bots' whole runs of 12/31 (they do the main story and the hunts only).</summary>
+    static readonly (string Route, float Xp)[] SoulAt =
+    {
+        (Campaign.Act1Route, 0f), (Campaign.Act2Route, 270f), (Campaign.Act3Route, 480f), (Campaign.Act4Route, 740f), (Campaign.Act5Route, 950f), (Campaign.AfterRoute, 1040f),
+    };
+    /// <summary>The soul XP a jump to this chapter should arrive with: the act's own, plus its share of the act for the quests before it.</summary>
+    public static float SoulFor(string chapter)
+    {
+        if (string.IsNullOrEmpty(chapter)) return 0f;
+        if (chapter is "after" or "end") return SoulAt[^1].Xp;
+        var (route, quest) = chapter.StartsWith("quest:") ? (Campaign.ActRouteOf(chapter[6..]), chapter[6..]) : Campaign.QuestActStart.GetValueOrDefault(chapter, ("", ""));
+        int i = System.Array.FindIndex(SoulAt, a => a.Route == route);
+        if (i < 0) return 0f;
+        var quests = QuestData.LoadRoute(route, new List<string>(), null)?.Quests?.ToList();
+        int at = quests?.IndexOf(quest) ?? -1;
+        if (at <= 0 || i + 1 >= SoulAt.Length) return SoulAt[i].Xp;
+        return Mathf.Lerp(SoulAt[i].Xp, SoulAt[i + 1].Xp, (float)at / quests.Count);
+    }
+    /// <summary>A jump arrives with the level a whole game would have by then (12/31: the Chapter 5 shortcuts met Cassius at level 1, with nothing to spend).
+    /// Never takes anything away, and a New Game from its first quest gets nothing.</summary>
+    public static void Soul(string chapter)
+    {
+        float due = SoulFor(chapter);
+        if (due > Remiris.Skills.SoulProgress.Xp) Remiris.Skills.SoulProgress.Restore(due);
+    }
+
     static bool _done;
     /// <summary>What was set, for the bots' notes.</summary>
     public static string Given { get; private set; } = "";

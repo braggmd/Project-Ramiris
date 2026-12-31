@@ -24,6 +24,7 @@ public sealed partial class FightBot
         if (_storySet) return;
         _storySet = true;
         if (LateStart.Apply() is { Length: > 0 } set) Note($"story set for this run: {set}");
+        Note($"starts at Soul level {Remiris.Skills.SoulProgress.Level}");
     }
 
     /// <summary>On foot to a point of the prison, by a route a body can take. True once there.</summary>

@@ -150,6 +150,13 @@ public partial class CoreLoopTest
             $"cityTalk={cityTalk} foes={foes} back={back} landing={landing} core={core} builds={c.MoonBuilds} ended={ended} ending={c.Ending} rooms={order}", "moon");
         c.Shutdown(); QuestCampaign.Stop(); await Frames(3);
         Check(c.Moon == null || !GodotObject.IsInstanceValid(c.Moon), "moon the prison is gone when the campaign is", "", "moon");
+        // a jump into the story arrives with the level a whole game has by then, and never lowers one
+        float[] souls = new[] { "festival", "quest:q_main_sc_1_12", "2.1", "3", "quest:q_main_sc_3_05", "4", "quest:q_main_sc_4_07", "quest:q_main_sc_5_04", "end" }.Select(LateStart.SoulFor).ToArray();
+        float soulWas = Remiris.Skills.SoulProgress.Xp;
+        Remiris.Skills.SoulProgress.Restore(0f); LateStart.Soul("festival"); bool newGame = Remiris.Skills.SoulProgress.Xp == 0f;
+        LateStart.Soul("quest:q_main_sc_5_04"); int late = Remiris.Skills.SoulProgress.Level;
+        Remiris.Skills.SoulProgress.Restore(5000f); LateStart.Soul("4"); bool kept = Remiris.Skills.SoulProgress.Xp == 5000f; Remiris.Skills.SoulProgress.Restore(soulWas);
+        Check(souls[0] == 0f && souls.Zip(souls.Skip(1)).All(z => z.Second > z.First) && newGame && late >= 8 && kept, "moon a jump to a later chapter arrives with the soul level of a whole game, a New Game with none", $"soul xp {string.Join(", ", souls.Select(x => x.ToString("0")))}, the moon at level {late}", "moon");
         Virtues.GrammarPct = fg; Campaign.AfterRestarts = restarts; MoonClean(); P.Inventory.LoadDebugKit(); AgeStage.Set(Age.Adult);
     }
 

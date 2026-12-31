@@ -142,6 +142,8 @@ public static class DevTools
         return errors;
     }
 
+    const float PilotStep = 1f / 60f;
+    static float _pilotT;
     public static void Tick(SceneTree tree, float dt)
     {
         _t += dt;
@@ -175,7 +177,9 @@ public static class DevTools
             _ = Cutscene.Play(tree.CurrentScene, FindPlayer(tree), id);
         }
         if (Bot) BotTick(dt);
-        FightBot.Active?.Tick(tree, dt);
+        // 12/31: a person's hands don't get quicker on a faster screen, so the bot moves 60 times a second at most
+        _pilotT += dt;
+        if (_pilotT >= PilotStep * 0.98f) { FightBot.Active?.Tick(tree, Mathf.Max(PilotStep, dt)); _pilotT = Mathf.Clamp(_pilotT - PilotStep, 0f, PilotStep * 0.9f); }
         StreetBot.Active?.Tick(tree, dt);
         BlockBot.Active?.Tick(tree, dt);
         BlockShots.Active?.Tick(tree, dt);
