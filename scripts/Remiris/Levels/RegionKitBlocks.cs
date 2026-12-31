@@ -72,8 +72,10 @@ public partial class RegionKit
     /// <summary>A talk or a story fight has the player: nothing of a block's rises or prompts meanwhile.</summary>
     internal bool BlocksHeld => Talk.Running || HoldTalks;
 
-    void TickBlocks(float d, Vector3 me) { foreach (var b in CityBlocks) b.Tick(d, me); foreach (var q in Dresses) q.Tick(d, me); }
-    bool UseBlocks(Vector3 me) { foreach (var b in CityBlocks) if (b.Use(me)) return true; return false; }
+    void TickBlocks(float d, Vector3 me) { foreach (var b in CityBlocks) b.Tick(d, me); foreach (var q in Dresses) q.Tick(d, me); Lanes?.LifeTick(d, me); }
+    bool UseBlocks(Vector3 me) { foreach (var b in CityBlocks) if (b.Use(me)) return true; return Lanes?.Use(me) ?? false; }
+    /// <summary>12/31: the lanes, yards and small squares between the high streets, and their people.</summary>
+    public SideStreets Lanes { get; private set; }
 
     /// <summary>The clear ground nearest to a point in a district: outside every building, and away from other speakers.</summary>
     internal Vector3? ClearSpot(string district, float dx, float dz)

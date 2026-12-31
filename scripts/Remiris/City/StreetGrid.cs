@@ -24,7 +24,7 @@ public sealed class StreetGrid
     public int Reading { get; private set; }
     public int Open => _now?.Open.Count ?? 0;
 
-    sealed class Square { public Vector3 Origin; public AStarGrid2D Star; public float[] Y; public bool[] Free; public readonly List<int> Open = new(); }
+    sealed class Square { public Vector3 Origin; public AStarGrid2D Star; public float[] Y; public bool[] Free, Yard; public readonly List<int> Open = new(); }
     Square _now, _next; int _at;
     static readonly BoxShape3D Box = new() { Size = new(Body, 1.2f, Body) };
 
@@ -39,7 +39,7 @@ public sealed class StreetGrid
             var down = space.IntersectRay(Ray(player + Vector3.Up * 0.5f, 12f));
             if (down.Count == 0) return;
             var g = down["position"].AsVector3();
-            _next = new Square { Origin = g - new Vector3(Side * Cell * 0.5f, 0f, Side * Cell * 0.5f), Y = new float[Side * Side], Free = new bool[Side * Side] };
+            _next = new Square { Origin = g - new Vector3(Side * Cell * 0.5f, 0f, Side * Cell * 0.5f), Y = new float[Side * Side], Free = new bool[Side * Side], Yard = new bool[Side * Side] };
             _at = 0;
         }
         var q = new PhysicsShapeQueryParameters3D { Shape = Box, CollideWithAreas = false };
@@ -55,6 +55,7 @@ public sealed class StreetGrid
             foreach (var o in space.IntersectShape(q, 6)) if (Fixed(o["collider"].AsGodotObject())) { block = true; break; }
             // 12/31: somebody's room is no street: a floor with a ceiling low over it is left to whoever lives there
             if (!block && space.IntersectRay(PhysicsRayQueryParameters3D.Create(p with { Y = y + 1f }, p with { Y = y + Indoors })) is { Count: > 0 } over && Fixed(over["collider"].AsGodotObject())) block = true;
+            _next.Yard[_at] = !block && Remiris.Levels.SideStreets.InYard(p);   // nor is a yard: the way out of one counts, but only its own people walk there
             _next.Y[_at] = y; _next.Free[_at] = !block;
         }
         if (_at < Side * Side) return;
@@ -86,7 +87,7 @@ public sealed class StreetGrid
         if (start >= 0) { seen[start] = true; todo.Enqueue(start); }
         while (todo.Count > 0)
         {
-            int i = todo.Dequeue(); s.Open.Add(i);
+            int i = todo.Dequeue(); if (!s.Yard[i]) s.Open.Add(i);
             int x = i % Side, z = i / Side;
             foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
             {
@@ -99,6 +100,7 @@ public sealed class StreetGrid
         s.Star.Update();
         for (int i = 0; i < seen.Length; i++)
         {
+            if (s.Yard[i]) seen[i] = false;
             s.Free[i] = seen[i];
             if (!seen[i]) s.Star.SetPointSolid(new Vector2I(i % Side, i / Side));
         }

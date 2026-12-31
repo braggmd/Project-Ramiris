@@ -2193,6 +2193,17 @@ public static class Constants
     public const float HomeDoorReach = 3f, HomeDoorPerson = 1.7f, HomeDoorSeconds = 0.55f;  // PROTOTYPE m, m, s: how near opens a door, and how long it swings
     public const float HomeEveningHour = 18.75f, HomeMorningHour = 7.5f, HomeDayChance = 0.4f;  // PROTOTYPE hour, hour, chance: when people are in their own room
     public const float HomeTableReach = 2.1f;           // PROTOTYPE m
+    // 12/31 the people of the lanes (Levels/SideStreetsLife.cs, SideStreetsMoments.cs)
+    public const float LaneFolkSee = 46f, LaneFolkWalk = 1.35f;  // PROTOTYPE m, m/s: how near a yard's people have bodies, and their walk
+    public const int LaneFolkCap = 6;                   // PROTOTYPE bodies at once
+    public const int LaneFoodMarks = 4;                 // PROTOTYPE marks for a meal on a square
+    public const float LaneFoodHeal = 0.4f, LaneEggHeal = 0.15f;  // PROTOTYPE share of full health
+    public const float LaneMomentFirst = 45f, LaneMomentGapMin = 150f, LaneMomentGapMax = 270f, LaneMomentAhead = 17f;  // PROTOTYPE s, s, s, m
+    public const float LaneMomentSeconds = 100f, LaneMomentLose = 48f;  // PROTOTYPE s, m: when a moment is given up
+    public const float LaneHenRun = 9.5f, LaneHenReach = 1.9f;    // PROTOTYPE m/s, m
+    public const float LaneLampReach = 2.4f, LaneLampSeconds = 5f;  // PROTOTYPE m, s
+    public const float LaneWalkSpeed = 2.1f, LaneWalkApart = 9f;  // PROTOTYPE m/s, m
+    public const float LaneProwlerSee = 9f, LaneProwlerLow = 3f, LaneProwlerRun = 7.2f, LaneProwlerReach = 2.2f;  // PROTOTYPE m, m, m/s, m
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5

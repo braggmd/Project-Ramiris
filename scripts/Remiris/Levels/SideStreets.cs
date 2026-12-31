@@ -36,6 +36,7 @@ public partial class SideStreets : Node3D
         static Box B(JsonElement e) => new(F(e, "x"), F(e, "z"), F(e, "yaw"), F(e, "w"), F(e, "d"), F(e, "h"), S(e, "district"), S(e, "kind"));
         Half = F(r, "half"); SquareR = F(r, "squareR");
         Houses.AddRange(r.GetProperty("houses").EnumerateArray().Select(B)); Yards.AddRange(r.GetProperty("yards").EnumerateArray().Select(B));
+        for (int i = 0, n = 0; i < Yards.Count; i++) if (Yards[i].Kind == "herbs" && n++ % 4 == 1) Yards[i] = Yards[i] with { Kind = "hens" };   // some of the gardens keep hens
         Squares.AddRange(r.GetProperty("squares").EnumerateArray().Select(e => new Spot(S(e, "id"), F(e, "x"), F(e, "z"), S(e, "kind"), S(e, "district"))));
         Lanes.AddRange(r.GetProperty("lanes").EnumerateArray().Select(e => new Lane(S(e, "id"), e.GetProperty("points").EnumerateArray().Select(p => new Vector2(p[0].GetSingle(), p[1].GetSingle())).ToList())));
         foreach (var d in Houses.Concat(Yards).Select(h => h.District).Concat(Squares.Select(q => q.District)).Distinct()) if (WorldMap.Districts.Count > 0 && WorldMap.Districts.All(x => x.Id != d)) errs.Add("side streets: unknown district " + d);
@@ -63,7 +64,7 @@ public partial class SideStreets : Node3D
     {
         if (Off) return null; foreach (var e in Load()) GD.PushWarning(e);
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-        var s = new SideStreets { Name = "SideStreets", _kit = kit }; kit.AddChild(s);
+        var s = new SideStreets { Name = "SideStreets", _kit = kit }; kit.AddChild(s); _standing = s;
         s.GlobalTransform = new Transform3D(kit.Level.GlobalBasis, kit.CityCentre);
         s.Raise();
         s.BuiltMs = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000L / System.Diagnostics.Stopwatch.Frequency);
@@ -130,7 +131,7 @@ public partial class SideStreets : Node3D
         int stage = CityWorks.DistrictStage(q.District);
         if (_squares.TryGetValue(q.Id, out var was)) { if (was.stage == stage) return; was.node.Name = "Old"; was.node.QueueFree(); }
         var n = new Node3D { Name = "SquareLook_" + q.Id }; n.AddToGroup("no_batch"); ProxyArt.Mark(n); AddChild(n); n.Position = new Vector3(q.X, 0f, q.Z);
-        var m = new Mason(q.Id.Length * 31 + (int)q.X); BlockLook.Square(m, BlockLook.Of(q.District), q.Kind, SquareR, stage); m.Build(n, 170f);
+        var m = new Mason(q.Id.Length * 31 + (int)q.X); BlockLook.Square(m, BlockLook.Of(q.District), q.Kind, SquareR, stage); Carts(m, q, n, stage); m.Build(n, 170f);
         if (stage >= 1)
         {
             var l = new OmniLight3D { Name = "SquareLamp", LightColor = new Color("#FFC982"), LightEnergy = 1.3f, OmniRange = 15f, ShadowEnabled = false, DistanceFadeEnabled = true, DistanceFadeBegin = 70f, DistanceFadeLength = 20f };

@@ -1,0 +1,41 @@
+using Godot;
+
+namespace Remiris.Art;
+
+/// <summary>[DRAFT - Claude] 12/31. Small pieces for the life in the lanes: a seller's cart, a hen, a bundle, a lane lamp.</summary>
+public static partial class BlockLook
+{
+    /// <summary>A two-wheeled cart under a cloth, whoever sells behind it at +Z. With a kettle and bread, or with goods.</summary>
+    public static void Cart(Mason m, Style s, bool food)
+    {
+        var wood = C("#6A5236"); m.Box(new(1.9f, 0.14f, 0.95f), new(0f, 0.95f, 0f), wood, Pat.Boards); m.Box(new(1.9f, 0.32f, 0.07f), new(0f, 0.8f, -0.46f), C(s.Accent).Lerp(wood, 0.35f), Pat.Planks); m.Box(new(1.9f, 0.32f, 0.07f), new(0f, 0.8f, 0.46f), wood, Pat.Planks);
+        foreach (float k in new[] { -1f, 1f }) { m.Ball(new(0.05f, 0.46f, 0.46f), new(k * 0.98f, 0.62f, 0f), C("#4A3826"), Pat.Boards, sides: 12, rings: 6); m.Ball(new(0.08f, 0.1f, 0.1f), new(k * 1.02f, 0.62f, 0f), Iron, Pat.Metal, sides: 6, rings: 4); foreach (float z in new[] { -0.42f, 0.42f }) m.Drum(0.035f, 0.03f, 1.35f, new(k * 0.88f, 1f, z), wood, Pat.Boards, 5); }
+        m.Slope(new(-1.15f, 2.2f, -0.85f), new(1.15f, 2.2f, -0.85f), new(1.15f, 2.55f, 0.05f), new(-1.15f, 2.55f, 0.05f), C(s.Accent), Pat.Plaster, 3); m.Slope(new(1.15f, 2.3f, 0.75f), new(-1.15f, 2.3f, 0.75f), new(-1.15f, 2.55f, 0.05f), new(1.15f, 2.55f, 0.05f), C(s.Accent).Darkened(0.12f), Pat.Plaster, 3);
+        m.Lamp(new(0.16f, 0.22f, 0.16f), new(0.7f, 2.02f, -0.35f), C(s.Light));
+        if (food)
+        {
+            m.Drum(0.3f, 0.34f, 0.38f, new(-0.5f, 1.02f, 0f), Iron, Pat.Metal, 10); m.Drum(0.27f, 0.27f, 0.02f, new(-0.5f, 1.39f, 0f), C("#8A5A34"), Pat.Glass, 10); m.Lamp(new(0.3f, 0.05f, 0.3f), new(-0.5f, 1.04f, 0f), C("#FF9A3C"));
+            for (int i = 0; i < 5; i++) m.Ball(new(0.13f, 0.09f, 0.1f), new(0.1f + i % 3 * 0.26f, 1.1f, -0.2f + i / 3 * 0.3f), C("#B98048").Darkened(m.R(0f, 0.18f)), Pat.Earth, sides: 7, rings: 5); for (int i = 0; i < 3; i++) m.Drum(0.08f, 0.13f, 0.09f, new(0.75f, 1.02f + i * 0.05f, 0.25f), C("#C9BDA0"), Pat.Plaster, 8);
+        }
+        else for (int i = 0; i < 9; i++) { float x = -0.75f + i % 5 * 0.37f, z = i < 5 ? -0.24f : 0.2f; if (i % 3 == 0) m.Drum(0.09f, 0.11f, 0.26f, new(x, 1.02f, z), C(s.Trim).Darkened(0.1f), Pat.Plaster, 8); else if (i % 3 == 1) m.Box(new(0.26f, 0.13f, 0.2f), new(x, 1.08f, z), C(s.Accent).Lerp(C("#8A6A44"), m.R(0.2f, 0.8f)), Pat.Plain); else m.Drum(0.13f, 0.13f, 0.1f, new(x, 1.02f, z), RopeCol, Pat.Thatch, 9); }
+    }
+
+    /// <summary>A hen, feet at the frame's origin, looking along +Z.</summary>
+    public static void Hen(Mason m, bool red)
+    {
+        var c = red ? C("#8E4E2C") : C("#CFC4AC"); m.Round(new(0.13f, 0.13f, 0.19f), new(0f, 0.25f, 0f), c, Pat.Thatch, 8, 6, 0.08f); m.Limb(new Vector3[] { new(0f, 0.28f, 0.12f), new(0f, 0.42f, 0.2f) }, 0.07f, 0.045f, c, Pat.Thatch, 6); m.Ball(new(0.055f, 0.06f, 0.06f), new(0f, 0.45f, 0.21f), c, Pat.Thatch, sides: 6, rings: 5);
+        m.Box(new(0.02f, 0.06f, 0.09f), new(0f, 0.51f, 0.21f), C("#A8322A")); m.Box(new(0.025f, 0.025f, 0.07f), new(0f, 0.445f, 0.29f), C("#C99A3C")); m.Box(new(0.05f, 0.2f, 0.12f), new(0f, 0.37f, -0.18f), c.Darkened(0.3f), Pat.Thatch, 1f, 1f, new(-0.5f, 0f, 0f));
+        foreach (float k in new[] { -1f, 1f }) m.Box(new(0.018f, 0.14f, 0.018f), new(k * 0.05f, 0.07f, 0f), C("#C99A3C"));
+    }
+
+    /// <summary>Something that fell off a porter's back.</summary>
+    public static void Bundle(Mason m, int i)
+    {
+        if (i % 2 == 0) { m.Round(new(0.26f, 0.2f, 0.3f), new(0f, 0.18f, 0f), C("#8C7350"), Pat.Thatch, 8, 6, 0.1f); m.Box(new(0.54f, 0.04f, 0.05f), new(0f, 0.36f, 0f), RopeCol); }
+        else { m.Box(new(0.46f, 0.32f, 0.36f), new(0f, 0.17f, 0f), C("#7A5E3C"), Pat.Planks, 1f, 1f, new(0f, 0.4f, 0f)); m.Box(new(0.05f, 0.35f, 0.4f), new(0f, 0.17f, 0f), Iron, Pat.Metal, 1f, 1f, new(0f, 0.4f, 0f)); }
+    }
+
+    /// <summary>A lamp on a post at a lane's side, dark until <see cref="LaneFlame"/>.</summary>
+    public static void LaneLamp(Mason m, Style s) { Standard(m, s, Vector3.Zero, 2.7f); m.Box(new(0.26f, 0.38f, 0.26f), new(0f, 2.95f, 0f), Char, Pat.Glass, 1f, 1f, new(0f, 0.78f, 0f)); }
+    public static void LaneFlame(Node3D lamp) { var m = new Mason(5); m.Lamp(new(0.3f, 0.42f, 0.3f), new(0f, 2.95f, 0f), C("#FFC982"), new(0f, 0.78f, 0f)); m.Build(lamp, 120f); }
+}

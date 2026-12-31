@@ -19,6 +19,8 @@ public sealed class BlockShots
     readonly Queue<(string id, string stage, float hour)> _todo = new();
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
+    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_");
+
     public static void Boot()
     {
         foreach (var a in OS.GetCmdlineUserArgs())
@@ -44,7 +46,7 @@ public sealed class BlockShots
             _set = true; kit.FreezeFoes = true;
             foreach (var b in kit.CityBlocks) if (_ids == null || _ids.Contains(b.Data.Id)) foreach (var s in _stages) foreach (float h in _hours) _todo.Enqueue((b.Data.Id, s, h));
             foreach (var b in BreakIn.Standing.Values) if (_ids == null || _ids.Contains(b.D.Id)) foreach (float h in _hours) _todo.Enqueue((b.D.Id, "house", h));
-            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_") || i.StartsWith("plaza_") || i.StartsWith("lane_") || i.StartsWith("roofs_") || i.StartsWith("yard_") || i.StartsWith("home_") || i.StartsWith("door_"))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
+            if (_ids != null) foreach (var k in _ids.Where(i => i.StartsWith("high_") || i.StartsWith("mid_") || i.StartsWith("plaza_") || i.StartsWith("lane_") || i.StartsWith("roofs_") || i.StartsWith("yard_") || i.StartsWith("home_") || i.StartsWith("door_") || LifeShot(i))) foreach (float h in _hours) _todo.Enqueue((k, "old", h));
             _cam = new Camera3D { Fov = 58f, Far = 2500f }; tree.Root.AddChild(_cam);
         }
         foreach (var layer in tree.Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
@@ -72,6 +74,30 @@ public sealed class BlockShots
                 var h = b.Plots.First(q => q.Who == w).Home; Vector3 G(float x, float y, float z) => b.ToLocal(h.Frame.ToGlobal(new Vector3(x, y, z)));
                 (eye, look) = _now.id.StartsWith("home_") ? (G(3.9f, 2.15f, 3.7f), G(-2.2f, 0.75f, -1.9f)) : (G(1.6f, 1.9f, 9f), G(-0.3f, 1.5f, 2f));
                 p.TeleportTo(at.ToGlobal(_now.id.StartsWith("home_") ? G(3.2f, 0.4f, 2f) : G(0.8f, 0.4f, 6.4f)), 0f); p.Visible = false; for (int i = 0; i < 12; i++) b.Tick(0.1f, p.GlobalPosition);
+                _cam.LookAtFromPosition(at.ToGlobal(eye), at.ToGlobal(look)); _cam.MakeCurrent(); return;
+            }
+            else if (LifeShot(_now.id))
+            {   // 12/31: busy_<yard kind> a yard with its people, cart_<square> a square with both carts, moment_<id> something going on in a lane
+                string k = _now.id[(_now.id.IndexOf('_') + 1)..]; var ss = kit.Lanes; at = ss; Remiris.Art.LivingBodies.Immediate = true; ss.MomentsManual = true;
+                foreach (var b in CityWorks.Blocks) if (!CityWorks.Homed(b.Id, b.People[0].Id)) RegionKit.Demo(b, b.Plots.Count); for (int i = 0; i < 20; i++) ss._Process(1.1);
+                CityClock.SkipTo(k is "lamp" or "walk" or "prowler" ? 21.6f : 16.4f); SkyDriver.Instance?.Apply(1f); Vector3 stand;
+                if (_now.id.StartsWith("busy_"))
+                {
+                    var y = SideStreets.Yards.First(v => v.Kind == k); var f = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(y.Yaw)), new Vector3(y.X, 0f, y.Z));
+                    eye = f * new Vector3(0.1f, 1.95f, y.D * 0.5f + 1.2f); look = f * new Vector3(-0.4f, 0.9f, -1.6f); stand = f * new Vector3(0f, 0.4f, y.D * 0.5f + 6f);
+                }
+                else if (_now.id.StartsWith("cart_"))
+                {
+                    var q = SideStreets.Squares.First(v => v.Id == k); var c = SideStreets.CartAt(q, 0); var mid = new Vector3(q.X, 0f, q.Z); var inw = (mid - c).Normalized();
+                    eye = c + inw * 4.6f + new Vector3(inw.Z, 0f, -inw.X) * 1.8f + Vector3.Up * 1.8f; look = c + Vector3.Up * 1.35f; stand = c + inw * 9f + Vector3.Up * 0.4f;
+                }
+                else
+                {
+                    var l = SideStreets.Lanes.Where(v => SideStreets.LengthOf(v) > 90f).OrderByDescending(SideStreets.LengthOf).First(); float half = SideStreets.LengthOf(l) * 0.4f; stand = SideStreets.Along(l, half) + Vector3.Up * 0.2f;
+                    p.TeleportTo(ss.ToGlobal(stand), 0f); ss.LifeTick(0.1f, p.GlobalPosition); ss.ClearMoment(); GD.Print($"[block-shots] {k} started {ss.Start(k)}"); var m = ss.Now; var to = SideStreets.Along(m.Lane, m.S, 0f); var back = SideStreets.Along(m.Lane, m.S - m.Way * 5.5f, 1.2f);
+                    eye = back + Vector3.Up * 1.8f; look = to.Lerp(m.Pos, 0.5f) + Vector3.Up * 1.1f;
+                }
+                p.TeleportTo(ss.ToGlobal(stand), 0f); p.Visible = false; for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition);
                 _cam.LookAtFromPosition(at.ToGlobal(eye), at.ToGlobal(look)); _cam.MakeCurrent(); return;
             }
             else if (_now.id.StartsWith("lane_") || _now.id.StartsWith("roofs_") || _now.id.StartsWith("yard_"))
