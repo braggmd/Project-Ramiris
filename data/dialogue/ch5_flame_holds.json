@@ -65,25 +65,25 @@
     {
       "id": "sworn",
       "who": "Dame Ysra Vale",
-      "line": "Then go. Orren's already arguing with the Guard about where to put your chair.",
+      "line": "Orren's already arguing with the Guard about where to put your chair. Come on. There's a boat.",
       "next": "close"
     },
     {
       "id": "unsworn",
       "who": "Dame Ysra Vale",
-      "line": "We hold it for everyone. That's the part nobody ever believes. Go on.",
+      "line": "We hold it for everyone. That's the part nobody ever believes. Come on. There's a boat.",
       "next": "close"
     },
     {
       "id": "king",
       "who": "Dame Ysra Vale",
-      "line": "To keep the city lit until somebody finished what he couldn't. We've been holding that lamp a long time. Go and finish it.",
+      "line": "To keep the city lit until somebody finished what he couldn't. We've been holding that lamp a long time. Come on. There's a boat, and an island I'm supposed to show you.",
       "next": "close"
     },
     {
       "id": "close",
       "who": "Narration",
-      "line": "She folds the helm up over her face. The visor lights, and she turns back down the road toward the city without looking round."
+      "line": "She folds the helm up over her face. The visor lights. She takes the path down to the water, where a boat is tied up with nobody in it, and holds it steady while you step in."
     }
   ]
 }

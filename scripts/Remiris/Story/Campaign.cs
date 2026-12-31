@@ -2280,6 +2280,7 @@ public partial class Campaign : Node3D
         // boss driver; the old renamed cultist stays only as the fallback when the file will not load
         var data = PriestData(id, allowSpare);   // 12/31: whoever may not break off must not be shielded for it (they stood at a quarter for ever)
         float withdrawAt = data != null && data.WithdrawAt > 0f ? data.WithdrawAt : Constants.PriestWithdrawAt;
+        _kid.Health.Heal(_kid.Health.MaxHealth);   // 12/31: as at the door of every other built fight (the hall outside the Almoner's left a player half dead in front of her)
         while (Alive(g))
         {
             ClearEnemies();
@@ -2290,7 +2291,7 @@ public partial class Campaign : Node3D
             if (hurt > 0f) { var him = boss; Callable.From(() => { if (IsInstanceValid(him)) him.Health.SetCurrent(him.Health.MaxHealth * (1f - hurt)); }).CallDeferred(); }   // after the boss file has set his health, which is a frame late too
             if (id == "cassius" && (hurt > 0f || BossRunner.CassiusStep(data))) Say(hurt > 0f ? StoryDraft.CassiusHurt : StoryDraft.OtStep);
             // 12/31 (bots: an average hand lost to him three times over): those who fell at the door on an earlier try don't rise with him
-            int with = id == "cassius" ? CassiusEscorts(runner?.Tries ?? 1) : 2;
+            int with = id == "cassius" ? CassiusEscorts(runner?.Tries ?? 1) : (runner?.Tries ?? 1) > 1 ? 1 : 2;
             for (int i = 0; i < with; i++)
             {
                 var escort = Spawn(i == 2 ? "beast" : id == "ondrak" && i == 1 ? "binder" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));

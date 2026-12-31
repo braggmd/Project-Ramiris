@@ -31,15 +31,15 @@ public sealed partial class FightBot
     bool MoonTo(Campaign c, PlayerController p, string leg, Vector3 at, float dt, bool leaps = false)
     {
         if (_moonLeg != leg) { _moonLeg = leg; _moonTries = 0; _legT = 0f; _moonWalk?.Release(); _moonWalk = null; ReleaseAll(); }
-        _legT += dt; WalkSeconds += dt;
+        _legT += dt; WalkSeconds += dt; var place = c.Tower ?? c.Moon;
         if (_moonWalk == null)
         {
             if ((_pressRest -= dt) > 0f) return false;
             if (_moonTries++ > 8)
             {   // a walk no body can do is a finding: say so, and be put there
-                WalkStucks.Add($"moon {leg}"); Note($"  STUCK in the prison on the way to {leg}: me {c.Moon.ToLocal(p.GlobalPosition).Snapped(0.1f)} to {c.Moon.ToLocal(at).Snapped(0.1f)}"); p.TeleportTo(at + Vector3.Up * 0.1f, p.Rotation.Y); Teleports++; _moonTries = 0; return false;
+                WalkStucks.Add($"moon {leg}"); Note($"  STUCK in the prison on the way to {leg}: me {place.ToLocal(p.GlobalPosition).Snapped(0.1f)} to {place.ToLocal(at).Snapped(0.1f)}"); p.TeleportTo(at + Vector3.Up * 0.1f, p.Rotation.Y); Teleports++; _moonTries = 0; return false;
             }
-            var path = BodyPath.Find(c.Moon, p.GlobalPosition, at, new[] { p.GetRid() }, most: 20000, leaps: leaps);
+            var path = BodyPath.Find(place, p.GlobalPosition, at, new[] { p.GetRid() }, most: 20000, leaps: leaps);
             if (!path.Found) { Note($"  no way to {leg}: {path.Why(at)}"); _pressRest = 1f; return false; }
             ReleaseAll(); _moonWalk = new StepWalker(path.Steps) { High = 0.5f };
         }
@@ -48,6 +48,31 @@ public sealed partial class FightBot
         return false;
     }
     void MoonStop() { _moonWalk?.Release(); _moonWalk = null; _moonLeg = ""; }
+
+    int _towerFalls = -1; float _towerT; bool _towerTop, _towerOn;
+    /// <summary>12/31: the ring tower: up to the Flame's head, up the stair, over the pieces, and through the ring.</summary>
+    bool TowerWalk(Campaign c, PlayerController p, float dt)
+    {
+        if (c.Tower is not { } lv || !GodotObject.IsInstanceValid(lv) || lv.Kit is not RingTowerKit k || p.CutsceneLock) return false;
+        if (string.IsNullOrEmpty(lv.CurrentRoom) && k.Dark <= 0f) return true;
+        if (_inFight) { _inFight = false; ReleaseAll(); p.Lock?.Release("fight bot: fight over"); }
+        _towerT += dt;
+        if (!StoryFlags.Has("moon.gate_opened")) { MoonTo(c, p, "the tower door", k.FlameAt - lv.GlobalBasis.Z * 1.6f, dt); return true; }
+        if (_towerFalls != k.Falls)
+        {   // from the last landing, or from the door
+            if (!_towerOn) { var foot = k.Way[0].At; if (!MoonTo(c, p, "the stair", foot, dt)) return true; _towerOn = true; }
+            else Note($"  fell off the ring tower, {k.Falls} so far");
+            _towerFalls = k.Falls; ReleaseAll(); _moonWalk?.Release(); _moonWalk = k.Walker(p, k.WayFrom(p.GlobalPosition)); _moonLeg = "climb";
+        }
+        if (_moonWalk is { Done: false })
+        {
+            if (!_moonWalk.Tick(p, dt)) { Note($"  stuck on the ring tower at {(p.GlobalPosition.Y - k.Base):0.0} m: {_moonWalk.Where(p)}"); WalkStucks.Add("ring tower"); _moonWalk.Release(); p.TeleportTo(k.Checkpoint + Vector3.Up * 0.3f, p.Rotation.Y); Teleports++; _towerFalls = -1; }
+            return true;
+        }
+        if (!_towerTop) { _towerTop = true; Note($"  at the top of the ring tower after {_towerT:0} s, {k.Falls} falls"); }
+        if (MoonTo(c, p, "the ring", k.GateAt - (k.GateAt - k.Landings[^1]).Normalized() * 1.2f, dt)) { _pressRest -= dt; Hold(InputActions.Use, Mathf.PosMod(_pressRest, 0.6f) > 0.3f); }
+        return true;
+    }
 
     bool MoonWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
     {

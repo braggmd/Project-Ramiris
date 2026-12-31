@@ -695,6 +695,9 @@ public partial class BossMoves
     /// <summary>The story's chase takes over when a priest withdraws (big fight scripts: beat 5).</summary>
     public event System.Action OnWithdraw;
 
+    /// <summary>12/31: nobody calls more while the ones already called still stand (the Almoner filled her hall with binders, two every 14 s, and bots lost half their tries to it).</summary>
+    bool CallFull(BossData.Move m) => m.Kind == "summon" && Data.Summons.TryGetValue(m.Id, out var s) && Summoned.Count(e => IsInstanceValid(e) && !e.Health.IsDead && e.Def.Id == s.Foe) >= s.Count;
+
     void Summon()
     {
         if (!Data.Summons.TryGetValue(Current.Id, out var s) || !Body.IsInsideTree()) return;

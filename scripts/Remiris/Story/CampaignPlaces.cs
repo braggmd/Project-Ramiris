@@ -70,7 +70,7 @@ public partial class Campaign
     /// <summary>Before a quest talk: if it happens in another district, walk there first. The speaker waits at the gate.</summary>
     async Task WalkToPlace(int g, string quest, string talk)
     {
-        if (MoonUp) return;   // 12/31: what is said in the prison is said there (Cassius's memories waited for the player back on the plaza)
+        if (MoonUp || TowerUp) return;   // 12/31: what is said in the prison is said there (Cassius's memories waited for the player back on the plaza)
         if (Signs() == null || _kid == null || quest.StartsWith("q_lab_") || quest.StartsWith("q_main_sc_p_")) return;
         string where = PlaceOf(quest);
         WorldHere();   // (the world's away state, fresh: this can run the frame a labyrinth set the player back down)
