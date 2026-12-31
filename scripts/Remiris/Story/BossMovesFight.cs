@@ -227,7 +227,7 @@ public partial class BossMoves
         foreach (var s in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))   // v9 co-op: she keeps either player's cast
         {
             if (s?.Caster == null || !_castersSeen.Add(s.Caster)) continue;
-            s.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); CelCast(pol); } };
+            s.Caster.HearCasts(this, (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); CelCast(pol); } });
         }
         _castHooked = _castersSeen.Count > 0;
     }
@@ -820,7 +820,7 @@ public partial class BossMoves
         _p.Health.Heal(Mathf.Max(0f, _hp0 - _p.Health.Current));
         var away = _p.GlobalPosition - Body.GlobalPosition; away.Y = 0f;
         away = away.LengthSquared() > 0.01f ? away.Normalized() : -Body.GlobalBasis.Z;
-        _p.GlobalPosition += away * Constants.CelCaughtKnockback;
+        ThrowBack(away);
         Caught++;
         LastTell = "caught";
         OnCaught?.Invoke();

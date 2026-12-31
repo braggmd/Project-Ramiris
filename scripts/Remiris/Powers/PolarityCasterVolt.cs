@@ -549,6 +549,7 @@ public partial class PolarityCaster
         ShowFlameBeam(from, to);
         if (_flameTick > 0f) return;
         _flameTick = LiveTuning.Get("volt.lightning_tick", Constants.VoltLightningTick);
+        OnReach?.Invoke(Polarity.Electrostatic, 0f, to, Vector3.Up, true);
         float dmg = ScalePower(LiveTuning.Get("volt.lightning_damage", Constants.VoltLightningDamage));
         float chain = LiveTuning.Get("volt.lightning_chain", Constants.VoltLightningChain);
         var hitHosts = new List<StatusHost>();

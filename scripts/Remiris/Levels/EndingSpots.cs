@@ -37,10 +37,26 @@ public partial class EndingSpots : SiteKit
     public event Action<string> Refused, Commit;
     /// <summary>Does the player carry a full set of this group's tokens (companion oaths, the Council's seal, ...)?
     /// The items are the game thread's; this reads flag token.&lt;group&gt; until they exist.</summary>
-    public Func<string, bool> HasTokens = g => StoryFlags.Has("token." + g);
+    public Func<string, bool> HasTokens = Carried;
+    /// <summary>12/31: what the player really carries. Every sworn companion has given an oath token; the other three sets are items
+    /// (ending_places.json groups).</summary>
+    static bool Carried(string g) => StoryFlags.Has("token." + g) || g switch
+    {
+        "companions" => EndingRun.Companions.Any(c => StoryFlags.Has($"companion.{c}.oath")),
+        "council" => StoryFlags.Has("item.council_seal"),
+        "veiled_flame" => StoryFlags.Has("item.flame_signet"),
+        "guard_officers" => StoryFlags.Has("item.officer_badges"),
+        _ => false,
+    };
     /// <summary>Weapons or anything carried in either hand.</summary>
     public Func<bool> Armed;
     public string CompanionInRing { get; private set; } = "";
+    public int RefusalsSaid { get; private set; }
+    public bool StairLit => Sockets.Count > 0 && SocketsLit >= Sockets.Count;
+    /// <summary>12/31: thrown back by the Celestial with a hand on the stone or the anchor: this long to get back to it.</summary>
+    float _grace, _stepSafe;
+    /// <summary>12/31: the player has stood in the ring since a companion knelt (asked from outside it, the seal closed at once).</summary>
+    bool _inRing;
 
     // stair
     public int SocketsLit { get; private set; }
@@ -80,7 +96,8 @@ public partial class EndingSpots : SiteKit
                     for (int i = 0; i < Sockets.Count; i++)
                     {
                         int k = i;
-                        Add($"stair_socket_{i + 1}", "stair_socket", Sockets[i], 1.6f, (pol, _) => StairCast(k, pol));
+                        Add($"stair_socket_{i + 1}", "stair_socket", Sockets[i], 3.3f,   // (a step is 3.1 m deep: from below a cast can only meet its front edge)
+                            (pol, _) => StairCast(k, pol));
                     }
                 }
             }
@@ -99,7 +116,7 @@ public partial class EndingSpots : SiteKit
         if (Spots.TryGetValue(place, out var s) && !s.Refused)
         {
             s.Refused = true;
-            RefusalShown = place;
+            RefusalShown = place; RefusalsSaid++;
             if (p != null && EndingPlaces.RefusalIsTalk(p)) Refused?.Invoke(p.Refusal);
             Say(p == null ? "Nothing here answers." : EndingPlaces.RefusalIsTalk(p) ? "It does not answer you. Not this time." : p.Refusal);
         }
@@ -162,7 +179,9 @@ public partial class EndingSpots : SiteKit
         if (!Spots.TryGetValue("seal_stone", out var s)) return;
         if (CompanionInRing != "")
         {
-            if ((PlayerAt with { Y = 0 }).DistanceTo(s.At with { Y = 0 }) > LevelTuning.SealRing) Do("seal_stone", "", CompanionInRing);
+            float off = (PlayerAt with { Y = 0 }).DistanceTo(s.At with { Y = 0 });
+            if (off <= LevelTuning.SealRing) _inRing = true;
+            else if (_inRing) Do("seal_stone", "", CompanionInRing);
             return;
         }
         if (HeldAt("seal_stone", LevelTuning.SealReach))
@@ -173,16 +192,52 @@ public partial class EndingSpots : SiteKit
             if (PowersOut > was && PowersOut < 7) Say($"A power goes out. {7 - PowersOut} left.");
             if (SealHeld >= LevelTuning.SealSeconds) Do("seal_stone");
         }
-        else if (SealHeld > 0f) { SealHeld = 0f; Say("You let go. Your powers come back."); }
+        else if (SealHeld > 0f && (_grace -= d) <= 0f) { SealHeld = 0f; Say("You let go. Your powers come back."); }
     }
 
     /// <summary>A sworn companion walks into the ring and kneels (the game thread's companion calls it).</summary>
     public bool CompanionKneels(string id)
     {
         if (Committed != "" || !Answers("seal_stone")) return false;
-        CompanionInRing = id;
+        CompanionInRing = id; _inRing = Feet == null && Spots.TryGetValue("seal_stone", out var s) && (PlayerAt with { Y = 0 }).DistanceTo(s.At with { Y = 0 }) <= LevelTuning.SealRing;
         Say("They kneel in the ring. Step out, and the seal closes on them.");
         return true;
+    }
+
+    public void CompanionStands() { if (Committed == "" && CompanionInRing != "") { CompanionInRing = ""; Say("They get up. The ring stays open."); } }
+
+    /// <summary>A game of the Celestial's caught the player: the step in hand is undone (celestial.json onCaught). One step, never the
+    /// whole act, and a hold can be taken up again for a few seconds (thrown 6 m off the stone, twelve seconds could never be held).</summary>
+    public void Caught()
+    {
+        if (Committed != "" || GivenUp.Count > 0) return;
+        _grace = LevelTuning.CaughtGrace;
+        if (SealHeld > 0f) { SealHeld = Mathf.Max(0.01f, SealHeld - LevelTuning.SealSeconds / 7f); Say("Thrown off the stone. One power comes back. Get your hands on it again."); }
+        else if (TetherHeld > 0f) { TetherHeld = Mathf.Max(0.01f, TetherHeld - LevelTuning.DistrictSeconds); Say("Thrown off the anchor. One district lights again."); }
+        else if (SocketsLit > 0 && !StairLit && _stepSafe <= 0f)
+        {   // one step at a time: thrown again before it is lit once more, nothing further is lost (each slap took one, faster than Aqua's can be poured)
+            _stepSafe = LevelTuning.StepSafe;
+            SocketsLit--;
+            GetNodeOrNull($"StepLit_{SocketsLit + 1}")?.Free();
+            Say("Thrown back. The last step goes dark.");
+        }
+    }
+
+    /// <summary>What the place in reach asks for, in one line ("" with none in reach).</summary>
+    public string Hint()
+    {
+        if (Committed != "" || CompanionInRing != "") return CompanionInRing != "" ? "Step out of the ring to close the seal" : "";
+        if (Spots.TryGetValue("stair_of_seven", out var stair) && Sockets.Count > 0)
+        {
+            if (StairLit && Near(Sockets[^1], LevelTuning.StairTopReach)) return GivenUp.Count == 0 ? "Whatever you cast now, you give" : "One more";
+            int next = Mathf.Min(SocketsLit, Sockets.Count - 1);
+            if (!StairLit && Near(Sockets[next], 9f)) return $"Cast {Order[next].power} into the step's socket";
+        }
+        if (Spots.TryGetValue("seal_stone", out var seal) && Near(seal.At, LevelTuning.SealReach + 0.6f)) return "Hold E: both hands on the stone";
+        if (Spots.TryGetValue("tether_line", out var anchor) && Near(anchor.At, LevelTuning.SealReach + 0.6f)) return "Hold E: pull the anchor stone";
+        if (Spots.TryGetValue("iron_ring", out var ring) && Near(ring.At, LevelTuning.RingReach)) return "E: set tokens in the ring";
+        if (Spots.TryGetValue("black_seam", out var seam) && Near(seam.At, 5f)) return Armed?.Invoke() == true ? "Empty both hands to walk into the seam" : "Walk into the seam";
+        return "";
     }
 
     void TickTether(float d)
@@ -195,7 +250,7 @@ public partial class EndingSpots : SiteKit
             if (DistrictsDark > was) Say($"Through the window, a district goes dark. {DistrictsDark}.");
             if (DistrictsDark > LevelTuning.TetherCommit) Do("tether_line");
         }
-        else if (TetherHeld > 0f)
+        else if (TetherHeld > 0f && (_grace -= d) <= 0f)
         {
             int dark = DistrictsDark;
             TetherHeld = 0f;
@@ -276,6 +331,7 @@ public partial class EndingSpots : SiteKit
     protected override void Tick(float d)
     {
         if (Committed != "") return;
+        _stepSafe -= d;
         TickSeal(d);
         TickTether(d);
         TickRing();

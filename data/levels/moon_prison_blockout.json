@@ -232,18 +232,18 @@
      "id": "h2_ladders",
      "kind": "ladder",
      "pos": [
-      -12,
+      -12.9,
       0,
-      20
+      9.2
      ],
      "also": [
       [
-       10,
+       10.8,
        8,
-       38
+       37.4
       ]
      ],
-     "note": "Two ladders, floor to L1 and L1 to L2. A third way: mantle the hanging chains (h2_chains) for players who fight up"
+     "note": "Two ladders, floor to L1 and L1 to L2. A third way: mantle the hanging chains (h2_chains) for players who fight up. 12/31: the first ladder moved to the foot of the lower walk and the chains to the upper one; both used to end in the air"
     },
     {
      "id": "h2_chains",
@@ -256,7 +256,7 @@
      "to": [
       0,
       16,
-      44
+      46.8
      ],
      "note": "Hanging chains in jump reach (lighter gravity makes the gaps reachable). Faster than the ladders"
     },

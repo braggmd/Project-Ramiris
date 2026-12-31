@@ -135,7 +135,7 @@ public partial class DrillYard : Node3D
         Ditched = Blown = Fouls = Blocked = Shoved = 0; Live = true; Won = Lost = Whistle = false; Mutiny = mutiny; Seconds = 0f; _foul = 0f; _coat = 0f; _whistle.Visible = true; _toldFront = false;
         for (int i = 0; i < friends; i++) Friends.Add(Person("Soldier", CadetAt + new Vector3(0.9f, 0f, i % 2 == 0 ? -1.4f : 1.4f), new(1f, 0f, 0f), new HumanRig.Look { Shirt = new Color("#8E959C"), Coat = new Color("#7A2E2A"), Pants = new Color("#3A3A3E"), Hair = new Color("#3A2C20") }, 1.76f));
         if (!Still) for (int i = 0; i < soldiers; i++) Soldier(LineAt + Vector3.Right * (i - (soldiers - 1) * 0.5f) * Constants.DrillGap);
-        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.OnCast += OnCast; }
+        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.HearCasts(this, OnCast); }
         Order(Call.Hold, false); _formed = Line.Count > 0; if (_formed) _t = _standFrom; foreach (var e in Line) Stiff(e);   // it begins as every drill does, already in line
         Tell?.Invoke(mutiny ? StoryDraft.DrillMutiny : StoryDraft.DrillBegin);
     }

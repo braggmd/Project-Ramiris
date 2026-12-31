@@ -85,7 +85,7 @@ public partial class CelestialFight : Node
     public void StepTaken() { if (Now == Phase.Tier1) Games.AddGame(); }
 
     /// <summary>The stair: socket 7 lit and the player on the top step. It is satisfied, goes still and looks at you.</summary>
-    public void Satisfied() { if (Now == Phase.Tier1) End("satisfied"); }
+    public void Satisfied() { if (Now == Phase.Tier1) End("satisfied"); }   // the climb is still to come: once it commits, Step goes on to tier 2 (it stopped here for good, 12/31)
 
     public override void _Process(double delta) => Step();
 
@@ -101,6 +101,7 @@ public partial class CelestialFight : Node
                 case "best" or "damnation": Tier2(); break;
             }
         }
+        else if (Now == Phase.Done && Outcome == "satisfied" && Route(Ending()) == "best") Tier2();
         else if (Now == Phase.Tier3 && Moves != null && IsInstanceValid(Moves) && Moves.Withdrawn) Stalemate();
     }
 
@@ -225,7 +226,7 @@ public partial class CelestialGames : Node
     {
         if (_hooked || Player.Caster == null) return;
         _hooked = true;
-        Player.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) Cast(pol); };
+        Player.Caster.HearCasts(this, (pol, _, _, _, _) => { if (IsInstanceValid(this)) Cast(pol); });
     }
 
     /// <summary>A cast during a game: its sin's power answers it; the mirror is also beaten by any power but the one it copied.</summary>

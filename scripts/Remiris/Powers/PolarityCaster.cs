@@ -44,7 +44,7 @@ public partial class PolarityCaster : Node
         public float ChargeSec, PressAge;
         public bool WasDown, Falling, Effect;
         /// <summary>Playtest 12/10: seconds left before a hand that is still held after its dual fired starts charging again from 0.</summary>
-        public float Recover;
+        public float Recover, HoldTick;
         /// <summary>v7.0 seconds kept by an R1 store of a full charge. Not a live focus and not an active effect. How long it lasts, and how it is used, are not decided.</summary>
         public float BankedSec;
         /// <summary>v7.2 seconds the hand star has been drawing this press. Not the 0.7 s fill clock.</summary>
@@ -198,7 +198,25 @@ public partial class PolarityCaster : Node
     public event Action<string> OnCastRefused;
     public int CastListeners => OnCast?.GetInvocationList().Length ?? 0;
     /// <summary>Hear casts only while this node stands in the tree. (12/31: a labyrinth that listened on after it was gone broke every cast that followed.)</summary>
-    public void HearCasts(Node who, Action<Polarity, float, Vector3, Vector3, bool> heard) { OnCast += heard; who.TreeExiting += () => OnCast -= heard; }
+    public void HearCasts(Node who, Action<Polarity, float, Vector3, Vector3, bool> heard) { OnCast += heard; OnReach += heard; who.TreeExiting += () => { OnCast -= heard; OnReach -= heard; }; }
+    /// <summary>12/31: casts that raise no OnCast: the Dawnlight beams, Draw's pull and lift, every held stream (once a tick) and the two-hand
+    /// casts. Their number, look and sound are handled where they are made, but the world never heard them, so no Dawnlight, Draw or Aqua
+    /// puzzle answered a player's hand (the tests cast straight at the pieces). HearCasts hears both.</summary>
+    event Action<Polarity, float, Vector3, Vector3, bool> OnReach;
+    /// <summary>12/31: a button kept down shines or pulls where it points, five times a second, before anything is let go: "hold the light on it"
+    /// was only possible by tapping six times fast enough. Only Dawnlight and Draw: the rest pour a stream when they are held.</summary>
+    event Action<Polarity, Vector3> OnHeld;
+    public void HearHolds(Node who, Action<Polarity, Vector3> held) { OnHeld += held; who.TreeExiting += () => OnHeld -= held; }
+    void HoldReach(HandState h, float d)
+    {
+        if (OnHeld == null || _dualFocus || h.PressAge < Constants.HoldShines || (h.HoldTick -= d) > 0f) return;
+        h.HoldTick = Constants.HoldShinesEvery;
+        var pol = CastPower(h.Hand);
+        if (pol is not (Polarity.Luminous or Polarity.Gravitational) || !Unlocked.Contains(pol) || !MeetsPool(pol)) return;
+        var c = Aim(h.Charge, RangeOf(pol));
+        if (c.Hit) OnHeld.Invoke(pol, c.End);
+    }
+    void Reach(Polarity pol, Ctx c) => OnReach?.Invoke(pol, c.Charge, c.End, c.Normal, c.Hit);
     public RuneSeal ChargeSeal { get; private set; }
     /// <summary>v5.1: ground seal of the second charging hand, offset from the first so both read.</summary>
     public RuneSeal SecondaryChargeSeal { get; private set; }

@@ -19,6 +19,7 @@ namespace Remiris.Levels;
 public partial class MoonKit : SiteKit
 {
     public EndingSpots Endings { get; private set; }
+    public CelestialStart Starter { get; private set; }
     public const string Hint = "The stone is waiting for the light you came in with.";
     public float LightHeld { get; private set; }
     public bool WallOpen { get; private set; }
@@ -26,7 +27,7 @@ public partial class MoonKit : SiteKit
     public float InHall { get; private set; }
     public bool HintShown { get; private set; }
     readonly List<(CsgBox3D node, float left)> _marks = new();
-    float _lumen;
+    float _lumen; CsgBox3D _door;   // the doorway drawing itself as the light is held
 
     public sealed class Pool
     {
@@ -48,7 +49,8 @@ public partial class MoonKit : SiteKit
         if (Obj("h1_far_wall") != null)
         {
             var wall = ObjAt("h1_far_wall", new Vector3(0, 2f, -0.3f));
-            Add("h1_far_wall", "door_light_held", wall, 4f, (pol, at) => OnWall(pol, at));
+            Add("h1_far_wall", "door_light_held", wall, 4f, (pol, at) => OnWall(pol, at)).Held = true;
+            _door = Block("WallLight", ObjAt("h1_far_wall", new Vector3(0f, 0f, -0.55f)), new Vector3(2.4f, 0.05f, 0.08f), Lit, false); _door.Visible = false;
         }
         foreach (var id in new[] { "h2_sludge_a", "h2_sludge_b", "h2_sludge_crack" })
         {
@@ -68,7 +70,7 @@ public partial class MoonKit : SiteKit
         _slow = p => InSludge(p) ? LevelTuning.SludgeSlow : 1f;
         Ground.Slows.Add(_slow);
         // the window room's five ending places, playable
-        if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) { Endings = Attach<EndingSpots>(Level); CelestialStart.Attach(Endings); }   // integration glue: the window room starts the Celestial fight
+        if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) { Endings = Attach<EndingSpots>(Level); Starter = CelestialStart.Attach(Endings); }   // integration glue: the window room starts the Celestial fight
         // g_gravity: from the gate on, gravity is lighter (jump height x1.3). Nothing says why.
         if (Obj("g_gravity") != null) Ground.GravityScale = 1f / LevelTuning.MoonJump;
     }
@@ -140,6 +142,7 @@ public partial class MoonKit : SiteKit
         {
             if (_lumen > 0f) LightHeld += d;
             else LightHeld = 0f;
+            if (_door != null) { float up = 3.4f * Mathf.Min(1f, LightHeld / LevelTuning.LightHeldSeconds); _door.Visible = up > 0.05f; if (_door.Visible && Mathf.Abs(_door.Size.Y - up) > 0.15f) { float foot = _door.GlobalPosition.Y - _door.Size.Y * 0.5f; _door.Size = _door.Size with { Y = up }; _door.GlobalPosition = _door.GlobalPosition with { Y = foot + up * 0.5f }; } }
             if (LightHeld >= LevelTuning.LightHeldSeconds) OpenWall();
         }
         for (int i = _marks.Count - 1; i >= 0; i--)
@@ -157,9 +160,13 @@ public partial class MoonKit : SiteKit
         if (InSludge(PlayerAt) && P != null && IsInstanceValid(P) && P.Stamina != null) P.Stamina.Drain(LevelTuning.SludgeDrain * d);
     }
 
+    /// <summary>12/31: a player put down past the first hall (a save, a skip) finds its wall already open.</summary>
+    public void LeaveOpen() { if (WallOpen) return; WallOpen = true; Level.SetState("h1_far_wall.open"); Level.OpenDoor("h1_far_wall"); }
+
     void OpenWall()
     {
         WallOpen = true;
+        if (_door != null) _door.Visible = false;
         ShadowOpened = StoryFlags.Has("power.shadow");
         Level.SetState("h1_far_wall.open");
         Level.OpenDoor("h1_far_wall");

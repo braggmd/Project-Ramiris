@@ -37,7 +37,7 @@ public partial class ElementWorldNode : Node
 
     public static void Bind(Remiris.Field.PolarityCaster caster)
     {
-        caster.OnCast += (pol, charge, end, normal, hit) =>
+        caster.HearCasts(caster, (pol, charge, end, normal, hit) =>
         {
             if (!hit || !GodotObject.IsInstanceValid(caster)) return;
             Vector3 from = end;
@@ -45,7 +45,7 @@ public partial class ElementWorldNode : Node
                 if (at is Node3D n3) { from = n3.GlobalPosition; break; }
             var dir = end - from;
             ElementWorld.ApplyElementAt(end + normal * 0.1f, pol, StrengthOf(charge), -1f, caster.GetParent(), dir.LengthSquared() > 0.01f ? dir.Normalized() : Vector3.Zero);
-        };
+        });
     }
 
     public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Elements, fc); }   // v9 perf pass: per-system meter

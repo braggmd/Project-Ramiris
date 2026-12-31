@@ -412,6 +412,7 @@ public partial class PolarityCaster
         LastHand = h.Hand;
         LastTarget = c.Collider as Node3D;
         LastHitPoint = c.End;
+        Reach(Polarity.Gravitational, c);
         LastZone = null;
         ReleaseDrawPull();
         if (c.Collider is Conduit cd)
@@ -450,6 +451,7 @@ public partial class PolarityCaster
         LastHand = h.Hand;
         LastTarget = c.Collider as Node3D;
         LastHitPoint = c.End;
+        Reach(Polarity.Gravitational, c);
         BeginLift(c, strong);
     }
 
@@ -668,6 +670,7 @@ public partial class PolarityCaster
                 LastMudMade = System.Math.Max(LastMudMade, DirtPatch.SoakAt(from.Lerp(to, s / 4f), 1.8f));
         if (_flameTick > 0f) return;
         _flameTick = _flameWater ? 0.2f : LiveTuning.Get(stem + ".flame_tick", _flameCold ? Constants.HoarfrostFlameTick : Constants.PyreFlameTick);
+        OnReach?.Invoke(_flameWater ? Polarity.Aqua : _flameCold ? Polarity.Kinetic : Polarity.Thermal, 0f, to, Vector3.Up, true);
         float dmg = _flameWater ? 0f : ScalePower(LiveTuning.Get(stem + ".flame_damage", _flameCold ? Constants.HoarfrostFlameDamage : Constants.PyreFlameDamage));
         float push = ScalePower(LiveTuning.Get("aqua.hose_push", Constants.AquaHosePush));
         foreach (var host in StatusHost.All.ToArray())

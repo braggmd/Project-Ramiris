@@ -14,6 +14,8 @@ public partial class CelestialStart : Node3D
     public const float Reach = 30f;   // PROTOTYPE m: how close to the window room's centre the fight wakes
     public EndingSpots Spots;
     public CelestialFight Fight { get; private set; }
+    /// <summary>12/31: the story lets the player see the window first.</summary>
+    public bool Asleep;
     public int Steps { get; private set; }
     int _last;
     bool _satisfied;
@@ -26,7 +28,19 @@ public partial class CelestialStart : Node3D
         return c;
     }
 
+    /// <summary>12/31: the open floor before the stair. The middle of the five places is inside the stair's stone, and the body stood in it.</summary>
+    public Vector3 Floor => Spots.Spots.TryGetValue("stair_of_seven", out var s) && Spots.Level != null ? s.At + Spots.Level.GlobalBasis * new Vector3(0f, 0f, -14f) : Centre;
     public Vector3 Centre => Spots.Spots.Values.Aggregate(Vector3.Zero, (a, s) => a + s.At) / Mathf.Max(1, Spots.Spots.Count);
+
+    /// <summary>The Celestial begins to play. A catch undoes the step in hand (celestial.json onCaught).</summary>
+    public CelestialFight Wake()
+    {
+        if (Fight != null || Spots.Level?.Player is not { } p || !IsInstanceValid(p)) return Fight;
+        Fight = CelestialFight.Begin(Spots.Level, Floor, p, Spots.Committed);
+        Fight.Moves.OnCaught += () => { if (IsInstanceValid(Spots)) Spots.Caught(); };
+        _last = Count();
+        return Fight;
+    }
 
     int Count() => Spots.SocketsLit + Spots.GivenUp.Count + Spots.PowersOut + Spots.DistrictsDark + Spots.SeamSteps + Spots.PushedOut;
 
@@ -39,9 +53,9 @@ public partial class CelestialStart : Node3D
         var p = Spots.Level?.Player;
         if (Fight == null)
         {
+            if (Asleep) return;
             if (p == null || !IsInstanceValid(p) || p.GlobalPosition.DistanceTo(Centre) > Reach) return;
-            Fight = CelestialFight.Begin(Spots.Level, Centre, p, Spots.Committed);
-            _last = Count();
+            Wake();
             return;
         }
         if (!IsInstanceValid(Fight)) return;

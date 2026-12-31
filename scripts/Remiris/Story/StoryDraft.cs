@@ -163,7 +163,14 @@ public static class StoryDraft
 
         // ---------------------------------------------------------------- Act 5: The Celestial Door
         ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
-        ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the core."),
+        ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the door."),
+        // [DRAFT - Claude] 12/31: the goal lines in the moon prison (CampaignMoon.cs)
+        ["5.moon_gate"] = new("The final gate", "Go through the final gate."),
+        ["5.moon_wall"] = new("The cold door", "The hall ends in bare stone. Find the way on."),
+        ["5.moon_scaffold"] = new("The Cult's scaffold", "Climb the Cult's scaffold to the way out at the top."),
+        ["5.moon_ramp"] = new("The long ramp", "Walk up the ramp to the light."),
+        ["5.moon_door"] = new("The window room", "The door is open. Go through."),
+        ["5.moon_places"] = new("The window room", "Five places answer to what you have become. Walk to one and act."),
         // [DRAFT - Claude] design audit 12/16, job 9: the goal line while the Celestial's last two tiers are fought
         // [DRAFT - Claude] design audit 12/16, job 8: the Ring hub's shrine
         ["hub.shrine_rest"] = new("The Ring Shrine", "You sit with your back to the crystal until the ache goes out of you."),

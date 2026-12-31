@@ -1333,6 +1333,7 @@ public static class Constants
     public const float FightBotStrikeRange = 1.5f;     // PROTOTYPE m: from the foe's edge, close enough to swing
     public const float FightBotPressEvery = 0.12f;     // PROTOTYPE s: between weapon presses (press, release)
     public const float FightBotParryLead = 0.12f;      // PROTOTYPE s: parry this long before the windup ends
+    public const float HoldShines = 0.35f, HoldShinesEvery = 0.2f;   // PROTOTYPE s: a held Dawnlight or Draw button works on a "hold" piece after this long, this often
     public const float FightBotStuckSeconds = 6f;      // PROTOTYPE s: no hit and no ground gained this long -> the bot is put beside its target
     public const float FightBotTurnRate = 9f;          // PROTOTYPE rad/s: how fast the bot turns to its foe (a quick stick flick)
     public const float FightBotDodgeLead = 0.25f;      // PROTOTYPE s: dodge a sweep or grab this long before it lands
@@ -1353,6 +1354,8 @@ public static class Constants
     public const float WorldHeartLaneLength = 140f;     // PROTOTYPE m: how far out from the centre a road's lane is kept clear
     public const float WorldHeartShrineBearing = 120f;  // PROTOTYPE deg (atan2(z, x)): where the Lumen shrine stands, between the Veinworks road (90) and the Dustveil road (150)
     public const float WorldPocketLift = 1500f;         // PROTOTYPE m: labyrinths, arenas and trial courses stand this high over the map while the world is open
+    public const float MoonStandRing = 4.8f;             // PROTOTYPE m: how far from the seal stone the companions stand, inside its ring
+    public const float MoonTalkReach = 2.6f;             // PROTOTYPE m: a companion in the window room answers from this close
     public const float WorldAwayHeight = 700f;          // PROTOTYPE m: above this the player is in a pocket place and the world is put away
     public const float WorldRingRadius = 132f;          // PROTOTYPE m: the Lumen Ring's own ground, from the plaza's centre
     public const float WorldDistrictRadius = 105f;      // PROTOTYPE m: a district's own ground, from its centre (story talks are met just inside it)

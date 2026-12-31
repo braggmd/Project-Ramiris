@@ -511,6 +511,7 @@ public partial class PolarityCaster
                 h.Charging = true;
                 h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
                 h.VisualAge += d;
+                HoldReach(h, d);
             }
             if (!was) h.ChargeStart = _clock;
         }
@@ -802,6 +803,7 @@ public partial class PolarityCaster
             DrawTwinPull(c);
         else
             OwnDual(effect, c, held);
+        if (power != Polarity.Luminous) Reach(power, c);   // (two hands of Dawnlight move the body, they shine on nothing)
         _castLogged = false;
         LogCast(held.Hand, scale, heavy, _castMode ?? (PowerDualActive ? "TC" : "DC"));
         OnMessage?.Invoke($"DUAL: {LastComboName}");
@@ -856,6 +858,7 @@ public partial class PolarityCaster
         Say(heavy
             ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the charge cap)"
             : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the charge cap)");
+        Reach(Polarity.Luminous, c);
         _energy?.NotifyCast(c.Cost * (1f + band));
     }
 

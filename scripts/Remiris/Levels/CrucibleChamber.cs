@@ -167,7 +167,7 @@ public partial class CrucibleChamber : Node3D
     {
         Live = true; Seconds = 0f; _lastHp = -1f;
         if (Scholar != null && IsInstanceValid(Scholar)) Scholar.Visible = false;   // out by the way they came in
-        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.OnCast += OnCast; }
+        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.HearCasts(this, OnCast); }
     }
     void OnCast(Polarity pol, float charge, Vector3 end, Vector3 normal, bool hit) { if (IsInstanceValid(this) && Live) Cast(pol, end); }
     /// <summary>A real cast that ends by a vent or a post is that sign given to it.</summary>

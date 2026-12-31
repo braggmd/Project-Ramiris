@@ -51,6 +51,7 @@ public sealed partial class FightBot
 
     /// <summary>Tests: a Thrum ring thrown at a place with the player's own hand. True on the frame it lets go.</summary>
     public bool RingAt(PlayerController p, Vector3 at, float dt) => Throw(p, Polarity.Resonant, at, dt, 0.3f, 1.2f);
+    public bool ThrowAt(PlayerController p, Polarity pol, Vector3 at, float dt, float hold, float every) => Throw(p, pol, at, dt, hold, every);
     public void RingDone() { if (_throwT > 0f) { _throwT = 0f; Hold(InputActions.HandRight, false); } }
 
     bool VoltWalk(Campaign c, PlayerController p, List<EnemyAI> foes, float dt)

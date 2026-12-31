@@ -142,7 +142,7 @@ public partial class DrawSides : SidesKit
         ThroneAt = WellFloor + Vector3.Up * LevelTuning.WellDepth;
         Block("ThroneLedge", ThroneAt - Vector3.Up * 0.5f + Level.GlobalBasis.Z * (rad - 1.5f), new Vector3(3f, 0.5f, 3f), Dead);
         _throne = Block("Throne", ThroneAt + Level.GlobalBasis.Z * (rad - 1.5f), new Vector3(1.6f, 2.2f, 1.2f), Mat("#B89A5A", 0.2f));
-        Add("p_throne", "throne", ThroneAt + Level.GlobalBasis.Z * (rad - 1.5f), 4f, (pol, _) => { if (pol == Polarity.Gravitational) { _since = 0f; } });
+        Add("p_throne", "throne", ThroneAt + Level.GlobalBasis.Z * (rad - 1.5f), 4f, (pol, _) => { if (pol == Polarity.Gravitational) { _since = 0f; } }).Held = true;
     }
 
     public override void EnterStep() { if (StepOpen && !StoryFlags.Has("labyrinth.draw.own_step")) Put(WellFloor + Vector3.Up * 0.1f); }
@@ -272,7 +272,7 @@ public partial class DawnSides : SidesKit
             _socketAt[power] = at;
             Block($"Socket_{power}", at, new Vector3(1f, 0.6f, 1f), Dead, false);
             string id = power;
-            Add($"socket_{power}", "socket", at, 2.5f, (p, _) => { if (p == pol) Answer(id); });
+            Add($"socket_{power}", "socket", at, 2.5f, (p, _) => { if (p == pol) Answer(id); }).Held = power == "dawnlight";
         }
         // at night a Dawnlight cast anywhere on the Waste makes a pool (the only light there is)
         foreach (var r in Level.Data.Rooms.Where(r => r.Open))

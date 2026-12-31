@@ -129,7 +129,7 @@ public sealed partial class FightBot
 
     /// <summary>12/16: the Celestial's tier-1 puppet cannot be beaten; its games run while the ending places are walked, so the
     /// bot walks on (a skip commits the first place that answers) instead of swinging at it forever.</summary>
-    static bool PuppetGame(EnemyAI e) => Campaign.Instance?.Celestial is { } cf && GodotObject.IsInstanceValid(cf) && cf.Now == Remiris.Story.CelestialFight.Phase.Tier1 && cf.Body == e;
+    static bool PuppetGame(EnemyAI e) => Campaign.Instance?.Celestial is { } cf && GodotObject.IsInstanceValid(cf) && cf.Now is Remiris.Story.CelestialFight.Phase.Tier1 or Remiris.Story.CelestialFight.Phase.Done && cf.Body == e;   // (satisfied, it stands and watches the climb)
     static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
         .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && !BehindWall(e, p) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
@@ -150,6 +150,7 @@ public sealed partial class FightBot
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
         if (c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level.Data?.Labyrinth == "pyre") ReachedPyre = true;
         if (StoryFlags.Has(KeeperFlag)) KeeperDown = true;
+        SetStory();
         if (c.Finished) StoryDone = true;
         if (UntilFlag.Length > 0) { if (StoryFlags.Has(UntilFlag) && !c.Fighting && !StoryFlags.All.Any(f => f.StartsWith(Campaign.DueKey)) || c.Finished) { Finish(tree, "reached " + UntilFlag); return; } }
         else if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
@@ -209,7 +210,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
-        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
+        if (!dead && !p.IsStone && !p.Downed && (MoonWalk(c, p, ref foes, dt) || SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;
@@ -243,7 +244,7 @@ public sealed partial class FightBot
         }
 
         // a labyrinth's rooms: go to the next room's foes before the walk is skipped
-        if (!p.ChildMode && c.Level != null && GodotObject.IsInstanceValid(c.Level))
+        if (!p.ChildMode && c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level != c.Moon)
         {
             // the first room (in the level's order) that still has foes standing: stand at its door, as walking in would
             var room = c.Level.Data.Rooms.FirstOrDefault(r => c.Level.FoesByRoom.TryGetValue(r.Id, out var l) && l.Any(e => Alive(e) && Hostile(e)));
@@ -441,6 +442,7 @@ public sealed partial class FightBot
         if (off.Length() > 4.5f || off.LengthSquared() < 0.01f) return false;
         if ((_wallT -= dt) <= 0f) { _wallT = 2.5f; _wallRead = _rng.Randf() <= Skill; _wallBait = !_wallBait; _wallSide = _rng.Randf() < 0.5f ? 1f : -1f; }
         if (!_wallRead || foe.Forward.Dot(off.Normalized()) < 0.2f) return false;
+        if (_stuckT > Constants.FightBotStuckSeconds * 0.4f) return false;   // 12/31: he never swung and the two stood there for ever: hit the shield, as anybody would
         // 12/31: he turns as fast as you walk, so every other time stand in reach and wait for his swing: it is parried, or he is open after it
         if (_wallBait) { Steer(p, foe.GlobalPosition, Constants.FightBotStrikeRange + foe.Def.Radius, dt, false); return true; }
         Steer(p, foe.GlobalPosition + off.Normalized().Rotated(Vector3.Up, 0.9f * _wallSide) * (foe.Def.Radius + 1.5f), 0.2f, dt, false);

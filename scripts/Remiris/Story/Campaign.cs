@@ -142,7 +142,7 @@ public partial class Campaign : Node3D
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
-    public void Shutdown() { _gen++; Remiris.World.CitySky.End(); if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
+    public void Shutdown() { _gen++; CloseMoon(); Remiris.World.CitySky.End(); if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
 
     static void NotebookToast(Remiris.Systems.GrammarNotebook.Page p)
     {
@@ -486,6 +486,8 @@ public partial class Campaign : Node3D
                 Remiris.Systems.QuestCampaign.Poke();
                 continue;
             }
+            if (await MoonQuest(g, quest)) { if (!Alive(g)) break; Remiris.Systems.QuestCampaign.Poke(); stuck = 0; continue; }   // 12/31: the final gate and Cassius's door are in the moon prison (CampaignMoon.cs)
+            if (!Alive(g)) break;
             if (StoryFlags.All.Any(f => f.StartsWith(DueKey)))
             {   // 12/13: a save made between a talk and its fight (the boss door) plays the fight first
                 TryPlacePending(quest);
@@ -1311,12 +1313,13 @@ public partial class Campaign : Node3D
     async Task CassiusApproach(int g)
     {
         await Card(g, "5.objective");
-        _cassiusAt = GoTo("core");
+        if (!MoonUp) _cassiusAt = GoTo("core");
     }
 
     /// <summary>The door: Cassius at the core. No spare (canon).</summary>
     async Task CassiusFight(int g)
     {
+        if (MoonUp) { await PriestFight(g, "cassius", MoonAt(LandingRoom, new Vector3(0f, 0f, 18f)), allowSpare: false); if (Alive(g) && MoonUp) Moon.OpenDoor("c_door"); return; }   // 12/31: on the door landing, where the level puts him
         _cassiusAt ??= GoTo("core");
         await PriestFight(g, "cassius", _cassiusAt.W(_cassiusAt.Goal), allowSpare: false);
         _cassiusAt = null;
@@ -1335,6 +1338,8 @@ public partial class Campaign : Node3D
         if (!EndingPlaces.Loaded || EndingPlaces.Chosen.Length > 0) return;
         // the Unmaking's two arrival triggers: every Ring district lost, or four priests alive at the seal break with Overtime lost
         if (EndingRun.UnmakingCause() is { Length: > 0 } early) { EndingRun.Unmaking(early); return; }
+        if (MoonOn && await OpenMoon(g, WindowRoom)) { TryPlacePending("end"); await MoonWindow(g); return; }   // 12/31: the window room itself
+        if (!Alive(g)) return;
         await Scene(g, Remiris.Systems.Virtues.SevenSeen() && StoryFlags.Has("ending.best_ready") ? "a5_final_king" : "a5_moon", "Companion");
         ClearMarkers();
         var home = _kid.GlobalPosition;
@@ -1406,11 +1411,12 @@ public partial class Campaign : Node3D
         foreach (var id in EndingRun.Sequence(cycle))
         {
             if (id.StartsWith("cs_")) { EndingFiles.Add(id); PlayEndingCutscene?.Invoke(id); continue; }
-            if (!epilogue && id.StartsWith("ep_")) { epilogue = true; await Card(g, "epilogue"); }
+            if (!epilogue && id.StartsWith("ep_")) { epilogue = true; await LeaveMoon(g); if (!Alive(g)) return; await Card(g, "epilogue"); }
             int before = StoryScenesPlayed;
             await Scene(g, id, id.StartsWith("ep_afterlight") ? "Lamp-tender" : id == "ep_evening" ? "Evening" : "");
             if (StoryScenesPlayed > before || StoryFlags.Has("scene." + id)) EndingFiles.Add(id);
         }
+        await LeaveMoon(g);
         if (EndingRun.Credits(cycle)) await Card(g, "credits");
         KeepSoul(cycle);   // 12/13: every ending that rebirths leaves its soul for the title's NEW LIFE
         if (Alive(g) && OpensAfter(cycle)) await After(g);   // 12/13: the After chapter (CampaignAfter.cs)

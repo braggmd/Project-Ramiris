@@ -155,7 +155,7 @@ public partial class VaultStair : Node3D
     public void Begin()
     {
         Live = true; Seconds = 0f;
-        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.OnCast += OnCast; }
+        if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.HearCasts(this, OnCast); }
     }
     void OnCast(Polarity pol, float charge, Vector3 end, Vector3 normal, bool hit) { if (IsInstanceValid(this) && Live) Cast(pol, end); }
 
