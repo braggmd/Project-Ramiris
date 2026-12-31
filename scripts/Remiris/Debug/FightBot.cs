@@ -434,13 +434,15 @@ public sealed partial class FightBot
 
     /// <summary>12/30: a pavise eats what lands on its front, so a player who reads it walks round to the open side (skill = how often).</summary>
     readonly Dictionary<ulong, int> _castSeen = new();
-    float _wallT; bool _wallRead; float _wallSide = 1f;
+    float _wallT; bool _wallRead, _wallBait; float _wallSide = 1f;
     bool RoundTheWall(PlayerController p, EnemyAI foe, float dt)
     {
         var off = (p.GlobalPosition - foe.GlobalPosition) with { Y = 0f };
         if (off.Length() > 4.5f || off.LengthSquared() < 0.01f) return false;
-        if ((_wallT -= dt) <= 0f) { _wallT = 2.5f; _wallRead = _rng.Randf() <= Skill; _wallSide = _rng.Randf() < 0.5f ? 1f : -1f; }
+        if ((_wallT -= dt) <= 0f) { _wallT = 2.5f; _wallRead = _rng.Randf() <= Skill; _wallBait = !_wallBait; _wallSide = _rng.Randf() < 0.5f ? 1f : -1f; }
         if (!_wallRead || foe.Forward.Dot(off.Normalized()) < 0.2f) return false;
+        // 12/31: he turns as fast as you walk, so every other time stand in reach and wait for his swing: it is parried, or he is open after it
+        if (_wallBait) { Steer(p, foe.GlobalPosition, Constants.FightBotStrikeRange + foe.Def.Radius, dt, false); return true; }
         Steer(p, foe.GlobalPosition + off.Normalized().Rotated(Vector3.Up, 0.9f * _wallSide) * (foe.Def.Radius + 1.5f), 0.2f, dt, false);
         return true;
     }
@@ -452,7 +454,10 @@ public sealed partial class FightBot
     /// <summary>--fight-bot-skill=0..1: the share of boss tells the bot answers (1 = every one, on time). Below 1 it plays
     /// like a player who misreads some.</summary>
     public static float Skill = 1f;
-    readonly RandomNumberGenerator _rng = new() { Seed = 12345 };
+    /// <summary>--fight-bot-seed=N: the same player on another day (12/31). Without it every run rolls the same.</summary>
+    static ulong SeedArg() => OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--fight-bot-seed="))
+        .Select(a => ulong.TryParse(a["--fight-bot-seed=".Length..], out var n) ? n : 12345).DefaultIfEmpty(12345UL).First();
+    readonly RandomNumberGenerator _rng = new() { Seed = SeedArg() };
 
     /// <summary>A boss in its windup whose move would reach the player, not answered yet. dodge: the file says dodge only, or
     /// the move is unblockable; side: a rush (step off its line); keepAway: a slam (don't walk into it). Moves that deal no

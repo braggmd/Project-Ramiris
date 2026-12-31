@@ -1701,8 +1701,10 @@ public static class Constants
     public const float BellTollGap = 0.83f;        // boss data: a double toll rings again one beat (0.83 s) later
     public const float BellDoubleTollRange = 9f;   // boss data: double toll reaches 9 m
     public const float BellSilenceSeconds = 4f;    // boss data: silence hides tells 4 s
-    public const float BellStaggerSeconds = 1f;    // boss data: a bell answered on the beat stuns him 1 s
-    public const float BellFinisherSeconds = 4f;   // boss data: every pattern answered opens a 4 s stagger
+    public const int BellHelpAfter = 2;            // boss data: defeats before the fight helps (longer window, beat ring shown)
+    public const float BellMissMult = 0.4f;        // x his toll's damage when a bell goes unanswered (0.5 until 12/31)
+    public const float BellStaggerSeconds = 1.5f;  // boss data: a bell answered on the beat stuns him 1.5 s
+    public const float BellFinisherSeconds = 6f;   // boss data: a run of three bells opens a 6 s stagger
     public const float ShadowStepBehind = 1.6f;    // PROTOTYPE [GUESS]: m behind the player he appears
     public const float ShadowEclipseSeconds = 8f;  // PROTOTYPE [GUESS]
     public const float ShadowEclipseHitMult = 1.3f; // boss data: his hits +30% in the dark

@@ -205,10 +205,10 @@ public partial class CoreLoopTest
             ta.KaelinHums = true;
             async Task Play(int[] pat) { ta.StartPattern(pat); for (int i = 0; i < 30; i++) ta.Step(0.25f); await Task.CompletedTask; }
             await Play(new[] { 0, 1, 2 });
-            answer = false; await Play(new[] { 2, 1 }); bool missRow = ta.PatternsInRow == 0 && misses == 2;
+            answer = false; await Play(new[] { 2, 1 }); bool missRow = ta.BellsInRow == 0 && misses == 2 && tfin == 1;
             answer = true;
-            await Play(new[] { 1, 0, 2 }); await Play(new[] { 2, 2, 0 }); await Play(new[] { 0, 1 });
-            bool thrumOk = bells.Count == 3 && missRow && staggers == 11 && soon >= 10 && tfin == 1 && thrum.States.Contains("tk_bells.finish");
+            await Play(new[] { 1, 0, 2 }); await Play(new[] { 2 }); await Play(new[] { 2, 0 }); await Play(new[] { 0, 1 });
+            bool thrumOk = bells.Count == 3 && missRow && staggers == 11 && soon >= 10 && tfin == 3 && ta.BellsInRow == 2 && thrum.States.Contains("tk_bells.finish");
             rep += $"thrum={bells.Count}/{missRow}/{staggers}/{soon}/{tfin}; ";
             thrum.QueueFree(); await Frames(2);
 

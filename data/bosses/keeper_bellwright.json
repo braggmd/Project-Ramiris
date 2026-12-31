@@ -6,7 +6,7 @@
   "name": "The Bellwright",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 2500,
+  "health": 1500,
   "tier": 3,
   "startWard": "Kinetic",
   "reformMax": 3,
@@ -67,13 +67,13 @@
       "bpm": 72,
       "beatWindow": 0.18,
       "rule": "A strike landed on the beat (the bell ring, also the visual beat ring when that option is on) counts as a power answer to whatever ward he wears; off-beat strikes only wear it. The music layer carries the tells (audio doc)",
-      "assist": "visual beat ring (AccessOptions.VisualBeatRing) and a wider 0.3 s window after 2 deaths"
+      "assist": "visual beat ring (AccessOptions.VisualBeatRing) and a longer answer window after 2 deaths"
     },
     "hooks": [
       {
         "id": "bell",
         "count": 4,
-        "does": "striking a bell with Thrum on the beat rings it and stuns him 1 s; all four rung in one bar opens a 4 s stagger"
+        "does": "striking a bell with Thrum on the beat rings it and stuns him 1.5 s; a run of three opens a 6 s stagger, and a missed bell takes one back"
       }
     ],
     "moves": [
@@ -84,7 +84,7 @@
         "windup": 0.83,
         "active": 0.2,
         "recover": 0.8,
-        "damage": 12,
+        "damage": 10,
         "range": 6,
         "tell": {
           "sight": "a root lifts its bell",
@@ -120,7 +120,7 @@
         "windup": 1.66,
         "active": 1.0,
         "recover": 1.0,
-        "damage": 18,
+        "damage": 15,
         "range": 24,
         "tell": {
           "sight": "every leaf turns silver",

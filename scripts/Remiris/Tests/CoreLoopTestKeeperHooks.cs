@@ -132,7 +132,26 @@ public partial class CoreLoopTest
             bool back = bell0 != null && Mathf.Abs(bell0.Rotation.X) < 0.01f;
             bool next = a.SeatBeats != null && a.SeatBeats.Played.Contains("ic_bell_next");
             var (body, run) = await Keeper("keeper_bellwright", P.GlobalPosition + Vector3.Forward * 6f);
+            const string Tries = "boss.keeper_bellwright.tries";
+            int tries = WorldState.GetInt(Tries);
+            WorldState.Set(Tries, 1);
+            run.Moves.Calm(30f);
+            for (int i = 0; i < 300 && (a.BellsPending || run.Moves.Now != BossMoves.Step.Idle); i++) await Frame();   // the bell rung above
             var f = BellFight.Attach(a, run);
+            // 12/31: he lets his bells ring out before the next toll; after two defeats the fight helps
+            a.StartPattern(new[] { 0, 1, 2 });
+            run.Moves.Calm(0.01f);
+            int tolls0 = run.Moves.Tolls;
+            bool waits = run.Moves.HeldByArena();
+            for (int i = 0; i < 600 && a.BellsPending; i++) await Frame();
+            bool free = !run.Moves.HeldByArena(); int missed = f.Misses, tolls = run.Moves.Tolls - tolls0;
+            bool alone = !a.BellHelp;
+            f.Free();
+            WorldState.Set(Tries, 3);
+            f = BellFight.Attach(a, run);
+            Check(waits && free && missed == 3 && tolls == 0 && alone && a.BellHelp, "keeperhooks the Bellwright starts no toll while his bells still ring, and from the third try his bells stay open longer",
+                $"waits={waits} free={free} missed={missed} tolls={tolls} alone={alone} help={a.BellHelp}", "keeperhooks");
+            WorldState.Set(Tries, tries);
             run.Moves.DebugStart("silence");
             for (int i = 0; i < 400 && f.Silences == 0; i++) await Frame();
             bool silence = f.Silences == 1 && a.SeatBeats.Played.Contains("ic_bell_silence");
