@@ -123,15 +123,18 @@ public static partial class BlockLook
         m.Lamp(new Vector3(0.15f, 0.27f, 0.15f) * size, at, C(light));
     }
 
-    static void Door(Mason m, Style s, float w, float h, Color trim)
+    static void Door(Mason m, Style s, float w, float h, Color trim, bool open = false)
     {
         float x = w * 0.5f; var leaf = C(s.Accent).Lerp(C("#4A3524"), s.Id is "inkward" or "parkside" or "civic_heart" or "citadel_spine" ? 0.15f : 0.75f);
+        if (!open)
+        {
         m.Box(new(w, h, 0.08f), new(0f, h * 0.5f + 0.2f, 0.04f), leaf, Pat.Planks, 0.7f, 1f);
         foreach (float y in new[] { 0.55f, h - 0.35f }) m.Box(new(w * 0.9f, 0.1f, 0.04f), new(0f, y + 0.2f, 0.1f), Iron);
         m.Ball(new(0.06f, 0.06f, 0.06f), new(w * 0.32f, h * 0.45f + 0.2f, 0.13f), C("#C39A4A"), Pat.Metal, sides: 5, rings: 3);
+        }
         foreach (float k in new[] { -1f, 1f }) m.Box(new(0.24f, h + 0.25f, 0.26f), new(k * (x + 0.12f), h * 0.5f + 0.2f, 0.13f), trim, s.TrimPat == Pat.Planks ? Pat.Planks : Pat.Plain, 0.75f);
         m.Box(new(w + 0.72f, 0.28f, 0.32f), new(0f, h + 0.38f, 0.16f), trim, Pat.Plain, 0.8f);
-        for (int i = 0; i < 2; i++) m.Box(new(w + 0.9f - i * 0.4f, 0.16f, 0.75f - i * 0.35f), new(0f, 0.2f + i * 0.14f, 0.36f - i * 0.17f), C(s.Pave).Lightened(0.08f), Pat.Plain, 0.75f);
+        if (!open) for (int i = 0; i < 2; i++) m.Box(new(w + 0.9f - i * 0.4f, 0.16f, 0.75f - i * 0.35f), new(0f, 0.2f + i * 0.14f, 0.36f - i * 0.17f), C(s.Pave).Lightened(0.08f), Pat.Plain, 0.75f);
     }
 
     static void Corners(Mason m, float w, float d, float y0, float y1, Color c, bool blocks)
@@ -269,17 +272,18 @@ public static partial class BlockLook
     }
 
     // ------------------------------------------------------------------ a house, standing
-    public static void House(Mason m, Style s, int seed, float tall)
+    public static void House(Mason m, Style s, int seed, float tall, bool open = false)
     {
         int no = seed / 50 % 14;
         var up = C(s.Up[no % s.Up.Length]); var low = C(s.Low); var trim = C(s.Trim); var accent = C(s.Accent);
         var form = s.Roofs[no % s.Roofs.Length];
         bool timber = s.TrimPat == Pat.Planks, jetty = s.Id is "warrenrow" or "inkward" && no % 3 != 2;
         float first = s.Storey + (tall - s.Floors * s.Storey) * 0.6f, storey = (tall - first) / Mathf.Max(1, s.Floors - 1), push = jetty ? 0.34f : 0f;
-        m.Box(new(W, first, D), new(0f, first * 0.5f, 0f), low.Lerp(up, s.LowPat == s.UpPat ? 0.5f : 0f), s.LowPat, 0.62f, 1f);
+        if (open) Hollow(m, s, first, low.Lerp(up, s.LowPat == s.UpPat ? 0.5f : 0f));   // 12/31: there is a room behind the door (BlockLookRooms.cs)
+        else m.Box(new(W, first, D), new(0f, first * 0.5f, 0f), low.Lerp(up, s.LowPat == s.UpPat ? 0.5f : 0f), s.LowPat, 0.62f, 1f);
         m.Box(new(W + push * 2f, tall - first, D + push * 2f), new(0f, (tall + first) * 0.5f, 0f), up, s.UpPat, 0.97f, 0.84f);
         float w = W + push * 2f, d = D + push * 2f;
-        m.Box(new(W + 0.3f, 0.7f, D + 0.3f), new(0f, 0.35f, 0f), low.Darkened(0.18f), Pat.Ashlar, 0.6f);   // the plinth
+        if (!open) m.Box(new(W + 0.3f, 0.7f, D + 0.3f), new(0f, 0.35f, 0f), low.Darkened(0.18f), Pat.Ashlar, 0.6f);   // the plinth
         if (jetty) for (int q = 0; q < 4; q++) Side(m, q, W, D, run => { for (float x = -run * 0.5f + 0.5f; x < run * 0.5f; x += 1.15f) m.Box(new(0.2f, 0.24f, 0.62f), new(x, first - 0.13f, 0.18f), trim, Pat.Boards, 0.8f); });
 
         // windows, by the district's habit
@@ -320,14 +324,14 @@ public static partial class BlockLook
         if (s.Id is not "dustveil") Band(m, w, d, tall - 0.12f, 0.24f, 0.22f, trim, s.TrimPat == Pat.Planks ? Pat.Boards : s.TrimPat);
         if (s.Id is not ("warrenrow" or "dustveil" or "inkward")) Band(m, w, d, first, 0.18f, 0.12f, trim, s.TrimPat == Pat.Planks ? Pat.Boards : s.TrimPat);
 
-        Side(m, 0, W, D, _ => Door(m, s, s.Id is "veinworks" ? 1.9f : 1.35f, 2.25f, trim));
+        Side(m, 0, W, D, _ => Door(m, s, HomeDoorW(s), HomeDoorH, trim, open));
         Lantern(m, new(1.3f, 2.5f, D * 0.5f + 0.42f), s.Light, 1.2f);
         RoofOn(m, s, form, w, d, tall, up, trim);
-        Signature(m, s, no, w, d, first, tall, up, trim, accent, form);
+        Signature(m, s, no, w, d, first, tall, up, trim, accent, form, open);
     }
 
     /// <summary>What a person would name the district by.</summary>
-    static void Signature(Mason m, Style s, int no, float w, float d, float first, float tall, Color up, Color trim, Color accent, Roof form)
+    static void Signature(Mason m, Style s, int no, float w, float d, float first, float tall, Color up, Color trim, Color accent, Roof form, bool open = false)
     {
         float z = d * 0.5f, x = w * 0.5f;
         switch (s.Id)
@@ -419,7 +423,7 @@ public static partial class BlockLook
                     m.Box(new(w + 0.5f, 0.5f, 0.7f), new(0f, tall - 0.4f, z + 0.25f), trim, Pat.Plain, 0.8f);
                     m.Frame(new(0f, 0f, z - 1.6f), Mathf.Pi * 0.5f, () => { m.Box(new(4.2f, 0.2f, w + 0.4f), new(0f, tall - 0.06f, 0f), trim); Pitched(m, 4f, w + 0.2f, tall, 2.3f, 0.35f, C(s.RoofCol), Pat.Tiles, up, Pat.Ashlar, trim, 5); });
                     m.Frame(new Transform3D(Basis.FromEuler(new(Mathf.Pi * 0.5f, 0f, 0f)), new(0f, tall + 0.95f, z + 0.4f)), () => { m.Drum(0.72f, 0.72f, 0.12f, Vector3.Zero, trim, Pat.Plain, 14); m.Drum(0.5f, 0.42f, 0.2f, Vector3.Zero, accent, Pat.Plain, 14); });
-                    for (int i = 0; i < 3; i++) m.Box(new(4.4f - i * 0.5f, 0.17f, 1.3f - i * 0.4f), new(0f, 0.25f + i * 0.13f, z + 0.65f - i * 0.2f), trim.Darkened(0.1f), Pat.Plain, 0.8f);
+                    if (!open) for (int i = 0; i < 3; i++) m.Box(new(4.4f - i * 0.5f, 0.17f, 1.3f - i * 0.4f), new(0f, 0.25f + i * 0.13f, z + 0.65f - i * 0.2f), trim.Darkened(0.1f), Pat.Plain, 0.8f);
                     break;
                 }
             case "crown_terraces":

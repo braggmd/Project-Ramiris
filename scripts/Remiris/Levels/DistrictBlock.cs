@@ -32,6 +32,7 @@ public partial class DistrictBlock : Node3D
     public sealed class PlotNode
     {
         public CityWorks.Plot Def;
+        public Home Home;   // 12/31: a standing house has a room in it (DistrictBlockHomes.cs)
         public Node3D Holder, House;
         public Breakable Root;
         public OmniLight3D Window;
@@ -54,7 +55,7 @@ public partial class DistrictBlock : Node3D
         public CityWorks.Neighbour Def;
         public Node3D Body;
         public SliceKit.Spot Spot;
-        public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
+        public readonly Queue<Vector3> Way = new(); public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
         public float Pause; public int Stop; public bool Placed, Said;
         public bool Gathered;             // lost, but come to the lantern by themselves
         public string Where = "";         // lost, waiting, home, abed or away
@@ -171,7 +172,7 @@ public partial class DistrictBlock : Node3D
     void BuildPlot(PlotNode n, bool rising)
     {
         if (n.Holder != null) { n.Holder.QueueFree(); Rebuilds++; }
-        n.Root = null; n.Window = null; n.Open = n.Hold = -1f; n.Sunk = false;
+        n.Root = null; n.Window = null; n.Home = null; n.Open = n.Hold = -1f; n.Sunk = false;
         n.Shown = CityWorks.PlotNow(Data.Id, n.Def.Id);
         n.Who = CityWorks.PlotWho(Data.Id, n.Def.Id);
         n.Fitted = n.Who.Length > 0 && CityWorks.Fitted(Data.Id, n.Who);
@@ -207,9 +208,9 @@ public partial class DistrictBlock : Node3D
             return;
         }
         float tall = BlockLook.Tall(Style, seed);
-        n.House = House(h, tall);
+        n.Home = RaiseHome(n, tall);
         var house = new Mason(seed);
-        BlockLook.House(house, Style, seed, tall);
+        BlockLook.House(house, Style, seed, tall, open: true);
         var walls = house.Build(Turned(h, f));
         var yard = new Node3D { Name = "Look" }; h.AddChild(yard);
         if (n.Who.Length > 0) Belongings(yard, Data.Person(n.Who).Look, n.Fitted, front, f);
@@ -218,6 +219,7 @@ public partial class DistrictBlock : Node3D
         n.Window.Visible = false;
         if (rising)
         {   // the Restoration raises it out of the ground, its collision already where the walls will stand
+            n.Home.Leaf.Visible = false; GetTree().CreateTimer(2.8).Timeout += () => { if (IsInstanceValid(n.Home?.Leaf)) n.Home.Leaf.Visible = true; };
             walls.Scale = new Vector3(1f, 0.02f, 1f);
             walls.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out).TweenProperty(walls, "scale", Vector3.One, 2.8);
         }
@@ -449,8 +451,9 @@ public partial class DistrictBlock : Node3D
         var l = _lane = new Node3D { Name = "Lane" }; AddChild(l);
         var look = new Node3D { Name = "Look" }; l.AddChild(look);
         BuildGround();
-        foreach (float x in new[] { -7f * k, 7f * k }) foreach (float z in new[] { -side, side })
+        foreach (float at in new[] { -7f * k, 7f * k }) foreach (float z in new[] { -side, side })
             {
+                float x = Data.Plots.Any(p => p.Z * z > 0f && Mathf.Abs(p.X - at) < 1.8f) ? at - Mathf.Sign(at) * 2.6f : at;   // 12/31: never before somebody's door
                 if (Piece(look, s >= 2 ? "LU_lamp_post" : "DU_hes_dead_lamp", new Vector3(x, Ground, z), z < 0f ? 0f : Mathf.Pi) == null) Box(look, new Vector3(0.16f, 3.6f, 0.16f), new Vector3(x, 1.8f, z), Wood);
                 Solid(l, new Vector3(0.35f, 3.6f, 0.35f), new Vector3(x, 0f, z));
                 if (s < 2) continue;
@@ -644,6 +647,7 @@ public partial class DistrictBlock : Node3D
         else if (Data.Rule == "creep" && near && !Kit.BlocksHeld) CreepTick(d);
         foreach (var p in People) MovePerson(p, d, me);
         if (near) MoveWalkers(d);
+        HomesTick(d, me, near);
         Prompts(me, l, near);
     }
 
@@ -761,14 +765,16 @@ public partial class DistrictBlock : Node3D
         string plot = CityWorks.PlotFor(Data.Id, p.Def.Id), was = p.Where;
         bool day = CityClock.Hour is > Constants.BlockUpHour and < Constants.BlockBedHour;
         day |= DistrictPosts.Opened(p.Def.Id) && DistrictPosts.Of(p.Def.Id)?.Kind == "beat";   // 12/30: a beat is walked by night too
-        p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day ? "home" : "abed";
+        p.Where = !CityWorks.Found(Data.Id, p.Def.Id) ? Known(p.Def) ? "lost" : "away" : !CityWorks.Homed(Data.Id, p.Def.Id) && !CityWorks.Lodges(Data.Id, p.Def.Id) ? "waiting" : day || HomeOf(p) is { } mine && Kit.Level.Player is { } guest && Within(mine.Home, guest.GlobalPosition) ? "home" : "abed";   // nobody goes to bed on a guest
         if (p.Where is "home" or "abed" && plot.Length == 0) plot = CityWorks.LodgesAt(Data.Id, p.Def.Id);
         bool there = p.Where == "lost" && CityWorks.Here(Data.Id, p.Def.Id) && (p.Gathered || !p.Placed || Kit.Level.Player is not { } me || me.GlobalPosition.DistanceTo(p.Lost) > Constants.BlockWordLeave);
         if (p.Where == was && p.Placed && p.Gathered == there) return;
         p.Gathered = there;
         p.Placed = true; p.Pause = _rng.RandfRange(1f, 4f); p.Stop = 0;
         if (p.Where == "waiting") p.Pos = p.Goal = Waiting(p);
+        else if (p.Where is "home" or "abed" && HomeOf(p) is { } own && (was == "abed" || Evening && !OnNightBeat(p))) p.Pos = p.Goal = SeatOf(own);   // up from bed, or in for the evening
         else if (p.Where is "home" or "abed") p.Pos = p.Goal = DoorOf(plot);
+        p.Way.Clear();
         p.Spot.At = p.Where == "lost" ? LostAt(p) : ToGlobal(p.Pos);
     }
 
@@ -781,6 +787,7 @@ public partial class DistrictBlock : Node3D
         var mine = Data.PlotOf(CityWorks.PlotFor(Data.Id, p.Def.Id)) ?? Data.PlotOf(CityWorks.LodgesAt(Data.Id, p.Def.Id));
         if (mine == null) return p.Pos;
         p.Stop = (p.Stop + 1) % 4;
+        if (HomeOf(p) is { } house && !OnNightBeat(p) && (Evening || p.Stop == 0 && _rng.Randf() < Constants.HomeDayChance)) { p.Stop = 0; return SeatOf(house); }   // 12/31: in for the evening, and for a while by day
         if (DistrictPosts.Opened(p.Def.Id) && Plots.FirstOrDefault(n => n.Who == p.Def.Id) is { Post: not null } own)
         {   // 12/30: most of the day goes to their work
             float end = Data.Length * 0.5f - 3f;
@@ -830,7 +837,8 @@ public partial class DistrictBlock : Node3D
                 p.Pos = next; walking = true;
                 p.Body.Rotation = new Vector3(0f, Mathf.LerpAngle(p.Body.Rotation.Y, Mathf.Atan2(way.X, way.Z), Mathf.Min(1f, d * 6f)), 0f);
             }
-            else if ((p.Pause -= d) <= 0f) { p.Pause = _rng.RandfRange(Constants.BlockPauseMin, Constants.BlockPauseMax); p.Goal = NextStop(p); }
+            else if (p.Way.Count > 0) { p.Goal = p.Way.Dequeue(); walking = true; }
+            else if ((p.Pause -= d) <= 0f) { p.Pause = _rng.RandfRange(Constants.BlockPauseMin, Constants.BlockPauseMax); Send(p, NextStop(p)); }
             p.Spot.At = ToGlobal(p.Pos);
         }
         p.Body.GlobalPosition = at;
@@ -878,7 +886,7 @@ public partial class DistrictBlock : Node3D
         Person who = null; PlotNode plot = null; float best = Constants.BlockUseReach;
         foreach (var p in People)
             if (p.Where is "lost" or "waiting" or "home" && Flat(p.Spot.At, me) is var r && r < best) { best = r; who = p; }
-        foreach (var n in Plots)
+        if (HomeAt(me) == null) foreach (var n in Plots)
             if (Flat(ToGlobal(n.At), me) is var r && r < best + (n.Hold > 0f ? Constants.BlockVigilReach : n.Shown == CityWorks.PlotState.Dead ? 1.5f : 0f)) { best = r; plot = n; who = null; }
         return (who, plot);
     }
@@ -889,6 +897,7 @@ public partial class DistrictBlock : Node3D
         Prompt = "";
         if (Kit.BlocksHeld) return;
         if (!near && !People.Any(p => p.Where == "lost" && Flat(LostAt(p), me) < Constants.BlockUseReach)) return;
+        if (TableNear(me) is { } table && TablePrompt(table) is { Length: > 0 } eat) { Prompt = eat; if (Kit.Level.Player is { } g && IsInstanceValid(g) && !g.CutsceneLock && !g.InCombat) g.Hud?.SetRingPrompt(Prompt); return; }
         var (who, plot) = Target(me);
         string use = Keys.Bracket(InputActions.Use);
         Prompt = who != null ? $"{use}  {who.Def.Name}, {who.Def.Trade}" : plot == null ? ""
@@ -900,6 +909,7 @@ public partial class DistrictBlock : Node3D
     /// <summary>Use near a neighbour (their short line) or a clean plot (its page). False when there is nothing here.</summary>
     public bool Use(Vector3 me)
     {
+        if (TableNear(me) is { } table && Eat(table)) return true;
         var (who, plot) = Target(me);
         if (who != null)
         {

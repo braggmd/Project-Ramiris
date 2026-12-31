@@ -16,7 +16,7 @@ public sealed class StreetGrid
     public const float Cell = 1.5f;        // PROTOTYPE m
     public const int CellsPerFrame = 90;   // PROTOTYPE: cells read a frame (each is a box query and a ray)
     public const float Move = 26f;         // PROTOTYPE m: how far the player goes before a new square is read
-    const float Body = 1.0f, Step = 0.7f;
+    const float Body = 1.0f, Step = 0.7f, Indoors = 4.6f;   // PROTOTYPE
 
     public Vector3 Mid { get; private set; }
     public bool Ready => _now != null;
@@ -53,6 +53,8 @@ public sealed class StreetGrid
             q.Transform = new Transform3D(Basis.Identity, p with { Y = y + 0.95f });
             bool block = false;
             foreach (var o in space.IntersectShape(q, 6)) if (Fixed(o["collider"].AsGodotObject())) { block = true; break; }
+            // 12/31: somebody's room is no street: a floor with a ceiling low over it is left to whoever lives there
+            if (!block && space.IntersectRay(PhysicsRayQueryParameters3D.Create(p with { Y = y + 1f }, p with { Y = y + Indoors })) is { Count: > 0 } over && Fixed(over["collider"].AsGodotObject())) block = true;
             _next.Y[_at] = y; _next.Free[_at] = !block;
         }
         if (_at < Side * Side) return;

@@ -257,6 +257,8 @@ public partial class CoreLoopTest
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
+        if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
+        if (TagOn("homes")) await HomeTests();   // 12/31: the homes on the rebuilt blocks can be walked into
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
         if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects
         if (TagOn("posts")) await DistrictPostsTests();   // 12/30: rebuilt districts at work

@@ -137,7 +137,7 @@ public partial class ClimateDress : Node3D
                 am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat is StandardMaterial3D sm && ToonKit.Convertible(sm) ? ToonKit.From(sm) : mat);
             }
             root.Free();
-            if (am.GetSurfaceCount() > 0) outMesh = am;
+            if (am.GetSurfaceCount() > 0) outMesh = am.GetSurfaceCount() > 1 ? Remiris.World.WorldBatcher.Compact(am) : am;
         }
         Meshes[id] = outMesh;
         return outMesh;

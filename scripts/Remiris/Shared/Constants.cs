@@ -2165,6 +2165,11 @@ public static class Constants
     public const float BlockWalkSpeed = 1.25f;          // PROTOTYPE m/s: a neighbour's walk
     public const float BlockPauseMin = 5f, BlockPauseMax = 14f;   // PROTOTYPE s: how long a neighbour stays at each stop
     public const float BlockUpHour = 6.5f, BlockBedHour = 20.5f;  // PROTOTYPE hour: neighbours are out between these
+    // 12/31 homes on the rebuilt blocks can be entered
+    public const float HomeDoorReach = 3f, HomeDoorPerson = 1.7f, HomeDoorSeconds = 0.55f;  // PROTOTYPE m, m, s: how near opens a door, and how long it swings
+    public const float HomeEveningHour = 18.75f, HomeMorningHour = 7.5f, HomeDayChance = 0.4f;  // PROTOTYPE hour, hour, chance: when people are in their own room
+    public const float HomeTableReach = 2.1f;           // PROTOTYPE m
+    public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5
     public const int PostCost = 100, PostCostHelped = 60;   // PROTOTYPE marks to open a post / once another district runs whole

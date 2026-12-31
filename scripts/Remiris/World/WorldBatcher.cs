@@ -475,6 +475,28 @@ void fragment() {
         return one;
     }
 
+    /// <summary>12/31: the same mesh with every plain toon colour on one palette surface, for something drawn many times over (the
+    /// woods and wayside plants: a tree of four colours was four draws in every cell of the map).</summary>
+    public static ArrayMesh Compact(Mesh mesh)
+    {
+        var groups = new Dictionary<string, (Acc acc, Material mat)>(); var pals = new List<BodyMerge.ToonPalette>();
+        for (int i = 0; i < mesh.GetSurfaceCount(); i++)
+        {
+            var own = mesh.SurfaceGetMaterial(i); string key = "own|" + i; var mat = own; int slot = -1;
+            if (own != null && BodyMerge.ToonPalette.Fits(own))
+            {
+                var sm = (ShaderMaterial)own; int at = pals.FindIndex(t => t.SlotIndex(sm) >= 0); if (at < 0) at = pals.FindIndex(t => !t.Full);
+                if (at < 0) { pals.Add(new BodyMerge.ToonPalette()); at = pals.Count - 1; }
+                slot = pals[at].SlotOf(sm); key = "toonpal|" + at; mat = pals[at].Mat;
+            }
+            if (!groups.TryGetValue(key, out var g)) groups[key] = g = (new Acc(), mat);
+            g.acc.Append(mesh, i, Transform3D.Identity, null, Mathf.Max(slot, 0), slot >= 0, 0);
+        }
+        Acc.Cache.Clear(); foreach (var t in pals) t.Finish();
+        var am = new ArrayMesh(); foreach (var (acc, mat) in groups.Values) { acc.Commit(am); if (mat != null) am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
+        return am;
+    }
+
     /// <summary>12/16 (world home): one merged surface built in plain arrays. The SurfaceTool took one engine call per
     /// vertex attribute and then re-indexed the lot: the open world's 7.5 million vertices took 6 s. The source surfaces'
     /// own indices are kept (offset), and a channel only some sources carry is filled with a neutral value for the rest.</summary>
