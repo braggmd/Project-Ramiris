@@ -2225,7 +2225,6 @@ public partial class Campaign : Node3D
     async Task Fight(int g, string objective, System.Func<EnemyAI[]> spawn)
     {
         FightObjective = objective;
-        _skip = false;   // 12/31: a skip left over from the walk here is not a skip of the fight (bot runs lost whole fights to it)
         var start = _kid.GlobalPosition;
         while (Alive(g))
         {
@@ -2250,7 +2249,7 @@ public partial class Campaign : Node3D
 
     async Task Survive(int g, float seconds, string objective, System.Func<int, EnemyAI> spawnOne)
     {
-        _skip = false;
+        FightObjective = objective;
         var start = _kid.GlobalPosition;
         while (Alive(g))
         {
@@ -2322,7 +2321,7 @@ public partial class Campaign : Node3D
             }
             if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines
             Fighting = true; _died = false;
-            bool spareOffered = false; _skip = false;
+            bool spareOffered = false;
             FightBeat(HuntOf(id), "arena");
             while (Alive(g) && !_died && IsInstanceValid(boss) && !boss.Health.IsDead)
             {
@@ -2737,11 +2736,13 @@ public partial class Campaign : Node3D
         else Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);
     }
 
-    void ClearEnemies()
+    internal void ClearEnemies()
     {
         Bosses.Clear();
         foreach (var e in Enemies) if (IsInstanceValid(e)) e.QueueFree();
         Enemies.Clear();
+        // 12/31: the foes a boss calls up go with the fight too (a priest's Hulk stayed on through every defeat, and the next try met two)
+        if (IsInsideTree()) foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>()) if (e.Tag == "summoned" && !e.IsQueuedForDeletion()) e.QueueFree();
         if (YardKnight != null && IsInstanceValid(YardKnight)) YardKnight.QueueFree();   // a yard cut short leaves no sparring knight behind
     }
 

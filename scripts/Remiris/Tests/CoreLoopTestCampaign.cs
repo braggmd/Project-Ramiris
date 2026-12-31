@@ -73,6 +73,14 @@ public partial class CoreLoopTest
         Check(c.StoryScenesPlayed >= 8 && StoryFlags.Has("scene.a1_awaken") && StoryFlags.Has("scene.a1_choke2_moment") && StoryFlags.Has("scene.a2_choke3_moment") && Dialogue.Ids().Count() >= 60,
             "campaign plays the story thread's written scenes at their beats in Acts 1 and 2 (time skip, Awakening, after Pyre, the Second Cascade, the Ice Dungeon, the Assault)",
             $"scenes played={c.StoryScenesPlayed} last={c.LastStoryScene} files={Dialogue.Ids().Count()} household={Campaign.HouseholdKey()}", "campaign");
+        {   // 12/31: a defeat clears the foes a boss called up too (the Mender's Hulk used to stay for the next try)
+            var called = Remiris.AI.EnemyAI.Spawn(P.GetParent(), "thrall", P.GlobalPosition + new Vector3(6f, 0f, 0f), 0f, tag: "summoned");
+            var bystander = Remiris.AI.EnemyAI.Spawn(P.GetParent(), "thrall", P.GlobalPosition + new Vector3(-6f, 0f, 0f), 0f);
+            c.ClearEnemies(); await Frames(2);
+            Check(!IsInstanceValid(called) && IsInstanceValid(bystander), "campaign clearing a fight takes the foes its boss called up with it, and nobody else",
+                $"called={IsInstanceValid(called)} bystander={IsInstanceValid(bystander)}", "campaign");
+            if (IsInstanceValid(bystander)) bystander.QueueFree();
+        }
         var save = SaveSystem.Read(SaveSystem.Checkpoint);
         bool saved = save != null && save.Phase == "campaign" && save.Checkpoint == "end";
         Check(saved, "campaign autosaves at each chapter start so Continue resumes at that chapter",

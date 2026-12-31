@@ -108,7 +108,7 @@ public sealed partial class FightBot
     }
     public void ReleaseAll() { foreach (var a in _held.ToList()) Hold(a, false); }
 
-    static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible;
+    static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible && !e.IsQueuedForDeletion();
     static bool Hostile(EnemyAI e) => Factions.Of(e) is not (WorldSide.Townsfolk or WorldSide.Wild) || e.Target?.Body is PlayerController && !e.Blind;   // (a watch guard with nothing against the player is no foe)
 
     /// <summary>A boss stays the fight wherever it stands (the bot walks off to a brazier and back).</summary>
@@ -134,7 +134,7 @@ public sealed partial class FightBot
         .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && !BehindWall(e, p) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
-    string _questNoted = "";
+    string _questNoted = "", _fightNamed = "";
     static bool HuntsFirst => OS.GetCmdlineUserArgs().Contains("--fight-bot-hunts");
     public void Tick(SceneTree tree, float dt)
     {
@@ -216,6 +216,8 @@ public sealed partial class FightBot
             _walker?.Release(); _rejoin = true;   // the walk lets go of the buttons before the fight takes them
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
             if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"teaching before fight {Fights}: stage {Remiris.Story.KitTeaching.Stage} ({Remiris.Story.KitTeaching.StageNames[Remiris.Story.KitTeaching.Stage]}), fight cards shown={Remiris.Story.CombatPrompts.Shown}, last={Remiris.Story.CombatPrompts.LastId}, kept back so far={Remiris.Story.KitTeaching.Held} ({Remiris.Story.KitTeaching.LastHeld}) clock={Remiris.Story.KitTeaching.Clock:0}s seen={string.Join(",", Remiris.Core.StoryFlags.All.Where(f => f.StartsWith("prompt.")).Select(f => f[7..]))}"); Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
+            // 12/31: fights that run into each other are one to the count; say when the next one takes over (the Second Cascade was hidden inside a road fight)
+            if (c.Fighting && c.FightObjective != _fightNamed) { _fightNamed = c.FightObjective; if (_fightT > 0f) Note($"  still fighting, now: {_fightNamed}"); }
             _fightT += dt; FightSeconds += dt;
             if (UntilFlag.Length > 0 && DuelSaved.Length == 0 && _fightT > 2f && !Remiris.Systems.QuestCampaign.Current.StartsWith("q_lab_") && foes.Select(Named).FirstOrDefault(n => n != null) is { } duel)
             {   // save mid-duel, then load it: the save is the moment before the fight, and the duel comes round again
