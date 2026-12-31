@@ -1509,9 +1509,18 @@ public static class Constants
     public const float ChamberWaterPer = 0.24f, ChamberRise = 0.06f, ChamberDrain = 0.12f;                   // PROTOTYPE m of water for each open vent, m/s up and down
     public const float ChamberDoorWater = 0.3f, ChamberWade = 0.45f, ChamberWadeSpeed = 0.72f, ChamberIsleHigh = 0.95f;   // PROTOTYPE m the door still folds in, m that slows a walker, x pace, m of the dry island
     public const int ChamberHunterCap = 3;                                                                    // PROTOTYPE pack hunters up at once
-    public const float ChamberHunterEvery = 6f, ChamberHunterBlow = 0.5f, ChamberHunterHealth = 0.7f;         // PROTOTYPE s between hunters, from all the open vents in turn; x blow; x health
+    public const float ChamberHunterEvery = 6f, ChamberHunterBlow = 0.5f, ChamberHunterHealth = 0.7f;         // PROTOTYPE s between hunters, from all the open vents in turn; x blow; x health; health a read line gives back
     public const float ChamberWardenAfter = 7f, ChamberWardenBlow = 0.7f, ChamberWardenHealth = 1f;         // PROTOTYPE s from the third vent shut to the Warden
     public const float ChamberBurstReach = 4f, ChamberBurstHurt = 160f, ChamberBurstSelf = 22f;               // PROTOTYPE m and damage of a vent given its opposite
+    // ---- 12/30: the vault stair and its three vaults (Levels/VaultStair.cs, VaultStairRooms.cs). PROTOTYPE
+    public const int VaultPack = 3, VaultFlock = 6, VaultHerons = 2, VaultJaws = 2;     // hunters in each cell; Skirlers in the Veil; Stiltwings and Brinejaws in the Mire
+    public const float VaultPackWake = 5f, VaultPackBlow = 0.6f, VaultPackHealth = 0.8f, VaultHeal = 40f; // s from the key to the cell waking; x blow; x health
+    public const float VeilBrush = 1.0f, VeilCallSeconds = 7f, VeilNear = 2.6f, VeilRouse = 5f;   // m to brush a curtain; s the flock stays at one; m it notices somebody; s it stays angry when hit
+    public const float VeilPeck = 7f, VeilBlow = 0.6f, VeilWardenBlow = 0.7f, VeilWardenHealth = 0.9f;   // a second of one Skirler on whoever the curtain caught; x blows; x health
+    public const float SunLap = 34f, SunRing = 6.8f, SunSpot = 2.2f, SunRead = 1.1f, SunReadReach = 4.4f;   // s for the light to go round; m ring and spot; s of light on a stone; m from which it can be read
+    public const float SunBurnPlayer = 9f, SunBurnFoe = 55f, SunDaze = 2.2f, SunMirrorRest = 2.5f, SunHulkBlow = 0.6f, SunHulkHealth = 0.75f, SunWake = 3f;   // a second in the light; s a Hulk is dazed; s the mirror rests; m a Hulk wakes at
+    public const float MireDeep = 0.34f, MireWade = 0.8f, MireLoud = 1.4f, MireForget = 0.9f, MireStill = 1.5f, MireRead = 1.8f;   // m of water; x pace; m/s that a Brinejaw hears; s of quiet it forgets after; s a Stiltwing needs; s to read a stone by foot
+    public const float MireSplash = 4f, MireStab = 45f, MireBlow = 0.6f, MireHealth = 0.8f;   // s a splash is heard for; a second of a Stiltwing on a Brinejaw that lies still
     // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once
     public const float SpineCartHits = 100f, SpineCartEvery = 14f, SpineCartPace = 1.9f;   // PROTOTYPE a cart's strength, s between carts, m/s
