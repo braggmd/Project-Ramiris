@@ -112,7 +112,7 @@ public static class StoryDraft
         ["3.priest.saur"] = new("Mathilde Saur", "Mathilde Saur keeps the lamp accounts for the Crown terraces. One street goes dark each night, by her hand."),
         ["3.priest.ruhl"] = new("Konstantin Ruhl", "Konstantin Ruhl reads stolen Grammar aloud on the Processional and writes down what answers."),
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
-        ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells."),
+        ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells. The called ones stop where they stand."),
         ["3.priest_spared"] = new("Priest Gone", "You let the priest go. The Archon will find a use for that one."),
         ["companion.returned"] = new("The Oath Holds", "The light folds itself into a shape you know. Kaelin opens her eyes mid-breath, as if she had only blinked. \"You came,\" she says. Behind you the white stone she left is already dust."),
         ["folk.marn_paid"] = new("Old Marn", "You set the coins on her board. She counts them twice and pushes one back. \"For coming when you said.\""),

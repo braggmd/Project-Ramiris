@@ -70,6 +70,17 @@ public partial class CoreLoopTest
             Check(trail, "campaign a priest hunt on the Open Board walks its lead, trail, first face and stand (journal steps marked in play) and the priest speaks before the fight",
                 $"walked={c.HuntTrailsWalked} faces={c.HuntFirstFaces} step={WorldState.Get(Campaign.HuntStepKey("kessel"))} pre={StoryFlags.Has("scene.bs_hunt_shepherd_pre")}", "campaign");
         }
+        {   // 12/31: a priest who breaks off lets go of the called ones; a Warden keeps its mind and fights on
+            var here = GetTree().CurrentScene; var o = new Vector3(0f, 900f, 0f);
+            Remiris.AI.EnemyAI S(string k, float x) => Remiris.AI.EnemyAI.Spawn(here, k, o + new Vector3(x, 0f, 0f), 0f, tag: "letgo");
+            var priest = S("cultist", 0f); var binder = S("binder", 4f); var thrall = S("thrall", 8f); var cult = S("cultist", 12f); var warden = S("thrall_warden", 16f); var far = S("thrall", 90f);
+            await Frames(2);
+            var judge = IsInstanceValid(c) ? c : null; int n = judge?.LetGo(priest) ?? -1;
+            Check(n == 3 && binder.ForcedStunLeft > 5f && thrall.ForcedStunLeft > 5f && Remiris.AI.Morale.Of(cult).Fleeing && warden.ForcedStunLeft <= 0f && !Remiris.AI.Morale.Of(warden).Fleeing && priest.ForcedStunLeft <= 0f && far.ForcedStunLeft <= 0f,
+                "campaign a priest who breaks off lets go of the called ones: thralls and Binders stop, cultists run, a Warden fights on", $"n={n} binder={binder.ForcedStunLeft:0.0} thrall={thrall.ForcedStunLeft:0.0} cultist runs={Remiris.AI.Morale.Of(cult).Fleeing} warden={warden.ForcedStunLeft:0.0} far={far.ForcedStunLeft:0.0}", "campaign");
+            foreach (var e in new[] { priest, binder, thrall, cult, warden, far }) e.QueueFree();
+            await Frames(2);
+        }
         Check(c.StoryScenesPlayed >= 8 && StoryFlags.Has("scene.a1_awaken") && StoryFlags.Has("scene.a1_choke2_moment") && StoryFlags.Has("scene.a2_choke3_moment") && Dialogue.Ids().Count() >= 60,
             "campaign plays the story thread's written scenes at their beats in Acts 1 and 2 (time skip, Awakening, after Pyre, the Second Cascade, the Ice Dungeon, the Assault)",
             $"scenes played={c.StoryScenesPlayed} last={c.LastStoryScene} files={Dialogue.Ids().Count()} household={Campaign.HouseholdKey()}", "campaign");
