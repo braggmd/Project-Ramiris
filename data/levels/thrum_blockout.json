@@ -208,9 +208,9 @@
      "body": "thrall_pack",
      "tier": 1,
      "pos": [
-      -112,
+      -94,
       0,
-      -7
+      -112
      ],
      "behaviour": "patrol"
     },
@@ -219,9 +219,9 @@
      "body": "thrall_pack",
      "tier": 1,
      "pos": [
-      -118,
+      -173,
       0,
-      7
+      -88
      ],
      "behaviour": "patrol"
     }
@@ -397,9 +397,9 @@
      "body": "thrall_pack",
      "tier": 1,
      "pos": [
-      168,
+      185,
       0,
-      -7
+      100
      ],
      "behaviour": "patrol"
     },
@@ -408,9 +408,9 @@
      "body": "thrall_pack",
      "tier": 1,
      "pos": [
-      176,
+      184,
       0,
-      7
+      102
      ],
      "behaviour": "patrol"
     }

@@ -93,7 +93,7 @@ public partial class ElementView : Node3D
             foreach (var p in new[] { foot - side, tip, foot + side, foot + side, tip, foot - side }) { v.Add(p); n.Add(up); }
         }
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max); arr[(int)Mesh.ArrayType.Vertex] = v.ToArray(); arr[(int)Mesh.ArrayType.Normal] = n.ToArray();
-        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); return mesh;
+        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr); return mesh;
     }
 
     public override void _Ready()

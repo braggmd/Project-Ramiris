@@ -131,7 +131,7 @@ public partial class Campaign : Node3D
         _gen++;
         LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
-        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill();
+        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -341,6 +341,7 @@ public partial class Campaign : Node3D
         [VaultTalk] = ((c, g) => c.VaultsOpen(g), (c, g) => c.VaultsRun(g)),   // 12/30: the three vaults (CampaignVaults.cs)
         [MonasteryTalk] = (null, (c, g) => c.MonasteryNight(g)),   // 12/31: the night at Saiya's monastery, if the player went at once (CampaignMonastery.cs)
         [DrillTalk] = ((c, g) => c.DrillOpens(g), (c, g) => c.DrillRun(g)),   // 12/31: the drill yard on the Crown Terraces (CampaignDrill.cs)
+        [WadeTalk] = ((c, g) => c.CausewayRun(g), null),   // 12/31: the causeway across the Old Castle's pond (CampaignCauseway.cs)
         [SpineTalk] = ((c, g) => c.SpineOpens(g), (c, g) => c.SpineHold(g)),   // 12/30: the road below the gate (CampaignSpine.cs)
         ["a3_scout_groves"] = (null, (c, g) => c.ScoutFight(g)),   // read-through 12/10: the scouts on the roads to Kaelin and Lirael (pacing fix P1)
         ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
@@ -630,7 +631,7 @@ public partial class Campaign : Node3D
         }
         if (QuestRunDone && !PyreExitPlayed && !Sliced(RunRoute)) await SliceEnd(g);   // (the ring slice ends on the oath, wherever it was started)
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
-        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, StoryFlags.Has("quest.main_sc_3_11.done") ? "slice.end_drill" : StoryFlags.Has("quest.main_sc_3_05.done") ? "slice.end_monastery" : StoryFlags.Has("quest.main_sc_3_02.done") ? "slice.end_vaults" : StoryFlags.Has("scene." + SpineTalk) ? "slice.end_spine" : StoryFlags.Has("scene.a2_who_you_house") ? "slice.end_cold" : "slice.end_market"); Autosave(); Finished = true; }
+        else if (QuestRunDone && RunRoute == SliceNextRoute) { await Card(g, StoryFlags.Has("quest.main_sc_3_12.done") ? "slice.end_causeway" : StoryFlags.Has("quest.main_sc_3_11.done") ? "slice.end_drill" : StoryFlags.Has("quest.main_sc_3_05.done") ? "slice.end_monastery" : StoryFlags.Has("quest.main_sc_3_02.done") ? "slice.end_vaults" : StoryFlags.Has("scene." + SpineTalk) ? "slice.end_spine" : StoryFlags.Has("scene.a2_who_you_house") ? "slice.end_cold" : "slice.end_market"); Autosave(); Finished = true; }
         else if (QuestRunDone && RunRoute == SliceRingRoute) { await Card(g, StoryFlags.Has("veiled_flame.sworn") ? "slice.end_sworn" : "slice.end_walked"); Autosave(); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }

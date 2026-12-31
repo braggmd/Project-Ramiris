@@ -89,7 +89,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--slice-bot=") ? a["--slice-bot=".Length..] : "", Walks = true, UntilFlag = UntilFinished, TimeLimit = Constants.SliceBotTimeLimit };
                 Campaign.ReadBotWants();
                 Campaign.QuestRoute = OS.GetCmdlineUserArgs().Contains("--slice-next") ? Campaign.SliceNextRoute : Campaign.SliceRingRoute;
-                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--volt-sites=")) Active.VoltSites = b["--volt-sites=".Length..].Split(',', System.StringSplitOptions.RemoveEmptyEntries); else if (b.StartsWith("--chamber-way=")) Active.ChamberWay = b["--chamber-way=".Length..]; else if (b.StartsWith("--mon-way=")) Active.MonWay = b["--mon-way=".Length..]; else if (b.StartsWith("--drill-way=")) Active.DrillWay = b["--drill-way=".Length..]; else if (b.StartsWith("--vault-way=")) Active.VaultWay = b["--vault-way=".Length..]; else if (b.StartsWith("--spine-way=")) Active.SpineWay = b["--spine-way=".Length..]; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b == "--slice-lane") Active.Lane = true; else if (b == "--slice-direct") Active.Direct = true; else if (b == "--slice-duels") Active.DuelsOn = true; else if (b == "--slice-patient") Active.Patient = true; else if (b == "--slice-morning") Active.Morning = true; else if (b.StartsWith("--volt-sites=")) Active.VoltSites = b["--volt-sites=".Length..].Split(',', System.StringSplitOptions.RemoveEmptyEntries); else if (b.StartsWith("--chamber-way=")) Active.ChamberWay = b["--chamber-way=".Length..]; else if (b.StartsWith("--mon-way=")) Active.MonWay = b["--mon-way=".Length..]; else if (b.StartsWith("--cause-way=")) Active.CauseWay = b["--cause-way=".Length..]; else if (b.StartsWith("--drill-way=")) Active.DrillWay = b["--drill-way=".Length..]; else if (b.StartsWith("--vault-way=")) Active.VaultWay = b["--vault-way=".Length..]; else if (b.StartsWith("--spine-way=")) Active.SpineWay = b["--spine-way=".Length..]; else if (b.StartsWith("--slice-ways=")) Active.Ways.AddRange(b["--slice-ways=".Length..].Split(','));
             }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
@@ -209,7 +209,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
-        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
+        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;

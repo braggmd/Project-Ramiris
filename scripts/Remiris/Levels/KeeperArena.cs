@@ -222,7 +222,7 @@ public partial class KeeperArena : SiteKit
     /// <summary>12/31: after two defeats the fight helps (boss data "assist"): bells stay open longer and the beat ring shows.</summary>
     public bool BellHelp;
     public bool KaelinHums;   // the game thread sets it when Kaelin is in the party
-    readonly List<CsgBox3D> _bells = new();
+    readonly List<CsgBox3D> _bells = new(); public IReadOnlyList<CsgBox3D> Bells => _bells;
     int _leaning = -1;
     /// <summary>The bell about to ring leans back over the half beat before it swings (story: ic_bell_next).</summary>
     public event Action<int> Lean;
