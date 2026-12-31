@@ -21,6 +21,8 @@ public partial class RoadLight : Node3D
         ["deep_warren"] = new("#0A0705", "#0A0705", "#A0948E", 0.5f, "#120D0A", 0.012f, "#000000", 0f, -60f, 0f),   // no sky: a little warm light in the earth itself (Levels/DrawKitPlace sets it room by room)
         ["azure_shallows"] = new("#33585E", "#D9AE7C", "#8FA0A0", 0.72f, "#B9A68C", 0.0045f, "#FFB678", 1.2f, -17f, 128f),   // 12/31: green sky, the sun low over the reefs
         ["ironroot"] = new("#1E2A22", "#58614A", "#98A494", 0.8f, "#59664E", 0.0075f, "#FFD09A", 0.95f, -46f, 36f),   // under the wood: light comes down in shafts
+        ["porter_lane"] = new("#2A3260", "#B07A78", "#8088AC", 0.72f, "#6E6680", 0.006f, "#E0A890", 0.5f, -28f, -34f),   // 12/31: back lanes after the shops have shut
+        ["fifth_street"] = new("#2C3768", "#C48A70", "#8C90AC", 0.75f, "#8A7684", 0.005f, "#F0B088", 0.6f, -24f, -28f),   // the Lumen Ring at the end of the light
         ["archive"] = new("#1A1620", "#2A2224", "#A8927C", 0.62f, "#4A3C34", 0.004f, "#FFD0A0", 0.55f, -52f, -28f),   // indoors: the high windows and the lamps
     };
 

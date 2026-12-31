@@ -343,6 +343,35 @@ public static class StoryDraft
     public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
     public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
     public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
+    // 12/31: the chandlers' porter (Levels/PorterLane.cs)
+    public const string PorterGoal = "Follow the chandlers' porter home without being seen";
+    public const string PorterBegin = "The last shop on the chandlers' row is shutting. A porter comes out of the back with a crate, and you know that smell.";
+    public const string PorterLamp = "He rests the crate on his knee under the lamp. In a moment he'll look back. Get low behind something.";
+    public const string PorterHeard = "He heard that. He's turning round.";
+    public const string PorterFar = "He's getting away from you.";
+    public const string PorterSpotted = "He drops the crate and whistles. A door opens further up the lane.";
+    public const string PorterSecond = "Another door opens, and two more come out of that one.";
+    public const string PorterTaken = "He goes down before he can whistle. The crate has a yard's mark chalked on its lid, so you know where he was taking it. They'll be one short tonight.";
+    public const string PorterKnock = "He knocks twice, waits, and knocks once more. The gate opens and he goes in. A little later two men come out with an empty handcart, going back for the rest. That's two fewer inside.";
+    public const string PorterBeaten = "The crate has a yard's mark chalked on its lid. You'd have found it sooner or later. But somebody will have heard that whistle.";
+    public const string PorterLost = "The lane is empty. You go from gate to gate until one of them smells right, and it takes you half the night.";
+    // 12/31: the cart on the fifth street (Levels/FifthCart.cs)
+    public const string CartGoal = "Stop the cart before it reaches the grate";
+    public const string CartBegin = "This is the fifth street on the list, and the cart is already rolling. Two carters pull it. Two men with hooks walk beside it and look behind them now and then.";
+    public const string CartBeginMore = "This is the fifth street on the list, and the cart is already rolling. They've missed their book. Three men with hooks walk beside it tonight.";
+    public const string CartBeginFew = "This is the fifth street on the list, and the cart is already rolling. Half its guard went to the Guard's own yard, because the book said so. One man with a hook is left.";
+    public const string CartPin = "Pull the wheel pin";
+    public const string CartPinOut = "The pin comes out in your hand. The wheel rolls on by itself, and the cart sits down in the road.";
+    public const string CartFire = "The crates catch. The same sweet smoke comes rolling off them, and nobody wants to be standing in it.";
+    public const string CartQuiet = "He goes down without a word. Somebody is going to miss him soon.";
+    public const string CartMissedHim = "Somebody looks round for him, and finds the street one man short.";
+    public const string CartCarter = "The shafts drop, and everybody looks round.";
+    public const string CartSeen = "They've seen you.";
+    public const string CartMore = "Two more come running up from the grate.";
+    public const string CartGoesBack = "One of the carters has gone back to the shafts. The cart is moving again.";
+    public const string CartGhost = "By the time they've found the wheel, you're two streets away with the pin in your pocket. That grate will stay shut.";
+    public const string CartWon = "The cart stands in the middle of the road with nobody left to pull it. That grate will stay shut.";
+    public const string CartReached = "The crates go down through the grate one after the other, and the men scatter. You know which street it was. That's all you have.";
     // 12/31: the causeway (Levels/Causeway.cs)
     public const string CauseGoal = "Get across the causeway to the ring tower", CauseSeek = "Look at the stone seat inside the gate";
     public const string CauseTurnOut = "Turn the wheel: empty the pond", CauseTurnIn = "Turn the wheel: fill the pond", CauseLook = "Look closer";

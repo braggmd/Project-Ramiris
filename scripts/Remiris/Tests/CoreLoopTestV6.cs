@@ -250,6 +250,7 @@ public partial class CoreLoopTest
         if (TagOn("vaults")) await VaultTests();   // 12/30: the vault stair
         if (TagOn("monastery")) await MonasteryTests();   // 12/31: the night at Saiya's monastery
         if (TagOn("causeway")) await CausewayTests();   // 12/31: the causeway in Wade's thread
+        if (TagOn("porter")) await PorterTests();   // 12/31: the chandlers' porter and the cart on the fifth street
         if (TagOn("drill")) await DrillTests();   // 12/31: the Guard's drill yard
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
         if (TagOn("roads")) await RoadTests();   // 12/30: the fights on the roads to the labyrinths, the archive's shelves

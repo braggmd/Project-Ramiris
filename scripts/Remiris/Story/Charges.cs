@@ -150,7 +150,7 @@ public partial class Charges : Node3D
         }
     }
 
-    static void Build(Node3D at, string kind, int seed)
+    internal static void Build(Node3D at, string kind, int seed)
     {
         var m = new Mason(seed); Color wood = new("#A87C52"), dark = new("#7C5A3A"), cloth = new("#C4B08A");
         void Cart(float z, string load)

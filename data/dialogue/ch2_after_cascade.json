@@ -11,6 +11,19 @@
       "alts": [
         {
           "need": [
+            "ch2.cart.stopped",
+            "ch2.carts.spoiled"
+          ],
+          "line": "By dawn four grates are shut again. The fifth never opened. In the Guard's own yard stands a cart of censers that nobody there will admit to ordering, and in the fifth street stands another with no wheel. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot."
+        },
+        {
+          "need": [
+            "ch2.cart.stopped"
+          ],
+          "line": "By dawn four grates are shut again. The fifth never opened, and people in that street are standing at their doors looking at a cart with no wheel. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot."
+        },
+        {
+          "need": [
             "ch2.carts.spoiled"
           ],
           "line": "By dawn the grates are shut again and the Lumen Ring smells of wet ash. In the Guard's own yard stands a cart of censers that nobody there will admit to ordering. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot."

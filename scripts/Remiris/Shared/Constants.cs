@@ -1496,6 +1496,15 @@ public static class Constants
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
 
+    // 12/31: the chandlers' porter and the cart on the fifth street (Levels/PorterLane.cs, FifthCart.cs), all PROTOTYPE
+    public const float StreetAfter = 2.5f;                                            // s to read how it ended
+    public const float PorterPace = 1.7f, PorterLook = 2.4f, PorterTell = 1.1f, PorterSight = 26f, PorterSpot = 0.7f, PorterEars = 0.8f;   // m/s; s he looks back, and s he stands with his back turned first; m he sees; s in plain sight; x the noise a player makes
+    public const float PorterLead = 27f, PorterLose = 5f, PorterKnock = 2.6f, PorterSecond = 3f;   // m ahead that is too far, and for how many s; s at the gate; s after the whistle to the second door
+    public const int CartHooks = 2;                                                   // hook-men by the page (one more if the book was taken, one fewer if it was spoiled)
+    public const float CartPace = 0.8f, CartPaceAlone = 0.65f, CartBack = 12f;        // m/s with both carters, with one; s of a fight before one goes back to it
+    public const float CartRound = 7f, CartLook = 2.4f, CartSight = 16f, CartSpot = 0.8f, CartMissed = 9f, CartMoreAfter = 4f;   // s of a hook-man's round and how long he looks back in it; m; s in plain sight; s before somebody misses a man, and from the alarm until two more come
+    public const float CartPinTime = 1.8f, CartCatch = 2.4f, CartBurn = 6f, CartSmoke = 4.2f, CartSmokeFoe = 0.11f, CartSmokePlayer = 7f;   // s at the pin; m a flame catches from; s of smoke, m, share of a foe's health a second, damage a second
+
     // 12/31: the causeway (Levels/Causeway.cs), all PROTOTYPE
     public const float CausePaviserHealth = 0.75f, CauseBlow = 0.65f, CauseWade = 2.8f, CauseBack = 0.45f, CauseHurt = 4f, CauseLose = 3f, CauseGape = 5f;   // x his health and his blows; m/s the Hulk wades; share of his health a blow from behind takes while he watches the road; s he looks for whoever struck him; s until he has lost a player he can't see; s his shield is down after the span breaks
     public const float CauseOrderFirst = 2f, CauseOrderReach = 13f, CauseTurnRest = 0.9f, CauseDrain = 0.3f, CauseFall = 0.25f, CauseShock = 30f;   // s to his first order; m a Hulk runs on one; s a turn of the wheel takes; ponds per s; share of its health the fall costs the Hulk; health Volt costs a player who stands in the water

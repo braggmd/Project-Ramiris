@@ -49,6 +49,7 @@ public static class StoryAwareness
     {
         Load();
         if (!WatchOn || d == null || _open.Contains(d.Id) || _open.Any(o => o.EndsWith('*') && d.Id.StartsWith(o[..^1]))) return false;
+        if (d.Id == "enc_1_08" && StoryFlags.Has(Campaign.PorterFlag + "spotted")) return false;   // 12/31: somebody heard the porter's whistle
         if (d.Win is not ("all_down" or "boss_down" or "reach")) return false;
         if (d.CaptainRole == "duel" && Encounters.CaptainPresent(d)) return false;
         // wild animals keep their own tempers, and the beasts' cue waves belong to an open fight
