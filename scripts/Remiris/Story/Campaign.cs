@@ -131,7 +131,7 @@ public partial class Campaign : Node3D
         _gen++;
         LeaveJob();
         if (RunRoute.Length > 0 && Remiris.Systems.QuestCampaign.Enabled) Remiris.Systems.QuestCampaign.Stop();   // 12/13: the quest driver this run started ends with it (left on, it kept moving QuestLog.Act for whatever came next)
-        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway(); ClosePlazaDoor();
+        CloseOathHall(); CloseSpine(); CloseChamber(); CloseVaults(); CloseMonastery(); CloseDrill(); CloseCauseway(); ClosePlazaDoor(); CloseSick(); CloseCastleYard(); CloseDGate(); CloseCoreRing(); CloseScaffold();
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
@@ -348,7 +348,9 @@ public partial class Campaign : Node3D
         ["a3_scout_groves"] = (null, (c, g) => c.ScoutFight(g)),   // read-through 12/10: the scouts on the roads to Kaelin and Lirael (pacing fix P1)
         ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
         ["a3_bell_push_post"] = ((c, g) => c.BellPush(g), null),   // the bell plaza stair held for three pushes before the Vow (pacing fix P2)
-        ["a4_counter_starts"] = (null, (c, g) => c.Act4Clock(g)),
+        [CastleTalk] = (null, async (c, g) => { await c.CastleMorning(g); if (c.Alive(g)) await c.Act4Clock(g); }),   // 12/31: the first bell, in the Old Castle's yard (CampaignCastleYard.cs)
+        [DGateTalk] = (null, (c, g) => c.DGateHold(g)),   // 12/31: the gate Aldric had nobody left for (CampaignDistrictGate.cs)
+        [SickTalk] = (null, (c, g) => c.SickNight(g)),   // 12/31: the infected street and Hessa's last duel (CampaignInfected.cs)
         [DoorTalk] = ((c, g) => c.SealFight(g), (c, g) => c.SealBreaks(g)),   // 12/31: the plaza door (CampaignPlazaDoor.cs)
         ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
         ["a5_cassius"] = ((c, g) => c.CassiusApproach(g), (c, g) => c.CassiusFight(g)),
@@ -2253,6 +2255,7 @@ public partial class Campaign : Node3D
     }
     public System.Collections.Generic.IReadOnlyList<string> FightBeatsPlayed => _fightBeats?.Played ?? new System.Collections.Generic.List<string>();
 
+    public static BossData PriestData(string id, bool allowSpare) { var d = FinaleData(id); if (d != null && !allowSpare) d.WithdrawAt = 0f; return d; }
     async Task PriestFight(int g, string id, Vector3 at, bool allowSpare)
     {
         WithdrawLeft = 0f;
@@ -2260,7 +2263,7 @@ public partial class Campaign : Node3D
         var start = _kid.GlobalPosition;
         // design audit 12/16 (job 9): the priest or Cassius fights on their own boss file (hunt_*, archon_cassius) through the
         // boss driver; the old renamed cultist stays only as the fallback when the file will not load
-        var data = FinaleData(id);
+        var data = PriestData(id, allowSpare);   // 12/31: whoever may not break off must not be shielded for it (they stood at a quarter for ever)
         float withdrawAt = data != null && data.WithdrawAt > 0f ? data.WithdrawAt : Constants.PriestWithdrawAt;
         while (Alive(g))
         {

@@ -72,6 +72,10 @@ public partial class CoreLoopTest
             "priests At a quarter health she withdraws: no more harm lands and the chase flag is set",
             $"w={mv.Withdrawn} told={told} flag={StoryFlags.Has("hunt.almoner.withdrew")} hp={hp:0}->{body.Health.Current:0}", "priests");
 
+        // ---- 12/31: in the gallery over the core nobody breaks off, so nobody is shielded for it
+        await Boss(Remiris.Story.Campaign.PriestData("varn", false)); body.Health.SetCurrent(body.Health.MaxHealth * 0.2f); await Frames(4); bool open = !mv.Withdrawn; body.Health.Damage(1e6f); await Frames(2);
+        Check(open && body.Health.IsDead && Remiris.Story.Campaign.PriestData("varn", true).WithdrawAt > 0f, "priests Where a priest may not break off, they can be brought down", $"open={open} hp={body.Health.Current:0}", "priests");
+
         // ---- Mender: sludge spray paints where the player stood; stitch mends, until his edge (Aqua) washes it away
         ElementWorld.Reset();
         await Boss(all[2]);

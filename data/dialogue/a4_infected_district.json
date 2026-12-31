@@ -56,17 +56,17 @@
     {
       "id": "cleanse",
       "who": "Narration",
-      "line": "It takes all night. By dawn the street is grey and quiet and alive."
+      "line": "You tell the houses to keep their doors shut. The drains are the place to begin."
     },
     {
       "id": "burn_after",
       "who": "Narration",
-      "line": "The last family is out when the first roof catches."
+      "line": "Pitch goes down along both gutters. The doors come first."
     },
     {
       "id": "burn_now",
       "who": "Narration",
-      "line": "It's quick. The infection stops at the firebreak. So does everything else."
+      "line": "You throw the torch yourself. Behind the shutters somebody starts to shout."
     }
   ]
 }

@@ -1507,6 +1507,35 @@ public static class Constants
     // 12/31: the glimpse of Wade on his seat (Levels/Causeway.cs), PROTOTYPE
     public const float GlimpseVeil = 8f, GlimpseSeconds = 6f, GlimpseHand = 3.2f, GlimpseSit = 0.4f;   // s to wait for the loading cover at most; s the shot lasts; s until he lets the hand sink; m the hips sink onto the stone
 
+    // 12/31: the Cult's scaffold (Levels/CultScaffold.cs), all PROTOTYPE
+    public const float ScafBlow = 0.85f, ScafWarden = 0.85f, ScafSee = 10f, ScafHeels = 7f, ScafDaze = 4f;            // x their blows; x the Warden's health; m a thrall sees on the floor; m from the door nobody awake may be; s dazed
+    public const float ScafFall = 0.5f, ScafCrush = 0.8f, ScafFallLead = 0.35f, ScafCrushLead = 0.5f, ScafSelfOn = 16f, ScafSelfUnder = 34f;   // share of health for whoever was on a deck and under it, and for a Warden; health it costs the player
+
+    // 12/31: the gallery over the core (Levels/CoreRing.cs), all PROTOTYPE
+    public const int CRingCrystals = 6;
+    public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 0.85f, CRingHulk = 0.85f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
+    public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.4f, CRingDaze = 5f, CRingSelf = 26f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
+
+    // 12/31: the district gates (Levels/DistrictGate.cs), all PROTOTYPE
+    public const float DGateFirst = 6f, DGateRest = 5f, DGateRun = 4.6f, DGateWalk = 2.2f, DGateWade = 0.45f, DGateInWay = 1.6f, DGateLeader = 5f;   // s to the first rush; s between; m/s of a beast and of whoever leads; x in the water; m in front of a beast that turns it; m at which a leader looks up
+    public const float DGateGap = 1.5f, DGateBite = 0.045f, DGateBiteLeader = 0.08f, DGateHome = 0.4f, DGateAgain = 0.5f, DGateBlow = 0.8f;             // s between blows at the gate; share of it a blow takes; what a fire that comes home takes; what it has at least on another try; x blows at the player
+    public const float DGateHurt = 0.7f, DGateHurtLeader = 0.4f, DGateDaze = 3.5f, DGateSelf = 24f;                 // share of health the ground takes from a beast, and from a leader; s dazed; health it costs the player who stands on it
+    public const float DGatePaviser = 0.65f, DGateRewind = 28f, DGateChoked = 12f, DGateShelf = 1.6f, DGateWind = 9f, DGateBurns = 7f;    // x the Paviser's health; s to wind the cable up; s the pass is choked; s between the noise and the snow; s the wind holds; s the grass burns
+
+    // 12/31: the first bell in the castle yard (Levels/CastleYard.cs), all PROTOTYPE
+    public const int YardKnights = 3;                                                  // to a standard
+    public const float YardFirst = 5f, YardWarn = 6f, YardRest = 3.5f, YardBossAfter = 8f;   // s before the first bell; s the fires sink before anything comes; s of quiet between rushes; s before the Warden
+    public const float YardPace = 4.6f, YardArm = 2.5f, YardSwing = 1.3f, YardCut = 9f, YardNear = 4f, YardDown = 7f;   // a knight's m/s, m, s between blows, health a blow; m from a way that a standard holds it; s on the ground
+    public const float YardBlow = 0.85f, YardWarden = 1.5f, YardTry = 6.5f, YardLook = 2.6f, YardBreak = 3.5f;   // x a foe's blow; x the Warden's health; s a hunter waits at a shut way before it goes round; s they look for the way out; s he needs to throw a standard down
+
+    // 12/31: the infected street (Levels/InfectedStreet.cs), all PROTOTYPE
+    public const int SickPerHouse = 2, SickLines = 2, SickSide = 2;                    // people in a house; lines at once; hunters beside each
+    public const float SickStagger = 9f, SickCall = 4f, SickRest = 3f, SickPace = 1.5f, SickPaceOut = 2.4f, SickRun = 5f;   // s the second line starts after the first; s he stands at a door; s before the next; m/s with people, without, and of people who run
+    public const float SickInWay = 3.2f, SickHear = 11f, SickSlide = 1.4f, SickIce = 25f, SickCastReach = 2.2f;             // m in front of him that stops him; m a cover is heard; s it takes; s ice holds a drain; m from the drain a cast may land
+    public const float SickFire = 7f, SickBurn = 0.7f, SickBurnLead = 0.35f;            // m/s down the street; share of a hunter's health, and of a Warden's
+    public const float SickBlow = 0.8f, SickWarden = 0.7f, SickHessa = 2.6f, SickHessaBlow = 0.9f, SickDuelNear = 8f, SickTalk = 3f, SickHornsUntil = 0.6f;   // x their blows; x a line's Warden's health; x hers; m to her before she speaks; s she speaks; share of her health at which she drops the horn, calls left or not
+    public const float SickLeapTime = 1.6f, SickLeapPace = 18f, SickLeapRest = 7f;     // s at most; m/s; s before she leaps again
+
     // 12/31: the plaza door (Levels/PlazaDoor.cs), all PROTOTYPE
     public const int DoorRows = 3, DoorCols = 4, DoorFlame = 2;                        // of the line; how many of the Flame hold the door whatever the player did
     public const float DoorFirst = 7f, DoorGapMin = 3.4f, DoorGapMax = 5.6f, DoorTell = 1f, DoorHeave = 0.9f;   // s to the first beat; s between beats; s the fist is up before one; s their weight is on the door
