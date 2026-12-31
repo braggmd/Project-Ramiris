@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using System.Linq;
 using Godot;
 using Remiris.Core;
 using Remiris.Field;
@@ -87,6 +88,8 @@ public partial class CoreLoopTest
         await Frames(6);
         bool jumped = P.Movement.JumpCount == jumpsBefore + 1;
         InputBindings.ResetToDefaults();
+        var keyless = InputBindings.Table.Where(a => !InputMap.HasAction(a.Action)).Select(a => a.Action).ToList();
+        Check(keyless.Count == 0, "resetting the controls leaves every action in the list with its key, the two code-made ones (Strike, style swap) too", $"gone after a reset: {string.Join(", ", keyless)}", "input");
         InputDevice.Reset();
         var rightBefore = c.SelectedFor(Hand.Right);
         InputDevice.NoteDisconnect();

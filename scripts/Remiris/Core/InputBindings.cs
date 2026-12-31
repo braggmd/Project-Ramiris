@@ -164,6 +164,7 @@ public static class InputBindings
     public static void ResetToDefaults()
     {
         InputMap.LoadFromProjectSettings();
+        Player.PlayerController.EnsureStyleActions();   // 12/31: these two aren't in project.godot, and a reset left them without a key until the next start
         PadMap.Apply();
         ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
     }
