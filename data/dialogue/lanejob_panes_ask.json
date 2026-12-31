@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_panes_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Osk Crale",
+   "line": "Boards are coming down all over the hill. I've cut more glass this month than in the last three years, and this one isn't on any order.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Osk Crale",
+   "line": "Brisa has a board over her back window. She's held coats in front of the best windows in the city, and at home she's got a plank. It's paid for. If she asks who by, you don't know. Keep it upright, and don't let anyone hit you.",
+   "options": [
+    {
+     "text": "I'll carry it upright.",
+     "goto": "y",
+     "set": [
+      "lanes.job.panes.yes"
+     ]
+    },
+    {
+     "text": "I'd drop it, Osk.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Osk Crale",
+   "line": "Upright. Like a person. Like a person you respect."
+  },
+  {
+   "id": "z",
+   "who": "Osk Crale",
+   "line": "So would I, some days. It can wait for steadier hands."
+  }
+ ]
+}

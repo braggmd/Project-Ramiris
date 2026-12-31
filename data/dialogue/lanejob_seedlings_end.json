@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_seedlings_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Tibb Arlow",
+   "line": "Those are Emmet's. He wraps the roots like that, like a parcel for his mother.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Tibb Arlow",
+   "line": "I'll have them in by dark. The bees have been flying to the park and back for one bad clover. They'll think it's a feast day.",
+   "options": [
+    {
+     "text": "He'd like to help you plant them.",
+     "goto": "a"
+    },
+    {
+     "text": "What about the cat?",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Tibb Arlow",
+   "line": "Did he say so? No. He sent you. That's him saying so.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Tibb Arlow",
+   "line": "She may visit him on Thursdays. You can tell him I said that.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "He sets the basket in the shade and goes to look for his good trowel."
+  }
+ ]
+}

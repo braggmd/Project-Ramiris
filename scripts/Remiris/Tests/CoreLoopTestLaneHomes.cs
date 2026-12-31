@@ -23,7 +23,7 @@ public partial class CoreLoopTest
         const string T = "lanehomes"; SideStreets.DayHeld = true;
         StoryFlags.Clear(); Campaign.OpenedThisRun.Clear(); CityWorks.Reset(); CityClock.SkipTo(11f); WorldState.Set("act", 1); WorldState.Set(Purse.MoneyKey, 1000); bool imm = LivingBodies.Immediate; LivingBodies.Immediate = true; var forced = Weather.Forced; Weather.Forced = WeatherKind.Clear;
         var errs = SideStreets.LoadHomes(true); foreach (var j in SideStreets.Jobs) WorldState.Set(j.Key, 0); foreach (var h in SideStreets.HomeDefs) WorldState.Set("lanes.table." + h.Id, 0);
-        Check(errs.Count == 0 && SideStreets.HomeDefs.Count == 18 && SideStreets.Jobs.Count == 9, "lanehomes the homes, jobs and talks load", string.Join("; ", errs.Take(6)), T);
+        Check(errs.Count == 0 && SideStreets.HomeDefs.Count == 18 && SideStreets.Jobs.Count(j => j.Stage == 0) == 9, "lanehomes the homes, jobs and talks load", string.Join("; ", errs.Take(6)), T);
         var at = new Vector3(-3000f, 300f, -3000f); var plaza = TestPlaza(at); await Frames(2); P.TeleportTo(at + Vector3.Up * 0.3f, 0f);
         WorldHome.Quiet = false; WorldHome.Build(plaza, P); await Frames(3); var k = WorldHome.Kit; var ss = k?.Lanes;
         Check(ss != null && ss.Residents.Count == 18, "lanehomes eighteen lane houses stand open", $"{ss?.Residents.Count}", T); if (ss == null) { WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; return; }
@@ -104,7 +104,7 @@ public partial class CoreLoopTest
         }
         foreach (var (id, hour, name) in new[] { ("scratching", 22f, "what scratches at the door comes by night, and is gone when it is beaten"), ("collectors", 12f, "the collectors come down the lane"), ("hounds", 22f, "the beasts come by night, wait for nobody who leaves, and come again") }) { string e = await Stand(id, hour); Check(e == "", "lanehomes " + name, e, T); }
         WorldState.Set(J("collectors").Key, 0); StoryFlags.Clear(J("collectors").Key + ".yes"); purse = Purse.Marks; CityClock.SkipTo(12f); Talk("korrin", 1); Check(S("collectors") == 4 && Purse.Marks == purse - 30, "lanehomes the debt can be paid instead", $"state={S("collectors")} paid={purse - Purse.Marks}{talkErr}", T);
-        Check(SideStreets.Errand == null && ss.ErrandDoor() == null && SideStreets.Jobs.All(j => SideStreets.StateOf(j) >= 3), "lanehomes nothing is left hanging when all nine are done", string.Join(" ", SideStreets.Jobs.Select(j => j.Id + SideStreets.StateOf(j))), T);
+        Check(SideStreets.Errand == null && ss.ErrandDoor() == null && SideStreets.Jobs.All(j => j.Stage > 0 || SideStreets.StateOf(j) >= 3), "lanehomes nothing is left hanging when all nine are done", string.Join(" ", SideStreets.Jobs.Select(j => j.Id + SideStreets.StateOf(j))), T);
 
         foreach (var j in SideStreets.Jobs) WorldState.Set(j.Key, 0); SideStreets.DayHeld = false; LivingBodies.Immediate = imm; Weather.Forced = forced; CityWorks.Reset(); StoryFlags.Clear(); P.Health.Heal(9999f); P.TeleportTo(at + Vector3.Up * 0.3f, 0f); WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; await Frames(3);
     }

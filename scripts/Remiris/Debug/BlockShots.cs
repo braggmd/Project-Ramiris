@@ -20,7 +20,7 @@ public sealed class BlockShots
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
     static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_") || id.StartsWith("night_") || id.StartsWith("sit_") || id.StartsWith("visit_") || DayShot(id);
-    static bool DayShot(string id) => id.StartsWith("morning_") || id.StartsWith("noon_") || id.StartsWith("trade_") || id.StartsWith("way_");
+    static bool DayShot(string id) => id.StartsWith("morning_") || id.StartsWith("noon_") || id.StartsWith("trade_") || id.StartsWith("way_") || id.StartsWith("goes_") || id.StartsWith("goway_") || id.StartsWith("nailed_") || id.StartsWith("moving_");
 
     public static void Boot()
     {
@@ -105,6 +105,19 @@ public sealed class BlockShots
                     CityClock.SkipTo(12f); while ((CityClock.Day + pair.Turn) % 2 == (visit ? 0 : 1)) CityClock.Advance(1440); CityClock.SkipTo(visit ? 19.5f : 17.2f); SkyDriver.Instance?.Apply(1f); var r = ss.ResidentOf(k);
                     if (visit) { stand = r.Frame * new Vector3(3.2f, 0.4f, 2f); eye = r.Frame * new Vector3(1.6f, 1.75f, 2.6f); look = r.Frame * new Vector3(-2.1f, 0.85f, 0.3f); p.TeleportTo(ss.ToGlobal(r.Frame * new Vector3(0f, 0.4f, 16f)), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition); }
                     else { var q = SideStreets.Squares.First(v => v.Id == pair.Square); var c = SideStreets.BenchSeat(pair, 0).Lerp(SideStreets.BenchSeat(pair, 1), 0.5f); var inw = (new Vector3(q.X, c.Y, q.Z) - c).Normalized(); eye = c + inw * 3.1f + new Vector3(inw.Z, 0f, -inw.X) * 1.1f + Vector3.Up * 1.5f; look = c + Vector3.Up * 0.75f; stand = c + inw * 9f + Vector3.Up * 0.3f; }
+                }
+                else if (_now.id.StartsWith("nailed_") || _now.id.StartsWith("moving_"))
+                {   // nailed_<district> an empty lane house, moving_<district> a family on the day it comes back
+                    Weather.Forced = WeatherKind.Clear; bool back = _now.id.StartsWith("moving_"); CityClock.SkipTo(10.5f); for (int n = 1; n <= 3; n++) Remiris.Core.StoryFlags.Clear($"works.district.{k}.{n}"); if (back) Remiris.Core.StoryFlags.Set($"works.district.{k}.1"); if (back) Remiris.Story.WorldState.Set($"works.district.{k}.day1", CityClock.Day); SkyDriver.Instance?.Apply(1f);
+                    int no = Enumerable.Range(0, SideStreets.Houses.Count).First(i => SideStreets.Houses[i].District == k && (back ? SideStreets.CameBack(i) == 1 : SideStreets.Empty(i))); var h = SideStreets.Houses[no]; var f = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(h.Yaw)), new Vector3(h.X, 0f, h.Z));
+                    eye = f * new Vector3(-2.4f, 1.8f, h.D * 0.5f + 5.2f); look = f * new Vector3(0.6f, 1.1f, h.D * 0.5f); stand = f * new Vector3(-3f, 0.4f, h.D * 0.5f + 6.5f); p.TeleportTo(ss.ToGlobal(stand), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition);
+                }
+                else if (_now.id.StartsWith("goes_") || _now.id.StartsWith("goway_"))
+                {   // goes_<person of a rebuilt block> at their district's square at noon, goway_<person> on the way home
+                    Weather.Forced = WeatherKind.Clear; bool way = _now.id.StartsWith("goway_"); while (SideStreets.TurnOf(k, CityClock.Day + 1, 3) != 1) CityClock.Advance(1440); var t = SideStreets.BlockTrip(k, 1);
+                    CityClock.SkipTo(way ? t.There + t.Stay + t.Walk * 0.5f : t.There + 0.1f); SkyDriver.Instance?.Apply(1f); p.TeleportTo(ss.ToGlobal(new Vector3(-900f, 0f, -900f)), 0f); for (int i = 0; i < 10; i++) { foreach (var b in kit.CityBlocks) b.Tick(0.1f, p.GlobalPosition); ss.LifeTick(0.1f, p.GlobalPosition); }
+                    var c = way ? t.Way[t.Way.Count / 3] : t.Way[^1]; p.TeleportTo(ss.ToGlobal(c + Vector3.Up * 0.3f), 0f); for (int i = 0; i < 80; i++) { foreach (var b in kit.CityBlocks) b.Tick(0.1f, p.GlobalPosition); ss.LifeTick(0.1f, p.GlobalPosition); }
+                    var g = ss.GoerOf(k); c = g.Pos; var f = g.Body?.Basis.Z ?? Vector3.Back; eye = c + f * (way ? 4.2f : 3.6f) + new Vector3(f.Z, 0f, -f.X) * 1.9f + Vector3.Up * 1.7f; look = c + Vector3.Up * 1.05f; stand = c + f * 9f + Vector3.Up * 0.3f;
                 }
                 else if (DayShot(_now.id))
                 {   // morning_, noon_, trade_<person> a lane neighbour at their square, way_<person> on the way home from it with a meal

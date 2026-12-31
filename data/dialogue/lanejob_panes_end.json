@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_panes_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Brisa Marl",
+   "line": "That's glass. That's his glass, there's no wave in it. Who ordered this?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Brisa Marl",
+   "line": "It faces a wall. I ought to tell you that. All you can see out of that window is a wall. I'm going to look at it all evening.",
+   "options": [
+    {
+     "text": "I was told not to say.",
+     "goto": "a"
+    },
+    {
+     "text": "There's ivy on that wall.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Brisa Marl",
+   "line": "Then it's Osk. He's the only man on this hill who'd tell you not to say.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Brisa Marl",
+   "line": "Is there? Is there really? I've lived behind a plank for a year.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She holds the pane up to the light and looks at you through it."
+  }
+ ]
+}

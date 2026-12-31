@@ -105,15 +105,20 @@ public partial class DistrictBlock
     }
 
     // ---- out with a friend
-    bool InSight(Person p) => Kit.Level.Player is { } me && IsInstanceValid(me) && Flat(ToGlobal(Vector3.Zero), me.GlobalPosition) < Data.Length;
-    Vector3 MouthOf(Person p) => new((p.Pos.X < 0f ? -1f : 1f) * (Data.Length * 0.5f + 1f), Ground, Side - 2.6f);
+    bool InSight(Person p) => Kit.Level.Player is { } me && IsInstanceValid(me) && (Flat(ToGlobal(Vector3.Zero), me.GlobalPosition) < Data.Length || Flat(EndAt(-1), me.GlobalPosition) < Constants.LaneFolkSee || Flat(EndAt(1), me.GlobalPosition) < Constants.LaneFolkSee);
+    /// <summary>An end of the street (-1 or 1), where whoever goes out steps off it.</summary>
+    public Vector3 EndAt(int end) => ToGlobal(new Vector3(end * (Data.Length * 0.5f + 1f), Ground, Side - 2.6f));
+    Vector3 MouthOf(Person p) => new((p.End != 0 ? p.End : p.Pos.X < 0f ? -1f : 1f) * (Data.Length * 0.5f + 1f), Ground, Side - 2.6f);
     /// <summary>Somebody with company elsewhere leaves by the street's mouth if anyone is there to see it, and is simply gone if nobody is.</summary>
     bool GoesOut(Person p, string was)
     {
-        if (!SideStreets.BlockOut(p.Def.Id) || HomeOf(p) is { } n && Kit.Level.Player is { } me && Within(n.Home, me.GlobalPosition)) { p.Leaving = false; return false; }
+        bool day = Kit.Lanes?.DayWants(p.Def.Id) == true, bench = SideStreets.BlockOut(p.Def.Id); if (day) p.End = SideStreets.EndOf(Data.Id); else if (bench) p.End = 0;   // 12/31: on their walk of the day (SideStreetsBlockDay.cs)
+        if (!day && !bench || was != "out" && HomeOf(p) is { } n && Kit.Level.Player is { } me && Within(n.Home, me.GlobalPosition)) { p.Leaving = false; return false; }
+        if (was == "out") return true;
         if (was != "home" || !InSight(p) || p.Body is not { Visible: true }) { p.Leaving = false; return true; }
         if (!p.Leaving) { p.Leaving = true; p.Exit = MouthOf(p); Send(p, p.Exit); p.Pause = 60f; p.Stop = 1; }
-        return (p.Pos - p.Exit).Length() < 0.6f;
+        if ((p.Pos - p.Exit).Length() >= 0.3f) return false;
+        p.Leaving = false; if (day) Kit.Lanes.SetOff(p.Def.Id); return true;
     }
 
     // ---- the table

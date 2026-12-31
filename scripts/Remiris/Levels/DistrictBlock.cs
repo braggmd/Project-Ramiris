@@ -57,9 +57,9 @@ public partial class DistrictBlock : Node3D
         public SliceKit.Spot Spot;
         public readonly Queue<Vector3> Way = new(); public Vector3 Lost, Pos, Goal;   // Lost is global; Pos and Goal are local to the block
         public float Pause, Sit; public int Stop; public bool Placed, Said;
-        public bool Leaving; public Vector3 Exit;   // on the way out to a friend
+        public bool Leaving; public Vector3 Exit; public int End;   // on the way out: to a friend, or on their walk of the day by one end of the street
         public bool Gathered;             // lost, but come to the lantern by themselves
-        public string Where = "";         // lost, waiting, home, abed or away
+        public string Where = "";         // lost, waiting, home, abed, out or away
     }
     public readonly List<PlotNode> Plots = new();
     public readonly List<Person> People = new();

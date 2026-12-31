@@ -133,25 +133,26 @@ public partial class SideStreets
         if ((_voiceIn -= d) > 0f) return; _voiceIn = 1.5f;
         if (Player is not { } p || p.InCombat || _kit is not { BlocksHeld: false } || Mathf.Abs(me.Y) > 4f) return;
         float hour = NightHour; int best = -1; float far = Constants.LaneVoiceReach;
-        for (int i = 0; i < Houses.Count; i++) if (i != _lastVoice && Lived(i) && Flat(Step(Houses[i]), me) is var f && f < far && Heard(HouseholdOf(i), hour)) { far = f; best = i; }
+        for (int i = 0; i < Houses.Count; i++) if (i != _lastVoice && Lived(i) && Flat(Step(Houses[i]), me) is var f && f < far && !Empty(i) && Heard(HouseholdOf(i), hour)) { far = f; best = i; }
         if (best < 0) { _lastVoice = -1; return; }
         _lastVoice = best; LastVoice = HouseholdOf(best).Id; _voiceIn = _dice.RandfRange(Constants.LaneVoiceGap, Constants.LaneVoiceGap * 2f); AudioHooks.Play(HouseholdOf(best).Sound, ToGlobal(Step(Houses[best]) + Vector3.Up * 1.4f));
     }
 
-    string DoorPrompt(Vector3 me) => !NightOff && _answerIn <= 0f && Households.Count > 0 && DoorNear(me, Constants.LaneKnockReach) >= 0 ? DoorSay("prompt", 0) : "";
+    string DoorPrompt(Vector3 me) => !NightOff && _answerIn <= 0f && Households.Count > 0 && DoorNear(me, Constants.LaneKnockReach) is >= 0 and var no ? Empty(no) ? BackSay("prompt", 0) : DoorSay("prompt", 0) : "";
 
     bool Knock(Vector3 me)
     {
-        if (DoorPrompt(me).Length == 0) return false; int no = DoorNear(me, Constants.LaneKnockReach); _answerFrom = no; _answerIn = 1.5f; _knocks++; var at = ToGlobal(Step(Houses[no]) + Vector3.Up * 1.2f);
+        if (DoorPrompt(me).Length == 0) return false; int no = DoorNear(me, Constants.LaneKnockReach); _answerFrom = no; _answerIn = Empty(no) ? 0.2f : 1.5f; _knocks++; var at = ToGlobal(Step(Houses[no]) + Vector3.Up * 1.2f);
         AudioHooks.Play("lane_knock", at); WorldNoise.Emit(GetTree(), at, Constants.LaneKnockHeard, "knock"); return true;
     }
 
     void Answer(int no)
     {
+        if (Empty(no)) { Tell(BackSay("nailed", no)); return; }
         var h = HouseholdOf(no); float hour = NightHour; int today = Evening, n = no + _knocks; bool again = _knocked.GetValueOrDefault(no, -9) == today; _knocked[no] = today; string line;
         if (Heard(h, hour)) line = again ? DoorSay("again", n) : h.Lines[n % h.Lines.Length];
         else if (hour is >= 22f and < 30f) line = again ? "" : DoorSay("asleep", n);
-        else line = no % 3 == 0 ? "" : again ? DoorSay("again", n) : DoorSay("day", n);
+        else line = CameBack(no) > 0 && !again ? BackSay("home", n) : no % 3 == 0 ? "" : again ? DoorSay("again", n) : DoorSay("day", n);
         Tell(line.Length == 0 ? DoorSay("nobody", n) : string.Format(DoorSay("from", 0), line));
         if (h.Id == "dog" && Heard(h, hour)) AudioHooks.Play(h.Sound, ToGlobal(Step(Houses[no]) + Vector3.Up * 0.8f));
     }

@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_gallery_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Juna Dray",
+   "line": "Five. I counted the shadows. I'm good at shadows.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Juna Dray",
+   "line": "I never put one of them out. I had my hand on the tap the whole time, and I never turned it.",
+   "options": [
+    {
+     "text": "The baby slept through it.",
+     "goto": "a"
+    },
+    {
+     "text": "Your father was at his window.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Juna Dray",
+   "line": "Did it? Then somebody on this street has sense.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Juna Dray",
+   "line": "With the hammer. I saw. We're going to pretend I didn't.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She takes the lamps out of the window one at a time and hangs them back along the street."
+  }
+ ]
+}

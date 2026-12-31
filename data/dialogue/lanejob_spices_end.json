@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_spices_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Fenn Tarry",
+   "line": "Empty! And nobody sent one back. You didn't give the blue to the cook. I did lie awake a little about the blue.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Fenn Tarry",
+   "line": "Do you know what I did while you were out? I wrote a list of what to order. I had to look for the ink.",
+   "options": [
+    {
+     "text": "Write DO NOT EAT larger.",
+     "goto": "a"
+    },
+    {
+     "text": "The road brings one sack in four.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Fenn Tarry",
+   "line": "I've made a stamp.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Fenn Tarry",
+   "line": "Then I'll want eight. I've done the sum and I like it.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "Fenn writes a fourth name on the list and underlines it."
+  }
+ ]
+}

@@ -50,7 +50,7 @@ public partial class DistrictDress : Node3D
         if (district != Data.Id) return;
         LastLine = Data.Stages[stage];
         if (stage < CityWorks.DistrictStage(district)) return;   // a whole street came home at once: only the last word
-        Kit.Level.Player?.Post(LastLine);
+        Kit.Level.Player?.Post($"{LastLine} {SideStreets.ReturnLine(district, stage)}".TrimEnd());   // 12/31: and who moves back into the lanes (SideStreetsReturn.cs)
         if (stage == 3) RegionKit.Tell("district_whole", Data.Name, Constants.DistrictFame, district: "");
     }
 

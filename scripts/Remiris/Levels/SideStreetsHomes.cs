@@ -43,7 +43,7 @@ public partial class SideStreets
         foreach (var h in r.GetProperty("homes").EnumerateArray()) HomeDefs.Add(new(S(h, "id"), h.GetProperty("house").GetInt32(), S(h, "name"), S(h, "trade"), S(h, "job"), S(h, "look"), B(h, "she"), L(h, "lines")) { Day = h.TryGetProperty("day", out var dy) ? dy.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString()) : new() });
         foreach (var j in r.GetProperty("jobs").EnumerateArray()) Jobs.Add(new(S(j, "id"), S(j, "kind"), S(j, "rule"), S(j, "giver"), S(j, "to"), (int)F(j, "marks"), (int)F(j, "pay"), F(j, "seconds"), S(j, "thing"), S(j, "name"), S(j, "tell"), S(j, "back"), S(j, "fail"), S(j, "again"), B(j, "shy"), B(j, "sneak"), B(j, "night"), L(j, "foes"))
         {
-            Places = j.TryGetProperty("places", out var ps) ? ps.EnumerateArray().Select(p => new JobPlace(p.TryGetProperty("yard", out var y) ? y.GetInt32() : -1, S(p, "square"), S(p, "name"), S(p, "no"))).ToArray() : Array.Empty<JobPlace>(),
+            Stage = (int)F(j, "stage"), Places = j.TryGetProperty("places", out var ps) ? ps.EnumerateArray().Select(p => new JobPlace(p.TryGetProperty("yard", out var y) ? y.GetInt32() : -1, S(p, "square"), S(p, "name"), S(p, "no"))).ToArray() : Array.Empty<JobPlace>(),
             Stops = j.TryGetProperty("stops", out var ss) ? ss.EnumerateArray().Select(p => new JobStop(S(p, "name"), p.GetProperty("at").GetInt32(), S(p, "clue"), S(p, "done"))).ToArray() : Array.Empty<JobStop>(),
         });
         foreach (var s in r.GetProperty("says").EnumerateObject()) HomeSays[s.Name] = s.Value.GetString();
@@ -60,11 +60,10 @@ public partial class SideStreets
         return errs;
     }
 
-    public sealed class Resident
+    public sealed class Resident : Stroller
     {
-        public HomeDef Def; public Box House; public DistrictBlock.Home Home; public BlockLook.Style Style; public Node3D Body; public Vector3 Pos, Goal; public readonly Queue<Vector3> Way = new();
-        public string At = ""; public float Pause, Sit; public int Turn, Said; public bool Greeted, Walking;
-        public Trip Out; public float Along, Hold, WalkT; public string Has = ""; public Node3D Thing;   // out for the day's errands (SideStreetsDay.cs)
+        public HomeDef Def; public Box House; public DistrictBlock.Home Home; public BlockLook.Style Style; public Vector3 Goal; public readonly Queue<Vector3> Way = new();
+        public string At = ""; public float Pause, Sit; public int Turn; public bool Greeted;
         public string First => Def.Name.Split(' ')[0];
         /// <summary>The house's own frame: front +Z, the door in the middle of the front.</summary>
         public Transform3D Frame;
@@ -85,7 +84,7 @@ public partial class SideStreets
         var m = piece(at.Origin); m.Frame(at, () => BlockLook.House(m, s, seed, tall, open: true));
         var f = new Node3D { Name = "LaneHome_" + def.Id }; AddChild(f); f.Transform = at;
         var home = DistrictBlock.RaiseHome(f, s, tall, 70f); home.Leaf.AddToGroup("no_batch");
-        Residents.Add(new Resident { Def = def, House = h, Home = home, Style = s, Frame = at }); return true;
+        Residents.Add(new Resident { Def = def, House = h, Home = home, Style = s, Frame = at, Job = def.Job, District = h.District, Seed = def.Seed, Label = "Resident_" + def.Id, Square = SquareOf(def.Id) }); return true;
     }
 
     // ------------------------------------------------------------------ the people
@@ -182,6 +181,7 @@ public partial class SideStreets
     string HomePrompt(Vector3 me)
     {
         if (JobPrompt(me) is { Length: > 0 } jp) return jp;
+        if (GoerFirst(me) is { } g) return string.Format(HomeSays["talk"], g.First);
         if (ResidentNear(me) is { } r)
         {
             if (TalkFor(r).Length == 0 && TableBy(me) == r) return string.Format(HomeSays["eat"], r.First);
@@ -193,6 +193,7 @@ public partial class SideStreets
     bool HomeUse(Vector3 me)
     {
         if (JobUse(me)) return true;
+        if (GoerFirst(me) is { } g) { g.Hold = 6f; Tell($"{g.First}: {LineOf(g)}"); return true; }
         var r = ResidentNear(me);
         if (r != null && TalkFor(r) is { Length: > 0 } talk) { _kit.Talk.Start(talk); _talkId = _kit.Talk.Running ? talk : ""; _talkJob = Errand ?? OfferOf(r); return true; }
         if (TableBy(me) is { } t && Player is { } pl)

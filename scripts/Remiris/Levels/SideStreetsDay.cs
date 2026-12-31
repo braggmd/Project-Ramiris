@@ -122,6 +122,13 @@ public partial class SideStreets
     }
 
     // ------------------------------------------------------------------ on the way
+    /// <summary>Somebody out on a walk of the day: a lane neighbour, or somebody from a rebuilt block (SideStreetsBlockDay.cs).</summary>
+    public class Stroller
+    {
+        public Node3D Body, Thing; public Vector3 Pos; public Trip Out; public float Along, Hold, WalkT; public string Has = ""; public bool Walking; public int Said;
+        public string Job = "", District = "", Label = ""; public int Seed; public Spot Square;
+    }
+
     /// <summary>Moves somebody who is out. True: they are, and nothing at the house concerns them.</summary>
     bool DayTick(Resident r, float d, Vector3 me)
     {
@@ -133,14 +140,22 @@ public partial class SideStreets
             else if (r.At == "door" && r.Way.Count == 0) { r.Out = plan; r.Along = 0f; r.At = "trip"; }
             else { if (r.Way.Count == 0) Send(r, "door"); return false; }
         }
+        if (Stroll(r, plan, d, me)) return true;
+        if (r.Body == null) { r.At = ""; return false; }
+        r.At = "door"; r.Way.Clear(); r.Pos = StandAt(r, "door"); r.Pause = 20f; Carry(r, "", false); return false;
+    }
+
+    /// <summary>One step of a walk under way. False: it is over, seen (they have a body) or unseen.</summary>
+    bool Stroll(Stroller r, Trip plan, float d, Vector3 me)
+    {
         bool same = plan != null && plan.Way == r.Out.Way; float hour = CityClock.Hour, goal = same ? Mathf.Clamp(plan.Along(hour), 0f, r.Out.Length) : 0f, was = r.Along;
         r.Pos = AtLength(r.Out.Way, r.Along, out _); bool near = Flat(r.Pos, me) < Constants.LaneFolkSee * (r.Body == null ? 1f : 1.15f);
         if (r.Body != null && !near) Undress(r);
         if (r.Body == null)
         {   // nobody sees them: they are where the hour says
-            r.Along = goal; r.Pos = AtLength(r.Out.Way, r.Along, out var way0); if (!same) { r.Out = null; r.At = ""; return false; }
-            string job = CrowdLooks.OffWork(r.Def.Job); if (Flat(r.Pos, me) >= Constants.LaneFolkSee || !LivingBodies.FolkReady(job, r.House.District, r.Def.Seed)) return true;
-            r.Body = Dressed(job, r.House.District, r.Def.Seed, "Resident_" + r.Def.Id); r.Sit = 0f; Turn(r.Body, plan.Back(hour) ? -way0 : way0, 99f); was = r.Along;
+            r.Along = goal; r.Pos = AtLength(r.Out.Way, r.Along, out var way0); if (!same) { r.Out = null; return false; }
+            string job = CrowdLooks.OffWork(r.Job); if (Flat(r.Pos, me) >= Constants.LaneFolkSee || !LivingBodies.FolkReady(job, r.District, r.Seed)) return true;
+            r.Body = Dressed(job, r.District, r.Seed, r.Label); if (r is Resident at) at.Sit = 0f; Turn(r.Body, plan.Back(hour) ? -way0 : way0, 99f); was = r.Along;
         }
         r.Hold = Mathf.Max(0f, r.Hold - d); float behind = Mathf.Abs(goal - r.Along);
         if (r.Hold <= 0f) r.Along = Mathf.MoveToward(r.Along, goal, Constants.LaneFolkWalk * d * (!same ? 1.7f : behind > 3f ? 1.4f : 1f));
@@ -148,15 +163,15 @@ public partial class SideStreets
         r.Pos = AtLength(r.Out.Way, r.Along, out var ahead); r.Body.Position = r.Pos; r.Body.Visible = true; bool there = r.Along >= r.Out.Length - 0.05f, talks = r.Hold > 0f || !r.Walking && Flat(r.Pos, me) < 3f;
         Turn(r.Body, talks ? me - r.Pos : r.Along < was ? -ahead : ahead, d * 6f); Show(r.Body, r.Walking ? "walk" : there && !talks && r.Out.Kind == "morning" && Carried(r) == "bucket" ? "work" : "idle");
         Carry(r, Carried(r), same && plan.Back(hour) || !same && r.Along < r.Out.Length * 0.99f);
-        if (!same && r.Along <= 0.01f) { r.Out = null; r.At = "door"; r.Way.Clear(); r.Pos = StandAt(r, "door"); r.Pause = 20f; Carry(r, "", false); return false; }
+        if (!same && r.Along <= 0.01f) { r.Out = null; return false; }
         return true;
     }
 
-    void Undress(Resident r) { r.Body.QueueFree(); r.Body = null; r.Thing = null; r.Has = ""; }
+    void Undress(Stroller r) { r.Body.QueueFree(); r.Body = null; r.Thing = null; r.Has = ""; }
 
     /// <summary>What they carry on this walk: a bucket both ways where there is water, what they bought on the way home.</summary>
-    static string Carried(Resident r) => r.Out == null ? "" : r.Out.Kind switch { "noon" => "parcel", "trade" => "basket", _ => SquareOf(r.Def.Id)?.Kind is "well" or "fountain" or "trough" ? "bucket" : "" };
-    void Carry(Resident r, string thing, bool back)
+    static string Carried(Stroller r) => r.Out == null ? "" : r.Out.Kind switch { "noon" => "parcel", "trade" => "basket", _ => r.Square?.Kind is "well" or "fountain" or "trough" ? "bucket" : "" };
+    void Carry(Stroller r, string thing, bool back)
     {
         string has = thing is "" or "bucket" or "basket" ? thing : back ? thing : ""; if (r.Has == has) return; r.Has = has; r.Thing?.QueueFree(); r.Thing = null; if (has.Length == 0) return;
         var n = new Node3D { Name = "Carried" }; r.Body.AddChild(n); ProxyArt.Mark(n); n.Position = has == "parcel" ? new(0f, 1.02f, 0.3f) : new(0.4f, has == "bucket" ? 0.38f : 0.42f, 0.06f); var m = new Mason(3); BlockLook.LaneThing(m, has); m.Build(n, 60f); r.Thing = n;

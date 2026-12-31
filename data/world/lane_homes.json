@@ -517,6 +517,120 @@
      "done": "The pin goes in, and the cart stops leaning."
     }
    ]
+  },
+  {
+   "id": "seedlings",
+   "kind": "carry",
+   "rule": "warm",
+   "stage": 1,
+   "seconds": 85,
+   "giver": "emmet",
+   "to": "tibb",
+   "marks": 15,
+   "thing": "basket",
+   "name": "a basket of seedlings",
+   "tell": "Get the seedlings to {0} before their roots dry out.",
+   "fail": "The roots have dried out.",
+   "again": "Dry as string. Well, I sowed forty. I know how this goes."
+  },
+  {
+   "id": "gallery",
+   "kind": "guard",
+   "stage": 1,
+   "foes": [
+    "thrall_pack",
+    "thrall",
+    "thrall_pack",
+    "thrall",
+    "thrall_pack"
+   ],
+   "night": true,
+   "giver": "juna",
+   "marks": 35,
+   "tell": "Wait by {1} at night. The dead come to the only lit doors on the street.",
+   "back": "Tell Juna the lamps can stay lit."
+  },
+  {
+   "id": "panes",
+   "kind": "carry",
+   "rule": "careful",
+   "stage": 2,
+   "giver": "crale",
+   "to": "ilse",
+   "marks": 30,
+   "thing": "pane",
+   "name": "a pane of clear glass",
+   "tell": "Carry the pane to {0}. No dodging, no hard landings, and don't get hit.",
+   "fail": "The pane is in a thousand pieces.",
+   "again": "I've swept it up already. I cut a second when you left. I'm not insulted, I'm experienced."
+  },
+  {
+   "id": "spices",
+   "kind": "round",
+   "stage": 2,
+   "giver": "fenn",
+   "marks": 25,
+   "thing": "box",
+   "name": "Fenn's box of orders",
+   "tell": "Work out who ordered each twist of spice, and leave it with them.",
+   "back": "Take the empty box back to {1}.",
+   "places": [
+    {
+     "yard": 72,
+     "name": "with the brewer",
+     "no": "The brewer sniffs it and shakes her head."
+    },
+    {
+     "yard": 77,
+     "name": "by the kiln",
+     "no": "The potter says that'd be wasted on clay."
+    },
+    {
+     "square": "dust_south",
+     "name": "with the cook on the square",
+     "no": "The cook has a sack of that already."
+    },
+    {
+     "yard": 76,
+     "name": "under the awning",
+     "no": "They sneeze. It isn't theirs."
+    }
+   ],
+   "stops": [
+    {
+     "name": "a twist of cloves",
+     "at": 0,
+     "clue": "Cloves. The order says: for something that sits in the dark for a year and is sold by the cup.",
+     "done": "The cloves go straight into the barrel."
+    },
+    {
+     "name": "a twist of blue",
+     "at": 1,
+     "clue": "This one's blue, and Fenn has written DO NOT EAT on it. It goes on before the fire does.",
+     "done": "The blue goes up on the shelf, out of reach."
+    },
+    {
+     "name": "a bag of pepper",
+     "at": 2,
+     "clue": "Pepper, a great deal of it. The order says: for people I don't know, out of doors.",
+     "done": "The pepper goes into the pot, and the queue moves up a step."
+    }
+   ]
+  },
+  {
+   "id": "fresh_paint",
+   "kind": "guard",
+   "stage": 3,
+   "foes": [
+    "cultist:raider",
+    "cultist:raider_lead",
+    "cultist:raider",
+    "cultist:raider"
+   ],
+   "giver": "dask",
+   "marks": 45,
+   "tell": "Keep the men with the bars away from {1}.",
+   "back": "Tell Jorun they won't be back."
   }
  ],
  "says": {

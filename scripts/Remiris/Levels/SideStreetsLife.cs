@@ -54,7 +54,7 @@ public partial class SideStreets
     public sealed class Worker
     {
         public string Id = "", Who = "", Job = "", District = "", State = "work";   // coming, work, leaving
-        public string[] Lines = Array.Empty<string>(); public int Yard = -1, Slot, Seed; public Spot Square;
+        public string[] Lines = Array.Empty<string>(); public int Yard = -1, House = -1, Slot, Seed; public Spot Square;
         public Node3D Body; public Vector3 Pos, Face; public readonly Queue<Vector3> Way = new(); public float Pause; public bool Walking; public int Said;
         internal Vector3[] Stands = Array.Empty<Vector3>(); internal int At;
         public bool Seller => Square != null;
@@ -179,6 +179,7 @@ public partial class SideStreets
 
     void Place(Worker w, bool walkIn)
     {
+        if (w.House >= 0) { PlaceAtDoor(w); return; }
         if (w.Seller)
         {
             float a = CartAngle(w.Square, w.Slot); w.Pos = OnRim(w.Square, a, CartR + 1.05f) + Vector3.Up * 0.23f; w.Face = new Vector3(-Mathf.Cos(a), 0f, -Mathf.Sin(a)); w.Stands = new[] { w.Pos };
@@ -196,7 +197,7 @@ public partial class SideStreets
     void Leave(Worker w)
     {
         if (w.State == "leaving") return;
-        w.State = "leaving"; w.Way.Clear();
+        w.State = "leaving"; w.Way.Clear(); if (w.House >= 0) { w.Way.Enqueue(HouseFrame(w.House) * new Vector3(0f, Floor, Houses[w.House].D * 0.5f + 0.25f)); return; }   // in at their own door
         if (w.Seller)
         {
             var (l, seg, at) = NearestLane(new(w.Pos.X, w.Pos.Z)); float a = CartAngle(w.Square, w.Slot); w.Way.Enqueue(OnRim(w.Square, a + 0.32f, CartR + 1.4f) + Vector3.Up * 0.23f);
@@ -210,12 +211,12 @@ public partial class SideStreets
     /// <summary>Everyone near has a body, everyone else has none. A yard first seen already has its people at work in it.</summary>
     void LifeRoll(Vector3 me)
     {
-        var want = Wanted(me).OrderBy(x => x.d).Take(Constants.LaneFolkCap).ToList(); var ids = want.Select(x => x.id).ToHashSet();
+        var want = Wanted(me).Concat(Newcomers(me)).OrderBy(x => x.d).Take(Constants.LaneFolkCap).ToList(); var ids = want.Select(x => x.id).ToHashSet();
         foreach (var w in People.ToList())
         {
             float d = Flat(w.Pos, me);
             if (d > Constants.LaneFolkSee * 1.25f || w.State == "leaving" && (w.Way.Count == 0 || d > Constants.LaneFolkSee)) { w.Body?.QueueFree(); People.Remove(w); continue; }
-            if (!ids.Contains(w.Id)) { bool hours = w.Seller || YardJobs[Yards[w.Yard].Kind] is var j && Open(CityClock.Hour, j.From, j.To); if (!hours || d < Constants.LaneFolkSee && People.Count <= Constants.LaneFolkCap || w.Seller) Leave(w); else if (d > 30f) { w.Body?.QueueFree(); People.Remove(w); } }
+            if (!ids.Contains(w.Id)) { bool hours = w.Seller || w.House >= 0 || YardJobs[Yards[w.Yard].Kind] is var j && Open(CityClock.Hour, j.From, j.To); if (!hours || d < Constants.LaneFolkSee && People.Count <= Constants.LaneFolkCap || w.Seller || w.House >= 0) Leave(w); else if (d > 30f) { w.Body?.QueueFree(); People.Remove(w); } }
         }
         foreach (var (id, d, make) in want)
         {
@@ -264,7 +265,7 @@ public partial class SideStreets
         if (_folk == null) { _folk = new Node3D { Name = "Folk" }; _folk.AddToGroup("no_batch"); AddChild(_folk); }
         if ((_lifeT -= d) <= 0f) { _lifeT = 0.4f; LifeRoll(me); if (!SitOff) { LoadEvenings(); SitRoll(me); } }
         foreach (var w in People) Move(w, d, me);
-        MomentTick(d, me); SitTick(d, me); HomesTick(d, me); LampTick(d, me); DoorTick(d, me); Prompts(me);
+        MomentTick(d, me); SitTick(d, me); HomesTick(d, me); GoersTick(d, me); ReturnTick(d, me); LampTick(d, me); DoorTick(d, me); Prompts(me);
     }
     public static bool LifeOff => OS.GetCmdlineUserArgs().Contains("--no-lane-life");
 
@@ -296,7 +297,7 @@ public partial class SideStreets
     Worker Near(Vector3 me) => People.Where(w => w.State == "work" && w.Way.Count == 0 && Mathf.Abs(me.Y - w.Pos.Y) < 2.5f && Flat(w.Pos, me) < (w.Seller ? 3.2f : Constants.BlockUseReach)).MinBy(w => Flat(w.Pos, me));
     static string AteKey(string square) => "lanes.ate." + square;
     public static bool Ate(string square) => WorldState.GetInt(AteKey(square), 0) == CityClock.Day;
-    public static int FoodPrice(string district) => Mathf.Max(1, Mathf.RoundToInt(Constants.LaneFoodMarks * Deeds.PriceMult(district)));
+    public static int FoodPrice(string district) => Mathf.Max(1, Mathf.RoundToInt(Constants.LaneFoodMarks * Deeds.PriceMult(district) * StreetPrice(district)));
 
     void Prompts(Vector3 me)
     {
