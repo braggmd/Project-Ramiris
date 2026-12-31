@@ -150,6 +150,7 @@ public abstract partial class SiteKit : Node3D
     protected void Source(string objId, string power, string line)
     {
         var at = ObjAt(objId);
+        if (Level.ToLocal(at) is var low && low.Y < 0f && Room(Level.Data.AllRooms.First(r => r.Objects.Any(o => o.Id == objId)).Id) is { } site && low.Y < site.At.Y) at = Level.ToGlobal(low with { Y = site.At.Y });   // 12/31: the Shallows' source lies three metres down in a pool the level never dug, a hair out of reach for good
         Add(objId, "source", at, 3f, null);
         _sources.Add((at, power, line));
     }

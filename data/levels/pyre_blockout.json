@@ -917,12 +917,17 @@
       0,
       5
      ],
-     "to": [
-      5.5,
-      12,
-      8
+     "path": [
+      [-5, 0, 9.1],
+      [4.9, 7.5, 9.1],
+      [6.2, 7.5, 9.1],
+      [6.2, 7.5, 7.6],
+      [5.5, 7.5, 7.6],
+      [0.1, 12, 7.6],
+      [-1.6, 12, 7.6]
      ],
-     "note": "A rubble ramp up the east wall. Fast, about 20 s to the top"
+     "width": 1.4,
+     "note": "Rubble along the back wall and back again to the bridge (12/31: one slope up the east wall was too steep for anybody). Fast, about 20 s to the top"
     },
     {
      "id": "r6_ledges",
@@ -1062,11 +1067,7 @@
     {
      "id": "r6_plaque",
      "kind": "plaque",
-     "pos": [
-      0,
-      12,
-      10
-     ],
+     "pos": [-2.3, 12, 8.9],
      "text": "He came back for it later.",
      "when": "labyrinth.pyre.echo"
     }

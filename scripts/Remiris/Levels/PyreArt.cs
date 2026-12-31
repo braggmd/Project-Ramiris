@@ -148,6 +148,8 @@ public partial class PyreKit
         var look = Put(parent, id, at, yaw, scale, Changes(id));
         if (look == null) return;
         Grey(m);
+        if (o.Points.TryGetValue("path", out var way)) Rubble(m, way.Select(p => p - o.Pos).ToList(), o.Num("width", 1.4f), -o.Pos.Y);
+        if (o.Has("path")) foreach (var n in look.FindChildren("ramp", "", true, false).OfType<Node3D>()) n.Visible = false;   // the model's own steep slope: the rubble is laid in Rubble()
         Looks[o.Id] = look;
         ProxyProps.SetState(look, StartState(o, id));
         if (id == "PY_brazier_great" && Level.Arena is { } ar) ar.ShowFlames(false);   // the great brazier's own flame stands for the hall's flame block
@@ -264,6 +266,23 @@ public partial class PyreKit
     void LookState(string id, string state) { if (Looks.TryGetValue(id, out var l)) ProxyProps.SetState(l, state); }
 
     /// <summary>The sagging vault comes down: its rubble shows (the collapse marker keeps the collision).</summary>
+    /// <summary>12/31: the fallen wall as a way up: flat stones to tread on along the slopes, bigger ones wedged under them.</summary>
+    static void Rubble(Node3D under, List<Vector3> way, float wide, float floor)
+    {
+        var m = new Remiris.Art.Mason(716); var c = new Color("#6E6259");
+        for (int i = 1; i < way.Count; i++)
+        {
+            Vector3 a = way[i - 1], d = way[i] - a; int n = Mathf.Max(1, Mathf.RoundToInt(d.Length() / 0.62f));
+            for (int k = 0; k < n; k++)
+            {
+                var at = a + d * ((k + 0.5f) / n); float yaw = Mathf.Atan2(d.X, d.Z) + m.R(-0.16f, 0.16f);
+                m.Frame(at + Vector3.Down * 0.17f, yaw, () => Remiris.Art.WarrenLook.Slab(m, new Vector3(wide * m.R(0.98f, 1.12f), 0.36f, 0.86f), c.Darkened(m.R(0f, 0.18f))));
+                if (k % 2 == 0) for (float down = 0.75f; at.Y - down > floor - 0.3f; down += 0.95f)
+                    m.Frame((at + Vector3.Down * down) with { X = at.X + m.R(-0.08f, 0.08f) }, yaw + m.R(-0.3f, 0.3f), () => m.Frame(new Transform3D(new Basis(Vector3.Right, m.R(-0.16f, 0.16f)) * new Basis(Vector3.Back, m.R(-0.12f, 0.12f)), new Vector3(m.R(-0.12f, 0.12f), m.R(-0.12f, 0.12f), 0f)), () => Remiris.Art.WarrenLook.Slab(m, new Vector3(wide * m.R(0.92f, 1.2f), m.R(0.95f, 1.3f), m.R(1.3f, 1.8f)), c.Darkened(m.R(0.08f, 0.4f)))));
+            }
+        }
+        m.Build(under).Name = "PropLook_way";
+    }
     void LookFallen(string id)
     {
         if (!Looks.TryGetValue(id, out var l)) return;

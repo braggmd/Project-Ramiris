@@ -283,13 +283,14 @@ public partial class Blockout : Node3D
     }
 
     /// <summary>Floor height along the room (a stair drops the floor to its far end's height).</summary>
+    // 12/31: along a stair as well as a ramp: halfway down the Pyre's first stair counted as a fall, and a player who walked was put back at the top
     static float FloorAt(BlockoutData.Room r, float z)
     {
         foreach (var o in r.Objects.Where(o => o.Kind is "stair" or "ramp" && o.To != null))
         {
             var a = o.Pos; var b = o.To.Value;
             if (z >= b.Z) return b.Y;
-            if (o.Kind == "ramp" && z > a.Z && b.Z > a.Z) return Mathf.Lerp(a.Y, b.Y, (z - a.Z) / (b.Z - a.Z));
+            if (z > a.Z && b.Z > a.Z) return Mathf.Lerp(a.Y, b.Y, (z - a.Z) / (b.Z - a.Z));
         }
         return 0f;
     }
@@ -436,7 +437,9 @@ public partial class Blockout : Node3D
             pad.Position = new Vector3(0, -(y + 0.5f) * 0.5f + 0.0f, 0);
             float run = Mathf.Max(6f, y * LevelTuning.SiteRampRun);
             dir = ClearRamp(r, dir, run); RampDir[r.Id] = dir;
-            var top = dir * rad * Mathf.Cos(Mathf.Pi / 32f); var foot = dir * (rad + run) - Vector3.Up * y;
+            // 12/31: the pad is a 32-sided drum, so a ramp that starts at a flat side leaves a lip at a corner that stops the feet:
+            // it starts at the corners' ring, and a landing covers the sliver in between
+            var top = dir * rad; Slab(node, "Landing", dir * (rad - 1.6f) + Vector3.Up * 0.005f, top + Vector3.Up * 0.005f, LevelTuning.SiteRampWidth, 0.4f, _floor); var foot = dir * (rad + run) - Vector3.Up * y;
             Slab(node, "Ramp", top, foot, LevelTuning.SiteRampWidth, 0.6f, _floor);
         }
         var ring = new MeshInstance3D { Name = "Edge", Mesh = new TorusMesh { InnerRadius = rad - 0.15f, OuterRadius = rad + 0.15f, Rings = 48 }, MaterialOverride = _mark };
@@ -590,6 +593,24 @@ public partial class Blockout : Node3D
                 case "hollow_wall":
                     Marker(o.Id, o.Kind, r.Id, at, new Vector3(6f, 4f, 0.8f), _wall, true);
                     break;
+                case "ramp_crack" when o.Points.TryGetValue("path", out var way):
+                    {   // 12/31: a way up that turns: one slope after the other. The Pyre's rubble was a single slope of 76 degrees, which nobody could climb
+                        var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
+                        for (int i = 1; i < way.Count; i++) Slab(n, $"Shape{i}", way[i - 1] - o.Pos + (way[i] - way[i - 1]).Normalized() * 0.1f, way[i] - o.Pos - (way[i] - way[i - 1]).Normalized() * 0.1f, o.Num("width", 1.4f), 0.4f, _floor);
+                        // (a slab reaches 0.1 past its ends: taken off here, or each joint is a kerb)
+                        // solid under a slope down to the floor, so nobody walks in below it
+                        for (int i = 1; i < way.Count; i++)
+                        {
+                            Vector3 a = way[i - 1], d = way[i] - a; float flat = (d with { Y = 0f }).Length(); int k = Mathf.CeilToInt(flat / 0.9f);
+                            for (int j = 0; j < k; j++)
+                            {
+                                var mid = a + d * ((j + 0.5f) / k); float high = mid.Y - Mathf.Abs(d.Y) * 0.5f / k - 0.25f; if (high < 0.2f) continue;
+                                var b = new CsgBox3D { Name = $"Under{i}_{j}", Size = new Vector3(o.Num("width", 1.4f), high, flat / k + 0.05f), Material = _floor, UseCollision = true };
+                                n.AddChild(b); b.Position = (mid with { Y = high * 0.5f }) - o.Pos; b.Rotation = new Vector3(0f, Mathf.Atan2(d.X, d.Z), 0f);
+                            }
+                        }
+                        break;
+                    }
                 case "platform" or "bridge" or "ramp_crack" or "ledge_walk" or "catwalk" or "conductor_line":
                     if (o.To != null) { var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false); Slab(n, "Shape", Vector3.Zero, o.To.Value - o.Pos, o.Num("width", 2f), 0.5f, _floor); }
                     else { var s = size ?? new Vector3(o.Num("width", 3f), 0.5f, o.Num("length", 3f)); Marker(o.Id, o.Kind, r.Id, at - Vector3.Up * s.Y, s, _floor, true); }
@@ -955,6 +976,7 @@ public static class LevelTuning
     public static float OldManSpeed = 1.3f;     // PROTOTYPE [GUESS]: m/s the old man walks on the player's arm
     public const float PitRespawnSeconds = 1.5f;   // PROTOTYPE [GUESS]. A fall into a pit puts the player back at the room's reset stone after this.
     public const float VeinLedgeSeconds = 10f;     // hoarfrost_blockout r6: a frozen vein ledge lasts 10 s.
+    public const float VeinMissed = 8f;            // PROTOTYPE 12/31. Hoarfrost r6: ledges lie 6 m apart, so a longer fall than this has missed one.
     public const float FrozenDoorSeconds = 4f;     // hoarfrost_blockout r3: Pyre on the door for 4 s.
     public const float StatueReach = 1.1f;         // PROTOTYPE [GUESS]. A statue this close shoves the player.
     public const float StatueShove = 6f;           // hoarfrost_blockout r5: a shove back 6 m, never damage.

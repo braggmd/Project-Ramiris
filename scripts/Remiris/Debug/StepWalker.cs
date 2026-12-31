@@ -35,7 +35,9 @@ public sealed class StepWalker
     const float Foresee = 26f, StayFor = 7f, OpenSeconds = 3.2f, CastSeconds = 2.2f, WaitMost = 120f, ConeSlack = 8f, StepHeard = 3f, DropHeard = 7f, ClimbHeard = 8.5f, ClimbSeconds = 1f, TurnLag = 0.9f;   // PROTOTYPE walker numbers (test tooling)
     float _waitT, _lookT; bool _go, _stay; int _planTo = -1, _plannedAt = -1;
     readonly List<(Vector3 Pos, int At)> _trail = new();   // the way it came, to step back along
-    const float Near = 0.45f, High = 1.0f, TurnRate = 9f, GiveUp = 8f;   // PROTOTYPE walker numbers (test tooling)
+    /// <summary>How far above or below a step still counts as being on it.</summary>
+    public float High = 1.0f;
+    const float Near = 0.45f, TurnRate = 9f, GiveUp = 8f;   // PROTOTYPE walker numbers (test tooling)
     BreakIn _in;   // the building, for its coat
     bool Coated => _in != null && GodotObject.IsInstanceValid(_in) && _in.Coated;
     readonly HashSet<string> _held = new();
@@ -227,7 +229,7 @@ public sealed class StepWalker
         {   // 12/30: one jump took two steps of a stair: carry on from the higher one
             At++; _best = 1e9f; Stuck = 0f; return true;
         }
-        bool there = gap <= Near && Mathf.Abs(rise) <= High && (act != "climb" || Mathf.Abs(rise) < 0.4f && p.IsOnFloor());
+        bool there = gap <= Near && Mathf.Abs(rise) <= High && (act is not ("climb" or "leap") || Mathf.Abs(rise) < 0.4f && p.IsOnFloor());
         if (there && (ActDone?.Invoke(act) ?? true)) { At++; _best = 1e9f; Stuck = 0f; Hold(InputActions.Use, false); Hold(InputActions.Jump, false); if (Done) Release(); return true; }
         // Duck is a tap that latches (held, it goes prone): tap when the body is not as low as it should be
         _duckT -= d;
@@ -262,6 +264,25 @@ public sealed class StepWalker
         }
         else { _castT = 0f; Hold(InputActions.HandRight, false); }
         _jumpT += d;
+        if (act is "leap" or "climb" && p.Traverse.Now != Remiris.Movement.Traversal.Mode.None)
+        {   // caught a lip with its hands: up over it when that is the way, or let go
+            Hold(InputActions.MoveForward, false); Hold(InputActions.Jump, Mathf.PosMod(_jumpT, 0.6f) < 0.2f); return true;
+        }
+        if (act == "leap")
+        {   // 12/31: a running jump over a gap or up to a ledge: turned the right way first, one press, and forward all the way
+            bool set = Mathf.Abs(Mathf.Wrap(Mathf.Atan2(-to.X, -to.Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)) < 0.12f;
+            if (p.IsOnFloor() && !there) { Hold(InputActions.MoveForward, set); if (!set) _jumpT = 0f; }
+            else
+            {   // in the air: as long to go as it takes to come down on the ledge, and a pull back when that is too far
+                float g = Constants.Gravity, vy = p.Velocity.Y, under = vy * vy - 2f * g * rise, t = under > 0f ? (vy + Mathf.Sqrt(under)) / g : 0f;
+                float go = (p.Velocity with { Y = 0f }).Dot(gap > 0.01f ? to / gap : Vector3.Zero) * t;
+                Hold(InputActions.MoveForward, go < gap); Hold(InputActions.MoveBack, go > gap + 0.35f);
+            }
+            if (p.IsOnFloor()) Hold(InputActions.MoveBack, false);
+            if (p.IsOnFloor() && rise > 2.6f) { Release(); return false; }   // fell off the way: look for it again from here
+            Hold(InputActions.Jump, set && !there && (rise > 0.4f || gap > 0.8f) && Mathf.PosMod(_jumpT, 1.1f) is > 0.02f and < 0.3f);
+            return true;
+        }
         if (act == "climb" && rise > 0.4f && gap < 3f) Hold(InputActions.Jump, Mathf.PosMod(_jumpT, 1.1f) < 0.2f);
         else Hold(InputActions.Jump, false);
         return true;

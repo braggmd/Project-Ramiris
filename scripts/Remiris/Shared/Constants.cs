@@ -997,8 +997,6 @@ public static class Constants
     public const float CampaignTrialDuelHealthMult = 1.6f; // DRAFT (story lane 12/13). The Chapter 1 trial paymaster: a handler made an elite (one duel).
     public const int CampaignSealPerSpared = 15;        // PROTOTYPE [GUESS]. Seal integrity lost per spared priest in Act 4.
     public const int CampaignSealPerAlive = 10;         // PROTOTYPE [GUESS]. Seal integrity lost per unhunted priest.
-    public const float CampaignTrialSeconds = 75f;      // PROTOTYPE [GUESS]. Time to run a King's Trial climbing course.
-    public const float CampaignTrialRingRadius = 1.6f;  // PROTOTYPE [GUESS]. How close the player's chest must pass to a ring.
 
     // Combat feel (Oriid 12/02 "make the game better")
     public const float EnemyHurtFlash = 0.12f;          // PROTOTYPE [GUESS]. Seconds an enemy glows white when hurt.

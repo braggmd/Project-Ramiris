@@ -1101,7 +1101,7 @@ public partial class Campaign : Node3D
             for (int i = 0; i < hunts.Length; i++)
                 if (!PriestResolved(hunts[i].id)) spots.Add((Marker(GatePoint(hunts[i].sign, 10f), new Color("#E05050"), StoryDraft.Priests.First(p => p.Id == hunts[i].id).Name), "hunt", i));
             for (int i = 0; i < StoryDraft.Trials.Length; i++)
-                if ((!StoryFlags.Has(FlagTrial + i) || Labyrinths.All[i].Id == "draw" && !StoryFlags.Has(DrawHeard)) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
+                if ((!StoryFlags.Has(FlagTrial + i) || StoryFlags.Has(BoardBegun(i)) || Labyrinths.All[i].Id == "draw" && !StoryFlags.Has(DrawHeard)) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
             for (int i = 0; i < GrammarFragments; i++)
                 if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "Field Grammar", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
@@ -1125,7 +1125,7 @@ public partial class Campaign : Node3D
                     float r = s.kind == "grammar" ? 1.6f : 2.4f;
                     if (Flat(s.m.GlobalPosition - _kid.GlobalPosition) > r) continue;
                     if (s.kind == "grammar") { hit = s; break; }
-                    Ui.Prompt = s.kind == "bell" ? "[E] Ring the bell" : s.kind == "trial" ? "[E] Start the trial" : "[E] Confront the priest";
+                    Ui.Prompt = s.kind == "bell" ? "[E] Ring the bell" : s.kind == "trial" ? "[E] Go into the labyrinth" : "[E] Confront the priest";
                     if (Input.IsActionJustPressed(InputActions.Use)) { hit = s; break; }
                 }
                 if (hit.m == null && spots.All(s => Flat(s.m.GlobalPosition - _kid.GlobalPosition) > 2.4f))
@@ -1179,7 +1179,6 @@ public partial class Campaign : Node3D
                     if (!Alive(g)) return;
                     if (!had && StoryFlags.Has(FlagTrial + hit.idx))
                     {
-                        if (Labyrinths.All[hit.idx].Id != "draw") await PowerCard(g, hit.idx);   // the rooms showed it where the power was taken
                         await FeedAffinity(g);
                         if (!StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Labyrinths.All.Where(d => d.How == Labyrinths.Found.MapAfterSecond).All(d => Labyrinths.Cleared(d.Id)))
                         {   // placeholder until the Rabbit Folk exist in the build: word of the hidden one reaches the player
@@ -1487,9 +1486,15 @@ public partial class Campaign : Node3D
     /// <summary>The labyrinth sound scene in force now ("" outside one).</summary>
     public string LabScene => _labScene;
 
-    /// <summary>12/30: a labyrinth begun from the Open Board. Draw is the only one found there, and its rooms are built
-    /// (Levels/DrawKitPlace): the road's fight, the walk down, the Last Listener. Any other is the ring course.</summary>
-    Task BoardTrial(int g, int i) => Labyrinths.All[i].Id == "draw" ? RoomsLabyrinth(g, i) : Trial(g, i);
+    /// <summary>A labyrinth begun from the Open Board: its rooms, for every one of them (12/31; the old course of gold rings is gone).
+    /// Until the trip is over the board keeps its mark, so a game saved between the power and the Keeper can go back in.</summary>
+    async Task BoardTrial(int g, int i)
+    {
+        string begun = BoardBegun(i); StoryFlags.Set(begun);
+        await RoomsLabyrinth(g, i);
+        if (Alive(g)) StoryFlags.Clear(begun);
+    }
+    static string BoardBegun(int i) => $"labyrinth.{Labyrinths.All[i].Id}.board";
     public Task DebugBoardTrial(int i) => BoardTrial(_gen, i);
     public const string DrawHeard = "labyrinth.draw.keeper";
     async Task RoomsLabyrinthInner(int g, int i)
@@ -2343,58 +2348,6 @@ public partial class Campaign : Node3D
         ClearEnemies();
     }
 
-    async Task Trial(int g, int i)
-    {
-        await Card(g, "3.trial");
-        var back = _kid.GlobalPosition;
-        var a = Arena.Trial(_root, i);
-        _kid.RespawnAt(a.W(a.Spawn) + Vector3.Up * 0.05f, 0f);
-        var course = a.Points.Select(a.W).ToArray();
-        float limit = Constants.CampaignTrialSeconds;
-        float t = 0f; int idx = 0; int falls = 0;
-        var lastSafe = a.W(a.Spawn);
-        ClearMarkers();
-        var ring = TrialRing(course[0], 1);
-        while (Alive(g) && idx < course.Length && t < limit)
-        {
-            if (_skip) { _skip = false; idx = course.Length; break; }
-            t += (float)GetProcessDeltaTime();
-            if (_kid.GlobalPosition.Y < a.W(a.Spawn).Y - 4f)
-            {   // fell: back to the last ring you touched, the clock keeps running
-                falls++;
-                _kid.RespawnAt(lastSafe + Vector3.Up * 0.05f, 0f);
-            }
-            if ((course[idx] - _kid.GlobalPosition - Vector3.Up * 0.9f).Length() < Constants.CampaignTrialRingRadius)
-            {
-                lastSafe = course[idx] - Vector3.Up * 1.2f;
-                idx++;
-                Remiris.Audio.AudioHooks.Play("pickup");
-                ring.QueueFree(); _markers.Remove(ring);
-                if (idx < course.Length) ring = TrialRing(course[idx], idx + 1);
-            }
-            Objective = $"{StoryDraft.Trials[i]}: ring {Mathf.Min(idx + 1, course.Length)}/{course.Length} · {Mathf.Max(0f, limit - t):0.0} s";
-            await Frame();
-        }
-        ClearMarkers();
-        if (idx >= course.Length) { StoryFlags.Set(FlagTrial + i); Labyrinths.ClearTrial(i); Remiris.Audio.AudioHooks.Play("objective_done"); await Card(g, "3.trial_done"); }
-        else await Card(g, "3.trial_fail");
-        Place(back + new Vector3(0, 0, 2f));
-    }
-
-    /// <summary>A gold hoop standing in the air (trials).</summary>
-    Node3D TrialRing(Vector3 at, int n)
-    {
-        var m = new Node3D { Name = "TrialRing" };
-        AddChild(m);
-        m.GlobalPosition = at;
-        var mat = new StandardMaterial3D { AlbedoColor = new Color("#F2C94C"), EmissionEnabled = true, Emission = new Color("#F2C94C"), EmissionEnergyMultiplier = 2f };
-        m.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.05f }, MaterialOverride = mat, RotationDegrees = new Vector3(90, 0, 0) });
-        m.AddChild(new OmniLight3D { LightColor = new Color("#F2C94C"), LightEnergy = 1.5f, OmniRange = 5f });
-        m.AddChild(new Label3D { Text = n.ToString(), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.006f, OutlineSize = 8, Position = new Vector3(0, 1.4f, 0) });
-        _markers.Add(m);
-        return m;
-    }
-
     /// <summary>v9 M2: the upgrade pick is gone (Oriid card 12/02/2026). A crown, or a run of Field Grammar pages, feeds
     /// the power the player leans on most. Old saves keep the upgrade ranks they already hold.</summary>
     async Task FeedAffinity(int g)
@@ -2501,12 +2454,6 @@ public partial class Campaign : Node3D
     Vector3 Ring(float angle, float r) => Center + new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r) * (Signs() != null ? 1f : 0.5f);
 
     Vector3 TrialStart(int i) => Clear(Ring(i * Mathf.Tau / 7f + 0.2f, 20f));
-
-    Vector3[] TrialCourse(int i)
-    {
-        float a0 = i * Mathf.Tau / 7f + 0.2f, dir = i % 2 == 0 ? 1f : -1f;
-        return Enumerable.Range(1, 5).Select(k => Clear(Ring(a0 + dir * k * 0.42f, 20f + (k % 2 == 0 ? 8f : -6f)))).ToArray();
-    }
 
     static string GrammarWords(string key) => StoryDraft.Get(key).Body.Replace("{need}", Constants.EndingGrammarNeed.ToString()).Replace("{pct}", GrammarPct().ToString());
     Vector3 GrammarPoint(int i) => Clear(Ring(i * 2.39996f + 0.7f, 10f + (i * 7 % 23)));

@@ -430,7 +430,7 @@ public partial class CoreLoopTest
         var a = Blockout.Build(this, "aqua", origin, null, spawnFoes: false);
         await Frames(3);
         var ak = (AquaKit)a.Kit;
-        ak.Feet = Obj(a, "a1_crab"); ak.Step(0.1f);
+        ak.Feet = a.World(a.Data.RoomById("aqua_r1"), Vector3.Zero); ak.Step(0.1f);   // 12/31: where a body can stand, at the pool's ground (the crab is drawn three metres down)
         ak.Hit(Polarity.Aqua, Obj(a, "a1_crab"));
         bool crab = StoryFlags.Has("power.aqua") && ak.CrabHealed && a.States.Contains("a1_crab.healed");
         bool lever0 = !ak.PullLever();

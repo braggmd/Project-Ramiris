@@ -146,9 +146,6 @@ public static class StoryDraft
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
         ["3.rabbit_way"] = new("A Rumour of Burrows", "A trader with long ears under her hood leaves a scratched tile on your table and says nothing. The scratches are a map. No one in the Ring has seen this labyrinth."),
         ["5.tomb"] = new("The First King's Tomb", "Below the core a stair runs down into older stone. The last labyrinth has waited here the whole time, and the gate above will not open without what it keeps."),
-        ["3.trial"] = new("King's Trial", "The door opens onto a drop and a line of old stones hanging in the air. Touch every gold ring and reach the crown before the light dies. Fall and you start again from the last ring."),
-        ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
-        ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
         ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Ramiri sits steadier for it."),
         ["3.grammar_goal"] = new("Field Grammar", "Blue sparks on the plaza are Field Grammar: walk into them. The seal at the moon needs {need}% (you have {pct}%)."),   // [DRAFT - Claude] 12/16
         ["3.grammar_short"] = new("Field Grammar", "Field Grammar is {pct}%. Under {need}%, the seal at the moon will not answer you, and the window stays open. The blue sparks on the plaza are still there."),   // [DRAFT - Claude] 12/16

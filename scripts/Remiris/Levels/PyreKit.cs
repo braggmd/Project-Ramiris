@@ -297,6 +297,8 @@ public partial class PyreKit : Node3D
         if (_storeHost?.GetParent()?.GetParent() is Node3D sm && sm.GetMeta("id", "").AsString() is { Length: > 0 } stid) LookState(stid, "blown");
         Level.SetState("r6_blast");
         if (_ramp != null) { _ramp.Visible = true; foreach (var c in _ramp.GetChildren().OfType<CsgShape3D>()) c.UseCollision = true; }
+        if (P != null && IsInstanceValid(P) && _ramp != null && Level.ToLocal(P.GlobalPosition) - _ramp.Position is { Z: > 1.6f and < 6f, X: > -11.5f and < 2f } by && Mathf.Abs(by.Y) < 9f)
+            P.TeleportTo(P.GlobalPosition - Level.GlobalBasis.Z * (by.Z - 1.4f), P.GlobalRotation.Y);   // 12/31: thrown clear of where the wall comes down
         if (_storeHost?.GetParent() is CsgShape3D shape) { shape.UseCollision = false; shape.Visible = false; }
         Remiris.Audio.AudioHooks.Play("sting_chase");
     }

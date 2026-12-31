@@ -203,6 +203,19 @@ public partial class HoarfrostKit : Node3D
 
     public override void _PhysicsProcess(double delta) => Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale);   // 12/04: puzzle timing assist
 
+    /// <summary>12/31, the Long Fall: "a missed ledge drops the player to the last ledge they made". Before, a missed one dropped them the
+    /// whole way to the lantern's place, unhurt, and the shaft could be passed without a single ledge.</summary>
+    void ShaftFall(float d)
+    {
+        if (P == null || !IsInstanceValid(P) || Veins.Count == 0 || Level.CurrentRoom != "hoar_r6") { _shaftStood = null; return; }
+        var at = Level.ToLocal(P.GlobalPosition);
+        if (P.IsOnFloor()) { _shaftFrom = Veins.FirstOrDefault(v => v.Left > 0f && (v.Body.Position - at) is var g && Mathf.Abs(g.Y) < 0.6f && Mathf.Abs(g.X) < 1.4f && Mathf.Abs(g.Z) < 1f); _shaftStood = at; return; }
+        if (_shaftStood is not { } stood || at.Y > stood.Y - LevelTuning.VeinMissed) return;
+        if (_shaftFrom != null) { _shaftFrom.Left = LevelTuning.VeinLedgeSeconds; _shaftFrom.Ledge.Disabled = false; stood = _shaftFrom.Body.Position + Vector3.Up * 0.2f; }
+        ShaftMisses++; P.TeleportTo(Level.ToGlobal(stood), P.GlobalRotation.Y); P.Velocity = Vector3.Zero; _shaftStood = stood;
+    }
+    Vector3? _shaftStood; Vein _shaftFrom; public int ShaftMisses { get; private set; }
+
     /// <summary>One slice of puzzle time (tests call it).</summary>
     public void Step(float d)
     {
@@ -239,6 +252,7 @@ public partial class HoarfrostKit : Node3D
             v.Ledge.Disabled = !on;
             v.Mesh.MaterialOverride = on ? Ice : Frost;
         }
+        ShaftFall(d);
         // the frozen door
         if (_doorHost != null && IsInstanceValid(_doorHost))
         {

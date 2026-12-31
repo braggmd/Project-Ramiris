@@ -588,6 +588,7 @@ public partial class ElementView : Node3D
             var rb = new RigidBody3D { Name = "Debris", Mass = Mathf.Max(0.5f, size.X * size.Y * size.Z * 600f) };
             rb.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
             rb.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat3 });
+            rb.CollisionLayer = ElementTuning.DebrisLayer;   // 12/31: feet pass through it. On layer 1 a broken ice curtain froze into a wall across the way it had opened
             parent.AddChild(rb);
             var at = new Vector3(rng.RandfRange(box.Position.X, box.End.X), rng.RandfRange(box.Position.Y, box.End.Y), rng.RandfRange(box.Position.Z, box.End.Z));
             rb.GlobalPosition = at;

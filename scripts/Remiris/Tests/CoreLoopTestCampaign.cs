@@ -220,6 +220,17 @@ public partial class CoreLoopTest
                 $"mouth={mouth} power={power} stays={stays} goal=\"{goal}\" home={trip.IsCompleted} level={c3.Level != null} at={P.GlobalPosition.Snapped(0.1f)}", "campaign");
             await Frames(4); int heard1 = P.Caster.CastListeners;
             Check(heard1 <= heard0, "campaign a labyrinth that has been left no longer listens to the player's casts (it broke every cast afterwards)", $"before={heard0} after={heard1}", "campaign");
+            // 12/31: every other labyrinth begun from the board is its rooms too (it was a course of gold rings)
+            int vi = System.Array.FindIndex(Labyrinths.All, l => l.Id == "volt"); var kept = StoryFlags.All.ToList(); StoryFlags.ClearPrefix("labyrinth.volt"); StoryFlags.Clear("power.volt"); StoryFlags.Clear(Campaign.FlagTrial + vi); StoryFlags.Set("keeper.keeper_linesman");
+            trip = c3.DebugBoardTrial(vi); for (int i = 0; i < 900 && c3.Level == null; i++) { Cards(); await Frames(2); }
+            await Frames(8); var vl = c3.Level; bool rooms = vl?.Kit is Remiris.Levels.VoltKit, begun = StoryFlags.Has("labyrinth.volt.board"), rings = c3.FindChildren("TrialRing*", "", true, false).Count > 0;
+            StoryFlags.Set("power.volt"); for (int i = 0; i < 300 && !Labyrinths.Cleared("volt"); i++) { Cards(); await Frames(2); }
+            for (int i = 0; i < 40; i++) { Cards(); await Frames(2); }
+            if (vl != null) P.TeleportTo(vl.KeeperSpot.pos + vl.GlobalBasis * new Vector3(0f, 0.3f, -6f), 0f);
+            for (int i = 0; i < 900 && !trip.IsCompleted; i++) { Cards(); await Frames(2); }
+            Check(rooms && begun && !rings && trip.IsCompleted && c3.Level == null && !StoryFlags.Has("labyrinth.volt.board"), "campaign Stormheart begun from the Open Board is its rooms as well, and the board keeps its mark until the trip is over",
+                $"rooms={rooms} begun={begun} rings={rings} home={trip.IsCompleted} level={c3.Level != null} mark={StoryFlags.Has("labyrinth.volt.board")}", "campaign");
+            foreach (var f in StoryFlags.All.ToList()) if (!kept.Contains(f)) StoryFlags.Clear(f); foreach (var f in kept) StoryFlags.Set(f);
             Campaign.RouteEncountersOn = roadsOn; P.GlobalPosition = stood; P.Velocity = Vector3.Zero;
         }
         Campaign.LabyrinthRooms = false;

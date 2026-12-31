@@ -58,6 +58,7 @@ public static class ElementTuning
     public static float BrittleSeconds => G("brittle_s", 8f);       // PROTOTYPE cold metal stays brittle
     public static int DebrisCap => (int)G("debris_cap", 48f);       // PROTOTYPE live falling chunks
     public static float DebrisLife => G("debris_life", 14f);        // PROTOTYPE
+    public const uint DebrisLayer = 1u << 19;   // 12/31: loose bits lie on the ground and stand in nobody's way
     public static float StructureSpreadReach => G("struct_reach", 1.6f);   // PROTOTYPE burning structures light things this close
 
     // ---- heat and voltage (12/04, Oriid: fire colour by temperature, hot fires burn more, wet halves fire damage, Volt arcs change colour by level)
