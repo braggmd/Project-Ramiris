@@ -107,9 +107,17 @@ public partial class Campaign
         Mark("spine.silenced", s.Ringers.Count > 0 && s.Silenced == s.Ringers.Count); Mark("spine.hulk_loose", s.HulkLoose);
         Mark("spine.fed", s.FedCount >= Constants.SpineFedCounts); Mark("spine.snow", s.SnowDown);
         Mark("choke3.gate_closed_early", s.ByHand && s.Lost > 0 && s.ShutOut > 0);
+        Charges.Remember(SpineFight, SpineKept(s.Through, s.Lost, s.Carts.Count), s.Through == 0);   // 12/31: the gate's first sight in the talk after it goes by the carts
         if (Encounters.Get(SpineFight) != null && !Encounters.Over(SpineFight)) Encounters.Report(SpineFight, "won");   // the act's own encounter is this fight
         if (Instance is { } c && IsInstanceValid(c)) c.SpineNights++;
         GD.Print($"[spine] {s.Now} through={s.Through}/{s.Carts.Count} shutOut={s.ShutOut} silenced={s.Silenced} fed={s.FedCount} snow={s.SnowDown} hulk={s.HulkLoose} byHand={s.ByHand} t={s.Seconds:0}s");
+    }
+
+    /// <summary>The share of the carts that came in, 0 to 100. It counts as whole only when no family was lost on the road.</summary>
+    public static int SpineKept(int through, int lost, int carts)
+    {
+        int kept = carts <= 0 ? 0 : Mathf.RoundToInt(100f * through / carts);
+        return lost > 0 ? Mathf.Min(kept, Constants.ChargeWhole - 1) : kept;
     }
 
     void CloseSpine()

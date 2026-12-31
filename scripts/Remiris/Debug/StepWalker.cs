@@ -32,8 +32,8 @@ public sealed class StepWalker
     public float Waited { get; private set; }
     /// <summary>Who stood in the way of the longest wait, and where (for drawing a plan).</summary>
     public string LongWait { get; private set; } = ""; string Blocker = ""; float _longest;
-    const float Foresee = 26f, StayFor = 7f, OpenSeconds = 3.2f, CastSeconds = 2.2f, WaitMost = 120f, ConeSlack = 8f, StepHeard = 3f, DropHeard = 7f, ClimbHeard = 8.5f, ClimbSeconds = 1f, TurnLag = 0.9f;   // PROTOTYPE walker numbers (test tooling)
-    float _waitT, _lookT; bool _go, _stay; int _planTo = -1, _plannedAt = -1;
+    const float Foresee = 26f, StayFor = 7f, OpenSeconds = 3.2f, CastSeconds = 2.2f, WaitMost = 120f, ConeSlack = 8f, StepHeard = 3f, DropHeard = 7f, ClimbHeard = 8.5f, ClimbSeconds = 1f, TurnLag = 0.2f, FallPull = 20f;   // PROTOTYPE walker numbers (test tooling)
+    float _waitT, _lookT; bool _go, _stay; int _planTo = -1, _plannedAt = -1, _backTo = -1;
     readonly List<(Vector3 Pos, int At)> _trail = new();   // the way it came, to step back along
     /// <summary>How far above or below a step still counts as being on it.</summary>
     public float High = 1.0f;
@@ -122,34 +122,74 @@ public sealed class StepWalker
     public void HoldUse(bool on) => Hold(InputActions.Use, on);
     public void Release() { foreach (var a in _held.ToList()) Hold(a, false); }
 
-    static bool Sees(BreakIn b, EnemyAI e, Vector3 at, Vector3 fwd, Vector3 me, out float share)
+    static bool Sees(BreakIn b, EnemyAI e, Vector3 at, Vector3 fwd, Vector3 me, bool wary, out float share)
     {
         var chest = me + Vector3.Up * 0.8f; var eye = at + Vector3.Up * (e.Def.Height * 0.85f); var line = chest - eye;
         float range = e.Def.SightRange * (e.HasMeta("spotter") ? StealthWorld.SpotterSight : 1f);
         share = line.Length() / range;
         if (share > 1f) return false;
         var flat = line with { Y = 0f };
-        if (line.Length() > 1f && Mathf.RadToDeg((fwd with { Y = 0f }).AngleTo(flat)) > e.Def.SightHalfAngleDeg + ConeSlack) return false;
+        if (!wary && line.Length() > 1f && Mathf.RadToDeg((fwd with { Y = 0f }).AngleTo(flat)) > e.Def.SightHalfAngleDeg + ConeSlack) return false;
         using var ray = PhysicsRayQueryParameters3D.Create(eye, chest, 1, new Godot.Collections.Array<Rid> { e.GetRid() });
         var hit = b.GetWorld3D().DirectSpaceState.IntersectRay(ray);
         return hit.Count == 0 || hit["collider"].AsGodotObject() is PlayerController;
     }
+    readonly Dictionary<(ulong, int), Vector3[]> _legs = new();
+    /// <summary>12/31: the way a guard really walks to a point of their beat. They go round pillars and tables, so they turn (and look)
+    /// where a straight line would not. A leg from one point to the next is remembered; one begun halfway is asked for again.</summary>
+    Vector3[] Leg(EnemyAI e, Vector3 from, int wp, bool whole)
+    {
+        var key = (e.GetInstanceId(), wp);
+        if (whole && _legs.TryGetValue(key, out var had)) return had;
+        var w = e.GetWorld3D();
+        var path = AiNav.Ready(w) ? AiNav.PathOf(w, from, e.Loop[wp]) : null;
+        if (path == null || path.Length < 2) return new[] { e.Loop[wp] };
+        path = path.Skip(1).ToArray();
+        if (whole) _legs[key] = path;
+        return path;
+    }
     /// <summary>A player who has watched the beats: would anyone notice them over the next seconds if they go on
     /// now as far as step <paramref name="stop"/> and wait there (stop before the current step = stay here)?
     /// The foes are carried along their own beats from where they stand.</summary>
-    bool Clear(PlayerController p, int stop, float stay = StayFor)
+    bool Clear(PlayerController p, int stop, float stay = StayFor) => Exposed(p, stop, stay, false) == 0f;
+    /// <summary>How sure of the player the surest guard would be by then: 0 when nobody would turn a head. <paramref name="all"/> = count to the end, to weigh two bad choices; <paramref name="back"/> = go back along the way it came, to that point of the trail.</summary>
+    float Exposed(PlayerController p, int stop, float stay, bool all, int back = -1)
     {
-        const float Dt = 0.4f; int n = Mathf.CeilToInt(Foresee / Dt);
+        float worst = 0f;
+        const float Dt = 0.2f; int n = Mathf.CeilToInt(Foresee / Dt);
         var foes = Watch.Foes.Where(e => GodotObject.IsInstanceValid(e) && !e.Health.IsDead && !BreakIn.Hunts(e)).ToList();
         var me = new Vector3[n]; var casts = new bool[n]; var climbs = new bool[n]; int reached = stop < At ? 0 : -1; var at = p.GlobalPosition; int step = At; float held = 0f, cast = 0f, speed = LiveTuning.WalkSpeed * LiveTuning.CrouchSpeedFactor * Dt * 0.95f;   // turning and starting cost a little
-        for (int i = 0; i < n; i++)
+        // facing the other way, it has to turn round before it gets anywhere
+        float fall = 0f;
+        float turn = stop >= At && At < Steps.Count && ((Steps[At].At - at) with { Y = 0f }) is var first && first.Length() > 0.3f ? (-p.GlobalBasis.Z with { Y = 0f }).AngleTo(first) / TurnRate : 0f;
+        if (back >= 0)
         {
-            float left = Watch.OffWalls(at) ? speed * 1.9f : speed;   // upright out in the street
+            int j = _trail.Count - 1; reached = 0; stop = At - 1;
+            for (int i = 0; i < n; i++)
+            {
+                for (float left = speed; left > 0f && j >= back;) { var to = _trail[j].Pos - at; if (to.Length() > left) { at += to.Normalized() * left; break; } left -= to.Length(); at = _trail[j--].Pos; }
+                me[i] = at; if (j >= back) reached = i;
+                if ((i - reached) * Dt >= stay) { n = i + 1; break; }
+            }
+        }
+        else for (int i = 0; i < n; i++)
+        {
+            float left = Watch.OffWalls(at) || Coated || !Sneak ? LiveTuning.RunSpeed * Dt * 0.95f : speed; left *= 1f - Mathf.Min(turn, Dt) / Dt; turn = Mathf.Max(0f, turn - Dt);   // upright: out in the street, or in a coat
+            bool fell = false;
             while (left > 0f && step <= stop)
             {
                 climbs[i] |= Steps[step].Act == "climb";   // (also one that is over within the slice)
                 var to = Steps[step].At - at;
-                if (to.Y < -1f && (to with { Y = 0f }).Length() is var flat && flat > 0.3f) { float go1 = Mathf.Min(flat, left); at += (to with { Y = 0f }).Normalized() * go1; left -= go1; continue; }   // off an edge: along first, then down
+                if (to.Y < -1f)
+                {   // down: along the ground under it, be that a ramp or an edge to walk off, and then a fall that takes its time
+                    var flat = to with { Y = 0f }; float go1 = Mathf.Min(flat.Length(), left); at += flat.Normalized() * go1; left -= go1;
+                    using var down = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 0.6f, at + Vector3.Down * 8f, 1, new Godot.Collections.Array<Rid> { p.GetRid() });
+                    var hit = p.GetWorld3D().DirectSpaceState.IntersectRay(down); float floor = hit.Count > 0 ? Mathf.Max(Steps[step].At.Y, hit["position"].AsVector3().Y) : Steps[step].At.Y;
+                    if (at.Y - floor < 0.6f) { at.Y = floor; fall = 0f; if (go1 < 0.01f) at = Steps[step].At; }
+                    else if (!fell) { fell = true; fall += FallPull * Dt; at.Y = Mathf.Max(floor, at.Y - fall * Dt); }
+                    else if (go1 < 0.01f) break;
+                    continue;
+                }
                 if (to.Length() > left) { at += to.Normalized() * left; break; }
                 left -= to.Length(); at = Steps[step].At;
                 if (Steps[step].Act == "open" && !(ActDone?.Invoke("open") ?? true) && (held += Dt) < OpenSeconds) break;
@@ -161,7 +201,23 @@ public sealed class StepWalker
             if (step > stop && reached < 0) reached = i;
             if (reached >= 0 && (i - reached) * Dt >= stay) { n = i + 1; break; }
         }
-        if (reached < 0) return false;
+        if (reached < 0) return 1e3f;
+        // a step early or late, a head seen over a table or through a stairwell is seen all the same: the places just before and after count too
+        bool Spotted(EnemyAI e, Vector3 f, Vector3 fwd, Vector3? toward, int i, out float share)
+        {
+            share = 1f; bool wary = e.State is AiState.Suspicious or AiState.Search or AiState.GiveUp;
+            for (int k = Mathf.Max(0, i - 2); k <= Mathf.Min(n - 1, i + 2); k++)
+            {
+                if (!casts[k] && Watch.OffWalls(me[k])) continue;
+                if (Sees(Watch, e, f, fwd, me[k], wary, out share)) return true;
+                if (toward is not { } to) continue;
+                var mid = fwd + to;   // about face: they may come round by either side
+                if (Sees(Watch, e, f, to, me[k], wary, out share)) return true;
+                if (mid.LengthSquared() > 0.1f) { if (Sees(Watch, e, f, mid.Normalized(), me[k], wary, out share)) return true; }
+                else foreach (float s in new[] { -1f, 1f }) if (Sees(Watch, e, f, fwd.Rotated(Vector3.Up, s * Mathf.Pi * 0.5f), me[k], wary, out share)) return true;
+            }
+            return false;
+        }
         foreach (var e in foes)
         {
             if (Watch.Covered) break;
@@ -169,21 +225,25 @@ public sealed class StepWalker
             if (blindToCoat) continue;
             float aware = e.Sense.Awareness; var f = e.GlobalPosition; var fwd = e.Forward; int wp = e.LoopAt; bool turned = e.Loop.Count < 2 || e.Forward.Dot(((e.Loop[wp] - f) with { Y = 0f }).Normalized()) > 0.6f;
             float stand = e.BeatLeft > 0f || !turned ? Mathf.Max(0f, e.BeatLeft) + TurnLag : 0f;   // a body takes a moment to come about
+            bool wary = e.State is AiState.Suspicious or AiState.Search or AiState.GiveUp;   // 12/31: a guard looking about may turn any way: out of sight until they have calmed down
+            var leg = e.Loop.Count > 1 && !wary ? Leg(e, f, wp, false) : null; int corner = 0;
             for (int i = 0; i < n; i++)
             {
+                Vector3? toward = null;   // coming about: they look at everything between the old way and the new
                 if (e.Loop.Count > 1 && e.State == AiState.Patrol)
                 {
-                    if (((e.Loop[wp] - f) with { Y = 0f }).Length() < 0.8f) { wp = (wp + 1) % e.Loop.Count; stand = e.BeatStand + TurnLag; }
-                    if (stand > 0f) stand -= Dt;
-                    else { fwd = ((e.Loop[wp] - f) with { Y = 0f }).Normalized(); f += fwd * e.Def.PatrolSpeed * e.BeatPace * Dt; }
+                    if (((e.Loop[wp] - f) with { Y = 0f }).Length() < 0.8f) { wp = (wp + 1) % e.Loop.Count; stand = e.BeatStand + TurnLag; leg = Leg(e, f, wp, true); corner = 0; }
+                    float walk = Dt;
+                    if (stand > 0f) { walk = Mathf.Max(0f, Dt - stand); stand -= Dt; if (stand < Dt) toward = ((leg[corner] - f) with { Y = 0f }).Normalized(); }
+                    if (walk > 0f) { while (corner < leg.Length - 1 && ((leg[corner] - f) with { Y = 0f }).Length() < AiNav.CornerReach) corner++; fwd = ((leg[corner] - f) with { Y = 0f }).Normalized(); f += fwd * e.Def.PatrolSpeed * e.BeatPace * walk; }
                 }
                 if (Coated && me[i].DistanceTo(f) > Constants.CoatKnownReach + 1f) continue;   // too far off to know the face
-                if ((casts[i] || !Watch.OffWalls(me[i])) && Sees(Watch, e, f, fwd, me[i], out var share)) aware += Dt * Mathf.Lerp(e.Def.SightRateNear, e.Def.SightRateFar, share);
-                else if (i > 0 && me[i].DistanceTo(me[i - 1]) > 0.1f && (climbs[i] && me[i].Y > me[i - 1].Y + 0.2f) is var up && me[i].DistanceTo(f) < (me[i].Y < me[i - 1].Y - 1f ? DropHeard : up ? ClimbHeard : StepHeard)) aware += (up ? ClimbSeconds : Dt) * e.Def.HearRate;
-                if (aware >= e.Def.SuspiciousAt) { Blocker = $"foe {Watch.Foes.IndexOf(e)} at {Watch.ToLocal(f).Snapped(0.1f)} would notice at {Watch.ToLocal(me[i]).Snapped(0.1f)} in {i * Dt:0.0}s (going to step {stop + 1})"; return false; }
+                if (Spotted(e, f, fwd, toward, i, out float share)) aware += Dt * Mathf.Lerp(e.Def.SightRateNear, e.Def.SightRateFar, share);
+                else if (i > 0 && me[i].DistanceTo(me[i - 1]) > 0.05f && (climbs[i] && me[i].Y > me[i - 1].Y + 0.1f) is var up && me[i].DistanceTo(f) < (me[i].Y < me[i - 1].Y - 0.5f ? DropHeard : up ? ClimbHeard : StepHeard)) aware += (up ? ClimbSeconds : Dt) * e.Def.HearRate;
+                if (aware >= e.Def.SuspiciousAt) { Blocker = $"foe {Watch.Foes.IndexOf(e)} at {Watch.ToLocal(f).Snapped(0.1f)} would notice at {Watch.ToLocal(me[i]).Snapped(0.1f)} in {i * Dt:0.0}s (going to step {stop + 1})"; worst = Mathf.Max(worst, aware); if (!all) return worst; }
             }
         }
-        return true;
+        return worst;
     }
     /// <summary>True while it holds still, or steps back out of a line of sight.</summary>
     bool Wait(PlayerController p, float d)
@@ -191,11 +251,11 @@ public sealed class StepWalker
         if ((_lookT -= d) <= 0f)
         {
             _lookT = 0.15f;
-            if (At > _planTo || At != _plannedAt && Steps[At - 1 < 0 ? 0 : At - 1].Act != "via")   // looked at afresh at every step of the way
+            if (At > _planTo || Watch.Foes.Any(e => GodotObject.IsInstanceValid(e) && !e.Health.IsDead && e.State is AiState.Suspicious or AiState.Search) || At != _plannedAt && Steps[At - 1 < 0 ? 0 : At - 1].Act != "via")   // looked at afresh at every step of the way
             {
                 int k = Enumerable.Range(At, Steps.Count - At).Reverse().FirstOrDefault(j => Steps[j].Act != "via" && Clear(p, j), -1);
                 if (k >= 0) _planTo = k;
-                else if (At <= _planTo && Clear(p, Mathf.Min(_planTo, Steps.Count - 1), 2f)) { }   // as planned
+                else if (At <= _planTo && (Clear(p, Mathf.Min(_planTo, Steps.Count - 1), 2f) || Exposed(p, Mathf.Min(_planTo, Steps.Count - 1), 2f, true) < Exposed(p, At - 1, StayFor, true))) { }   // as planned, or better than standing here
                 else if (_waitT > WaitMost) _planTo = Steps.Count;
                 else if (At > _planTo || Clear(p, At - 1) || !Clear(p, At, 0f)) _planTo = At - 1;   // hold here or step back; the old plan goes on only while its next stretch is still clear
                 _plannedAt = At;
@@ -203,13 +263,20 @@ public sealed class StepWalker
             _go = At <= _planTo;
             if (_go) _waitT = 0f;
             _stay = _go || Clear(p, At - 1);
+            if (!_stay)
+            {   // back to the nearest place behind it where nobody looks, or stay put when every way back is worse
+                float best = Exposed(p, At - 1, StayFor, true); _backTo = -1;
+                for (int j = _trail.Count - 1; j >= Mathf.Max(0, _trail.Count - 16); j -= 2) { float e = Exposed(p, 0, StayFor, true, j); if (e < best - 0.02f) { best = e; _backTo = j; } if (e == 0f) break; }
+                _stay = _backTo < 0;
+            }
         }
         if (_go) { if (_trail.Count == 0 || _trail[^1].Pos.DistanceTo(p.GlobalPosition) > 0.8f) _trail.Add((p.GlobalPosition, At)); return false; }
         _waitT += d; Waited += d;
         if (_waitT > _longest) { _longest = _waitT; if (!Clear(p, At)) LongWait = $"{_waitT:0}s before step {At + 1}: {Blocker}"; }
         Hold(InputActions.Use, false); Hold(InputActions.Jump, false);
-        while (!_stay && _trail.Count > 0 && ((_trail[^1].Pos - p.GlobalPosition) with { Y = 0f }).Length() < 0.4f) { At = _trail[^1].At; _best = 1e9f; Stuck = 0f; _trail.RemoveAt(_trail.Count - 1); }
-        var back = !_stay && _trail.Count > 0 ? (_trail[^1].Pos - p.GlobalPosition) with { Y = 0f } : Vector3.Zero;
+        // backing off ends the old plan: on again only when a whole new stretch is clear, or it would swing to and fro in the doorway
+        while (!_stay && _trail.Count > _backTo && _trail.Count > 0 && ((_trail[^1].Pos - p.GlobalPosition) with { Y = 0f }).Length() < 0.4f) { At = _trail[^1].At; _planTo = At - 1; _best = 1e9f; Stuck = 0f; _trail.RemoveAt(_trail.Count - 1); }
+        var back = !_stay && _trail.Count > _backTo && _trail.Count > 0 ? (_trail[^1].Pos - p.GlobalPosition) with { Y = 0f } : Vector3.Zero;
         if (back.Length() < 0.2f) { Hold(InputActions.MoveForward, false); return true; }
         float diff = Mathf.Wrap(Mathf.Atan2(-back.X, -back.Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi);
         p.RotateY(Mathf.Clamp(diff, -TurnRate * d, TurnRate * d));

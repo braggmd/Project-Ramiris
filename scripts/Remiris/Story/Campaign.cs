@@ -1032,11 +1032,26 @@ public partial class Campaign : Node3D
     /// makes. Fight under the low roof, where the flock can't dive.</summary>
     async Task DigsFight(int g)
     {
-        var at = _kid.GlobalPosition;
-        await Fight(g, "Under the digs: get past the Mender's flock", () => new[]
+        // 12/31: the captives from the Mender's lab (enc_2_10 "protect") stand in this fight, and the talk after it says how they came through
+        var at = _kid.GlobalPosition; Charges keep = null;
+        await Fight(g, "Under the digs: get past the Mender's flock", () =>
         {
-            Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)),
+            keep = KeepThrough(keep, "enc_2_10", at);
+            return new[] { Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)) };
         });
+        if (keep == null || !IsInstanceValid(keep)) return;
+        if (Alive(g)) keep.Settle(true); else keep.QueueFree();
+    }
+    /// <summary>The people an encounter file names, standing through a fight the campaign builds by hand. Called at the start of every
+    /// try: whoever is still up stays, and after a try that lost them all they stand there again.</summary>
+    Charges KeepThrough(Charges keep, string enc, Vector3 middle)
+    {
+        string word = Charges.WordOf(Encounters.Get(enc));
+        if (word.Length == 0 || keep != null && IsInstanceValid(keep) && !keep.Lost) return keep;
+        if (keep != null && IsInstanceValid(keep)) keep.QueueFree();
+        keep = Charges.Raise(_root, enc, word, middle, _kid, () => Enemies.Where(IsInstanceValid), () => Fighting);
+        if (keep != null) keep.Tell = line => Say(line);
+        return keep;
     }
 
     bool _craneIntro;

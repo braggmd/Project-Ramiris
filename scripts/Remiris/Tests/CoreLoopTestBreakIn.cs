@@ -85,6 +85,21 @@ public partial class CoreLoopTest
             foreach (var u in borrowed) StoryFlags.Set(u);
             string sqAt = WorldState.Get("squad.dust.at"); if (d.Squad.Length > 0) BreakIn.MoveSquad(d.Squad, "elsewhere");   // (the shared squad has been drawn off; tag market checks it)
             // everybody awake: a patient player who waits for backs to turn gets there by every quiet way without being seen
+            // 12/31: the guardhouse stairs used to go wrong about one time in eight, by when the walk began against the guards' beats: begun
+            // at three other moments, no guard gets as far as turning a head
+            if (d.Id == "guardhouse")
+            {
+                float top = 0f; int inside = 0;
+                foreach (int late in new[] { 7, 11, 22 })
+                {
+                    b.Begin(P); P.TeleportTo(b.W(d.Ways.First(w => w.Id == "stairs").Walk[0].At) + Vector3.Up * 0.1f, 0f); P.ClearCrouch(); await Frames(late);
+                    var w = StepWalker.For(b, "stairs"); w.Sneak = true; w.Watch = b; bool ok = true;
+                    for (int i = 0; i < 60 * 120 && ok && !w.Done && !b.Reached && !b.Seen; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); foreach (var e in b.Foes) if (IsInstanceValid(e)) top = Mathf.Max(top, e.Sense.Awareness); }
+                    w.Release(); if (b.Reached && !b.Seen) inside++;
+                    b.End(); P.ClearCrouch(); await Frames(2);
+                }
+                Check(inside == 3 && top < 0.3f, "breakin guardhouse: by the stairs at three other moments of the guards' beats, and nobody turns a head", $"inside={inside}/3 top={top:0.00}", "breakin");
+            }
             foreach (var way in d.Ways.Where(w => w.Id != "front"))
             {
                 b.Begin(P);
