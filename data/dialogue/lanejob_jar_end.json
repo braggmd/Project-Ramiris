@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_jar_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Fenn Tarry",
+   "line": "Is that... turn it. No, let me turn it. Oh, she's done the neck.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Fenn Tarry",
+   "line": "I'll put the last of the good saffron in it. Then I'll leave it in the window, where I can see people see it.",
+   "options": [
+    {
+     "text": "She made eleven that failed.",
+     "goto": "a"
+    },
+    {
+     "text": "What do you use saffron for?",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Fenn Tarry",
+   "line": "Eleven! She told me three.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Fenn Tarry",
+   "line": "Mostly I look at it.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "He sets it down as if it were asleep."
+  }
+ ]
+}

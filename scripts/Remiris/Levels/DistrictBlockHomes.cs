@@ -26,8 +26,13 @@ public partial class DistrictBlock
     /// <summary>The walls of a house with a room in it, turned with its front to the lane.</summary>
     Home RaiseHome(PlotNode n, float tall)
     {
-        var h = new Home { First = BlockLook.HomeFirst(Style, tall) }; float w = BlockLook.HomeDoorW(Style), t = BlockLook.HomeWall, x = HouseX * 0.5f, z = HouseZ * 0.5f, side = x - w * 0.5f, dh = BlockLook.HomeDoorH + BlockLook.HomeSill;
-        h.Frame = Turned(n.Holder, n.Face); h.Frame.Name = "Home";
+        var frame = Turned(n.Holder, n.Face); frame.Name = "Home"; var h = RaiseHome(frame, Style, tall, PropRange); n.House = frame.GetNode<StaticBody3D>("House"); return h;
+    }
+
+    /// <summary>The same for any frame, front toward +Z (the lane houses use it too).</summary>
+    public static Home RaiseHome(Node3D frame, BlockLook.Style style, float tall, float range)
+    {
+        var h = new Home { First = BlockLook.HomeFirst(style, tall), Frame = frame }; float w = BlockLook.HomeDoorW(style), t = BlockLook.HomeWall, x = HouseX * 0.5f, z = HouseZ * 0.5f, side = x - w * 0.5f, dh = BlockLook.HomeDoorH + BlockLook.HomeSill;
         var body = new StaticBody3D { Name = "House" }; h.Frame.AddChild(body);
         CollisionShape3D Add(Vector3 size, Vector3 mid) { var c = new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = mid }; body.AddChild(c); return c; }
         Add(new(HouseX, h.First, t), new(0f, h.First * 0.5f, -z + t * 0.5f));
@@ -35,21 +40,30 @@ public partial class DistrictBlock
         Add(new(HouseX, tall - h.First, HouseZ), new(0f, (tall + h.First) * 0.5f, 0f)); Add(new(w, h.First - dh, t), new(0f, (dh + h.First) * 0.5f, z - t * 0.5f));
         h.Bar = Add(new(w, dh, 0.16f), new(0f, dh * 0.5f, z - 0.06f));
         h.Leaf = new Node3D { Name = "Leaf" }; h.Frame.AddChild(h.Leaf); h.Leaf.Position = new Vector3(-w * 0.5f, BlockLook.HomeSill, z - 0.03f);
-        var m = new Mason(3); BlockLook.DoorLeaf(m, Style); m.Build(h.Leaf, PropRange);
-        n.House = body; return h;
+        var m = new Mason(3); BlockLook.DoorLeaf(m, style); m.Build(h.Leaf, range); return h;
     }
 
-    void Furnish(PlotNode n)
+    void Furnish(PlotNode n) { if (n.Who.Length > 0) Furnish(n.Home, Style, Data.Person(n.Who).Look, n.Fitted, 40 + n.Who.Length * 7 + Data.Plots.IndexOf(n.Def)); }
+    /// <summary>The room behind the door, once.</summary>
+    public static void Furnish(Home h, BlockLook.Style style, string look, bool fitted, int seed)
     {
-        var h = n.Home; if (h.Room != null || n.Who.Length == 0) return;
+        if (h.Room != null) return;
         h.Room = new Node3D { Name = "Room" }; h.Frame.AddChild(h.Room);
-        var m = new Mason(40 + n.Who.Length * 7 + Data.Plots.IndexOf(n.Def)); var bumps = BlockLook.Room(m, Style, Data.Person(n.Who).Look, n.Fitted, h.First); m.Build(h.Room, 60f);
+        var m = new Mason(seed); var bumps = BlockLook.Room(m, style, look, fitted, h.First); m.Build(h.Room, 60f);
         foreach (var (at, size) in bumps) Solid(h.Room, size, at);
-        h.Lamp = new OmniLight3D { Name = "HomeLamp", LightColor = new Color(Style.Light), LightEnergy = 1.5f, OmniRange = 7.5f, ShadowEnabled = false };
+        h.Lamp = new OmniLight3D { Name = "HomeLamp", LightColor = new Color(style.Light), LightEnergy = 1.5f, OmniRange = 7.5f, ShadowEnabled = false };
         h.Room.AddChild(h.Lamp); h.Lamp.Position = new Vector3(0.2f, 2f, 0.5f);
     }
 
-    static bool Within(Home h, Vector3 global) { var l = h.Frame.ToLocal(global); return Mathf.Abs(l.X) < HouseX * 0.5f - 0.2f && Mathf.Abs(l.Z) < HouseZ * 0.5f - 0.2f && l.Y > -1f && l.Y < h.First; }
+    /// <summary>One step of a door: toward open or shut. The room is drawn only while it is not quite shut.</summary>
+    public static void SwingDoor(Home h, bool open, float d)
+    {
+        float want = open ? 1f : 0f; if (h.Swing == want) return;
+        h.Swing = Mathf.MoveToward(h.Swing, want, d / Constants.HomeDoorSeconds); h.Leaf.Rotation = new Vector3(0f, Mathf.SmoothStep(0f, 1f, h.Swing) * 1.75f, 0f);
+        h.Bar.Disabled = h.Open; if (h.Room != null) h.Room.Visible = h.Swing > 0f;
+    }
+
+    public static bool Within(Home h, Vector3 global) { var l = h.Frame.ToLocal(global); return Mathf.Abs(l.X) < HouseX * 0.5f - 0.2f && Mathf.Abs(l.Z) < HouseZ * 0.5f - 0.2f && l.Y > -1f && l.Y < h.First; }
     /// <summary>The plot whose room this place is in, or null.</summary>
     public PlotNode HomeAt(Vector3 global) => Plots.FirstOrDefault(n => n.Home != null && Within(n.Home, global));
     bool Awake(PlotNode n) => n.Who.Length > 0 && People.FirstOrDefault(p => p.Def.Id == n.Who) is { Where: "home" };
@@ -61,10 +75,8 @@ public partial class DistrictBlock
             if (n.Home is not { } h) continue;
             var door = ToGlobal(DoorStep(n)); bool inside = near && Within(h, me);
             bool open = inside || Awake(n) && (near && Flat(door, me) < Constants.HomeDoorReach || People.Any(p => p.Body is { Visible: true } && p.Where == "home" && Flat(door, ToGlobal(p.Pos)) < Constants.HomeDoorPerson));
-            float want = open ? 1f : 0f; if (h.Swing == want) continue;
             if (open) Furnish(n);
-            h.Swing = Mathf.MoveToward(h.Swing, want, d / Constants.HomeDoorSeconds); h.Leaf.Rotation = new Vector3(0f, Mathf.SmoothStep(0f, 1f, h.Swing) * 1.75f, 0f);
-            h.Bar.Disabled = h.Open; if (h.Room != null) h.Room.Visible = h.Swing > 0f;
+            SwingDoor(h, open, d);
         }
     }
 

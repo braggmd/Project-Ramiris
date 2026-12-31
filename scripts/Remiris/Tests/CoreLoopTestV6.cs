@@ -261,6 +261,7 @@ public partial class CoreLoopTest
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
         if (TagOn("lanelife")) await LaneLifeTests();   // 12/31: who works, sells and needs a hand in the side streets
+        if (TagOn("lanehomes")) await LaneHomeTests();   // 12/31: the lane houses that are lived in, and the jobs at their doors
         if (TagOn("homes")) await HomeTests();   // 12/31: the homes on the rebuilt blocks can be walked into
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
         if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects

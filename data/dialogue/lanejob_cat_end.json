@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_cat_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Tibb Arlow",
+   "line": "There she is. Where have you been, eh? No, don't tell me. I'd worry.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Tibb Arlow",
+   "line": "She's got beans on her. I know whose beans those are. That man's been feeding her, and he looked me in the eye this morning.",
+   "options": [
+    {
+     "text": "Maybe she has two homes.",
+     "goto": "a"
+    },
+    {
+     "text": "She let me carry her.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Tibb Arlow",
+   "line": "Then he can have the fleas.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Tibb Arlow",
+   "line": "She lets you think so. That's how it starts.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She sits down in her chair and looks at you until you move."
+  }
+ ]
+}

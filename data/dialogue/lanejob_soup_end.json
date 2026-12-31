@@ -1,0 +1,33 @@
+{
+ "id": "lanejob_soup_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Hask Orrin",
+   "line": "She sent soup. Is it hot? It's hot. How did you come, over the roofs?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Hask Orrin",
+   "line": "Tell her... no. I'll tell her. I'll put the lamp in the window and wave it twice. That means thank you. She taught it to me when we were small.",
+   "options": [
+    {
+     "text": "Eat it while it's warm.",
+     "goto": "w"
+    },
+    {
+     "text": "Your leg needs looking at.",
+     "goto": "w"
+    }
+   ]
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "He puts his weight on the good leg and pretends he isn't."
+  }
+ ]
+}

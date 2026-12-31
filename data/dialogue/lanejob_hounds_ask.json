@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_hounds_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Halda Voss",
+   "line": "Two of them. They come down off the hill road when the bell goes, and they stop at my door. It's the coat, I think. It still smells of him, and he put a spear in one of them.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Halda Voss",
+   "line": "I could burn the coat. The watch told me to burn the coat. I'd rather you waited here with me some night and burned the beasts.",
+   "options": [
+    {
+     "text": "Keep the coat. I'll be here.",
+     "goto": "y",
+     "set": [
+      "lanes.job.hounds.yes"
+     ]
+    },
+    {
+     "text": "Burn the coat, Halda.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Halda Voss",
+   "line": "When the bell goes. I'll leave a lamp in the window so you can see them."
+  },
+  {
+   "id": "z",
+   "who": "Halda Voss",
+   "line": "You sound like the watch."
+  }
+ ]
+}

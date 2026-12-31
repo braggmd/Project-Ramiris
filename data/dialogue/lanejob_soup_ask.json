@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_soup_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Mabet Orrin",
+   "line": "My brother's leg is bad and he won't say so, which means it's very bad. I've made soup. He'll pretend he's eaten.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Mabet Orrin",
+   "line": "Would you run it over to him? It's no good cold. He puts it on the floor for the mice when it's cold.",
+   "options": [
+    {
+     "text": "Give me the pot.",
+     "goto": "y",
+     "set": [
+      "lanes.job.soup.yes"
+     ]
+    },
+    {
+     "text": "Another time, Mabet.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Mabet Orrin",
+   "line": "Straight there, now. And say I said it's only leftovers."
+  },
+  {
+   "id": "z",
+   "who": "Mabet Orrin",
+   "line": "Well, it'll keep an hour."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_scratching_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sefa Inch",
+   "line": "It starts after the bell. First at the bottom of the door, then higher up. I turned the lamp out and it kept going. It isn't looking for light.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Sefa Inch",
+   "line": "The watch wrote it down. I saw what they wrote. They wrote 'cats'. I bind books, I can read upside down.",
+   "options": [
+    {
+     "text": "I'll be outside tonight.",
+     "goto": "y",
+     "set": [
+      "lanes.job.scratching.yes"
+     ]
+    },
+    {
+     "text": "I can't stay for that.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Sefa Inch",
+   "line": "After the bell, then. I'll be awake. I'm always awake."
+  },
+  {
+   "id": "z",
+   "who": "Sefa Inch",
+   "line": "No. Nobody can. I'll put the chair back."
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_earring_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Brisa Marl",
+   "line": "Oh! Oh, you... don't drop it. Give it here. Two. Look at that, there's two.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Brisa Marl",
+   "line": "Do you know what I was going to say to her? I'd practised it. I was going to say the wind took it. In a house with no wind in it.",
+   "options": [
+    {
+     "text": "Mend the pocket.",
+     "goto": "a"
+    },
+    {
+     "text": "Would she have turned you out?",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Brisa Marl",
+   "line": "I'm sewing it now. With wire.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Brisa Marl",
+   "line": "By supper. And been sad about it, which is worse.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She counts them once more, and laughs."
+  }
+ ]
+}

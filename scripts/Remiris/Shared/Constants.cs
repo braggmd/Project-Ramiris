@@ -2201,6 +2201,9 @@ public static class Constants
     public const float LaneLampReach = 2.4f, LaneLampSeconds = 5f;  // PROTOTYPE m, s
     public const float LaneWalkSpeed = 2.1f, LaneWalkApart = 9f;  // PROTOTYPE m/s, m
     public const float LaneProwlerSee = 9f, LaneProwlerLow = 3f, LaneProwlerRun = 7.2f, LaneProwlerReach = 2.2f;  // PROTOTYPE m, m, m/s, m
+    public const float LaneJarDrop = 9f, LaneCatRun = 9f, LaneCatShy = 5.5f;  // PROTOTYPE m/s landing that breaks a jar, m/s, m
+    public const int LaneCatBolts = 3;                  // PROTOTYPE times she runs before she has had enough
+    public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
     // ---- 12/30 rebuilt districts at work (Systems/DistrictPosts.cs). A post opened alone is thriving after 11 dawns, with help after 5
