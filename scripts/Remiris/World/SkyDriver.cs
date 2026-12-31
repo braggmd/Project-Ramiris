@@ -41,6 +41,8 @@ public partial class SkyDriver : Node3D
     public float SunEnergy => _sun?.LightEnergy ?? 0f;
     public Color SunColor => _sun?.LightColor ?? Colors.White;
     public Vector3 SunFrom => _sun != null ? _sun.GlobalBasis.Z : Vector3.Up;
+    /// <summary>12/31: the player is inside the false moon: the city's sky has no moons to show (the window has its own).</summary>
+    public static bool OffWorld;
     public bool MoonShown => _moon != null && _moon.Visible;
     public bool FalseMoonShown => _falseMoon != null && _falseMoon.Visible;
     public Vector3 MoonAt => _moon?.GlobalPosition ?? Vector3.Zero;
@@ -341,6 +343,7 @@ public partial class SkyDriver : Node3D
     void PlaceMoons(int day, float hour, Vector3 sunDir, bool night, WeatherKind w, float inten)
     {
         if (_moon == null) return;
+        if (OffWorld) { _moon.Visible = _falseMoon.Visible = false; return; }
         var cam = GetViewport()?.GetCamera3D();
         var eye = cam != null && IsInstanceValid(cam) ? cam.GlobalPosition : (_follow != null && IsInstanceValid(_follow) ? _follow.GlobalPosition : GlobalPosition);
         float dist = cam != null ? Mathf.Min(MoonDistance, cam.Far * 0.9f) : MoonDistance;

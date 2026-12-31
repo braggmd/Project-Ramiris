@@ -141,7 +141,7 @@ public partial class Campaign
             else if (foesNear) said.Remove(room);
             if (room == "moon_hall2" && !foesNear && Encounters.Get(ScaffoldFight) != null && !Encounters.Over(ScaffoldFight))
             {   // the second hall is the Cult's scaffold with its hanging decks (CampaignScaffold.cs); its door leads out onto the ramp
-                Moon.ProcessMode = ProcessModeEnum.Disabled;
+                (Moon.Kit as MoonKit)?.LightScaffold(); Moon.ProcessMode = ProcessModeEnum.Disabled;
                 await ScaffoldClimb(g);
                 if (!Alive(g) || !MoonUp) return;
                 Moon.ProcessMode = ProcessModeEnum.Inherit;

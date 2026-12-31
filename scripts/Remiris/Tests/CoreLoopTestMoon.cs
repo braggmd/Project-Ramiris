@@ -31,6 +31,11 @@ public partial class CoreLoopTest
     {
         var home = P.GlobalPosition;
         var lv = Blockout.Build(_main, "moon_prison", new Vector3(5200f, 400f, 5200f), P, spawnFoes: false); await Frames(6);
+        {   // the look: few pieces, no box of the block-out drawn, and nothing of it left in the way
+            var look = (MoonKit)lv.Kit; int meshes = look.Place?.FindChildren("*", "MeshInstance3D", true, false).Count ?? 0;
+            var drawn = lv.FindChildren("*", "CSGShape3D", true, false).OfType<CsgShape3D>().Where(b => b.IsVisibleInTree() && b.Layers != 0 && b.Operation == CsgShape3D.OperationEnum.Union && b.GetParent() is not CsgShape3D).Select(b => b.Name.ToString()).ToList();
+            Check(look.Place != null && meshes is > 8 and < 60 && look.PlaceTriangles < 120000 && drawn.Count <= 8, "moon the prison's look is a small number of pieces, with the plain blocks out of sight", $"meshes={meshes} tris={look.PlaceTriangles} drawn={drawn.Count}: {string.Join(",", drawn.Take(14))}", "moon");
+        }
         string at = ""; int falls = lv.Respawns; var legs = new List<string>();
         Vector3 W(string room, float x, float y, float z) => lv.World(lv.Data.RoomById(room), new Vector3(x, y, z));
         async Task<bool> Go(string name, Vector3 to, bool leaps = false)

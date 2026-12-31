@@ -74,6 +74,14 @@ public partial class DrillYard : Node3D
     public bool IsOut(EnemyAI e) => _out.Contains(e.GetInstanceId());
     /// <summary>Those still in the bout.</summary>
     public IEnumerable<EnemyAI> Standing() => Line.Where(e => Up(e) && !IsOut(e));
+    /// <summary>In the bout for the coat they are no parade: once two are in the ditch the others stop at its edge.</summary>
+    bool Wary(EnemyAI e)
+    {
+        if (!Mutiny || Facing.X <= 0f || L(e).X < Edge - 1.6f || _over.Contains(e.GetInstanceId())) return false;
+        if (_over.Count >= Constants.DrillWary) { if (!_toldWary) { _toldWary = true; Tell?.Invoke(StoryDraft.DrillWary); } return true; }
+        _over.Add(e.GetInstanceId()); return false;
+    }
+    readonly HashSet<ulong> _over = new(); bool _toldWary;
     public static bool InDitch(Vector3 l) => l.X > Edge && l.Y < -0.6f;
     public bool Formed => _formed && Now == Call.Hold;
     /// <summary>Seconds left of the call that runs now.</summary>
@@ -132,7 +140,7 @@ public partial class DrillYard : Node3D
     {
         foreach (var e in Line) if (IsInstanceValid(e)) e.QueueFree();
         Line.Clear(); _out.Clear(); _seat.Clear(); foreach (var f in Friends) f.QueueFree(); Friends.Clear();
-        Ditched = Blown = Fouls = Blocked = Shoved = 0; Live = true; Won = Lost = Whistle = false; Mutiny = mutiny; Seconds = 0f; _foul = 0f; _coat = 0f; _whistle.Visible = true; _toldFront = false;
+        _over.Clear(); _toldWary = false; Ditched = Blown = Fouls = Blocked = Shoved = 0; Live = true; Won = Lost = Whistle = false; Mutiny = mutiny; Seconds = 0f; _foul = 0f; _coat = 0f; _whistle.Visible = true; _toldFront = false;
         for (int i = 0; i < friends; i++) Friends.Add(Person("Soldier", CadetAt + new Vector3(0.9f, 0f, i % 2 == 0 ? -1.4f : 1.4f), new(1f, 0f, 0f), new HumanRig.Look { Shirt = new Color("#8E959C"), Coat = new Color("#7A2E2A"), Pants = new Color("#3A3A3E"), Hair = new Color("#3A2C20") }, 1.76f));
         if (!Still) for (int i = 0; i < soldiers; i++) Soldier(LineAt + Vector3.Right * (i - (soldiers - 1) * 0.5f) * Constants.DrillGap);
         if (!_hooked && _p?.Caster is { } caster) { _hooked = true; caster.HearCasts(this, OnCast); }
@@ -283,7 +291,7 @@ public partial class DrillYard : Node3D
         if (Now == Call.March)
             foreach (var e in up)
             {
-                bool dazed = e.State is AiState.Stunned or AiState.Staggered; e.SteerAdd = dazed || InDitch(L(e)) ? Vector3.Zero : Facing * Constants.DrillPace;
+                bool dazed = e.State is AiState.Stunned or AiState.Staggered; e.SteerAdd = dazed || InDitch(L(e)) || Wary(e) ? Vector3.Zero : Facing * Constants.DrillPace;
                 var gap = Me - L(e); float ahead = gap.Slide(Vector3.Up).Dot(Facing);
                 if (!dazed && ahead is > 0f and < 1.25f && Flat(gap - Facing * ahead) < 0.8f && Mathf.Abs(gap.Y) < 1f && _shoved.Add(e.GetInstanceId())) { Shoved++; _p.TakeHit(Constants.DrillShove, Facing * 6f + Vector3.Up * 1.5f, e); }
             }
