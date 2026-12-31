@@ -18,7 +18,7 @@ namespace Remiris.Story;
 public partial class Campaign
 {
     public static bool MoonOn = !OS.GetCmdlineUserArgs().Contains("--no-moon");
-    public const string GateQuest = "q_main_sc_5_04", CassiusQuest = "q_main_sc_5_02", GateTalk = "ch5_flame_holds", ScaffoldFight = "enc_5_04";
+    public const string GateQuest = "q_main_sc_5_04", CassiusQuest = "q_main_sc_5_02", GateTalk = "ch5_flame_holds";
     public const string FlagMoonWalked = "labyrinth.moon.walked", FlagMoonWindow = "labyrinth.moon.window";
     public const string MoonName = "The moon prison";
     const string LandingRoom = "moon_door_landing", WindowRoom = "moon_last_room";
@@ -119,6 +119,11 @@ public partial class Campaign
         var said = new HashSet<string>();
         StoryFlags.Set("labyrinth.moon.entered");
         bool hall2 = false;
+        if (Encounters.Get(ScaffoldFight) != null && Moon.FoesByRoom.TryGetValue("moon_hall2", out var plain))
+        {   // the scaffold brings its own people: the level's plain ones for the second hall step aside
+            foreach (var e in plain) if (IsInstanceValid(e)) e.QueueFree();
+            plain.Clear();
+        }
         while (Alive(g) && MoonUp)
         {
             string room = Moon.CurrentRoom;
@@ -134,6 +139,15 @@ public partial class Campaign
             bool foesNear = Moon.FoesByRoom.TryGetValue(room, out var here) && here.Any(e => IsInstanceValid(e) && !e.Health.IsDead && e.Hunting);
             if (!foesNear && said.Add(room) && MoonTalks.TryGetValue(room, out var talks)) foreach (var t in talks) { await Scene(g, t, ""); if (!Alive(g) || !MoonUp) return; }
             else if (foesNear) said.Remove(room);
+            if (room == "moon_hall2" && !foesNear && Encounters.Get(ScaffoldFight) != null && !Encounters.Over(ScaffoldFight))
+            {   // the second hall is the Cult's scaffold with its hanging decks (CampaignScaffold.cs); its door leads out onto the ramp
+                Moon.ProcessMode = ProcessModeEnum.Disabled;
+                await ScaffoldClimb(g);
+                if (!Alive(g) || !MoonUp) return;
+                Moon.ProcessMode = ProcessModeEnum.Inherit;
+                StandInMoon("moon_hall3");
+                await Frame(); await Frame(); continue;
+            }
             if (!hall2 && room is "moon_hall3" or LandingRoom) { hall2 = true; StoryFlags.Set("labyrinth.moon.hall2"); if (Encounters.Get(ScaffoldFight) != null && !Encounters.Over(ScaffoldFight)) Encounters.Report(ScaffoldFight, "won"); }
             if (room == LandingRoom) break;
             await Frame();

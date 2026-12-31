@@ -154,6 +154,7 @@ public partial class Campaign
         await WalkToPlace(g, quest, "");
         if (!Alive(g)) return true;
         if (QuestText.For(quest) is { Start.Length: > 0 } entry) Say(entry.Start);
+        if (quest == RingQuest) { await RingHunt(g); if (!Alive(g)) return true; defs.Clear(); QuestEncountersPlayed++; }   // 12/31: the gallery over the core (CampaignCoreRing.cs)
         foreach (var d in defs)
         {
             await StageFight(g, d);   // 12/16: the encounter's own bodies, waves, wards and win rule (was a ring of stand-ins)
@@ -298,7 +299,8 @@ public partial class Campaign
     {
         foreach (var d in RouteEncounters(quest, order))
         {
-            if (FightRooms.TryGetValue(d.Id, out var room))
+            if (d.Id == ScaffoldFight) await ScaffoldClimb(g);   // 12/31 (CampaignScaffold.cs)
+            else if (FightRooms.TryGetValue(d.Id, out var room))
             {
                 var here = _kid.GlobalPosition;
                 await FightAt(g, d, room, 0f);

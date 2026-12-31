@@ -252,6 +252,11 @@ public partial class CoreLoopTest
         if (TagOn("causeway")) await CausewayTests();   // 12/31: the causeway in Wade's thread
         if (TagOn("porter")) await PorterTests();   // 12/31: the chandlers' porter and the cart on the fifth street
         if (TagOn("moon")) await MoonTests();   // 12/31: the end of Chapter 5 in the moon prison, every ending by its own act
+        if (TagOn("scaffold")) await ScaffoldTests();   // 12/31: the Cult's scaffold
+        if (TagOn("corering")) await CoreRingTests();   // 12/31: the leader hunts, in the gallery over the core
+        if (TagOn("districtgate")) await DistrictGateTests();   // 12/31: the four district gates
+        if (TagOn("castleyard")) await CastleYardTests();   // 12/31: the first bell, in the castle yard
+        if (TagOn("infected")) await InfectedTests();   // 12/31: the infected street, Hessa's last duel
         if (TagOn("plazadoor")) await PlazaDoorTests();   // 12/31: Choke 4 at the plaza door
         if (TagOn("drill")) await DrillTests();   // 12/31: the Guard's drill yard
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate
@@ -262,6 +267,7 @@ public partial class CoreLoopTest
         if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
         if (TagOn("lanelife")) await LaneLifeTests();   // 12/31: who works, sells and needs a hand in the side streets
+        if (TagOn("lanehomes")) await LaneHomeTests();   // 12/31: the lane houses that are lived in, and the jobs at their doors
         if (TagOn("homes")) await HomeTests();   // 12/31: the homes on the rebuilt blocks can be walked into
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
         if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects

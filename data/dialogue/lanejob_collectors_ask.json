@@ -1,0 +1,59 @@
+{
+ "id": "lanejob_collectors_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Korrin Dray",
+   "line": "There's men coming about money. I paid it. I paid it in spring, and the fellow who took it is dead, and the fellow who's got his book says there's a line still open.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Korrin Dray",
+   "line": "Thirty marks, that's all it is. It isn't the thirty. If I pay it once more I'll be paying it when I'm buried. Juna doesn't know they're coming.",
+   "options": [
+    {
+     "text": "Let them come. I'll be at your door.",
+     "goto": "y",
+     "set": [
+      "lanes.job.collectors.yes"
+     ]
+    },
+    {
+     "text": "Here's thirty marks. Close the line.",
+     "goto": "p",
+     "set": [
+      "lanes.job.collectors.pay"
+     ]
+    },
+    {
+     "text": "This isn't my fight.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Korrin Dray",
+   "line": "They'll come from both ends. They do that so you can't choose a way to run."
+  },
+  {
+   "id": "z",
+   "who": "Korrin Dray",
+   "line": "No. It's mine. I know it is."
+  },
+  {
+   "id": "p",
+   "who": "Korrin Dray",
+   "line": "You put it in his hand? Your own money?",
+   "next": "p2"
+  },
+  {
+   "id": "p2",
+   "who": "Korrin Dray",
+   "line": "He crossed the line out. I saw him do it. He looked sorry it was over. I'll carry you a stone out of the next gallery, a good one. I don't forget a thing like that."
+  }
+ ]
+}

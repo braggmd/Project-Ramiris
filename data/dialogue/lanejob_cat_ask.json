@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_cat_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Tibb Arlow",
+   "line": "She didn't come in for her supper. She has never once been late for a meal. Nine years.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Tibb Arlow",
+   "line": "Black, with one white foot. She answers to Duchess, or to nothing. If you run at her she'll be over a wall, so go down low and let her think it was her idea.",
+   "options": [
+    {
+     "text": "I'll look for her.",
+     "goto": "y",
+     "set": [
+      "lanes.job.cat.yes"
+     ]
+    },
+    {
+     "text": "Cats come back, Tibb.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Tibb Arlow",
+   "line": "Try the walls first. She likes to be above people."
+  },
+  {
+   "id": "z",
+   "who": "Tibb Arlow",
+   "line": "Nine years. Not once."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_notice_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Amry Stote",
+   "line": "I have to put this under a door, and I've walked past that door four times today. It's an eviction. Lorne Bissel, the cobbler. He did my mother's boots.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Amry Stote",
+   "line": "If it isn't delivered they'll dock me. If it's lost on the way, they'll have to write it out again, and that office takes a month to write its own name. I didn't say that.",
+   "options": [
+    {
+     "text": "Give it to me.",
+     "goto": "y",
+     "set": [
+      "lanes.job.notice.yes"
+     ]
+    },
+    {
+     "text": "Carry your own bad news.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Amry Stote",
+   "line": "I never gave you anything. I want that to be true whatever you do."
+  },
+  {
+   "id": "z",
+   "who": "Amry Stote",
+   "line": "That's what I'm paid for."
+  }
+ ]
+}

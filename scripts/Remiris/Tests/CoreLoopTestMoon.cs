@@ -123,7 +123,7 @@ public partial class CoreLoopTest
         var fg = Virtues.GrammarPct; Virtues.GrammarPct = () => 70;
         bool restarts = Campaign.AfterRestarts; Campaign.AfterRestarts = false;
         var c = Campaign.Begin(GetTree().CurrentScene, P, "quest:q_main_sc_5_04");
-        bool cityTalk = false, foes = false, landing = false, core = false; string order = "";
+        bool cityTalk = false, foes = false, stood = false, back = false, landing = false, core = false; string order = "";
         for (int i = 0; i < 20000 && !c.Finished && c.Ending.Length == 0; i++)
         {
             if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else if (i % 40 == 39) c.DebugComplete();
@@ -131,16 +131,18 @@ public partial class CoreLoopTest
             if (c.Moon != null && GodotObject.IsInstanceValid(c.Moon))
             {
                 if (c.Moon.CurrentRoom is { Length: > 0 } r && !order.EndsWith(r)) order += ">" + r;
-                foes |= c.Moon.FoesByRoom.TryGetValue("moon_hall2", out var l) && l.Count == 7;
+                if (!stood && c.Moon.CurrentRoom is "moon_gate" or "moon_hall1" && !P.CutsceneLock) { stood = true; P.TeleportTo(c.Moon.Entry("moon_hall2") + Vector3.Up * 0.05f, 0f); }   // the second hall is the scaffold
+                if (c.Works is { Live: true } w && GodotObject.IsInstanceValid(w)) foes |= w.Foes.Count == 8 && c.Moon.FoesByRoom["moon_hall2"].Count == 0;
+                back |= foes && c.Works == null && c.Moon.CurrentRoom == "moon_hall3";
                 if (c.FinaleBossesLoaded.ContainsKey("cassius") && c.Fighting) landing |= c.Moon.CurrentRoom == "moon_door_landing";
             }
             core |= c.Location.Contains("core", System.StringComparison.OrdinalIgnoreCase);
             await Frames(1);
         }
         bool ended = c.Ending.Length > 0 && StoryFlags.Has("ending.chosen");
-        Check(cityTalk && foes && landing && ended && !core && c.MoonBuilds == 1 && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && Encounters.Over(Campaign.ScaffoldFight) && order.EndsWith("moon_last_room"),
-            "moon the story's last stretch happens in the prison: the Flame's goodbye in the city, the halls with the scaffold's seven foes, Cassius on the door landing, then the window room, all in one building",
-            $"cityTalk={cityTalk} foes={foes} landing={landing} core={core} builds={c.MoonBuilds} ended={ended} ending={c.Ending} rooms={order}", "moon");
+        Check(cityTalk && foes && back && landing && ended && !core && c.MoonBuilds == 1 && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && Encounters.Over(Campaign.ScaffoldFight) && order.EndsWith("moon_last_room"),
+            "moon the story's last stretch happens in the prison: the Flame's goodbye in the city, the halls with the scaffold's eight foes and out onto the ramp, Cassius on the door landing, then the window room, all in one building",
+            $"cityTalk={cityTalk} foes={foes} back={back} landing={landing} core={core} builds={c.MoonBuilds} ended={ended} ending={c.Ending} rooms={order}", "moon");
         c.Shutdown(); QuestCampaign.Stop(); await Frames(3);
         Check(c.Moon == null || !GodotObject.IsInstanceValid(c.Moon), "moon the prison is gone when the campaign is", "", "moon");
         Virtues.GrammarPct = fg; Campaign.AfterRestarts = restarts; MoonClean(); P.Inventory.LoadDebugKit(); AgeStage.Set(Age.Adult);

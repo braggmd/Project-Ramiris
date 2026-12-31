@@ -62,7 +62,7 @@ public partial class SideStreets : Node3D
 
     public static SideStreets Build(RegionKit kit)
     {
-        if (Off) return null; foreach (var e in Load()) GD.PushWarning(e);
+        if (Off) return null; foreach (var e in Load().Concat(LoadHomes())) GD.PushWarning(e);
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         var s = new SideStreets { Name = "SideStreets", _kit = kit }; kit.AddChild(s); _standing = s;
         s.GlobalTransform = new Transform3D(kit.Level.GlobalBasis, kit.CityCentre);
@@ -84,6 +84,7 @@ public partial class SideStreets : Node3D
         foreach (var h in Houses)
         {
             var k = Key(h.X, h.Z); var at = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(h.Yaw)), new Vector3(h.X, 0f, h.Z)); no++;
+            if (RaiseOpen(no - 1, h, v => At(Key(v.X, v.Z)))) continue;
             At(k).Frame(at, () => BlockLook.CityHouse(At(k), BlockLook.Of(h.District), 1000 + no * 7, new Vector3(h.W, h.H, h.D)));
             Solid(k, at, new Vector3(h.W, h.H, h.D), Vector3.Up * h.H * 0.5f);
         }

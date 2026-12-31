@@ -1,0 +1,332 @@
+{
+ "status": "DRAFT - Claude 12/31, written by tools/gen_lane_homes.py",
+ "homes": [
+  {
+   "id": "mabet",
+   "house": 44,
+   "name": "Mabet Orrin",
+   "trade": "seamstress",
+   "job": "house_servant",
+   "look": "cloth",
+   "lines": [
+    "Wipe your feet. I've only just told the floor it's clean.",
+    "My brother lives two lanes over. We wave with lamps.",
+    "I can hear who's passing by their heels. You're new."
+   ]
+  },
+  {
+   "id": "hask",
+   "house": 57,
+   "name": "Hask Orrin",
+   "trade": "ropemaker",
+   "job": "dock_porter",
+   "look": "rope",
+   "lines": [
+    "If my sister sent you, I've eaten. If she didn't, I haven't.",
+    "This leg's no good on wet stone, so I pick my days.",
+    "Sit if you like. The rope won't mind."
+   ]
+  },
+  {
+   "id": "ruda",
+   "house": 320,
+   "name": "Ruda Vell",
+   "trade": "potter",
+   "job": "yard_keeper",
+   "look": "pots",
+   "lines": [
+    "Don't stamp. There's a shelf drying.",
+    "The wind here puts grit in the glaze. I tell people it's on purpose.",
+    "I sold one to a captain once. He keeps boots in it."
+   ]
+  },
+  {
+   "id": "fenn",
+   "house": 338,
+   "name": "Fenn Tarry",
+   "trade": "spice seller",
+   "job": "stall_keeper",
+   "look": "herbs",
+   "lines": [
+    "Sneeze that way, please.",
+    "A pinch of this on beans and you'd swear there was meat in them.",
+    "The road brings me one sack in four these days. I've learned to sell small."
+   ]
+  },
+  {
+   "id": "tibb",
+   "house": 96,
+   "name": "Tibb Arlow",
+   "trade": "beekeeper, retired",
+   "job": "gardener",
+   "look": "hives",
+   "lines": [
+    "I gave the bees away. They visit.",
+    "She has her own chair. That one. Not you, the cat.",
+    "Quiet lane, this. I complained about that for years and now I'd fight for it."
+   ]
+  },
+  {
+   "id": "emmet",
+   "house": 118,
+   "name": "Emmet Rill",
+   "trade": "gardener",
+   "job": "gardener",
+   "look": "herbs",
+   "lines": [
+    "If you see a black cat on my wall, you didn't.",
+    "I grow beans up the front so nobody sees the paint.",
+    "Old Tibb next lane talks to his cat all day. I think she answers."
+   ]
+  },
+  {
+   "id": "sefa",
+   "house": 167,
+   "name": "Sefa Inch",
+   "trade": "bookbinder",
+   "job": "clerk",
+   "look": "books",
+   "lines": [
+    "I read them before I bind them. It's the only pay I've ever asked for twice.",
+    "I sleep with a chair against the door. You would too.",
+    "Mind the glue."
+   ]
+  },
+  {
+   "id": "tolly",
+   "house": 174,
+   "name": "Tolly Marsh",
+   "trade": "instrument maker",
+   "job": "scholar",
+   "look": "music",
+   "lines": [
+    "It's meant to sound like that. Give it a year.",
+    "I play at night so the lane knows somebody's up.",
+    "Sefa across the way knocks on the wall when she likes a tune. She's knocked once."
+   ]
+  },
+  {
+   "id": "korrin",
+   "house": 286,
+   "name": "Korrin Dray",
+   "trade": "miner",
+   "job": "crane_worker",
+   "look": "stone",
+   "lines": [
+    "I kept one stone from every gallery that let me out again.",
+    "My ears ring. If I shout, that's all it is.",
+    "My girl counts the money now. She's better at it and it scares me."
+   ]
+  },
+  {
+   "id": "juna",
+   "house": 322,
+   "name": "Juna Dray",
+   "trade": "lamp fitter",
+   "job": "lamp_trimmer",
+   "look": "lamps",
+   "lines": [
+    "Father thinks I don't know what he owed. I wrote the receipts.",
+    "I moved out so he'd have to cook. He eats at mine.",
+    "This one's for the lower galleries. It'll never see a window."
+   ]
+  },
+  {
+   "id": "amry",
+   "house": 123,
+   "name": "Amry Stote",
+   "trade": "letter clerk",
+   "job": "clerk",
+   "look": "post",
+   "lines": [
+    "They let me take work home. That's how they put it.",
+    "Every letter's either too late or bad news. I deliver both.",
+    "I know every name in this quarter and nobody knows mine."
+   ]
+  },
+  {
+   "id": "lorne",
+   "house": 129,
+   "name": "Lorne Bissel",
+   "trade": "cobbler",
+   "job": "smith",
+   "look": "shoes",
+   "lines": [
+    "Those soles won't see spring. I'm only saying.",
+    "Thirty years on one bench. It fits me better than my bed.",
+    "They're raising the rents again. You can tell by the paint."
+   ]
+  },
+  {
+   "id": "ilse",
+   "house": 151,
+   "name": "Brisa Marl",
+   "trade": "lady's maid",
+   "job": "house_servant",
+   "look": "cloth",
+   "lines": [
+    "I'm off until six. Then I'm invisible again.",
+    "You learn a great deal by holding a coat.",
+    "This is my own cup. Nobody hands it to me."
+   ]
+  },
+  {
+   "id": "crale",
+   "house": 155,
+   "name": "Osk Crale",
+   "trade": "glazier",
+   "job": "smith",
+   "look": "glass",
+   "lines": [
+    "Every window on the Terraces is mine, in a way. I can't afford to look through any.",
+    "Bring me the pieces and I'll tell you who threw it.",
+    "Hold it up to the lamp. There, that's what they pay for."
+   ]
+  },
+  {
+   "id": "maren",
+   "house": 83,
+   "name": "Halda Voss",
+   "trade": "guard's widow",
+   "job": "house_servant",
+   "look": "barrels",
+   "lines": [
+    "His coat's still on the hook. It keeps the draught off.",
+    "The watch walks by twice a night. They don't look at the door.",
+    "I brew now. It's honest and it's loud, and I like both."
+   ]
+  },
+  {
+   "id": "dask",
+   "house": 89,
+   "name": "Jorun Tace",
+   "trade": "armourer's mate",
+   "job": "smith",
+   "look": "locks",
+   "lines": [
+    "If it closes, I can open it. I'm not proud of that.",
+    "Halda up the lane won't ask for help. So I'm telling you.",
+    "Up on the hill they want everything polished. Down here I just want it to shut."
+   ]
+  }
+ ],
+ "jobs": [
+  {
+   "id": "soup",
+   "kind": "carry",
+   "rule": "warm",
+   "seconds": 75,
+   "giver": "mabet",
+   "to": "hask",
+   "marks": 12,
+   "thing": "pot",
+   "name": "a pot of soup",
+   "tell": "Get the soup to {0} while it's warm.",
+   "fail": "The soup has gone cold.",
+   "again": "Cold? Give it here. There's more on the crystal."
+  },
+  {
+   "id": "jar",
+   "kind": "carry",
+   "rule": "careful",
+   "giver": "ruda",
+   "to": "fenn",
+   "marks": 25,
+   "thing": "jar",
+   "name": "a glazed jar",
+   "tell": "Carry the jar to {0}. No dodging, no hard landings, and don't get hit.",
+   "fail": "The jar is in pieces.",
+   "again": "I heard it from here. I made two. I always make two."
+  },
+  {
+   "id": "cat",
+   "kind": "search",
+   "shy": true,
+   "giver": "tibb",
+   "marks": 15,
+   "thing": "cat",
+   "name": "Duchess the cat",
+   "tell": "Find Duchess, a black cat, near {1}. Crouch, or she'll bolt.",
+   "back": "Take Duchess back to {1}."
+  },
+  {
+   "id": "scratching",
+   "kind": "guard",
+   "foes": [
+    "thrall",
+    "thrall",
+    "thrall"
+   ],
+   "sneak": true,
+   "night": true,
+   "giver": "sefa",
+   "marks": 30,
+   "tell": "Wait by {1} at night. Something comes to scratch at the door.",
+   "back": "Tell Sefa it's done."
+  },
+  {
+   "id": "collectors",
+   "kind": "guard",
+   "foes": [
+    "cultist:raider",
+    "cultist:raider_lead",
+    "cultist:raider"
+   ],
+   "giver": "korrin",
+   "marks": 35,
+   "pay": 30,
+   "tell": "Keep the collectors away from {1}.",
+   "back": "Tell Korrin they're gone."
+  },
+  {
+   "id": "notice",
+   "kind": "letter",
+   "giver": "amry",
+   "to": "lorne",
+   "marks": 15,
+   "thing": "letter",
+   "name": "a sealed notice",
+   "tell": "The notice is for {0}. What happens to it is up to you."
+  },
+  {
+   "id": "earring",
+   "kind": "search",
+   "giver": "ilse",
+   "marks": 20,
+   "thing": "earring",
+   "name": "a pearl earring",
+   "tell": "Look for a pearl earring in the lane near {1}. It catches the light.",
+   "back": "Take the earring back to {1}."
+  },
+  {
+   "id": "hounds",
+   "kind": "guard",
+   "foes": [
+    "thrall_pack",
+    "thrall_pack"
+   ],
+   "night": true,
+   "giver": "maren",
+   "marks": 30,
+   "tell": "Be at {1} at night, when the beasts come down the lane.",
+   "back": "Tell Halda the lane is clear."
+  }
+ ],
+ "says": {
+  "asleep": "The lamp is out. Whoever lives here is asleep.",
+  "talk": "Talk to {0}",
+  "job": "{0} has something on their mind",
+  "eat": "Eat with {0}",
+  "ate": "You share {0}'s table for a while.",
+  "one": "You're already busy with something in the lanes: {0}",
+  "guest": "{0}: The door was open, so you came in. Well. That's what it's for.",
+  "took": "You have {0}.",
+  "wait": "They come after dark. Be here then.",
+  "come": "Somebody's coming down the lane.",
+  "scratch": "Something is scratching at the door.",
+  "left": "You went too far away. They've done what they came for and gone. They'll be back.",
+  "won": "The lane is quiet again.",
+  "bolt": "She's off over the wall. Go lower.",
+  "paid": "Paid. The line is closed."
+ }
+}

@@ -19,7 +19,7 @@ public sealed class BlockShots
     readonly Queue<(string id, string stage, float hour)> _todo = new();
     float _t; int _wait = -1; bool _set; Camera3D _cam; (string id, string stage, float hour) _now;
 
-    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_");
+    static bool LifeShot(string id) => id.StartsWith("busy_") || id.StartsWith("cart_") || id.StartsWith("moment_") || id.StartsWith("lived_") || id.StartsWith("inroom_") || id.StartsWith("errand_");
 
     public static void Boot()
     {
@@ -81,7 +81,19 @@ public sealed class BlockShots
                 string k = _now.id[(_now.id.IndexOf('_') + 1)..]; var ss = kit.Lanes; at = ss; Remiris.Art.LivingBodies.Immediate = true; ss.MomentsManual = true;
                 foreach (var b in CityWorks.Blocks) if (!CityWorks.Homed(b.Id, b.People[0].Id)) RegionKit.Demo(b, b.Plots.Count); for (int i = 0; i < 20; i++) ss._Process(1.1);
                 CityClock.SkipTo(k is "lamp" or "walk" or "prowler" ? 21.6f : 16.4f); SkyDriver.Instance?.Apply(1f); Vector3 stand;
-                if (_now.id.StartsWith("busy_"))
+                if (_now.id.StartsWith("lived_") || _now.id.StartsWith("inroom_") || _now.id.StartsWith("errand_"))
+                {   // lived_<person> a lane house from its lane, inroom_<person> inside it, errand_<job> what a job at the doors looks like
+                    var j = _now.id.StartsWith("errand_") ? SideStreets.Jobs.First(v => v.Id == k) : null; var r = ss.ResidentOf(j == null ? k : j.To.Length > 0 ? j.To : j.Giver); if (j is { Night: true }) { CityClock.SkipTo(21.6f); SkyDriver.Instance?.Apply(1f); }
+                    foreach (var v in SideStreets.Jobs) Remiris.Story.WorldState.Set(v.Key, 0); if (j != null) Remiris.Story.WorldState.Set(j.Key, 1); bool room = _now.id.StartsWith("inroom_");
+                    stand = r.Frame * (room ? new Vector3(3.2f, 0.4f, 2f) : new Vector3(3f, 0.4f, 6.4f)); (eye, look) = room ? (r.Frame * new Vector3(3.9f, 2.15f, 3.7f), r.Frame * new Vector3(-2.2f, 0.75f, -1.9f)) : (r.Frame * new Vector3(3.4f, 1.9f, 9.2f), r.Frame * new Vector3(-0.6f, 1.5f, 3f));
+                    if (j != null)
+                    {
+                        p.TeleportTo(ss.ToGlobal(stand), 0f); for (int i = 0; i < 90; i++) ss.LifeTick(0.1f, p.GlobalPosition);
+                        if (j.Kind == "search") { var c = ss.FoundAt; var to = (r.Frame.Origin - c) with { Y = 0f }; look = c + Vector3.Up * 0.25f; eye = c + to.Normalized() * 2.4f + Vector3.Up * 1.1f; }
+                        else if (ss.JobFoes.Count > 0) { var mid = ss.JobFoes.Aggregate(Vector3.Zero, (a, f) => a + ss.ToLocal(f.GlobalPosition)) / ss.JobFoes.Count; var f0 = ss.ToLocal(ss.JobFoes[0].GlobalPosition); var home = r.Frame * new Vector3(0f, 0f, 5.4f); look = f0 + Vector3.Up; eye = f0 + (home - f0).Normalized() * 7f + Vector3.Up * 1.8f; }
+                    }
+                }
+                else if (_now.id.StartsWith("busy_"))
                 {
                     var y = SideStreets.Yards.First(v => v.Kind == k); var f = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(y.Yaw)), new Vector3(y.X, 0f, y.Z));
                     eye = f * new Vector3(0.1f, 1.95f, y.D * 0.5f + 1.2f); look = f * new Vector3(-0.4f, 0.9f, -1.6f); stand = f * new Vector3(0f, 0.4f, y.D * 0.5f + 6f);
@@ -97,7 +109,7 @@ public sealed class BlockShots
                     p.TeleportTo(ss.ToGlobal(stand), 0f); ss.LifeTick(0.1f, p.GlobalPosition); ss.ClearMoment(); GD.Print($"[block-shots] {k} started {ss.Start(k)}"); var m = ss.Now; var to = SideStreets.Along(m.Lane, m.S, 0f); var back = SideStreets.Along(m.Lane, m.S - m.Way * 5.5f, 1.2f);
                     eye = back + Vector3.Up * 1.8f; look = to.Lerp(m.Pos, 0.5f) + Vector3.Up * 1.1f;
                 }
-                p.TeleportTo(ss.ToGlobal(stand), 0f); p.Visible = false; for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition);
+                p.TeleportTo(ss.ToGlobal(stand), 0f); p.Visible = _now.id.StartsWith("errand_") && SideStreets.Errand?.Kind == "carry"; if (p.Visible) p.TeleportTo(ss.ToGlobal(stand - ((stand - eye) with { Y = 0f }) * 0.1f), 0f); for (int i = 0; i < 60; i++) ss.LifeTick(0.1f, p.GlobalPosition);
                 _cam.LookAtFromPosition(at.ToGlobal(eye), at.ToGlobal(look)); _cam.MakeCurrent(); return;
             }
             else if (_now.id.StartsWith("lane_") || _now.id.StartsWith("roofs_") || _now.id.StartsWith("yard_"))

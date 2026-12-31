@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_hounds_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Halda Voss",
+   "line": "He used to come in that door just like you did then. Breathing like that, trying to look as if he'd strolled.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Halda Voss",
+   "line": "Sit down a moment. It's only small beer. I'll move the coat to the inside hook. It was never for them anyway.",
+   "options": [
+    {
+     "text": "He'd have been proud of you.",
+     "goto": "a"
+    },
+    {
+     "text": "What was his name?",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Halda Voss",
+   "line": "He'd have been cross I let a stranger do it. Then proud.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Halda Voss",
+   "line": "Aldric. Nobody's asked me that since the funeral.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "The coat goes on the inside hook."
+  }
+ ]
+}

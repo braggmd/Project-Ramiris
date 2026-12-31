@@ -35,6 +35,29 @@ public static partial class BlockLook
         else { m.Box(new(0.46f, 0.32f, 0.36f), new(0f, 0.17f, 0f), C("#7A5E3C"), Pat.Planks, 1f, 1f, new(0f, 0.4f, 0f)); m.Box(new(0.05f, 0.35f, 0.4f), new(0f, 0.17f, 0f), Iron, Pat.Metal, 1f, 1f, new(0f, 0.4f, 0f)); }
     }
 
+    /// <summary>What an errand is about, feet at the origin: a pot, a jar, a cat, an earring.</summary>
+    public static void LaneThing(Mason m, string thing)
+    {
+        switch (thing)
+        {
+            case "pot": m.Drum(0.15f, 0.18f, 0.2f, Vector3.Zero, Iron, Pat.Metal, 10); m.Drum(0.19f, 0.17f, 0.03f, new(0f, 0.2f, 0f), Iron.Lightened(0.1f), Pat.Metal, 10); m.Ball(new(0.03f, 0.03f, 0.03f), new(0f, 0.25f, 0f), C("#C39A4A"), Pat.Metal, sides: 6, rings: 4); break;
+            case "jar": m.Drum(0.08f, 0.15f, 0.18f, Vector3.Zero, C("#2F6F7A"), Pat.Glass, 11); m.Drum(0.15f, 0.06f, 0.14f, new(0f, 0.18f, 0f), C("#2F6F7A").Lightened(0.08f), Pat.Glass, 11); m.Drum(0.06f, 0.085f, 0.06f, new(0f, 0.32f, 0f), C("#C9A25A"), Pat.Plaster, 11); break;
+            case "cat":
+                var fur = C("#1D1B20"); m.Round(new(0.1f, 0.13f, 0.17f), new(0f, 0.2f, 0f), fur, Pat.Thatch, 8, 6, 0.04f); m.Ball(new(0.085f, 0.08f, 0.08f), new(0f, 0.36f, 0.16f), fur, Pat.Thatch, sides: 8, rings: 6);
+                foreach (float k in new[] { -1f, 1f }) { m.Drum(0.03f, 0.004f, 0.07f, new(k * 0.05f, 0.42f, 0.15f), fur, Pat.Thatch, 4); m.Lamp(new(0.018f, 0.018f, 0.01f), new(k * 0.035f, 0.375f, 0.235f), C("#C9D66A")); m.Drum(0.025f, 0.03f, 0.18f, new(k * 0.05f, 0f, 0.12f), k > 0f ? C("#E8E2D4") : fur, Pat.Thatch, 5); m.Drum(0.03f, 0.04f, 0.16f, new(k * 0.06f, 0f, -0.1f), fur, Pat.Thatch, 5); }
+                m.Limb(new Vector3[] { new(0f, 0.24f, -0.16f), new(0.03f, 0.4f, -0.26f), new(0f, 0.55f, -0.2f) }, 0.03f, 0.018f, fur, Pat.Thatch, 5); break;
+            default: m.Lamp(new(0.07f, 0.07f, 0.07f), new(0f, 0.06f, 0f), C("#FFF6E4")); m.Drum(0.012f, 0.012f, 0.06f, new(0f, 0.09f, 0f), C("#D8B25A"), Pat.Metal, 4); break;
+        }
+    }
+
+    /// <summary>A lamp hung out on an iron arm beside a door, for whoever is expected.</summary>
+    public static void HungLamp(Mason m, Style s)
+    {
+        m.Box(new(0.06f, 0.06f, 0.95f), new(0f, 2.85f, 0.45f), Iron, Pat.Metal); m.Box(new(0.05f, 0.4f, 0.05f), new(0f, 2.68f, 0.02f), Iron, Pat.Metal); m.Drum(0.012f, 0.012f, 0.16f, new(0f, 2.7f, 0.86f), Iron, Pat.Metal, 4);
+        m.Drum(0.2f, 0.05f, 0.12f, new(0f, 2.62f, 0.86f), Iron, Pat.Metal, 6); m.Drum(0.17f, 0.17f, 0.04f, new(0f, 2.26f, 0.86f), Iron, Pat.Metal, 6); m.Lamp(new(0.2f, 0.3f, 0.2f), new(0f, 2.45f, 0.86f), C("#FFD9A0"));
+        for (int i = 0; i < 4; i++) { float a = Mathf.Pi * 0.25f + i * Mathf.Pi * 0.5f; m.Box(new(0.02f, 0.34f, 0.02f), new(Mathf.Cos(a) * 0.16f, 2.45f, 0.86f + Mathf.Sin(a) * 0.16f), Iron, Pat.Metal); }
+    }
+
     /// <summary>A lamp on a post at a lane's side, dark until <see cref="LaneFlame"/>.</summary>
     public static void LaneLamp(Mason m, Style s) { Standard(m, s, Vector3.Zero, 2.7f); m.Box(new(0.26f, 0.38f, 0.26f), new(0f, 2.95f, 0f), Char, Pat.Glass, 1f, 1f, new(0f, 0.78f, 0f)); }
     public static void LaneFlame(Node3D lamp) { var m = new Mason(5); m.Lamp(new(0.3f, 0.42f, 0.3f), new(0f, 2.95f, 0f), C("#FFC982"), new(0f, 0.78f, 0f)); m.Build(lamp, 120f); }

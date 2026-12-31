@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_scratching_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sefa Inch",
+   "line": "I heard it stop. I didn't hear it go away, I heard it stop. That's a different sound.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Sefa Inch",
+   "line": "I'm going to move the chair. I'll sit in it instead, by the lamp, like a person. Take this. I was saving it for a better lock.",
+   "options": [
+    {
+     "text": "They won't be back.",
+     "goto": "a"
+    },
+    {
+     "text": "Tolly says you liked one tune.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Sefa Inch",
+   "line": "Others might. But now I know they can be stopped.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Sefa Inch",
+   "line": "One and a half. Don't tell him.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She has already put the chair back at the table."
+  }
+ ]
+}

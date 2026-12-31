@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_jar_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Ruda Vell",
+   "line": "Pick that up. Go on. Feel how thin the wall is? Eleven of them went back to mud before that one stood.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Ruda Vell",
+   "line": "It's for Fenn, for his saffron. I can't carry it. I made it, so my hands shake. No jumping about, and if somebody swings at you, let them hit you somewhere else.",
+   "options": [
+    {
+     "text": "I'll walk like I'm asleep.",
+     "goto": "y",
+     "set": [
+      "lanes.job.jar.yes"
+     ]
+    },
+    {
+     "text": "It'd be safer with somebody else.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Ruda Vell",
+   "line": "Slowly. Slower than that."
+  },
+  {
+   "id": "z",
+   "who": "Ruda Vell",
+   "line": "Then it sits on the shelf and frightens me."
+  }
+ ]
+}

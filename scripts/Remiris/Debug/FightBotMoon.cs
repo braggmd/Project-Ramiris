@@ -55,7 +55,7 @@ public sealed partial class FightBot
 
     bool MoonWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
     {
-        if (c.Moon is not { } lv || !GodotObject.IsInstanceValid(lv) || lv.Kit is not MoonKit k || c.Fighting || p.CutsceneLock) return false;
+        if (c.Moon is not { } lv || !GodotObject.IsInstanceValid(lv) || lv.Kit is not MoonKit k || c.Fighting || p.CutsceneLock || c.Works != null) return false;
         var me = p.GlobalPosition;
         if (foes.Count > 0 && (foes.Any(Boss) || foes.Any(e => e.GlobalPosition.DistanceTo(me) < 9f && Mathf.Abs(e.GlobalPosition.Y - me.Y) < 2f))) { MoonStop(); return false; }
         foes = new();

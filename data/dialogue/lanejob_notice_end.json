@@ -1,0 +1,38 @@
+{
+ "id": "lanejob_notice_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Lorne Bissel",
+   "line": "That's the green seal. I know the green seal. How long do I get?",
+   "options": [
+    {
+     "text": "Ten days. I'm sorry.",
+     "goto": "a",
+     "set": [
+      "lanes.job.notice.kept"
+     ]
+    },
+    {
+     "text": "It was lost on the way. (Tear it up.)",
+     "goto": "b",
+     "set": [
+      "lanes.job.notice.torn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Lorne Bissel",
+   "line": "Better from a face than from under a door. Ten days. I can move a bench in ten days. I'll find a lane that needs shoes."
+  },
+  {
+   "id": "b",
+   "who": "Lorne Bissel",
+   "line": "Was it? Then it'll be a month before they find their pens. In a month I'll have the rent, and they can frame it. Give me your boots, sit down."
+  }
+ ]
+}

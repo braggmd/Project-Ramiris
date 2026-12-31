@@ -14,6 +14,7 @@ public partial class CoreLoopTest
     {
         ReleaseAll();
         await AliveAgain();
+        if (OS.GetCmdlineUserArgs().Contains("--elite-squeeze")) { await EliteSqueeze(); return; }
         var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
         var floor = EliteFloor(home, 60f);   // a floor under the test spot, so no foe falls out of the world mid-check (AI thread's fall guard, 12/04)
@@ -75,7 +76,7 @@ public partial class CoreLoopTest
 
         bool grounded = new[] { w, h1, h2, hulk }.Where(IsInstanceValid).All(e => e.GlobalPosition.Y > home.Y - 2f);
         Check(grounded, "elite every foe in the Warden fight stayed on the ground (no check read a foe mid-fall)",
-            string.Join(" ", new[] { w, h1, h2, hulk }.Where(IsInstanceValid).Select(e => $"{e.Name}:y={e.GlobalPosition.Y:0.0}")), "elite");
+            string.Join(" ", new[] { w, h1, h2, hulk }.Where(IsInstanceValid).Select(e => $"{e.Name}:{e.State} {(e.GlobalPosition - home).Snapped(Vector3.One * 0.1f)}")) + $" floor={IsInstanceValid(floor)} player={(P.GlobalPosition - home).Snapped(Vector3.One * 0.1f)}", "elite");
         foreach (var e in new[] { w, h1, h2, hulk }) if (IsInstanceValid(e)) e.QueueFree();
         await Frames(3);
         P.Health.SetCurrent(P.Health.MaxHealth);
@@ -185,6 +186,23 @@ public partial class CoreLoopTest
             await Frames(2);
         }
         floor.QueueFree();
+    }
+
+    /// <summary>`--elite-squeeze`: the Warden's rush into its own pack pressed round the player, forty times from slightly different places. Prints
+    /// whoever goes through the floor and the frames before it (one full run in many read two of the pack four metres down).</summary>
+    async Task EliteSqueeze()
+    {
+        var home = new Vector3(30f, 0.05f, -55f); var floor = EliteFloor(home, 60f); var rng = new RandomNumberGenerator { Seed = 7 }; int through = 0;
+        for (int n = 0; n < 40; n++)
+        {
+            await Place(home, 0f, 2); P.Health.SetCurrent(P.Health.MaxHealth);
+            var w = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -6f), Mathf.Pi); var pack = new[] { -1f, 1f }.Select(k => EnemyAI.Spawn(_main, "thrall_pack", home + new Vector3(k * rng.RandfRange(0.3f, 1.4f), 0f, rng.RandfRange(-1.6f, 0f)), Mathf.Pi)).ToArray();
+            await Frames(2); foreach (var h in pack) { Morale.Link(h, w); h.Target = P; h.Enter(AiState.Chase); } w.Target = P; w.Enter(AiState.Chase); await Frames(rng.RandiRange(4, 60)); w.Health.Damage(w.Health.MaxHealth * 0.6f, P);
+            var trail = pack.Select(_ => new System.Collections.Generic.List<string>()).ToArray(); bool fell = false;
+            for (int i = 0; i < 170 && !fell; i++) { await Frame(); for (int k = 0; k < 2; k++) if (IsInstanceValid(pack[k])) { var h = pack[k]; trail[k].Add($"{i}:{h.State} {h.GlobalPosition - home:0.00} v={h.LinearVelocity:0.0}"); if (h.GlobalPosition.Y < home.Y - 1f) { fell = true; through++; GD.Print($"[squeeze] {n} {h.Name} went through, warden {w.State} {w.GlobalPosition - home:0.00}\n   " + string.Join("\n   ", trail[k].TakeLast(45))); } } }
+            foreach (var e in pack.Append(w)) if (IsInstanceValid(e)) e.QueueFree(); await Frames(2);
+        }
+        GD.Print($"[squeeze] {through} of 40 went through"); floor.QueueFree();
     }
 
     StaticBody3D EliteFloor(Vector3 at, float size)

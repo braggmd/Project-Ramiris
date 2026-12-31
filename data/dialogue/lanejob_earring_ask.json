@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_earring_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Brisa Marl",
+   "line": "I've lost one. It isn't mine. She let me carry the box home to clean them and there was a hole in my pocket, and now there's one pearl, and a pair costs more than I do.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Brisa Marl",
+   "line": "I came along the lane from the square, and I've been up and down it twice with my eyes on the ground. She counts them at six.",
+   "options": [
+    {
+     "text": "I'll find it.",
+     "goto": "y",
+     "set": [
+      "lanes.job.earring.yes"
+     ]
+    },
+    {
+     "text": "She'll never notice.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Brisa Marl",
+   "line": "It's small and it's white. I'm sorry, that's all I can tell you."
+  },
+  {
+   "id": "z",
+   "who": "Brisa Marl",
+   "line": "She counts them, though."
+  }
+ ]
+}

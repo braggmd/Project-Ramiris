@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_collectors_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Korrin Dray",
+   "line": "I watched from the window. I had the big hammer. I want you to know I had it in my hand.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Korrin Dray",
+   "line": "The one with the book dropped it in the gutter. I've got it here. I'm going to light the crystal with it and make tea.",
+   "options": [
+    {
+     "text": "Tell Juna.",
+     "goto": "a"
+    },
+    {
+     "text": "Keep the hammer near.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Korrin Dray",
+   "line": "She'll shout. Yes. All right, I'll tell her.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Korrin Dray",
+   "line": "It lives by the bed now.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "Page by page, it burns blue."
+  }
+ ]
+}

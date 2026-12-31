@@ -50,6 +50,8 @@ public partial class MapPage
 
     public static bool PersonKnown(CityWorks.CityBlock b, CityWorks.Neighbour p) => p.District.Length == 0 || CityWorks.Found(b.Id, b.People[0].Id) || CityWorks.PlotsClear(b.Id) > 0;
     /// <summary>People without a home who were last seen in a district, as far as the player has been told.</summary>
+    /// <summary>The door the lane errand under way leads to, when it is in this district.</summary>
+    static Vector2? ErrandHere(string district) => WorldHome.Kit?.Lanes is { } l && GodotObject.IsInstanceValid(l) && l.ErrandDoor() is { } e && SideStreets.Errand is { } j && l.ResidentOf(j.To.Length > 0 ? j.To : j.Giver).House.District == district ? e.at : null;
     public static IEnumerable<(CityWorks.CityBlock Block, CityWorks.Neighbour Who)> SeenIn(string district) =>
         from b in CityWorks.Blocks from p in b.People
         where (p.District.Length == 0 ? b.District : p.District) == district && !CityWorks.Found(b.Id, p.Id) && !CityWorks.Here(b.Id, p.Id) && PersonKnown(b, p)
@@ -233,6 +235,7 @@ public partial class MapPage
             var at = new List<Vector2>();   // names keep off each other
             if (!street)
                 foreach (var b in CityWorks.Blocks.Where(b => b.District == Page.District)) { var c = ToPx(b.X, b.Z) + new Vector2(0f, Px(b.Width * 0.5f) + 26f); at.Add(c); Tag(font, c, b.Name, 22, InkC); }
+            if (ErrandHere(Page.District) is { } door) Lantern(ToPx(door.X, door.Y), 0.9f, true);   // 12/31: the door an errand in the lanes leads to
             foreach (var (b, p) in SeenIn(Page.District))
             {
                 var d = WorldMap.Districts.First(x => x.Id == Page.District);
@@ -310,6 +313,7 @@ public partial class MapPage
             };
             if (CityWorks.Blocks.Any(b => b.District == Page.District && CityWorks.AtLantern(b.Id).Count > 0)) rows.Add(("waiting at a lantern", c => Lantern(c, 0.9f, true)));
             if (Page.Street.Length == 0 && SeenIn(Page.District).Any()) rows.Add(("looking for a home", c => { DrawCircle(c + new Vector2(0f, -3f), 2.6f, Person); DrawColoredPolygon(new[] { c, c + new Vector2(4f, 7f), c + new Vector2(-4f, 7f) }, Person); }));
+            if (Page.Street.Length == 0 && ErrandHere(Page.District) != null) rows.Add(("your errand's door", c => Lantern(c, 0.9f, true)));
             if (Page.Street.Length == 0 && PacksIn(Page.District).Any()) rows.Add(("a pack you've met", c => { foreach (float s in new[] { -4f, 0f, 4f }) DrawLine(c + new Vector2(s + 2f, -5f), c + new Vector2(s - 2f, 5f), Dead, 2f, true); }));
             if (Page.Street.Length == 0 && NightWatch.Instance is { } w && IsInstanceValid(w) && w.Bells.Any(b => b.District == Page.District)) rows.Add(("the watch's bell", c => { DrawArc(c, 5f, Mathf.Pi, Mathf.Tau, 12, InkC, 2f, true); DrawLine(c + new Vector2(-6f, 1f), c + new Vector2(6f, 1f), InkC, 2f, true); }));
             // in the corner that hides none of the district's own plots
