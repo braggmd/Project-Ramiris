@@ -651,7 +651,7 @@ public partial class RegionKit : SliceKit
             Remiris.Art.ProxyCity.Streets(this, id, at, id == "lumen_ring" ? 110f : id == "citadel_spine" ? 60f : 85f, Array.IndexOf(DistrictRing, DistrictRing.First(d => d.id == id)), blocked, lampR);
             Sign(name, at + Vector3.Up * 50f, 1.4f);
         }
-        if (Heart) { HeartStreets(c); SideStreets.Build(this); }   // 12/31: and the lanes between them
+        if (Heart) { HeartStreets(c); Lanes = SideStreets.Build(this); }   // 12/31: and the lanes between them
     }
 
     /// <summary>World home: the city's own talk spots and street people wait while the campaign is in a talk or a fight.</summary>

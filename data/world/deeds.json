@@ -403,6 +403,30 @@
     "I remember you. You're the one who sold the book back."
    ]
   },
+  "lane_help": {
+   "bad": false,
+   "opinion": 1,
+   "nerves": 0,
+   "city": false,
+   "known": [
+    "You stopped in the lane to help. Most people find something to look at on the other side.",
+    "I heard someone gave a hand in the lanes. The description had your boots in it."
+   ],
+   "guardKnown": [
+    "Somebody on my round says you were useful. I wrote it down, since it doesn't come up often."
+   ],
+   "secret": [],
+   "guardSecret": [],
+   "pair": [
+    [
+     "Who was that helping in the lane?",
+     "I don't know, but I hope they live near here."
+    ]
+   ],
+   "old": [
+    "You're the one who helps in the lanes. My aunt lights her window for you now."
+   ]
+  },
   "duel_won": {
    "bad": false,
    "opinion": 1,

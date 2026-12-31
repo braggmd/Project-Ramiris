@@ -162,6 +162,14 @@ KINDS = {
         "pair": [["They say the cloak sold him the book back.", "Well, that's what horns do. They go to whoever pays."]],
         "old": ["I remember you. You're the one who sold the book back."],
     },
+    "lane_help": {
+        "bad": False, "opinion": 1, "nerves": 0, "city": False,
+        "known": ["You stopped in the lane to help. Most people find something to look at on the other side.",
+                  "I heard someone gave a hand in the lanes. The description had your boots in it."],
+        "guardKnown": ["Somebody on my round says you were useful. I wrote it down, since it doesn't come up often."],
+        "secret": [], "guardSecret": [], "pair": [["Who was that helping in the lane?", "I don't know, but I hope they live near here."]],
+        "old": ["You're the one who helps in the lanes. My aunt lights her window for you now."],
+    },
     "duel_won": {
         "bad": False, "opinion": 1, "nerves": 0, "city": True,
         "known": ["I saw you win that duel. I'd put money on you, if I had any left.",

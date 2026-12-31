@@ -1,0 +1,42 @@
+{
+ "status": "DRAFT - Claude 12/31. People of the lanes: who works in a yard and when, who sells on a small square, what happens in the lanes. Hours past 24 run into the night.",
+ "yards": {
+  "washing": {"job": "house_servant", "who": "Laundress", "from": 6.5, "to": 17, "rain": false, "lines": ["Mind the sheets. There's a whole house of clerks waiting on these.", "Dust from the west ruins a wash quicker than rain does.", "I can tell you who's courting on this lane by the collars I get."]},
+  "hives": {"job": "gardener", "who": "Beekeeper", "from": 8, "to": 16.5, "rain": false, "lines": ["Walk slowly and they won't mind you.", "They fly as far as the city wall and turn round. I've always wondered what they know.", "Honey goes to the Terraces. I keep the wax for candles."]},
+  "hens": {"job": "yard_keeper", "who": "Hen keeper", "from": 6, "to": 18.5, "rain": true, "lines": ["If one follows you out, that's theft, whatever she says.", "They lay less when the Cult's about. I could have told the Guard a week early.", "The red one runs this yard. I only sweep it."]},
+  "beds": {"job": "gardener", "who": "Gardener", "from": 7, "to": 18, "rain": true, "lines": ["Keep to the path between the rows, please.", "The soil here was builders' rubble when I started. It took nine years to make it kind.", "If you see a gate left open, shut it. Hens."]},
+  "barrels": {"job": "dock_porter", "who": "Cooper", "from": 6, "to": 18, "rain": true, "lines": ["That one leaks, so it's a planter now.", "They want forty by the end of the week. They can have thirty that hold water.", "Knock on it. If it sounds sad, don't buy it."]},
+  "pots": {"job": "yard_keeper", "who": "Potter", "from": 7, "to": 18.5, "rain": true, "lines": ["The clay's from under the Dustveil road. It fires red whatever you do.", "Half of these crack in the kiln. The other half crack in the kitchen.", "Lift it by the belly. The rim is for show."]},
+  "herbs": {"job": "gardener", "who": "Herb grower", "from": 6.5, "to": 17, "rain": true, "lines": ["The purple one is for sleep. Too much of it is for longer sleep.", "The sick house buys what I dry. They pay late, but they pay.", "Rub a leaf and smell your fingers. That's what I'm selling."]},
+  "carts": {"job": "stable_hand", "who": "Carter", "from": 5.5, "to": 19, "rain": true, "lines": ["This axle went at the Heart, with the whole road shouting at me.", "Gates open at dawn, so I'm up before it. My wife says I smell of horse even on my rest day.", "I can mend a wheel in an hour if nobody talks to me."]},
+  "statue": {"job": "smith", "who": "Stonecarver", "from": 8, "to": 17.5, "rain": false, "lines": ["The family wanted him taller. He wasn't, but they're paying.", "I leave the hands until last. Hands are where people look when they don't believe you.", "They asked me to carve him smiling. I never met anyone who'd seen it."]},
+  "presses": {"job": "clerk", "who": "Printer", "from": 8, "to": 22, "rain": true, "lines": ["It's still wet, so read it with your eyes only.", "I set every letter backwards. You stop noticing until you try to write home.", "Two hundred notices about the curfew, and I have to walk home through it."]},
+  "ore": {"job": "crane_worker", "who": "Sorter", "from": 6, "to": 24, "rain": true, "lines": ["The bright ones go up to the Ring. We keep the ones that hum.", "Hold a piece to your ear. If it hums back, put it down.", "Day shift digs it and we sort it. Nobody asks which of us sleeps."]},
+  "timber": {"job": "dock_porter", "who": "Sawyer", "from": 6, "to": 18, "rain": true, "lines": ["Green wood warps. I tell every builder and every builder buys it green.", "That stack is props for the lower galleries. I pick those myself.", "Count your fingers when you leave. I count mine every night."]},
+  "awning": {"job": "stall_keeper", "who": "Tent maker", "from": 7, "to": 19, "rain": true, "lines": ["Dyed it twice. The sun out here drinks the first coat.", "A good awning outlives the stall under it.", "If the wind gets up, grab a corner and hold on."]}
+ },
+ "squares": {
+  "warrenrow": {"food": "barley broth", "from": 7, "to": 20.5, "lines": ["Bring the bowl back. It's my mother's.", "It was only me on this square last month. Now I run out by noon."]},
+  "citadel_spine": {"food": "soldier's bread", "from": 6, "to": 19, "lines": ["The watch gets it cheaper. You don't look like the watch.", "Eat it while it's warm. Cold, it's a building material."]},
+  "parkside": {"food": "baked apple", "from": 8, "to": 19, "lines": ["From the tree behind you, some of them.", "The honey's from two yards over. I pay in apples."]},
+  "civic_heart": {"food": "clerk's pie", "from": 8, "to": 18.5, "lines": ["Clerks eat standing up, so I make it square.", "If a petition's going badly, I give them two."]},
+  "crown_terraces": {"food": "almond cake", "from": 9, "to": 18, "lines": ["The big houses send a servant and pretend it's home baking.", "I took the lace off the cart. People were afraid to ask the price."]},
+  "inkward": {"food": "black tea and a bun", "from": 8, "to": 22, "lines": ["Strong enough to read by.", "The printers drink it at night. I leave the lid on for them."]},
+  "veinworks": {"food": "miner's stew", "from": 5.5, "to": 23, "lines": ["It's thick because the shift likes to stand the spoon up.", "Get it down you. The next bell empties the pot."]},
+  "dustveil": {"food": "flatbread and beans", "from": 7, "to": 20, "lines": ["Turn your back to the wind and then unwrap it.", "The oven's older than the lane. I only feed it."]}
+ },
+ "says": {
+  "buy": "Buy {0}, {1} marks",
+  "ate": "Come back tomorrow. You've had yours.",
+  "poor": "That's {1} marks, and you haven't got it.",
+  "counter": "See what's on the cart",
+  "talk": "Talk to the {0}"
+ },
+ "moments": {
+  "load": {"when": [5, 20], "job": "porter", "who": "Porter", "call": "Oh no. No, no. Don't roll.", "left": "They gather up the rest on their own.", "done": "That's all of it. You saved me an hour and a shouting.", "prompt": "Pick it up", "marks": 3},
+  "hen": {"when": [6, 19], "job": "yard_keeper", "who": "Hen keeper", "call": "Stop that hen! She's my best layer!", "left": "The hen goes over a wall and that's the end of it.", "done": "You caught her? She's bitten two of my cousins. Here, have the morning's eggs.", "prompt": "Catch the hen", "marks": 0},
+  "lamp": {"when": [19, 28], "job": "lamp_trimmer", "who": "Lamplighter", "call": "This wind. I've lit it four times. Would you stand on that side?", "left": "The lamplighter gives up on this one.", "done": "There. Now I can see my own feet. Thank you.", "prompt": "", "marks": 2},
+  "walk": {"when": [20.5, 28], "job": "house_servant", "who": "Servant", "call": "Excuse me. Are you going down this lane? I'd rather not do it alone.", "wait": "Please don't go so far ahead.", "left": "They turn back to find another way home.", "done": "This is me. I'd have run the whole way without you. Sleep safe.", "prompt": "Walk them home", "marks": 0},
+  "prowler": {"when": [21, 28.5], "job": "fence", "who": "Someone at a gate", "call": "(somebody is trying the gates along the lane)", "left": "Whoever it was is gone over the roofs.", "done": "They drop a sack and swear at you. You hang it back on the gate it came from, and a shutter opens to say thank you.", "prompt": "Grab them", "marks": 4}
+ }
+}
