@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] sc_2_12, 12/30: the scholar afterwards, when all four vents shut, and the Warden never came through.
+  "id": "mb_preview_sealed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar",
+      "line": "Four lids, and I heard him knock. He was on his way up and you shut it in his face! Nobody gets all four. The best we had was three and a broken collarbone."
+    }
+  ]
+}

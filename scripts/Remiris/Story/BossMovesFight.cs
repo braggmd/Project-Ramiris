@@ -329,7 +329,7 @@ public partial class BossMoves
         float dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         if (dist > Constants.LinesmanJumpStrike) return true;
         var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
-        _p.TakeHit(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback, Body);
+        _p.TakeHit(Current.Damage * Blow * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback, Body);
         _landHandled = true;
         return false;
     }
@@ -386,7 +386,9 @@ public partial class BossMoves
 
     public void Calm(float seconds) => CalmLeft = seconds;
     bool Calmed() => CalmLeft > 0f || (HeldByArena?.Invoke() ?? false);
-    float HitMult() => EclipseLeft > 0f && !(_safeAt is Vector3 s && s.DistanceTo(_p.GlobalPosition) <= Constants.ShadowSafeRadius) ? Constants.ShadowEclipseHitMult : 1f;
+    /// <summary>x every blow of the boss's own moves; a fight sets it to soften its Keeper (LinesmanFight).</summary>
+    public float Blow = 1f;
+    float HitMult() => EclipseLeft > 0f && !(_safeAt is Vector3 s && s.DistanceTo(_p.GlobalPosition) <= Constants.ShadowSafeRadius) ? Constants.ShadowEclipseHitMult * Blow : Blow;
 
     void KeeperTick(float d)
     {
@@ -416,7 +418,7 @@ public partial class BossMoves
         _pullDir = dir * Mathf.Min(Constants.MercyPullDistance, Mathf.Max(0f, dist - 1.5f)) / Constants.MercyPullSeconds;
         _pullLeft = Constants.MercyPullSeconds;
         if (dist <= Constants.MercySweepReach + Constants.MercyPullDistance)
-            _p.TakeHit(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), dir * 0.5f, Body);
+            _p.TakeHit(Current.Damage * Blow * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), dir * 0.5f, Body);
         _landHandled = true;
         return false;
     }

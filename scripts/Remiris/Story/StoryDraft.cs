@@ -64,6 +64,13 @@ public static class StoryDraft
         "Trial of the Narrow Road", "Trial of the Crown Root", "Trial of the Last Door",
     };
 
+    /// <summary>What a labyrinth's power looks like before it is taken, for the objective line.</summary>
+    public static string LabFind(string lab) => lab switch
+    {
+        "pyre" => "find the flame", "volt" => "wake the dead pylon", "aqua" => "find the light in the pool",
+        _ => "find the power",
+    };
+
     public sealed record Card(string Title, string Body);
 
     static readonly Dictionary<string, Card> Cards = new()
@@ -319,6 +326,22 @@ public static class StoryDraft
     public const string SleeperWoke = "It's awake, and it remembers who put it in there. Don't be the closest one.";
     public const string SleeperTurned = "The chalked one is awake. It walks past the keepers as if they weren't there.";
     public const string SleeperDown = "The frost takes hold. It folds up where it stands and goes back to sleep.";
+    // 12/30: the Preview Chamber (Levels/CrucibleChamber.cs)
+    public const string ChamberGoal = "Get through the far door", ChamberCount = "{0} of {1} vents shut";
+    public static string ChamberSign(Remiris.Levels.CrucibleChamber.Sign s) => s switch { Remiris.Levels.CrucibleChamber.Sign.Warm => "WARM", Remiris.Levels.CrucibleChamber.Sign.Cold => "COLD", Remiris.Levels.CrucibleChamber.Sign.Push => "PUSH", _ => "PULL" };
+    public const string ChamberCarry = "Your hands are holding {0} ({1})", ChamberGive = "Give it {0}";
+    public const string ChamberFlood = "Water comes in with them, under every open vent.";
+    public const string ChamberDeep = "The posts agree, but the water is leaning on the door. Shut more vents and it will drop.";
+    public const string ChamberSame = "The same thing twice. Both posts go dark.";
+    public const string ChamberNothing = "The vent takes it and doesn't care. That isn't its pair.";
+    public const string ChamberBurst = "Opposites open. The vent blows wide and throws everything near it across the floor.";
+    public const string ChamberLast = "Three shut. Something heavy is walking up the last one.";
+    public const string ChamberSealed = "All four shut. Whatever was walking up that vent knocks twice on the lid and goes home.";
+    public const string ChamberWarden = "A Warden steps out of the last vent and looks at the plates as if you had left a mess.";
+    public const string ChamberFaded = "The charge runs out of your fingers.";
+    public const string ChamberOpen = "Two opposites on the posts, and the far door folds back.";
+    public static string ChamberShut(int left) => $"The same thing twice, and the lid slams down. {left} still open.";
+    public static string ChamberPost(Remiris.Levels.CrucibleChamber.Sign s) => $"The post holds {ChamberSign(s).ToLowerInvariant()}. The other one is waiting for its opposite.";
     // 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const string SpineGoal = "Get the carts through the gate", SpineCount = "{0} in, {1} on the road", SpineInside = "That was the last cart. Get inside the gate";
     public const string SpineBell = "A bell rings down the road, slow and even. Every beast that can hear it turns towards the carts.";
