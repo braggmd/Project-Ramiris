@@ -31,6 +31,7 @@ public partial class SideStreets
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(ReturnPath)); var r = doc.RootElement; static string[] L(JsonElement e) => e.ValueKind == JsonValueKind.Array ? e.EnumerateArray().Select(x => x.GetString()).ToArray() : new[] { e.GetString() };
         _emptyShare = r.GetProperty("empty").EnumerateArray().Select(x => x.GetSingle()).ToArray(); _stagePrice = r.GetProperty("price").EnumerateArray().Select(x => x.GetSingle()).ToArray();
         foreach (var s in r.GetProperty("says").EnumerateObject()) _backSays[s.Name] = L(s.Value); MovingLines = L(r.GetProperty("moving")); StepLines = L(r.GetProperty("step"));
+        LoadFamilies(r, errs);
         if (_emptyShare.Length != 4 || _stagePrice.Length != 4 || _backSays.GetValueOrDefault("price")?.Length != 4) errs.Add("lane return: four shares, prices and price lines, one a stage");
         for (int i = 1; i < 4 && errs.Count == 0; i++) if (_emptyShare[i] > _emptyShare[i - 1] || _stagePrice[i] > _stagePrice[i - 1]) errs.Add("lane return: a fuller district never has more empty houses or dearer goods");
         return errs;
@@ -46,7 +47,7 @@ public partial class SideStreets
     static float DiceOf(int no) { var h = Houses[no]; return Mathf.PosMod(Mathf.Sin(h.X * 39.346f + h.Z * 11.135f) * 24634.634f, 1f); }
     /// <summary>The furthest a district has ever come: whoever has moved in stays.</summary>
     static int ReachedStage(string district) { int n = 0; while (n < 3 && StoryFlags.Has($"works.district.{district}.{n + 1}")) n++; return n; }
-    static bool EmptyAt(int no, int stage) => !ReturnOff && Lived(no) && DiceOf(no) < _emptyShare[stage];
+    static bool EmptyAt(int no, int stage) => !ReturnOff && Closed(no) && DiceOf(no) < _emptyShare[stage];
     /// <summary>Nobody lives in this closed house yet.</summary>
     public static bool Empty(int no) => EmptyAt(no, ReachedStage(Houses[no].District));
     /// <summary>The stage at which its people came back, or 0: they never left, or they are still away.</summary>
@@ -54,7 +55,7 @@ public partial class SideStreets
     /// <summary>How many families a stage brings back to a district's lanes.</summary>
     public static int Families(string district, int stage) { Load(); LoadHomes(); LoadReturn(); return stage < 1 ? 0 : Enumerable.Range(0, Houses.Count).Count(i => Houses[i].District == district && EmptyAt(i, stage - 1) && !EmptyAt(i, stage)); }
     /// <summary>What is said when a district grows, "" when nobody comes back with it.</summary>
-    public static string ReturnLine(string district, int stage) => !Off && Families(district, stage) is > 1 and var n ? string.Format(BackSay("back", 0), n) : "";
+    public static string ReturnLine(string district, int stage) => !Off && Families(district, stage) is > 1 and var n ? Families_.FirstOrDefault(f => f.District == district && f.Stage == stage) is { } f ? string.Format(BackSay("named", 0), n, f.Name) : string.Format(BackSay("back", 0), n) : "";
     static bool MovingIn(int no) => CameBack(no) is > 0 and var n && CityClock.Day - WorldState.GetInt($"works.district.{Houses[no].District}.day{n}", -9) is 0 or 1;
 
     /// <summary>The families at their doors: with their things on the day they come and the next, then a while on the step each day.</summary>
@@ -64,8 +65,8 @@ public partial class SideStreets
         for (int i = 0; i < Houses.Count; i++)
         {
             var b = Houses[i]; float d = new Vector2(b.X - me.X, b.Z - me.Z).Length(); if (d > Constants.LaneFolkSee || !StepHours(i, h) || CameBack(i) == 0) continue;
-            bool moving = MovingIn(i); if (Wet && !moving) continue; int no = i;
-            for (int s = 0; s < (moving ? 2 : 1); s++) { int slot = s; yield return ($"home{i}.{s}", d + s * 10f - (moving ? 8f : 0f), () => new Worker { House = no, Slot = slot, Who = "Neighbour", Job = CrowdLooks.OffWork(slot == 0 ? "dock_porter" : "house_servant"), District = b.District, Lines = moving ? MovingLines : StepLines, Seed = 1700 + no * 2 + slot, Said = no + slot * 2 }); }
+            bool moving = MovingIn(i); if (Wet && !moving) continue; int no = i; var fam = FamilyAt(i); if (fam != null && !moving) continue;
+            for (int s = fam == null ? 0 : 1; s < (moving ? 2 : 1); s++) { int slot = s; yield return ($"home{i}.{s}", d + s * 10f - (moving ? 8f : 0f), () => new Worker { House = no, Slot = slot, Who = fam != null ? $"{fam.With.First} {fam.Name}" : Names(no, slot), Named = true, Job = CrowdLooks.OffWork(fam != null ? fam.With.Job : slot == 0 ? "dock_porter" : "house_servant"), District = b.District, Lines = fam != null ? new[] { fam.With.Lines[0] } : moving ? MovingLines : StepLines, Seed = fam != null ? fam.With.Seed : DoorSeed(no, slot), Said = no + slot * 2 }); }
         }
     }
     static bool StepHours(int no, float h) => MovingIn(no) ? h is >= Constants.ReturnFrom and < Constants.ReturnTo : h >= Constants.ReturnFrom + DiceOf(no) * 50f % 8f && h < Constants.ReturnFrom + DiceOf(no) * 50f % 8f + 1.6f;
@@ -90,7 +91,7 @@ public partial class SideStreets
                 var m = new Mason(5); BlockLook.Nailed(m); var tmp = new Node3D(); var one = m.Build(tmp, 0f); var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = one.Mesh, InstanceCount = Houses.Count, VisibleInstanceCount = 0 }; tmp.Free();
                 _nailed = new MultiMeshInstance3D { Name = "NailedDoors", Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; _nailed.AddToGroup("no_batch"); ProxyArt.Mark(_nailed); AddChild(_nailed);
             }
-            int n = 0; for (int i = 0; i < Houses.Count; i++) if (Empty(i)) _nailed.Multimesh.SetInstanceTransform(n++, HouseFrame(i) * new Transform3D(Basis.Identity, new Vector3(0f, 0f, Houses[i].D * 0.5f))); _nailed.Multimesh.VisibleInstanceCount = NailedUp = n;
+            LightUp(); int n = 0; for (int i = 0; i < Houses.Count; i++) if (Empty(i)) _nailed.Multimesh.SetInstanceTransform(n++, HouseFrame(i) * new Transform3D(Basis.Identity, new Vector3(0f, 0f, Houses[i].D * 0.5f))); _nailed.Multimesh.VisibleInstanceCount = NailedUp = n;
         }
         for (int i = 0; i < Houses.Count; i++)
         {
