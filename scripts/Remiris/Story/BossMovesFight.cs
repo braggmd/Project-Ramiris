@@ -697,17 +697,20 @@ public partial class BossMoves
     /// <summary>The story's chase takes over when a priest withdraws (big fight scripts: beat 5).</summary>
     public event System.Action OnWithdraw;
 
+    /// <summary>How many answer this call: with two players a file can name more (the Almoner calls one Binder for each).</summary>
+    int CallCount(string id, int count) => Data.SummonsTwo.TryGetValue(id, out var two) && Body.IsInsideTree() && Remiris.Coop.CoopWorld.TwoIn(GetTree()) ? two : count;
     /// <summary>12/31: nobody calls more while the ones already called still stand (the Almoner filled her hall with binders, two every 14 s, and bots lost half their tries to it).</summary>
-    bool CallFull(BossData.Move m) => m.Kind == "summon" && Data.Summons.TryGetValue(m.Id, out var s) && Summoned.Count(e => IsInstanceValid(e) && !e.Health.IsDead && e.Def.Id == s.Foe) >= s.Count;
+    bool CallFull(BossData.Move m) => m.Kind == "summon" && Data.Summons.TryGetValue(m.Id, out var s) && Summoned.Count(e => IsInstanceValid(e) && !e.Health.IsDead && e.Def.Id == s.Foe) >= CallCount(m.Id, s.Count);
 
     void Summon()
     {
         if (!Data.Summons.TryGetValue(Current.Id, out var s) || !Body.IsInsideTree()) return;
         if (RegrowGone(Current.Id)) { LastTell = "nothing left to regrow"; return; }   // v9 round 6: the sludge was washed clean
         var root = Body.GetParent();
-        for (int i = 0; i < s.Count; i++)
+        int calls = CallCount(Current.Id, s.Count);
+        for (int i = 0; i < calls; i++)
         {
-            float a = Mathf.Tau * i / s.Count + Started;
+            float a = Mathf.Tau * i / calls + Started;
             var at = Body.GlobalPosition + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Constants.PriestSummonRing;
             var e = EnemyAI.Spawn(root, s.Foe, at, a, tag: "summoned");
             e.Target = SummonTarget(i);   // v9 co-op: the called foes split over the players (BossMovesCoop.cs)
@@ -720,7 +723,7 @@ public partial class BossMoves
             foreach (var x in Summoned)
                 if (x != lead && IsInstanceValid(x) && !x.Health.IsDead && !Remiris.AI.Factions.IsWarden(x) && x.Lead == null && Remiris.AI.Factions.Of(x) == Remiris.AI.WorldSide.Corrupted)
                 Remiris.AI.Morale.Link(x, lead);
-        LastTell = $"{s.Count} {s.Foe.Replace('_', ' ')}";
+        LastTell = $"{calls} {s.Foe.Replace('_', ' ')}";
     }
 
     /// <summary>The Mender's stitch: mends his ward and some health, unless his regrowth was washed away (Aqua edge).</summary>

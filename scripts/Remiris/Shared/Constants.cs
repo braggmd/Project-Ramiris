@@ -1315,6 +1315,7 @@ public static class Constants
     public const int EndingGrammarNeed = 60;   // ending_cycle.json: the seal endings (the Watch, the Parting) need this Field Grammar %; under it, the Unmaking (one ending rule, 12/16)
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
+    public const float PriestLetGoReach = 60f;         // PROTOTYPE [GUESS]: m round a withdrawing priest in which their own side stops or runs
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
 
     // v9 combat pass [DRAFT - Claude]: weapon strings, posture, weave arts

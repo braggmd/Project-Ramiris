@@ -27,7 +27,7 @@ public partial class CoreLoopTest
         var edges = new[] { Polarity.Resonant, Polarity.Gravitational, Polarity.Aqua, Polarity.Electrostatic, Polarity.Thermal };
         bool data = errs.Count == 0 && all.All(d => d.Moves.Count == 5 && d.MaxStage == 3 && Mathf.IsEqualApprox(d.WithdrawAt, 0.25f))
             && all.Select(d => d.EdgePower).SequenceEqual(edges.Select(e => (Polarity?)e))
-            && all[0].Summons["ledger_call"] == ("binder", 2) && all[1].Summons["chain_hulk"].Foe == "thrall_hulk" && all[2].Summons["skirler_flock"].Count == 3;
+            && all[0].Summons["ledger_call"] == ("binder", 1) && all[0].SummonsTwo["ledger_call"] == 2 && all[1].Summons["chain_hulk"].Foe == "thrall_hulk" && all[2].Summons["skirler_flock"].Count == 3;
         Check(data, "priests All five Stands load: five moves, four stages, an edge power each, withdraw at a quarter health, summons named",
             $"errs={string.Join(";", errs)} moves={string.Join(",", all.Select(d => d.Moves.Count))} edges={string.Join(",", all.Select(d => d.EdgePower))}", "priests");
 
@@ -48,11 +48,11 @@ public partial class CoreLoopTest
         }
         async Task Rest() { for (int i = 0; i < 300 && mv.Now != BossMoves.Step.Idle; i++) await Frame(); await Frames(3); }
 
-        // ---- Almoner: her ledger calls two binders, who go for the player
+        // ---- Almoner: her ledger calls one Binder (one each with two players), who goes for the player
         await Boss(all[0]);
         mv.DebugStart("ledger_call"); await Rest();
         var sum = mv.Summoned.Where(IsInstanceValid).ToList();
-        Check(sum.Count == 2 && sum.All(e => e.Def?.Id == "binder" && e.Target == P), "priests The Almoner's ledger call brings two binders, and they go for the player",
+        Check(sum.Count == 1 && sum.All(e => e.Def?.Id == "binder" && e.Target == P), "priests The Almoner's ledger call brings one Binder, and it goes for the player",
             $"n={sum.Count} ids={string.Join(",", sum.Select(e => e.Def?.Id))}", "priests");
 
         // ---- edge power: a Ringing blow (her edge) fills a big share of her posture; a wrong power does not
