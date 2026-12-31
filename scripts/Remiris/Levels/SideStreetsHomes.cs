@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using Remiris.Art;
+using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Story;
@@ -12,14 +13,19 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>[DRAFT - Claude] 12/31. Sixteen of the lane houses are somebody's (data/world/lane_homes.json, written by tools/gen_lane_homes.py):
-/// two in each of eight districts, with the same room and door as the homes on the rebuilt blocks. Whoever lives there is at the
-/// door or the bench by day, at the table in the evening and asleep at night. Eight of them have a small job
+/// <summary>[DRAFT - Claude] 12/31. Eighteen of the lane houses are somebody's (data/world/lane_homes.json, written by tools/gen_lane_homes.py):
+/// two in each of the nine districts, with the same room and door as the homes on the rebuilt blocks. Whoever lives there is at the
+/// door or the bench by day, at the table in the evening and asleep at night. Nine of them have a small job
 /// (SideStreetsJobs.cs); whoever has been helped shares their table once a day.</summary>
 public partial class SideStreets
 {
     public const string HomesPath = "res://data/world/lane_homes.json";
-    public sealed record HomeDef(string Id, int House, string Name, string Trade, string Job, string Look, string[] Lines);
+    public sealed record HomeDef(string Id, int House, string Name, string Trade, string Job, string Look, bool She, string[] Lines)
+    {
+        int _seed = -1;
+        /// <summary>The body this person has: the house's own draw, or the next one that fits how the others speak of them.</summary>
+        public int Seed { get { if (_seed < 0) { string d = Houses[House].District; _seed = 900 + House; for (int i = 0; i < 24; i++) if (CrowdLooks.For(Job, d, 900 + House + i).Woman == She) { _seed = 900 + House + i; break; } } return _seed; } }
+    }
     public static readonly List<HomeDef> HomeDefs = new();
     public static readonly Dictionary<string, string> HomeSays = new();
     static bool _homesRead;
@@ -32,14 +38,20 @@ public partial class SideStreets
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(HomesPath)); var r = doc.RootElement;
         static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() : ""; static string[] L(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.EnumerateArray().Select(x => x.GetString()).ToArray() : Array.Empty<string>();
         static float F(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetSingle() : 0f; static bool B(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.GetBoolean();
-        foreach (var h in r.GetProperty("homes").EnumerateArray()) HomeDefs.Add(new(S(h, "id"), h.GetProperty("house").GetInt32(), S(h, "name"), S(h, "trade"), S(h, "job"), S(h, "look"), L(h, "lines")));
-        foreach (var j in r.GetProperty("jobs").EnumerateArray()) Jobs.Add(new(S(j, "id"), S(j, "kind"), S(j, "rule"), S(j, "giver"), S(j, "to"), (int)F(j, "marks"), (int)F(j, "pay"), F(j, "seconds"), S(j, "thing"), S(j, "name"), S(j, "tell"), S(j, "back"), S(j, "fail"), S(j, "again"), B(j, "shy"), B(j, "sneak"), B(j, "night"), L(j, "foes")));
+        foreach (var h in r.GetProperty("homes").EnumerateArray()) HomeDefs.Add(new(S(h, "id"), h.GetProperty("house").GetInt32(), S(h, "name"), S(h, "trade"), S(h, "job"), S(h, "look"), B(h, "she"), L(h, "lines")));
+        foreach (var j in r.GetProperty("jobs").EnumerateArray()) Jobs.Add(new(S(j, "id"), S(j, "kind"), S(j, "rule"), S(j, "giver"), S(j, "to"), (int)F(j, "marks"), (int)F(j, "pay"), F(j, "seconds"), S(j, "thing"), S(j, "name"), S(j, "tell"), S(j, "back"), S(j, "fail"), S(j, "again"), B(j, "shy"), B(j, "sneak"), B(j, "night"), L(j, "foes"))
+        {
+            Places = j.TryGetProperty("places", out var ps) ? ps.EnumerateArray().Select(p => new JobPlace(p.TryGetProperty("yard", out var y) ? y.GetInt32() : -1, S(p, "square"), S(p, "name"), S(p, "no"))).ToArray() : Array.Empty<JobPlace>(),
+            Stops = j.TryGetProperty("stops", out var ss) ? ss.EnumerateArray().Select(p => new JobStop(S(p, "name"), p.GetProperty("at").GetInt32(), S(p, "clue"), S(p, "done"))).ToArray() : Array.Empty<JobStop>(),
+        });
         foreach (var s in r.GetProperty("says").EnumerateObject()) HomeSays[s.Name] = s.Value.GetString();
         Load();
         foreach (var h in HomeDefs) if (h.House < 0 || h.House >= Houses.Count) errs.Add($"lane home {h.Id}: no house {h.House}");
         foreach (var j in Jobs)
         {
             if (HomeDefs.All(h => h.Id != j.Giver) || j.To.Length > 0 && HomeDefs.All(h => h.Id != j.To)) errs.Add($"lane job {j.Id}: nobody called {j.Giver} or {j.To}");
+            foreach (var p in j.Places) if (p.Square.Length > 0 ? Squares.All(q => q.Id != p.Square) : p.Yard < 0 || p.Yard >= Yards.Count) errs.Add($"lane job {j.Id}: no place {p.Yard}{p.Square}");
+            if (j.Kind == "round" && (j.Stops.Length == 0 || j.Stops.Any(s => s.At < 0 || s.At >= j.Places.Length))) errs.Add($"lane job {j.Id}: a thing belongs nowhere");
             foreach (var t in new[] { j.Ask, j.End }) { var te = new List<string>(); if (Dialogue.Load(t, te) == null || te.Count > 0) errs.Add($"{t}: {string.Join("; ", te)}"); }
         }
         return errs;
@@ -93,7 +105,7 @@ public partial class SideStreets
         return way;
     }
 
-    static Vector3 StandAt(Resident r, string at) => r.Frame * (at switch { "bench" => new Vector3(-3.05f, HomeFloor, -2.35f), "table" => BlockLook.HomeSeat with { Y = HomeFloor }, "out" => r.Frame.AffineInverse() * OutWay(r)[^1], _ => new Vector3(1.35f, Floor, 5.75f) });
+    static Vector3 StandAt(Resident r, string at) => r.Frame * (at switch { "bench" => new Vector3(-3.05f, HomeFloor, -2.35f), "table" => BlockLook.HomeSeat with { Y = HomeFloor }, "out" => r.Frame.AffineInverse() * OutWay(r)[^1], _ => new Vector3(1.35f, Floor, r.House.District == "lumen_ring" ? 6.7f : 5.75f) });   // the Ring's houses have an arcade: out in front of its pier
     static Vector3 FaceAt(Resident r, string at) => r.Frame.Basis * (at switch { "bench" => Vector3.Left, _ => Vector3.Back });
 
     void Send(Resident r, string at)
@@ -126,8 +138,8 @@ public partial class SideStreets
             float far = Flat(r.Frame.Origin, me); bool near = far < Constants.LaneFolkSee, awake = near && Awake(r), inside = near && Within(r, me);
             bool show = near && awake; if (show && r.Body == null)
             {
-                if (!LivingBodies.FolkReady(r.Def.Job, r.House.District, 900 + r.Def.House)) continue;
-                r.Body = Dressed(r.Def.Job, r.House.District, 900 + r.Def.House, "Resident_" + r.Def.Id); r.At = PlaceNow(r); r.Way.Clear(); r.Pos = StandAt(r, r.At); r.Pause = 20f; Turn(r.Body, FaceAt(r, r.At), 99f);
+                if (!LivingBodies.FolkReady(CrowdLooks.OffWork(r.Def.Job), r.House.District, r.Def.Seed)) continue;
+                r.Body = Dressed(CrowdLooks.OffWork(r.Def.Job), r.House.District, r.Def.Seed, "Resident_" + r.Def.Id); r.At = PlaceNow(r); r.Way.Clear(); r.Pos = StandAt(r, r.At); r.Pause = 20f; Turn(r.Body, FaceAt(r, r.At), 99f);
             }
             if (r.Body != null && !near) { r.Body.QueueFree(); r.Body = null; r.At = ""; }
             bool open = inside || awake && (Flat(Door(r), me) < Constants.HomeDoorReach || r.Body != null && r.Way.Count > 0 && Flat(Door(r), r.Pos) < 2.6f);
@@ -182,6 +194,7 @@ public partial class SideStreets
         {
             WorldState.Set(TableKey(t.Def.Id), CityClock.Day); pl.Health.Heal(9999f); CityClock.Advance(Constants.HomeMealMinutes); Tell(string.Format(HomeSays["ate"], t.First)); return true;
         }
+        if (r != null && ThingNow is { } thing && Errand.Giver == r.Def.Id) { Tell(string.Format(HomeSays["still"], r.First, thing.Clue)); return true; }
         if (r != null) { Tell($"{r.First}: {r.Def.Lines[r.Said++ % r.Def.Lines.Length]}"); return true; }
         if (SleeperNear(me) != null) { Tell(HomeSays["asleep"]); return true; }
         return false;

@@ -1,0 +1,53 @@
+{
+ "id": "sit_jonty_philippa",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Jonty Ferris",
+   "line": "You rang four late, the winter of the big snow.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Philippa Penrose",
+   "line": "I rang it when I heard you land on the bell house roof. Every night for nine years, one thump. That night there wasn't any thump.",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Jonty Ferris",
+   "line": "I was in a gutter with my knee the wrong way round.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Philippa Penrose",
+   "line": "I know that now. I waited as long as I dared.",
+   "options": [
+    {
+     "text": "You held the bell for him?",
+     "goto": "y",
+     "set": [
+      "lanes.friends.jonty_philippa"
+     ]
+    },
+    {
+     "text": "It was a bad winter.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Jonty Ferris",
+   "line": "The whole Ring was late to work that day. I heard it from the gutter. I thought somebody must be counting."
+  },
+  {
+   "id": "z",
+   "who": "Philippa Penrose",
+   "line": "It was a very quiet one, after."
+  }
+ ]
+}

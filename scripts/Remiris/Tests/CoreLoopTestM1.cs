@@ -651,8 +651,9 @@ public partial class CoreLoopTest
         bool cools = bm.Now == BossMoves.Step.Idle && bm.Started == 1;
         lineRun.Ward?.Break("test");
         bm.Tick(0.01f);
-        bool stageUp = bm.Breaks == 1 && bm.Stage == 1;
-        bm.Tick(0.01f);
+        bool stageUp = bm.Breaks == 1 && bm.Stage == 1 && bm.ReelLeft > 0f;
+        bm.Tick(1f); stageUp &= bm.Now == BossMoves.Step.Idle && bm.Started == 1;   // 12/31: he reels first (staggerSeconds)
+        bm.Tick(linesman.StaggerSeconds); bm.Tick(0.01f);
         bool newMove = bm.Current?.Id == "arc_jump";
         bm.Tick(5f); bm.Tick(5f); bm.Tick(5f);
         bm.ForceStage(linesman.MaxStage);

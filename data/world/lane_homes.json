@@ -8,6 +8,7 @@
    "trade": "seamstress",
    "job": "house_servant",
    "look": "cloth",
+   "she": true,
    "lines": [
     "Wipe your feet. I've only just told the floor it's clean.",
     "My brother lives two lanes over. We wave with lamps.",
@@ -21,6 +22,7 @@
    "trade": "ropemaker",
    "job": "dock_porter",
    "look": "rope",
+   "she": false,
    "lines": [
     "If my sister sent you, I've eaten. If she didn't, I haven't.",
     "This leg's no good on wet stone, so I pick my days.",
@@ -34,6 +36,7 @@
    "trade": "potter",
    "job": "yard_keeper",
    "look": "pots",
+   "she": true,
    "lines": [
     "Don't stamp. There's a shelf drying.",
     "The wind here puts grit in the glaze. I tell people it's on purpose.",
@@ -47,6 +50,7 @@
    "trade": "spice seller",
    "job": "stall_keeper",
    "look": "herbs",
+   "she": false,
    "lines": [
     "Sneeze that way, please.",
     "A pinch of this on beans and you'd swear there was meat in them.",
@@ -60,6 +64,7 @@
    "trade": "beekeeper, retired",
    "job": "gardener",
    "look": "hives",
+   "she": false,
    "lines": [
     "I gave the bees away. They visit.",
     "She has her own chair. That one. Not you, the cat.",
@@ -73,6 +78,7 @@
    "trade": "gardener",
    "job": "gardener",
    "look": "herbs",
+   "she": false,
    "lines": [
     "If you see a black cat on my wall, you didn't.",
     "I grow beans up the front so nobody sees the paint.",
@@ -86,6 +92,7 @@
    "trade": "bookbinder",
    "job": "clerk",
    "look": "books",
+   "she": true,
    "lines": [
     "I read them before I bind them. It's the only pay I've ever asked for twice.",
     "I sleep with a chair against the door. You would too.",
@@ -99,6 +106,7 @@
    "trade": "instrument maker",
    "job": "scholar",
    "look": "music",
+   "she": false,
    "lines": [
     "It's meant to sound like that. Give it a year.",
     "I play at night so the lane knows somebody's up.",
@@ -112,6 +120,7 @@
    "trade": "miner",
    "job": "crane_worker",
    "look": "stone",
+   "she": false,
    "lines": [
     "I kept one stone from every gallery that let me out again.",
     "My ears ring. If I shout, that's all it is.",
@@ -125,6 +134,7 @@
    "trade": "lamp fitter",
    "job": "lamp_trimmer",
    "look": "lamps",
+   "she": true,
    "lines": [
     "Father thinks I don't know what he owed. I wrote the receipts.",
     "I moved out so he'd have to cook. He eats at mine.",
@@ -138,6 +148,7 @@
    "trade": "letter clerk",
    "job": "clerk",
    "look": "post",
+   "she": true,
    "lines": [
     "They let me take work home. That's how they put it.",
     "Every letter's either too late or bad news. I deliver both.",
@@ -151,6 +162,7 @@
    "trade": "cobbler",
    "job": "smith",
    "look": "shoes",
+   "she": false,
    "lines": [
     "Those soles won't see spring. I'm only saying.",
     "Thirty years on one bench. It fits me better than my bed.",
@@ -164,6 +176,7 @@
    "trade": "lady's maid",
    "job": "house_servant",
    "look": "cloth",
+   "she": true,
    "lines": [
     "I'm off until six. Then I'm invisible again.",
     "You learn a great deal by holding a coat.",
@@ -177,6 +190,7 @@
    "trade": "glazier",
    "job": "smith",
    "look": "glass",
+   "she": false,
    "lines": [
     "Every window on the Terraces is mine, in a way. I can't afford to look through any.",
     "Bring me the pieces and I'll tell you who threw it.",
@@ -190,6 +204,7 @@
    "trade": "guard's widow",
    "job": "house_servant",
    "look": "barrels",
+   "she": true,
    "lines": [
     "His coat's still on the hook. It keeps the draught off.",
     "The watch walks by twice a night. They don't look at the door.",
@@ -203,10 +218,39 @@
    "trade": "armourer's mate",
    "job": "smith",
    "look": "locks",
+   "she": false,
    "lines": [
     "If it closes, I can open it. I'm not proud of that.",
     "Halda up the lane won't ask for help. So I'm telling you.",
     "Up on the hill they want everything polished. Down here I just want it to shut."
+   ]
+  },
+  {
+   "id": "sib",
+   "house": 371,
+   "name": "Sib Hallow",
+   "trade": "sweeper of the Ring",
+   "job": "yard_keeper",
+   "look": "barrels",
+   "she": true,
+   "lines": [
+    "The good bits go in the box. The rest goes in the river.",
+    "I've swept up two wedding rings and one wedding.",
+    "Look down now and then. That's where everything is."
+   ]
+  },
+  {
+   "id": "jonty",
+   "house": 374,
+   "name": "Jonty Ferris",
+   "trade": "messenger, retired",
+   "job": "dock_porter",
+   "look": "shoes",
+   "she": false,
+   "lines": [
+    "Gate to gate over the roofs in four minutes. Now it's four minutes to the well.",
+    "It's always the landing that gets you. Nobody asks about the landing.",
+    "That tile's loose. Third from the edge. It was loose when I was twelve."
    ]
   }
  ],
@@ -313,6 +357,58 @@
    "marks": 30,
    "tell": "Be at {1} at night, when the beasts come down the lane.",
    "back": "Tell Halda the lane is clear."
+  },
+  {
+   "id": "lost_box",
+   "kind": "round",
+   "giver": "sib",
+   "marks": 20,
+   "thing": "box",
+   "name": "Sib's box of lost things",
+   "tell": "Work out where each thing in the box belongs, and leave it there.",
+   "back": "Take the empty box back to {1}.",
+   "places": [
+    {
+     "yard": 87,
+     "name": "on the washing line",
+     "no": "Nothing's missing from this line."
+    },
+    {
+     "yard": 84,
+     "name": "on the washing line",
+     "no": "Everything here has its twin. And this lane goes somewhere."
+    },
+    {
+     "square": "ring_wells",
+     "name": "at the well",
+     "no": "The well has nothing to do with it."
+    },
+    {
+     "yard": 85,
+     "name": "by the carts",
+     "no": "The carter turns it over twice and hands it back."
+    }
+   ],
+   "stops": [
+    {
+     "name": "a wet glove",
+     "at": 0,
+     "clue": "A wet glove. It smells of soap, and it was lying in the lane that goes nowhere.",
+     "done": "You hang the glove on the line beside its twin."
+    },
+    {
+     "name": "a brass hook",
+     "at": 2,
+     "clue": "A brass hook with bucket rust on it. Somebody must be drawing water with a bent nail.",
+     "done": "The bucket hangs straight again."
+    },
+    {
+     "name": "an axle pin",
+     "at": 3,
+     "clue": "An axle pin, worn on one side. Somewhere a wheel is being held on by luck.",
+     "done": "The pin goes in, and the cart stops leaning."
+    }
+   ]
   }
  ],
  "says": {
@@ -330,6 +426,9 @@
   "left": "You went too far away. They've done what they came for and gone. They'll be back.",
   "won": "The lane is quiet again.",
   "bolt": "She's off over the wall. Go lower.",
-  "paid": "Paid. The line is closed."
+  "paid": "Paid. The line is closed.",
+  "leave": "Leave {0} {1}",
+  "next": "Next out of the box: {0}",
+  "still": "{0}: Still got something in there? Let me see. {1}"
  }
 }

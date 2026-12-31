@@ -41,12 +41,19 @@ east_cross-ink_north crown_south-ink_north ink_north-ink_hub ink_north-ink_far i
 vein_east-vein_mid vein_yard-vein_back vein_yard-vein_south vein_back-vein_south vein_south-vein_low vein_low-vein_west vein_mid-vein_west vein_west-kiln_mouth kiln_mouth-ring_south kiln_mouth-dust_mid
 kiln_mouth-dust_low dust_low-kiln_south dust_low-vein_west kiln_south-dust_south dust_south-dust_mid dust_mid-dust_hub dust_hub-elbow_mouth dust_hub-dust_west elbow_mouth-dust_west dust_west-dust_south""".split()
 
+# Laid after everything above is standing, so nothing that is there moves or changes its number. The district is said outright.
+LATE_NODES = {"ring_wells": (61, 199, "well", "lumen_ring"), "ring_foot": (14, 267, "", "lumen_ring"), "ring_court": (112, 178, "", "lumen_ring")}   # the Ring's own paved street comes down to the well
+LATE_EDGES = "ring_wells-ring_foot ring_wells-ring_court".split()
+LATE_YARDS = {"lumen_ring": ["washing", "carts", "barrels", "washing"]}   # dealt out in this order, so a job can count on them (gen_lane_homes.py, "lost_box")
+# the paved streets of the districts too near the Ring to have a high street (tools/district_blocks_*.py, "street"): the survey does not see them
+PAVED = {d["id"]: d["street"] for d in json.loads((ROOT / "data/economy/district_blocks.json").read_text())["districts"] if d.get("street")}
+
 DISTRICTS = {"lumen_ring": (0, 0), "citadel_spine": (-222, -59), "crown_terraces": (286, -165), "inkward": (286, 165), "warrenrow": (-286, -165), "dustveil": (-312, 180),
              "veinworks": (0, 330), "civic_heart": (80, -139), "parkside": (-100, -173)}
 # wide (along the lane), deep, floors in metres (low, high), chance of a yard at each place in the row
 SHAPE = {"warrenrow": ((8, 11), (8, 11), (6.5, 10), .16), "dustveil": ((9, 13), (9, 12), (5, 9.5), .22), "inkward": ((8, 11), (9, 12), (9, 13), .12), "parkside": ((9, 12), (9, 11), (6, 9), .34),
          "veinworks": ((11, 16), (10, 14), (7, 12), .22), "civic_heart": ((11, 15), (10, 13), (9, 13), .12), "crown_terraces": ((12, 16), (11, 14), (9, 14), .28), "citadel_spine": ((10, 13), (9, 12), (8, 12), .16),
-         "lumen_ring": ((10, 13), (10, 12), (9, 13), .1)}
+         "lumen_ring": ((10, 13), (10, 12), (9, 13), .3)}
 YARDS = {"warrenrow": ["washing", "barrels", "hens"], "dustveil": ["awning", "pots", "barrels"], "inkward": ["presses", "washing", "herbs"], "parkside": ["beds", "hives", "herbs"], "veinworks": ["ore", "timber", "barrels"],
          "civic_heart": ["herbs", "carts"], "crown_terraces": ["beds", "statue"], "citadel_spine": ["straw", "carts"], "lumen_ring": ["carts", "washing"]}
 HALF = 3.4          # half a lane's width
@@ -109,7 +116,13 @@ def main():
     # ---- lanes: the cheapest way over open ground, then pulled straight
     def blocked_lane(x, z):
         if clear(x, z) < HALF + 1.2: return True
+        if any(inside(x, z, h, HALF + .5) for h in standing): return True
+        if standing and any(seg((x, z), a, b) < 13.5 for a, b in PAVED.values()): return True
         return any(not thr and math.hypot(x - kx, z - kz) < r for kx, kz, r, thr in keep)
+    standing = []   # what the first pass put up (the late lanes go round it)
+    def inside(x, z, h, gap):
+        a = math.radians(h['yaw']); f = (math.sin(a), math.cos(a)); dx, dz = x - h['x'], z - h['z']
+        return abs(dx * f[1] - dz * f[0]) < h['w'] / 2 + gap and abs(dx * f[0] + dz * f[1]) < h['d'] / 2 + gap
     memo = {}
     def bad(i, j):
         if (i, j) not in memo: memo[i, j] = blocked_lane((i + .5) * cell - off, (j + .5) * cell - off)
@@ -143,17 +156,18 @@ def main():
         for c in path: worn.update((c[0] + x, c[1] + y) for x in (-1, 0, 1) for y in (-1, 0, 1))
         return out
     nodes = {}
-    for n, (x, z, kind) in NODES.items():      # a node in somebody's way moves to the nearest open ground
+    def settle(n, x, z, kind):      # a node in somebody's way moves to the nearest open ground
         r = 0
         need = 13 if kind else HALF + 2
         while True:
             spots = [(x + math.cos(t) * r, z + math.sin(t) * r) for t in [i * math.tau / 16 for i in range(16)]] if r else [(x, z)]
             ok = [p for p in spots if clear(*p) > need and not any(math.hypot(p[0] - kx, p[1] - kz) < kr + (9 if kind and not thr else 0) for kx, kz, kr, thr in keep if not thr or kind)
-                  and not (kind and any(seg(p, a, b) < w + 10 for a, b, w in lines))]
+                  and not (kind and not standing and any(seg(p, a, b) < w + 10 for a, b, w in lines))]
             if ok: nodes[n] = (round(ok[0][0], 1), round(ok[0][1], 1)); break
             r += 3
             if r > 90: sys.exit(f"no room for {n}")
         if r > 24: print(f"  {n} moved {r} m")
+    for n, (x, z, kind) in NODES.items(): settle(n, x, z, kind)
     lanes = []
     for e in EDGES:
         a, b = e.split("-"); p = route(nodes[a], nodes[b])
@@ -190,8 +204,9 @@ def main():
             if math.hypot(cx - c2[0], cz - c2[1]) < rad + r2 + gap and overlap(cs, (ux, uz), cs2, u2, gap): return False
         placed.append((cs, (ux, uz), rad, (cx, cz)))
         return True
-    def district(x, z): return min(DISTRICTS, key=lambda d: math.hypot(x - DISTRICTS[d][0], z - DISTRICTS[d][1]))
-    houses, yards = [], []
+    said = None
+    def district(x, z): return said or min(DISTRICTS, key=lambda d: math.hypot(x - DISTRICTS[d][0], z - DISTRICTS[d][1]))
+    houses, yards, dealt = [], [], []
     def row(a, b, left, lane):
         ln = math.hypot(b[0] - a[0], b[1] - a[1])
         if ln < 8: return
@@ -211,23 +226,38 @@ def main():
             if t2 + w / 2 < ln + 3 and free(cx, cz, ux, uz, w, dp, .25):
                 yaw = round(math.degrees(math.atan2(fx, fz)), 1)
                 item = dict(x=round(cx, 1), z=round(cz, 1), yaw=yaw, w=round(w - .2, 1), d=round(dp, 1), district=d)
-                if is_yard: yards.append(item | dict(kind=rng.choice(YARDS[d])))
+                if is_yard: yards.append(item | dict(kind=dealt.pop(0) if dealt else rng.choice(YARDS[d])))
                 else: houses.append(item | dict(h=round(rng.uniform(h0, h1), 1)))
                 run += 1; t += w + .1
                 if run >= rng.choice((3, 4, 5)): t += 3.4; run = 0      # a passage through to the backs
             else: t += 2; run = 0
-    for i, (n, sx, sz, _) in enumerate(squares):       # the squares' own fronts first
-        a0 = rng.random()
-        for k in range(8):
-            an = (k + a0) * math.tau / 8; ux, uz = -math.sin(an), math.cos(an); d = district(sx, sz); (w0, w1), (d0, d1), (h0, h1), _ = SHAPE[d]
-            w, dp = rng.uniform(w0, min(w1, 11)), rng.uniform(d0, d1); o = R + 1 + dp / 2
-            cx, cz = sx + math.cos(an) * o, sz + math.sin(an) * o
-            if free(cx, cz, ux, uz, w, dp, .3): houses.append(dict(x=round(cx, 1), z=round(cz, 1), yaw=round(math.degrees(math.atan2(-math.cos(an), -math.sin(an))), 1), w=round(w, 1), d=round(dp, 1), district=d, h=round(rng.uniform(h0, h1), 1)))
-    for name, p in lanes:
-        for a, b in zip(p, p[1:]):
-            for left in (True, False): row(a, b, left, name)
+    def fill(squares, lanes):
+        for i, (n, sx, sz, _) in enumerate(squares):       # the squares' own fronts first
+            a0 = rng.random()
+            for k in range(8):
+                an = (k + a0) * math.tau / 8; ux, uz = -math.sin(an), math.cos(an); d = district(sx, sz); (w0, w1), (d0, d1), (h0, h1), _ = SHAPE[d]
+                w, dp = rng.uniform(w0, min(w1, 11)), rng.uniform(d0, d1); o = R + 1 + dp / 2
+                cx, cz = sx + math.cos(an) * o, sz + math.sin(an) * o
+                if free(cx, cz, ux, uz, w, dp, .3): houses.append(dict(x=round(cx, 1), z=round(cz, 1), yaw=round(math.degrees(math.atan2(-math.cos(an), -math.sin(an))), 1), w=round(w, 1), d=round(dp, 1), district=d, h=round(rng.uniform(h0, h1), 1)))
+        for name, p in lanes:
+            for a, b in zip(p, p[1:]):
+                for left in (True, False): row(a, b, left, name)
+    named = [dict(id=n, x=x, z=z, kind=k, district=district(x, z)) for n, x, z, k in squares]
+    fill(squares, lanes)
+    lines += [(a, b, 13.5) for a, b in PAVED.values()]; standing += houses + yards; memo.clear(); rng = random.Random(1236)
+    late = []
+    for n, (x, z, kind, d) in LATE_NODES.items(): settle(n, x, z, kind)
+    for e in LATE_EDGES:
+        a, b = e.split("-"); p = route(nodes[a], nodes[b])
+        if p is None: print("  no way", e); continue
+        late.append((e, p)); segs += list(zip(p, p[1:]))
+    more = [(n, *nodes[n], k) for n, (_, _, k, _) in LATE_NODES.items() if k]; squares += more; lanes += late
+    for d in {v[3] for v in LATE_NODES.values()}:
+        said = d; dealt[:] = LATE_YARDS.get(d, []); named += [dict(id=n, x=x, z=z, kind=k, district=d) for n, x, z, k in more if LATE_NODES[n][3] == d]
+        fill([q for q in more if LATE_NODES[q[0]][3] == d], [l for l in late if LATE_NODES[l[0].split("-")[0]][3] == d])
+    said = None
     data = dict(schemaVersion=1, status="DRAFT - Claude", source="tools/gen_side_streets.py: edit NODES and EDGES there, never this file", half=HALF, squareR=R,
-                squares=[dict(id=n, x=x, z=z, kind=k, district=district(x, z)) for n, x, z, k in squares],
+                squares=named,
                 lanes=[dict(id=n, points=[[round(x, 1), round(z, 1)] for x, z in p]) for n, p in lanes], houses=houses, yards=yards)
     rows = {k: "[\n  " + ",\n  ".join(json.dumps(v, ensure_ascii=False) for v in data[k]) + "\n ]" for k in ("squares", "lanes", "houses", "yards")}
     OUT.write_text("{\n" + ",\n".join(f' "{k}": ' + (rows[k] if k in rows else json.dumps(v)) for k, v in data.items()) + "\n}\n")

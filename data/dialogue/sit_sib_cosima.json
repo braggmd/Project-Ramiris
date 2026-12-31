@@ -1,0 +1,53 @@
+{
+ "id": "sit_sib_cosima",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sib Hallow",
+   "line": "I sweep up after your shows. There's always an eye.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Cosima Larkin",
+   "line": "An eye?",
+   "next": "n2"
+  },
+  {
+   "id": "n2",
+   "who": "Sib Hallow",
+   "line": "Glass. Blue, mostly. I've a jar of them at home. I turned it to the wall, because of the looking.",
+   "next": "n3"
+  },
+  {
+   "id": "n3",
+   "who": "Cosima Larkin",
+   "line": "I've had eleven kings go on squinting since spring!",
+   "options": [
+    {
+     "text": "Bring her the jar.",
+     "goto": "y",
+     "set": [
+      "lanes.friends.sib_cosima"
+     ]
+    },
+    {
+     "text": "Eleven kings is a lot of kings.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Sib Hallow",
+   "line": "I'll carry it with the lid on. You can have them all, so long as I get to see who they go to."
+  },
+  {
+   "id": "z",
+   "who": "Cosima Larkin",
+   "line": "They don't last. It's the ears."
+  }
+ ]
+}

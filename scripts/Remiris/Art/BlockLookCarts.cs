@@ -46,6 +46,7 @@ public static partial class BlockLook
                 var fur = C("#1D1B20"); m.Round(new(0.1f, 0.13f, 0.17f), new(0f, 0.2f, 0f), fur, Pat.Thatch, 8, 6, 0.04f); m.Ball(new(0.085f, 0.08f, 0.08f), new(0f, 0.36f, 0.16f), fur, Pat.Thatch, sides: 8, rings: 6);
                 foreach (float k in new[] { -1f, 1f }) { m.Drum(0.03f, 0.004f, 0.07f, new(k * 0.05f, 0.42f, 0.15f), fur, Pat.Thatch, 4); m.Lamp(new(0.018f, 0.018f, 0.01f), new(k * 0.035f, 0.375f, 0.235f), C("#C9D66A")); m.Drum(0.025f, 0.03f, 0.18f, new(k * 0.05f, 0f, 0.12f), k > 0f ? C("#E8E2D4") : fur, Pat.Thatch, 5); m.Drum(0.03f, 0.04f, 0.16f, new(k * 0.06f, 0f, -0.1f), fur, Pat.Thatch, 5); }
                 m.Limb(new Vector3[] { new(0f, 0.24f, -0.16f), new(0.03f, 0.4f, -0.26f), new(0f, 0.55f, -0.2f) }, 0.03f, 0.018f, fur, Pat.Thatch, 5); break;
+            case "box": var oak = C("#7A5636"); m.Box(new(0.42f, 0.2f, 0.28f), new(0f, 0.1f, 0f), oak, Pat.Planks); m.Box(new(0.44f, 0.03f, 0.3f), new(0f, 0.215f, 0f), oak.Darkened(0.2f), Pat.Planks); foreach (float k in new[] { -0.14f, 0.14f }) m.Box(new(0.035f, 0.21f, 0.29f), new(k, 0.105f, 0f), Iron, Pat.Metal); break;
             default: m.Lamp(new(0.07f, 0.07f, 0.07f), new(0f, 0.06f, 0f), C("#FFF6E4")); m.Drum(0.012f, 0.012f, 0.06f, new(0f, 0.09f, 0f), C("#D8B25A"), Pat.Metal, 4); break;
         }
     }

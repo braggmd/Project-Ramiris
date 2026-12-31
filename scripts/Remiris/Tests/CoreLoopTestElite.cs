@@ -15,6 +15,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         await AliveAgain();
         if (OS.GetCmdlineUserArgs().Contains("--elite-squeeze")) { await EliteSqueeze(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--elite-overlap")) { await EliteOverlap(); return; }
         var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
         var floor = EliteFloor(home, 60f);   // a floor under the test spot, so no foe falls out of the world mid-check (AI thread's fall guard, 12/04)
@@ -79,6 +80,9 @@ public partial class CoreLoopTest
             string.Join(" ", new[] { w, h1, h2, hulk }.Where(IsInstanceValid).Select(e => $"{e.Name}:{e.State} {(e.GlobalPosition - home).Snapped(Vector3.One * 0.1f)}")) + $" floor={IsInstanceValid(floor)} player={(P.GlobalPosition - home).Snapped(Vector3.One * 0.1f)}", "elite");
         foreach (var e in new[] { w, h1, h2, hulk }) if (IsInstanceValid(e)) e.QueueFree();
         await Frames(3);
+        var lap = await EliteOverlap(12);
+        Check(lap.Speed < Constants.OverlapThrow && lap.Far < 12f, "elite a player set down on top of a foe parts from it gently, and the foe stays in the fight", $"fastest={lap.Speed:0.0} m/s farthest={lap.Far:0.0} m", "elite");
+        await Place(home, 0f, 2);
         P.Health.SetCurrent(P.Health.MaxHealth);
         CombatBarks.ResetTimers();
 
@@ -203,6 +207,29 @@ public partial class CoreLoopTest
             foreach (var e in pack.Append(w)) if (IsInstanceValid(e)) e.QueueFree(); await Frames(2);
         }
         GD.Print($"[squeeze] {through} of 40 went through"); floor.QueueFree();
+    }
+
+    /// <summary>The player is set down on top of a foe, forty times from slightly different places (a load, a teleport, a scene's start). Returns the
+    /// fastest a foe ever left at and the farthest it went.</summary>
+    async Task<(float Speed, float Far)> EliteOverlap(int runs = 40)
+    {
+        var home = new Vector3(30f, 0.05f, -55f); var floor = EliteFloor(home, 60f); var rng = new RandomNumberGenerator { Seed = 11 }; float speed = 0f, far = 0f;
+        for (int n = 0; n < runs; n++)
+        {
+            await Place(home + Vector3.Right * 9f, 0f, 2); P.Health.SetCurrent(P.Health.MaxHealth);
+            var at = new[] { -1f, 1f }.Select(k => home + new Vector3(k * rng.RandfRange(0f, 0.35f), 0f, rng.RandfRange(-0.35f, 0.35f))).ToArray();
+            var pack = at.Select((a, k) => EnemyAI.Spawn(_main, "thrall_pack", home + new Vector3(k * 3f - 1.5f, 0f, -4f), Mathf.Pi)).ToArray();
+            await Frames(3); foreach (var h in pack) { h.Target = P; h.Enter(AiState.Chase); }
+            for (int k = 0; k < 2; k++) pack[k].GlobalPosition = at[k];
+            await Place(home, 0f, 1);
+            float top = 0f;
+            for (int i = 0; i < 60; i++) { await Frame(); foreach (var h in pack) if (IsInstanceValid(h)) { top = Mathf.Max(top, h.LinearVelocity.Length()); far = Mathf.Max(far, (h.GlobalPosition - home).Length()); } }
+            if (top > 12f) GD.Print($"[overlap] {n}: {top:0.0} m/s from {at[0] - home:0.00} {at[1] - home:0.00}");
+            speed = Mathf.Max(speed, top);
+            foreach (var e in pack) if (IsInstanceValid(e)) e.QueueFree(); await Frames(2);
+        }
+        GD.Print($"[overlap] fastest {speed:0.0} m/s, farthest {far:0.0} m in {runs}"); floor.QueueFree();
+        return (speed, far);
     }
 
     StaticBody3D EliteFloor(Vector3 at, float size)

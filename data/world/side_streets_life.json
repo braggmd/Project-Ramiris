@@ -23,6 +23,7 @@
   "crown_terraces": {"food": "almond cake", "from": 9, "to": 18, "lines": ["The big houses send a servant and pretend it's home baking.", "I took the lace off the cart. People were afraid to ask the price."]},
   "inkward": {"food": "black tea and a bun", "from": 8, "to": 22, "lines": ["Strong enough to read by.", "The printers drink it at night. I leave the lid on for them."]},
   "veinworks": {"food": "miner's stew", "from": 5.5, "to": 23, "lines": ["It's thick because the shift likes to stand the spoon up.", "Get it down you. The next bell empties the pot."]},
+  "lumen_ring": {"food": "hot chestnuts", "from": 9, "to": 23, "lines": ["Hold the bag in both hands. That's half of what you're paying for.", "The Ring eats walking. This is where it comes to sit down."]},
   "dustveil": {"food": "flatbread and beans", "from": 7, "to": 20, "lines": ["Turn your back to the wind and then unwrap it.", "The oven's older than the lane. I only feed it."]}
  },
  "says": {

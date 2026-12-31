@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_lost_box_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Sib Hallow",
+   "line": "It's empty. I've had this box eleven years and I've never seen the bottom. There's a boat painted on it.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Sib Hallow",
+   "line": "I thought I'd feel lighter. I feel as if I should go out and find something.",
+   "options": [
+    {
+     "text": "Keep something of your own in it.",
+     "goto": "a"
+    },
+    {
+     "text": "One of the carts was leaning.",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Sib Hallow",
+   "line": "My lunch. I'll keep my lunch in it, like a lady.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Sib Hallow",
+   "line": "I heard it go by this morning. It didn't squeak. I stood there with my broom like a fool.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "She puts the box back on its shelf and leaves the lid open."
+  }
+ ]
+}

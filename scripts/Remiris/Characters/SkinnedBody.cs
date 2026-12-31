@@ -1607,7 +1607,7 @@ public partial class SkinnedBody : Node3D
                 Kerchief(T(new Color("#7A3A2A")));
                 break;
             }
-            case "f_porter":
+            case "f_porter" or "f_porter_off":
             {   // Veinworks and the docks: braces, a leather shoulder pad, a knit cap, a sack on the shoulder
                 var braces = T(new Color("#3A2A20")); var pad = T(new Color("#5A4030")); var sack = T(new Color("#7E6A48")); var cap = T(new Color("#4A3E36"));
                 foreach (var sx in new[] { -1f, 1f })
@@ -1618,7 +1618,7 @@ public partial class SkinnedBody : Node3D
                 }
                 Box(pad, new(0.17f * shd, 1.47f, 0f), new(0.07f, 0.014f, 0.08f), BChest, new Basis(Vector3.Back, -0.3f));
                 HeadLoft(cap, new[] { (0.152f, 0.124f, 0.13f), (0.205f, 0.12f, 0.125f), (0.245f, 0.06f, 0.07f) }, true);
-                Loft(sack, new[] { R(new(0.19f * shd, 1.55f, -0.24f), 0.08f, 0.07f, 0.07f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.62f, -0.02f), 0.14f, 0.12f, 0.12f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.6f, 0.22f), 0.11f, 0.1f, 0.1f, BChest, -1, 0f, true) }, 12, true, true);
+                if (look.Folk == "f_porter") Loft(sack, new[] { R(new(0.19f * shd, 1.55f, -0.24f), 0.08f, 0.07f, 0.07f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.62f, -0.02f), 0.14f, 0.12f, 0.12f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.6f, 0.22f), 0.11f, 0.1f, 0.1f, BChest, -1, 0f, true) }, 12, true, true);
                 foreach (var s in new[] { -1f, 1f }) Shin(T(new Color("#6A5A44")), s, 0.42f, 0.2f, 0.068f);
                 break;
             }
