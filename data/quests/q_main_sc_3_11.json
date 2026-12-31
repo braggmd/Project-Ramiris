@@ -9,13 +9,23 @@
   ],
   "heard": [],
   "start": [],
-  "talk": [],
+  // 12/31: the drill yard (Levels/DrillYard.cs). Its other two talks play inside it (Story/CampaignDrill.cs).
+  "talk": [
+    "mb_lattice"
+  ],
   "steps": [
     {
-      "id": "scene",
-      "goal": "House lines, the Vein Court, cadet debts, Warrior or Soldier",
+      "id": "drill",
+      "goal": "Stand in the Guard's drill yard on the Crown Terraces.",
       "done": [
-        "quest.main_sc_3_11.done"
+        "scene:mb_lattice"
+      ]
+    },
+    {
+      "id": "order",
+      "goal": "Give the yard captain your answer about the cadet's coat.",
+      "done": [
+        "scene:mb_lattice_choice"
       ]
     }
   ],

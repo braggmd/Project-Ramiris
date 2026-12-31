@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] sc_3_11, 12/31: the order nobody should follow. Warrior or Soldier. lattice.can_pay is set by the campaign (Constants.DrillCoatPrice).
+  "id": "mb_lattice_order",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Yard captain",
+      "line": "Good. Now something useful. That cadet by the wall is wearing four hundred marks of their House's wool, and the House wants to be paid. They can't pay. So the coat comes off right here where everyone can see it, and they walk home through the snow without it. That's an order. You're in the line today, so it's yours as well.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cadet",
+      "line": "I said I'd have it by the thaw. I said that to them in writing. It's the only warm thing I've got.",
+      "options": [
+        {
+          "text": "No. Whoever wants that coat comes through me.",
+          "goto": "stand",
+          "tone": "kind",
+          "short": "Come through me",
+          "set": [
+            "lattice.warrior"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Four hundred marks. Here. The coat's theirs now.",
+          "goto": "paid",
+          "tone": "reason",
+          "short": "Pay the four hundred",
+          "need": [
+            "lattice.can_pay"
+          ],
+          "set": [
+            "lattice.paid"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "An order is an order. Take it off, cadet.",
+          "goto": "obey",
+          "tone": "hard",
+          "short": "An order is an order",
+          "set": [
+            "lattice.soldier"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "stand",
+      "who": "Yard captain",
+      "line": "Then this isn't a drill any more, and you can use whatever you've got. Line! Fall in!"
+    },
+    {
+      "id": "paid",
+      "who": "Yard captain",
+      "line": "That's... yes. That's the sum. I had a whole lesson ready. Get out of my yard, the pair of you, before somebody learns something else."
+    },
+    {
+      "id": "obey",
+      "who": "Narration",
+      "line": "The cadet undoes the buttons one at a time, because their hands are shaking. The line watches you and not the cadet."
+    }
+  ]
+}
