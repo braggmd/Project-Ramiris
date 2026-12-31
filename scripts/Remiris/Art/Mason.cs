@@ -224,13 +224,17 @@ public sealed class Mason
     /// <summary>The meshes, under a node. The glowing part throws no shadow.</summary>
     public MeshInstance3D Build(Node3D parent, float range = 450f)
     {
-        MeshInstance3D One(Surf s, Material m, string name)
+        MeshInstance3D One(Surf s, Material m, string name, bool again = false)
         {
             if (s.I.Count == 0) return null;
             var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max);
             a[(int)Mesh.ArrayType.Vertex] = s.V.ToArray(); a[(int)Mesh.ArrayType.Normal] = s.N.ToArray(); a[(int)Mesh.ArrayType.TexUV] = s.U.ToArray();
             a[(int)Mesh.ArrayType.Color] = s.C.ToArray(); a[(int)Mesh.ArrayType.Index] = s.I.ToArray();
-            var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a); mesh.SurfaceSetMaterial(0, m);
+            var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a); GC.KeepAlive(a);
+            // 12/31: rarely, in the packaged game only, the engine finds this array empty while the city is built, and the piece goes missing or the
+            // start fails. The likely cause is the array being collected in the middle of the call, hence KeepAlive; not proven, so a lost piece is made again.
+            if (mesh.GetSurfaceCount() == 0) { if (again) return null; GD.Print($"[mason] {name} came back empty, once more"); return One(s, m, name, true); }
+            mesh.SurfaceSetMaterial(0, m);
             return new MeshInstance3D { Name = name, Mesh = mesh, VisibilityRangeEnd = range };
         }
         var solid = One(_solid, SolidMat, "Merged");

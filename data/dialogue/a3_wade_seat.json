@@ -1,0 +1,26 @@
+{
+  // [DRAFT - Claude] 12/31, inside the gate of the Old Castle's causeway. Wade isn't here. The roll is the baker's (mh_old_castle_town).
+  // Open canon question: what he looks at from the seat, and whether he may be seen here.
+  "id": "a3_wade_seat",
+  "draft": true,
+  "start": "seat",
+  "nodes": [
+    {
+      "id": "seat",
+      "who": "Narration",
+      "line": "The stone is worn smooth where somebody in plate sits, night after night. Half a baker's roll lies beside it on a clean cloth. The other half is gone.",
+      "next": "list"
+    },
+    {
+      "id": "list",
+      "who": "Narration",
+      "line": "The gate's list hangs over the seat. Every line on it is a post and a number, except one. That one has a name, and it isn't Wade. It's what they call him here.",
+      "next": "door"
+    },
+    {
+      "id": "door",
+      "who": "Narration",
+      "line": "The tower's door has no handle on this side. You knock anyway, and nobody comes."
+    }
+  ]
+}

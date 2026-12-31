@@ -9,13 +9,14 @@
   ],
   "heard": [],
   "start": [],
+  // 12/31: Katrina asks, then the causeway (Levels/Causeway.cs, Story/CampaignCauseway.cs), then this talk.
   "talk": [
     "a3_wade_thread"
   ],
   "steps": [
     {
       "id": "scene",
-      "goal": "Must be done before the bell, or Wade stays the Cult's Right Hand",
+      "goal": "Follow Wade's thread to the Old Castle, then bring Katrina an answer before the bell.",
       "done": [
         "scene:a3_wade_thread"
       ]

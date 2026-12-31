@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -263,6 +263,65 @@ public sealed partial class FightBot
         }
         Hold(InputActions.Use, false); return false;
     }
+    /// <summary>12/31: the causeway (Levels/Causeway.cs). span: gets past the Hulk so it is sent back over the span. pond: empties the pond and
+    /// comes up behind the pavise. fight: only the sword, up the road.</summary>
+    bool CauseWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Pond is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var me = r.L(p); var hk = r.HulkUp ? r.L(r.Hulk) : new Vector3(0f, 0f, -99f); foes = new[] { r.Hulk, r.Paviser }.Where(e => e != null && GodotObject.IsInstanceValid(e) && !e.Health.IsDead && !(e == r.Hulk && r.InPond)).OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).ToList();
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 4f; Note($"  causeway {r.Seconds:0}s: span {(r.SpanDown ? "down" : "up")}, water {r.Water:0.0}, hulk {(r.HulkUp ? $"{r.Hulk.Health.Current:0} {r.Hulk.Brute}" : "dead")} at {hk.Snapped(0.1f)}{(r.InPond ? " in the pond" : "")}, paviser {(r.PaviserUp ? $"{r.Paviser.Health.Current:0} {r.Paviser.State}" : "dead")} {(r.Aware ? "aware" : "watching the road")}, orders {r.Orders}, behind {r.Behind}, hp {p.Health.Current:0}, at {me.Snapped(0.1f)}"); }
+        void Tap(string a) => Hold(a, !_held.Contains(a));
+        bool Walk(Vector3 to, float near) => Go(p, r.W(to), near, dt) && (to - me).Slide(Vector3.Up).Length() < near + 0.1f;
+        bool Road(float z, float near)
+        {   // along the road; over what is left of the span on the one beam that stays, squarely
+            float side = me.Z > Causeway.SpanZ ? 1f : -1f, lip = Causeway.SpanZ + side * 3.6f; bool cross = r.SpanDown && (z > Causeway.SpanZ ? 1f : -1f) != side || r.SpanDown && Mathf.Abs(me.Z - Causeway.SpanZ) < 2.6f;
+            if (!cross) return Walk(new(0f, 0f, z), near);
+            if (Mathf.Abs(me.Z - Causeway.SpanZ) > 2.6f && Mathf.Abs(me.X - 1.4f) > 0.2f) { Go(p, r.W(new(1.4f, 0f, lip)), 0.15f, dt, false); return false; }
+            Go(p, r.W(new(1.4f, 0f, Causeway.SpanZ + Mathf.Sign(z - Causeway.SpanZ) * 3.8f)), 0.15f, dt, false); return false;
+        }
+        if (r.Won)
+        {
+            bool in_ = me.Z < Causeway.Isle - 1f; if (Causeway.Down(me)) { Hold(InputActions.Use, false); Out(); return true; }
+            if (in_ ? Walk(Causeway.SeatAt + new Vector3(0f, 0f, -1.4f), 0.4f) : Mathf.Abs(me.X) > 1.8f && me.Z > Causeway.Bank - 1f ? Walk(new(0f, 0f, Causeway.Bank + 1f), 0.4f) && false : Road(Causeway.Isle - 2f, 0.4f) && false) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true;
+        }
+        bool wheel = CauseWay == "pond" && r.PaviserUp && r.Turns > 0 && me.Z > 0f && !Causeway.Down(me); if (!wheel) Hold(InputActions.Use, false);
+        // out of the pond: to the island when it plays the pond, else back to the bank
+        void Out()
+        {
+            float s = me.X >= 0f ? 1f : -1f; bool isle = CauseWay == "pond" && r.Water < 0.1f || me.Z < -8f;
+            if (isle) Walk(Mathf.Abs(me.Z + 16.5f) > 0.8f ? new(s * 12.6f, 0f, -16.5f) : new(s * 4.6f, 0f, -16.5f), 0.4f);
+            else Walk(Mathf.Abs(me.X - s * 6f) > 0.8f ? new(s * 6f, 0f, 5f) : new(s * 6f, 0f, Causeway.Bank + 1.4f), 0.4f);
+        }
+        if (Causeway.Down(me) || me.Y < -0.4f) { Out(); return true; }
+        if (CauseWay == "fight") { if (foes.Count > 0 && (r.L(foes[0]) - me).Length() > 4f) { var to = r.L(foes[0]); if (to.Z > Causeway.Bank || me.Z < Causeway.Isle) Walk(to, 1f); else if (Mathf.Abs(me.X) > 1.6f && me.Z > Causeway.Bank - 1f) Walk(new(0f, 0f, Causeway.Bank + 1f), 1f); else Road(to.Z, 1f); return true; } return false; }
+        if (CauseWay == "pond" && r.PaviserUp && me.Z > 0f)
+        {   // the wheel before the Hulk is there, then down and round
+            if (wheel) { if (Walk(Causeway.WheelAt + new Vector3(0f, 0f, 1.2f), 0.5f)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
+            Walk(Mathf.Abs(me.X - 6f) > 0.8f ? new(6f, 0f, 16f) : new(6f, 0f, 5f), 0.4f); return true;
+        }
+        if (CauseWay != "pond" && r.HulkUp && !r.InPond)
+        {
+            if (r.Hulk.Brute is EnemyAI.BrutePhase.ChargeWind or EnemyAI.BrutePhase.Charge)
+            {   // over the span it will never arrive; anywhere else, out of its way
+                if (hk.Z > Causeway.SpanZ && me.Z < Causeway.SpanZ - Causeway.SpanHalf) { Hold(InputActions.MoveForward, false); return true; }
+                if (hk.DistanceTo(me) < 4f && r.Hulk.Brute == EnemyAI.BrutePhase.Charge) Tap(InputActions.Dodge); else Hold(InputActions.Dodge, false); return true;
+            }
+            Hold(InputActions.Dodge, false);
+            if (me.Z > hk.Z)
+            {   // it has to come off the road first; then round it and up the road
+                if (hk.Z < Causeway.Bank + 0.6f) { Walk(new(-7.5f, 0f, 20.5f), 0.8f); return true; }
+                float s = hk.X > 0f ? -1f : 1f; Walk(Mathf.Abs(hk.X) < 3f && Mathf.Abs(me.X - hk.X) < 3.4f && me.Z > hk.Z - 0.5f ? new(hk.X + s * 4.4f, 0f, me.Z) : me.Z > Causeway.Bank + 1f && Mathf.Abs(me.X) > 1.5f ? new(0f, 0f, Causeway.Bank + 0.8f) : new(0f, 0f, -2.2f), 0.5f); return true;
+            }
+            if (me.Z > Causeway.Bank - 0.5f && Mathf.Abs(me.X) > 1.5f) { Walk(new(0f, 0f, Causeway.Bank + 0.8f), 0.5f); return true; }
+            Walk(new(0f, 0f, -2.2f), 0.4f); return true;
+        }
+        if (!r.PaviserUp) { return false; }
+        var pv = r.L(r.Paviser);
+        if (me.Z < Causeway.Isle && Mathf.Abs(me.X) > 1.2f && me.Z < pv.Z) { Walk(new(0f, 0f, -14.8f), 0.4f); return true; }
+        if ((pv - me).Length() > 3.5f) { if (me.Z < pv.Z) Walk(pv, 2f); else if (Mathf.Abs(me.X) > 1.6f && me.Z > Causeway.Bank - 1f) Walk(new(0f, 0f, Causeway.Bank + 1f), 0.6f); else Road(pv.Z, 2f); return true; }
+        return false;
+    }
+
     /// <summary>12/31: the night at the monastery (Levels/Monastery.cs). lamps: dark but for one, bar the door, then the ice. fire: the
     /// same, and burns the hall. bell: rings and fights what comes. fight: only the sword.</summary>
     bool MonWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)

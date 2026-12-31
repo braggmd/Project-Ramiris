@@ -893,7 +893,7 @@ public partial class SkinnedBody : Node3D
             arr[(int)Godot.Mesh.ArrayType.Bones] = b.ToArray();
             arr[(int)Godot.Mesh.ArrayType.Weights] = w.ToArray();
             arr[(int)Godot.Mesh.ArrayType.Index] = idx.ToArray();
-            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
+            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr);
             am.SurfaceSetMaterial(si, mat);
             if (shirtSurf) _shirtSurface = si;
             si++;

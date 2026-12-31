@@ -539,7 +539,7 @@ void fragment() {
             if (_hasUv2) arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
             if (_hasC) arrays[(int)Mesh.ArrayType.Color] = _c.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = _i.ToArray();
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
         }
     }
 
