@@ -73,9 +73,9 @@ public partial class AccessOverlay : CanvasLayer
     }
 
     /// <summary>A beat a player should see as well as hear (the Bellwright's bells). Shows a ring when the option is on.</summary>
-    public static void Beat()
+    public static void Beat(bool force = false)
     {
-        if (!AccessOptions.VisualBeatRing) return;
+        if (!AccessOptions.VisualBeatRing && !force) return;
         Beats++; BeatLeft = BeatSeconds;
         _inst?._ring?.QueueRedraw();
     }

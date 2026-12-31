@@ -113,6 +113,7 @@ public sealed partial class FightBot
     int _aimHold, _aimTillCast, _seenRing = -1;
     float _ringT, _bellPressT;
     string _bellWhy = "";
+    bool _slipsBell, _backsOut;
     Remiris.Levels.KeeperArena _missArena;
     static bool ReticleOn(PlayerController p, Vector3 mark)
     {
@@ -130,7 +131,8 @@ public sealed partial class FightBot
         var flat = (p.GlobalPosition - bellAt) with { Y = 0f };
         bool capped = p.Cam != null && p.Cam.Pitch >= p.Cam.MaxPitch - 0.02f;
         if (!capped && flat.Length() >= Constants.FightBotBellStand * 0.6f) return;
-        Steer(p, bellAt + (flat.LengthSquared() > 0.01f ? flat.Normalized() : Vector3.Back) * Constants.FightBotBellStand, 0.5f, dt, swing: false);
+        // 12/31: walk backwards with the eyes on the bell. Turning to walk out fought with the aim, and the bot stood under it.
+        Hold(InputActions.MoveForward, false); Hold(InputActions.MoveBack, true); _backsOut = true;
     }
 
     /// <summary>12/16: in the story the bot meets the Keepers in their labyrinths, not a built hall: it uses the powers the player
@@ -167,6 +169,7 @@ public sealed partial class FightBot
     bool PowerTick(PlayerController p, EnemyAI boss, float dt)
     {
         if (KeeperQueue == null && boss != null) { StoryKeeper(p, boss); StoryKeeper(p, boss); }   // twice: the arena first found, then its source
+        if (_backsOut) { _backsOut = false; Hold(InputActions.MoveBack, false); }
         if (PowersHeld.Count == 0 || boss == null) return false;
         var runner = boss.GetNodeOrNull<BossRunner>("BossRunner");
         _bossAt = boss.GlobalPosition;
@@ -177,15 +180,15 @@ public sealed partial class FightBot
         if (Arena != null && GodotObject.IsInstanceValid(Arena) && Arena.Which == "thrum" && PowersHeld.Contains(Polarity.Resonant))
         {
             int bell = Arena.Ringing;
-            if (Trace && _missArena != Arena) { _missArena = Arena; var a = Arena; a.Missed += () => { var q = _aimP != null && GodotObject.IsInstanceValid(_aimP) ? _aimP : null; Note($"  bell missed: why {_bellWhy}, dodge frames {_dodgeFrames}, cast cd {_castCd:0.00}, ramiri {q?.Energy?.Energy:0}, cast {_bellCast}, pitch {q?.Cam?.Pitch:0.00}, to bell {(q == null ? -1f : Flat2(q.GlobalPosition, _bellAt)):0.0}"); }; }
+            if (Trace && _missArena != Arena) { _missArena = Arena; var a = Arena; a.Missed += () => { var q = _aimP != null && GodotObject.IsInstanceValid(_aimP) ? _aimP : null; Note($"  bell missed: {(_slipsBell ? "slipped" : "tried")}, why {_bellWhy}, dodge frames {_dodgeFrames}, cast cd {_castCd:0.00}, ramiri {q?.Energy?.Energy:0}, cast {_bellCast}, pitch {q?.Cam?.Pitch:0.00}, to bell {(q == null ? -1f : Flat2(q.GlobalPosition, _bellAt)):0.0}"); }; }
             _bellWhy = bell < 0 ? "not ringing at tick" : bell == _bellCast ? "cast already" : _castCd > 0f ? "cast cooling" : !CanCast(p, Polarity.Resonant) ? "no ramiri" : "lining up";
-            if (bell != _seenRing) { _seenRing = bell; if (bell >= 0) _ringT = RunSeconds; }
+            if (bell != _seenRing) { _seenRing = bell; if (bell >= 0) { _ringT = RunSeconds; _slipsBell = _rng.Randf() > Skill; } }   // 12/31: one roll a ring. It rolled again every frame spent lining up, so a good player missed half the bells.
             if (bell >= 0 && bell != _bellCast)
             {
                 var piece = Arena.Pieces.Where(x => x.Kind == "bell").ElementAtOrDefault(bell);
                 if (piece != null && _castCd <= 0f && CanCast(p, Polarity.Resonant))
                 {
-                    if (_rng.Randf() > Skill) { _bellCast = bell; Missed++; return false; }
+                    if (_slipsBell) { _bellCast = bell; Missed++; return false; }
                     p.Caster.Assign(Polarity.Resonant, Hand.Right, true);
                     if (!_castHooked) { _castHooked = true; p.Caster.OnCast += (pol, _, end, _, _) => { _aimTillCast = 0; if (Trace && Arena?.Which == "thrum") Note($"  cast {pol} eye {p.Caster.LastEyeDir.Snapped(0.01f)} cam {(-p.Cam.Camera.GlobalBasis.Z).Snapped(0.01f)} camAt {p.Cam.Camera.GlobalPosition.Snapped(0.1f)} rings {Arena.Ringing} t+ring {RunSeconds - _ringT:0.00} t+press {RunSeconds - _bellPressT:0.00} want {_bellCast} end {end.Snapped(0.1f)} bell {(_bellAt).Snapped(0.1f)} xz {Flat2(end, _bellAt):0.0} dy {end.Y - _bellAt.Y:0.0} player {_aimP?.GlobalPosition.Snapped(0.1f)} boss {_bossAt.Snapped(0.1f)}"); }; }
                     _bellAt = piece.At;

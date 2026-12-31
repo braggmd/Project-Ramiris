@@ -80,7 +80,7 @@ public partial class MercyFight : Node
 }
 
 /// <summary>The Bellwright at the tree's foot: his tolls set the bells ringing; a bell answered with Thrum on the beat
-/// stuns him; every pattern answered opens a long stagger and cracks his ward; a missed bell rings at the player.</summary>
+/// stuns him; a run of three opens a long stagger and cracks his ward; a missed bell rings at the player.</summary>
 public partial class BellFight : Node
 {
     public KeeperArena Arena;
@@ -93,11 +93,12 @@ public partial class BellFight : Node
     public static BellFight Attach(KeeperArena arena, BossRunner runner)
     {
         var f = new BellFight { Name = "BellFight", Arena = arena, Runner = runner };
+        arena.BellHelp = runner?.Data is { } bd && Remiris.Story.WorldState.GetInt($"boss.{bd.Id}.tries") > Constants.BellHelpAfter;   // tries counts this one
         arena.AddChild(f);
         if (runner?.Moves is { } mv)
         {
             mv.TollHook = bells => { int n = f.Arena.Pieces.Count(p => p.Kind == "bell"); if (n > 0) f.Arena.StartPattern(bells.Select(b => b % n)); };
-            mv.HeldByArena = () => f._held > 0f;
+            mv.HeldByArena = () => f._held > 0f || f.Arena.BellsPending;   // 12/31: he lets his bells ring out. A new toll used to cut the last pattern short.
         }
         arena.Stagger += f.OnStagger;
         arena.Finisher += f.OnFinisher;
@@ -151,7 +152,7 @@ public partial class BellFight : Node
         Remiris.Story.EndgameLines.Keeper("thrum", "beat_missed", Runner?.Body);
         var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
         if (p == null || !IsInstanceValid(p) || p.Invulnerable) return;
-        var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 12f) * 0.5f * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
+        var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 10f) * Constants.BellMissMult * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
         p.TakeHit(dmg, Vector3.Zero, Runner.Body);
     }
 }

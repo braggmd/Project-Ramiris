@@ -216,15 +216,20 @@ public partial class KeeperArena : SiteKit
     float _beatLeft, _answerLeft = -1f;
     int _ringing = -1;
     bool _answered;
-    public int PatternsInRow { get; private set; }
+    /// <summary>12/31: the run of bells answered. Three open him, and a miss takes one back (the boss data's own rule), so a double
+    /// toll answered whole opens him by itself. Before, it took three whole patterns with no miss.</summary>
+    public int BellsInRow { get; private set; }
+    /// <summary>12/31: after two defeats the fight helps (boss data "assist"): bells stay open longer and the beat ring shows.</summary>
+    public bool BellHelp;
     public bool KaelinHums;   // the game thread sets it when Kaelin is in the party
-    bool _patternMissed;
     readonly List<CsgBox3D> _bells = new();
     int _leaning = -1;
     /// <summary>The bell about to ring leans back over the half beat before it swings (story: ic_bell_next).</summary>
     public event Action<int> Lean;
     public int Leans { get; private set; }
     public int Leaning => _leaning;
+    /// <summary>A bell still has to ring, or rings unanswered now.</summary>
+    public bool BellsPending => _pattern.Count > 0 || Ringing >= 0;
     /// <summary>The bell ringing now whose answer window is still open and unanswered, or -1 (the fight bot reads it).</summary>
     public int Ringing => _answerLeft >= 0f && !_answered ? _ringing : -1;
     void LeanBell(int i, bool on)
@@ -259,7 +264,6 @@ public partial class KeeperArena : SiteKit
     {
         _pattern.Clear();
         foreach (var b in bells) _pattern.Enqueue(b);
-        _patternMissed = false;
         _beatLeft = LevelTuning.BellBeat;
         if (KaelinHums && _pattern.Count > 0) RingSoon?.Invoke(_pattern.Peek());
     }
@@ -269,6 +273,11 @@ public partial class KeeperArena : SiteKit
         if (_ringing != bell || _answerLeft < 0f || _answered) return false;
         _answered = true;
         Stagger?.Invoke();
+        if (++BellsInRow < LevelTuning.BellRun) return true;
+        BellsInRow = 0;
+        _pattern.Clear();
+        if (_leaning >= 0) { LeanBell(_leaning, false); _leaning = -1; }
+        Level.SetState("tk_bells.finish"); Finisher?.Invoke();
         return true;
     }
 
@@ -276,13 +285,8 @@ public partial class KeeperArena : SiteKit
     {
         if (_answerLeft >= 0f && (_answerLeft -= d) < 0f)
         {
-            if (!_answered) { _patternMissed = true; Missed?.Invoke(); }
+            if (!_answered) { BellsInRow = Mathf.Max(0, BellsInRow - 1); Missed?.Invoke(); }
             _ringing = -1;
-            if (_pattern.Count == 0)
-            {
-                PatternsInRow = _patternMissed ? 0 : PatternsInRow + 1;
-                if (PatternsInRow >= LevelTuning.BellPatterns) { Level.SetState("tk_bells.finish"); Finisher?.Invoke(); }
-            }
         }
         if (_pattern.Count > 0 && _leaning < 0 && _beatLeft - d <= LevelTuning.BellBeat * 0.5f)
         {
@@ -294,10 +298,10 @@ public partial class KeeperArena : SiteKit
         _ringing = _pattern.Dequeue();
         if (_leaning >= 0) { LeanBell(_leaning, false); _leaning = -1; }
         _answered = false;
-        _answerLeft = LevelTuning.AnswerWindow;
+        _answerLeft = BellHelp ? LevelTuning.AnswerWindowHelp : LevelTuning.AnswerWindow;
         _beatLeft = LevelTuning.BellBeat;
         Ring?.Invoke(_ringing);
-        Remiris.UI.AccessOverlay.Beat();   // 12/04: the beat ring (ACCESS) for players who can't hear the bells
+        Remiris.UI.AccessOverlay.Beat(BellHelp);   // 12/04: the beat ring (ACCESS) for players who can't hear the bells
         if (KaelinHums && _pattern.Count > 0) RingSoon?.Invoke(_pattern.Peek());
     }
 

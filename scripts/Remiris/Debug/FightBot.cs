@@ -452,7 +452,10 @@ public sealed partial class FightBot
     /// <summary>--fight-bot-skill=0..1: the share of boss tells the bot answers (1 = every one, on time). Below 1 it plays
     /// like a player who misreads some.</summary>
     public static float Skill = 1f;
-    readonly RandomNumberGenerator _rng = new() { Seed = 12345 };
+    /// <summary>--fight-bot-seed=N: the same player on another day (12/31). Without it every run rolls the same.</summary>
+    static ulong SeedArg() => OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--fight-bot-seed="))
+        .Select(a => ulong.TryParse(a["--fight-bot-seed=".Length..], out var n) ? n : 12345).DefaultIfEmpty(12345UL).First();
+    readonly RandomNumberGenerator _rng = new() { Seed = SeedArg() };
 
     /// <summary>A boss in its windup whose move would reach the player, not answered yet. dodge: the file says dodge only, or
     /// the move is unblockable; side: a rush (step off its line); keepAway: a slam (don't walk into it). Moves that deal no

@@ -1086,8 +1086,9 @@ public static class LevelTuning
     public const float ReplayBeat = 0.6f;          // PROTOTYPE [GUESS]. hoarfrost Keeper: the Bride copies a move this late ("one beat").
     public const float BellRing = 4f;              // PROTOTYPE [GUESS]. thrum Keeper: the bells hang this far from the trunk.
     public const float BellBeat = 1f;              // PROTOTYPE [GUESS]. A ring a beat.
-    public const float AnswerWindow = 0.6f;        // PROTOTYPE [GUESS]. Answer a ring with Thrum within this.
-    public const int BellPatterns = 3;             // thrum Keeper: three patterns answered in a row.
+    public const float AnswerWindow = 0.75f;       // PROTOTYPE [GUESS]. Answer a ring with Thrum within this (0.6 until 12/31).
+    public const float AnswerWindowHelp = 0.95f;   // PROTOTYPE: the same after two defeats (under BellBeat, or rings overlap)
+    public const int BellRun = 3;                  // thrum Keeper: bells answered in a row that open him.
     public const float ShaftRadius = 4f;           // PROTOTYPE [GUESS]. dawnlight Keeper: the sun shaft's pool.
     public const float EchoWalkSpeed = 1.4f;       // PROTOTYPE [GUESS]. Walking pace.
     public const float EchoFadeSeconds = 1.5f;     // PROTOTYPE [GUESS].
