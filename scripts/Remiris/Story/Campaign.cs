@@ -329,6 +329,8 @@ public partial class Campaign : Node3D
         ["a1_job_rook_pay"] = ((c, g) => c.TeenJobFight(g), null),
         ["a1_job_tovik_pay"] = ((c, g) => c.TeenJobFight(g), null),
         ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),
+        [PorterTalk] = (null, (c, g) => c.PorterTail(g)),   // 12/31: the chandlers' porter, and the cart on the fifth street (CampaignLanes.cs)
+        [CartTalk] = (null, (c, g) => c.CartRun(g)),
         ["a2_mender_sickbed"] = ((c, g) => c.DigsFight(g), null),   // 12/13 Chapter 3 pacing pass: six talk quests in a row had no fight   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
         [OathTalk] = ((c, g) => c.EnterOathHall(g), null),   // 12/30: sworn in the great hall (CampaignOath.cs), not in the street
         ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
@@ -945,8 +947,9 @@ public partial class Campaign : Node3D
     // The chapters' set pieces, shared with the acts on quest files (SetPieces): the same fights either way.
     async Task CascadeHold(int g)
     {
+        bool fifth = StoryFlags.Has(CartFlag + "stopped");   // 12/31: the cart that never came: one grate in five stays shut
         await Survive(g, Constants.CampaignCascadeSeconds, "The Second Cascade: hold the plaza", i =>
-            Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", FoeRing(_kid.GlobalPosition, i * 1.7f, 24f)));
+            fifth && i % 5 == 4 ? null : Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", FoeRing(_kid.GlobalPosition, i * 1.7f, 24f)));
         if (!Alive(g)) return;
         ClearEnemies();
     }

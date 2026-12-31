@@ -31,5 +31,53 @@
       ]
     }
   ],
+  "variants": [
+    {
+      "if": "ch1.porter.followed",
+      "waves": [
+        {
+          "foes": [
+            {
+              "kind": "raider",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "foes": [
+            {
+              "kind": "raider",
+              "count": 1,
+              "boss": true,
+              "note": "wick-man"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": "ch1.porter.taken",
+      "waves": [
+        {
+          "foes": [
+            {
+              "kind": "raider",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "foes": [
+            {
+              "kind": "raider",
+              "count": 1,
+              "boss": true,
+              "note": "wick-man"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "yields": true
 }

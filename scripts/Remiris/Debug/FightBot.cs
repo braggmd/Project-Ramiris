@@ -209,7 +209,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
-        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
+        if (!dead && !p.IsStone && !p.Downed && (SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;

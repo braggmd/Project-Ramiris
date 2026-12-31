@@ -65,6 +65,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--vault-shots") >= 0) { await VaultShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--monastery-shots") >= 0) { await MonasteryShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--causeway-shots") >= 0) { await CausewayShots(); GetTree().Quit(); return; }   // 12/31
+        if (System.Array.IndexOf(args, "--porter-shots") >= 0) { await PorterShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--plazadoor-shots") >= 0) { await PlazaDoorShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--drill-shots") >= 0) { await DrillShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--spine-road") >= 0) { await SpineRoadShots(); GetTree().Quit(); return; }   // 12/30
