@@ -63,9 +63,12 @@ public partial class CoreLoopTest
                 P.TeleportTo(bear.GlobalPosition + new Vector3(-9f, 0.2f, 4f), 0f);
                 await Frames(20);
                 bool roused = bear.Aggro;
-                foreach (var e in pack) e.Health.Damage(99999f, P);
-                for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
-                Check(watch && calm && roused && pack.Count == 4 && st.Outcome == "won" && !bear.Health.IsDead,
+                for (int i = 0; i < 20 && !st.Ended; i++)
+                {
+                    foreach (var e in st.Spawned.Where(e => e != bear && IsInstanceValid(e) && !e.Health.IsDead).ToList()) e.Health.Damage(99999f, P);
+                    await Frame();
+                }
+                Check(watch && calm && roused && pack.Count == 5 && st.Spawned.Count == 10 && st.Outcome == "won" && !bear.Health.IsDead,
                     "roads enc_1_07: the bear leaves a player alone who keeps away, turns on one who comes close, and the cellar mouth is won with it still standing",
                     $"watch={watch} calm={calm} roused={roused} pack={pack.Count} outcome={st.Outcome} bear={(bear.Health.IsDead ? "dead" : "up")}", "roads");
                 await Done(); a.QueueFree(); await Frames(2);
@@ -83,7 +86,7 @@ public partial class CoreLoopTest
                     await Frames(3);
                 }
                 int ran = st.Spawned.Count(e => IsInstanceValid(e) && !e.Health.IsDead && e.BrokeOff);
-                Check(st.Outcome == "won" && ran > 0 && st.Spawned.Count == 8, "roads enc_1_10: wolves that break off and run count as beaten", $"outcome={st.Outcome} ran={ran} of {st.Spawned.Count}", "roads");
+                Check(st.Outcome == "won" && ran > 0 && st.Spawned.Count == 11, "roads enc_1_10: wolves that break off and run count as beaten", $"outcome={st.Outcome} ran={ran} of {st.Spawned.Count}", "roads");
                 await Done();
             }
 

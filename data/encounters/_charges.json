@@ -1,0 +1,40 @@
+// [DRAFT - Claude] 12/30: who and what a fight is about keeping whole (Story/Charges.cs). The key is the word an encounter
+// file or a road event writes under "protect".
+//   look    cart, cart2, sledge, desk, nest, animal:<creature>, folk:<job>, child:<job>, who:<cast id>, scene (the road event's own set piece)
+//   n       how many of them; name = the goal line; alarm = the first time one of the foes goes for it; gone = when it is lost
+//   whole   what is said when it came through well; marks = thanks in marks (road events pay by their own table)
+//   trust   whose trust it earns (a companion); unless = a check that leaves the charge out of the fight
+{
+  "saiya_cart": { "look": "cart", "name": "Saiya's cart", "alarm": "One of them is after the cart.", "gone": "The cart goes over, and her stock with it.", "whole": "Saiya counts it twice. It's all there. She gives you a longer look than before.", "marks": 15, "trust": "saiya" },
+  "windstriders": { "look": "animal:windstrider", "n": 2, "name": "The windstriders", "alarm": "It's going for the herd.", "gone": "The last of the windstriders is down.", "whole": "The windstriders settle. Somebody on the ridge has been counting them.", "trust": "rhen" },
+  "handler": { "look": "folk:clerk", "name": "The handler", "alarm": "They're after the handler. He talked.", "gone": "The handler has gone to stone. They got what they came for.", "whole": "The handler is on his feet. He can't stop looking at you." },
+  "lab_captives": { "look": "folk:settler", "n": 2, "name": "The captives", "alarm": "It's going for the captives.", "gone": "The captives have gone to stone.", "whole": "The captives walk out holding on to each other.", "marks": 10 },
+  "household_room": { "look": "cart", "name": "The household's things", "alarm": "It's going for the cart. Everything they own is on it.", "gone": "What was left of the household is kindling.", "whole": "Not a chair broken. They'll want to know who to thank." },
+  "evacuation_stair": { "look": "folk:settler", "n": 3, "name": "The people on the stair", "alarm": "One of them is on the stair.", "gone": "Nobody on the stair is moving now.", "whole": "The stair empties upward. Everyone on it made it." },
+  "kaelin": { "look": "who:kaelin", "name": "Kaelin", "alarm": "It's going for Kaelin.", "gone": "Kaelin is down.", "whole": "Kaelin is still humming. She never lost her place.", "trust": "kaelin" },
+  "lirael": { "look": "who:lirael", "name": "Lirael", "alarm": "It's going for Lirael.", "gone": "Lirael is down.", "whole": "Lirael hasn't lifted her hands from the roots once.", "trust": "lirael" },
+  "hostages": { "look": "folk:settler", "n": 3, "name": "The hostages", "alarm": "It's going for the hostages.", "gone": "The hostages have gone to stone.", "whole": "The hostages are up and running before you can say it's over.", "marks": 20 },
+  "captives": { "look": "folk:settler", "n": 3, "name": "The captives", "alarm": "It's going for the captives.", "gone": "The captives have gone to stone.", "whole": "Every captive walks home.", "marks": 20 },
+  "civilians": { "look": "folk:settler", "n": 3, "name": "The people of the street", "alarm": "It's going for the people behind you.", "gone": "The street has gone quiet. They're all stone.", "whole": "Doors open again, one after another.", "marks": 20, "unless": "ws.infected=burned_with" },
+  "tank_keeper": { "look": "folk:scholar", "name": "The tank-keeper", "alarm": "One of them is after the tank-keeper.", "gone": "The tank-keeper has gone to stone with one hand on the glass.", "whole": "The tank-keeper goes straight back to the valves.", "trust": "saiya" },
+  "the young Warrenkin": { "look": "child:warrenkin", "name": "The young Warrenkin", "alarm": "It's going for the young one.", "gone": "The young one has gone to stone.", "whole": "The young one stands up behind you, shaking snow out of both ears.", "marks": 10 },
+  "the Warrenkin": { "look": "folk:warrenkin", "n": 2, "name": "The Warrenkin", "alarm": "One of them is going for the Warrenkin.", "gone": "The Warrenkin have gone to stone.", "whole": "The Warrenkin are gone up the slope before you've sheathed your blade.", "marks": 10 },
+  "the boy": { "look": "child:warrenkin", "name": "The boy", "alarm": "One of them is going for the boy.", "gone": "The boy has gone to stone.", "whole": "The boy rubs his ankle and asks if you saw which way his hat went.", "marks": 10 },
+  "shard_carrier": { "look": "folk:settler", "name": "The Shard-carrier", "alarm": "He's going for the carrier.", "gone": "The carrier has gone to stone, and the Shard is in somebody else's hands.", "whole": "The carrier pats the bundle and nods.", "marks": 15 },
+  "caravan": { "look": "cart2", "name": "The caravan", "alarm": "It's going for the wagons.", "gone": "The last wagon goes over.", "whole": "The drivers have the wagons moving before the dust is down.", "marks": 20 },
+  "seed_cart": { "look": "cart", "name": "The seed cart", "alarm": "It's going for the seed cart.", "gone": "The seed is all over the mud, and the medicine under it.", "whole": "The seed is dry. That's next year's bread.", "marks": 15 },
+  "foal": { "look": "animal:thunderhoof", "small": 0.5, "name": "The foal", "alarm": "It's going for the foal.", "gone": "The foal is down.", "whole": "The foal is up on four bad legs and pleased about it." },
+  "courier": { "look": "folk:letter_runner", "name": "The courier", "alarm": "It's going for the courier.", "gone": "The courier has gone to stone with the satchel on.", "whole": "The courier checks the seals before anything else.", "marks": 15 },
+  "children": { "look": "child:settler", "n": 3, "name": "The children", "alarm": "One of the wolves has turned for the children.", "gone": "The children have gone to stone.", "whole": "The children are already arguing over who was bravest.", "marks": 10 },
+  "runner": { "look": "folk:warrenkin", "name": "The runner", "alarm": "It's going for the runner.", "gone": "The runner has gone to stone.", "whole": "The runner is off down the road with a wave.", "marks": 10 },
+  "nest": { "look": "nest", "name": "The nest", "alarm": "One of them has dropped toward the nest.", "gone": "There's nothing left in the nest.", "whole": "The eggs are warm. You can feel it from here.", "marks": 10 },
+  "whale": { "look": "animal:sky_whale", "small": 0.6, "name": "The whale", "alarm": "It's going for the whale.", "gone": "The whale has stopped breathing.", "whole": "The tide gets under the whale. It goes without a sound." },
+  "reading_room": { "look": "desk", "name": "The reading room", "alarm": "One of them is going for the books.", "gone": "The reading room is ash.", "whole": "The readers are back at their pages before the smoke is out.", "marks": 15 },
+  "merchant": { "look": "folk:verge_trader", "name": "The merchant", "alarm": "One of them is going back for the merchant.", "gone": "The merchant has gone to stone beside the wagon.", "whole": "" },
+  "camp": { "look": "scene", "name": "The camp", "alarm": "It's going for the camp.", "gone": "The camp is trampled flat.", "whole": "" },
+  "barge": { "look": "scene", "name": "The barge", "alarm": "It's going for the barge.", "gone": "The barge is down at the bow and filling.", "whole": "" },
+  "woodcutters": { "look": "folk:settler", "n": 2, "name": "The woodcutters", "alarm": "It's going for the woodcutters.", "gone": "The woodcutters have gone to stone.", "whole": "" },
+  "prisoners": { "look": "folk:settler", "n": 2, "name": "The prisoners", "alarm": "One of the guards is going for the prisoners.", "gone": "The prisoners have gone to stone.", "whole": "" },
+  "sledge": { "look": "scene", "name": "The sledge", "alarm": "It's going for the people behind the sledge.", "gone": "Nobody behind the sledge is moving.", "whole": "" },
+  "refugees": { "look": "folk:settler", "n": 3, "name": "The refugees", "alarm": "It's going for the refugees.", "gone": "The refugees have gone to stone on the road.", "whole": "" }
+}

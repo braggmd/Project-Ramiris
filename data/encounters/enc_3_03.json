@@ -7,7 +7,7 @@
   "scene": "sc_3_03",
   "quest": "q_main_sc_3_03",
   "order": "after",
-  "goal": "Win the fight: Kaelin's grove.",
+  "goal": "Stiltwings are dropping on the grove. Keep them off Kaelin while she reads.",
   "win": "protect",
   "teaches": "Defend her while she reads.",
   "ends_on": "The last Stiltwing.",

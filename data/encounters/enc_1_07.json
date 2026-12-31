@@ -23,6 +23,15 @@
         },
         {
           "kind": "thrall_pack",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "note": "12/30: harder. The rest of the pack comes up out of the cellars when the first are nearly done",
+      "foes": [
+        {
+          "kind": "thrall_pack",
           "count": 4
         }
       ]

@@ -1487,6 +1487,15 @@ public static class Constants
     public const float ShelfBeatReach = 2.2f, ShelfBeatSeconds = 1.3f;   // m and s: beating a fire out by hand
     public const int ShelvesForTwoPages = 4, ShelvesForOnePage = 2;  // shelves standing: pages of the Field Grammar found on them
 
+    // ---- 12/30: who and what a fight is about keeping whole (Story/Charges.cs). PROTOTYPE
+    public const float ChargeHealth = 100f, ChargeOut = 4.5f, ChargeCampOut = 1.6f;   // each one's health; m from the fight's middle (open fight / a watched camp)
+    public const float ChargeFirst = 2f, ChargeEvery = 3f, ChargeGiveUp = 14f;     // s to the first foe that goes for it, between two, before one drops the idea
+    public const float ChargeWindup = 0.9f, ChargeBlowEvery = 1.1f;                    // s standing at it before the first blow, and between blows
+    public const int ChargeBlows = 4;                                                  // blows before that foe turns back to the player
+    public const float ChargeBlowSmall = 11f, ChargeBlowBeast = 16f, ChargeBlowHulk = 20f;   // what one blow takes
+    public const float ChargePace = 0.9f, ChargeStay = 6f;                             // times its chase speed; s they stay in sight once it is won
+    public const int ChargeWhole = 70, ChargeTrust = 4;                                // % left that counts as whole; trust it earns with a companion
+
     // ---- 12/30: the road below the Spine gate (Levels/SpineRoad.cs)
     public const int SpineCarts = 6, SpineFlockCap = 7;                  // PROTOTYPE carts on the road; beasts up at once
     public const float SpineCartHits = 100f, SpineCartEvery = 14f, SpineCartPace = 1.9f;   // PROTOTYPE a cart's strength, s between carts, m/s

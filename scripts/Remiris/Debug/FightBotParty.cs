@@ -15,6 +15,7 @@ namespace Remiris.Debugging;
 ///   godot --headless --path . --fixed-fps 60 -- --level=pyre --level-nofoes --party-bot=enc_3_01,enc_3_12 [--party-with=none,kaelin] [--party-tries=4] [--party-hp=1.5] [--fight-bot-skill=0.7] [--fight-bot-report=PATH]
 /// A row per fight and company: won, seconds of a win, damage taken by the player, the companion's share of the damage dealt,
 /// times the companion went down. "kaelin-old" stands her where she stood before 12/30 (out of her own reach), for comparison;
+/// --charge-row=captives,saiya_cart [--charge-gap=3.2] [--charge-off=-1]: no fight; who and what fights keep whole, side by side.
 /// "kaelin-free" may knock a foe out of its swing with every blow, as she could before 12/30.
 /// </summary>
 public sealed partial class FightBot
@@ -26,7 +27,7 @@ public sealed partial class FightBot
     readonly HashSet<ulong> _heard = new();
     (string enc, string with, int go) _bout;
     EncounterStage _stage;
-    int _partyTries = 4; float _flinchEvery, _elite2, _partyHp = 1f, _boutHurt, _boutHers, _boutAll; bool _boutOn, _wasDown; readonly Dictionary<ulong, (int w, int f, int r, int b, bool now)> _seen = new(); int _h0, _boutDowns, _boutHits, _p0, _d0, _m0;
+    int _partyTries = 4; float _flinchEvery, _elite2, _partyHp = 1f, _boutHurt, _boutHers, _boutAll; bool _boutOn, _wasDown, _row; readonly Dictionary<ulong, (int w, int f, int r, int b, bool now)> _seen = new(); int _h0, _boutDowns, _boutHits, _p0, _d0, _m0;
 
     static string Arg(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(name + "=")) is { } a ? a[(name.Length + 1)..] : "";
     static float Num(string s, float or) => float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : or;
@@ -51,10 +52,17 @@ public sealed partial class FightBot
             _hooked = p.Health;
             p.Health.OnDamaged += (amt, src) => { if (!_boutOn) return; _boutHurt += amt; _boutHits++; var k = (src as EnemyAI)?.Def.Id ?? src?.Name.ToString() ?? "none"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; };
         }
+        if (_row) return;
         if (_setupT >= 0f)
         {
             if (p.Health.IsDead || p.IsStone) return;
             if ((_setupT -= dt) > 0f) return;
+            if (Arg("--charge-row") is { Length: > 0 } row)
+            {   // 12/30: a look at who and what fights keep whole (Story/Charges.cs), side by side, with no fight
+                _row = true; int n = 0; var ids = row.Split(','); p.RespawnAt(_home + new Vector3(0f, 0.1f, 5f), 0f);
+                foreach (var id in ids) Charges.Raise(tree.CurrentScene, "enc_look", id, _home + new Vector3((n++ - (ids.Length - 1) * 0.5f) * Num(Arg("--charge-gap"), 3.2f), 0f, Num(Arg("--charge-off"), -1f)), p, () => new List<EnemyAI>(), () => false);
+                return;
+            }
             _setupT = -1f;
             if (_bouts.Count == 0) { PartyFinish(tree); return; }
             _bout = _bouts.Dequeue();
@@ -107,16 +115,19 @@ public sealed partial class FightBot
         _stuckT = 0f; _bestGap = 99f;
     }
 
+    readonly Dictionary<string, (float sum, int lost)> _keptBy = new();
     void BoutEnd(PlayerController p, bool won, bool slow)
     {
         CastRelease(); ReleaseAll(); _boutOn = false; _inFight = false;
         p.Lock?.Release("party bot: bout over");
         foreach (var e in _stage.Spawned.Append(_stage.Captain)) if (e != null && GodotObject.IsInstanceValid(e)) e.QueueFree();
+        string kept = _stage.Kept is { } k0 ? $"kept {k0.Kept}% of {k0.Of.Id} (raids {k0.Raids}, driven off {k0.DrivenOff}, blows {k0.Blows}); " : "";
+        if (_stage.Kept is { } k1) { var q = _keptBy.GetValueOrDefault(_bout.enc + " " + _bout.with); _keptBy[_bout.enc + " " + _bout.with] = (q.sum + k1.Kept, q.lost + (k1.Lost ? 1 : 0)); if (!k1.Settled) k1.Settle(false); }
         _stage.QueueFree();
         string key = _bout.enc + " " + _bout.with;
         var t = _table.GetValueOrDefault(key);
         _table[key] = (t.won + (won ? 1 : 0), t.tries + 1, t.secs + (won ? _attemptT : 0f), t.hurt + _boutHurt, t.hers + _boutHers, t.all + _boutAll, t.downs + _boutDowns, t.slow + (slow ? 1 : 0));
-        Note($"  {_bout.enc} {_bout.with} #{_bout.go}: {(won ? "won" : slow ? "too long" : "lost")} in {_attemptT:0} s, hurt {_boutHurt / p.Health.MaxHealth:0.00} of a bar, companion's share {(_boutAll > 0f ? _boutHers / _boutAll : 0f):0.00}, downs {_boutDowns}; swings {_seen.Values.Sum(v => v.w)}, flinched {_seen.Values.Sum(v => v.f)}, reels {_seen.Values.Sum(v => v.r)}, broken {_seen.Values.Sum(v => v.b)}, bot blows {p.Combat.HitsLanded - _h0}, hits taken {_boutHits}, parried {Parries - _p0}, dodged {Dodges - _d0}, misread {Missed - _m0}, casts {_stage.Spawned.Where(GodotObject.IsInstanceValid).Select(e => e.GetNodeOrNull<EnemyCaster>("EnemyCaster")).Where(c => c != null).Aggregate("", (a, c) => a + $"{c.Casts}/{c.Fired}/{c.Landed} ")}by {string.Join(" ", _hurtBy.OrderByDescending(h => h.Value).Take(3).Select(h => $"{h.Key}={h.Value:0}"))}");
+        Note($"  {_bout.enc} {_bout.with} #{_bout.go}: {(won ? "won" : slow ? "too long" : "lost")} in {_attemptT:0} s, hurt {_boutHurt / p.Health.MaxHealth:0.00} of a bar, {kept}companion's share {(_boutAll > 0f ? _boutHers / _boutAll : 0f):0.00}, downs {_boutDowns}; swings {_seen.Values.Sum(v => v.w)}, flinched {_seen.Values.Sum(v => v.f)}, reels {_seen.Values.Sum(v => v.r)}, broken {_seen.Values.Sum(v => v.b)}, bot blows {p.Combat.HitsLanded - _h0}, hits taken {_boutHits}, parried {Parries - _p0}, dodged {Dodges - _d0}, misread {Missed - _m0}, casts {_stage.Spawned.Where(GodotObject.IsInstanceValid).Select(e => e.GetNodeOrNull<EnemyCaster>("EnemyCaster")).Where(c => c != null).Aggregate("", (a, c) => a + $"{c.Casts}/{c.Fired}/{c.Landed} ")}by {string.Join(" ", _hurtBy.OrderByDescending(h => h.Value).Take(3).Select(h => $"{h.Key}={h.Value:0}"))}");
         if (_table[key].tries == _partyTries) Note(Line(key, p));
         _setupT = 0.5f;
     }
@@ -124,7 +135,7 @@ public sealed partial class FightBot
     string Line(string key, PlayerController p)
     {
         var t = _table[key];
-        return $"= {key,-26} won {t.won}/{t.tries}{(t.slow > 0 ? $" ({t.slow} too long)" : "")}, {(t.won > 0 ? t.secs / t.won : 0f):0} s a win, hurt {t.hurt / t.tries / p.Health.MaxHealth:0.00} bars, companion {(t.all > 0f ? t.hers / t.all : 0f):P0}, downs {t.downs}";
+        return $"= {key,-26} won {t.won}/{t.tries}{(t.slow > 0 ? $" ({t.slow} too long)" : "")}, {(t.won > 0 ? t.secs / t.won : 0f):0} s a win, hurt {t.hurt / t.tries / p.Health.MaxHealth:0.00} bars, companion {(t.all > 0f ? t.hers / t.all : 0f):P0}, downs {t.downs}{(_keptBy.TryGetValue(key, out var kp) ? $", kept {kp.sum / t.tries:0}%, lost all {kp.lost}" : "")}";
     }
 
     void PartyFinish(SceneTree tree)

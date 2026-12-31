@@ -75,10 +75,17 @@ public partial class Campaign
         {   // the first face: the priest's own lines, before the priest
             var waves = HuntLines(priest);
             string title = HuntGoal(priest, "first_face");
+            string held = Charges.WordOf(Encounters.Get("enc_3_08_" + HuntOf(priest))); Charges keep = null; var middle = _kid.GlobalPosition;   // 12/30: the Almoner's hostages stand through the first face
             foreach (var foes in waves)
             {
                 await Fight(g, title, () =>
                 {
+                    if (held.Length > 0 && (keep == null || !IsInstanceValid(keep) || keep.Lost))
+                    {
+                        if (keep != null && IsInstanceValid(keep)) keep.QueueFree();
+                        keep = Charges.Raise(_root, "enc_3_08_" + HuntOf(priest), held, middle, _kid, () => Enemies.Where(IsInstanceValid), () => Fighting);
+                        if (keep != null) keep.Tell = line => Say(line);
+                    }
                     var at = _kid.GlobalPosition; var list = new List<EnemyAI>(); int k = 0, n = foes.Sum(f => f.Count);
                     foreach (var f in foes)
                         for (int i = 0; i < f.Count; i++, k++)
@@ -92,8 +99,9 @@ public partial class Campaign
                         }
                     return list.ToArray();
                 });
-                if (!Alive(g)) return false;
+                if (!Alive(g)) { if (keep != null && IsInstanceValid(keep)) keep.QueueFree(); return false; }
             }
+            if (keep != null && IsInstanceValid(keep)) keep.Settle(true);
             if (waves.Count > 0) HuntFirstFaces++;
             HuntMark(priest, "first_face");
         }

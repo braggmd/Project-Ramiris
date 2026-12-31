@@ -7,7 +7,7 @@
   "scene": "sc_3_04",
   "quest": "q_main_sc_3_04",
   "order": "after",
-  "goal": "Win the fight: The Wound.",
+  "goal": "A swarm is feeding in the Wound. Clear it before it spreads.",
   "win": "all_down",
   "teaches": "The first open-ground Binder fight, won with powers.",
   "ends_on": "The swarm.",
@@ -16,7 +16,16 @@
       "foes": [
         {
           "kind": "binder",
-          "count": 5
+          "count": 2
+        }
+      ]
+    },
+    {
+      "note": "12/30: the rest of the swarm (it never played; five at once was a wall)",
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 3
         }
       ]
     }

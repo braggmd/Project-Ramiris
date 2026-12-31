@@ -714,8 +714,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
         if (DuelTick(d)) { UpdateLook(); return; }   // 12/30: an elite behind its guard (EnemyAIDuellist.cs)
         if (EliteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03-04: Wardens as proud leaders (EnemyAIElite.cs)
-        if (BruteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03: the Hulk as an armoured brute (EnemyAIBrute.cs)
-        if (WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
+        if (Errand is null && BruteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03: the Hulk as an armoured brute (EnemyAIBrute.cs)
+        if (Errand is null && WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
         if (ErrandTick(sf)) { UpdateLook(); return; }   // 12/30: a guard on the way to the bell
         if (FleeTick(d, sf)) { UpdateLook(); return; }
         switch (State)

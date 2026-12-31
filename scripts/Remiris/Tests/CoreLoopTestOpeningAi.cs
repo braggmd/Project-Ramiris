@@ -165,7 +165,7 @@ public partial class CoreLoopTest
         }
         FrameCost.On = false;
         r.Seconds = t; r.Outcome = st.Outcome;
-        if (st.Outcome != "won") GD.Print($"[openai] {id}: still up at the end: " + string.Join(", ", hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead).Select(e => $"{e.Def.Id} {e.State} {e.Stance} {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0}m hp {e.Health.Current:0}")));
+        if (st.Outcome != "won") GD.Print($"[openai] {id}: still up at the end: " + string.Join(", ", hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead).Select(e => $"{e.Def.Id} {e.State} {e.Stance} {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0}m hp {e.Health.Current:0}{(st.Kept != null ? $" errand {e.Errand - P.GlobalPosition} it {e.GlobalPosition - P.GlobalPosition} kept {st.Kept.Kept} raids {st.Kept.Raids} blows {st.Kept.Blows} at {st.Kept.All[0].Body.GlobalPosition - P.GlobalPosition}" : "")}")));
         r.NeverEngaged = hooked.Count(e => !engaged.Contains(e) && !(IsInstanceValid(e) && e.HasMeta(EncounterStage.OwnMeta)));
         foreach (var e in hooked) if (IsInstanceValid(e) && e.Health.IsDead) dead.Add(e);
         r.Killed = dead.Count;
