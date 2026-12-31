@@ -76,7 +76,7 @@ public partial class DistrictBlock
     static bool Evening => CityClock.Hour is >= Constants.HomeEveningHour or < Constants.HomeMorningHour;
     PlotNode HomeOf(Person p) => Plots.FirstOrDefault(n => n.Home != null && n.Def.Id == CityWorks.PlotFor(Data.Id, p.Def.Id) && n.Who == p.Def.Id);
     /// <summary>In their own room, or on its threshold.</summary>
-    public bool AtHome(Person p) => HomeOf(p) is { } n && InRoom(n, p.Pos);
+    public bool AtHome(Person p) => HomeOf(p) is { } n && Mathf.Abs(p.Pos.X - n.Def.X) < HouseX * 0.5f && Mathf.Abs(p.Pos.Z - n.Def.Z) < HouseZ * 0.5f + 0.6f;
     static bool OnNightBeat(Person p) => DistrictPosts.Opened(p.Def.Id) && DistrictPosts.Of(p.Def.Id)?.Kind == "beat";
 
     /// <summary>Set out for a place, through the doors in between and round the table.</summary>
