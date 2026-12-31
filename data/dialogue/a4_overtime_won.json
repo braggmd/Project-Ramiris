@@ -1,13 +1,27 @@
 {
-  // [DRAFT - Claude] Overtime won. The Cult's cargo is stopped short of the city.
+  // [DRAFT - Claude] Overtime won.
+  // 12/31 [DRAFT - Claude]: when every other priest is dead there are no wagons: Cassius walks the outskirts himself (World Frame III item 25).
   "id": "a4_overtime_won",
   "draft": true,
   "start": "a",
+  "start_alts": [
+    {
+      "need": [
+        "overtime.walk"
+      ],
+      "start": "walk"
+    }
+  ],
   "nodes": [
     {
       "id": "a",
       "who": "Rhen Windmane",
       "line": "Their wagons are in the ditch and their drivers are walking home. Not bad for a city rider."
+    },
+    {
+      "id": "walk",
+      "who": "Rhen Windmane",
+      "line": "Look back along the road. Every window we passed is lit again, and there's a man at the last house trying to give my horse a whole cheese. Not bad for a city rider."
     }
   ]
 }

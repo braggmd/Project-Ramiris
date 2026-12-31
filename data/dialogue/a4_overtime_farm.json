@@ -1,0 +1,53 @@
+{
+  // 12/31 [DRAFT - Claude], no-fail rule (Oriid card 12/13): a farm about to go offers that stretch again; letting it go is a choice.
+  "id": "a4_overtime_farm",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "There's one window left. I've got the door open and I'm talking to them, and as long as they answer me they're not stone. I can keep them talking for a while. Come round again.",
+      "options": [
+        {
+          "text": "Keep them talking. I'm coming round again.",
+          "goto": "again",
+          "set": [
+            "overtime.again"
+          ],
+          "tone": "hard",
+          "short": "Ride it again"
+        },
+        {
+          "text": "Get out of there, Rhen. I'll stop him further down the road.",
+          "goto": "go",
+          "tone": "reason",
+          "short": "Let it go"
+        },
+        {
+          "text": "I remember this road now. I know where the pack comes out and I know where he kneels.",
+          "goto": "again",
+          "need": [
+            "knows.overtime_road"
+          ],
+          "set": [
+            "overtime.again",
+            "ch5.overtime.ahead"
+          ],
+          "tone": "investigate",
+          "short": "I remember this road"
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "who": "Rhen Windmane",
+      "line": "Then ride. I'm asking them about their goats."
+    },
+    {
+      "id": "go",
+      "who": "Narration",
+      "line": "Rhen lets go of the door. He doesn't laugh this time."
+    }
+  ]
+}

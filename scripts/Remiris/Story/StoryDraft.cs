@@ -379,6 +379,27 @@ public static class StoryDraft
     public const string CartGhost = "By the time they've found the wheel, you're two streets away with the pin in your pocket. That grate will stay shut.";
     public const string CartWon = "The cart stands in the middle of the road with nobody left to pull it. That grate will stay shut.";
     public const string CartReached = "The crates go down through the grate one after the other, and the men scatter. You know which street it was. That's all you have.";
+    // 12/31: Overtime on the outskirts road (Levels/OutskirtsRace.cs)
+    public static readonly string[] OtGoal = { "Stop him at the steading. Windows still lit: {0}", "Stop him at the Clans' camp. Windows still lit: {0}", "Stop him in the village. Windows still lit: {0}" };
+    public const string OtMount = "Get on";
+    public const string OtBegin = "Out past the last milestone a window goes dark, and then the one after it.";
+    public const string OtRide = "The bike lifts under you and pulls at the road. Rhen's lantern is already moving.";
+    public const string OtPack = "Something low breaks out of the hedge and runs with you.";
+    public const string OtLean = "You lean on it before it can spring, and it goes under the hedge.";
+    public const string OtMissed = "It springs at the place where you were going to be, and rolls away behind you.";
+    public const string OtCaught = "It lands on the hull with all its weight. The keel drags, and then it slides off.";
+    public const string OtOutrun = "The last of them drops back, and the road is yours.";
+    public const string OtRiver = "They stop dead at the water, then turn and run for the bridge.";
+    public const string OtIced = "The river goes white from bank to bank.";
+    public const string OtSlip = "They come straight out onto the ice, and their feet go four different ways.";
+    public const string OtLine = "Up ahead a Binder draws a green line across half of the road.";
+    public const string OtWard = "The ward round him dims where you hit it. It's filling again already.";
+    public const string OtShared = "The thralls round him jerk with the blow and he hardly moves. They've seen you now, though, and they come after the bike.";
+    public const string OtThrust = "He sets one foot back and looks along the blade at you.";
+    public static readonly string[] OtHurry = { "Two windows left at the steading.", "Two lights left in the camp.", "Two windows left in the village." };
+    public static readonly string[] OtSaved = { "He reels back off the earth, and the grey drains out of the yard. In the house a dog starts to bark.", "The grey runs back toward him and he lets go of it. Somebody lifts a tent flap and looks out.", "His hand comes off the ground. All round the square people open their shutters." };
+    public static readonly string[] OtLost = { "The last window goes dark. The steading is very quiet.", "The last lantern goes out in the camp. Nobody comes to see why.", "The last window goes dark, and nothing in the village moves." };
+
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs)
     public const string ScafGoal = "Climb to the door at the top of the scaffold";
     public const string ScafCut = "Cut the lashing", ScafOpen = "Open the door", ScafHeels = "They're too close to turn your back on";

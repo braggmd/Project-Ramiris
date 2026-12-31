@@ -15,7 +15,7 @@ namespace Remiris.Debugging;
 public sealed partial class FightBot
 {
     public string[] VoltSites = { "r2", "r3", "r5" };
-    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span", DoorWay = "bar", SickWay = "drains", YardWay = "hold", GateWay = "ground", RingWay = "crystal", ScaffoldWay = "decks";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
+    public string ChamberWay = "vents", VaultWay = "read", MonWay = "lamps", DrillWay = "back", CauseWay = "span", DoorWay = "bar", SickWay = "drains", YardWay = "hold", GateWay = "ground", RingWay = "crystal", ScaffoldWay = "decks", RideWay = "river";   // vaults: read (shuts each door behind itself), open (leaves them open), fire (Pyre on the glass)
     int _vaultKind = -1; float _vaultT; int _curtain = -1; string _vaultNote = "";
     Vector3 _goLast; float _goStill, _goSide, _goSign = 1f;
     CrucibleChamber.Vent _ventNow; string _rampSite = ""; bool _onRamp;
@@ -364,6 +364,55 @@ public sealed partial class FightBot
         if (!r.Open && inside) { bool by = Walk(PlazaDoor.BarAt + new Vector3(0.9f, 0f, 0.5f), 0.4f) || me.DistanceTo(PlazaDoor.BarAt) < 1.8f;   // (a stone soldier can stand on the spot)
             if (by && (DoorWay == "fight" || r.Heaving)) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true; }
         Hold(InputActions.Use, false); Cross(new(4.5f, 0f, 6f), 0.8f); return true;
+    }
+
+    int _otLeg = -1, _otStep; bool _otFought, _otDared; OutskirtsRace.Runner _otSeen;
+    int _otOut; float _otStuck, _otBack, _otDodge; bool _otStepped;
+    /// <summary>12/31: Overtime on the outskirts road (Levels/OutskirtsRace.cs). river: straight over the water, and Cassius is run down. road: by the bridge.
+    /// foot: rides there, gets off and fights him.</summary>
+    bool RideWalk(Campaign c, PlayerController p, ref List<EnemyAI> foes, float dt)
+    {
+        if (c.Outskirts is not { Live: true } r || !GodotObject.IsInstanceValid(r)) return false;
+        var bike = r.Bike; var me = r.L(p); var y = OutskirtsRace.Yard(Mathf.Min(r.Leg, 2)); float s = -me.Z; float Far(Vector3 a) => new Vector2(a.X - me.X, a.Z - me.Z).Length(); void Tap(string a) => Hold(a, !_held.Contains(a));
+        if ((_placeNote -= dt) <= 0f) { _placeNote = 3f; Note($"  outskirts {r.Seconds:0}s: leg {r.Leg} s {s:0} {(bike.Ridden ? $"{bike.Speed:0} m/s" : "on foot")}, windows {r.WindowsLit}, ward {r.Ward:0.00}, pack {string.Join(",", r.Pack.Where(x => x.Awake && !x.Lost && GodotObject.IsInstanceValid(x.E)).Select(x => $"{(x.Loose ? "l" : "")}{r.L(x.E).DistanceTo(me):0}"))}, caught {r.Caught} dodged {r.Dodged} shed {r.Shed} snags {r.Snags} bumps {bike.Bumps}, hp {p.Health.Current:0}"); }
+        if (_otLeg != r.Leg) { _otLeg = r.Leg; _otStep = 0; }
+        if (r.Done) { ReleaseAll(); return true; }
+        if (!bike.Ridden)
+        {
+            var near = r.Pack.Where(x => !x.Lost).Select(x => x.E).Concat(r.Flyers.Select(x => x.E)).Concat(r.Ring).Where(e => Alive(e) && !e.FrozenByDirector && r.L(e).DistanceTo(me) < 12f).OrderBy(e => r.L(e).DistanceTo(me)).ToList(); if (RideWay == "foot" && Far(y) < 16f && Alive(r.Cassius)) near.Add(r.Cassius);
+            if (r.Thrust is > 0.12f and < 0.5f && Far(y) < 9f && !_otStepped) { _otStepped = true; if (_rng.Randf() <= Skill) { ReleaseAll(); Hold(InputActions.MoveLeft, true); Hold(InputActions.Dodge, true); _otDodge = 0.3f; } }
+            if (r.Thrust <= 0f) _otStepped = false; if ((_otDodge -= dt) > 0f) return true; if (_otDodge > -dt * 2f) { Hold(InputActions.MoveLeft, false); Hold(InputActions.Dodge, false); }
+            if (near.Count > 0) { foes = near; _otFought = true; Hold(InputActions.Use, false); return false; }
+            if (_otFought) { _otFought = false; ReleaseAll(); p.Lock?.Release("fight bot: back to the bike"); return true; }
+            if (Go(p, bike.GlobalPosition, 1.3f, dt, false) || bike.Near(p)) Tap(InputActions.Use); return true;
+        }
+        if (p.Lock is { Locked: true }) p.Lock.Release("fight bot: riding"); Hold(InputActions.Use, false);
+        // the way: along the road (or the old ford), then the lane, then at him
+        bool ford = RideWay != "road" && s is > 535f and < 735f; Vector3 On(float at) => ford ? new(OutskirtsRace.FordX(at), 0f, -at) : OutskirtsRace.Road(at);
+        var stops = r.Leg switch { 0 => new[] { OutskirtsRace.LaneOf(0).from, y }, 1 => new[] { OutskirtsRace.LaneOf(1).from + new Vector3(-2f, 0f, -8f), OutskirtsRace.LaneOf(1).to + new Vector3(0f, 0f, -9f), y }, _ => new[] { y + new Vector3(0f, 0f, 34f), y, y + new Vector3(-8.5f, 0f, -10f), y + new Vector3(-11f, 0f, 8f), y + new Vector3(-3f, 0f, 36f), y } };
+        _otStep = Mathf.Min(_otStep, stops.Length - 1); var stop = stops[_otStep]; bool last = _otStep == stops.Length - 1; Vector3 to;
+        if (!last && (stop == y ? r.RamRest > 0f || me.Z < y.Z - 2f : Far(stop) < 6f || _otStep == 0 && s > -stop.Z)) { _otStep++; return true; }
+        if (_otStep == 0 && s + 18f < -stop.Z) to = On(s + 12f + bike.Speed * 0.35f); else to = stop;
+        if (last && Far(y) < 5f && bike.Speed < 9f && RideWay != "foot") { _otStep = Mathf.Max(0, stops.Length - 2); if (Far(stops[_otStep]) < 12f) _otStep = Mathf.Max(0, _otStep - 1); }   // no run left: out and round again
+        if (RideWay == "foot" && last && Far(y) < 13f) { Hold(InputActions.MoveForward, false); Hold(InputActions.MoveLeft, false); Hold(InputActions.MoveRight, false); Hold(InputActions.MoveBack, bike.Speed > 5f); if (bike.Speed <= 6f) Tap(InputActions.Use); return true; }
+        if (r.Leg is 1 or 2 && _otStep == 0)
+        {   // out of the yard by the way on, then the road
+            var (gate, road) = OutskirtsRace.LaneOn(r.Leg - 1); if (me.Z < gate.Z || Far(gate) < 5f) _otOut = r.Leg; if (_otOut != r.Leg && Far(OutskirtsRace.Yard(r.Leg - 1)) < 24f) to = gate; else if (_otOut == r.Leg && me.Z > road.Z && Mathf.Abs(me.X - OutskirtsRace.RoadX(s)) > 5f) to = road;
+        }
+        if (_otStep == 0) foreach (var (at, rad) in r.InTheWay) if (-at.Z - s is > -2f and < 30f && Mathf.Abs(to.X - at.X) < rad + 2.2f && Mathf.Abs(On(-at.Z).X - at.X) < 6f) to.X = at.X + Mathf.Sign(On(-at.Z).X - at.X) * (rad + 2.4f);
+        // stood against something: back off with the nose coming round, as anybody would
+        if (bike.Speed > 5f || _otBack > 0f) _otStuck = 0f; else if ((_otStuck += dt) > 1.6f) { _otStuck = 0f; _otBack = 1.3f; }
+        var line = to - me; float err = Mathf.Wrap(Mathf.Atan2(-line.X, -line.Z) - bike.Yaw, -Mathf.Pi, Mathf.Pi); Hold(InputActions.MoveLeft, err > 0.05f); Hold(InputActions.MoveRight, err < -0.05f);
+        if ((_otBack -= dt) > 0f) { Hold(InputActions.MoveForward, false); Hold(InputActions.MoveBack, true); Hold(InputActions.Jump, false); return true; }
+        bool sharp = Mathf.Abs(err) > 0.75f && bike.Speed > 11f, brake = sharp, kick = false;
+        if (r.Pack.FirstOrDefault(x => x.Tell > 0f) is { } sp)
+        {   // one is about to spring: seen or not, then brake or kick
+            if (_otSeen != sp) { _otSeen = sp; _otDared = _rng.Randf() <= Skill; }
+            if (_otDared) { if (sp.Tell < 0.14f) kick = true; }
+        }
+        else _otSeen = null;
+        foreach (var st in r.Strands) { float gap = me.Z - st.At.Z; if (gap > 0f && gap < bike.Speed * 0.3f && me.X > st.X0 - 0.6f && me.X < st.X1 + 0.6f && _rng.Randf() <= Skill) kick = true; }
+        Hold(InputActions.MoveForward, !brake); Hold(InputActions.MoveBack, brake); Hold(InputActions.Jump, kick && !_held.Contains(InputActions.Jump)); return true;
     }
 
     bool _scafFought;

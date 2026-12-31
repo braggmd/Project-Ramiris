@@ -18,6 +18,6 @@
     { "id": "almoner_ledger", "kind": "secret", "from": ["almoner.ledger.found", "veiled_flame.book_read"], "says": "The Almoner keeps a ledger of who was fed and who was taken." },
     { "id": "shepherd_trail", "kind": "person", "from": ["shepherd.clue_favor", "shepherd.clue_paid", "shepherd.clue_threat"], "says": "How to find the Shepherd." },
     { "id": "saiya_monastery", "kind": "warning", "from": ["saiya.monastery_looted", "saiya.monastery_sold"], "says": "When they ask for Saiya by name, her monastery has no time to spare." },
-    { "id": "overtime_road", "kind": "warning", "from": ["scene.a4_overtime_again", "ws.overtime_lost"], "says": "The Cult's wagons take the old road to the gate, and they do not stop for anyone." }
+    { "id": "overtime_road", "kind": "warning", "from": ["scene.a4_overtime_again", "scene.a4_overtime_farm", "ws.overtime_lost"], "says": "On the last night the outskirts go dark along the old road, one farm after the next." }
   ]
 }
