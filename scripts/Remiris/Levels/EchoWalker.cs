@@ -100,7 +100,7 @@ public partial class EchoWalker : Node3D
     {
         Level.RoomEntered += OnEntered;
         var caster = Level.Player != null && IsInstanceValid(Level.Player) ? Level.Player.FindChildren("*", "", true, false).OfType<Remiris.Field.PolarityCaster>().FirstOrDefault() : null;
-        if (caster != null) caster.OnCast += (_, _, _, _, _) => { if (Level.CurrentRoom == Room.Id) Cast(); };
+        caster?.HearCasts(this, (_, _, _, _, _) => { if (Level.CurrentRoom == Room.Id) Cast(); });
     }
 
     public override void _ExitTree() { if (Level != null) Level.RoomEntered -= OnEntered; }

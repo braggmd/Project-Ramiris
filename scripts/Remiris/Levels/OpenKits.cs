@@ -97,7 +97,7 @@ public abstract partial class SiteKit : Node3D
     public override void _Ready()
     {
         var caster = P != null && IsInstanceValid(P) ? P.FindChildren("*", "", true, false).OfType<Remiris.Field.PolarityCaster>().FirstOrDefault() : null;
-        if (caster != null) caster.OnCast += (pol, _, end, _, _) => Hit(pol, end);
+        caster?.HearCasts(this, (pol, _, end, _, _) => Hit(pol, end));
         Build();
     }
 

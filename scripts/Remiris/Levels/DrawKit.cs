@@ -428,7 +428,7 @@ public partial class DrawKit : SiteKit
     {
         base._Ready();
         var caster = P != null && IsInstanceValid(P) ? P.FindChildren("*", "", true, false).OfType<Remiris.Field.PolarityCaster>().FirstOrDefault() : null;
-        if (caster != null) caster.OnCast += (_, _, _, _, _) => CastFrom(PlayerAt);
+        caster?.HearCasts(this, (_, _, _, _, _) => CastFrom(PlayerAt));
     }
 
     protected override void Tick(float d)
