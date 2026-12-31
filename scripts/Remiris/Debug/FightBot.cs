@@ -68,6 +68,7 @@ public sealed partial class FightBot
     public int BossesGivenUp;
     readonly Dictionary<string, float> _hurtBy = new();
     readonly HashSet<ulong> _counted = new();
+    readonly Dictionary<ulong, (int all, int cut)> _windSeen = new();   // foe -> blows it began, and how many of them were stopped
     readonly Dictionary<ulong, int> _answered = new();   // foe -> the windup count it was answered on
     int _dodgeFrames, _lastHits;
     float _stuckT, _bestGap = 99f, _roomWaitT;
@@ -143,7 +144,8 @@ public sealed partial class FightBot
         if (PartyQueue != null) { PartyTick(tree, dt); return; }
         if (FoeQueue != null) { FoeTick(tree, dt); return; }
         RunSeconds += dt;
-        if (Campaign.Instance is { } cq && Remiris.Systems.QuestCampaign.Current is { Length: > 0 } nowQ && nowQ != _questNoted) { _questNoted = nowQ; cq.DebugHuntsFirst = HuntsFirst; Note($"quest {nowQ}"); }
+        if (Campaign.Instance is { } ch) ch.DebugHuntsFirst = HuntsFirst;   // every tick: a load makes a new campaign, and the bot rang the bell past the priest it had saved in front of
+        if (Campaign.Instance is { } cq && Remiris.Systems.QuestCampaign.Current is { Length: > 0 } nowQ && nowQ != _questNoted) { _questNoted = nowQ; Note($"quest {nowQ}"); }
         if (Clock.Tick(RunSeconds, FightSeconds, Fights, Deaths, CardWords, Cards) is { } spent) Note(spent);
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
@@ -160,12 +162,12 @@ public sealed partial class FightBot
         if (p.FellOut != _fellSeen) { _fellSeen = p.FellOut; Falls.Add($"{c.Objective}: last stood at {p.LastFellFrom.Snapped(0.1f)}"); Note($"  FELL out of the world ({c.Objective}); last stood at {p.LastFellFrom.Snapped(0.1f)}, now at {p.GlobalPosition.Snapped(0.1f)}"); }
         // deaths and damage taken
         bool dead = p.Health.IsDead;
-        if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{p.Health.LastKind}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; }; }
+        if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var bm = (src as EnemyAI)?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves; var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{(bm != null ? "boss " + (bm.Current?.Id ?? "own blow") : p.Health.LastKind.ToString())}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; }; }
         if (dead && !_wasDead)
         {
             Deaths++;
-            foreach (var bf in p.GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(x => x.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") != null)) Note($"  the boss stood at {bf.Health.Current:0} of {bf.Health.MaxHealth:0}");
-            Note($"died ({c.Objective}) at {p.GlobalPosition.Snapped(0.1f)}; hurt by {string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"))}");
+            foreach (var bf in p.GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(x => x.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") != null)) Note($"  the boss stood at {bf.Health.Current:0} of {bf.Health.MaxHealth:0} after {_fightT:0} s, wards broken {bf.GetNodeOrNull<BossRunner>("BossRunner")?.Moves?.Breaks}, moves {string.Join(" ", bf.GetNodeOrNull<BossRunner>("BossRunner")?.Moves?.Used.Select(u => u.Key + ":" + u.Value) ?? System.Array.Empty<string>())}");
+            Note($"died [hurt {DamageTaken:0} so far] ({c.Objective}) at {p.GlobalPosition.Snapped(0.1f)}; hurt by {string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"))}");
             _hurtBy.Clear();
         }
         _wasDead = dead;
@@ -217,9 +219,9 @@ public sealed partial class FightBot
             _fightIdleT = 0f;
             _walker?.Release(); _rejoin = true;   // the walk lets go of the buttons before the fight takes them
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
-            if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"teaching before fight {Fights}: stage {Remiris.Story.KitTeaching.Stage} ({Remiris.Story.KitTeaching.StageNames[Remiris.Story.KitTeaching.Stage]}), fight cards shown={Remiris.Story.CombatPrompts.Shown}, last={Remiris.Story.CombatPrompts.LastId}, kept back so far={Remiris.Story.KitTeaching.Held} ({Remiris.Story.KitTeaching.LastHeld}) clock={Remiris.Story.KitTeaching.Clock:0}s seen={string.Join(",", Remiris.Core.StoryFlags.All.Where(f => f.StartsWith("prompt.")).Select(f => f[7..]))}"); Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
+            if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; _windSeen.Clear(); Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"teaching before fight {Fights}: stage {Remiris.Story.KitTeaching.Stage} ({Remiris.Story.KitTeaching.StageNames[Remiris.Story.KitTeaching.Stage]}), fight cards shown={Remiris.Story.CombatPrompts.Shown}, last={Remiris.Story.CombatPrompts.LastId}, kept back so far={Remiris.Story.KitTeaching.Held} ({Remiris.Story.KitTeaching.LastHeld}) clock={Remiris.Story.KitTeaching.Clock:0}s seen={string.Join(",", Remiris.Core.StoryFlags.All.Where(f => f.StartsWith("prompt.")).Select(f => f[7..]))}"); Note($"fight {Fights} [hurt {DamageTaken:0} so far]: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
             // 12/31: fights that run into each other are one to the count; say when the next one takes over (the Second Cascade was hidden inside a road fight)
-            if (c.Fighting && c.FightObjective != _fightNamed) { _fightNamed = c.FightObjective; if (_fightT > 0f) Note($"  still fighting, now: {_fightNamed}"); }
+            if (c.Fighting && c.FightObjective != _fightNamed) { _fightNamed = c.FightObjective; if (_fightT > 0f) Note($"  still fighting [hurt {DamageTaken:0} so far], now: {_fightNamed}"); }
             _fightT += dt; FightSeconds += dt;
             if (UntilFlag.Length > 0 && DuelSaved.Length == 0 && _fightT > 2f && !Remiris.Systems.QuestCampaign.Current.StartsWith("q_lab_") && foes.Select(Named).FirstOrDefault(n => n != null) is { } duel)
             {   // save mid-duel, then load it: the save is the moment before the fight, and the duel comes round again
@@ -242,7 +244,7 @@ public sealed partial class FightBot
             _inFight = false; ReleaseAll(); p.Lock?.Release("fight bot: fight over");
             var left = tree.GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => GodotObject.IsInstanceValid(e) && e.Health != null && !e.Health.IsDead)
                 .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).FirstOrDefault();
-            Note($"  over in {_fightT:0.0} s" + (left == null ? "" : $" (nearest standing: {left.Def.Id} at {left.GlobalPosition.DistanceTo(p.GlobalPosition):0.0} m, dy {left.GlobalPosition.Y - p.GlobalPosition.Y:0.0}, visible={left.Visible}, dormant={left.Dormant}, state={left.State}, side={Factions.Of(left)})"));
+            Note($"  over in {_fightT:0.0} s [hurt {DamageTaken:0} so far] foe windups {_windSeen.Values.Sum(v => v.all)}, stopped {_windSeen.Values.Sum(v => v.cut)}" + (left == null ? "" : $" (nearest standing: {left.Def.Id} at {left.GlobalPosition.DistanceTo(p.GlobalPosition):0.0} m, dy {left.GlobalPosition.Y - p.GlobalPosition.Y:0.0}, visible={left.Visible}, dormant={left.Dormant}, state={left.State}, side={Factions.Of(left)})"));
         }
 
         // a labyrinth's rooms: go to the next room's foes before the walk is skipped
@@ -304,6 +306,7 @@ public sealed partial class FightBot
     void Pilot(PlayerController p, List<EnemyAI> foes, float dt)
     {
         CastRelease();
+        foreach (var e in foes) _windSeen[e.GetInstanceId()] = (e.Windups, e.WindupsInterrupted);
         // stuck check: no hit landed and no ground gained for a while -> put the fighter beside its target (and say so)
         var near = foes[0];
         _guardMan = near;

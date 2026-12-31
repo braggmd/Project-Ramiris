@@ -87,13 +87,13 @@ public partial class BossMoves
     }
 
     /// <summary>12/31: seconds a boss still reels from a broken ward. The boss files always asked for it (staggerSeconds), but the moves ran on
-    /// through it, so a broken ward bought nothing. Archons and Keepers.</summary>
+    /// through it, so a broken ward bought nothing. Everyone with a boss file but Wade, whose fight was tuned as it is.</summary>
     public float ReelLeft { get; private set; }
-    /// <summary>The Keeper bot's comparison run (--keeper-reel=off); true in play.</summary>
-    public static bool KeepersReel = true;
+    /// <summary>False only in a bot's comparison run (--ward-reel=off).</summary>
+    public static readonly bool WardsReel = !OS.GetCmdlineUserArgs().Contains("--ward-reel=off");
     void WardReel()
     {
-        if (Data.StaggerSeconds <= 0f || !(Data.Kind == "archon" || Data.Kind == "keeper" && KeepersReel)) return;
+        if (Data.StaggerSeconds <= 0f || Data.Kind == "army" || !WardsReel) return;
         if (Now is Step.Windup or Step.Active) { Interrupts++; LastTell = "staggered out of " + Current?.Name; }
         Now = Step.Idle; Current = null; Body.Freeze_(false); ReelLeft = Data.StaggerSeconds;
     }

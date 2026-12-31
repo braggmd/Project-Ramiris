@@ -12,6 +12,7 @@ namespace Remiris.Tests;
 /// the companion's reactions. Tag: bosslines.</summary>
 public partial class CoreLoopTest
 {
+    const string WadeFile = "army_wade";
     async Task BossLinesTests()
     {
         ReleaseAll();
@@ -67,6 +68,20 @@ public partial class CoreLoopTest
         Check(wardUp && reels && r2.Moves.Started == begun, "bosslines Cassius reels when his ward breaks, and starts nothing until it is over", $"ward={wardUp} reels={reels} left={r2.Moves.ReelLeft:0.0} started={r2.Moves.Started - begun}", "bosslines");
         cb2.QueueFree();
         await Frames(3);
+        // 12/31: priests and the King's Trials reel the same way; Wade does not
+        string reeled = "";
+        foreach (var (id, should) in new[] { ("hunt_almoner", true), ("trial_pyre", true), (WadeFile, false) })
+        {
+            var rb = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -8f), Mathf.Pi);
+            await Frames(2); rb.Freeze_(true);
+            var rr = BossRunner.Attach(rb, BossData.Load(id, errs), P, _ => true);
+            for (int i = 0; i < 20 && rr.Ward is not { Up: true }; i++) await Frame();
+            bool wore = rr.Ward is { Up: true }; rr.Ward?.Break("test"); await Frames(3);
+            bool down = rr.Moves != null && rr.Moves.ReelLeft > 0.5f;
+            if (!wore || down != should) reeled += $" {id}(ward={wore} reels={down})";
+            rb.QueueFree(); await Frames(3);
+        }
+        Check(reeled == "", "bosslines A priest and a King's Trial reel when their ward breaks, and Wade does not", reeled, "bosslines");
         Check(choice && plainNext && retry, "bosslines Cassius opens with the line for a spared priest (once a fight); the second try opens with retry",
             $"first='{first}' plainNext={plainNext} retry={retry} tries={r2.Tries}", "bosslines");
 

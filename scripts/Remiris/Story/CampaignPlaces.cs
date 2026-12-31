@@ -199,6 +199,7 @@ public partial class Campaign
     {
         FightObjective = d.Title;
         var start = _kid.GlobalPosition;
+        _kid.Health.Heal(_kid.Health.MaxHealth);   // 12/31: every story fight starts whole, as the built ones do
         var centre = road?.Camp is { } held ? road.W(held) : FightCentre(start);
         int turn = 0;   // 12/30: a defeat after an elite turn starts at that turn
         while (Alive(g))

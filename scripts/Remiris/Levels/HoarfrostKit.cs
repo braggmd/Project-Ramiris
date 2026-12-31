@@ -54,6 +54,7 @@ public partial class HoarfrostKit : Node3D
     /// <summary>r3's warm trench (hazard_warm): too warm to stand in; a Hoarfrost bridge over it lasts half as long.</summary>
     public sealed class Trench { public BlockoutData.Room Room; public float Z0, Z1, HalfW; public Vector3 Back; }
     public readonly List<Trench> Trenches = new();
+    float _warmRest;
     public int WarmPushes { get; private set; }
     /// <summary>The hand the lantern is in while carried: the secondary hand. It cannot cast; the other hand casts both
     /// (r3_lantern_gap: bridge with one hand, then melt with the same hand, setting nothing down).</summary>
@@ -306,6 +307,7 @@ public partial class HoarfrostKit : Node3D
             if (Carrying) Lantern.GlobalPosition = carrier.GlobalPosition + carrier.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
         }
         // the warm trench: off a bridge, it pushes the player back with a stagger and a minor burn
+        _warmRest -= d;
         if (P != null && IsInstanceValid(P))
             foreach (var t in Trenches)
             {
@@ -316,7 +318,7 @@ public partial class HoarfrostKit : Node3D
                 if (along < 0f || along > len || Mathf.Abs(rel.X) > t.HalfW || rel.Y > 2f) continue;
                 if (OnBridge(P.GlobalPosition)) continue;
                 WarmPushes++;
-                P.Health?.Damage(LevelTuning.WarmBurn, this, DamageKind.Fire);
+                if (_warmRest <= 0f) { P.Health?.Damage(LevelTuning.WarmBurn, this, DamageKind.Fire); _warmRest = LevelTuning.WarmBurnRest; }
                 P.Velocity = Vector3.Zero;
                 P.TeleportTo(Level.ToGlobal(Blockout.Local(t.Room, t.Back)), P.Rotation.Y);
                 P.Post("Too hot to stand in. Freeze a way across.");
