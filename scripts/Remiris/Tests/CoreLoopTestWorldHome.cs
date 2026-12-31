@@ -390,6 +390,20 @@ public partial class CoreLoopTest
         Check(fightOk && plazaSame, "worldhome a story fight out in the city's streets is centred on open ground near the player, its spawn ring clear of houses; outside the city the point stays",
             $"{fightDetail} outsideSame={plazaSame}", "worldhome");
 
+        // ---- 12/31: a fight that holds ground up at the Citadel brings its foes there (they came to the plaza, 40 m below)
+        {
+            var hold = Campaign.WorldSpot("citadel_spine") ?? c;
+            var bad = new List<string>(); int far = 0;
+            for (int i = 0; i < 12; i++)
+            {
+                var f = Campaign.StreetRing(hold, i * 1.7f, 24f);
+                if (Mathf.Abs(f.Y - hold.Y) > 1.6f || WorldFlat(f - hold) > 25f || WorldBodyAt(world, f + Vector3.Up * 1.4f, 0.8f)) bad.Add($"{i}:{f - hold}");
+                if (WorldFlat(f - hold) >= 7.9f) far++;
+            }
+            Check(bad.Count == 0 && far >= 10, "worldhome a fight that holds the bell stair brings its foes to the player on the hill, on open ground of the same height",
+                $"far={far}/12 bad={string.Join(" ", bad.Take(3))}", "worldhome");
+        }
+
         // ---- the world goes: the plaza is a closed diorama again
         var swClose = System.Diagnostics.Stopwatch.StartNew();
         {   // 12/30: Chapters 1 and 2 have no weather yet, but the clock's night still hides whoever keeps low out in the streets

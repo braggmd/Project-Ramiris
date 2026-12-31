@@ -196,6 +196,7 @@ public partial class Campaign
     async Task StageFight(int g, Encounters.Def d, Arena road = null)
     {
         FightObjective = d.Title;
+        _skip = false;   // (a skip left over from the walk is not a skip of the fight)
         var start = _kid.GlobalPosition;
         var centre = road?.Camp is { } held ? road.W(held) : FightCentre(start);
         int turn = 0;   // 12/30: a defeat after an elite turn starts at that turn

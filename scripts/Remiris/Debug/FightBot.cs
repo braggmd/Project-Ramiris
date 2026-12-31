@@ -28,6 +28,7 @@ public sealed partial class FightBot
     public int Fights, Kills, Deaths, Presses, Parries, Dodges, Skips, SkipsInFight, Teleports, Cards;
     /// <summary>Pacing meter (12/16): words on the cards the bot has clicked through (title and body), for a reading-time estimate.</summary>
     public int CardWords;
+    public readonly ChapterClock Clock = new();
     public const float ReadWordsPerMinute = 200f;   // PROTOTYPE [GUESS]: an unhurried reader
     public float FightSeconds, DamageTaken, RunSeconds;
     public bool Done, ReachedPyre, KeeperDown, TimedOut;
@@ -133,6 +134,8 @@ public sealed partial class FightBot
         .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && !BehindWall(e, p) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
+    string _questNoted = "";
+    static bool HuntsFirst => OS.GetCmdlineUserArgs().Contains("--fight-bot-hunts");
     public void Tick(SceneTree tree, float dt)
     {
         if (Done) return;
@@ -140,6 +143,8 @@ public sealed partial class FightBot
         if (PartyQueue != null) { PartyTick(tree, dt); return; }
         if (FoeQueue != null) { FoeTick(tree, dt); return; }
         RunSeconds += dt;
+        if (Campaign.Instance is { } cq && Remiris.Systems.QuestCampaign.Current is { Length: > 0 } nowQ && nowQ != _questNoted) { _questNoted = nowQ; cq.DebugHuntsFirst = HuntsFirst; Note($"quest {nowQ}"); }
+        if (Clock.Tick(RunSeconds, FightSeconds, Fights, Deaths, CardWords, Cards) is { } spent) Note(spent);
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
@@ -548,6 +553,7 @@ public sealed partial class FightBot
     {
         Done = true; ReleaseAll();
         if (Walks) SliceReport();
+        else foreach (var l in Clock.Lines) Note(l);
         Note($"done ({why}): {Summary}");
         if (ReportPath.Length > 0)
         {
@@ -556,7 +562,7 @@ public sealed partial class FightBot
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
                 ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
-                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+                ["chapters"] = new Godot.Collections.Array(Clock.Lines.Select(l => (Variant)l).ToArray()), ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
             f?.StoreString(Json.Stringify(report, "  "));
