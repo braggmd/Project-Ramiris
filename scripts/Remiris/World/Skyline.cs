@@ -120,8 +120,8 @@ public static class Skyline
             var a = mesh.SurfaceGetArrays(surface);
             T[] Arr<[MustBeVariant] T>(Mesh.ArrayType t) => a[(int)t].VariantType == Variant.Type.Nil ? null : a[(int)t].As<T[]>();
             var v = Arr<Vector3>(Mesh.ArrayType.Vertex); var nrm = Arr<Vector3>(Mesh.ArrayType.Normal); var idx = Arr<int>(Mesh.ArrayType.Index);
-            if (Palette(mat) is not { } p) return Take(mat, xf, v, nrm, Arr<Color>(Mesh.ArrayType.Color), idx);
-            var slot = Arr<Vector2>(Mesh.ArrayType.TexUV2);
+            var col = Arr<Color>(Mesh.ArrayType.Color); var slot = Arr<Vector2>(Mesh.ArrayType.TexUV2); System.GC.KeepAlive(a);
+            if (Palette(mat) is not { } p) return Take(mat, xf, v, nrm, col, idx);
             if (slot == null || nrm == null) return false;
             int at = _v.Count;
             if (!Take(null, xf, v, nrm, null, idx)) return false;

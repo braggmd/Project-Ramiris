@@ -181,7 +181,7 @@ public static class StaticBatcher
         if (a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil) return false;
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var nrm = a[(int)Mesh.ArrayType.Normal].AsVector3Array();
-        var idx = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var idx = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array(); System.GC.KeepAlive(a);
         if (!shadows.TryGetValue((cell, cullOff), out var st))
         {
             st = new SurfaceTool();
