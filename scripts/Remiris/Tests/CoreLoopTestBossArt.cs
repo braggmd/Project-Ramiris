@@ -119,6 +119,23 @@ public partial class CoreLoopTest
             pseen = $"file={pp?.File} hang={pap?.HasAnimation("BS_puppet_hang")}";
         }
         Check(puppet, "bossart the Celestial's puppet wears the moon-stone puppet body with its thread clips, not the plain cultist (story playtest 12/04)", pseen, tag);
+        // 12/31: the last two tiers wear the Celestial's true shape, and every tell shows in it
+        if (ProxyArt.On)
+        {
+            string cs = ""; bool shaped = true;
+            foreach (var cid in new[] { "celestial_sky", "celestial_land" })
+            {
+                await Boss(cid); ProxyFoe.DressBoss(body, BossData.Load(cid, new List<string>())); await Frames(3);
+                var cb = body.GetNodeOrNull<CelestialBody>(ProxyArt.LookName); int looks = body.GetChildren().Count(n => n is CelestialBody && !n.IsQueuedForDeletion()), old = body.GetChildren().Count(n => n is ProxyFoe && !n.IsQueuedForDeletion());
+                if (cb == null) { shaped = false; cs += $"{cid}: none "; continue; }
+                async Task<(float up, float face)> Held(string pose, float at) { cb.Hold = (pose, at); for (int i = 0; i < 90; i++) cb.Tick(1f / 60f); await Frames(1); return (cb.Raised, cb.Face); }
+                var idle = await Held("idle", 0f); var tear = await Held("tear", 1f); var blow = await Held("tear", 2f); var open = await Held("open", 1f); cb.Hold = null;
+                var shot = PhysicsRayQueryParameters3D.Create(body.GlobalPosition + new Vector3(0f, CelestialBody.High, 9f), body.GlobalPosition + new Vector3(0f, CelestialBody.High, -9f)); var hit = body.GetWorld3D().DirectSpaceState.IntersectRay(shot); bool solid = hit.Count > 0 && hit["collider"].AsGodotObject() == body;
+                bool ok = looks == 1 && old == 0 && cb.Triangles < 25000 && tear.up > idle.up + 0.4f && blow.up < tear.up - 0.3f && open.face > 0.9f && tear.face < 0.3f && solid;
+                shaped &= ok; cs += $"{cid}: looks={looks}/{old} tris={cb.Triangles} up={idle.up:0.00}>{tear.up:0.00}>{blow.up:0.00} face={tear.face:0.00}>{open.face:0.00} solid={solid} ";
+            }
+            Check(shaped, "bossart the Celestial's last two tiers wear its true shape: the limbs go up before a blow and come down with it, the face is out when it can be hurt freely, and a shot at the mass hits", cs, tag);
+        }
         if (body != null && IsInstanceValid(body)) body.QueueFree();
         await Frames(3);
         P.Health.GodMode = false; P.CombatOverride = null;

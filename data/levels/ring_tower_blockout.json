@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "scene": "sc_5_00",
   "labyrinth": "",
-  "about": "OPTION, DRAFT greybox. Act 5's start [Oriid via card - 17:21 - 12/02/2026]: the ring-shaped tower on the walled island castle is the real moon gate. Land on the island, the Flame opens the tower (a5m_island: Ysra, else Wren, else Hesk), climb a stair that goes on past the top of the tower (a5m_climb halfway), and step through the ring of white stone at the top (a5m_gate) into the moon prison. The player does not know it leads to the moon. Sizes are guesses.",
+  "about": "OPTION, DRAFT greybox. Act 5's start [Oriid via card - 17:21 - 12/02/2026]: the ring-shaped tower on the walled island castle is the real moon gate. Land on the island, the Flame opens the tower (a5m_island: Ysra, else Wren, else Hesk), climb a stair that goes on past the top of the tower (a5m_climb halfway), and step through the ring of white stone at the top (a5m_gate) into the moon prison. The player does not know it leads to the moon. 12/31 [DRAFT - Claude]: the climb is 64 m, not 120: half inside the tower on a whole stair, then broken pieces of it hanging in the dark, further apart as the pull on the player weakens. Sizes are guesses.",
   "corridor": { "width": 4, "height": 5, "length": 6 },
   "rooms": [
     {
@@ -37,13 +37,13 @@
     {
       "id": "rt_tower",
       "name": "The ring tower",
-      "at": [0, 0, 36],
-      "size": { "radius": 9, "h": 40, "shape": "round" },
-      "ascii": ["   the stair climbs the inside wall, 6 m a turn, and keeps going above the 40 m walls into the dark", "   landings every 30 m; the ring gate stands on the last one at 120 m"],
+      "at": [0, 0, 56],
+      "size": { "radius": 9, "h": 26, "shape": "round" },
+      "ascii": ["   the stair climbs the inside wall, 6 m a turn, and goes on above the 26 m walls into the dark", "   from 32 m it is broken into floating pieces, a jump apart; the ring gate stands on the last one at 64 m"],
       "objects": [
-        { "id": "rt_stair", "kind": "helix_stair", "pos": [0, 0, 9], "rise": 120, "landingEvery": 30, "note": "A ramp, not steps (the controller climbs ramps). Falling off lands the player on the last landing, never a death." },
-        { "id": "rt_climb_talk", "kind": "talk_height", "pos": [0, 60, 9], "talk": "a5m_climb", "note": "Halfway. Each companion line plays only if that companion is with the player." },
-        { "id": "rt_gate", "kind": "ring_gate", "pos": [0, 120, 9], "talk": "a5m_gate", "note": "A ring of white stone standing on nothing. 'Step through' sets moon.entered and loads the moon prison." }
+        { "id": "rt_stair", "kind": "helix_stair", "pos": [0, 0, 9], "rise": 64, "landingEvery": 16, "wholeTo": 32, "pieces": 16, "note": "A ramp, not steps (the controller climbs ramps). Falling off lands the player on the last landing, never a death." },
+        { "id": "rt_climb_talk", "kind": "talk_height", "pos": [0, 32, 9], "talk": "a5m_climb", "note": "Halfway. Each companion line plays only if that companion is with the player." },
+        { "id": "rt_gate", "kind": "ring_gate", "pos": [0, 64, 9], "talk": "a5m_gate", "note": "A ring of white stone standing on nothing. 'Step through' sets moon.entered and loads the moon prison." }
       ],
       "foes": [],
       "echo": { "appears": false },

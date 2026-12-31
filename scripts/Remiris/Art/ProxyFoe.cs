@@ -34,6 +34,7 @@ public partial class ProxyFoe : Node3D
     /// <summary>A boss body: the Keeper's (or Cassius's, Wade's) model replaces the foe model.</summary>
     public static ProxyFoe DressBoss(EnemyAI e, BossData data)
     {
+        if (e != null && data != null && ProxyArt.On && CelestialBody.Is(data.Id)) { CelestialBody.Dress(e); return null; }   // 12/31: its true shape, built in code
         if (e == null || data == null || !ProxyArt.On || !ProxyArt.Bosses.TryGetValue(data.Id, out var b)) return null;
         var model = ProxyArt.Make($"anim/{b.file}_anims.glb");
         if (model == null) return null;

@@ -211,7 +211,7 @@ public sealed partial class FightBot
             BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
             return;
         }
-        if (!dead && !p.IsStone && !p.Downed && (MoonWalk(c, p, ref foes, dt) || RideWalk(c, p, ref foes, dt) || SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || SickWalk(c, p, ref foes, dt) || YardWalk(c, p, ref foes, dt) || GateWalk(c, p, ref foes, dt) || RingWalk(c, p, ref foes, dt) || ScaffoldWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
+        if (!dead && !p.IsStone && !p.Downed && (TowerWalk(c, p, dt) || MoonWalk(c, p, ref foes, dt) || RideWalk(c, p, ref foes, dt) || SpineWalk(c, p, ref foes, dt) || ChamberWalk(c, p, ref foes, dt) || VaultWalk(c, p, ref foes, dt) || MonWalk(c, p, ref foes, dt) || DrillWalk(c, p, ref foes, dt) || CauseWalk(c, p, ref foes, dt) || DoorWalk(c, p, ref foes, dt) || SickWalk(c, p, ref foes, dt) || YardWalk(c, p, ref foes, dt) || GateWalk(c, p, ref foes, dt) || RingWalk(c, p, ref foes, dt) || ScaffoldWalk(c, p, ref foes, dt) || LaneWalk(c, p, ref foes, dt) || CartWalk(c, p, ref foes, dt) || VoltWalk(c, p, foes, dt))) { _skipT = 0f; _fightIdleT = 0f; return; }
         if (foes.Count > 0)
         {
             _fightIdleT = 0f;
@@ -246,7 +246,7 @@ public sealed partial class FightBot
         }
 
         // a labyrinth's rooms: go to the next room's foes before the walk is skipped
-        if (!p.ChildMode && c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level != c.Moon)
+        if (!p.ChildMode && c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level != c.Moon && c.Level != c.Tower)
         {
             // the first room (in the level's order) that still has foes standing: stand at its door, as walking in would
             var room = c.Level.Data.Rooms.FirstOrDefault(r => c.Level.FoesByRoom.TryGetValue(r.Id, out var l) && l.Any(e => Alive(e) && Hostile(e)));

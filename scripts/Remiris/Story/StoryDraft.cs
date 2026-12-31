@@ -165,6 +165,10 @@ public static class StoryDraft
         ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
         ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the door."),
         // [DRAFT - Claude] 12/31: the goal lines in the moon prison (CampaignMoon.cs)
+        ["5.tower_court"] = new("The island castle", "Speak to whoever is waiting at the tower door."),
+        ["5.tower_climb"] = new("The ring tower", "Climb the ring tower."),
+        ["5.tower_above"] = new("The ring tower", "The stair is broken here. Jump from piece to piece, up to the ring."),
+        ["5.tower_gate"] = new("The ring", "Step up to the ring of white stone."),
         ["5.moon_gate"] = new("The final gate", "Go through the final gate."),
         ["5.moon_wall"] = new("The cold door", "The hall ends in bare stone. Find the way on."),
         ["5.moon_scaffold"] = new("The Cult's scaffold", "Climb the Cult's scaffold to the way out at the top."),

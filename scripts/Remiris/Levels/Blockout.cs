@@ -1028,6 +1028,10 @@ public static class LevelTuning
     public const int StairSegmentsPerTurn = 24;
     public const float TowerTurnRise = 6f;          // a turn climbs 6 m (about 9 degrees of slope)
     public const int LandingSegments = 4;           // a landing is 60 degrees of flat ramp
+    // 12/31 PROTOTYPE [DRAFT - Claude]: above the walls the stair is in pieces, a jump apart, and the pull on the player weakens
+    public const float PieceLong = 4.2f, PieceWide = 3.6f, PieceThick = 0.7f, GateHalf = 5f;
+    public const float PieceGapNear = 2.6f, PieceGapFar = 6.2f, PieceStepNear = 1.5f, PieceStepFar = 2.5f, PieceOut = 13f;   // m between pieces, up per piece, and how far out the last one hangs
+    public const float SkyFrom = 22f, SkyTo = 46f, SkyPull = 0.5f;   // height over which the night turns to the dark, and gravity at the gate
     public const float FallCatch = 10f;             // falling this far below the last landing puts the player back on it
     public const float BellEvery = 2f;              // "Wait.": the city's bell counts every 2 s
     public const float TalkReach = 3f;              // walk up to a speaker this close and the talk starts

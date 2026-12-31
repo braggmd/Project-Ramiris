@@ -164,8 +164,8 @@ public abstract partial class ActKit : SiteKit
 /// tower on the walled island castle is the real moon gate].
 ///   The court: walk up to the Flame's head (Ysra; Brother Wren if she is dead; Hesk if both are) and a5m_island plays;
 ///     "Open it." sets moon.gate_opened and the tower door opens.
-///   The tower: a ramp climbs the inside wall (TowerTurnRise a turn) and keeps going above the 40 m walls into the dark,
-///     with a landing every 30 m. Falling off lands the player on the last landing reached (never a death). Halfway,
+///   The tower: a ramp climbs the inside wall (TowerTurnRise a turn), with a landing every 16 m. Above the walls it is in pieces
+///     that hang in the dark, a jump apart (12/31; the look is in RingTowerPlace.cs). Falling off lands the player on the last landing reached (never a death). Halfway,
 ///     a5m_climb plays with only the companions who are here.
 ///   The top: a ring of white stone standing on nothing. Use it: a5m_gate. "Step through." sets moon.entered and raises
 ///     ToMoon (the scene loads moon_prison); "Wait." first starts the city's bell counting below.</summary>
@@ -180,17 +180,24 @@ public partial class RingTowerKit : ActKit
     public Vector3 GateAt { get; private set; }
     public Vector3 FlameAt { get; private set; }
     public int Segments { get; private set; }
+    /// <summary>The pieces of the stair above the walls: the middle of each one's top, and its size.</summary>
+    public readonly List<(Transform3D At, Vector3 Size)> Hung = new();
+    /// <summary>The way up as a body takes it (Debug/StepWalker): the bot and the tests walk it.</summary>
+    public readonly List<(Vector3 At, string Act)> Way = new();
+    public Vector3 MoonAt { get; private set; }
+    public CsgBox3D FlameBody { get; private set; }
     public int Falls { get; private set; }
     public bool ClimbHeard { get; private set; }
     public bool Beyond { get; private set; }
     public int Bells { get; private set; }
+    readonly List<(Transform3D At, Vector3 Size)> _treads = new();
     bool _belling;
     float _bellT;
     public event Action ToMoon;
     /// <summary>The Flame's head who opens the tower. The game thread can replace the death flags (guesses).</summary>
     public Func<string> Opener = () => !StoryFlags.Has("ysra.dead") ? "Dame Ysra Vale" : !StoryFlags.Has("wren.dead") ? "Brother Wren" : "Hesk";
-    /// <summary>Whether a companion is with the player (by display name). Guess: comp.&lt;first name&gt;.joined.</summary>
-    public Func<string, bool> WithPlayer = who => StoryFlags.Has("comp." + who.Split(' ')[0].ToLowerInvariant() + ".joined");
+    /// <summary>Whether a companion is with the player (by display name).</summary>
+    public Func<string, bool> WithPlayer = who => Campaign.Along(who.Split(' ')[0].ToLowerInvariant());
 
     static readonly StandardMaterial3D Stone = Mat("#B8B2A6"), White = Mat("#F2F0EA", 0.6f), MoonMat = Mat("#E6D49A", 1.5f);
 
@@ -206,36 +213,54 @@ public partial class RingTowerKit : ActKit
         Base = Centre.Y;
         TowerTop = Base + tower.H;
         FlameAt = ObjAt("rt_flame");
-        Block("Flame", FlameAt, new Vector3(0.6f, 1.8f, 0.6f), Mat("#C8A04A", 0.4f), false);
+        FlameBody = Block("Flame", FlameAt, new Vector3(0.6f, 1.8f, 0.6f), Mat("#C8A04A", 0.4f), false);
         // the central column, as high as the walls
-        Block("Column", Centre, new Vector3(LevelTuning.StairInner * 2f - 0.4f, tower.H, LevelTuning.StairInner * 2f - 0.4f), Stone);
+        var column = new CsgCylinder3D { Name = "Column", Radius = LevelTuning.StairInner - 0.1f, Height = tower.H + 4.5f, Sides = 18, Material = Stone, UseCollision = true };
+        AddChild(column); column.GlobalPosition = Centre + Vector3.Up * column.Height * 0.5f; if (LookOn) NotDrawn(column);
         // the ramp: segments round the wall, flat for a landing every `every` metres
         float rm = (LevelTuning.StairInner + LevelTuning.StairOuter) * 0.5f, width = LevelTuning.StairOuter - LevelTuning.StairInner;
         float da = Mathf.Tau / LevelTuning.StairSegmentsPerTurn, dh = LevelTuning.TowerTurnRise / LevelTuning.StairSegmentsPerTurn;
-        float a = -Mathf.Pi * 0.5f, h = 0f, next = every;
+        float a = -Mathf.Pi * 0.5f, h = 0f, next = every, whole = Mathf.Min(Rise, stair.Num("wholeTo", Rise));
         int flat = 0;
-        while (h < Rise - 0.001f && Segments < 2000)
+        while ((h < whole - 0.001f || flat > 0) && Segments < 2000)
         {
-            float rise = flat > 0 ? 0f : Mathf.Min(dh, Rise - h);
+            float rise = flat > 0 ? 0f : Mathf.Min(dh, whole - h);
             if (flat > 0) flat--;
+            Way.Add((Point(a, h, rm + 0.6f), "via"));
             Segment(a, h, da, rise, rm, width);
             a += da; h += rise;
-            if (flat == 0 && h >= next - 0.001f && h < Rise - 0.001f) { flat = LevelTuning.LandingSegments; Landings.Add(Point(a + da * flat * 0.5f, h, rm)); next += every; }
+            if (rise > 0f && h >= next - 0.001f && h < Rise - 0.001f) { flat = LevelTuning.LandingSegments; Landings.Add(Point(a + da * flat * 0.5f, h, rm)); next += every; }
         }
-        // the last landing: the gate's platform, on nothing
-        var top = Point(a, h, rm);
-        Block("GatePlatform", top + Vector3.Down * 0.5f, new Vector3(8f, 0.5f, 8f), White);
-        Landings.Add(top);
-        GateAt = top + (Centre with { Y = top.Y } - top).Normalized() * 2f;
+        // the pieces: each a jump from the last, further out, further apart and higher as the pull weakens
+        int pieces = Mathf.RoundToInt(stair.Num("pieces", 0f)); float r = rm, half = 0f, sum = 0f;
+        for (int i = 0; i < pieces; i++) sum += Mathf.Lerp(LevelTuning.PieceStepNear, LevelTuning.PieceStepFar, i / (pieces - 1f));
+        for (int i = 0; i < pieces; i++)
+        {
+            float t = i / (pieces - 1f), gap = Mathf.Lerp(LevelTuning.PieceGapNear, LevelTuning.PieceGapFar, t), was = r; bool last = i == pieces - 1, rest = i == pieces / 2 - 1;
+            float mine = last ? LevelTuning.GateHalf : rest ? LevelTuning.PieceLong * 0.75f : LevelTuning.PieceLong * 0.5f;
+            Way.Add((Point(a + (i == 0 ? -3f : 0f) / r, h, r), "stand"));   // where the run-up starts
+            r = Mathf.Lerp(rm, LevelTuning.PieceOut, (i + 1f) / pieces); h += Mathf.Lerp(LevelTuning.PieceStepNear, LevelTuning.PieceStepFar, t) * (Rise - whole) / sum;
+            a += (half + gap + mine) / ((was + r) * 0.5f); half = mine;
+            var at = Point(a, h, r); var size = new Vector3(last ? LevelTuning.GateHalf * 2f : rest ? LevelTuning.PieceWide * 1.4f : LevelTuning.PieceWide, LevelTuning.PieceThick, mine * 2f);
+            var basis = new Basis(Vector3.Up, Mathf.Atan2(-Mathf.Sin(a), Mathf.Cos(a)));   // its long side runs the way the stair does
+            Hung.Add((new Transform3D(basis, at), size));
+            Slab($"Piece_{i}", new Transform3D(basis, at + Vector3.Down * LevelTuning.PieceThick * 0.5f), size, last ? White : Stone);
+            Way.Add((Point(a - (mine - 1.1f) / r, h, r), "spring"));
+            if (rest || last) Landings.Add(at);
+        }
+        var top = Landings[^1]; var ahead = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+        GateAt = top + ahead * 2.5f;
         var ring = new CsgTorus3D { Name = "RingGate", InnerRadius = 1.8f, OuterRadius = 2.4f, Sides = 24, RingSides = 8, Material = White, UseCollision = false };
         AddChild(ring);
-        ring.GlobalPosition = GateAt + Vector3.Up * 2.4f;
-        ring.Rotation = new Vector3(Mathf.Pi * 0.5f, 0, 0);
+        ring.GlobalTransform = new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(ahead.X, ahead.Z)) * new Basis(Vector3.Right, Mathf.Pi * 0.5f), GateAt + Vector3.Up * 2.4f);
         Add("rt_gate", "ring_gate", GateAt, 2.5f, null, ring);
-        // the second moon, very close above the tower
+        // the second moon, very close above the tower, straight ahead through the ring
+        MoonAt = GateAt + ahead * 190f + Vector3.Up * 24f;
         var moon = new CsgSphere3D { Name = "SecondMoon", Radius = 60f, RadialSegments = 24, Rings = 12, Material = MoonMat, UseCollision = false };
         AddChild(moon);
-        moon.GlobalPosition = Centre + new Vector3(0, Rise + 160f, 220f);
+        moon.GlobalPosition = MoonAt;
+        if (StoryFlags.Has("moon.climb_heard")) ClimbHeard = true;
+        PlaceBuild(ring, moon);
         Checkpoint = Level.Entry("rt_tower");
     }
 
@@ -252,7 +277,8 @@ public partial class RingTowerKit : ActKit
         var y = z.Cross(radial).Normalized();
         var x = y.Cross(z);
         var centre = Point(mid, h + rise * 0.5f, rm) - y * 0.2f;
-        Slab($"Stair_{Segments}", new Transform3D(new Basis(x, y, z), centre), new Vector3(width, 0.4f, Mathf.Sqrt(run * run + rise * rise) + 0.15f), Stone);
+        var at = new Transform3D(new Basis(x, y, z), centre); var size = new Vector3(width, 0.4f, Mathf.Sqrt(run * run + rise * rise) + 0.15f);
+        Slab($"Stair_{Segments}", at, size, Stone); _treads.Add((at, size));
         Segments++;
     }
 
@@ -270,6 +296,7 @@ public partial class RingTowerKit : ActKit
         if (Talk is { Running: true, Id: "a5m_gate" } && Talk.Session.Current?.Id == "w") _belling = true;
         // the bell, counting down below, once the player waits
         if (_belling) { _bellT += d; if (_bellT >= LevelTuning.BellEvery) { _bellT = 0f; Bells++; Say(Bells == 1 ? "Far below, the city's bell." : $"The bell again. {Bells}."); } }
+        PlaceTick(d);
         if (Talk.Running) return;
         // the court
         if (!StoryFlags.Has("moon.gate_opened") && Near(FlameAt, LevelTuning.TalkReach)) Talk.Start("a5m_island", Opener());
@@ -278,7 +305,7 @@ public partial class RingTowerKit : ActKit
         Beyond = me.Y > TowerTop + 2f;
         // the landings, and the fall guard
         foreach (var l in Landings)
-            if ((me with { Y = 0 }).DistanceTo(l with { Y = 0 }) < 3.5f && Mathf.Abs(me.Y - l.Y) < 2f && l.Y > Checkpoint.Y) Checkpoint = l;
+            if ((me with { Y = 0 }).DistanceTo(l with { Y = 0 }) < 3.5f && Mathf.Abs(me.Y - l.Y) < 2f && l.Y > Checkpoint.Y + 0.5f) Checkpoint = l;
         bool falling = Feet != null || P == null || !IsInstanceValid(P) || P.Velocity.Y < -6f;
         if (Checkpoint.Y > Base + 1f && falling && me.Y < Checkpoint.Y - LevelTuning.FallCatch)
         {
@@ -287,7 +314,7 @@ public partial class RingTowerKit : ActKit
             Say("You land on the last landing, hard. The stair is still there.");
         }
         // halfway
-        if (!ClimbHeard && me.Y - Base >= Rise * 0.5f && me.Y - Base < Rise + 5f && (me with { Y = 0 }).DistanceTo(Centre with { Y = 0 }) < 12f)
+        if (!ClimbHeard && me.Y - Base >= Rise * 0.5f - 0.1f && me.Y - Base < Rise + 5f && (me with { Y = 0 }).DistanceTo(Centre with { Y = 0 }) < 20f && (Feet != null || P is not { } pc || pc.IsOnFloor()))
         {
             ClimbHeard = true;
             StoryFlags.Set("moon.climb_heard");
@@ -311,6 +338,14 @@ public partial class RingTowerKit : ActKit
                 break;
         }
     }
+
+    /// <summary>A body that walks it: it comes to a stand at an edge before it jumps.</summary>
+    public Remiris.Debugging.StepWalker Walker(PlayerController p, int from = 0) => new(Way.Skip(from)) { High = 0.9f, ActDone = act => act != "stand" || (p.Velocity with { Y = 0f }).Length() < 0.6f && p.IsOnFloor() };
+    /// <summary>The place on the way up a body starts again from after a fall.</summary>
+    public int WayFrom(Vector3 at) { int best = 0; for (int i = 0; i < Way.Count; i++) if (Way[i].Act != "spring" && Way[i].At.DistanceSquaredTo(at) < Way[best].At.DistanceSquaredTo(at)) best = i; return best; }
+
+    /// <summary>A save made on the way up: the highest landing under the player is the one a fall leads back to.</summary>
+    public void TakeUp(Vector3 at) { foreach (var l in Landings) if (l.Y < at.Y + 1f && l.Y > Checkpoint.Y + 0.5f) Checkpoint = l; }
 
     /// <summary>Use pressed at the gate (tests).</summary>
     public void UseGate() => Talk.Start("a5m_gate");

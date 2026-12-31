@@ -49,7 +49,7 @@ public partial class Campaign
         CloseSliceRooms();
         await CoverForBuild(g, "moon prison");
         if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("moon prison"); return false; }
-        ClearMarkers(); ClearEnemies(); FreeWaiter();
+        CloseTower(); ClearMarkers(); ClearEnemies(); FreeWaiter();
         Moon = Blockout.Build(_root, "moon_prison", Center + WorldHome.Lift + new Vector3(0f, 60f, 9800f), _kid);
         MoonBuilds++;
         MoonLook.Raise(Moon);
@@ -92,6 +92,7 @@ public partial class Campaign
 
     void CloseMoon()
     {
+        CloseTower();
         if (MoonUp) { if (Level == Moon) Level = null; Moon.QueueFree(); }
         Moon = null;
         if (_labScene == "lab_moon") { _labScene = ""; Location = "Lumen Ring"; }
@@ -104,7 +105,7 @@ public partial class Campaign
         if (quest == GateQuest && !StoryFlags.Has("scene." + GateTalk)) return false;   // the Flame's goodbye is said in the city
         if (!StoryFlags.Has(FlagMoonWalked) && !StoryFlags.Has(FlagPriestDead + "cassius"))
         {
-            if (!await OpenMoon(g, "moon_gate")) return true;
+            if (!await TowerClimb(g, quest) || !await OpenMoon(g, "moon_gate")) return true;
             TryPlacePending(quest);
             await MoonWalk(g);
             return true;

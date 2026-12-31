@@ -28,9 +28,9 @@ public partial class CoreLoopTest
             bool wren = k.Talk.Running && k.Talk.Id == "a5m_island" && title == "Brother Wren";
             k.Talk.Pick(1); k.Talk.Through();
             bool opened = StoryFlags.Has("moon.gate_opened") && door.Open && !k.Talk.Running;
-            bool built = k.Segments >= 400 && k.Landings.Count == 4 && Mathf.IsEqualApprox(k.Landings[^1].Y - k.Base, k.Rise, 0.01f);
+            bool built = k.Segments >= 120 && k.Hung.Count == 16 && k.Landings.Count == 4 && Mathf.IsEqualApprox(k.Landings[^1].Y - k.Base, k.Rise, 0.01f);
             float? l1 = FloorY(k.Landings[0] + Vector3.Up * 1f);
-            float? top = FloorY(k.Landings[^1] + Vector3.Up * 1f + (k.Centre with { Y = k.Landings[^1].Y } - k.Landings[^1]).Normalized() * 1f);
+            float? top = FloorY(k.Landings[^1] + Vector3.Up * 1f);
             bool solid = l1 is { } a && Mathf.Abs(a - k.Landings[0].Y) < 0.3f && top is { } b && Mathf.Abs(b - k.Landings[^1].Y) < 0.3f;
             // a landing becomes the checkpoint; a fall puts the player back on it
             k.Feet = k.Landings[0] + Vector3.Up * 0.1f; k.Step(0.1f);
@@ -58,7 +58,7 @@ public partial class CoreLoopTest
             rt.QueueFree(); await Frames(2);
             StoryFlags.ClearPrefix("moon."); StoryFlags.Clear("ysra.dead");
             Check(shut && wren && opened && built && solid && check && caught && climb && onlySaiya && gate && bell && through,
-                "levels (ring tower): on the island the Flame's head opens the tower (Wren when Ysra is dead) and the door opens on moon.gate_opened; the ramp climbs the inside wall and on past the 40 m walls to 120 m, with solid landings every 30 m; a fall puts the player back on the last landing; halfway a5m_climb plays only the companions who are there; at the ring of white stone 'Wait.' starts the city's bell and 'Step through.' sets moon.entered and goes to the moon",
+                "levels (ring tower): on the island the Flame's head opens the tower (Wren when Ysra is dead) and the door opens on moon.gate_opened; the ramp climbs the inside wall and out of the 26 m walls, then goes on in 16 floating pieces to 64 m, with four solid landings; a fall puts the player back on the last landing; halfway a5m_climb plays only the companions who are there; at the ring of white stone 'Wait.' starts the city's bell and 'Step through.' sets moon.entered and goes to the moon",
                 $"door={shut}/{opened} speaker={wren} ({title}) ramp={segs}/{lands}/{solid} ({l1}/{top}) landing={check}/{caught} climb={climb}/{onlySaiya} gate={gate}/{bell}/{through} (wait node {waitNode}, bells {k.Bells})", "levels");
         }
 

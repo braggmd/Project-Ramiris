@@ -67,6 +67,8 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--causeway-shots") >= 0) { await CausewayShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--porter-shots") >= 0) { await PorterShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--moon-shots") >= 0) { await MoonShots(); GetTree().Quit(); return; }   // 12/31
+        if (System.Array.IndexOf(args, "--celestial-shots") >= 0) { await CelestialShots(); GetTree().Quit(); return; }   // 12/31
+        if (System.Array.IndexOf(args, "--tower-shots") >= 0) { await TowerShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--overtime-shots") >= 0) { await OvertimeShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--scaffold-shots") >= 0) { await ScaffoldShots(); GetTree().Quit(); return; }   // 12/31
         if (System.Array.IndexOf(args, "--corering-shots") >= 0) { await CoreRingShots(); GetTree().Quit(); return; }   // 12/31

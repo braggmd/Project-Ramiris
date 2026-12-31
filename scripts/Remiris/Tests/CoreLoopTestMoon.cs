@@ -20,6 +20,7 @@ public partial class CoreLoopTest
         var pick = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--moon-only="))?["--moon-only=".Length..].Split(',');
         bool On(string part) => pick == null || pick.Contains(part);
         ReleaseAll();
+        if (On("tower")) await TowerOnFoot();
         if (On("walk")) await MoonOnFoot();
         if (On("heard")) await MoonHeard();
         if (On("story")) await MoonInTheStory();
