@@ -148,6 +148,22 @@ public static partial class CityWorks
     public static int FitDays(string b, string who) => WorldState.GetInt(PersonKey(b, who) + ".build");
     public static int BlocksGiven { get { EnsureBlocks(); return Blocks.Sum(b => b.People.Sum(p => WorldState.GetInt(PersonKey(b.Id, p.Id) + ".paid")) + b.Deed * b.Plots.Count(p => StoryFlags.Has(PlotKey(b.Id, p.Id) + ".deed"))); } }
 
+    static bool Comes(CityBlock b, Neighbour p) => p.District.Length > 0 && !Found(b.Id, p.Id) && !Here(b.Id, p.Id) && NeedMet(b.Id, p) && Deeds.WhyNotReturn(b, p).Length == 0;
+    /// <summary>Whether word of the street can still bring somebody by itself.</summary>
+    public static bool WordBrings(string b) => BlockOf(b) is { } x && x.People.Any(p => Comes(x, p));
+    /// <summary>12/31: what somebody is holding out for, said once nobody else is on the way, so a street never waits for a person without a reason
+    /// (a bot rebuilt Hemp Walk before Tallow Lane and its last house stood empty for good). "" when nothing holds them.</summary>
+    public static string WaitsOn(string b, Neighbour p)
+    {
+        if (Found(b, p.Id) || Here(b, p.Id) || NeedMet(b, p) || WordBrings(b)) return "";
+        var x = p.Need.Split(':'); string N(string n) => n switch { "1" => "one", "2" => "two", "3" => "three", "4" => "four", _ => n };
+        return x[0] switch
+        {
+            "lane" => $"Won't come until {N(x[2])} homes on {BlockOf(x[1]).Name} are lived in.", "found" => $"Won't come until {N(x[1])} of the others have said yes.",
+            "home" => $"Won't come until {BlockOf(b).Person(x[1]).Name} has a home here.", _ => $"Won't come until {N(x[1])} homes here are lived in.",
+        };
+    }
+
     /// <summary>Something has to be true before this person will come back (bread on the lane, two lit windows).</summary>
     public static bool NeedMet(string b, Neighbour p)
     {
@@ -351,7 +367,7 @@ public static partial class CityWorks
     {
         int clear = PlotsClear(b.Id);
         if (clear == 0 || !Found(b.Id, b.People[0].Id)) return;
-        var come = b.People.Where(p => p.District.Length > 0 && !Found(b.Id, p.Id) && !Here(b.Id, p.Id) && NeedMet(b.Id, p) && Deeds.WhyNotReturn(b, p).Length == 0).Take(1 + (clear + HomesFilled(b.Id)) / Constants.BlockWordPer).ToList();
+        var come = b.People.Where(p => Comes(b, p)).Take(1 + (clear + HomesFilled(b.Id)) / Constants.BlockWordPer).ToList();
         foreach (var p in come) { StoryFlags.Set(PersonKey(b.Id, p.Id) + ".here"); Remiris.Playtest.PlaytestLog.Ev("works.block_word", ("block", b.Id), ("who", p.Id)); }
         if (come.Count > 0) Tell(b.Id, "word", come[0].Id);
     }

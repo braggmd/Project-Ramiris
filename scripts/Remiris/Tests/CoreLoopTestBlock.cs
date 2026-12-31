@@ -291,6 +291,14 @@ public partial class CoreLoopTest
 
         // ---- Hemp Walk: the root takes back what nobody was given
         const string H = "hemp_walk";
+        {   // 12/31: one of them holds out for another street; once nobody else is on the way the page says so
+            var od = CityWorks.BlockOf(H).Person("odette"); var was = StoryFlags.All.ToList(); StoryFlags.Clear(); string before = CityWorks.WaitsOn(H, od);
+            foreach (var p in CityWorks.BlockOf(H).Plots) CityWorks.ClearPlot(H, p.Id, force: true); foreach (var p in CityWorks.BlockOf(H).People) if (p.Id != "odette") CityWorks.Find(H, p.Id); CityWorks.Dawn();
+            string held = CityWorks.WaitsOn(H, od); var t = CityWorks.BlockOf("tallow_lane"); foreach (var p in t.Plots.Take(3)) CityWorks.ClearPlot("tallow_lane", p.Id, force: true); foreach (var (p, i) in t.People.Take(3).Select((p, i) => (p, i))) { CityWorks.Find("tallow_lane", p.Id); CityWorks.Settle("tallow_lane", t.Plots[i].Id, p.Id, out _); }
+            CityWorks.Dawn(); CityWorks.Dawn(); bool comes = CityWorks.Here(H, "odette") && CityWorks.WaitsOn(H, od) == "";
+            Check(before == "" && held.Contains("three homes on Tallow Lane") && comes, "block a neighbour who holds out for another street says so on the page, and comes once it is lived in", $"before='{before}' held='{held}' comes={comes}", "block");
+            StoryFlags.Clear(); foreach (var f in was) StoryFlags.Set(f);
+        }
         CityWorks.Find(H, "ines");
         CityWorks.ClearPlot(H, "n2"); CityWorks.ClearPlot(H, "s1"); CityWorks.Settle(H, "s1", "ines", out _);
         CityWorks.Dawn();

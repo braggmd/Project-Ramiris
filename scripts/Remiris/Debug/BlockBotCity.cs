@@ -27,10 +27,13 @@ public sealed partial class BlockBot
     {
         var ids = _kit.CityBlocks.Where(b => _ids == null || _ids.Contains(b.Data.Id)).Select(b => b.Data.Id).ToList(); if (_back) ids.Reverse();
         var districts = SideStreets.Houses.Select(h => h.District).Distinct().ToList(); var price0 = districts.ToDictionary(d => d, Price); Note($"at first: {Purse.Marks} marks, {districts.Sum(Empties)} empty houses. {Look()}");
+        var again = new HashSet<string>();
         for (int i = 0; i < ids.Count; i++)
         {
             var b = _kit.CityBlocks.First(x => x.Data.Id == ids[i]); string d = b.Data.District; int stage = CityWorks.DistrictStage(d), empty = Empties(d), purse = Purse.Marks; float ease = SideStreets.StreetPrice(d);
-            yield return Play(b); yield return After(b, stage, empty, ease, purse, price0[d]);
+            yield return Play(b);
+            if (!CityWorks.BlockFull(b.Data.Id) && b.Data.People.Select(p => CityWorks.WaitsOn(b.Data.Id, p)).FirstOrDefault(t => t.Length > 0) is { } why && again.Add(b.Data.Id)) { Note($"    {b.Data.Name} waits for somebody, and the page says why: {why} The bot comes back to it."); ids.Add(b.Data.Id); yield return After(b, stage, empty, ease, purse, price0[d], true); if (i == ids.Count / 2) yield return SaveAndLoad(); continue; }
+            yield return After(b, stage, empty, ease, purse, price0[d]);
             if (i == ids.Count / 2) yield return SaveAndLoad();
         }
         // a week with nobody about: nothing that was won is lost
@@ -40,15 +43,15 @@ public sealed partial class BlockBot
             foreach (var d in districts) if (CityWorks.DistrictStage(d) < 3 || Empties(d) > 0) Wrong($"{d} ends at stage {CityWorks.DistrictStage(d)} with {Empties(d)} empty houses");
             foreach (var j in SideStreets.Jobs) if (j.Stage > 0 && SideStreets.StateOf(j) < SideStreets.Done) Wrong($"the job {j.Id} was never done ({SideStreets.StateOf(j)})");
         }
-        Note($"THE CITY: {ids.Count} blocks, {_jobsDone} jobs, {_brought} marks brought from outside, {Purse.Marks} left, {_wrong} things wrong. {Look()}");
+        Note($"THE CITY: {ids.Distinct().Count()} blocks, {_jobsDone} jobs, {_brought} marks brought from outside, {Purse.Marks} left, {_wrong} things wrong. {Look()}");
     }
 
-    IEnumerator<object> After(DistrictBlock b, int stage0, int empty0, float ease0, int purse0, int price0)
+    IEnumerator<object> After(DistrictBlock b, int stage0, int empty0, float ease0, int purse0, int price0, bool part = false)
     {
-        string d = b.Data.District; if (!CityWorks.BlockFull(b.Data.Id)) { Wrong($"{b.Data.Name} was not filled"); yield break; }
+        string d = b.Data.District; if (!part && !CityWorks.BlockFull(b.Data.Id)) { Wrong($"{b.Data.Name} was not filled"); yield break; }
         _p.Health.Heal(9999f); yield return Pause(1f); int stage = CityWorks.DistrictStage(d), empty = Empties(d), back = 0; float ease = SideStreets.StreetPrice(d); for (int n = stage0 + 1; n <= stage; n++) back += SideStreets.Families(d, n);
         Note($"    {d}: stage {stage0} to {stage}, empty houses {empty0} to {empty}, prices x{ease0:0.00} to x{ease:0.00} (a counter's goods {price0} to {Price(d)}), marks {purse0} to {Purse.Marks}");
-        if (stage <= stage0) Wrong($"{d} is no further on"); if (empty0 - empty != back) Wrong($"{back} families should be back and {empty0 - empty} are"); if (ease >= ease0) Wrong("prices did not ease"); if (Price(d) > price0) Wrong("goods cost more than at first");
+        if (stage <= stage0 && part) yield break; if (stage <= stage0) Wrong($"{d} is no further on"); if (empty0 - empty != back) Wrong($"{back} families should be back and {empty0 - empty} are"); if (ease >= ease0) Wrong("prices did not ease"); if (Price(d) > price0) Wrong("goods cost more than at first");
         if (_ss.Kin.Count == 0) Wrong("no family homes");
         foreach (var r in _ss.Kin.Where(r => r.House.District == d && r.Fam.Stage > stage0 && r.Fam.Stage <= stage).ToList()) yield return Visit(r);
         foreach (var j in SideStreets.Jobs.Where(j => j.Stage > 0 && j.Stage <= stage && SideStreets.StateOf(j) == 0 && SideStreets.Houses[SideStreets.HomeDefs.First(h => h.Id == j.Giver).House].District == d).ToList())
