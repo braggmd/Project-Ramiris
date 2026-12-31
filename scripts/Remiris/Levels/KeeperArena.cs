@@ -219,7 +219,7 @@ public partial class KeeperArena : SiteKit
     public int PatternsInRow { get; private set; }
     public bool KaelinHums;   // the game thread sets it when Kaelin is in the party
     bool _patternMissed;
-    readonly List<CsgBox3D> _bells = new();
+    readonly List<CsgBox3D> _bells = new(); public IReadOnlyList<CsgBox3D> Bells => _bells;
     int _leaning = -1;
     /// <summary>The bell about to ring leans back over the half beat before it swings (story: ic_bell_next).</summary>
     public event Action<int> Lean;

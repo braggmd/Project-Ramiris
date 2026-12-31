@@ -97,23 +97,45 @@ public partial class CoreLoopTest
 
     }
 
-    /// <summary>With every door shut: the ways of whoever gives nothing. And what the doors took comes back.</summary>
+    /// <summary>With every door shut: the ways of whoever gives nothing, on the player's own buttons, with the hunters on them. Quiet waits for
+    /// the trees to stir and keeps its hands still; loud rings its way through and fights what comes. And what the doors took comes back.
+    /// --lab=thrum-walk alone; --ways=loop,climb,far picks, --hands=quiet,loud, --way-skill=0.6, --way-trace.</summary>
     async Task ThrumRound()
     {
-        var lv = Blockout.Build(_main, "thrum", new Vector3(5200f, 400f, 5200f), P, spawnFoes: false); await Frames(6); var k = (ThrumKit)lv.Kit;
-        Vector3 W(string room, float x, float y, float z) => lv.World(lv.Data.AllRooms.First(r => r.Id == room), new Vector3(x, y, z));
-        var skip = new[] { P.GetRid() }; var res = new List<string>();
-        async Task<bool> Walk(string name, Vector3 from, Vector3 to, float least)
+        string Arg(string k) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(k + "="))?[(k.Length + 1)..];
+        var ways = (Arg("--ways") ?? "loop,climb,far").Split(','); var hands = Arg("--hands")?.Split(','); bool trace = OS.GetCmdlineUserArgs().Contains("--way-trace"); float skill = Arg("--way-skill") is { } sk ? sk.ToFloat() : 0.6f;
+        StoryFlags.Set("power.thrum"); var res = new List<string>(); bool all = true, back = false; float wasSkill = FightBot.Skill; FightBot.Skill = skill;
+        float from = Arg("--way-from")?.ToFloat() ?? 0f; foreach (var way in ways) foreach (var hand in hands ?? (way == "far" ? new[] { "loud" } : new[] { "quiet" }))
         {
-            P.TeleportTo(from, 0f); await Frames(10); var path = BodyPath.Find(lv, P.GlobalPosition, to, skip, 200000); if (!path.Found) { res.Add($"{name}: no way, nearest {lv.ToLocal(path.Nearest).Snapped(0.1f)} {path.Why(to)}"); return false; }
-            float len = 0f; var a = from; foreach (var (at, _) in path.Steps) { len += a.DistanceTo(at); a = at; }
-            var w = new StepWalker(path.Steps) { High = 0.5f }; bool ok = true; for (int i = 0; i < 60 * 300 && ok && !w.Done; i++) { ok = w.Tick(P, 1f / 60f); await Frames(1); } w.Release();
-            res.Add($"{name}: {len:0} m in {w.Seconds:0} s done={w.Done} {w.Where(P)} at {lv.ToLocal(P.GlobalPosition).Snapped(0.1f)}"); return ok && w.Done && len >= least;
+            var lv = Blockout.Build(_main, "thrum", new Vector3(5200f, 400f, 5200f), P, spawnFoes: true); await Frames(6); var k = (ThrumKit)lv.Kit; k.Beats?.SetProcess(false);
+            var line = way == "climb" ? k.ClimbWay.Prepend(new Vector3(0f, 0f, 368f)).Append(new Vector3(0f, 0f, 392f)).ToList() : (way == "loop" ? k.LoopWay.Prepend(new Vector2(0f, 213f)).Append(new Vector2(0f, 227f)) : k.FarWay.Prepend(new Vector2(0f, 443f)).Append(new Vector2(0f, 457f))).Select(v => new Vector3(v.X, 0f, v.Y)).ToList();
+            if (from > 0f) line = line.Skip((int)(line.Count * from)).ToList();
+            float len = 0f; for (int i = 1; i < line.Count; i++) len += line[i].DistanceTo(line[i - 1]);
+            P.TeleportTo(lv.ToGlobal(line[0] + Vector3.Up * 0.1f), 0f); P.Health.SetCurrent(9999f); await Frames(20); float hp = P.Health.Current, low = hp; int noises = 0; void Heard(Remiris.AI.WorldNoise.NoiseEvent e) { if (e.Reacted > 0) noises++; } Remiris.AI.WorldNoise.Emitted += Heard;
+            var w = new StepWalker(line.Skip(1).Select(v => (lv.ToGlobal(v), ""))) { High = 1.2f }; var bot = new FightBot(); float t = 0f, fought = 0f, stood = 0f, said = 0f; bool ok = true, fighting = false, knocked = false; ThrumKit.Hush knocking = null; string died = "";
+            var foes = lv.FoesByRoom.Values.SelectMany(f => f).ToList(); int before = foes.Count(e => e.Health.IsDead);
+            while (ok && !w.Done && t < 420f)
+            {
+                t += 1f / 60f; await Frames(1); low = Mathf.Min(low, P.Health.Current); if (P.Health.IsDead || P.Health.Current <= 0f) { died = $"fell at {lv.ToLocal(P.GlobalPosition).Snapped(1f)}"; break; }
+                var on = foes.Where(e => IsInstanceValid(e) && !e.Health.IsDead && e.GlobalPosition.DistanceTo(P.GlobalPosition) is var gap && (gap < 3.5f || e.Hunting && gap < 14f)).OrderBy(e => e.GlobalPosition.DistanceTo(P.GlobalPosition)).ToList();
+                if (trace && (said -= 1f / 60f) <= 0f) { said = k.Stumps.Any(x => x.Rung > 0) ? 0.4f : 5f; GD.Print($"[way] {way}/{hand} {t:0}s at {lv.ToLocal(P.GlobalPosition).Snapped(0.1f)} {w.Where(P)} hp={P.Health.Current:0} vel={P.Velocity.Length():0.0} lock={P.CutsceneLock} yaw={Mathf.RadToDeg(P.GlobalRotation.Y):0} v={P.Velocity.Snapped(0.1f)} on={P.Traverse.Now} fwd={Input.IsActionPressed(InputActions.MoveForward)} back={Input.IsActionPressed(InputActions.MoveBack)} use={Input.IsActionPressed(InputActions.Use)} stuck={w.Stuck:0.0} hit={(P.GetSlideCollisionCount() > 0 ? string.Join(",", Enumerable.Range(0, P.GetSlideCollisionCount()).Select(i => (P.GetSlideCollision(i).GetCollider() as Node)?.Name)) : "")} rung={k.Stumps.Sum(x => x.Rung)} foes on={on.Count} open={string.Join(",", k.Hushes.Where(h => h.Open).Select(h => h.Id))} hunters={string.Join(" ", foes.Where(e => IsInstanceValid(e) && e.Def.Id == "thrall_pack").Select(e => $"{lv.ToLocal(e.GlobalPosition).Snapped(1f)}{e.State}"))}"); }
+                if (on.Count > 0) { if (!fighting) { w.Release(); bot.RingDone(); fighting = true; } fought += 1f / 60f; bot.PilotFor(P, on, 1f / 60f); continue; }
+                if (fighting) { fighting = false; bot.ReleaseAll(); w.Rejoin(P, 1.2f); }
+                var shut = k.Hushes.FirstOrDefault(h => !h.Open && lv.ToGlobal(h.At) is var at && at.DistanceTo(P.GlobalPosition) < (h.Bough ? 5f : 6f) && w.Steps.Skip(w.At).Take(3).Any(s => s.At.DistanceTo(at) < 4f));
+                if (knocking is { Open: false }) shut = knocking; knocking = shut is { Deaf: true } ? shut : null;
+                if (shut != null) { w.Release(); stood += 1f / 60f; if (shut.Deaf) { knocked = true; var st = k.Stumps.OrderBy(x => x.At.DistanceTo(shut.At)).First(); var by = lv.ToGlobal(st.At); if ((by - P.GlobalPosition).Slide(Vector3.Up).Length() > 1.9f) bot.WalkTo(P, by, 1f / 60f); else { bot.ReleaseAll(); w.HoldUse(Mathf.PosMod(stood, 0.6f) < 0.2f); } } else if (hand == "loud") bot.RingAt(P, lv.ToGlobal(shut.At) + Vector3.Up * 1.2f, 1f / 60f); continue; }
+                bot.RingDone(); if (knocked) { knocked = false; bot.ReleaseAll(); w.HoldUse(false); w.Rejoin(P, 1.2f); } ok = w.Tick(P, 1f / 60f);
+            }
+            w.Release(); bot.ReleaseAll(); Remiris.AI.WorldNoise.Emitted -= Heard; bool done = w.Done && died == ""; all &= done;
+            res.Add($"{way} {hand}: {len:0} m in {t:0} s (waited {stood:0}, fought {fought:0}, felled {foes.Count(e => !IsInstanceValid(e) || e.Health.IsDead) - before}, noises heard {noises}, health {hp:0}, lowest {low:0}) done={done} {died} {(done ? "" : $"{w.Where(P)} at {lv.ToLocal(P.GlobalPosition).Snapped(0.1f)}")}"); GD.Print("[way] " + res[^1]);
+            if (way == ways[^1] && hand == (hands ?? new[] { hand })[^1])
+            {   // the gifts come back at the Keeper's trees
+                P.Health.SetCurrent(80f); float h0 = P.Health.Current; k.Give("t6_door"); float hurt = P.Health.Current; k.Give("t5_door", "Thermal"); lv.Entered.Add("thrum_keeper"); await Frames(6); back = hurt < h0 * 0.6f && P.Health.Current > h0 * 0.9f && !Remiris.Field.PolarityCaster.Lent(Polarity.Thermal) && k.GaveBack;
+            }
+            P.Health.SetCurrent(9999f); P.TeleportTo(_main.GlobalPosition + Vector3.Up, 0f); lv.QueueFree(); await Frames(4);
         }
-        bool loop = await Walk("first door's loop", W("thrum_r3", 0f, 0.1f, -6f), W("thrum_r3", 0f, 0f, 6f), 240f), climb = await Walk("the climb", W("thrum_r5", 0f, 0.1f, -9f), W("thrum_r5", 0f, 0f, 10f), 140f), far = await Walk("the longest way", W("thrum_r6", 0f, 0.1f, -6f), W("thrum_r6", 0f, 0f, 6f), 420f);
-        P.Health.SetCurrent(80f); float hp = P.Health.Current; k.Give("t6_door"); float hurt = P.Health.Current; k.Give("t5_door", "Thermal"); lv.Entered.Add("thrum_keeper"); await Frames(6); bool back = hurt < hp * 0.6f && P.Health.Current > hp * 0.9f && !Remiris.Field.PolarityCaster.Lent(Polarity.Thermal) && k.GaveBack;
-        Check(loop && climb && far && back, "labground thrum: whoever gives nothing walks round on their own feet (the loop, the climb over the wood, the longest way), and what the doors took is given back at the Keeper's trees", string.Join("; ", res) + $" back={back} hp={hp:0}/{hurt:0}/{P.Health.Current:0}");
-        P.Health.SetCurrent(9999f); P.TeleportTo(_main.GlobalPosition + Vector3.Up, 0f); lv.QueueFree(); await Frames(4);
+        FightBot.Skill = wasSkill;
+        Check(all && back, "labground thrum: whoever gives nothing gets round on their own feet with the hunters about (the loop, the climb over the wood, the longest way), and what the doors took is given back at the Keeper's trees", string.Join("; ", res) + $" back={back}");
     }
     async Task<bool> Until(System.Func<bool> done, int frames) { for (int i = 0; i < frames && !done(); i++) await Frames(1); return done(); }
 }
