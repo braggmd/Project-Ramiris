@@ -62,7 +62,7 @@ public partial class CoreLoopTest
         Check(on.Count == 0, "lanes no new house or yard stands on ground that something else needs", $"{on.Count}: {string.Join(" ", on.Take(12))}", "lanes");
 
         // 3. on foot
-        var walk = OS.GetCmdlineUserArgs().Contains("--all-lanes") ? SideStreets.Lanes : SideStreets.Lanes.OrderByDescending(l => l.Points.Count).Where((_, i) => i % 11 == 0).Take(5).ToList(); var bad = new List<string>(); float took = 0f; int respawns = WorldHome.Level.Respawns;
+        var walk = OS.GetCmdlineUserArgs().Contains("--all-lanes") ? SideStreets.Lanes : SideStreets.Lanes.OrderByDescending(l => l.Points.Count).Where((_, i) => i % 11 == 0).Take(5).Concat(SideStreets.Lanes.Where(l => l.Id.StartsWith("ring_wells"))).Distinct().ToList(); var bad = new List<string>(); float took = 0f; int respawns = WorldHome.Level.Respawns;
         foreach (var l in walk)
         {
             var steps = new List<(Vector3, string)>();

@@ -1525,6 +1525,7 @@ public static class Constants
     public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
     public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
     public const float RushCalmSeconds = 0.5f, RushCalmSpeed = 4f, GapCloseShort = 0.9f;   // PROTOTYPE: after a boss's rush nothing throws it faster than this for this long (s, m/s); a gap closer stops this far off the player (m, on top of its own size)
+    public const float OverlapThrow = 24f;            // PROTOTYPE m/s gained in one step: above every blow (the strongest blast gives 16), so it is two bodies parting
     public const int CassiusEscortsFirst = 2;       // PROTOTYPE: who stands with him on the first try (the adept and a cultist); one fewer after a defeat, never under one
     public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 70;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
     public const float CassiusHurtSoft = 0.6f;       // PROTOTYPE: how much lighter his blows land for the hurt he carried in (x the share: 0.7 open takes 0.42 off)

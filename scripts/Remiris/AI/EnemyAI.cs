@@ -1225,6 +1225,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Seconds left in which nothing may throw this body along the ground (a boss's rush and the moment after it).</summary>
     public float RushCalm;
+    /// <summary>Times this body was let off gently from inside another one.</summary>
+    public int Partings { get; private set; }
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)
     {
         var v = state.LinearVelocity;
@@ -1233,6 +1235,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {   // 12/31: a boss's rush sets its place by hand, so it can end up inside the player, and the engine parted the two at 35 m/s (Cassius went 50 m down the ramp)
             RushCalm -= state.Step;
             h = h.LimitLength(Constants.RushCalmSpeed); v = new Vector3(h.X, v.Y, h.Z); state.LinearVelocity = v; _lastSet = h;
+        }
+        if (State != AiState.Dead && (h - _lastSet).Length() > Constants.OverlapThrow)
+        {   // 12/31: no blow in the game throws a body this hard; two bodies were set down in one place and the engine parted them (a Pack Hunter went 100 m at 90 m/s)
+            h = h.LimitLength(Constants.RushCalmSpeed); v = new Vector3(h.X, Mathf.Clamp(v.Y, -Constants.RushCalmSpeed, Constants.RushCalmSpeed), h.Z); state.LinearVelocity = v; _lastSet = h; Partings++;
         }
         var delta = h - _lastSet;
         if (State != AiState.Dead && delta.Length() > 3.5f && (h.Length() > _lastSet.Length() + 1f || h.Dot(_lastSet) < 0f))
