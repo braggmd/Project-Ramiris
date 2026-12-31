@@ -150,7 +150,7 @@ public sealed partial class FightBot
             var held = p.Caster.Unlocked.Where(Remiris.Story.Labyrinths.Holds).ToList();   // the story's sealed powers refuse to cast
             if (!PowersHeld.SetEquals(held)) { PowersHeld.Clear(); foreach (var pol in held) PowersHeld.Add(pol); }
         }
-        if (Arena != null && GodotObject.IsInstanceValid(Arena) && _arenaFor == boss) return;
+        if (_arenaFor == boss && (_noArena || Arena != null && GodotObject.IsInstanceValid(Arena))) return;   // 12/31: a priest has no Keeper arena, and the whole tree was searched for one twice a frame
         _arenaFor = boss; Arena = null;
         for (Node n = boss.GetParent(); n != null; n = n.GetParent())
             if (n is Remiris.Levels.Blockout b && b.Arena != null) { Arena = b.Arena; break; }
@@ -158,9 +158,10 @@ public sealed partial class FightBot
             Arena = boss.GetTree().Root.FindChildren("*", "", true, false).OfType<KeeperArena>()
                 .Where(a => a.Pieces.Any(x => x.At.DistanceTo(boss.GlobalPosition) < Constants.FightBotArenaFind))
                 .OrderBy(a => a.Pieces.Min(x => x.At.DistanceTo(boss.GlobalPosition))).FirstOrDefault();
+        _noArena = Arena == null;
         if (Trace) Note($"  story Keeper {boss.Def.Id}: arena {(Arena == null ? "none" : Arena.Which)}, powers {string.Join("/", PowersHeld)}");
     }
-    EnemyAI _arenaFor;
+    EnemyAI _arenaFor; bool _noArena;
 
     /// <summary>One frame of power play. True when it used the frame (moving to cast, or casting).</summary>
     bool PowerTick(PlayerController p, EnemyAI boss, float dt)

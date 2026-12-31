@@ -5,6 +5,7 @@
   "kind": "labyrinth",
   "title": "Ironroot Cathedral",
   "acts": [
+    "2",
     "3"
   ],
   "where": "verdant_veil",

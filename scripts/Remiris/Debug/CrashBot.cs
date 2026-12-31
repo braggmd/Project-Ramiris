@@ -35,6 +35,7 @@ public sealed partial class CrashBot
     public readonly List<string> Hitches = new();
     public readonly List<string> Lines = new();
     public readonly List<string> Chapters = new();
+    public readonly ChapterClock Clock = new();
     public int Visits, Talks, Cards, Crouches, Prones, Jumps, Rolls, Menus, Steps;
     public float RunSeconds;
     public bool Done;
@@ -106,6 +107,7 @@ public sealed partial class CrashBot
         }
         _lastUs = now;
         RunSeconds += dt;
+        if (Clock.Tick(RunSeconds, cards: Cards) is { } spent) Note(spent);
         if (RunSeconds >= TimeLimit) { Finish(tree, "time limit"); return; }
 
         var c = Campaign.Instance;
@@ -236,6 +238,7 @@ public sealed partial class CrashBot
         Note($"done ({why}) after {RunSeconds:0} s: chapters {string.Join(", ", Chapters)}");
         Note($"visits {Visits}, Use {Talks}, cards {Cards}, crouch {Crouches}, prone {Prones}, jumps {Jumps}, rolls {Rolls}, menus {Menus}, story steps {Steps}");
         Note($"errors {Errors.Count} (cloud-art/exit notes set aside: {Ignored.Count}), hitches over {Constants.CrashBotHitchMs:0} ms: {Hitches.Count}");
+        foreach (var l in Clock.Lines) Note(l);
         lock (Errors) foreach (var e in Errors.Take(60)) GD.Print("[crash-bot] ERROR " + e.Replace("\n", " | "));
         foreach (var h in Hitches.Take(40)) GD.Print("[crash-bot] HITCH " + h);
         if (ReportPath != "")

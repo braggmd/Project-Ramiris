@@ -945,7 +945,7 @@ public partial class Campaign : Node3D
     async Task CascadeHold(int g)
     {
         await Survive(g, Constants.CampaignCascadeSeconds, "The Second Cascade: hold the plaza", i =>
-            Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", Ring(i * 1.7f, 24f)));
+            Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", FoeRing(_kid.GlobalPosition, i * 1.7f, 24f)));
         if (!Alive(g)) return;
         ClearEnemies();
     }
@@ -1133,7 +1133,7 @@ public partial class Campaign : Node3D
                 if (_skip)
                 {   // bots and tests: the asked-for hunt, else Field Grammar up to the seal's need (12/16: bot runs reach a good ending), else the bell
                     _skip = false;
-                    hit = DebugSpareNext && spots.Any(x => x.kind == "hunt") ? spots.First(x => x.kind == "hunt")
+                    hit = (DebugSpareNext || DebugHuntsFirst) && spots.Any(x => x.kind == "hunt") ? spots.First(x => x.kind == "hunt")
                         : GrammarPct() < Constants.EndingGrammarNeed && spots.Any(x => x.kind == "grammar") ? spots.First(x => x.kind == "grammar")
                         : spots.Last();
                     break;
@@ -1274,7 +1274,7 @@ public partial class Campaign : Node3D
     async Task BellPush(int g)
     {
         await Survive(g, Constants.CampaignCascadeSeconds, "The bell stair: hold until the pushes stop", i =>
-            Spawn(i % 3 == 2 ? "cultist" : "thrall", Ring(i * 1.7f, 24f)));
+            Spawn(i % 3 == 2 ? "cultist" : "thrall", FoeRing(_kid.GlobalPosition, i * 1.7f, 24f)));   // 12/31: they came to the plaza while the player stood up at the Citadel
         if (!Alive(g)) return;
         ClearEnemies();
     }
@@ -2249,6 +2249,7 @@ public partial class Campaign : Node3D
 
     async Task Survive(int g, float seconds, string objective, System.Func<int, EnemyAI> spawnOne)
     {
+        FightObjective = objective;
         var start = _kid.GlobalPosition;
         while (Alive(g))
         {
@@ -2279,6 +2280,8 @@ public partial class Campaign : Node3D
     public bool DebugLetGo;
     /// <summary>Tests: the next skip on a priest who can withdraw makes them withdraw and get away.</summary>
     public bool DebugSpareNext;
+    /// <summary>Bots: every open priest hunt before anything else on the Open Board (--fight-bot-hunts).</summary>
+    public bool DebugHuntsFirst;
 
     /// <summary>The campaign's priest ids to the hunt names the story files use (gf_&lt;hunt&gt;_*).</summary>
     public static string HuntOf(string priest) => priest switch { "varn" => "almoner", "ondrak" => "mender", "saur" => "chandler", "ruhl" => "reader", "kessel" => "shepherd", _ => priest };
@@ -2470,6 +2473,37 @@ public partial class Campaign : Node3D
     }
 
     Vector3 Ring(float angle, float r) => Center + new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r) * (Signs() != null ? 1f : 0.5f);
+
+    /// <summary>12/31: where a foe of a street fight comes in: on the plaza its ring, anywhere else in the city a point round
+    /// <paramref name="at"/> on open ground of the same height (nearer in, then turned, when a wall or a cliff is in the way).</summary>
+    Vector3 FoeRing(Vector3 at, float angle, float r)
+        => WorldHome.Kit == null || WorldHome.Away || Flat(at - Center) <= Constants.PlazaFightZone && Mathf.Abs(at.Y - Center.Y) < 3f ? Ring(angle, r) : StreetRing(at, angle, r);
+    public static Vector3 StreetRing(Vector3 at, float angle, float r)
+    {
+        for (int turn = 0; turn < 8; turn++)
+            for (float d = r; d >= Constants.FoeRingNear; d -= 4f)
+            {
+                float a = angle + turn * Mathf.Tau / 8f;
+                var c = GroundUnder(at + new Vector3(Mathf.Cos(a) * d, 3f, Mathf.Sin(a) * d), 10f);
+                if (Mathf.Abs(c.Y - at.Y) < 1.5f && !StreetBlocked(c, 0.9f) && OpenWay(at, c)) return c;
+            }
+        return at + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 3f;
+    }
+
+    /// <summary>Floor of about one height all the way between two points, and no wall across it.</summary>
+    static bool OpenWay(Vector3 from, Vector3 to)
+    {
+        int steps = Mathf.CeilToInt(from.DistanceTo(to) / 2f);
+        float y = from.Y;
+        for (int i = 1; i < steps; i++)
+        {
+            var p = from.Lerp(to, i / (float)steps);
+            var c = GroundUnder(p with { Y = y + 2f }, 6f);
+            if (Mathf.Abs(c.Y - y) > 0.8f || StreetBlocked(c, 0.5f)) return false;
+            y = c.Y;
+        }
+        return true;
+    }
 
     Vector3 TrialStart(int i) => Clear(Ring(i * Mathf.Tau / 7f + 0.2f, 20f));
 
@@ -2702,11 +2736,13 @@ public partial class Campaign : Node3D
         else Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);
     }
 
-    void ClearEnemies()
+    internal void ClearEnemies()
     {
         Bosses.Clear();
         foreach (var e in Enemies) if (IsInstanceValid(e)) e.QueueFree();
         Enemies.Clear();
+        // 12/31: the foes a boss calls up go with the fight too (a priest's Hulk stayed on through every defeat, and the next try met two)
+        if (IsInsideTree()) foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>()) if (e.Tag == "summoned" && !e.IsQueuedForDeletion()) e.QueueFree();
         if (YardKnight != null && IsInstanceValid(YardKnight)) YardKnight.QueueFree();   // a yard cut short leaves no sparring knight behind
     }
 

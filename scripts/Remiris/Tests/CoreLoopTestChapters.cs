@@ -71,6 +71,21 @@ public partial class CoreLoopTest
         int J(string id) => q2.IndexOf(id);
         bool ch3Order = J("q_main_sc_2_02") < J("q_main_ch3_orders") && J("q_main_ch3_orders") < J("q_lab_volt") && J("q_lab_thrum") < J("q_main_sc_2_12")
             && J("q_lab_volt") < J("q_main_sc_2_06") && J("q_main_sc_2_07") < J("q_lab_aqua") && J("q_lab_aqua") < J("q_main_sc_2_08") && J("q_main_sc_2_10") < J("q_lab_thrum");   // 12/13 pacing: labyrinths interleaved
+        {   // 12/31: the Thrum labyrinth's file said act 3, so the Chapter 4 title came up inside Chapter 3 and went back after it
+            var back = new List<string>();
+            foreach (var rn in new[] { Campaign.Act1Route, Campaign.Act2Route, Campaign.Act3Route, Campaign.Act4Route, Campaign.Act5Route })
+            {
+                int top = -1;
+                foreach (var qid in QuestData.LoadRoute(rn, new List<string>())?.Quests ?? System.Array.Empty<string>())
+                {
+                    if (qid.StartsWith("q_hunt_") || !QuestLog.All.TryGetValue(qid, out var qq) || qq.Acts.Length == 0) continue;   // (the board's hunts are heard of from Chapter 1 on)
+                    int n = System.Array.IndexOf(QuestData.ActNames, qq.Acts[0]);
+                    if (n < top) back.Add($"{rn}: {qid} goes back to act {qq.Acts[0]}");
+                    top = Mathf.Max(top, n);
+                }
+            }
+            Check(back.Count == 0, "chapters: no quest on a chapter's route sends the story back to an earlier chapter (the title came up twice)", string.Join("; ", back.Take(4)), "chapters");
+        }
         var act3 = QuestData.LoadRoute(Campaign.Act3Route, new List<string>());
         var q3 = (act3?.Quests ?? System.Array.Empty<string>()).ToList();
         int K(string id) => q3.IndexOf(id);

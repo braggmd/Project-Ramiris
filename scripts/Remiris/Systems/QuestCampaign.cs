@@ -86,7 +86,9 @@ public static class QuestCampaign
             if (_stopAfter.Length > 0 && QuestLog.State(_stopAfter) == "done") next = "";
             if (next.Length > 0 && QuestLog.All.TryGetValue(next, out var q))
             {
-                string act = q.Acts.Length > 0 ? q.Acts[0] : QuestLog.Act;
+                // 12/31: a quest open in several acts (a priest hunt: 1 to 3) stays in the act the story is in. It used to take its
+                // first, so the Open Board sent the story back to Chapter 2 and its title.
+                string act = q.Acts.Length == 0 || q.Acts.Contains(QuestLog.Act) ? QuestLog.Act : q.Acts[0];
                 if (act != QuestLog.Act) { QuestLog.Act = act; ActChanged?.Invoke(act); }
             }
             QuestLog.Refresh();

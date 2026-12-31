@@ -28,6 +28,7 @@ public sealed partial class FightBot
     public int Fights, Kills, Deaths, Presses, Parries, Dodges, Skips, SkipsInFight, Teleports, Cards;
     /// <summary>Pacing meter (12/16): words on the cards the bot has clicked through (title and body), for a reading-time estimate.</summary>
     public int CardWords;
+    public readonly ChapterClock Clock = new();
     public const float ReadWordsPerMinute = 200f;   // PROTOTYPE [GUESS]: an unhurried reader
     public float FightSeconds, DamageTaken, RunSeconds;
     public bool Done, ReachedPyre, KeeperDown, TimedOut;
@@ -107,7 +108,7 @@ public sealed partial class FightBot
     }
     public void ReleaseAll() { foreach (var a in _held.ToList()) Hold(a, false); }
 
-    static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible;
+    static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible && !e.IsQueuedForDeletion();
     static bool Hostile(EnemyAI e) => Factions.Of(e) is not (WorldSide.Townsfolk or WorldSide.Wild) || e.Target?.Body is PlayerController && !e.Blind;   // (a watch guard with nothing against the player is no foe)
 
     /// <summary>A boss stays the fight wherever it stands (the bot walks off to a brazier and back).</summary>
@@ -133,6 +134,8 @@ public sealed partial class FightBot
         .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && !LeftAlone(e) && !BehindWall(e, p) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
+    string _questNoted = "", _fightNamed = "";
+    static bool HuntsFirst => OS.GetCmdlineUserArgs().Contains("--fight-bot-hunts");
     public void Tick(SceneTree tree, float dt)
     {
         if (Done) return;
@@ -140,6 +143,8 @@ public sealed partial class FightBot
         if (PartyQueue != null) { PartyTick(tree, dt); return; }
         if (FoeQueue != null) { FoeTick(tree, dt); return; }
         RunSeconds += dt;
+        if (Campaign.Instance is { } cq && Remiris.Systems.QuestCampaign.Current is { Length: > 0 } nowQ && nowQ != _questNoted) { _questNoted = nowQ; cq.DebugHuntsFirst = HuntsFirst; Note($"quest {nowQ}"); }
+        if (Clock.Tick(RunSeconds, FightSeconds, Fights, Deaths, CardWords, Cards) is { } spent) Note(spent);
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
@@ -211,6 +216,8 @@ public sealed partial class FightBot
             _walker?.Release(); _rejoin = true;   // the walk lets go of the buttons before the fight takes them
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
             if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"teaching before fight {Fights}: stage {Remiris.Story.KitTeaching.Stage} ({Remiris.Story.KitTeaching.StageNames[Remiris.Story.KitTeaching.Stage]}), fight cards shown={Remiris.Story.CombatPrompts.Shown}, last={Remiris.Story.CombatPrompts.LastId}, kept back so far={Remiris.Story.KitTeaching.Held} ({Remiris.Story.KitTeaching.LastHeld}) clock={Remiris.Story.KitTeaching.Clock:0}s seen={string.Join(",", Remiris.Core.StoryFlags.All.Where(f => f.StartsWith("prompt.")).Select(f => f[7..]))}"); Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
+            // 12/31: fights that run into each other are one to the count; say when the next one takes over (the Second Cascade was hidden inside a road fight)
+            if (c.Fighting && c.FightObjective != _fightNamed) { _fightNamed = c.FightObjective; if (_fightT > 0f) Note($"  still fighting, now: {_fightNamed}"); }
             _fightT += dt; FightSeconds += dt;
             if (UntilFlag.Length > 0 && DuelSaved.Length == 0 && _fightT > 2f && !Remiris.Systems.QuestCampaign.Current.StartsWith("q_lab_") && foes.Select(Named).FirstOrDefault(n => n != null) is { } duel)
             {   // save mid-duel, then load it: the save is the moment before the fight, and the duel comes round again
@@ -548,6 +555,7 @@ public sealed partial class FightBot
     {
         Done = true; ReleaseAll();
         if (Walks) SliceReport();
+        else foreach (var l in Clock.Lines) Note(l);
         Note($"done ({why}): {Summary}");
         if (ReportPath.Length > 0)
         {
@@ -556,7 +564,7 @@ public sealed partial class FightBot
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
                 ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
-                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+                ["chapters"] = new Godot.Collections.Array(Clock.Lines.Select(l => (Variant)l).ToArray()), ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
             f?.StoreString(Json.Stringify(report, "  "));

@@ -1394,6 +1394,7 @@ public static class Constants
     public const float WorldStreetDistrictKeep = 85f;   // PROTOTYPE m: a high street stops this far short of its district's centre (its own houses start there)
     public const float WorldRoofProbe = 40f;            // PROTOTYPE m: a street spot is open only if nothing stands over it up to this height
     public const float WorldFightRing = 11f;            // PROTOTYPE m: a story fight in the streets needs open ground this far round its centre (the spawn ring)
+    public const float FoeRingNear = 8f;                // PROTOTYPE m: the nearest a held-ground fight's foes may come in to the player
     public const float WorldFightSearch = 40f;          // PROTOTYPE m: how far from the player a street fight's centre may move to find open ground
     public const float SliceBotTimeLimit = 3600f;       // PROTOTYPE game seconds: the slice bot gives up after this
     // 12/29 slice: break-ins (Levels/BreakIn.cs)
