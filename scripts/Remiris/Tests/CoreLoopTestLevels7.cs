@@ -1033,7 +1033,7 @@ public partial class CoreLoopTest
         var flags0 = StoryFlags.All.ToList(); var hour0 = TalkSpots.Hour;
         var errs = TalkSpots.Validate();
         var all = TalkSpots.Entries();
-        bool data = all.Count == 229 && all.Select(e => e.Group).Distinct().Count() == 83 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
+        bool data = all.Count == 230 && all.Select(e => e.Group).Distinct().Count() == 83 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
         // a talk is ready once its own need holds, at its time of day, until played
         var work = all.First(e => e.Talk == "qd_sq_lumen_hours_work"); var turn = all.First(e => e.Talk == "qd_sq_lumen_hours_turn");
         StoryFlags.Clear("sq.lumen_hours.on"); StoryFlags.Clear("scene." + work.Talk);
