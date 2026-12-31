@@ -86,6 +86,16 @@ public partial class BossMoves
         return broken;
     }
 
+    /// <summary>12/31: seconds an archon still reels from a broken ward. The boss file always asked for it (staggerSeconds), but the moves ran on
+    /// through it, so a clean parry bought nothing. Archons only: the Keepers were tuned without it.</summary>
+    public float ReelLeft { get; private set; }
+    void WardReel()
+    {
+        if (Data.Kind != "archon" || Data.StaggerSeconds <= 0f) return;
+        if (Now is Step.Windup or Step.Active) { Interrupts++; LastTell = "staggered out of " + Current?.Name; }
+        Now = Step.Idle; Current = null; Body.Freeze_(false); ReelLeft = Data.StaggerSeconds;
+    }
+
     void ActiveTick(float d)
     {
         if (Current != null && Current.Kind is "seal" or "well") PullTick(d);
@@ -93,7 +103,7 @@ public partial class BossMoves
         if (Current?.Kind is not ("rush" or "gap_close" or "stampede") || Current.Active <= 0f) return;
         float k = Mathf.Clamp(1f - (_t - d) / Current.Active, 0f, 1f);
         var at = _rushFrom.Lerp(_rushTo, k);
-        Body.GlobalPosition = new Vector3(at.X, Body.GlobalPosition.Y, at.Z);
+        Body.GlobalPosition = new Vector3(at.X, Body.GlobalPosition.Y, at.Z); Body.RushCalm = Constants.RushCalmSeconds;
         if (Current.Kind == "rush" && Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Thermal, 1f, 0.8f, Body);
         if (Current.Kind == "stampede" && Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Electrostatic, 1f, 1.2f, Body);   // the Thunderhoof leaves charged ground
     }
@@ -191,6 +201,7 @@ public partial class BossMoves
                 float along = rel.Dot(dir), off = (rel - dir * along).Length();
                 bool onLine = along >= -0.5f && along <= len + 0.5f && off <= Constants.BossRushWidth;
                 if (onLine && !_p.Invulnerable) RushHits++;
+                if (onLine && Current.Kind == "gap_close") _rushTo = me + dir * Mathf.Clamp(along - Constants.GapCloseShort - Body.Def.Radius, 0f, len);   // a step and a thrust stops at a blade's length
                 return !onLine;
             }
         }

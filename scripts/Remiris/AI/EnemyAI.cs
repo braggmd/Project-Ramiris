@@ -1223,10 +1223,17 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         return space.IntersectRay(_feel).Count == 0 ? dv : Vector3.Zero;
     }
 
+    /// <summary>Seconds left in which nothing may throw this body along the ground (a boss's rush and the moment after it).</summary>
+    public float RushCalm;
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)
     {
         var v = state.LinearVelocity;
         var h = new Vector3(v.X, 0, v.Z);
+        if (RushCalm > 0f)
+        {   // 12/31: a boss's rush sets its place by hand, so it can end up inside the player, and the engine parted the two at 35 m/s (Cassius went 50 m down the ramp)
+            RushCalm -= state.Step;
+            h = h.LimitLength(Constants.RushCalmSpeed); v = new Vector3(h.X, v.Y, h.Z); state.LinearVelocity = v; _lastSet = h;
+        }
         var delta = h - _lastSet;
         if (State != AiState.Dead && delta.Length() > 3.5f && (h.Length() > _lastSet.Length() + 1f || h.Dot(_lastSet) < 0f))
             React("shoved", 0.6f);

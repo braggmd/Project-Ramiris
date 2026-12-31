@@ -1524,8 +1524,10 @@ public static class Constants
     public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
     public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
     public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
-    public const int CassiusEscortsFirst = 3;       // PROTOTYPE: who stands with him on the first try; one fewer after each defeat, never under one
-    public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 60;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
+    public const float RushCalmSeconds = 0.5f, RushCalmSpeed = 4f, GapCloseShort = 0.9f;   // PROTOTYPE: after a boss's rush nothing throws it faster than this for this long (s, m/s); a gap closer stops this far off the player (m, on top of its own size)
+    public const int CassiusEscortsFirst = 2;       // PROTOTYPE: who stands with him on the first try (the adept and a cultist); one fewer after a defeat, never under one
+    public const float CassiusHurtKept = 0.75f; public const int CassiusHurtMost = 70;   // PROTOTYPE: the share of a lost try's damage he still carries on the next, and the most he can carry (percent)
+    public const float CassiusHurtSoft = 0.6f;       // PROTOTYPE: how much lighter his blows land for the hurt he carried in (x the share: 0.7 open takes 0.42 off)
     public const float OtStepHealth = 1.15f, OtStepBlow = 1.1f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
     public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
     public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from

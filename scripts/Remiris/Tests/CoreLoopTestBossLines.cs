@@ -55,6 +55,16 @@ public partial class CoreLoopTest
         var r2 = BossRunner.Attach(cb2, BossData.Load("archon_cassius", errs), P, _ => true);
         for (int i = 0; i < 10 && CombatBarks.LastEvent != "retry"; i++) await Frame();
         bool retry = r2.Tries == 2 && CombatBarks.LastEvent == "retry";
+        // 12/31: his step and thrust ends a blade's length off, and nothing flings him away; a broken ward leaves him reeling
+        cb2.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0.1f, -5f); await Frames(3);
+        r2.Moves.DebugStart("thrust_step"); float fast = 0f;
+        for (int i = 0; i < 200 && r2.Moves.Now != BossMoves.Step.Recover; i++) await Frame();
+        for (int i = 0; i < 40; i++) { await Frame(); fast = Mathf.Max(fast, (cb2.LinearVelocity with { Y = 0f }).Length()); }
+        float apart = (cb2.GlobalPosition - P.GlobalPosition).Slide(Vector3.Up).Length();
+        Check(apart > 0.8f && apart < 5f && fast < 9f, "bosslines Cassius's thrust stops in front of the player, and he is still there afterwards", $"apart={apart:0.0} fastest={fast:0.0}", "bosslines");
+        r2.Moves.DebugStart("first_war_blade"); bool wardUp = r2.Ward is { Up: true }; r2.Ward?.Break("test"); await Frames(3);
+        bool reels = r2.Moves.ReelLeft > r2.Data.StaggerSeconds - 0.5f && r2.Moves.Now == BossMoves.Step.Idle; int begun = r2.Moves.Started; await Frames(150);
+        Check(wardUp && reels && r2.Moves.Started == begun, "bosslines Cassius reels when his ward breaks, and starts nothing until it is over", $"ward={wardUp} reels={reels} left={r2.Moves.ReelLeft:0.0} started={r2.Moves.Started - begun}", "bosslines");
         cb2.QueueFree();
         await Frames(3);
         Check(choice && plainNext && retry, "bosslines Cassius opens with the line for a spared priest (once a fight); the second try opens with retry",
