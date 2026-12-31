@@ -1176,6 +1176,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             var ex = new Godot.Collections.Array<Rid> { GetRid() };
             if (tbody != null) ex.Add(tbody.GetRid());
+            foreach (var other in GetCollisionExceptions()) ex.Add(other.GetRid());   // 12/31: what it can't bump into is no wall to go round (the fifth cart's own men)
             _feel ??= new PhysicsRayQueryParameters3D();
             _feel.Exclude = ex; _feelFor = tbody;
         }
