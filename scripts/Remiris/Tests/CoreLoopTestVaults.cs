@@ -119,9 +119,10 @@ public partial class CoreLoopTest
             r = await Up(true); v = r[VaultStair.Kind.Mire]; r.Turn(v);
             foreach (var s in r.Carved.ToList()) await Stand(r, s.At, (int)(Constants.MireRead * 60f) + 20);
             bool byFoot = v.Read;
+            bool clear = r.Carved.All(c => VaultStair.Rocks.All(k => (c.At - v.Centre - k.At).Slide(Vector3.Up).Length() > k.R + 1.7f + 1.15f));   // a stone half under a rock's dry skirt could be stood on and never read
             foreach (var k in new[] { VaultStair.Kind.Veil, VaultStair.Kind.Sunscar }) r.Known(k);
             await Stand(r, VaultStair.StairAt, 4);
-            Check(byFoot && r.Gone && !r.Live, "vaults mire: standing on each stone reads it, and with every line read the stair leads out", $"byFoot={byFoot} gone={r.Gone}", tag);
+            Check(byFoot && clear && r.Gone && !r.Live, "vaults mire: standing on each stone reads it, and with every line read the stair leads out", $"byFoot={byFoot} clear={clear} gone={r.Gone}", tag);
             await Gone(r);
         }
         // ---- a player's body fits through every door, and the way between two vaults leads through the hall

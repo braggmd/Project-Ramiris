@@ -290,7 +290,7 @@ public partial class VaultStair
             var cone = new CylinderMesh { TopRadius = r, BottomRadius = r + 1.7f, Height = 0.6f, RadialSegments = 14 };
             rock.AddChild(new CollisionShape3D { Shape = cone.CreateConvexShape(), Position = Vector3.Up * 0.3f }); Dress(rock, cone, Vector3.Up * 0.3f, a);
         }
-        foreach (float deg in new[] { 20f, 90f, 160f, 235f })
+        foreach (float deg in new[] { 20f, 90f, 160f, 255f })
         {
             var s = new Stone { At = v.Centre + Ring(deg, 6.6f), Mat = Glow(new Color("#1E6A5C"), 0.7f) }; Carved.Add(s);
             Dress(this, new CylinderMesh { TopRadius = 1.15f, BottomRadius = 1.15f, Height = 0.04f, RadialSegments = 8 }, s.At + Vector3.Up * 0.03f, s.Mat);
