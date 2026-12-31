@@ -6,6 +6,7 @@ using Remiris.Core;
 using Remiris.Debugging;
 using Remiris.Levels;
 using Remiris.Shared;
+using ItemDatabase = Remiris.Items.ItemDatabase;
 using Remiris.Story;
 using Remiris.World;
 
@@ -104,6 +105,9 @@ public partial class CoreLoopTest
     {
         string Arg(string k) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(k + "="))?[(k.Length + 1)..];
         var ways = (Arg("--ways") ?? "loop,climb,far").Split(','); var hands = Arg("--hands")?.Split(','); bool trace = OS.GetCmdlineUserArgs().Contains("--way-trace"); float skill = Arg("--way-skill") is { } sk ? sk.ToFloat() : 0.6f;
+        // whatever an earlier round left in hand, in the magazine or in the settings: the walker starts with a blade in each hand (an empty left hand casts instead of swinging)
+        ReleaseAll(); DebugSettings.Reset(); GameSettings.ResetDefaults(); if (P.Inventory.Items.All(i => i.Item.Def.Id != ItemDatabase.GuardBlade)) P.Inventory.TryAdd(ItemDatabase.Create(ItemDatabase.GuardBlade)); EquipBladeRight(); var leftWas = P.Inventory.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id ?? "nothing"; if (P.Inventory.Items.All(i => i.Item.Def.Id != ItemDatabase.StreetCleaver)) P.Inventory.TryAdd(ItemDatabase.Create(ItemDatabase.StreetCleaver)); EquipHand(ItemDatabase.StreetCleaver, true); P.Energy.DebugRefill(); P.Stamina.Refill(); await Frames(4);
+        GD.Print($"[way] sets out with R={P.Inventory.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} L={P.Inventory.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} (was {leftWas}) weapon={P.Combat?.WeaponName} energy={P.Energy.Energy:0}");
         StoryFlags.Set("power.thrum"); var res = new List<string>(); bool all = true, back = false; float wasSkill = FightBot.Skill; FightBot.Skill = skill;
         float from = Arg("--way-from")?.ToFloat() ?? 0f; foreach (var way in ways) foreach (var hand in hands ?? (way == "far" ? new[] { "loud" } : new[] { "quiet" }))
         {
