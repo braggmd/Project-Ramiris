@@ -640,7 +640,7 @@ public partial class BodyMerge : Node
             var n = a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Normal].AsVector3Array();
             var uv = a[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.TexUV].AsVector2Array();
             var c = a[(int)Mesh.ArrayType.Color].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Color].AsColorArray();
-            var ix = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array();
+            var ix = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array(); System.GC.KeepAlive(a);
             int at = _v.Count;
             var nb = rest.Basis.Inverse().Transposed();
             if (uv != null && !_hasUv) { _hasUv = true; for (int i = 0; i < at; i++) _uv.Add(Vector2.Zero); }
