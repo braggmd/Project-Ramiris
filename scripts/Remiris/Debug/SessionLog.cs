@@ -415,7 +415,14 @@ public static class SessionLog
         return $"{n("year"):0000}{n("month"):00}{n("day"):00}_{n("hour"):00}{n("minute"):00}{n("second"):00}";
     }
 
+    /// <summary>The commit this is. An exported game (or a copy) has no .git beside it and goes by the stamp of its build.</summary>
     static string Git(string part)
+    {
+        var got = FromCheckout(part);
+        return part == "sha" && got == "unknown" ? Remiris.Core.BuildStampGenerated.Sha : got;
+    }
+
+    static string FromCheckout(string part)
     {
         try
         {
