@@ -44,6 +44,7 @@ public partial class CoreLoopTest
         var room = Remiris.Debugging.TestRoom.Live;
         bool roomWas = room != null && IsInstanceValid(room) && room.IsPhysicsProcessing();
         if (roomWas) room.SetPhysicsProcess(false);
+        bool bakeWas = AiNav.BakeNow; AiNav.BakeNow = true;
         try
         {
             foreach (var id in OpeningFights)
@@ -54,7 +55,7 @@ public partial class CoreLoopTest
         }
         finally
         {
-            FrameCost.On = onWas;
+            FrameCost.On = onWas; AiNav.BakeNow = bakeWas;
             if (roomWas && IsInstanceValid(room)) room.SetPhysicsProcess(true);
             P.Health.GodMode = godWas; P.DebugIFrames(0f); StealthWorld.Reset();
             P.Health.SetCurrent(P.Health.MaxHealth);
@@ -134,7 +135,7 @@ public partial class CoreLoopTest
                 if (was != e.State && e.State is AiState.Approach or AiState.Windup && Factions.Minded(e) && e.TakesTurns) { var k = $"{was}>{e.State}"; r.Routes[k] = r.Routes.GetValueOrDefault(k) + 1; }
                 if (e.State == AiState.Search && was is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Recover)
                 { if (e.Sense.Blocked == "range") { r.LostRange++; continue; }   // r11e: past its sight range (a Warden's is 14 m) is by design
-                  // 12/31: how a foe walks here depends on when its map finishes baking, off the main thread, so on a busy machine a Warden
+                  // 12/31: how a foe walks here depends on when its map finishes baking, off the main thread, so in play a Warden
                   // sometimes backs off behind a building of the world level. That is a lost sight line, never a player in the open.
                   if (e.Sense.Blocked == "wall" && WalledOff(e)) { r.LostWall++; continue; }
                   if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} by {e.Sense.BlockedBy} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
@@ -167,7 +168,9 @@ public partial class CoreLoopTest
             // (a Warden on Defense holds its ground 10 m off and waits for you to come to it)
             bool inReach = hooked.Any(e => IsInstanceValid(e) && !e.Health.IsDead && e.GlobalPosition.DistanceTo(P.GlobalPosition) < 3.2f);
             noReach = inReach ? 0f : noReach + Dt;
-            if (noReach > 2f && hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead && !e.IsQueuedForDeletion() && !e.FleeingNow).OrderBy(e => e.GlobalPosition.DistanceSquaredTo(P.GlobalPosition)).FirstOrDefault() is { } goal)
+            // 12/31: and goes at once to whoever has turned on what the fight protects (enc_1_11's cart), as the bar over it asks
+            bool raid = hooked.Any(e => IsInstanceValid(e) && !e.Health.IsDead && e.Errand != null);
+            if ((noReach > 2f || raid) && hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead && !e.IsQueuedForDeletion() && !e.FleeingNow).OrderBy(e => e.Errand != null ? 0 : 1).ThenBy(e => e.GlobalPosition.DistanceSquaredTo(P.GlobalPosition)).FirstOrDefault() is { } goal)
             {
                 var step = Flat(goal.GlobalPosition - P.GlobalPosition);
                 if (step.Length() > 2.5f) { P.Movement.Teleport(P.GlobalPosition + step.Normalized() * 4f * Dt, Mathf.Atan2(-step.X, -step.Z), cause: "openai walk"); r.Walked += 4f * Dt; }

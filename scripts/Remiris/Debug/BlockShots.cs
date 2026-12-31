@@ -69,7 +69,7 @@ public sealed class BlockShots
             }
             else if (_now.id.StartsWith("home_") || _now.id.StartsWith("door_"))
             {   // 12/31: home_<person> stands inside that person's house, door_<person> before its open door
-                string w = _now.id[5..]; var b = kit.CityBlocks.First(x => x.Data.People.Any(q => q.Id == w)); at = b;
+                if (_now.id.StartsWith("home_")) { CityClock.SkipTo(20f); SkyDriver.Instance?.Apply(1f); } string w = _now.id[5..]; var b = kit.CityBlocks.First(x => x.Data.People.Any(q => q.Id == w)); at = b;
                 if (!CityWorks.Homed(b.Data.Id, w)) { RegionKit.Demo(b.Data, b.Data.Plots.Count); for (int i = 0; i < 40; i++) b.Tick(0.1f, b.GlobalPosition); }
                 var h = b.Plots.First(q => q.Who == w).Home; Vector3 G(float x, float y, float z) => b.ToLocal(h.Frame.ToGlobal(new Vector3(x, y, z)));
                 (eye, look) = _now.id.StartsWith("home_") ? (G(3.9f, 2.15f, 3.7f), G(-2.2f, 0.75f, -1.9f)) : (G(1.6f, 1.9f, 9f), G(-0.3f, 1.5f, 2f));

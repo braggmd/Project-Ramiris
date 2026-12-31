@@ -61,6 +61,8 @@ public static class AiNav
     // ------------------------------------------------------------------ meshes round fights in real levels
     public static float FightHalf = 40f;
     public static int Bakes { get; private set; }
+    /// <summary>Tests only (12/31): bake on the spot, so when foes get their map does not hang on how busy the machine is.</summary>
+    public static bool BakeNow;
     public static int MaxSquares = 24;   // per level: the oldest square's mesh is dropped past this (memory)
     sealed class Square { public Aabb Box; public NavigationRegion3D Region; public bool Dropped; }
     sealed class LevelNav { public NavigationMeshSourceGeometryData3D Src; public readonly List<Square> Done = new(); public int Pending; }
@@ -94,14 +96,16 @@ public static class AiNav
         }
         var mesh = NewMesh(); mesh.FilterBakingAabb = box;
         ulong lvId = level.GetInstanceId();
-        NavigationServer3D.BakeFromSourceGeometryDataAsync(mesh, ln.Src, Callable.From(() =>
+        void Baked()
         {
             ln.Pending--;
             if (sq.Dropped || GodotObject.InstanceFromId(lvId) is not Node3D lv || !GodotObject.IsInstanceValid(lv)) return;
             sq.Region = new NavigationRegion3D { Name = "AiNavFight", NavigationMesh = mesh };
             lv.CallDeferred(Node.MethodName.AddChild, sq.Region);
             Bakes++;
-        }));
+        }
+        if (BakeNow) { NavigationServer3D.BakeFromSourceGeometryData(mesh, ln.Src); Baked(); }
+        else NavigationServer3D.BakeFromSourceGeometryDataAsync(mesh, ln.Src, Callable.From(Baked));
         return true;
     }
 
