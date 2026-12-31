@@ -37,7 +37,8 @@ public partial class Campaign : Node3D
     /// <summary>--road=LAB: play that labyrinth's road fight first (a tool for pictures and tuning).</summary>
     public static string PendingRoad = "";
     public string Chapter { get; private set; } = "";
-    public string Objective { get; private set; } = "";
+    string _objective = "";
+    public string Objective { get => _objective; private set { _objective = value; Remiris.Debug.PromptTrail.Goal(value); } }
     public string Ending { get; private set; } = "";
     public bool Finished { get; private set; }
     public int Deaths { get; private set; }
@@ -471,7 +472,7 @@ public partial class Campaign : Node3D
             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
             foreach (var (ch, st) in QuestActStart) if (st.Route == route && st.Quest == quest) StoryFlags.Set(FlagChapter + ch);   // the chapter this quest begins
-            Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
+            if (!(quest.StartsWith("q_main_sc_p_") && FestivalLevel?.Course is { Done: false })) Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
             TitleChapter();
             _questsThisRun.Add(quest);
@@ -743,6 +744,7 @@ public partial class Campaign : Node3D
             course.Step(at, 0.5f, false);
             course.Step(at, 0.5f, false);
         }
+        Objective = course.GoalNow;
         await Frame();
         return FestivalLevel != null;
     }
@@ -795,7 +797,9 @@ public partial class Campaign : Node3D
     async Task EnterSliceRooms(int g, string quest)
     {
         if (!QuestRooms || SliceLevel != null || !SliceRoomQuests.Contains(quest)) return;
-        _sliceHome = _kid.GlobalPosition;
+        // 12/31: straight from the Festival the player still stands at the end of that course, up in its pocket: home is the plaza then
+        // (it used to be kept as home, and after the Pyre the player was put back into thin air)
+        _sliceHome = Mathf.Abs(_kid.GlobalPosition.Y - Center.Y) > 200f || Flat(_kid.GlobalPosition - Center) > 2500f ? Center + Vector3.Up * 0.05f : _kid.GlobalPosition;
         await CoverForBuild(g, "rooms");
         if (!Alive(g) || SliceLevel != null) { Remiris.UI.LoadVeil.LiftWhenSettled("rooms"); return; }
         SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + WorldHome.Lift + new Vector3(0f, 60f, -3000f), _kid, false);
@@ -824,6 +828,8 @@ public partial class Campaign : Node3D
         if (Alive(g)) { _kid.GlobalPosition = _sliceHome; _kid.Velocity = Vector3.Zero; }
         await Frame();
     }
+    /// <summary>Where the player is put down after the slice rooms (tests).</summary>
+    public Vector3 SliceHome => _sliceHome;
 
     /// <summary>Ch1-2 slice pass (12/13): the first time the story crosses into a chapter, its name comes up as a line
     /// ("Chapter 2: The Writ"), once per playthrough. Before (the Festival and the years) gets no line.</summary>

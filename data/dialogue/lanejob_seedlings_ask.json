@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_seedlings_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Emmet Rill",
+   "line": "There's people on the street again, so there's going to be people on the square, and those beds have been bare for a year. I've forty seedlings in wet paper.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Emmet Rill",
+   "line": "Tibb's got the key to the water. We don't speak, on account of the cat. But he'll plant them if they turn up at his door, and they can't be out of the ground for long.",
+   "options": [
+    {
+     "text": "Give me the basket.",
+     "goto": "y",
+     "set": [
+      "lanes.job.seedlings.yes"
+     ]
+    },
+    {
+     "text": "You could just talk to him, Emmet.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Emmet Rill",
+   "line": "Straight there. And keep the paper damp side in."
+  },
+  {
+   "id": "z",
+   "who": "Emmet Rill",
+   "line": "I'd sooner talk to the seedlings."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_fresh_paint_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Jorun Tace",
+   "line": "Every house on the close has people in it now. Pots and blankets. Somebody's silver spoon. You know who hears about that before the watch does?",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Jorun Tace",
+   "line": "They came by at noon with bars under their coats and read the locks. They'll start with mine, because I'm the one who makes them. If they get through my door, they'll have the pattern for every door on the street.",
+   "options": [
+    {
+     "text": "They won't get to the door.",
+     "goto": "y",
+     "set": [
+      "lanes.job.fresh_paint.yes"
+     ]
+    },
+    {
+     "text": "That's a job for the watch.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Jorun Tace",
+   "line": "They'll come down the lane like men with somewhere to be. That's how you'll know."
+  },
+  {
+   "id": "z",
+   "who": "Jorun Tace",
+   "line": "The watch is two men and a lantern. But I'll tell them you said so."
+  }
+ ]
+}

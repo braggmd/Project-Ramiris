@@ -286,6 +286,7 @@ public partial class CoreLoopTest
                 ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} vitals={Remiris.UI.RemirisHud.HideVitals} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
                 needleGone = P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0;
             }
+            if (c4.FestivalLevel?.Course is { Spare: "" } fest && IsInstanceValid(fest) && fest.Beats.Any(b => b.Reached && b.Data.Id == "the_spare")) fest.Choose("lift");   // 12/31: what is done on the street is the answer; a skip alone walks past
             if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
             else if (i % 20 == 19) c4.DebugComplete();
             await Frames(1);
@@ -314,6 +315,7 @@ public partial class CoreLoopTest
         Check(c4.QuestRunDone && childAtStart && ownWords && inOrder && talked && pyreWon && grown && honest,
             "campaign (option) run from quest files: the goal line is the player's own journal goal with no stamina row and no power named before one is held; the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
             $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed}+{Campaign.FestivalTalksDropped} dropped (walked {c4.QuestTalksWalked}, marked {c4.QuestSpotsMarked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+        Check(Mathf.Abs(c4.SliceHome.Y) < 200f && (c4.SliceHome with { Y = 0f }).Length() < 200f, "campaign: from the Festival straight into the shelter, home is still the plaza (the Pyre's way out leads there, not into thin air)", $"home={c4.SliceHome.Snapped(1f)}", "campaign");
         string road = Remiris.Systems.HeartBands.Picked("major.01");
         bool fed = road == "good" && Remiris.Systems.Items.Has("linen_wrap") && Remiris.Systems.Items.Has("thermal_shard_chip")
             && StoryFeeds.Paid.Contains("spare_help") && StoryFeeds.Paid.Contains("pyre_shard") && !StoryFeeds.Paid.Contains("satchel")

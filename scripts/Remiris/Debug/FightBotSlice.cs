@@ -30,7 +30,7 @@ public sealed partial class FightBot
     public float WalkSeconds, WalkMetres;
     bool _rejoin;
     StepWalker _walker; BreakIn _walkIn, _gaveUp; int _walkDeaths = -1;
-    Vector3 _walkTo; List<Vector3> _path; int _pathAt; int _walkPlans; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
+    bool _cartTick; Vector3 _walkTo; List<Vector3> _path; int _pathAt; int _walkPlans; float _walkBest = 1e9f, _walkStuck; Vector3 _walkLast;
     static BreakIn Now => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) ? c.CurrentBreakIn : null;
 
     /// <summary>Someone in a break-in who is not after the player: a quiet player walks past.</summary>
@@ -104,6 +104,11 @@ public sealed partial class FightBot
         if (c.Hall is { } hall && GodotObject.IsInstanceValid(hall) && c.MarkAt is { } spot) { _path = null; WalkSeconds += dt; Steer(p, spot, 0.3f, dt, false); return true; }   // the oath's hall: straight up it, and out again
         if (DuelWalk(c, p, dt)) return true;
         if ((small != null ? small.W(WayFor(small).Walk[0].At) : Now is { Live: true } far ? far.W(WayFor(far).Walk[0].At) : c.MarkAt) is not { } mark || c.Fighting || !WorldHome.Open || WorldHome.Away) { _path = null; return false; }
+        if (c.CartNow is { } cart && GodotObject.IsInstanceValid(cart) && (mark - p.GlobalPosition).Length() > (cart.GlobalPosition - p.GlobalPosition).Length() + 60f)
+        {   // 12/31: a carter waits on the plaza for the far places: take the ride
+            mark = cart.GlobalPosition;
+            if ((mark - p.GlobalPosition).Slide(Vector3.Up).Length() < 2.4f) { ReleaseAll(); if ((_cartTick = !_cartTick)) Input.ActionPress(InputActions.Use); else Input.ActionRelease(InputActions.Use); return true; }
+        }
         if (_path == null || _walkTo.DistanceTo(mark) > 1f) { _walkPlans = 0; _walkTo = mark; _path = WayOut(p.GlobalPosition, mark); _pathAt = 0; _walkBest = 1e9f; _walkStuck = 0f; Note($"walking {(mark - p.GlobalPosition).Length():0} m to '{c.Objective}' by {_path.Count} points"); }
         WalkSeconds += dt;
         WalkMetres += Mathf.Min(1f, (p.GlobalPosition - _walkLast).Slide(Vector3.Up).Length()); _walkLast = p.GlobalPosition;

@@ -12,7 +12,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>[DRAFT - Claude] 12/31. The nine small jobs that start at the lane houses' doors, one at a time, kept in the save:
+/// <summary>[DRAFT - Claude] 12/31. The small jobs that start at the lane houses' doors, nine from the first day and five more as their districts fill (Stage), one at a time, kept in the save:
 ///   carry: bring a thing to another door. Soup goes cold on a clock; a jar breaks on a blow, a dodge or a hard landing.
 ///   search: a cat that bolts from anyone upright, or an earring that catches the light.
 ///   guard: something comes down the lane to a door. It keeps to its way there, so it can be met from behind.
@@ -24,6 +24,7 @@ public partial class SideStreets
     public sealed record LaneJob(string Id, string Kind, string Rule, string Giver, string To, int Marks, int Pay, float Seconds, string Thing, string Name, string Tell, string Back, string Fail, string Again, bool Shy, bool Sneak, bool Night, string[] Foes)
     {
         public string Ask => $"lanejob_{Id}_ask"; public string End => $"lanejob_{Id}_end"; public string Key => "lanes.job." + Id;
+        public int Stage { get; init; }
         public JobPlace[] Places { get; init; } = Array.Empty<JobPlace>(); public JobStop[] Stops { get; init; } = Array.Empty<JobStop>();
     }
     /// <summary>Somewhere a thing can be left: a yard (its number) or a small square, and what is said if the thing isn't from there.</summary>
@@ -35,7 +36,7 @@ public partial class SideStreets
     static void SetState(LaneJob j, int s) => WorldState.Set(j.Key, s);
     /// <summary>The job under way, or null.</summary>
     public static LaneJob Errand { get { LoadHomes(); return Jobs.FirstOrDefault(j => StateOf(j) is Asked or Got); } }
-    public static LaneJob OfferOf(Resident r) => Jobs.FirstOrDefault(j => j.Giver == r.Def.Id && StateOf(j) == 0);
+    public static LaneJob OfferOf(Resident r) => Jobs.FirstOrDefault(j => j.Giver == r.Def.Id && StateOf(j) == 0 && j.Stage <= ReachedStage(r.House.District));
     static string NameOf(string id) => HomeDefs.FirstOrDefault(h => h.Id == id)?.Name.Split(' ')[0] ?? "";
 
     string _talkId = "", _carried = ""; LaneJob _talkJob;

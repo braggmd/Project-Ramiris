@@ -42,13 +42,34 @@ public static partial class BlockLook
         {
             case "pot": m.Drum(0.15f, 0.18f, 0.2f, Vector3.Zero, Iron, Pat.Metal, 10); m.Drum(0.19f, 0.17f, 0.03f, new(0f, 0.2f, 0f), Iron.Lightened(0.1f), Pat.Metal, 10); m.Ball(new(0.03f, 0.03f, 0.03f), new(0f, 0.25f, 0f), C("#C39A4A"), Pat.Metal, sides: 6, rings: 4); break;
             case "jar": m.Drum(0.08f, 0.15f, 0.18f, Vector3.Zero, C("#2F6F7A"), Pat.Glass, 11); m.Drum(0.15f, 0.06f, 0.14f, new(0f, 0.18f, 0f), C("#2F6F7A").Lightened(0.08f), Pat.Glass, 11); m.Drum(0.06f, 0.085f, 0.06f, new(0f, 0.32f, 0f), C("#C9A25A"), Pat.Plaster, 11); break;
+            case "bucket": m.Drum(0.13f, 0.17f, 0.28f, Vector3.Zero, C("#7A5E3C"), Pat.Planks, 10); foreach (float y in new[] { 0.05f, 0.21f }) m.Drum(0.165f, 0.17f, 0.03f, new(0f, y, 0f), Iron, Pat.Metal, 10); m.Drum(0.15f, 0.15f, 0.01f, new(0f, 0.275f, 0f), C("#3E5A63"), Pat.Glass, 10); m.Limb(new Vector3[] { new(-0.16f, 0.27f, 0f), new(0f, 0.42f, 0f), new(0.16f, 0.27f, 0f) }, 0.012f, 0.012f, Iron, Pat.Metal, 4); break;
+            case "basket": m.Drum(0.13f, 0.19f, 0.18f, Vector3.Zero, C("#9A7646"), Pat.Thatch, 10); m.Limb(new Vector3[] { new(-0.18f, 0.17f, 0f), new(0f, 0.4f, 0f), new(0.18f, 0.17f, 0f) }, 0.016f, 0.016f, C("#7A5A32"), Pat.Thatch, 4); m.Round(new(0.13f, 0.08f, 0.12f), new(0f, 0.19f, 0f), C("#C9BC9C"), Pat.Thatch, 8, 5, 0.05f); break;
+            case "parcel": m.Drum(0.13f, 0.08f, 0.09f, Vector3.Zero, C("#8C5A3A"), Pat.Plain, 10); m.Drum(0.125f, 0.11f, 0.02f, new(0f, 0.085f, 0f), C("#D8B57A"), Pat.Plain, 10); break;
             case "cat":
                 var fur = C("#1D1B20"); m.Round(new(0.1f, 0.13f, 0.17f), new(0f, 0.2f, 0f), fur, Pat.Thatch, 8, 6, 0.04f); m.Ball(new(0.085f, 0.08f, 0.08f), new(0f, 0.36f, 0.16f), fur, Pat.Thatch, sides: 8, rings: 6);
                 foreach (float k in new[] { -1f, 1f }) { m.Drum(0.03f, 0.004f, 0.07f, new(k * 0.05f, 0.42f, 0.15f), fur, Pat.Thatch, 4); m.Lamp(new(0.018f, 0.018f, 0.01f), new(k * 0.035f, 0.375f, 0.235f), C("#C9D66A")); m.Drum(0.025f, 0.03f, 0.18f, new(k * 0.05f, 0f, 0.12f), k > 0f ? C("#E8E2D4") : fur, Pat.Thatch, 5); m.Drum(0.03f, 0.04f, 0.16f, new(k * 0.06f, 0f, -0.1f), fur, Pat.Thatch, 5); }
                 m.Limb(new Vector3[] { new(0f, 0.24f, -0.16f), new(0.03f, 0.4f, -0.26f), new(0f, 0.55f, -0.2f) }, 0.03f, 0.018f, fur, Pat.Thatch, 5); break;
+            case "pane": m.Box(new(0.62f, 0.78f, 0.02f), new(0f, 0.36f, 0f), C("#9FC4CC"), Pat.Glass); foreach (float k in new[] { -1f, 1f }) { m.Box(new(0.05f, 0.84f, 0.05f), new(k * 0.33f, 0.36f, 0f), C("#7A5636"), Pat.Planks); m.Box(new(0.7f, 0.05f, 0.05f), new(0f, 0.36f + k * 0.41f, 0f), C("#7A5636"), Pat.Planks); } break;
             case "box": var oak = C("#7A5636"); m.Box(new(0.42f, 0.2f, 0.28f), new(0f, 0.1f, 0f), oak, Pat.Planks); m.Box(new(0.44f, 0.03f, 0.3f), new(0f, 0.215f, 0f), oak.Darkened(0.2f), Pat.Planks); foreach (float k in new[] { -0.14f, 0.14f }) m.Box(new(0.035f, 0.21f, 0.29f), new(k, 0.105f, 0f), Iron, Pat.Metal); break;
             default: m.Lamp(new(0.07f, 0.07f, 0.07f), new(0f, 0.06f, 0f), C("#FFF6E4")); m.Drum(0.012f, 0.012f, 0.06f, new(0f, 0.09f, 0f), C("#D8B25A"), Pat.Metal, 4); break;
         }
+    }
+
+    /// <summary>12/31: planks nailed over the door of an empty house. The front of its wall is z 0.</summary>
+    public static void Nailed(Mason m)
+    {
+        var old = C("#7C6B55"); void Plank(float y, float turn, float len) => m.Frame(new Transform3D(new Basis(Vector3.Back, turn), new Vector3(0f, y, 0.2f)), () => { m.Box(new(len, 0.2f, 0.1f), Vector3.Zero, old.Darkened(m.R(0f, 0.18f)), Pat.Planks); foreach (float k in new[] { -1f, 1f }) m.Box(new(0.05f, 0.05f, 0.03f), new(k * (len * 0.5f - 0.12f), 0f, 0.06f), Iron, Pat.Metal); });
+        Plank(0.62f, 0.05f, 1.95f); Plank(1.3f, -0.42f, 2.2f); Plank(1.42f, 0.36f, 2.15f); Plank(2.05f, -0.04f, 1.9f);
+        m.Box(new(1.5f, 2.3f, 0.06f), new(0f, 1.15f, 0.1f), Char, Pat.Planks);
+    }
+
+    /// <summary>12/31: what a family carried home, set down beside its door: a rolled bed, boxes and a chair.</summary>
+    public static void Belongings(Mason m)
+    {
+        var oak = C("#7A5636"); m.Box(new(0.8f, 0.45f, 0.5f), new(0f, 0.225f, 0f), oak, Pat.Planks); m.Box(new(0.84f, 0.05f, 0.54f), new(0f, 0.47f, 0f), oak.Darkened(0.2f), Pat.Planks); m.Box(new(0.5f, 0.35f, 0.4f), new(0.72f, 0.175f, 0.08f), C("#93714A"), Pat.Planks);
+        m.Limb(new Vector3[] { new(-0.5f, 0.66f, 0f), new(0.5f, 0.66f, 0f) }, 0.17f, 0.17f, C("#B9A583"), Pat.Thatch, 9); foreach (float x in new[] { -0.28f, 0.28f }) m.Limb(new Vector3[] { new(x - 0.02f, 0.66f, 0f), new(x + 0.02f, 0.66f, 0f) }, 0.185f, 0.185f, C("#6B4B34"), Pat.Plain, 9);
+        m.Frame(new Transform3D(new Basis(Vector3.Up, 0.5f), new Vector3(1.35f, 0f, 0.15f)), () => { m.Box(new(0.42f, 0.05f, 0.42f), new(0f, 0.45f, 0f), oak, Pat.Planks); foreach (float x in new[] { -1f, 1f }) { m.Box(new(0.05f, 0.45f, 0.05f), new(x * 0.18f, 0.225f, 0.18f), oak, Pat.Planks); m.Box(new(0.05f, 0.95f, 0.05f), new(x * 0.18f, 0.475f, -0.18f), oak, Pat.Planks); } m.Box(new(0.4f, 0.12f, 0.04f), new(0f, 0.85f, -0.18f), oak.Lightened(0.05f), Pat.Planks); });
+        m.Frame(new Transform3D(Basis.Identity, new Vector3(0.72f, 0.35f, 0.08f)), () => LaneThing(m, "pot"));
     }
 
     /// <summary>A lamp hung out on an iron arm beside a door, for whoever is expected.</summary>

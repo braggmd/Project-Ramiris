@@ -259,6 +259,16 @@ public partial class BreakIn : Node3D
     public int Down { get; private set; }
     public bool Covered { get; private set; }
     public bool Reached { get; private set; }
+    /// <summary>12/31: the goal line for where the player is: the ways in while outside, the thing itself inside, then the way out.</summary>
+    public string GoalNow => Reached ? D.Leave ? D.Captive ? Remiris.Story.StoryDraft.JobOutWith : Remiris.Story.StoryDraft.JobOut : D.GoalText
+        : Inside || !Live ? D.GoalText : Remiris.Story.StoryDraft.WaysIn(D.Ways.Select(w => Remiris.Story.StoryDraft.WayIn(w.Id, SideOf(D, w))).ToList());
+    /// <summary>Where a way in is, as somebody in the street sees it (the street is on local -z, so local +x is on their left). One that is climbed counts from the foot of the climb.</summary>
+    public static string SideOf(Data d, Way w)
+    {
+        if (w.Via.Z > d.Half.Y - 0.6f) return Remiris.Story.StoryDraft.WayBack;
+        float x = w.Walk.FirstOrDefault(s => s.Act == "climb")?.At.X ?? w.Via.X;
+        return x > 0f ? Remiris.Story.StoryDraft.WayLeft : Remiris.Story.StoryDraft.WayRight;
+    }
     int _casts; float _castT;
     /// <summary>The player is casting, or has just cast: no passer-by does that.</summary>
     public bool Casting => P?.Caster is { } c && (_castT > 0f || c.ChargeFor(Remiris.Field.Hand.Left) > 0.05f || c.ChargeFor(Remiris.Field.Hand.Right) > 0.05f);

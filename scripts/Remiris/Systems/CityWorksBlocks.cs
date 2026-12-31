@@ -366,7 +366,7 @@ public static partial class CityWorks
         for (int n = before + 1; n <= now; n++) if (x.Changes.ContainsKey(n) && !StoryFlags.Has($"works.block.{b}.grown.{n}")) { StoryFlags.Set($"works.block.{b}.grown.{n}"); Tell(b, "grown", n.ToString()); }
         if (BlockFull(b) && !StoryFlags.Has($"works.block.{b}.full")) { StoryFlags.Set($"works.block.{b}.full"); Tell(b, "full", b); }
         for (int n = 1; n <= DistrictStage(x.District); n++)
-            if (!StoryFlags.Has($"works.district.{x.District}.{n}")) { StoryFlags.Set($"works.district.{x.District}.{n}"); DistrictGrew?.Invoke(x.District, n); }
+            if (!StoryFlags.Has($"works.district.{x.District}.{n}")) { StoryFlags.Set($"works.district.{x.District}.{n}"); WorldState.Set($"works.district.{x.District}.day{n}", Remiris.World.CityClock.Day); DistrictGrew?.Invoke(x.District, n); }
     }
 
     // ---------------------------------------------------------------- the Restoration, lodgers, the district

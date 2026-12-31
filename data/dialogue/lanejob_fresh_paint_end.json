@@ -1,0 +1,45 @@
+{
+ "id": "lanejob_fresh_paint_end",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Jorun Tace",
+   "line": "I heard one of them say it was a good lock. He was lying on his back at the time, but he said it.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Jorun Tace",
+   "line": "I've been up and down this street fitting bolts for a month. Tonight I'm going to tell people to leave them open for an hour and sit on their steps. I want to see it.",
+   "options": [
+    {
+     "text": "Change the pattern anyway.",
+     "goto": "a"
+    },
+    {
+     "text": "Would the watch have come?",
+     "goto": "b"
+    }
+   ]
+  },
+  {
+   "id": "a",
+   "who": "Jorun Tace",
+   "line": "Already done. I was doing it while you were busy.",
+   "next": "w"
+  },
+  {
+   "id": "b",
+   "who": "Jorun Tace",
+   "line": "By morning. With a book to write it in.",
+   "next": "w"
+  },
+  {
+   "id": "w",
+   "who": "Narration",
+   "line": "He tries the lock twice, and leaves the door open."
+  }
+ ]
+}

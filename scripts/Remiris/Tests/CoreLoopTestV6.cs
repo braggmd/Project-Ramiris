@@ -265,14 +265,17 @@ public partial class CoreLoopTest
         if (TagOn("charges")) await ChargeTests();   // 12/30: who and what a fight keeps whole (Story/Charges.cs)
         if (TagOn("jobs")) await JobsTests();   // 12/30: the jobs' rules and the street duels
         if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
-        if (TagOn("block")) await DistrictBlockTests();   // rebuilding districts 12/29: Tallow Lane in Warrenrow
+        if (TagOn("block")) { Levels.SideStreets.DayHeld = true; await DistrictBlockTests(); Levels.SideStreets.DayHeld = false; }   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
         if (TagOn("lanelife")) await LaneLifeTests();   // 12/31: who works, sells and needs a hand in the side streets
         if (TagOn("lanehomes")) await LaneHomeTests();   // 12/31: the lane houses that are lived in, and the jobs at their doors
+        if (TagOn("laneday")) await LaneDayTests();   // 12/31: the lane neighbours go down to their square and home again
+        if (TagOn("lanereturn")) await LaneReturnTests();   // 12/31: empty houses fill, prices ease and jobs open as a district is rebuilt
+        if (TagOn("blockday")) await BlockDayTests();   // 12/31: the lane neighbours go down to their square and home again
         if (TagOn("lanefights")) await LaneFightTests();   // 12/31: the bot in the three fights at the lane doors
         if (TagOn("evenings")) await EveningTests();   // 12/31: people on the benches of the small squares
         if (TagOn("lanenight")) await LaneNightTests();   // 12/31: lamps, doors and the watch in the lanes after dark
-        if (TagOn("homes")) await HomeTests();   // 12/31: the homes on the rebuilt blocks can be walked into
+        if (TagOn("homes")) { Levels.SideStreets.DayHeld = true; await HomeTests(); Levels.SideStreets.DayHeld = false; }   // 12/31: the homes on the rebuilt blocks can be walked into
         if (TagOn("deeds")) await DeedsTests();   // 12/30: what each district remembers of the player
         if (TagOn("nightwatch")) await NightWatchTests();   // 12/30: curfew, patrols, witnesses who run, the rail and the city's effects
         if (TagOn("posts")) await DistrictPostsTests();   // 12/30: rebuilt districts at work

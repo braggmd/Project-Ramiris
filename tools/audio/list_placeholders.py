@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""12/31, Claude: every sound in the game that still has to be replaced by a recording. All of them are made by code today.
+"""12/31, Claude: every sound in the game that still has to be replaced by a recording. 12/31: footsteps, blows, breaking things and menus are recordings now (gen_recorded.py).
   python3 tools/audio/list_placeholders.py [--md FILE] [--check]
 Writes data/audio/replace_list.csv: id, what it is made of now (tone = a bare tone from AudioCatalog, file = a generated file in audio/sfx),
 the group it belongs to, seconds, how many places in the code play it, state and note. When a real recording takes a sound's place, set its
-state to "real": the script keeps that. --check fails when a sound is missing from the list. --md also writes a page to read."""
+state to "real" ("part" = a recording laid over a made sound: still on the list): the script keeps that. --check fails when a sound is missing from the list. --md also writes a page to read."""
 import csv, os, re, subprocess, sys, wave
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); SFX = os.path.join(ROOT, "audio", "sfx"); SRC = os.path.join(ROOT, "scripts", "Remiris"); OUT = os.path.join(ROOT, "data", "audio", "replace_list.csv")
 GROUPS = [("Homes and lanes", "lane_|lamp_"), ("Footsteps", "step_|thrall_step"), ("Menus and buttons", "ui_|equip|toggle|polarity_select|card|save_|objective|upgrade"), ("Powers", "cast_|weave_|overload|conduit|thrum|spell|manifest|rx_|polarity|teleport"),
@@ -35,7 +35,8 @@ def main():
     rows = []
     for i in sorted(set(tones) | set(files)):
         made = "file" if i in files else "tone"; note = re.sub(r"^PROTOTYPE:? ?|\(PROTOTYPE\)", "", tones.get(i, (0, ""))[1]).strip()
-        rows.append(dict(id=i, made=made, group=group(i), seconds=f"{seconds(files[i]) if i in files else tones[i][0]:.2f}", places=len(re.findall(f'"{i}"', text)), state=old.get(i, {}).get("state", "placeholder"), note=note))
+        state = old.get(i, {}).get("state", "placeholder"); made = "recording" if state == "real" else made
+        rows.append(dict(id=i, made=made, group=group(i), seconds=f"{seconds(files[i]) if i in files else tones[i][0]:.2f}", places=len(re.findall(f'"{i}"', text)), state=state, note=note))
     if "--check" in sys.argv:
         gone = [r["id"] for r in rows if r["id"] not in old] + [i for i in old if i not in {r["id"] for r in rows}]; print("ok" if not gone else "not in step with the game: " + ", ".join(gone)); sys.exit(1 if gone else 0)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

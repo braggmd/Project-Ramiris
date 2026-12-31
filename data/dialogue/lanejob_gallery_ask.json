@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_gallery_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Juna Dray",
+   "line": "I've been putting lamps back on this street for a month. It worked. Folk moved in. And something in the old gallery noticed.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Juna Dray",
+   "line": "They come up at night and walk to wherever it's brightest. Last night that was next door, and next door has a baby. So tonight it'll be here. I've put every lamp I own in my window.",
+   "options": [
+    {
+     "text": "I'll stand by the window.",
+     "goto": "y",
+     "set": [
+      "lanes.job.gallery.yes"
+     ]
+    },
+    {
+     "text": "Put the lamps out, Juna.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Juna Dray",
+   "line": "After the bell. You won't have trouble finding the house."
+  },
+  {
+   "id": "z",
+   "who": "Juna Dray",
+   "line": "That's what everybody did last time. It didn't help."
+  }
+ ]
+}

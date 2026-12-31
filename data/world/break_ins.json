@@ -116,7 +116,7 @@
       "front": [0, 0, -18],
       "words": {
         "go": "Go to House Veyra's warehouse in the Veinworks",
-        "hint": "The loading doors are open and the porters are hired by the night. There's a boarded loft up the crates on the right, and a pitch door round the back with a crystal lock.",
+        "hint": "The loading doors are open and the porters are hired by the night. There's a boarded loft up the crates on the left, and a pitch door round the back with a crystal lock.",
         "goal": "Get to the crates at the back of the warehouse",
         "take": "Prise the lid off a crate",
         "cover": "Shoulder a crate and look hired"
@@ -172,7 +172,7 @@
       "front": [0, 0, -16],
       "words": {
         "go": "Go to the tally house in the Veinworks",
-        "hint": "The front door is open for carters. There's a wash drain on the left, and a yard door on the right: one crystal eye on a post, and another behind the slit in the wall.",
+        "hint": "The front door is open for carters. There's a wash drain on the right, and a yard door on the left: one crystal eye on a post, and another behind the slit in the wall.",
         "goal": "Get the cart book from the counting room upstairs",
         "take": "Open the cart book"
       },

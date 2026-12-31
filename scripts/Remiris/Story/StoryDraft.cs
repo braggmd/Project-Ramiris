@@ -297,9 +297,23 @@ public static class StoryDraft
     public const string BeastSent = "Iron drags somewhere inside. They've opened the kennel.";
     public const string HouseWakes = "The shelf was wired. The bell rings by itself. Get out!";
     public const string HouseSleeps = "The wire on the shelf pulls at a dead rope. Walk out.";
-    public static string JobsLeft(int open) => open > 1
-        ? $"Rob the Counting house in Warrenrow. {(open == 2 ? "One smaller house still lends it strength" : $"{open - 1} smaller houses still lend it their strength")}."
-        : "Rob the Counting house in Warrenrow. It has nobody left to call on.";
+    public static string JobsLeft(int open)
+    {
+        if (open <= 1) return "Rob the Counting house in Warrenrow. It has nobody left to call on.";
+        if (open > 2) return $"Rob the Counting house in Warrenrow. {open - 1} smaller houses still help it. Rob them first, or go now and face them all.";
+        return "Rob the Counting house in Warrenrow. " + (!Flag("breakin.weigh_house.done") ? "The weigh-house in the Lumen Ring still answers its bell."
+            : !Flag("breakin.dye_yard.done") ? "The dyers' yard still lends it two foremen." : "The beast pens still lend it a Hulk.");
+    }
+    /// <summary>12/31: the goal line outside a break-in, made from its ways in, so the words and the building can't disagree. Left and right are as seen from the street.</summary>
+    public static string WaysIn(System.Collections.Generic.IReadOnlyList<string> ways) => "Find a way in: " + (ways.Count < 2 ? string.Concat(ways) : string.Join(", ", System.Linq.Enumerable.Take(ways, ways.Count - 1)) + ", or " + ways[^1]) + ".";
+    public static string WayIn(string id, string where) => id switch
+    {
+        "front" => "the front", "stairs" => "the front stair", "window" => $"the window {where}", "wall" => $"the wall {where}",
+        "roof" => $"the crates up to the roof {where}", "loft" => $"the crates up to the loft {where}", "drain" or "channel" => $"the drain {where}",
+        "chute" => $"the chute {where}", "hatch" => $"the boards {where}", "crystal" => $"the crystal lock {where}", "shaft" => "the air shaft on top", _ => id,
+    };
+    public const string WayBack = "round the back", WayLeft = "on the left", WayRight = "on the right";
+    public const string JobOut = "You have it. Get out of there.", JobOutWith = "Bring them out. Stay between them and the keepers.";
     // [DRAFT - Claude] 12/30, Chapter 3: the squad three houses in Dustveil share (Levels/BreakInSquad.cs)
     public const string SquadIn = "The squad is in there.";
     public const string SquadAway = "The squad is at {0}. A bell here would bring them.";

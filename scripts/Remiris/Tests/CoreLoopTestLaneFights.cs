@@ -48,9 +48,9 @@ public partial class CoreLoopTest
             GD.Print($"[lanefight] {key} round {round}: {end}, {fight:0.0}s, took {taken:0} of {P.Health.MaxHealth:0}, they came after {first:0.0}s, foes hp {string.Join("/", all.Where(IsInstanceValid).Select(e => $"{e.Health.MaxHealth:0}"))} {left}");
             WorldState.Set(j.Key, 0); ss.LifeTick(0.1f, P.GlobalPosition); if (P.Health.IsDead) { await Frames(200); P.Health.SetCurrent(9999f); await AliveAgain(); await Frames(4); } P.Health.SetCurrent(9999f); await Frames(5);
         }
-        string only = OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--lane-only=")).Select(a => a[12..]).LastOrDefault(""); foreach (string id in new[] { "scratching", "collectors", "hounds" }.Where(i => only == "" || only.Contains(i))) foreach (float sk in table ? new[] { 0.3f, 0.6f, 0.9f } : new[] { 0.3f, 0.9f }) for (int i = 0; i < (table ? 3 : 1); i++) await Fight(id, sk, i);
+        string only = OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--lane-only=")).Select(a => a[12..]).LastOrDefault(""); foreach (string id in new[] { "scratching", "collectors", "hounds", "gallery", "fresh_paint" }.Where(i => only == "" || only.Contains(i))) foreach (float sk in table ? new[] { 0.3f, 0.6f, 0.9f } : new[] { 0.3f, 0.9f }) for (int i = 0; i < (table ? 3 : 1); i++) await Fight(id, sk, i);
         string all_ = string.Join("; ", sum.Select(kv => $"{kv.Key}: {kv.Value.won}/{kv.Value.n}, {kv.Value.sec / kv.Value.n:0}s, took {kv.Value.hurt / kv.Value.n:0}")); GD.Print("[lanefight] " + all_);
-        Check(odd.Count == 0, "lanefights each of the three ends one way or the other", string.Join("; ", odd), T);
+        Check(odd.Count == 0, "lanefights each of the five ends one way or the other", string.Join("; ", odd), T);
         Check(sum.Where(kv => kv.Key.EndsWith("0.9")).All(kv => kv.Value.won == kv.Value.n), "lanefights a careful player keeps every door", all_, T);
 
         foreach (var j in SideStreets.Jobs) WorldState.Set(j.Key, 0); FightBot.Skill = skill0; LivingBodies.Immediate = imm; Weather.Forced = forced; CityWorks.Reset(); StoryFlags.Clear(); P.Health.SetCurrent(9999f); P.TeleportTo(at + Vector3.Up * 0.3f, 0f); WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; await Frames(3);

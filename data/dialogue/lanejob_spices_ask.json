@@ -1,0 +1,41 @@
+{
+ "id": "lanejob_spices_ask",
+ "draft": true,
+ "start": "n0",
+ "nodes": [
+  {
+   "id": "n0",
+   "who": "Fenn Tarry",
+   "line": "Three orders in one morning. Three! A year ago I'd have framed one of them.",
+   "next": "n1"
+  },
+  {
+   "id": "n1",
+   "who": "Fenn Tarry",
+   "line": "The trouble is nobody's signed them. They wrote what it's for, and they thought that would do. I can't leave the shop, people might come in. I've waited a year to say that. Would you take them round?",
+   "options": [
+    {
+     "text": "I'll work it out.",
+     "goto": "y",
+     "set": [
+      "lanes.job.spices.yes"
+     ]
+    },
+    {
+     "text": "Ask them to sign next time.",
+     "goto": "z"
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "who": "Fenn Tarry",
+   "line": "Read the note, look at the spice, and then think about who'd be mad enough."
+  },
+  {
+   "id": "z",
+   "who": "Fenn Tarry",
+   "line": "I will. When I find out who they are."
+  }
+ ]
+}

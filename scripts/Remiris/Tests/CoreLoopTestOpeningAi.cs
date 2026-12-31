@@ -71,7 +71,7 @@ public partial class CoreLoopTest
             string.Join(" | ", runs.Select(r => $"{r.Id} placed={r.PlacedOk} falls={r.Falls} idle={r.NeverEngaged}")), "openai");
         Check(runs.All(r => r.Outcome == "won" && r.Seconds < 40f * r.Waves && r.LostTrack == 0),
             "openai every fight of the first two hours ends against a steady player inside 40 s a wave, and no foe loses a player standing in the open (one behind a whole wall or out of range may; a broken cultist that gets clear escapes, a boss never runs)",
-            string.Join(" | ", runs.Select(r => $"{r.Id} {r.Outcome} {r.Seconds:0}s lost={r.LostTrack} walled={r.LostWall} away={r.GotAway}")), "openai");
+            string.Join(" | ", runs.Select(r => $"{r.Id} {r.Outcome} {r.Seconds:0}s lost={r.LostTrack}{(r.LostTrack > 0 ? "(" + r.LostWhy.Trim() + ")" : "")} walled={r.LostWall} away={r.GotAway}")), "openai");
         Check(runs.Where(r => r.Id != "enc_1_09").All(r => r.FirstHit >= 0.4f && r.OverBudget <= 0.01f && r.Routes.Keys.All(k => k is "Circle>Approach" or "Approach>Windup" or "Strike>Windup")),
             "openai the first two hours' fights read fair: the first blow comes after a beat and minded foes take turns: they come in only through the turn budget (two, the director opens a third at its peak; a leaderless feral pack takes no turns: canon)",
             string.Join(" | ", runs.Select(r => $"{r.Id} first={r.FirstHit:0.0}s minded={r.Minded} all={r.MaxSwinging} over={r.OverBudget:0.0} routes={string.Join(",", r.Routes.Select(kv => kv.Key + "=" + kv.Value))}")), "openai");
@@ -90,15 +90,20 @@ public partial class CoreLoopTest
     bool WalledOff(EnemyAI e)
     {
         if (e.GlobalPosition.DistanceTo(P.GlobalPosition) < 6f) return false;
-        var space = e.GetWorld3D().DirectSpaceState;
+        return Hidden(e) == 10;
+    }
+    /// <summary>How many of those ten lines the level stops. Printed with a failure: a player whose shoulder shows past a corner reads 7 to 9.</summary>
+    int Hidden(EnemyAI e)
+    {
+        int n = 0; var space = e.GetWorld3D().DirectSpaceState;
         var side = Flat(P.GlobalPosition - e.GlobalPosition).Normalized().Cross(Vector3.Up) * 0.3f;
         foreach (float up in new[] { 1.0f, 1.7f })
             foreach (var to in new[] { Vector3.Up * 0.4f, Vector3.Up, Vector3.Up * 1.6f, Vector3.Up * 1.35f + side, Vector3.Up * 1.35f - side })
             {
                 var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(e.GlobalPosition + Vector3.Up * up, P.GlobalPosition + to, 1));
-                if (hit.Count == 0 || hit["collider"].AsGodotObject() is not (StaticBody3D or CsgShape3D)) return false;
+                if (hit.Count > 0 && hit["collider"].AsGodotObject() is StaticBody3D or CsgShape3D) n++;
             }
-        return true;
+        return n;
     }
 
     async Task<OpeningRun> OpeningRunOne(Remiris.Levels.Blockout lv, string id, Vector3 at)
@@ -138,7 +143,7 @@ public partial class CoreLoopTest
                   // 12/31: how a foe walks here depends on when its map finishes baking, off the main thread, so in play a Warden
                   // sometimes backs off behind a building of the world level. That is a lost sight line, never a player in the open.
                   if (e.Sense.Blocked == "wall" && WalledOff(e)) { r.LostWall++; continue; }
-                  if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} by {e.Sense.BlockedBy} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
+                  if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} by {e.Sense.BlockedBy} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m, {Hidden(e)} of 10 lines stopped; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m,{Hidden(e)}/10"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
             }
             int swinging = 0, minded = 0;
             foreach (var e in hooked)

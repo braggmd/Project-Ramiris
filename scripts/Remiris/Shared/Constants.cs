@@ -1109,6 +1109,7 @@ public static class Constants
     public const float PlazaFightRadius = 38f;            // PROTOTYPE 12/16: a story fight in the plaza is centred no further out than this (floor radius 57, spawn ring 11)
     public const float PlazaFightZone = 90f;              // PROTOTYPE 12/16: nearer the plaza's middle than this, a fight counts as a plaza fight
     public const float WorldRingWalkBack = 60f;           // PROTOTYPE 12/16: out in the world farther than this from the plaza's middle, a Ring talk walks the player back first
+    public const float CartRideFrom = 340f, CartStandOut = 19f, CartRideReach = 3.2f, CartSetDown = 16f; public const int CartMinutes = 25;   // PROTOTYPE 12/31: a talk this far from the plaza has a cart waiting this far from its middle; reach of Use; metres before the place it sets you down; minutes on the road
     public const float WorldRingSpotIn = 10f;             // PROTOTYPE 12/16: and is met this far from the plaza's middle, on the side the player comes from
     public const float FightFoeFallBelow = 4f;            // PROTOTYPE 12/16: a story-fight foe this far under the fight's floor is set back in the middle
     public const int RouteEncountersPerQuest = 1;         // PROTOTYPE 12/16: a talk quest plays this many of its own encounters
@@ -2269,6 +2270,7 @@ public static class Constants
     public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m
     public const float SeatHigh = 0.48f;                 // m: a bench on a square, a stool at a table
     public const float SitFrom = 16.5f, SitTo = 18.4f, VisitFrom = 19f, VisitTo = 21f, SitReach = 2.6f;   // PROTOTYPE hours people share a bench on a small square and a friend's table, and how near the player joins in (m)
+    public const float LaneTripMorning = 8.9f, LaneTripNoon = 12.2f, LaneTripTrade = 15f, LaneTripStay = 0.5f, LaneTripFar = 110f, BlockTripLead = 0.2f, ReturnFrom = 8.5f, ReturnTo = 18f;   // PROTOTYPE hours a lane neighbour gets to their square, how long they stay, and from how many metres off they go once a day
     public const int SitMinutes = 20, FriendGrowth = 1;   // PROTOTYPE minutes a talk on the bench takes, and what a friend adds to somebody's work each dawn
     public const int HomeMealMinutes = 30;              // PROTOTYPE minutes a shared meal takes
     public const int BlockFameHome = 1, BlockFameFull = 3;        // PROTOTYPE town fame for a person home, and for a full block
