@@ -194,7 +194,7 @@ public partial class EndingSpots : SiteKit
         {
             if (SealHeld == 0f && !Answers("seal_stone")) return;
             int was = PowersOut;
-            SealHeld += d;
+            SealHeld += d; _grace = Mathf.Max(_grace, LevelTuning.LetGoGrace);   // 12/31: a hand off to parry is not letting go
             if (PowersOut > was && PowersOut < 7) Say($"A power goes out. {7 - PowersOut} left.");
             if (SealHeld >= LevelTuning.SealSeconds) Do("seal_stone");
         }
@@ -252,9 +252,9 @@ public partial class EndingSpots : SiteKit
         {
             if (TetherHeld == 0f && !Answers("tether_line")) return;
             int was = DistrictsDark;
-            TetherHeld += d;
+            TetherHeld += d; _grace = Mathf.Max(_grace, LevelTuning.LetGoGrace);
             if (DistrictsDark > was) Say($"Through the window, a district goes dark. {DistrictsDark}.");
-            if (DistrictsDark > LevelTuning.TetherCommit) Do("tether_line");
+            if (DistrictsDark >= LevelTuning.TetherCommit) Do("tether_line");
         }
         else if (TetherHeld > 0f && (_grace -= d) <= 0f)
         {

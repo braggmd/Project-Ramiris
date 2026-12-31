@@ -1055,12 +1055,13 @@ public static class LevelTuning
     public const float HallCycle = 60f;            // dawnlight awakening: guard a full 60 s cycle.
     public const float StairTopReach = 3f;         // PROTOTYPE [GUESS]. Standing this close to the top socket is "at the top".
     public const float SealSeconds = 12f;          // ending_places seal_stone: the powers go out over about twelve seconds.
-    public const float CaughtGrace = 3f;           // PROTOTYPE [GUESS] 12/31. Thrown back mid-hold: seconds to get hands on it again.
+    public const float LetGoGrace = 2.5f;          // PROTOTYPE [GUESS] 12/31. Hands off the stone or the anchor (a parry, a step aside): this long before it counts as letting go.
+    public const float CaughtGrace = 4f;           // PROTOTYPE [GUESS] 12/31. Thrown back mid-hold: seconds to get hands on it again.
     public const float SealReach = 1.8f;           // PROTOTYPE [GUESS]. Hands on the stone (or the anchor) from this close.
     public const float SealRing = 6f;              // moon lr_seal_stone ringRadius.
     public const float RingReach = 3f;             // PROTOTYPE [GUESS]. The iron ring takes tokens from this close.
     public const int TetherStones = 12;            // moon lr_tether_line: twelve tether stones, one per Ring district.
-    public const int TetherCommit = 6;             // ending_places: holding past the sixth district commits.
+    public const int TetherCommit = 6;             // ending_places: half the twelve dark commits (12/31: at the sixth, as long a hold as the seal stone; it was past it).
     public const float DistrictSeconds = 2f;       // ending_places: about two seconds a district.
     public const float SeamWidth = 2f;             // moon lr_black_seam width.
     public const float MoonJump = 1.3f;            // moon_prison g_gravity: jump height x1.3 (gravity / 1.3).

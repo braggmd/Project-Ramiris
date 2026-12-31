@@ -187,8 +187,11 @@ public partial class CoreLoopTest
                 case "damnation":
                 {
                     string place = want == "the_watch" ? "seal_stone" : "tether_line";
-                    if (want == "the_watch") { P.TeleportTo(Beside("tether_line", 1.2f), 0f); await Tap(InputActions.Use); restHeard = await Until(() => c.EndingRefusals == 1, 200); }   // the wrong place says so
+                    if (want == "the_watch") { P.TeleportTo(Beside("tether_line", 1.2f), 0f); await Tap(InputActions.Use); restHeard = await Until(() => c.EndingRefusals == 1, 200) && e.Hint() == ""; }   // the wrong place says so, and asks for nothing more
                     Input.ActionPress(InputActions.Use);
+                    P.TeleportTo(Beside(place, 1.3f), 0f); await Until(() => e.SealHeld + e.TetherHeld > 0.5f, 200);
+                    Input.ActionRelease(InputActions.Use); await Cards(60); bool kept = e.SealHeld + e.TetherHeld > 0f; Input.ActionPress(InputActions.Use);   // a hand off for a second is not letting go
+                    restHeard &= kept;
                     for (int i = 0; i < 60 * 60 && EndingPlaces.Chosen == ""; i++) { if (i % 30 == 0) P.TeleportTo(Beside(place, 1.3f), 0f); await Cards(1); }
                     Input.ActionRelease(InputActions.Use); acted = $"held caught={c.Celestial?.Games?.CaughtBy}"; break;
                 }

@@ -394,6 +394,7 @@ public static class StoryDraft
     public const string OtSlip = "They come straight out onto the ice, and their feet go four different ways.";
     public const string OtLine = "Up ahead a Binder draws a green line across half of the road.";
     public const string OtWard = "The ward round him dims where you hit it. It's filling again already.";
+    public const string CassiusHurt = "The cut you gave him has not closed. He keeps that side turned away.";
     public const string OtStep = "What he took from the farms is still in him. The air bends round his blade.";
     public const string OtShared = "The thralls round him jerk with the blow and he hardly moves. They've seen you now, though, and they come after the bike.";
     public const string OtThrust = "He sets one foot back and looks along the blade at you.";

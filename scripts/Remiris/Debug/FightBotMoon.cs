@@ -12,11 +12,11 @@ namespace Remiris.Debugging;
 
 /// <summary>12/31: the bot in the moon prison (Story/CampaignMoon.cs), with the player's own buttons: the cold wall, the scaffold's ladders, the
 /// ramp, the landing, and one place's act in the window room. --ending-way=auto|stair|saiya|seal|seal:NAME|iron|iron:GROUP|tether|seam|wait.
-/// --story-set=flag,flag (and grammar=70) gives a run that starts late what a whole game would have earned.</summary>
+/// --story-set=flag,flag (and grammar=70, ws:overtime_lost=1, dead for the five priests) gives a run that starts late what a whole game would have earned.</summary>
 public sealed partial class FightBot
 {
     public string EndingWay = Way("--ending-way", "auto");
-    bool _storySet; string _moonLeg = "", _moonActed = ""; StepWalker _moonWalk; int _moonTries, _moonRung = -1, _moonPuppet; float _legT, _pressRest;
+    bool _storySet; string _moonLeg = "", _moonActed = ""; StepWalker _moonWalk; int _moonTries, _moonRung = -1, _moonPuppet; float _legT, _pressRest; int _gameSeen = -1; bool _gameRead;
     static readonly Polarity[] StairOrder = { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic, Polarity.Aqua, Polarity.Resonant, Polarity.Gravitational, Polarity.Luminous };
 
     void SetStory()
@@ -97,11 +97,12 @@ public sealed partial class FightBot
 
     bool Window(Campaign c, PlayerController p, MoonKit k, Blockout lv, float dt)
     {
-        var e = k.Endings; if (e.Committed != "" || EndingPlaces.Chosen.Length > 0) { MoonStop(); return false; }
+        var e = k.Endings; if (e.Committed != "" || EndingPlaces.Chosen.Length > 0) { if (_moonActed != "done") { _moonActed = "done"; Note($"  ENDING chosen: {EndingPlaces.Chosen} at {e.Committed}"); } MoonStop(); return false; }
         bool Open(string id) => EndingPlaces.Of(id) is { } pl && EndingPlaces.Answers(pl);
         string way = EndingWay;
         if (way == "auto") way = Open("stair_of_seven") ? "stair" : Open("seal_stone") ? "seal" : Open("iron_ring") && e.HasTokens("companions") ? "iron" : Open("tether_line") ? "tether" : "wait";
         if (_moonActed.Length == 0) p.Caster.HearCasts(lv, (pol, _, end, _, hit) => { if (way.StartsWith("s") && !e.StairLit) Note($"   cast {pol} from {lv.ToLocal(p.GlobalPosition).Snapped(0.1f)} landed {lv.ToLocal(end).Snapped(0.1f)} hit={hit} socket {lv.ToLocal(e.Sockets[Mathf.Min(6, e.SocketsLit)]).Snapped(0.1f)}"); });
+        if (e.RefusalsSaid > 0) way = "wait";   // it said no: nothing more to do here
         if (_moonActed != way) { _moonActed = way; Note($"  the window room: going for '{way}'"); }
         var middle = lv.World(lv.Data.RoomById("moon_last_room"), new Vector3(0f, 0f, 30f));
         Vector3 By(string id, float r) => e.Spots[id].At + (middle - e.Spots[id].At).Normalized() * r;
@@ -147,7 +148,13 @@ public sealed partial class FightBot
             case "seal" or "tether":
             {
                 string id = way == "seal" ? "seal_stone" : "tether_line";
-                if (_moonLeg == id && Near(e.Spots[id].At, LevelTuning.SealReach * 0.9f)) { _moonWalk?.Release(); Hold(InputActions.MoveForward, false); FaceTo(p, e.Spots[id].At); Hold(InputActions.Use, true); return true; }
+                if (_moonLeg == id && Near(e.Spots[id].At, LevelTuning.SealReach * 0.9f)) { _moonWalk?.Release(); Hold(InputActions.MoveForward, false); FaceTo(p, e.Spots[id].At); Hold(InputActions.Use, true); if ((_pressRest -= dt) <= 0f) { _pressRest = 2f; Note($"  hands on {id}: seal {e.SealHeld:0.0} s, tether {e.TetherHeld:0.0} s, games {c.Celestial?.Games?.Played ?? 0} caught {c.Celestial?.Games?.CaughtBy ?? 0}"); }
+                    if (c.Celestial?.Games is { Current.Length: > 0 } gm)
+                    {   // one of its games: a player who reads it answers with the power that beats it, one hand on the stone
+                        if (_gameSeen != gm.Played) { _gameSeen = gm.Played; _gameRead = _rng.Randf() <= Skill; }
+                        if (_gameRead && CelestialSins.ByGame(gm.Current) is { } sin && Labyrinths.Holds(sin.Pol)) { Throw(p, sin.Pol, e.Spots[id].At + Vector3.Up * 0.5f, dt); return true; }
+                    }
+                    RingDone(); return true; }
                 Hold(InputActions.Use, false); if (_moonLeg == id && _moonWalk?.Done == true) _moonWalk = null;   // thrown off it: walk back
                 MoonTo(c, p, id, By(id, LevelTuning.SealReach * 0.7f), dt); return true;
             }
