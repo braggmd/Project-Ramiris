@@ -117,6 +117,32 @@ public partial class ProxyFoe : Node3D
         return true;
     }
 
+    float _joltT, _joltAmt; Vector3 _joltAxis; bool _joltHooked;
+    public int Jolts { get; private set; }
+    /// <summary>12/31: a struck body rocks away from the blow for a moment. Elites and Hulks do not reel, and a hit on them showed
+    /// only a flash; now it shows on the body, less the heavier it is. Looks only: nothing it is doing stops.</summary>
+    void JoltTick(float d)
+    {
+        if (Foe == null || !IsInstanceValid(Foe)) return;
+        if (!_joltHooked)
+        {
+            _joltHooked = true;
+            Foe.Health.OnDamaged += (amt, src) =>
+            {
+                if (amt < 2f || src is not Node3D n || !IsInstanceValid(n) || !IsInstanceValid(this) || !IsInstanceValid(Foe) || Foe.Health.IsDead) return;
+                var away = Foe.GlobalPosition - n.GlobalPosition; away.Y = 0f;
+                if (away.LengthSquared() < 0.01f) return;
+                float full = Foe.Kind == EnemyAI.ThrallKind.Hulk ? Remiris.Shared.Constants.HitJoltHulk : Foe.HasPosture ? Remiris.Shared.Constants.HitJoltElite : Remiris.Shared.Constants.HitJolt;
+                _joltAxis = Foe.GlobalBasis.Inverse() * Vector3.Up.Cross(away.Normalized());
+                _joltAmt = full * Mathf.Clamp(amt / 30f, 0.6f, 1.4f); _joltT = Remiris.Shared.Constants.HitJoltSeconds; Jolts++;
+            };
+        }
+        if (_joltT <= 0f) return;
+        _joltT -= d;
+        float k = Mathf.Max(0f, _joltT / Remiris.Shared.Constants.HitJoltSeconds);
+        Quaternion = _joltT <= 0f || Foe.Health.IsDead ? Quaternion.Identity : new Quaternion(_joltAxis.Normalized(), _joltAmt * k * k);
+    }
+
     /// <summary>Hide the greybox, except tells, cones, chains, wards and status effects.</summary>
     void HideBody()
     {
@@ -127,6 +153,7 @@ public partial class ProxyFoe : Node3D
 
     public override void _Process(double delta)
     {
+        JoltTick((float)delta);
         // parts added a moment after the spawn (roles, gear) get hidden too
         if (_hideT >= 0.3f) return;
         _hideT += (float)delta;

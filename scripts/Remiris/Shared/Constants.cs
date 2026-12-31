@@ -1729,6 +1729,10 @@ public static class Constants
     public const float WeldFoeSeconds = 2f;            // PROTOTYPE [GUESS]: a welded living foe is pinned this long (x0.6-1.4 by charge)
     public const float WeaveWorldStrength = 1.0f;      // PROTOTYPE [GUESS]: a weave art's strength on the world (a cast is 0.6 tap to 1.5 full)
     // v9 combat pass: enemy attack patterns (AI/EnemyMoves.cs)
+    public const float FoeLeapSpeed = 13f, FoeLeapShare = 0.55f, FoeLeapFrom = 0.8f;   // PROTOTYPE (12/31) m/s a foe comes in at, the most of a windup it may spend in the air, and the shortest way worth leaping
+    public const float FoeCommit = 0.1f, FoeThrustCommit = 0.25f, FoeThrustCone = 32f, FoeLeapWide = 0.4f;   // PROTOTYPE (12/31) s before the blow a foe stops turning after the player (a thrust: sooner), how wide a thrust lands (degrees either side), and how far past its own flank a leaping body still catches somebody (m)
+    public const float FoeLandGap = 0.22f, FoeLandWaitMost = 0.5f;   // PROTOTYPE (12/31) s kept between two foes' blows at one player, and the longest a foe holds its own back for that
+    public const float HitJolt = 0.22f, HitJoltElite = 0.1f, HitJoltHulk = 0.04f, HitJoltSeconds = 0.18f;   // PROTOTYPE (12/31) radians a struck body rocks away from the blow
     public const float FoeChainWindup = 0.18f;         // PROTOTYPE [GUESS]: windup of a chained follow-up strike
     public const float FoeAntiTurtleSeconds = 1.2f;    // PROTOTYPE [GUESS]: a block held this long draws perilous moves (x4 weight)
     public const float FoePunishCooldown = 3f;         // PROTOTYPE [GUESS]: s between one foe's punishes of an opening

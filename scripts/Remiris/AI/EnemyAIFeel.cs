@@ -55,8 +55,9 @@ public partial class EnemyAI
         TellOn = tell;
         if (tell)
         {
-            float tw = bossTell ? BossTellTotal : WindupTimeNow;
-            TellK = Mathf.Clamp((bossTell ? BossTellTotal - BossTellLeft : StateTime) / Mathf.Max(0.05f, tw), 0f, 1f);
+            // 12/31: the windup's own clock. The ring ran on the move's full time, so a string's quick second blow landed on a ring
+            // less than half full, and a wet Brinejaw or a chilled foe struck early or late
+            TellK = Mathf.Clamp(bossTell ? (BossTellTotal - BossTellLeft) / Mathf.Max(0.05f, BossTellTotal) : 1f - _t / Mathf.Max(0.05f, WindupLen), 0f, 1f);
             TellPeril = CurrentPeril != Peril.None || bossTell && BossUnblockable;
         }
         else TellK = 0f;
@@ -70,14 +71,12 @@ public partial class EnemyAI
             if (_feelArt != null && !tell) { _feelArt.Visible = false; _feelMark.Visible = false; }
             if (tell)
             {
-                float wind = bossTell ? BossTellTotal : WindupTimeNow;
-                float into = bossTell ? BossTellTotal - BossTellLeft : StateTime;
-                float k = Mathf.Clamp(into / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
+                float k = TellK, left = bossTell ? BossTellLeft : _t;   // fills toward the hit
                 bool peril = CurrentPeril != Peril.None || bossTell && BossUnblockable;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
                 // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: a pale amber ring (was orange) and "!", which
                 // turns to the cream glint #ffe8b0 for the last 6 frames before the hit
-                bool glint = !peril && (wind - into) <= 0.1f;
-                float grow = (ReachNow + Def.Radius + 0.3f) / Mathf.Max(0.1f, Def.AttackReach + Def.Radius + 0.3f);
+                bool glint = !peril && left <= 0.1f;
+                float grow = ((Leapt ? TouchNow : ReachNow) + Def.Radius + 0.3f) / Mathf.Max(0.1f, Def.AttackReach + Def.Radius + 0.3f);
                 // v9 round 5 (tell accessibility v3): ordinary is pale amber #f5d76e with a thin white rim, perilous a thick
                 // crimson double ring and the diamond; colours come from the player's colour set (CombatAssists), shape first
                 var col = peril ? Remiris.Core.CombatAssists.Perilous : Remiris.Core.CombatAssists.Ordinary;

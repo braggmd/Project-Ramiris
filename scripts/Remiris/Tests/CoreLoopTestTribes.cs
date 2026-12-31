@@ -48,7 +48,7 @@ public partial class CoreLoopTest
         var hh = await Beast("hollowhorn", 5f);
         bt = BeastTribe.Of(hh);
         hh.Freeze_(false); hh.DebugClearMoveCooldowns(); hh.ForceMoveId = "drag_charge"; hh.Enter(AiState.Windup);
-        await Frames(10);
+        for (int i = 0; i < 90 && !hh.Leapt; i++) await Frame();   // 12/31: it has gone, and can't turn any more
         P.Movement.Teleport(home + fwd.Cross(Vector3.Up) * 8f, 0f);   // the sidestep
         for (int i = 0; i < 160 && bt.Stuck == 0; i++) await Frame();
         bool stuck = bt.Stuck == 1;
