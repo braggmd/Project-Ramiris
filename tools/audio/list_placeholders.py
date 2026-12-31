@@ -28,7 +28,7 @@ def main():
             if f.endswith(".cs"): code[f] = open(os.path.join(d, f), encoding="utf-8").read()
     tones = {}
     for f, t in code.items():
-        for m in re.finditer(r'\["([a-z0-9_]+)"\] = new\(Wave\.\w+, [^\n]*', t):
+        for m in re.finditer(r'(?:\["|Add\(")([a-z0-9_]+)(?:"\] = |", )new\(Wave\.\w+, [^\n]*', t):
             n = re.search(r'Note: "([^"]*)"', m[0]); s = re.match(r'.*?new\(Wave\.\w+, [-\d.f]+, [-\d.f]+, ([\d.]+)f?', m[0]); tones[m[1]] = (float(s[1]) if s else 0, n[1] if n else "")
     files = {os.path.splitext(f)[0]: os.path.join(SFX, f) for f in sorted(os.listdir(SFX)) if f.endswith((".wav", ".ogg"))}
     text = "\n".join(t for f, t in code.items() if f != "AudioCatalog.cs"); old = {r["id"]: r for r in csv.DictReader(open(OUT, encoding="utf-8"))} if os.path.exists(OUT) else {}

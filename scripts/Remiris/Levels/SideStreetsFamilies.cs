@@ -45,18 +45,21 @@ public partial class SideStreets
         }
         int never = Enumerable.Range(0, Houses.Count).Count(i => EmptyAt(i, 0)) - Families_.Count; if (_surnames.Length < never) errs.Add($"lane return: {never} families and only {_surnames.Length} names");
     }
+    /// <summary>Whoever has a room in the lanes, there from the start or come back.</summary>
+    static HomeDef DefOf(string id) => HomeDefs.FirstOrDefault(h => h.Id == id) ?? Families_.First(f => f.Def.Id == id).Def;
+    static Family FamilyBy(string id) => id.StartsWith("fam_") ? Families_.FirstOrDefault(f => f.Def.Id == id) : null;
     static int SeedFor(Kinsman k, string district, int from) { for (int i = 0; i < 24; i++) if (CrowdLooks.For(CrowdLooks.OffWork(k.Job), district, from + i).Woman == k.She) return from + i; return from; }
 
     /// <summary>A house its stage fills, big enough for a room, with its front on a lane. The same one every time.</summary>
     static int PickHouse(Family f)
     {
-        int best = -1; float score = float.MaxValue;
+        int best = -1; float score = float.MaxValue; var goTo = HomeDefs.Where(h => Houses[h.House].District == f.District).Select(h => SquareOf(h.Id)).Where(q => q != null).Distinct().ToList();   // 12/31: near where the neighbours meet
         for (int i = 0; i < Houses.Count; i++)
         {
             var h = Houses[i]; if (h.District != f.District || h.W < 9.1f || h.D < 8.4f || Families_.Any(o => o.House == i) || !EmptyAt(i, f.Stage - 1) || EmptyAt(i, f.Stage)) continue;
             float a = Mathf.DegToRad(h.Yaw); var dir = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); var front = new Vector2(h.X, h.Z) + dir * h.D * 0.5f; var (_, _, at) = NearestLane(front); float far = at.DistanceTo(front);
             if (far is < 3f or > 5.2f || (at - front).Normalized().Dot(dir) < 0.9f) continue;
-            float s = Mathf.Max(0f, 10f - h.W) * 40f + Mathf.Max(0f, h.W - 10f) * 3f + Mathf.Abs(h.D - 9f) * 2f; if (s < score) { score = s; best = i; }
+            float s = Mathf.Max(0f, 10f - h.W) * 40f + Mathf.Max(0f, h.W - 10f) * 3f + Mathf.Abs(h.D - 9f) * 2f + (goTo.Count == 0 ? 0f : Mathf.Max(0f, goTo.Min(q => new Vector2(q.X - h.X, q.Z - h.Z).Length()) - 50f)); if (s < score) { score = s; best = i; }
         }
         return best;
     }
@@ -91,7 +94,7 @@ public partial class SideStreets
     }
 
     /// <summary>The world went back to before they came (an older save): the door is shut again and nobody is in.</summary>
-    void KinGone() { foreach (var r in Kin) if (Empty(r.Def.House)) { if (r.Body != null) { Undress(r); r.At = ""; } r.Other?.QueueFree(); r.Other = null; DistrictBlock.SwingDoor(r.Home, false, 9f); } }
+    void KinGone() { foreach (var r in Kin) if (Empty(r.Def.House)) { if (r.Body != null) { Undress(r); r.At = ""; } r.Out = null; r.Other?.QueueFree(); r.Other = null; DistrictBlock.SwingDoor(r.Home, false, 9f); } }
 
     // ------------------------------------------------------------------ the other one in the room
     static bool Settled(Resident r) => r.Fam == null || CityClock.Day - WorldState.GetInt($"works.district.{r.House.District}.day{r.Fam.Stage}", -9) >= Constants.FamilySettles;

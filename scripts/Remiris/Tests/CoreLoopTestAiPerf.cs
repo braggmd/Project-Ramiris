@@ -195,9 +195,9 @@ public partial class CoreLoopTest
             int b0 = AiNav.Bakes;
             foreach (var at in spots)
             {
-                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var sw = Remiris.Core.CpuClock.Start();
                 AiNav.EnsureAround(lv, at);
-                ms.Add(sw.Elapsed.TotalMilliseconds);
+                ms.Add(sw.Ms);
             }
             bool again = AiNav.EnsureAround(lv, spots[0] + new Vector3(3f, 0f, 3f));   // covered already: no new bake
             for (int i = 0; i < 300 && AiNav.PendingBakes > 0; i++) await Frame();
@@ -291,12 +291,12 @@ public partial class CoreLoopTest
                 for (int i = 0; i < 8; i++)
                 {
                     Remiris.Core.GcPacer.Step();
-                    int built = Remiris.Characters.SkinnedBody.CrowdAsyncBuilds; var sw = System.Diagnostics.Stopwatch.StartNew();
+                    int built = Remiris.Characters.SkinnedBody.CrowdAsyncBuilds; var sw = Remiris.Core.CpuClock.Start();
                     k.LifeStep(me, 0.25f);
                     // 12/31: without a display a body's mesh is built on this very thread (Core/Workers); in the game a worker does it, so
                     // such a step says nothing about what the player feels
                     if (Remiris.Core.Workers.Headless && Remiris.Characters.SkinnedBody.CrowdAsyncBuilds != built) onSpot++;
-                    else { comeWorst = System.Math.Max(comeWorst, sw.Elapsed.TotalMilliseconds); come.Add(sw.Elapsed.TotalMilliseconds); }
+                    else { comeWorst = System.Math.Max(comeWorst, sw.Ms); come.Add(sw.Ms); }
                     await Frame();
                 }
                 for (int i = 0, was = -1; i < 40 && k.ActiveNpcs != was; i++) { was = k.ActiveNpcs; k.LifeStep(me, 0.25f); await Frames(2); }   // the street fills
@@ -304,9 +304,9 @@ public partial class CoreLoopTest
                 {
                     Remiris.Core.GcPacer.Step();
                     long b0 = System.GC.GetAllocatedBytesForCurrentThread();
-                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var sw = Remiris.Core.CpuClock.Start();
                     k.LifeStep(me, 0.25f);
-                    double ms = sw.Elapsed.TotalMilliseconds;
+                    double ms = sw.Ms;
                     bytes += System.GC.GetAllocatedBytesForCurrentThread() - b0;
                     worst = System.Math.Max(worst, ms); sum += ms; n++; all.Add(ms);
                 }

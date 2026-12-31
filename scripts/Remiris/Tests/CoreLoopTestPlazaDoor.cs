@@ -23,6 +23,16 @@ public partial class CoreLoopTest
             await Frames(6); P.ClearCrouch(); P.Health.Heal(999f); P.TeleportTo(r.W(PlazaDoor.StartAt + Vector3.Up * 0.06f), 0f); await Frames(4); r.Begin(friends); return r;
         }
         async Task Gone(PlazaDoor r) { foreach (var e in r.Line.Select(m => m.E).Append(r.Hulk).Append(r.Wade)) if (e != null && IsInstanceValid(e)) e.QueueFree(); r.QueueFree(); await Frames(3); }
+        {   // 12/31: a comrade who is gone must not stop the others (Godot keeps the freed body in the list; asking for it threw out of the whole turn, every tick)
+            var here = GetTree().CurrentScene; var at = new Vector3(0f, 700f, 0f);
+            var floor = new StaticBody3D(); floor.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(60f, 1f, 60f) } }); here.AddChild(floor); floor.GlobalPosition = at + Vector3.Down * 0.5f;
+            var one = Remiris.AI.EnemyAI.Spawn(here, "cultist", at + Vector3.Up * 0.1f, 0f, tag: "pass"); var two = Remiris.AI.EnemyAI.Spawn(here, "cultist", at + new Vector3(2f, 0.1f, 0f), 0f, tag: "pass");
+            await Frames(3); one.AddCollisionExceptionWith(two); two.QueueFree(); await Frames(10);
+            var began = one.GlobalPosition; one.DebugGoTo(at + new Vector3(0f, 0f, 12f)); await Frames(90);
+            float went = (one.GlobalPosition - began with { Y = one.GlobalPosition.Y }).Length();
+            Check(went > 1.5f, "plazadoor a foe walks on after a comrade it passes through is gone", $"went {went:0.0} m", "plazadoor");
+            one.QueueFree(); floor.QueueFree(); await Frames(2);
+        }
         async Task<bool> Until(float s, System.Func<bool> done) { for (int i = 0; i < 60 * s && !done(); i++) { P.Health.Heal(999f); await Frames(1); } return done(); }
         void Stand(PlazaDoor r, Vector3 at) => P.TeleportTo(r.W(at + Vector3.Up * 0.06f), 0f);
         int Loose(PlazaDoor r) => r.Line.Count(m => m.S == PlazaDoor.St.Loose && !m.E.Health.IsDead);
