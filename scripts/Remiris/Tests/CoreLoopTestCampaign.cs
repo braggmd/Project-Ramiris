@@ -286,6 +286,7 @@ public partial class CoreLoopTest
                 ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} vitals={Remiris.UI.RemirisHud.HideVitals} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
                 needleGone = P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0;
             }
+            if (c4.FestivalLevel?.Course is { Spare: "" } fest && IsInstanceValid(fest) && fest.Beats.Any(b => b.Reached && b.Data.Id == "the_spare")) fest.Choose("lift");   // 12/31: what is done on the street is the answer; a skip alone walks past
             if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
             else if (i % 20 == 19) c4.DebugComplete();
             await Frames(1);
