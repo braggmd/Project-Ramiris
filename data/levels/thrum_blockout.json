@@ -202,7 +202,30 @@
      "length": 250
     }
    ],
-   "foes": [],
+   "foes": [
+    {
+     "id": "t3_h1",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      -112,
+      0,
+      -7
+     ],
+     "behaviour": "patrol"
+    },
+    {
+     "id": "t3_h2",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      -118,
+      0,
+      7
+     ],
+     "behaviour": "patrol"
+    }
+   ],
    "echo": {
     "after": "on arrival",
     "beat": "he gives at once"
@@ -368,7 +391,30 @@
      "note": "Give it and walk on hurt. The Keeper's door gives back half. Refuse: the longest way (5 min, a Pack Hunter pair)"
     }
    ],
-   "foes": [],
+   "foes": [
+    {
+     "id": "t6_h1",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      168,
+      0,
+      -7
+     ],
+     "behaviour": "patrol"
+    },
+    {
+     "id": "t6_h2",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      176,
+      0,
+      7
+     ],
+     "behaviour": "patrol"
+    }
+   ],
    "echo": {
     "after": "on arrival",
     "beat": "his gifts come back to him here and he looks at them a long time. Plaque, newer than the rest: 'He is old now.'",

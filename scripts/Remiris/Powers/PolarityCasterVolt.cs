@@ -487,7 +487,7 @@ public partial class PolarityCaster
         LastConducted = 0;
         var host = StatusHost.FindOn(hit);
         float potency = Mathf.Clamp(shot.Charge, 0f, 1f);
-        _pot = Potency(potency);
+        _pot = Potency(potency) * (Lent(Polarity.Electrostatic) ? 0.5f : 1f);
         LastPotency = _pot;
         float raw = Mathf.Lerp(LiveTuning.ShockDamageMin, LiveTuning.ShockDamageMax, potency) * _pot;
         bool metalOrLiving = host != null && (host.Living || host.Material == MaterialKind.Metal || host.Profile.Conductive);

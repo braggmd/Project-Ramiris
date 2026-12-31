@@ -244,6 +244,7 @@ public partial class CoreLoopTest
         if (TagOn("market")) await MarketTests();   // 12/30: three Dustveil houses that share one squad
         if (TagOn("cold")) await ColdTests();   // 12/30: the hill with the cold door
         if (TagOn("chamber")) await ChamberTests();   // 12/30: the Preview Chamber
+        if (TagOn("labground")) await LabGroundTests();   // 12/31: no way past an unanswered site in the Shallows or Ironroot
         if (TagOn("labwalk")) await LabWalkTests();   // 12/31: every labyrinth on foot, door to Keeper
         if (TagOn("vaults")) await VaultTests();   // 12/30: the vault stair
         if (TagOn("spine")) await SpineTests();   // 12/30: the road below the Spine gate

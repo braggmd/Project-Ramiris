@@ -247,6 +247,8 @@ public partial class PolarityCaster : Node
     /// <summary>v5.1 charge scaling: 0.5 at a quick tap .. 1.25 at full charge (PROTOTYPE).</summary>
     /// <summary>Tests: resolve damage as if inside a cast of this charge.</summary>
     public static void DebugSpellCharge(float? c) => SpellCharge = c;
+    /// <summary>12/31: a power given to one of Ironroot's asking doors is at half strength until the Keeper's trees give it back.</summary>
+    public static bool Lent(Polarity p) => Remiris.Story.WorldState.GetInt("thrum.weak." + p.ToString().ToLowerInvariant()) == 1;
     public static float Potency(float charge) => Mathf.Lerp(LiveTuning.TapPotency, LiveTuning.FullPotency, Mathf.Clamp(charge, 0f, 1f));
     /// <summary>v5.1 ranges: Thermal slight increase, Gravitic a bit more, Radiant extreme.</summary>
     public static float RangeOf(Polarity p) => p switch
@@ -845,7 +847,7 @@ public partial class PolarityCaster : Node
             else LampBreaks += Remiris.AI.BreakableLamp.HitInRadius(c.End, Constants.PowerLampBreakRadius, GetTree(), "power");
         }
         LastStruck.Clear(); LastHealed.Clear(); LastHealedSelf = 0f; LastShockTotal = 0f; LastImpulse = 0f;
-        _pot = Potency(c.Charge); LastPotency = _pot;
+        _pot = Potency(c.Charge) * (list.Any(t => Lent(t.el)) ? 0.5f : 1f); LastPotency = _pot;
         _castHand = hand;
         SpellCharge = c.Charge;
         try

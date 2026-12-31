@@ -1,0 +1,285 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace Remiris.Art;
+
+/// <summary>[DRAFT - Claude] 12/31: what stands along the walls of the open labyrinths: a coral reef for the Azure Shallows, iron-barked
+/// trees grown shut over a root bank for Ironroot. A wall is one lumpy bank drawn along a line, with things growing on it. Grounded
+/// colours, darker and wet at the foot, paler where the light reaches. All numbers PROTOTYPE.</summary>
+public static class GroundLook
+{
+    static Color C(string hex) => new(hex);
+    public static readonly Color Reef = C("#6E625D"), ReefPale = C("#A39586"), ReefWet = C("#3B4142"), Weed = C("#56684F"), FanRust = C("#94523F"), FanPlum = C("#6E4C62"), Bone = C("#C9B79E"), Black = C("#17141B"), BlackSheen = C("#2C2735"), Sea = C("#7FC4C6"),
+        Iron = C("#57504A"), IronDark = C("#35302D"), Rust = C("#7A4E36"), Root = C("#4E3F33"), RootPale = C("#6D5947"), Moss = C("#55633A"), MossDark = C("#38432A"), Ring = C("#B6E3A8");
+    static readonly FastNoiseLite Big = new() { Seed = 31, Frequency = 0.045f, FractalOctaves = 2, NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex }, Fine = new() { Seed = 5, Frequency = 0.55f, FractalOctaves = 2, NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex }, Small = new() { Seed = 77, Frequency = 0.22f, FractalOctaves = 2, NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex };
+
+    public static float Length(IReadOnlyList<Vector2> l) { float s = 0f; for (int i = 1; i < l.Count; i++) s += l[i].DistanceTo(l[i - 1]); return s; }
+    public static Vector2 Along(IReadOnlyList<Vector2> l, float s)
+    {
+        for (int i = 1; i < l.Count; i++) { float d = l[i].DistanceTo(l[i - 1]); if (s <= d || i == l.Count - 1) return l[i - 1].Lerp(l[i], d < 0.001f ? 0f : Mathf.Clamp(s / d, 0f, 1f)); s -= d; }
+        return l[^1];
+    }
+    /// <summary>Level across a path at one of its points.</summary>
+    public static Vector3 Side(IReadOnlyList<Vector3> p, int i)
+    {
+        var w = (p[Mathf.Min(i + 1, p.Count - 1)] - p[Mathf.Max(i - 1, 0)]) with { Y = 0f }; return w.LengthSquared() < 1e-6f ? Vector3.Right : Vector3.Up.Cross(w.Normalized());
+    }
+
+    static readonly (float u, float h)[] Bank = { (-1.22f, -0.04f), (-1.1f, 0.1f), (-0.98f, 0.3f), (-0.9f, 0.52f), (-0.78f, 0.74f), (-0.5f, 0.92f), (0f, 1f), (0.5f, 0.92f), (0.78f, 0.74f), (0.9f, 0.52f), (0.98f, 0.3f), (1.1f, 0.1f), (1.22f, -0.04f) };
+    public delegate Color Paint(Vector3 at, float up);
+
+    /// <summary>A lumpy bank along a line between two distances. Its ends are closed.</summary>
+    static void Ridge(Mason m, Vector2[] line, float from, float to, float half, System.Func<Vector2, float> high, float rough, Paint paint, Pat pat, float step = 1.5f)
+    {
+        float len = Length(line); int n = Mathf.Max(2, Mathf.RoundToInt((to - from) / step)); int k = Bank.Length;
+        Vector3[] At(float s)
+        {   // the same distance gives the same points, so two lengths of wall meet
+            var c = Along(line, Mathf.Clamp(s, 0f, len)); var w = (Along(line, Mathf.Min(len, s + 1f)) - Along(line, Mathf.Max(0f, s - 1f))).Normalized(); var side = new Vector2(w.Y, -w.X);
+            float h = high(c) * (0.72f + 0.28f * Mathf.Clamp(Mathf.Min(s, len - s) / 2.5f, 0f, 1f)); var o = new Vector3[k];
+            for (int j = 0; j < k; j++)
+            {
+                var p2 = c + side * Bank[j].u * half; var p = new Vector3(p2.X, Bank[j].h * h, p2.Y); float r = rough * (0.35f + Bank[j].h);
+                o[j] = p + new Vector3(side.X * Mathf.Sign(Bank[j].u), 0.25f, side.Y * Mathf.Sign(Bank[j].u)) * Small.GetNoise3D(p.X, p.Y * 1.3f, p.Z) * r;
+            }
+            return o;
+        }
+        var g = Enumerable.Range(-1, n + 3).Select(i => At(from + (to - from) * i / n)).ToArray();
+        Vector3 N(int i, int j)
+        {
+            var a = g[Mathf.Min(i + 1, n + 2)][j] - g[Mathf.Max(i - 1, 0)][j]; var b = g[i][Mathf.Min(j + 1, k - 1)] - g[i][Mathf.Max(j - 1, 0)]; var x = a.Cross(b); if (x.LengthSquared() < 1e-6f) return Vector3.Up;
+            x = x.Normalized(); return x.Y < 0f && Mathf.Abs(x.Y) > 0.02f ? -x : x;
+        }
+        for (int i = 1; i <= n; i++)
+            for (int j = 0; j + 1 < k; j++)
+            {
+                var v = new[] { g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1] }; var nn = new[] { N(i, j), N(i + 1, j), N(i + 1, j + 1), N(i, j + 1) }; float run = from + (to - from) * (i - 1) / n, u2 = (to - from) / n;
+                var c = new[] { paint(v[0], Bank[j].h), paint(v[1], Bank[j].h), paint(v[2], Bank[j + 1].h), paint(v[3], Bank[j + 1].h) };
+                Outward(m, (v[0] + v[2]) * 0.5f + new Vector3(0f, 0.4f, 0f) + ((v[0] + v[2]) * 0.5f - (g[i][0] + g[i][k - 1]) * 0.5f) with { Y = 0f }, v, nn, c, new Vector2[] { new(run, j * 0.8f), new(run + u2, j * 0.8f), new(run + u2, j * 0.8f + 0.8f), new(run, j * 0.8f + 0.8f) }, pat);
+            }
+        foreach (var (end, i) in new[] { (from < 0.01f, 1), (to > len - 0.01f, n + 1) }) if (end) for (int j = 0; j + 1 < k; j++)
+        {   // the cut end, seen from beyond it
+            var mid = (g[i][0] + g[i][k - 1]) * 0.5f; var o = (g[i][k / 2] - g[i == 1 ? 2 : n][k / 2]) with { Y = 0f }; var face = o.LengthSquared() > 1e-6f ? o.Normalized() : Vector3.Forward;
+            Outward(m, mid + face * 50f, new[] { mid, g[i][j], g[i][j + 1], mid + Vector3.Up * 0.01f }, new[] { face, face, face, face }, new[] { paint(mid, 0.3f), paint(g[i][j], Bank[j].h), paint(g[i][j + 1], Bank[j + 1].h), paint(mid, 0.3f) }, new Vector2[] { new(0, 0), new(Bank[j].u, Bank[j].h * 4f), new(Bank[j + 1].u, Bank[j + 1].h * 4f), new(0, 0) }, pat);
+        }
+    }
+    static void Outward(Mason m, Vector3 eye, Vector3[] v, Vector3[] n, Color[] c, Vector2[] uv, Pat p)
+    {
+        var f = (v[1] - v[0]).Cross(v[2] - v[0]) + (v[2] - v[0]).Cross(v[3] - v[0]); if (f.LengthSquared() < 1e-9f) return; f = f.Normalized();
+        bool turn = f.Dot(eye - (v[0] + v[2]) * 0.5f) < 0f; if (turn) f = -f;
+        for (int i = 0; i < 4; i++) if (n[i].Dot(f) < 0f) n[i] = -n[i];
+        if (turn) { (v[1], v[3]) = (v[3], v[1]); (n[1], n[3]) = (n[3], n[1]); (c[1], c[3]) = (c[3], c[1]); (uv[1], uv[3]) = (uv[3], uv[1]); }
+        m.Soft(v, n, c, uv, p);
+    }
+    static Color Dim(Color c, float k) => new(c.R * k, c.G * k, c.B * k);
+
+    // ------------------------------------------------------------------ the Shallows
+    public static float ReefHigh(Vector2 c) => 7.2f + 2.6f * Big.GetNoise2D(c.X, c.Y);
+    static Color ReefAt(Vector3 p, float up)
+    {
+        float v = Small.GetNoise3D(p.X * 0.6f, p.Y, p.Z * 0.6f); var c = Reef.Lerp(ReefPale, Mathf.Clamp(up * 0.75f + v * 0.5f, 0f, 1f));
+        if (v < -0.2f) c = c.Lerp(Weed, Mathf.Min(0.75f, (-0.2f - v) * 2.4f));
+        float pit = Fine.GetNoise3D(p.X, p.Y * 1.6f, p.Z); c = Dim(c, 0.86f + 0.42f * pit); if (pit > 0.32f) c = c.Lerp(FanPlum, 0.35f);
+        return p.Y < 1.3f ? c.Lerp(ReefWet, Mathf.Clamp((1.3f - p.Y) / 1.1f, 0f, 0.9f)) : c;
+    }
+    /// <summary>A length of reef: the bank, round corals crusted on it, branching fans, and now and then a rib of an old hall leaning over the flat.</summary>
+    public static void ReefWall(Mason m, Vector2[] line, float from, float to, float thick)
+    {
+        float half = thick * 0.5f; Ridge(m, line, from, to, half, thick < 2f ? c => 8.6f : ReefHigh, thick < 2f ? 0.35f : 1.0f, ReefAt, Pat.Earth);
+        float len = Length(line);
+        for (float s = from + 1f; s < to; s += m.R(1.7f, 3.2f))
+        {
+            var c = Along(line, s); var w = (Along(line, Mathf.Min(len, s + 1f)) - Along(line, Mathf.Max(0f, s - 1f))).Normalized(); var side = new Vector2(w.Y, -w.X) * (m.Chance(0.5f) ? 1f : -1f); float h = thick < 2f ? 8.6f : ReefHigh(c);
+            float end = 0.72f + 0.28f * Mathf.Clamp(Mathf.Min(s, len - s) / 2.5f, 0f, 1f);
+            Vector3 On(float up)
+            {   // on the bank's own skin, a little sunk
+                for (int j = Bank.Length / 2; j + 1 < Bank.Length; j++) if (Bank[j + 1].h <= up) { float t = (Bank[j].h - up) / (Bank[j].h - Bank[j + 1].h), o = Mathf.Lerp(Bank[j].u, Bank[j + 1].u, t) * 0.9f; return new(c.X + side.X * half * o, h * end * up - 0.1f, c.Y + side.Y * half * o); }
+                return new(c.X, 0f, c.Y);
+            }
+            { float r = m.R(0.3f, 0.75f); var foot = On(0.02f); m.Ball(new(r, r * 0.7f, r), foot + new Vector3(side.X, 0f, side.Y) * r * 0.4f, Reef.Lerp(ReefWet, m.R(0.3f, 0.8f)), Pat.Earth, sides: 8, rings: 5, rough: 0.12f); }
+            if (thick > 2f && m.Chance(0.55f))
+            {   // coral heads, grown out of the bank in knobs
+                float up = m.R(0.1f, 0.82f), r = m.R(0.75f, 1.7f) * (1.15f - up * 0.5f); var p = On(up); var tone = (m.Chance(0.35f) ? C("#8A7A4E") : m.Chance(0.4f) ? C("#7E5F6A") : ReefPale).Darkened(m.R(0f, 0.25f));
+                m.Ball(new(r, r * 0.82f, r), p - new Vector3(side.X, 0f, side.Y) * r * 0.45f, tone, Pat.Earth, sides: 12, rings: 7, rough: 0.035f);
+                for (int q = 0; q < 3; q++) { float k = r * m.R(0.3f, 0.5f), a = m.R(-1.3f, 1.3f); var o = new Vector3(side.X, 0f, side.Y).Rotated(Vector3.Up, a) * r * 0.5f; m.Ball(new(k, k * 0.85f, k), p + o + Vector3.Up * m.R(-0.3f, 0.6f) * r, tone.Lightened(m.R(0f, 0.12f)), Pat.Earth, sides: 9, rings: 5, rough: 0.04f); }
+            }
+            float what = m.R(0f, 1f);
+            if (what < 0.45f)
+            {   // table corals, one shelf over another
+                var tone = m.Chance(0.3f) ? FanPlum : m.Chance(0.3f) ? Weed.Lerp(ReefPale, 0.4f) : Bone.Darkened(m.R(0.12f, 0.35f)); float up = m.R(0.2f, 0.6f), r = m.R(0.7f, 1.5f);
+                for (int q = 0; q < 3; q++) { var p = On(Mathf.Min(0.88f, up + q * 0.13f)); m.Ball(new(r, 0.13f + r * 0.06f, r), p + new Vector3(side.X, 0f, side.Y) * r * 0.35f + new Vector3(w.X, 0f, w.Y) * m.R(-0.7f, 0.7f), tone.Darkened(0.12f * (2 - q)), Pat.Plain, sides: 11, rings: 4, rough: 0.05f); r *= 0.74f; }
+            }
+            else if (what < 0.86f) Fan(m, On(m.R(0.6f, 0.97f)), new Vector3(side.X, 0f, side.Y), m.R(1.3f, 3f), m.Chance(0.4f) ? FanRust : m.Chance(0.5f) ? FanPlum : Bone.Darkened(0.2f));
+            else if (thick > 2f) Rib(m, On(0.9f), new Vector3(side.X, 0f, side.Y), m.R(9f, 15f));
+        }
+    }
+    /// <summary>A branching coral: every arm forks twice.</summary>
+    public static void Fan(Mason m, Vector3 at, Vector3 lean, float size, Color c)
+    {
+        void Arm(Vector3 a, Vector3 way, float l, float r, int left)
+        {
+            var b = a + way * l; m.Limb(new[] { a, a.Lerp(b, 0.5f) + new Vector3(m.R(-0.08f, 0.08f), 0.03f, m.R(-0.08f, 0.08f)) * l, b }, r, r * 0.68f, left == 0 ? c.Lerp(Bone, 0.45f) : c, Pat.Plain, 5);
+            if (left > 0) for (int i = 0; i < 2; i++) Arm(b, (way + new Vector3(m.R(-0.75f, 0.75f), m.R(0f, 0.45f), m.R(-0.75f, 0.75f))).Normalized(), l * m.R(0.6f, 0.8f), r * 0.68f, left - 1);
+        }
+        for (int i = 0; i < 3; i++) Arm(at, (lean * m.R(0.1f, 0.7f) + Vector3.Up + new Vector3(m.R(-0.6f, 0.6f), 0f, m.R(-0.6f, 0.6f))).Normalized(), size * m.R(0.32f, 0.45f), size * 0.055f, 2);
+    }
+    /// <summary>A rib of a coral hall: a tall curved bone leaning out over the flat.</summary>
+    public static void Rib(Mason m, Vector3 foot, Vector3 lean, float high) =>
+        WarrenLook.RootLimb(m, new[] { foot, foot + new Vector3(0f, high * 0.45f, 0f) - lean * 0.8f, foot + new Vector3(0f, high * 0.8f, 0f) + lean * high * 0.08f, foot + new Vector3(0f, high, 0f) + lean * high * 0.32f }, 0.62f, 0.16f, Bone.Darkened(0.12f), 7, 4);
+    /// <summary>A way through a reef: two crusted posts and an arch of ribs over them.</summary>
+    public static void ReefArch(Mason m, float wide, float high)
+    {
+        foreach (float s in new[] { -1f, 1f })
+        {
+            for (int i = 0; i < 5; i++) { float r = m.R(0.5f, 0.8f); m.Ball(new(r, r * 1.05f, r * 1.3f), new(s * (wide * 0.5f + 0.42f), high * (0.05f + 0.23f * i), m.R(-0.3f, 0.3f)), Reef.Lerp(ReefPale, 0.15f + i * 0.14f), Pat.Earth, sides: 8, rings: 5, rough: 0.08f); }
+            foreach (float z in new[] { -2.05f, 2.05f }) WarrenLook.RootLimb(m, new Vector3[] { new(s * (wide * 0.5f + 0.55f), -1.2f, z), new(s * (wide * 0.5f + 0.3f), high * 0.7f, z), new(s * wide * 0.26f, high + 0.55f, z), new(-s * 0.2f, high + 0.85f, z) }, 0.42f, 0.2f, Bone.Darkened(0.08f), 7, 4);
+        }
+        Fan(m, new(-wide * 0.3f, high + 0.8f, 0f), Vector3.Zero, 1.8f, FanRust); Fan(m, new(wide * 0.28f, high + 0.8f, 0f), Vector3.Zero, 1.4f, FanPlum);
+    }
+    /// <summary>Half of the coral that grew across the first way: arms reaching over from its own side (x from 0 inward).</summary>
+    public static void CoralArms(Mason m, float reach, float high)
+    {
+        for (int i = 0; i < 9; i++)
+        {
+            float y = 0.2f + i * high / 9f, z = m.R(-0.8f, 0.8f);
+            WarrenLook.RootLimb(m, new Vector3[] { new(-0.6f, y * 0.8f, z), new(reach * 0.35f, y + m.R(-0.2f, 0.5f), z + m.R(-0.3f, 0.3f)), new(reach * 0.75f, y + m.R(0f, 0.6f), z * 0.4f), new(reach * 1.08f, y + m.R(0.1f, 0.8f), m.R(-0.3f, 0.3f)) }, 0.5f, 0.2f, i % 3 == 0 ? FanRust : Reef.Lerp(ReefPale, m.R(0.1f, 0.7f)), 7, 3);
+        }
+        for (int i = 0; i < 4; i++) Fan(m, new(reach * m.R(0.15f, 0.9f), m.R(0.2f, high * 0.8f), m.R(-0.9f, 0.9f)), Vector3.Zero, m.R(1.2f, 2f), m.Chance(0.5f) ? FanPlum : Bone.Darkened(0.15f));
+    }
+    /// <summary>The weeping door: a slab with a face in it, seen from -z. The crack is a part of its own (<see cref="FaceCrack"/>).</summary>
+    public static void FaceDoor(Mason m, float w, float h, float deep)
+    {
+        var stone = C("#8C8A80"); m.Frame(new Vector3(0f, h * 0.5f, 0f), 0f, () => WarrenLook.Slab(m, new(w, h, deep), stone, Pat.Plain));
+        float z = -deep * 0.5f; m.Ball(new(w * 0.36f, h * 0.42f, 0.42f), new(0f, h * 0.5f, z), stone.Lightened(0.06f), Pat.Plain, sides: 12, rings: 7);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            m.Ball(new(0.34f, 0.16f, 0.14f), new(s * 0.52f, h * 0.58f, z - 0.36f), stone.Darkened(0.45f), Pat.Plain, sides: 8, rings: 4);
+            m.Limb(new Vector3[] { new(s * 0.92f, h * 0.63f, z - 0.26f), new(s * 0.52f, h * 0.68f, z - 0.42f), new(s * 0.14f, h * 0.63f, z - 0.45f) }, 0.1f, 0.12f, stone, Pat.Plain, 6);
+        }
+        m.Limb(new Vector3[] { new(0f, h * 0.64f, z - 0.42f), new(0f, h * 0.5f, z - 0.58f), new(0f, h * 0.43f, z - 0.56f) }, 0.1f, 0.2f, stone.Lightened(0.05f), Pat.Plain, 6);
+        m.Limb(new Vector3[] { new(-0.42f, h * 0.31f, z - 0.36f), new(0f, h * 0.33f, z - 0.42f), new(0.42f, h * 0.31f, z - 0.36f) }, 0.07f, 0.07f, stone.Darkened(0.3f), Pat.Plain, 6);
+    }
+    public static void FaceCrack(Mason m, float h, float deep)
+    {
+        float z = -deep * 0.5f - 0.44f; var p = new Vector3[] { new(0.78f, h * 0.72f, z + 0.2f), new(0.56f, h * 0.53f, z), new(0.66f, h * 0.42f, z + 0.03f), new(0.44f, h * 0.27f, z + 0.12f), new(0.5f, 0.1f, z + 0.3f) };
+        for (int i = 0; i + 1 < p.Length; i++) m.Limb(new[] { p[i], p[i + 1] }, 0.05f, 0.04f, Black, Pat.Plain, 4);
+        for (int i = 0; i + 1 < p.Length; i++) m.Seam(p[i] + Vector3.Forward * 0.06f, p[i + 1] + Vector3.Forward * 0.06f, Vector3.Forward, 0.05f, Sea);
+    }
+    /// <summary>Black sludge heaped in the channel: high where the reef pinches it, trailing down the way.</summary>
+    public static void SludgeHeap(Mason m, float w, float l, float neck)
+    {
+        for (int i = 0; i < 9; i++) { float t = i / 8f, z = Mathf.Lerp(-l * 0.5f, l * 0.5f, t), h = Mathf.Lerp(5.4f, 0.75f, Mathf.Clamp(Mathf.Abs(z - neck) / 3f, 0f, 1f)); m.Ball(new(w * 0.58f + m.R(-0.1f, 0.3f), h, l * 0.13f), new(m.R(-0.25f, 0.25f), 0.1f, z), i % 2 == 0 ? Black : BlackSheen, Pat.Glass, sides: 11, rings: 6, rough: 0.07f); }
+    }
+    /// <summary>The spire over the Mercy's lagoon: old ribs grown together into one horn, seen from every lagoon.</summary>
+    public static void Spire(Mason m, float high)
+    {
+        for (int i = 0; i < 7; i++)
+        {
+            float a = i * Mathf.Tau / 7f; var o = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var t = o.Rotated(Vector3.Up, 1.2f); float h = high * (i == 0 ? 1f : m.R(0.55f, 0.9f));
+            WarrenLook.RootLimb(m, new[] { o * 6.5f + Vector3.Down, o * 3.6f + Vector3.Up * h * 0.25f, t * 2.2f + Vector3.Up * h * 0.6f, t.Rotated(Vector3.Up, 1f) * (i == 0 ? 0.2f : 2.2f) + Vector3.Up * h }, 2.6f, 0.35f, Bone.Darkened(m.R(0.05f, 0.28f)), 9, 5);
+        }
+        for (int i = 0; i < 12; i++) { float a = m.R(0f, Mathf.Tau), y = m.R(3f, high * 0.5f); Fan(m, new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4f + Vector3.Up * y, new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), m.R(3f, 6f), m.Chance(0.5f) ? FanRust : FanPlum); }
+    }
+    /// <summary>The hurt thing in the pool: a crab as big as a cart, on its side, light leaking from a cracked claw.</summary>
+    public static void Crab(Mason m)
+    {
+        var shell = C("#6A7C7A"); m.Ball(new(1.5f, 0.62f, 1.15f), new(0f, 0.75f, 0f), shell, Pat.Earth, sides: 14, rings: 8, rough: 0.03f); m.Ball(new(1.36f, 0.42f, 1.02f), new(0f, 0.5f, 0f), ReefPale, Pat.Plain, sides: 12, rings: 5);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            for (int i = 0; i < 4; i++) { float z = -0.7f + i * 0.5f; m.Limb(new Vector3[] { new(s * 1.1f, 0.6f, z), new(s * 1.9f, 1.05f, z * 1.3f), new(s * 2.35f, 0.05f, z * 1.6f) }, 0.15f, 0.05f, shell.Darkened(0.15f), Pat.Plain, 6); }
+            m.Limb(new Vector3[] { new(s * 1f, 0.6f, -0.8f), new(s * 1.5f, 0.85f, -1.5f), new(s * 1.05f, 0.7f, -2.1f) }, 0.22f, 0.24f, shell, Pat.Plain, 7);
+            m.Ball(new(0.4f, 0.32f, 0.62f), new(s * 0.95f, 0.65f, -2.5f), shell.Lightened(0.08f), Pat.Plain, sides: 9, rings: 6); m.Limb(new Vector3[] { new(s * 1.1f, 0.75f, -2.8f), new(s * 0.95f, 0.8f, -3.2f), new(s * 0.7f, 0.7f, -3.45f) }, 0.17f, 0.05f, shell, Pat.Plain, 6); m.Limb(new Vector3[] { new(s * 0.75f, 0.55f, -2.85f), new(s * 0.6f, 0.5f, -3.15f), new(s * 0.62f, 0.55f, -3.4f) }, 0.12f, 0.04f, shell, Pat.Plain, 6);
+            m.Limb(new Vector3[] { new(s * 0.3f, 0.95f, -1f), new(s * 0.36f, 1.25f, -1.12f) }, 0.05f, 0.05f, shell, Pat.Plain, 5); m.Ball(Vector3.One * 0.1f, new(s * 0.36f, 1.3f, -1.13f), Black, Pat.Glass, sides: 7, rings: 5);
+        }
+        m.Seam(new(0.75f, 0.98f, -2.2f), new(1.02f, 0.99f, -2.55f), Vector3.Up, 0.12f, Sea); m.Seam(new(1.02f, 0.99f, -2.55f), new(0.88f, 0.96f, -2.95f), Vector3.Up, 0.1f, Sea);
+    }
+    /// <summary>A standing wave: a wall of water, steep on the near side and curling at its crest.</summary>
+    public static Mesh Wave(float wide, float high, float deep)
+    {
+        var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); const int n = 26, k = 10;
+        Vector3 P(int i, int j) { float x = (i / (float)n - 0.5f) * wide, t = j / (float)k, a = Mathf.Pi * t; float h = high * (1f + 0.12f * Mathf.Sin(x * 0.9f) + 0.07f * Mathf.Sin(x * 2.3f + 1f)); return new Vector3(x, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.55f) * h, -Mathf.Cos(a) * deep * 0.5f - (t > 0.25f && t < 0.6f ? 0.7f * Mathf.Sin((t - 0.25f) / 0.35f * Mathf.Pi) : 0f)); }
+        for (int i = 0; i < n; i++) for (int j = 0; j < k; j++) foreach (var v in new[] { P(i, j), P(i + 1, j + 1), P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1) }) st.AddVertex(v);
+        st.Index(); st.GenerateNormals(); return st.Commit();
+    }
+
+    // ------------------------------------------------------------------ Ironroot
+    static float BankHigh(Vector2 c) => 3.6f + 1.2f * Big.GetNoise2D(c.X, c.Y);
+    static Color BankAt(Vector3 p, float up)
+    {
+        float v = Small.GetNoise3D(p.X * 0.7f, p.Y, p.Z * 0.7f); var c = Root.Lerp(IronDark, Mathf.Clamp(0.4f - up, 0f, 0.5f)); return c.Lerp(up > 0.5f ? Moss : MossDark, Mathf.Clamp(up * 0.8f + v * 0.9f, 0f, 0.9f));
+    }
+    /// <summary>A length of forest grown shut: a mossy root bank, iron-barked trunks standing shoulder to shoulder on it, and roots knit between them.</summary>
+    public static void TreeWall(Mason m, Vector2[] line, float from, float to, float thick)
+    {
+        float half = thick * 0.5f; Ridge(m, line, from, to, half, BankHigh, 0.7f, BankAt, Pat.Earth, 2f);
+        float len = Length(line); int n = Mathf.Max(1, Mathf.RoundToInt((to - from) / 2.9f)); Vector3? was = null;
+        for (int i = 0; i <= n; i++)
+        {
+            float s = from + (to - from) * i / n; if (i == n && to < len - 0.01f) { } else if (i == n) s = len - 0.7f; else if (i == 0 && from < 0.01f) s = 0.7f;
+            var c = Along(line, s); var w = (Along(line, Mathf.Min(len, s + 1f)) - Along(line, Mathf.Max(0f, s - 1f))).Normalized(); var o = new Vector2(w.Y, -w.X) * half * (i == 0 || i == n ? 0f : m.R(-0.45f, 0.45f));
+            var at = new Vector3(c.X + o.X, 0f, c.Y + o.Y); if (i < n || to > len - 0.01f) Trunk(m, at, m.R(0.6f, 1.05f), m.R(17f, 27f), new Vector3(m.R(-1.2f, 1.2f), 0f, m.R(-1.2f, 1.2f)));
+            if (was is { } b) for (int q = 0; q < 3; q++)
+            {   // knit
+                float y0 = m.R(1.5f, 6.8f), y1 = m.R(1.5f, 6.8f); var mid = b.Lerp(at, 0.5f) + new Vector3(w.Y, 0f, -w.X) * m.R(-0.9f, 0.9f);
+                WarrenLook.RootLimb(m, new[] { b + Vector3.Up * y0, mid + Vector3.Up * ((y0 + y1) * 0.5f + m.R(-0.7f, 0.4f)), at + Vector3.Up * y1 }, m.R(0.16f, 0.32f), m.R(0.14f, 0.24f), m.Chance(0.25f) ? RootPale : Root, 5, 2);
+            }
+            was = at;
+        }
+    }
+    /// <summary>An iron-barked trunk: flared foot, long clean stem, a few bare limbs high up.</summary>
+    public static void Trunk(Mason m, Vector3 at, float r, float high, Vector3 lean)
+    {
+        var c = Iron.Lerp(m.Chance(0.3f) ? Rust : IronDark, m.R(0f, 0.45f));
+        WarrenLook.RootLimb(m, new[] { at + Vector3.Down * 0.3f, at + Vector3.Up * high * 0.3f + lean * 0.3f, at + Vector3.Up * high * 0.68f + lean * 0.55f, at + Vector3.Up * high + lean }, r * 1.25f, r * 0.34f, c, 8, 3);
+        int roots = 3; for (int i = 0; i < roots; i++) { float a = m.R(0f, Mathf.Tau); var o = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); m.Limb(new[] { at + o * r * 0.7f + Vector3.Up * 1.1f, at + o * r * 1.5f + Vector3.Up * 0.35f, at + o * r * 2.2f + Vector3.Down * 0.1f }, r * 0.42f, r * 0.12f, c.Darkened(0.12f), Pat.Bark, 5); }
+        for (int i = 0; i < 2; i++) { float a = m.R(0f, Mathf.Tau), y = high * m.R(0.62f, 0.86f); var o = new Vector3(Mathf.Sin(a), 0.55f, Mathf.Cos(a)); m.Limb(new[] { at + Vector3.Up * y + lean * 0.6f, at + Vector3.Up * y + lean * 0.6f + o * 2f, at + Vector3.Up * y + lean * 0.6f + o * 3.6f + Vector3.Up * 1.2f }, r * 0.34f, 0.06f, c, Pat.Bark, 5); }
+    }
+    /// <summary>A door's frame of living wood: two trunks that lean together over it.</summary>
+    public static void WoodArch(Mason m, float wide, float high)
+    {
+        foreach (float s in new[] { -1f, 1f })
+        {
+            WarrenLook.RootLimb(m, new Vector3[] { new(s * (wide * 0.5f + 0.75f), -0.2f, 0f), new(s * (wide * 0.5f + 0.55f), high * 0.6f, 0f), new(s * wide * 0.3f, high + 0.7f, 0f), new(-s * wide * 0.2f, high + 1.5f, 0f) }, 0.95f, 0.4f, Iron, 9, 4);
+            for (int i = 0; i < 3; i++) WarrenLook.RootFall(m, new(s * m.R(0.2f, wide * 0.4f), high + 0.6f, m.R(-0.5f, 0.5f)), new(s * (wide * 0.5f + 0.2f), m.R(0.4f, 1.4f), m.R(-0.7f, 0.7f)), 0.07f);
+        }
+    }
+    /// <summary>A door that asks: living boards grown together, a hollow in the middle, and the ask cut into the bark over it (one, two or three rings).</summary>
+    public static void AskingDoor(Mason m, float w, float h, float deep, int rings)
+    {
+        int n = 5; for (int i = 0; i < n; i++) { float x = (i + 0.5f) / n * w - w * 0.5f; WarrenLook.RootLimb(m, new Vector3[] { new(x + m.R(-0.1f, 0.1f), -0.1f, 0f), new(x + m.R(-0.14f, 0.14f), h * 0.5f, m.R(-0.08f, 0.08f)), new(x + m.R(-0.1f, 0.1f), h + 0.1f, 0f) }, w / n * 0.66f, w / n * 0.6f, i % 2 == 0 ? Root : RootPale.Darkened(0.12f), 8, 4); }
+        foreach (float s in new[] { -1f, 1f })
+        {
+            m.Ball(new(0.52f, 0.34f, 0.3f), new(0f, 1.25f, s * (deep * 0.5f + 0.42f)), RootPale, Pat.Bark, sides: 10, rings: 5); m.Ball(new(0.36f, 0.16f, 0.2f), new(0f, 1.5f, s * (deep * 0.5f + 0.52f)), IronDark, Pat.Plain, sides: 10, rings: 4);
+            for (int r = 0; r < rings; r++) { float q = 0.24f + r * 0.2f; var was = new Vector3(0f, 2.65f + q, s * (deep * 0.5f + 0.5f)); for (int i = 1; i <= 14; i++) { float a = Mathf.Tau * i / 14f; var p = new Vector3(Mathf.Sin(a) * q, 2.65f + Mathf.Cos(a) * q, s * (deep * 0.5f + 0.5f)); m.Seam(was, p, new Vector3(0f, 0f, s), 0.05f, Ring); was = p; } }
+        }
+    }
+    /// <summary>Roots hanging shut across an opening w wide.</summary>
+    public static void RootCurtain(Mason m, float w, float h)
+    {
+        for (int i = 0; i < 14; i++) { float x = (i + 0.5f) / 14f * w - w * 0.5f; WarrenLook.RootFall(m, new(x, h + m.R(-0.4f, 0.6f), m.R(-0.3f, 0.3f)), new(x + m.R(-0.5f, 0.5f), 0f, m.R(-0.5f, 0.5f)), m.R(0.12f, 0.24f)); }
+        for (int i = 0; i < 4; i++) { float y = m.R(0.6f, h * 0.85f); WarrenLook.RootLimb(m, new Vector3[] { new(-w * 0.5f, y, 0f), new(0f, y + m.R(-0.7f, 0.7f), m.R(-0.5f, 0.5f)), new(w * 0.5f, y + m.R(-0.6f, 0.6f), 0f) }, 0.2f, 0.16f, Root, 6, 3); }
+    }
+    /// <summary>The hollow wall: a round patch of paler, looser roots and mortar in the thick of the wood.</summary>
+    public static void HollowPatch(Mason m, float w, float h)
+    {
+        for (int i = 0; i < 16; i++) { float x = m.R(-w * 0.44f, w * 0.44f), y = m.R(0.3f, h * 0.92f); m.Ball(new(m.R(0.5f, 0.85f), m.R(0.35f, 0.6f), 0.35f), new(x, y, m.R(-0.15f, 0.1f)), C("#7D776C").Lerp(RootPale, m.R(0f, 0.5f)), Pat.Plain, sides: 7, rings: 4, rough: 0.12f); }
+        RootCurtain(m, w, h);
+    }
+    /// <summary>A fallen trunk for a path: a mossy tread on a round log, with stubs of its limbs at the edges.</summary>
+    public static void LogWay(Mason m, IReadOnlyList<Vector3> p, float half, int from, int to)
+    {
+        for (int i = from; i < to; i++)
+        {
+            Vector3 s0 = Side(p, i) * half, s1 = Side(p, i + 1) * half, a = p[i], b = p[i + 1]; float t0 = 0.8f + 0.2f * Small.GetNoise2D(a.X, a.Z), t1 = 0.8f + 0.2f * Small.GetNoise2D(b.X, b.Z);
+            Vector3[] R0 = Round(a, s0), R1 = Round(b, s1);
+            for (int k = 0; k + 1 < R0.Length; k++)
+            {
+                bool top = k < 2; var c0 = top ? Dim(Moss.Lerp(RootPale, 0.35f), t0) : Iron; var c1 = top ? Dim(Moss.Lerp(RootPale, 0.35f), t1) : Iron; var mid = (a + b) * 0.5f + Vector3.Down * half * 0.4f;
+                var v = new[] { R0[k], R1[k], R1[k + 1], R0[k + 1] }; Vector3 N(Vector3 q, Vector3 c) => top ? Vector3.Up : (q - c - Vector3.Down * half * 0.4f).Normalized();
+                Outward(m, (v[0] + v[2]) * 0.5f + ((v[0] + v[2]) * 0.5f - mid) * 9f, v, new[] { N(v[0], a), N(v[1], b), N(v[2], b), N(v[3], a) }, new[] { c0, c1, c1, c0 }, new Vector2[] { new(i, k * 0.6f), new(i + 1, k * 0.6f), new(i + 1, k * 0.6f + 0.6f), new(i, k * 0.6f + 0.6f) }, top ? Pat.Earth : Pat.Bark);
+            }
+            if (i % 5 == 0) { float q = m.Chance(0.5f) ? 1f : -1f; m.Limb(new[] { a + s0 * q * 0.95f + Vector3.Down * 0.2f, a + s0 * q * 1.35f + Vector3.Up * 0.7f, a + s0 * q * 1.5f + Vector3.Up * 1.6f }, 0.16f, 0.05f, Iron, Pat.Bark, 5); }
+        }
+        static Vector3[] Round(Vector3 c, Vector3 s) => new[] { c - s, c, c + s, c + s * 1.04f + Vector3.Down * s.Length() * 0.5f, c + s * 0.7f + Vector3.Down * s.Length() * 1.1f, c + Vector3.Down * s.Length() * 1.35f, c - s * 0.7f + Vector3.Down * s.Length() * 1.1f, c - s * 1.04f + Vector3.Down * s.Length() * 0.5f, c - s };
+    }
+}

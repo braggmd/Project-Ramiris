@@ -130,9 +130,9 @@ public partial class CoreLoopTest
         {
             var k = (AquaKit)lv.Kit;
             if (!await Go("r1 pool", W("aqua_r1", 0f, 0f, -2f)) || !await Go("r1 crab", W("aqua_r1", 0f, 0f, 0f)) || !await Until("r1 source", 60, () => StoryFlags.Has("power.aqua"))) return false;
-            k.Hit(Polarity.Aqua, P.GlobalPosition);
+            k.Hit(Polarity.Aqua, P.GlobalPosition); await Frames(5);
             if (!await Go("r2 hall", W("aqua_r2", -10f, 0f, 0f))) return false;
-            k.Pump(); if (!await Go("r2 lever", W("aqua_r2", -8.6f, 0f, 6f))) return false; await Press(InputActions.Use, 6); k.Pump(); if (k.Halls != AquaKit.HallStep.Raised) { at = "r2 lever " + Here(); return false; }
+            k.Pump(); if (!await Go("r2 lever", W("aqua_r2", -8.6f, 0f, 6f))) return false; await Press(InputActions.Use, 6); k.Pump(); await Until("r2 water", 400, () => k.LiftY > 5.8f); if (k.Halls != AquaKit.HallStep.Raised) { at = "r2 lever " + Here(); return false; }
             if (!await Go("r3 face", W("aqua_r3", 0f, 0f, -2f))) return false;
             foreach (var s in lv.Chemistry.Sensors.Where(s => s.Id.StartsWith("a3_basin"))) s.On = true;
             for (int i = 0; i < 12; i++) k.Hit(Polarity.Aqua, W("aqua_r3", 0f, 0f, 0f)); await Frames(5);
@@ -140,16 +140,24 @@ public partial class CoreLoopTest
             for (int i = 0; i < k.Segments.Count; i++) k.Segments[i] = 1f; await Frames(4);
             if (!await Go("r4 far end", W("aqua_r4", 0f, 0f, 31f)) || !await Go("r5", W("aqua_r5", 0f, 0f, 2f))) return false;
             await Frames(10); for (int i = 0; i < 5; i++) k.Settle(i, false); await Frames(10);
-            if (!await Go("r5 door", W("aqua_r5", 0f, 0f, 22f)) || !await Go("r6", W("aqua_r6", 0f, 0f, -4f))) return false;
+            if (!await Go("r5 door", W("aqua_r5", 0f, 0f, 22f)) || !await Go("r6", W("aqua_r6", 0f, 0f, -8f))) return false;
             k.Hit(Polarity.Aqua, W("aqua_r6", 0f, 0f, 0f)); k.Hit(Polarity.Kinetic, W("aqua_r6", 0f, 0f, 0f)); await Frames(4);
-            return await Go("r6 through the wave", W("aqua_r6", 0f, 0f, 5f)) && await Keeper();
+            return await Go("r6 through the wave", W("aqua_r6", 0f, 0f, 8f)) && await Keeper();
         }
         async Task<bool> Thrum()
         {
             var k = (ThrumKit)lv.Kit;
+            // the ring: a pulse shows the gaps for six seconds. Go as near as the closed wood lets a body, pulse there, and through
+            async Task<bool> Ring(string name, float z)
+            {
+                var to = W("thrum_r2", 0f, 0f, z); int gap = Enumerable.Range(0, LevelTuning.TreeRing).First(i => i % (LevelTuning.TreeRing / LevelTuning.TreeGaps) == k.OpenGap && (Mathf.Cos(i * Mathf.Tau / LevelTuning.TreeRing) > 0.4f) == (z > 0f));
+                float a = gap * Mathf.Tau / LevelTuning.TreeRing, near = z > 0f ? 27f : 33f, past = z > 0f ? 33f : 27f; Vector3 By(float r) => W("thrum_r2", Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
+                if (!await Go(name + " at the gap", By(near))) return false; if (k.OpenGap != gap % (LevelTuning.TreeRing / LevelTuning.TreeGaps)) return await Ring(name, z);
+                k.Hit(Polarity.Resonant, W("thrum_r2", 0f, 0f, 0f)); await Frames(4); return await Go(name + " through", By(past)) && await Go(name, to);
+            }
             if (!await Go("r1 tree", W("thrum_r1", -1.9f, 0f, -1.9f) + Vector3.Zero)) return false;
             await Press(InputActions.HandRight, 300); if (!StoryFlags.Has("power.thrum")) { at = $"r1 hum={k.Hum:0.0} {Here()}"; return false; }
-            if (!await Go("r2 middle", W("thrum_r2", 0f, 0f, 0f)) || !await Go("r2 out", W("thrum_r2", 0f, 0f, 36f)) || !await Go("r3 door", W("thrum_r3", 0f, 0f, -1.6f))) return false;
+            if (!await Ring("r2 middle", 0f) || !await Ring("r2 out", 36f) || !await Go("r3 door", W("thrum_r3", 0f, 0f, -1.6f))) return false;
             await Press(InputActions.Use, 6); if (!await Go("r3 through", W("thrum_r3", 0f, 0f, 2f)) || !await Go("r4 wall", W("thrum_r4", 0f, 0f, 7.5f))) return false;
             k.Hit(Polarity.Resonant, W("thrum_r4", 0f, 0f, 10f)); k.Hit(Polarity.Thermal, W("thrum_r4", 0f, 0f, 10f)); await Frames(4);
             if (!await Go("r4 through", W("thrum_r4", 0f, 0f, 13f)) || !await Go("r5 door", W("thrum_r5", 0f, 0f, -1.6f))) return false;

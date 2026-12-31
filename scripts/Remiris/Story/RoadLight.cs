@@ -19,6 +19,8 @@ public partial class RoadLight : Node3D
         ["warren_mouth"] = new("#37426E", "#A894B8", "#8494B8", 0.7f, "#8E90AE", 0.012f, "#D8B0C0", 0.8f, -24f, -40f),
         ["tomb_stair"] = new("#3C4878", "#E4A880", "#98909A", 0.7f, "#C8A08C", 0.007f, "#FFBC88", 1.2f, -22f, -38f),
         ["deep_warren"] = new("#0A0705", "#0A0705", "#A0948E", 0.5f, "#120D0A", 0.012f, "#000000", 0f, -60f, 0f),   // no sky: a little warm light in the earth itself (Levels/DrawKitPlace sets it room by room)
+        ["azure_shallows"] = new("#33585E", "#D9AE7C", "#8FA0A0", 0.72f, "#B9A68C", 0.0045f, "#FFB678", 1.2f, -17f, 128f),   // 12/31: green sky, the sun low over the reefs
+        ["ironroot"] = new("#1E2A22", "#58614A", "#98A494", 0.8f, "#59664E", 0.0075f, "#FFD09A", 0.95f, -46f, 36f),   // under the wood: light comes down in shafts
         ["archive"] = new("#1A1620", "#2A2224", "#A8927C", 0.62f, "#4A3C34", 0.004f, "#FFD0A0", 0.55f, -52f, -28f),   // indoors: the high windows and the lamps
     };
 

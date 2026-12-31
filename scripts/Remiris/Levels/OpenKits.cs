@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.AI;
-using Remiris.Core;
 using Remiris.Player;
+using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Story;
 
@@ -412,7 +412,7 @@ public partial class AquaKit : SiteKit
             AddChild(_hallWater);
             SetHallWater(LevelTuning.HallFlooded);
             Block("HallALever", Level.World(r2, new Vector3(-10f, 0, 6f)), new Vector3(0.3f, 1.1f, 0.3f), Copper);
-            Block("HallAHighExit", Level.World(r2, new Vector3(-10f, LevelTuning.HallFlooded - 0.5f, 11.5f)), new Vector3(4f, 0.4f, 2f), Coral);
+            Block("HallAHighExit", Level.World(r2, new Vector3(-10f, LevelTuning.HallFlooded - 0.5f, 12.75f)), new Vector3(4f, 0.4f, 1.5f), Coral);   // 12/31: in the reef itself, the way over
             Add("a2_hall_a", "water_level", a, 8f, (pol, _) => { if (pol == Polarity.Aqua) Pump(); });
         }
         // r3: the wounded door heals open; hitting it does nothing
@@ -465,6 +465,7 @@ public partial class AquaKit : SiteKit
                 Add($"ak_sore_{i}", "sore", at, 1.5f, (pol, _) => { if (Heals(pol) && !_soreWarned) { _soreWarned = true; Say("The water runs off the wound. The black is coming from the basins."); } });
             }
         _tide = Level.Markers.TryGetValue("tide", out var t) ? t as MeshInstance3D : null;
+        BuildGround();
     }
 
     static bool Heals(Polarity p) => p is Polarity.Aqua or Polarity.Luminous;
@@ -506,8 +507,10 @@ public partial class AquaKit : SiteKit
     /// <summary>Aqua on hall A: lower it, or (after the lever) raise it.</summary>
     public void Pump()
     {
-        if (Halls == HallStep.Flooded) { Halls = HallStep.Lowered; SetHallWater(0f); Say("The water drains into hall B. Hall A's floor is clear."); }
-        else if (Halls == HallStep.LeverPulled) { Halls = HallStep.Raised; SetHallWater(LevelTuning.HallFlooded); Level.SetState("a2_halls.done"); Say("Hall A fills again. Swim up to the high ledge."); }
+        if (Halls == HallStep.Flooded) { Halls = HallStep.Lowered; _sinceTurn = 0f; SetHallWater(0f); Say("The water drains into hall B. Hall A's floor is clear."); }
+        else if (Halls == HallStep.LeverPulled) { Halls = HallStep.Raised; _sinceTurn = 0f; if (OpenPlace == null) SetHallWater(LevelTuning.HallFlooded); Level.SetState("a2_halls.done"); Say("Hall A fills again. The water bears you up to the high ledge."); }
+        // 12/31: whoever was outside when it filled can ask it down again and stand in it this time
+        else if (Halls == HallStep.Raised && _sinceTurn > HallTurn && PlayerAt.Y < Level.GlobalPosition.Y + 2f) { Halls = HallStep.LeverPulled; _sinceTurn = 0f; Say("The hall drains. Stand in it, and ask the water back."); }
     }
 
     /// <summary>Use on the lever in hall A, with the water down.</summary>
@@ -564,19 +567,18 @@ public partial class AquaKit : SiteKit
         for (int i = 0; i < Segments.Count; i++)
         {
             if (Segments[i] >= 1f && _segBlocks[i].Visible) { _segBlocks[i].Visible = false; _segBlocks[i].UseCollision = false; if (Segments.All(s => s >= 1f)) Level.SetState("a4_sludge.clean"); }
-            if (Segments[i] >= 1f && Near(_segAt[i], 2f) && P != null && IsInstanceValid(P) && Feet == null)
-            {
-                P.TeleportTo(P.GlobalPosition + _channelDir * LevelTuning.CurrentCarry, P.Rotation.Y); Carried++;
-            }
         }
+        Current(d);   // 12/31: it carries, it does not jump: the old ten metres at once went through the next plug
         // the wave: open while Aqua is held, frozen for 6 s, an arch for 20 s
         if (_wave != null)
         {
-            if (Holding(Polarity.Aqua) && WaveHow != "arch") { WaveOpen = Mathf.Max(WaveOpen, LevelTuning.HoldWindow); WaveHow = WaveHow == "frozen" ? "frozen" : "held"; }
+            if (_clock - _aquaAt <= LevelTuning.HoldWindow && WaveHow != "arch")   // 12/31: held here, not anywhere
+                { WaveOpen = Mathf.Max(WaveOpen, LevelTuning.HoldWindow); WaveHow = WaveHow == "frozen" ? "frozen" : "held"; }
             if (WaveOpen > 0f) WaveOpen -= d;
             bool open = WaveOpen > 0f;
             _wave.UseCollision = !open;
             _wave.Material = open ? (WaveHow == "held" ? HeldWater : Glow) : Water;
+            GroundTick(d);
             if (!open) WaveHow = "";
         }
         // the tide: a slow 4-minute rise and fall over the whole flat, ankle to knee deep
@@ -643,9 +645,12 @@ public partial class ThrumKit : SiteKit
             Add("t4_wall", "hollow_wall", ObjAt("t4_wall"), 4f, (pol, _) =>
             {
                 if (pol == Polarity.Resonant && !WallFound) { WallFound = true; Say("The wall hums. It's hollow."); if (_wall != null) _wall.Material = Glow; }
-                if (pol is Polarity.Thermal or Polarity.Electrostatic && !WallOpen) { WallOpen = true; Level.SetState("t4_wall.open"); if (_wall != null) { _wall.Visible = false; _wall.UseCollision = false; } Say("The roots give way."); }
+                // 12/31: the wall is the only way on, so the hum alone must do it in the end
+                if (pol == Polarity.Resonant && WallFound && !WallOpen && ++_shaken == ShakeHits / 2) Say("Dust runs out of the roots. It is coming loose.");
+                if ((pol is Polarity.Thermal or Polarity.Electrostatic || _shaken >= ShakeHits) && !WallOpen) { WallOpen = true; Level.SetState("t4_wall.open"); if (_wall != null) { _wall.Visible = false; _wall.UseCollision = false; } Say("The roots give way."); }
             });
         }
+        BuildGround();
     }
 
     void Shift()
@@ -654,7 +659,7 @@ public partial class ThrumKit : SiteKit
         for (int i = 0; i < _trees.Count; i++)
         {
             bool gap = i % (_trees.Count / LevelTuning.TreeGaps) == OpenGap;
-            _trees[i].UseCollision = !gap; _trees[i].Visible = !gap;
+            _trees[i].UseCollision = !gap; _trees[i].Visible = !gap;   // (12/31: what a body meets and what is drawn is ThrumGround's)
             _rings[i].Visible = gap && Shown > 0f;
         }
     }
@@ -670,7 +675,7 @@ public partial class ThrumKit : SiteKit
                 {
                     var inv = P?.Inventory;
                     var item = inv?.Items.FirstOrDefault()?.Item;
-                    if (inv != null && item != null) { inv.Remove(item); what = item.Def.Id; }
+                    if (inv != null && item != null) { inv.Remove(item); what = item.Def.Id; _itemGiven = item; }
                     what = what == "" ? "an item" : what;
                     WorldState.Set("thrum.given.item", what);
                     break;
@@ -678,19 +683,20 @@ public partial class ThrumKit : SiteKit
             case "power_charge":
                 if (what == "") return false;
                 WorldState.Set("thrum.weak." + what.ToLowerInvariant(), 1);   // that power at half strength until the labyrinth ends
-                WorldState.Set("thrum.given.power", what);
+                WorldState.Set("thrum.given.power", what); _powerGiven = what;
                 break;
             case "health":
                 {
                     var h = P?.Health;
                     float half = h != null ? h.Current * 0.5f : 0f;
                     if (h != null) h.SetCurrent(h.Current - half);
+                    _healthGiven = half;
                     WorldState.Set("thrum.given.health", Mathf.RoundToInt(half));
                     what = $"{half:0}";
                     break;
                 }
         }
-        Given[door] = what;
+        Given[door] = what; StoryFlags.Set(ask switch { "item" => "thrum_gift_item", "power_charge" => "thrum_gift_charge", _ => "thrum_gift_health" });
         Level.OpenDoor(door);
         Say(ask switch { "item" => "The bowl takes it. The door opens.", "power_charge" => "The door drinks the charge. That power feels thinner.", _ => "It takes its share. You walk on hurt." });
         return true;
@@ -720,5 +726,6 @@ public partial class ThrumKit : SiteKit
         if (UsePressed)
             foreach (var id in new[] { "t3_door", "t6_door" })
                 if (Obj(id) != null && Near(ObjAt(id), 2.5f)) Give(id);
+        GroundTick(d);
     }
 }
