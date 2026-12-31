@@ -31,7 +31,7 @@ public partial class CoreLoopTest
                 missing.Count == 0 ? $"{LoopSynth.Regions.Length} regions, {LoopSynth.WeatherBeds.Length} weather beds" : "missing " + string.Join(", ", missing), T);
 
             int bad = 0; float worstSeam = 0f; string worst = "";
-            foreach (var id in new[] { "amb_city_day", "amb_ice_range_night", "amb_azure_expanse_day", "wx_rain", "wx_blizzard", "wx_war_currents" })
+            foreach (var id in new[] { "amb_city_day", "amb_ice_range_night", "amb_azure_expanse_day", "wx_storm", "wx_blizzard", "wx_war_currents" })
             {
                 var w = (AudioStreamWav)LoopSynth.Bed(id);
                 var data = w.Data;
@@ -45,6 +45,9 @@ public partial class CoreLoopTest
             }
             Check(bad == 0, "Sound: beds are 12 s forward loops and the wrap is no louder a jump than the loop's own sample steps",
                 $"bad={bad} worst seam {worstSeam:0.000} ({worst})", T);
+
+            var shower = LoopSynth.Bed("wx_rain");
+            Check(shower is AudioStreamOggVorbis { Loop: true } && shower.GetLength() > 15.0, "Sound: rain is a recording that loops (rubberduck, CC0)", $"{shower.GetType().Name} {shower.GetLength():0.0} s", T);
 
             var a1 = ((AudioStreamWav)LoopSynth.Bed("amb_twin_mirrors_night")).Data; LoopSynth.ClearCache();
             var a2 = ((AudioStreamWav)LoopSynth.Bed("amb_twin_mirrors_night")).Data;

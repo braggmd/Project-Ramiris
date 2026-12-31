@@ -29,6 +29,12 @@ public static class SoundFeel
         // cross-reaction accents: over both casts when the pair resolves
         foreach (var r in Reactions)
             Add("rx_" + r, new(Wave.Sine, 330, 660, 0.8f, -13f, 0.01f, 4f, NoiseMix: 0.35f, Positional: true, Note: "reaction: " + r.Replace('_', ' ')));
+        // 12/31: these five were played by the story fights but had no entry, so they were silent
+        Add("bell_toll", new(Wave.Sine, 196, 194, 3f, -9f, 0.001f, 1.2f, Positional: true, Note: "a big bell struck once"));
+        Add("door_knock", new(Wave.Noise, 0, 0, 0.6f, -13f, 0.001f, 14f, Positional: true, Note: "knocking on a house door"));
+        Add("knock_wood", new(Wave.Noise, 0, 0, 0.2f, -15f, 0.001f, 20f, Positional: true, Note: "a load bumps a wooden wall"));
+        Add("hit_light", new(Wave.Sine, 200, 90, 0.18f, -14f, 0.001f, 14f, NoiseMix: 0.4f, Positional: true, Note: "townsfolk trade blows"));
+        Add("fire_burst", new(Wave.Noise, 0, 0, 0.9f, -11f, 0.02f, 4f, Positional: true, Note: "a basket of pitch catches at once"));
         Add("ui_buy", new(Wave.Sine, 1200, 1500, 0.2f, -19f, 0.0f, 12f, NoiseMix: 0.1f, Note: "shop: bought (coins)", Bus: "Interface"));
         Add("ui_sell", new(Wave.Sine, 1400, 1100, 0.2f, -19f, 0.0f, 12f, NoiseMix: 0.1f, Note: "shop: sold", Bus: "Interface"));
         Add("ui_codex_new", new(Wave.Sine, 700, 1050, 0.3f, -20f, 0.01f, 8f, Note: "a new Field Note", Bus: "Interface"));
