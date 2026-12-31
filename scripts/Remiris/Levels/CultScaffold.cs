@@ -72,7 +72,7 @@ public partial class CultScaffold : Node3D
 
     void Build()
     {
-        var pale = BreakIn.Rough("#A8A49A", "#8C8880"); var pale2 = BreakIn.Rough("#98948C", "#7C7870"); var iron = Plain("#26262A", 0.45f, 0.75f); var wood = BreakIn.Rough("#5A4230", "#3E2D20"); var rope = Plain("#A08C60"); var sludge = new StandardMaterial3D { AlbedoColor = new Color("#24262A"), Roughness = 0.1f, Metallic = 0.25f };
+        var pale = BreakIn.Rough("#A8A49A", "#8C8880"); var pale2 = BreakIn.Rough("#98948C", "#7C7870"); var iron = Plain("#3A3A40", 0.6f, 0.25f); var wood = BreakIn.Rough("#5A4230", "#3E2D20"); var rope = Plain("#A08C60"); var sludge = new StandardMaterial3D { AlbedoColor = new Color("#2C3034"), Roughness = 0.25f, Metallic = 0f };
         float len = In - End, mid = (In + End) * 0.5f; Solid("Floor", new(Half * 2f + 2f, 1f, len + 2f), new(0f, -0.5f, mid), pale);
         foreach (float s in new[] { -1f, 1f }) Solid("Wall", new(1f, 15f, len + 2f), new(s * (Half + 0.5f), 7.5f, mid), pale2); Solid("Back", new(Half * 2f, 15f, 1f), new(0f, 7.5f, In + 0.5f), pale2); Solid("Front", new(Half * 2f, 15f, 1f), new(0f, 7.5f, End - 0.5f), pale2); Dress(this, Cube(Half * 2f + 2f, 1f, len + 2f), new(0f, 15.4f, mid), pale2);
         // the ledge behind the first deck, and the stair along it to the second level; the landing before the door

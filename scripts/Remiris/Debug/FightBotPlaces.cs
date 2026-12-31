@@ -417,7 +417,7 @@ public sealed partial class FightBot
         if (up.Count > 0 && RingWay != "sneak")
         {
             if (up.FirstOrDefault(h => h.E.State == AiState.Stunned) is { } sat) { foes = new() { sat.E }; Hold(InputActions.Use, false); _ringFought = true; return false; }
-            if (r.Crystals.FirstOrDefault(x => x.Hum > 0f && x.At.DistanceTo(me) < 3.6f) is { } loud) { Hold(InputActions.Use, false); Walk(CoreRing.Round(A(loud.At) + 0.5f, 8.6f), 0.4f); return true; }
+            if (r.Crystals.FirstOrDefault(x => x.Hum > 0f && x.At.DistanceTo(me) < 4.4f) is { } loud) { p.ClearCrouch(); Hold(InputActions.Use, false); Walk(CoreRing.Round(A(loud.At) + 0.7f, 9.2f), 0.4f); return true; }
             // behind the nearest one, and the cluster it is about to pass
             var h0 = up[0]; var hp0 = r.L(h0.E); float ha = A(hp0); var ahead = r.Crystals.Where(x => !x.Spent && x.Hum <= 0f).OrderBy(x => Mathf.Wrap(A(x.At) - ha, 0f, Mathf.Tau)).FirstOrDefault(); if (ahead == null) { foes = new() { h0.E }; _ringFought = true; return false; }
             float gap = Mathf.Wrap(A(ahead.At) - ha, 0f, Mathf.Tau) * CoreRing.Path; if (gap < 12f && !p.Movement.IsCrouching) Tap(InputActions.Duck); else Hold(InputActions.Duck, false); if (Walk(CoreRing.Round(A(ahead.At), 8.6f), 1f) && gap < 6.4f) Tap(InputActions.Use); else Hold(InputActions.Use, false); return true;

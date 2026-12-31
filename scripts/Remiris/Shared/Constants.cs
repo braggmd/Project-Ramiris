@@ -1514,7 +1514,7 @@ public static class Constants
     // 12/31: the gallery over the core (Levels/CoreRing.cs), all PROTOTYPE
     public const int CRingCrystals = 6;
     public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 0.85f, CRingHulk = 0.85f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
-    public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.4f, CRingDaze = 5f, CRingSelf = 26f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
+    public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.4f, CRingDaze = 5f, CRingSelf = 20f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
 
     // 12/31: the district gates (Levels/DistrictGate.cs), all PROTOTYPE
     public const float DGateFirst = 6f, DGateRest = 5f, DGateRun = 4.6f, DGateWalk = 2.2f, DGateWade = 0.45f, DGateInWay = 1.6f, DGateLeader = 5f;   // s to the first rush; s between; m/s of a beast and of whoever leads; x in the water; m in front of a beast that turns it; m at which a leader looks up
