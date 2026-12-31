@@ -51,6 +51,11 @@ public static class SoundPass
         // footsteps, the landing, the stone
         foreach (var s in StepSurfaces)
             Add("step_" + s, new(Wave.Noise, 0, 0, 0.12f, -26f, 0.003f, 30f, Note: "footstep on " + s));
+        // 12/31: behind the lanes' doors at night (tools/audio/gen_lane_night.py)
+        foreach (var s in new[] { "supper", "lullaby", "snore", "quarrel", "baby", "loom", "dog" })
+            Add("lane_" + s, new(Wave.Noise, 0, 0, 0.4f, -17f, 0.05f, 4f, Positional: true, Note: "through a lane door: " + s, Bus: "Ambience"));
+        Add("lane_knock", new(Wave.Sine, 210, 140, 0.3f, -13f, 0.001f, 20f, NoiseMix: 0.4f, Positional: true, Note: "a knock on a door"));
+        Add("lane_puff", new(Wave.Noise, 0, 0, 0.3f, -16f, 0.01f, 11f, Positional: true, Note: "a lane lamp goes out"));
         Add("step_land", new(Wave.Sine, 110, 45, 0.3f, -18f, 0.002f, 14f, NoiseMix: 0.4f, Note: "landing from a jump or a drop"));
         Add("stone_defeat", new(Wave.Noise, 0, 0, 1.8f, -8f, 0.05f, 2f, Note: "the body turns to stone (Oriid 12/06)"));
         Add("stone_crack", new(Wave.Noise, 0, 0, 0.35f, -9f, 0.0f, 9f, Note: "a struck crystal, a cut line, a lashing that goes (12/31)"));

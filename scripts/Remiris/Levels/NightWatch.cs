@@ -32,7 +32,7 @@ public partial class NightWatch : Node3D
     public sealed class Patrol
     {
         public StreetDangers.Post Post;
-        public string District = "";
+        public string District = ""; public bool Lane;   // Lane: a round through a side street, with no bells
         public List<Vector3> Path, Round = new();
         public float Len, At; public bool Back;
         public readonly List<Guard> Guards = new();
@@ -81,24 +81,24 @@ public partial class NightWatch : Node3D
     {
         NightRules.Walked("");
         int n = 0;
-        foreach (var d in NightRules.Districts)
+        foreach (var (d, lane) in NightRules.Districts.Select(x => (x, false)).Concat(NightRules.Districts.Select(x => (x, true))).ToList())   // the high streets first, then a lane in each
         {
-            if (Kit.WatchPath(d) is not { Count: > 1 } path) continue;
+            if ((lane ? Kit.Lanes?.WatchWay(d) : Kit.WatchPath(d)) is not { Count: > 1 } path) continue;
             float len = RegionKit.PathLength(path);
-            var p = new Patrol { District = d, Path = path, Len = len, At = len * (0.3f + 0.17f * n++ % 1f), Post = new StreetDangers.Post { Id = "night_" + d, District = d, Watch = true, Placed = true } };
+            var p = new Patrol { District = d, Lane = lane, Path = path, Len = len, At = len * (0.3f + 0.17f * n++ % 1f), Post = new StreetDangers.Post { Id = "night_" + d + (lane ? "_lane" : ""), District = d, Watch = true, Placed = true } };
             const float step = 9f, side = 1.2f;
             for (float t = 5f; t < len - 5f; t += step) p.Round.Add(RegionKit.PathPoint(path, t, side));
-            if (d != "lumen_ring") for (float t = len - 5f; t > 5f; t -= step) p.Round.Add(RegionKit.PathPoint(path, t, -side));   // the Ring's walk is a circle
+            if (d != "lumen_ring" || lane) for (float t = len - 5f; t > 5f; t -= step) p.Round.Add(RegionKit.PathPoint(path, t, -side));   // the Ring's walk is a circle
             for (int i = 0; i < p.Round.Count; i++)   // something stands there: the other side of the way, or its middle
                 if (Campaign.StreetBlocked(p.Round[i] + Vector3.Up * 0.1f, 0.5f))
                     foreach (float o in new[] { -side, 0f, 2.6f, -2.6f, 5f, -5f, 8f, -8f, 11f, -11f })
                     {
-                        float t = 5f + step * (i * step + 5f < len - 5f ? i : 0); if (d != "lumen_ring" && i * step + 5f >= len - 5f) break;
+                        float t = 5f + step * (i * step + 5f < len - 5f ? i : 0); if ((d != "lumen_ring" || lane) && i * step + 5f >= len - 5f) break;
                         var q = RegionKit.PathPoint(path, t, o);
                         if (Campaign.StreetBlocked(q + Vector3.Up * 0.1f, 0.5f)) continue;
                         p.Round[i] = q; break;
                     }
-            Patrols.Add(p);
+            Patrols.Add(p); if (lane) continue;
             for (int i = 0; 24f + i * Constants.NightBellStep < len - 8f; i++)
             {
                 float t = 24f + i * Constants.NightBellStep;
@@ -206,7 +206,7 @@ public partial class NightWatch : Node3D
         if (p.Guards.Count == 0)
         {   // a point on its street, walking
             float pace = 2.2f * d;
-            if (p.District == "lumen_ring") p.At = (p.At + pace) % p.Len;
+            if ((p.District == "lumen_ring" && !p.Lane)) p.At = (p.At + pace) % p.Len;
             else { p.At += p.Back ? -pace : pace; if (p.At > p.Len - 5f) { p.At = p.Len - 5f; p.Back = true; } if (p.At < 5f) { p.At = 5f; p.Back = false; } }
             if (!on || busy || !look || post.Beaten == NightRules.Night || (post.Beaten = WorldState.GetInt(BeatenKey(p), -99)) == NightRules.Night) return;
             float far = Flat(RegionKit.PathPoint(p.Path, p.At) - me).Length();
@@ -268,7 +268,7 @@ public partial class NightWatch : Node3D
         Speak(Nearest(p, me), NightRules.Say("seen"));
         StoryFlags.Set("night.met");
     }
-    static string BeatenKey(Patrol p) => $"street.night_{p.District}.beaten";
+    static string BeatenKey(Patrol p) => $"street.{p.Post.Id}.beaten";
 
     static Guard Nearest(Patrol p, Vector3 at) => p.Up.OrderBy(g => Flat(g.E.GlobalPosition - at).Length()).First();
     static float Walk(EnemyAI e) => e.Def.PatrolSpeed * Constants.NightWalkPace / e.Def.ChaseSpeed;
@@ -408,8 +408,8 @@ public partial class NightWatch : Node3D
         int from = 0; float best = 1e9f;
         for (int i = 0; i < p.Round.Count; i++)
         {
-            bool back = p.District != "lumen_ring" && i >= p.Round.Count / 2;
-            if (p.District != "lumen_ring" && back != p.Back) continue;
+            bool back = (p.District != "lumen_ring" || p.Lane) && i >= p.Round.Count / 2;
+            if ((p.District != "lumen_ring" || p.Lane) && back != p.Back) continue;
             float r = Flat(p.Round[i] - here).Length();
             if (r < best) { best = r; from = i; }
         }
@@ -451,7 +451,7 @@ public partial class NightWatch : Node3D
         {   // the point walks on from where its bodies were
             int i = 0; float best = 1e9f;
             for (int k = 0; k < p.Round.Count; k++) if (Flat(p.Round[k] - g.E.GlobalPosition).Length() is var r && r < best) { best = r; i = k; }
-            int half = p.District == "lumen_ring" ? p.Round.Count : p.Round.Count / 2;
+            int half = (p.District == "lumen_ring" && !p.Lane) ? p.Round.Count : p.Round.Count / 2;
             p.Back = i >= half; p.At = Mathf.Clamp(5f + (p.Back ? p.Round.Count - 1 - i : i) * 9f, 5f, p.Len - 5f);
         }
         foreach (var o in p.Guards) if (IsInstanceValid(o.E)) o.E.QueueFree();

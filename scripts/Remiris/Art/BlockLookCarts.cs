@@ -58,6 +58,14 @@ public static partial class BlockLook
         for (int i = 0; i < 4; i++) { float a = Mathf.Pi * 0.25f + i * Mathf.Pi * 0.5f; m.Box(new(0.02f, 0.34f, 0.02f), new(Mathf.Cos(a) * 0.16f, 2.45f, 0.86f + Mathf.Sin(a) * 0.16f), Iron, Pat.Metal); }
     }
 
+    /// <summary>12/31: a slim lane post with a caged glass, and the flame in it (one mesh, repeated for every lit post).</summary>
+    public static void LanePost(Mason m, Style s)
+    {
+        m.Drum(0.14f, 0.1f, 0.35f, Vector3.Zero, Iron.Lightened(0.05f), Pat.Metal, 6); m.Drum(0.05f, 0.04f, 2.55f, Vector3.Zero, Iron, Pat.Metal, 5); m.Drum(0.13f, 0.13f, 0.04f, new(0f, 2.56f, 0f), C(s.Trim).Darkened(0.2f), Pat.Metal, 6);
+        m.Box(new(0.2f, 0.32f, 0.2f), new(0f, 2.76f, 0f), Char, Pat.Glass); m.Drum(0.19f, 0.03f, 0.14f, new(0f, 2.93f, 0f), Iron, Pat.Metal, 6);
+    }
+    public static void PostFlame(Mason m) => m.Lamp(new(0.235f, 0.34f, 0.235f), new(0f, 2.76f, 0f), C("#FFC982"));
+
     /// <summary>A lamp on a post at a lane's side, dark until <see cref="LaneFlame"/>.</summary>
     public static void LaneLamp(Mason m, Style s) { Standard(m, s, Vector3.Zero, 2.7f); m.Box(new(0.26f, 0.38f, 0.26f), new(0f, 2.95f, 0f), Char, Pat.Glass, 1f, 1f, new(0f, 0.78f, 0f)); }
     public static void LaneFlame(Node3D lamp) { var m = new Mason(5); m.Lamp(new(0.3f, 0.42f, 0.3f), new(0f, 2.95f, 0f), C("#FFC982"), new(0f, 0.78f, 0f)); m.Build(lamp, 120f); }

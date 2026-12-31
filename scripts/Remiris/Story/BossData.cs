@@ -251,8 +251,10 @@ public partial class BossRunner : Node
 
     /// <summary>v10 job 7 (12/10, tuned with the Keeper bot): a Keeper's health and the damage its moves deal, over the
     /// boss file's numbers.</summary>
-    public static float KindHealthMult(BossData d) => d?.Kind == "keeper" ? KeeperHealthTry ?? Constants.KeeperHealthMult : 1f;
-    public static float KindDamageMult(BossData d) => d?.Kind == "keeper" ? KeeperDamageTry ?? Constants.KeeperDamageMult : 1f;
+    public static float KindHealthMult(BossData d) => d?.Kind == "keeper" ? KeeperHealthTry ?? Constants.KeeperHealthMult : CassiusStep(d) ? Constants.OtStepHealth : 1f;
+    public static float KindDamageMult(BossData d) => d?.Kind == "keeper" ? KeeperDamageTry ?? Constants.KeeperDamageMult : CassiusStep(d) ? Constants.OtStepBlow : 1f;
+    /// <summary>What he took from the outskirts is in him at the door (Oriid's card 12/31: a power step, a harder finale).</summary>
+    public static bool CassiusStep(BossData d) => d?.Id == "archon_cassius" && WorldState.GetInt(Remiris.Systems.DistrictPrice.OvertimeLostKey) >= 1;
     /// <summary>The Keeper bot's trial numbers (--keeper-tune); null in play.</summary>
     public static float? KeeperHealthTry, KeeperDamageTry;
     /// <summary>The player's health asks this for every hit (HealthComponent.SourceMultiplier): a boss's blows by its kind.</summary>

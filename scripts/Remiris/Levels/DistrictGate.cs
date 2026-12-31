@@ -36,8 +36,8 @@ public partial class DistrictGate : Node3D
     {
         [Ground.Lake] = new[] { new[] { "beast_brinejaw", "beast_brinejaw" }, new[] { "beast_stiltwing", "beast_stiltwing", "beast_brinejaw" }, new[] { "beast_brinejaw", "beast_stiltwing", "beast_brinejaw", "beast_stiltwing" } },
         [Ground.Mountains] = new[] { new[] { "beast_rimeback" }, new[] { "beast_rimeback", "beast_rimeback" }, new[] { "paviser" } },
-        [Ground.Plains] = new[] { new[] { "beast_hollowhorn", "beast_hollowhorn" }, new[] { "beast_hollowhorn", "beast_hollowhorn" }, new[] { "herald" } },
-        [Ground.River] = new[] { new[] { "beast_brinejaw", "beast_brinejaw" }, new[] { "beast_brinejaw", "beast_brinejaw" }, new[] { "thrall_hulk_claw" } },
+        [Ground.Plains] = new[] { new[] { "beast_hollowhorn", "beast_hollowhorn" }, new[] { "beast_hollowhorn", "beast_hollowhorn", "beast_hollowhorn" }, new[] { "beast_hollowhorn", "herald", "beast_hollowhorn" } },
+        [Ground.River] = new[] { new[] { "beast_brinejaw", "beast_brinejaw" }, new[] { "beast_brinejaw", "beast_brinejaw", "beast_brinejaw" }, new[] { "beast_brinejaw", "thrall_hulk_claw", "beast_brinejaw" } },
     };
 
     public Ground Here { get; private set; }

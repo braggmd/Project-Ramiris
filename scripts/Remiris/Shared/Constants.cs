@@ -1524,31 +1524,32 @@ public static class Constants
     public const float OtWardHealth = 230f, OtWardBack = 0.05f, OtFold = 1.6f;        // what his ward takes from powers and a blade; share a second it fills; s until he is gone
     public const float OtThrustTell = 0.8f, OtThrustRest = 2.6f, OtThrustLong = 7f, OtThrustHurt = 20f;   // s the line shows; s between; m; health
     public const float OtThanks = 0.35f, OtFresh = 0.7f;                               // share of health a saved farm gives back; at least this much for another go
+    public const float OtStepHealth = 1.2f, OtStepBlow = 1.15f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
     public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
     public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
     public const float OtSpinRest = 4.2f, OtStrand = 5f, OtSnag = 1f, OtSnagHurt = 3f, OtIce = 14f, OtAhead = 8f;   // s between lines; s one stays; s it holds; health; s the river stays frozen; s for a player who remembers the road
 
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs), all PROTOTYPE
-    public const float ScafBlow = 0.85f, ScafWarden = 0.85f, ScafSee = 10f, ScafHeels = 7f, ScafDaze = 4f;            // x their blows; x the Warden's health; m a thrall sees on the floor; m from the door nobody awake may be; s dazed
-    public const float ScafFall = 0.5f, ScafCrush = 0.8f, ScafFallLead = 0.35f, ScafCrushLead = 0.5f, ScafSelfOn = 16f, ScafSelfUnder = 34f;   // share of health for whoever was on a deck and under it, and for a Warden; health it costs the player
+    public const float ScafBlow = 1.2f, ScafWarden = 1.2f, ScafSee = 10f, ScafHeels = 7f, ScafDaze = 4f;            // x their blows; x the Warden's health; m a thrall sees on the floor; m from the door nobody awake may be; s dazed
+    public const float ScafFall = 0.4f, ScafCrush = 0.8f, ScafFallLead = 0.35f, ScafCrushLead = 0.5f, ScafSelfOn = 16f, ScafSelfUnder = 34f;   // share of health for whoever was on a deck and under it, and for a Warden; health it costs the player
 
     // 12/31: the gallery over the core (Levels/CoreRing.cs), all PROTOTYPE
     public const int CRingCrystals = 6;
-    public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 0.85f, CRingHulk = 0.85f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
-    public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.4f, CRingDaze = 5f, CRingSelf = 20f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
+    public const float CRingPace = 1.7f, CRingSee = 8.5f, CRingBlow = 1.4f, CRingHulk = 1.5f;                       // a Hulk's m/s on its round; m it sees ahead (about half for somebody who crouches); x its blow and health
+    public const float CRingHum = 1.8f, CRingBurst = 5f, CRingHurt = 0.32f, CRingDaze = 5f, CRingSelf = 20f;        // s a struck crystal hums; m it reaches; share of a Hulk's health; s dazed; health it costs the player close by
 
     // 12/31: the district gates (Levels/DistrictGate.cs), all PROTOTYPE
     public const float TokenReach = 1.9f;   // m: the seal, the signet and the badges (Levels/TokenPiece.cs)
     public const float DGateFirst = 6f, DGateRest = 5f, DGateRun = 4.6f, DGateWalk = 2.2f, DGateWade = 0.45f, DGateInWay = 1.6f, DGateLeader = 5f;   // s to the first rush; s between; m/s of a beast and of whoever leads; x in the water; m in front of a beast that turns it; m at which a leader looks up
-    public const float DGateGap = 1.5f, DGateBite = 0.045f, DGateBiteLeader = 0.08f, DGateHome = 0.4f, DGateAgain = 0.5f, DGateBlow = 0.8f;             // s between blows at the gate; share of it a blow takes; what a fire that comes home takes; what it has at least on another try; x blows at the player
-    public const float DGateHurt = 0.7f, DGateHurtLeader = 0.4f, DGateDaze = 3.5f, DGateSelf = 24f;                 // share of health the ground takes from a beast, and from a leader; s dazed; health it costs the player who stands on it
+    public const float DGateGap = 1.5f, DGateBite = 0.055f, DGateBiteLeader = 0.08f, DGateHome = 0.4f, DGateAgain = 0.5f, DGateBlow = 1.3f;             // s between blows at the gate; share of it a blow takes; what a fire that comes home takes; what it has at least on another try; x blows at the player
+    public const float DGateHurt = 0.6f, DGateHurtLeader = 0.4f, DGateDaze = 3.5f, DGateSelf = 24f;                 // share of health the ground takes from a beast, and from a leader; s dazed; health it costs the player who stands on it
     public const float DGatePaviser = 0.65f, DGateRewind = 28f, DGateChoked = 12f, DGateShelf = 1.6f, DGateWind = 9f, DGateBurns = 7f;    // x the Paviser's health; s to wind the cable up; s the pass is choked; s between the noise and the snow; s the wind holds; s the grass burns
 
     // 12/31: the first bell in the castle yard (Levels/CastleYard.cs), all PROTOTYPE
     public const int YardKnights = 3;                                                  // to a standard
     public const float YardFirst = 5f, YardWarn = 6f, YardRest = 3.5f, YardBossAfter = 8f;   // s before the first bell; s the fires sink before anything comes; s of quiet between rushes; s before the Warden
     public const float YardPace = 4.6f, YardArm = 2.5f, YardSwing = 1.3f, YardCut = 9f, YardNear = 4f, YardDown = 7f;   // a knight's m/s, m, s between blows, health a blow; m from a way that a standard holds it; s on the ground
-    public const float YardBlow = 0.85f, YardWarden = 1.5f, YardTry = 6.5f, YardLook = 2.6f, YardBreak = 3.5f;   // x a foe's blow; x the Warden's health; s a hunter waits at a shut way before it goes round; s they look for the way out; s he needs to throw a standard down
+    public const float YardBlow = 1f, YardWarden = 2f, YardTry = 6.5f, YardLook = 2.6f, YardBreak = 3.5f;   // x a foe's blow; x the Warden's health; s a hunter waits at a shut way before it goes round; s they look for the way out; s he needs to throw a standard down
 
     // 12/31: the infected street (Levels/InfectedStreet.cs), all PROTOTYPE
     public const int SickPerHouse = 2, SickLines = 2, SickSide = 2;                    // people in a house; lines at once; hunters beside each
@@ -1571,10 +1572,10 @@ public static class Constants
     public const float CauseOrderFirst = 2f, CauseOrderReach = 13f, CauseTurnRest = 0.9f, CauseDrain = 0.3f, CauseFall = 0.25f, CauseShock = 30f;   // s to his first order; m a Hulk runs on one; s a turn of the wheel takes; ponds per s; share of its health the fall costs the Hulk; health Volt costs a player who stands in the water
 
     // 12/31: the Guard's drill yard (Levels/DrillYard.cs), all PROTOTYPE
-    public const int DrillSoldiers = 4, DrillMutineers = 6, DrillFriends = 2;         // in the drill; in the bout for the coat; how many step out of the line after a drill without a foul
+    public const int DrillSoldiers = 4, DrillMutineers = 6, DrillFriends = 2, DrillWary = 2;         // in the drill; in the bout for the coat; how many step out of the line after a drill without a foul
     public const float DrillGap = 1.5f, DrillLoose = 5f, DrillFallIn = 2.4f, DrillHold = 3.5f, DrillHoldYours = 7f, DrillMarch = 4f, DrillPace = 3.4f;   // m between shoulders; s of each call (yours = blown by the player); m/s of the march
     public const float DrillFront = 0.35f, DrillBack = 1.7f, DrillShove = 9f, DrillFoul = 12f;   // cosine a shield covers; x a blow from behind; health a marching line costs; s everybody comes after a foul
-    public const float DrillReach = 1.7f, DrillBreath = 1.6f, DrillBlow = 0.9f, DrillHealth = 3.6f, DrillHitCap = 0.26f, DrillHitFront = 0.4f;   // m to the whistle; s between two calls of the player's; x a soldier's blow and health; most of their health one blow takes from behind, and x that from anywhere else
+    public const float DrillReach = 1.7f, DrillBreath = 1.6f, DrillBlow = 1.4f, DrillHealth = 3.6f, DrillHitCap = 0.26f, DrillHitFront = 0.4f;   // m to the whistle; s between two calls of the player's; x a soldier's blow and health; most of their health one blow takes from behind, and x that from anywhere else
     public const int DrillCoatPrice = 400;                                            // marks the cadet owes for the coat
 
     // 12/31: the night at the monastery (Levels/Monastery.cs), all PROTOTYPE
@@ -2253,6 +2254,9 @@ public static class Constants
     public const float LaneLampReach = 2.4f, LaneLampSeconds = 5f;  // PROTOTYPE m, s
     public const float LaneWalkSpeed = 2.1f, LaneWalkApart = 9f;  // PROTOTYPE m/s, m
     public const float LaneProwlerSee = 9f, LaneProwlerLow = 3f, LaneProwlerRun = 7.2f, LaneProwlerReach = 2.2f;  // PROTOTYPE m, m, m/s, m
+    public const float LaneLampStep = 24f, LaneLampHit = 2.2f;  // PROTOTYPE m between lane lamps, m from a cast to the flame
+    public const int LaneLampLights = 6;                // PROTOTYPE how many lane lamps are real lights at once
+    public const float LaneVoiceReach = 15f, LaneVoiceGap = 6f, LaneKnockReach = 1.7f, LaneKnockHeard = 22f;  // PROTOTYPE m a home is heard through its door, s between, m to knock, m a knock carries
     public const float LaneJarDrop = 9f, LaneCatRun = 9f, LaneCatShy = 5.5f;  // PROTOTYPE m/s landing that breaks a jar, m/s, m
     public const int LaneCatBolts = 3;                  // PROTOTYPE times she runs before she has had enough
     public const float LaneGuardWait = 7f, LaneGuardFrom = 32f, LaneGuardSees = 14f;  // PROTOTYPE s, m, m

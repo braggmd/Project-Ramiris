@@ -73,6 +73,7 @@ public sealed class NightBot
         if (!_run.Peek().MoveNext()) { _run.Pop(); if (_run.Count == 0) Finish("done"); }
         else if (_run.Peek().Current is IEnumerator<object> inner) _run.Push(inner);
     }
+    readonly bool _lanes = OS.GetCmdlineUserArgs().Contains("--night-bot-lanes");   // the rounds through the side streets
     void Finish(string why) { _done = true; _pilot.ReleaseAll(); Duck(false); Input.ActionRelease(InputActions.Sprint); Note(why); _tree.Quit(); }
 
     // ---------------------------------------------------------------- what the watch does, from outside
@@ -99,7 +100,7 @@ public sealed class NightBot
         foreach (var way in _ways)
         {
             _through[way] = new();
-            foreach (var pat in _w.Patrols.Where(x => _streets == null || _streets.Contains(x.District)).ToList())
+            foreach (var pat in _w.Patrols.Where(x => x.Lane == _lanes && (_streets == null || _streets.Contains(x.District))).ToList())
             {
                 int n = _far ? pat.Len > 2f * Stretch + 40f ? 2 : 1 : 1;
                 for (int i = 0; i < n; i++) yield return Cross(way, pat, n == 1 ? Mathf.Max(8f, (pat.Len - Stretch) * 0.6f) : 20f + i * (pat.Len - Stretch - 40f));
