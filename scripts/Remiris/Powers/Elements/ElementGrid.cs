@@ -183,6 +183,8 @@ public sealed class ElementGrid
         return n;
     }
 
+    /// <summary>The cell if it has been painted or walked; it makes none.</summary>
+    public ElementCell Peek(int x, int z, int level) => _cells.GetValueOrDefault(Key(x, z, level));
     ElementCell Get(int x, int z, int level)
     {
         if (_cells.TryGetValue(Key(x, z, level), out var c)) return c;

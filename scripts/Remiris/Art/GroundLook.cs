@@ -168,7 +168,46 @@ public static class GroundLook
     /// <summary>Black sludge heaped in the channel: high where the reef pinches it, trailing down the way.</summary>
     public static void SludgeHeap(Mason m, float w, float l, float neck)
     {
-        for (int i = 0; i < 9; i++) { float t = i / 8f, z = Mathf.Lerp(-l * 0.5f, l * 0.5f, t), h = Mathf.Lerp(5.4f, 0.75f, Mathf.Clamp(Mathf.Abs(z - neck) / 3f, 0f, 1f)); m.Ball(new(w * 0.58f + m.R(-0.1f, 0.3f), h, l * 0.13f), new(m.R(-0.25f, 0.25f), 0.1f, z), i % 2 == 0 ? Black : BlackSheen, Pat.Glass, sides: 11, rings: 6, rough: 0.07f); }
+        for (int i = 0; i < 9; i++) { float t = i / 8f, z = Mathf.Lerp(-l * 0.5f, l * 0.5f, t), h = Mathf.Lerp(5.4f, 0.75f, Mathf.Clamp(Mathf.Abs(z - neck) / 3f, 0f, 1f)); m.Round(new(w * 0.58f + m.R(-0.1f, 0.3f), h, l * 0.15f), new(m.R(-0.25f, 0.25f), 0.1f, z), i % 2 == 0 ? Black : BlackSheen, Pat.Glass, 18, 10, 0.05f); }
+    }
+    /// <summary>A pool's skin: a flat sheet with a worn edge in place of a square one. It keeps whatever colour its surface has.</summary>
+    public static ArrayMesh Pool(Vector2 size, int seed)
+    {
+        var pts = Shore(size, seed, 0.02f); var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); st.SetNormal(Vector3.Up);
+        // across, strip by strip, so that a long bank stays whole
+        int n = pts.Count; bool wide = size.X >= size.Y; for (int i = 0; i < n; i++) { var a = pts[i]; var b = pts[(i + 1) % n]; Vector3 Mid(Vector3 v) => wide ? new(Mathf.Clamp(v.X, -(size.X - size.Y) * 0.5f, (size.X - size.Y) * 0.5f), v.Y, 0f) : new(0f, v.Y, Mathf.Clamp(v.Z, -(size.Y - size.X) * 0.5f, (size.Y - size.X) * 0.5f)); var c = Mid(a); var d = Mid(b); foreach (var v in new[] { a, c, b, b, c, d }) { st.SetNormal(Vector3.Up); st.AddVertex(v); } }
+        return st.Commit();
+    }
+    /// <summary>The worn edge itself, going round.</summary>
+    public static List<Vector3> Shore(Vector2 size, int seed, float y)
+    {
+        var m = new Mason(seed); float w1 = m.R(0f, 6f), w2 = m.R(0f, 6f), hx = size.X * 0.5f, hz = size.Y * 0.5f, rad = Mathf.Min(hx, hz), round = Mathf.Max(0f, hx - rad), roundZ = Mathf.Max(0f, hz - rad); var o = new List<Vector3>();
+        int n = Mathf.Max(28, Mathf.RoundToInt((size.X + size.Y) * 2f / 0.7f)); float straight = 4f * (round + roundZ), arc = Mathf.Tau * rad, all = straight + arc;
+        for (int i = 0; i < n; i++)
+        {   // a stadium: two straight sides and two round ends
+            float s = all * i / n, side = straight * 0.5f; Vector2 p; Vector2 q; bool z = roundZ > 0f; float L = z ? roundZ : round;
+            if (s < side) { p = new(rad, -L + s); q = new(1f, 0f); } else if (s < side + arc * 0.5f) { float a = (s - side) / rad; q = new(Mathf.Cos(a), Mathf.Sin(a)); p = q * rad + new Vector2(0f, L); }
+            else if (s < side * 2f + arc * 0.5f) { p = new(-rad, L - (s - side - arc * 0.5f)); q = new(-1f, 0f); } else { float a = Mathf.Pi + (s - side * 2f - arc * 0.5f) / rad; q = new(Mathf.Cos(a), Mathf.Sin(a)); p = q * rad - new Vector2(0f, L); }
+            p += q * rad * (0.12f + 0.09f * Mathf.Sin(s * 1.3f + w1) + 0.07f * Mathf.Sin(s * 2.9f + w2)); o.Add(z ? new Vector3(p.X, y, p.Y) : new Vector3(p.Y, y, -p.X));
+        }
+        return o;
+    }
+    /// <summary>What holds a tide pool: a lip of worn reef stones, a shell or two, and a little coral.</summary>
+    public static void PoolRim(Mason m, Vector2 size, int seed, bool whole)
+    {
+        var pts = Shore(size, seed, 0f); float next = 0f, run = 0f;
+        for (int i = 0; i < pts.Count; i++)
+        {
+            var a = pts[i]; var b = pts[(i + 1) % pts.Count]; run += a.DistanceTo(b); if (run < next) continue; next = run + m.R(0.45f, whole ? 0.7f : 2.6f); float r = m.R(0.2f, 0.42f); var outw = new Vector3((b - a).Z, 0f, -(b - a).X).Normalized();
+            m.Round(new(r * 1.25f, r * m.R(0.45f, 0.8f), r), a + outw * r * 0.5f, Reef.Lerp(ReefPale, m.R(0f, 0.7f)), Pat.Earth, 9, 5, 0.06f);
+            if (m.Chance(0.16f)) Fan(m, a + outw * r + Vector3.Up * r * 0.4f, (outw + Vector3.Up).Normalized(), m.R(0.4f, 0.8f), m.Chance(0.5f) ? FanRust : FanPlum);
+        }
+    }
+    /// <summary>A bulb of glass weed on its stalk, where a sensor stands: the bulb's own light is the sensor's lamp.</summary>
+    public static void WeedStalk(Mason m, float high)
+    {
+        WarrenLook.RootLimb(m, new[] { Vector3.Zero, new(0.07f, high * 0.4f, 0.04f), new(-0.03f, high * 0.8f, 0f), new(0f, high, 0f) }, 0.07f, 0.03f, ReefWet.Lerp(Moss, 0.5f), 7, 5);
+        for (int i = 0; i < 5; i++) { float a = i * 1.3f; Fan(m, Vector3.Up * 0.02f, new Vector3(Mathf.Sin(a), 1.2f, Mathf.Cos(a)).Normalized(), m.R(0.25f, 0.5f), Moss); }
     }
     /// <summary>The spire over the Mercy's lagoon: old ribs grown together into one horn, seen from every lagoon.</summary>
     public static void Spire(Mason m, float high)
@@ -312,7 +351,7 @@ public static class GroundLook
         float w = size.X * 0.5f, y0 = -size.Y * 0.5f; WarrenLook.RootLimb(m, new Vector3[] { new(-w * 1.7f, y0 - 0.15f, w * 0.9f), new(-w * 0.4f, y0 + 0.22f, w * 0.5f), new(w * 0.7f, y0 + 0.18f, -w * 0.3f), new(w * 1.8f, y0 - 0.2f, -w * 0.8f) }, 0.2f, 0.12f, Iron, 7, 3);
         // drops that ran down and set one over another
         foreach (var (x, z, r, y, h, c) in new[] { (0f, 0.1f, 0.84f, 0.36f, 0.4f, Sap), (0.24f, -0.14f, 0.62f, 0.52f, 0.34f, Sap.Lerp(SapPale, 0.35f)), (-0.2f, 0.12f, 0.5f, 0.68f, 0.28f, Sap.Lerp(SapPale, 0.7f)), (-0.5f, -0.3f, 0.4f, 0.2f, 0.26f, Sap.Lerp(SapDark, 0.4f)), (0.55f, 0.3f, 0.36f, 0.18f, 0.22f, Sap) })
-            m.Ball(new(w * r, size.Y * h, w * r * 0.95f), new(w * x, y0 + size.Y * y, w * z), c, Pat.Glass, sides: 20, rings: 12, rough: 0.012f);
+            m.Round(new(w * r, size.Y * h, w * r * 0.95f), new(w * x, y0 + size.Y * y, w * z), c, Pat.Glass, 20, 12, 0.02f);
         for (int i = 0; i < 6; i++) { float a = i * 1.05f + m.R(0f, 0.4f), r = m.R(0.06f, 0.13f); m.Ball(new(r, r * m.R(0.8f, 1.3f), r), new(Mathf.Sin(a) * w * 0.9f, y0 + r * 0.6f, Mathf.Cos(a) * w * 0.9f), Sap.Lerp(SapPale, m.R(0f, 0.7f)), Pat.Glass, sides: 10, rings: 6); }
     }
     /// <summary>A standing stone in the bounds of its box, split near through: the crack is dark and runs from the head to the foot on both faces.</summary>

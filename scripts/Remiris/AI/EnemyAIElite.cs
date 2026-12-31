@@ -132,7 +132,7 @@ public partial class EnemyAI
         .Concat(GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => e != this && IsInstanceValid(e) && e.Lead == this && !e.Health.IsDead)).Distinct();
 
     /// <summary>Its pack waits while it duels (the thrall's attack gate asks this).</summary>
-    bool HeldByDuel => Lead is EnemyAI w && IsInstanceValid(w) && (w.Dueling || w.Talking) && w.Target == Target
+    internal bool HeldByDuel => Lead is EnemyAI w && IsInstanceValid(w) && (w.Dueling || w.Talking) && w.Target == Target
         || Morale.Of(this).Warden is EnemyAI mw && IsInstanceValid(mw) && (mw.Dueling || mw.Talking) && mw.Target == Target
         || LawHolds;
 

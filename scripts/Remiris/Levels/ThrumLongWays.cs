@@ -201,10 +201,7 @@ public partial class ThrumKit
         if (_bellsDrawn || !Drawn || Level.Chemistry is not { Blocks.Count: > 0 } || Level.Arena is not { } arena || arena.Bells.Count == 0) return; _bellsDrawn = true; DrawBlocks();
         foreach (var (id, mark) in Level.Markers) if (id.StartsWith("tk_bells") || id.StartsWith("t1_tree")) foreach (var c in mark.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()) NotDrawn(c);
         foreach (var su in Level.FindChildren("Plate", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) if (su.GetParent() is Remiris.World.ElementSurface { Kind: Remiris.World.Surface.Brush }) su.MaterialOverride = LeafLitter;
-        // the stones a player touches: the trial's, the step's, and each site's reset
-        int no = 0; foreach (var c in Level.FindChildren("*", "CSGShape3D", true, false).OfType<CsgShape3D>())
-            if ((c.Name == "TrialStone" || c.Name == "StepStone" || (c.GetParent().Name.ToString().StartsWith("Obj_reset_") && c.Name == "Shape")) && c.IsVisibleInTree())
-            { var m = new Mason(2030 + no++); WarrenLook.OathStone(m); NotDrawn(c); Lay(m, "Look", null, 120f).Position = Level.ToLocal(c.GlobalPosition) with { Y = 0f }; }
+        TouchStones(2030);
         { var m = new Mason(2020); GroundLook.RingingTree(m); Lay(m, "RingingTree", null, 320f).Position = Level.ToLocal(ObjAt("t1_tree")); }
         var limbs = new Mason(2010); var tree = Level.Geometry?.GetNodeOrNull<Node3D>("Landmark") is { } lm ? Level.ToLocal(lm.GlobalPosition) with { Y = 0f } : new Vector3(0f, 0f, 580f);
         for (int i = 0; i < arena.Bells.Count; i++)

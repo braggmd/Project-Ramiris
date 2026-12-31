@@ -105,6 +105,13 @@ public abstract partial class SiteKit
         int no = 0; foreach (var (_, mark) in Level.Markers.Where(k => k.Key.StartsWith("reset_"))) { foreach (var c in mark.FindChildren("*", "CSGShape3D", true, false).OfType<CsgShape3D>()) NotDrawn(c); var m = new Mason(1900 + no++); WarrenLook.DeepCairn(m, Vector3.Zero, 1f); Lay(m, "Cairn", mark, 120f); }
     }
     protected bool Drawn => ProxyArt.On;
+    /// <summary>The stones a player touches: the trial's and the step's. Call it once the level stands.</summary>
+    protected void TouchStones(int seed)
+    {
+        foreach (var c in Level.FindChildren("*", "CSGShape3D", true, false).OfType<CsgShape3D>())
+            if ((c.Name == "TrialStone" || c.Name == "StepStone") && c.IsVisibleInTree())
+            { var m = new Mason(seed++); WarrenLook.OathStone(m); NotDrawn(c); Lay(m, "Look", null, 120f).Position = Level.ToLocal(c.GlobalPosition) with { Y = 0f }; }
+    }
     /// <summary>A block-out piece that is still part of play, no longer drawn.</summary>
     protected static void NotDrawn(GeometryInstance3D g) { if (g != null) PlazaDress.Hide(g); }
 }

@@ -99,6 +99,18 @@ public partial class AquaKit
         static Color q2(Mason m) => m.Chance(0.5f) ? GroundLook.FanRust : GroundLook.FanPlum;
         if (_wave != null) { _waveLook = new MeshInstance3D { Name = "WaveLook", Mesh = GroundLook.Wave(half * 2f + 1f, 5.2f, WaveDeep), MaterialOverride = TideWater, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Position = Vector3.Down * 2.5f }; _wave.AddChild(_waveLook); }
     }
+    bool _poolsDrawn;
+    /// <summary>The fouled basins and banks as pools with a worn edge, the sensors as glass weed, and the stones a player touches.</summary>
+    void DrawPools()
+    {
+        TouchStones(1500); int no = 0;
+        foreach (var su in Level.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Where(x => x.Name == "Plate" && x.GetParent() is Remiris.World.ElementSurface).ToList())
+        {
+            if (su.Mesh is not BoxMesh box) continue; var size = new Vector2(box.Size.X, box.Size.Z); int seed = 1520 + no++; su.Mesh = GroundLook.Pool(size, seed);
+            var m = new Mason(1560 + no); GroundLook.PoolRim(m, size + Vector2.One * 1.1f, seed, Mathf.Max(size.X, size.Y) < 5f); Lay(m, "Rim", (Node3D)su.GetParent(), 140f);
+        }
+        foreach (var post in Level.FindChildren("Post", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(x => x.GetParent().GetNodeOrNull("Lamp") != null).ToList()) { NotDrawn(post); var m = new Mason(1600 + no++); GroundLook.WeedStalk(m, 1.3f); Lay(m, "Stalk", (Node3D)post.GetParent(), 90f); }
+    }
     public static bool ForceLight;
     static readonly StandardMaterial3D TideWater = Mat("#5F9DA2", 0.12f, 0.86f);
 
@@ -106,6 +118,7 @@ public partial class AquaKit
     void GroundTick(float d)
     {
         if (OpenPlace == null) return;
+        if (!_poolsDrawn && Drawn && Level.Chemistry is { Sensors.Count: > 0 }) { _poolsDrawn = true; DrawPools(); }
         if (CrabHealed && IsShut("a1_arms"))
         {
             Shut("a1_arms", false);

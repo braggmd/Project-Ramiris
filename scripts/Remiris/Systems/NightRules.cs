@@ -99,6 +99,8 @@ public static class NightRules
         if (Habits.Contains(habit) && Walked(district)) WorldState.Set(SeenKey(district, habit), CityClock.Day);
     }
     public static bool Knows(string district, string habit) => WorldState.GetInt(KnowsKey(district, habit), -99) >= Night;
+    /// <summary>What a watch that has learnt a habit does now ("they ...").</summary>
+    public static string Learnt(string habit) { Ensure(); return _habits.TryGetValue(habit, out var h) ? h.Book : ""; }
     public static IEnumerable<string> Known(string district) => Habits.Where(h => Knows(district, h));
 
     public static void Dawn(int day)

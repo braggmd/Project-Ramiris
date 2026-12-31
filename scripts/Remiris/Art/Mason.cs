@@ -145,6 +145,21 @@ public sealed class Mason
             }
     }
 
+    /// <summary>12/31: a ball with no seams, for wet and worn things: <paramref name="lumps"/> swells it in slow waves.</summary>
+    public void Round(Vector3 r, Vector3 at, Color col, Pat p = Pat.Plain, int sides = 14, int rings = 8, float lumps = 0f, float low = 0.6f)
+    {
+        float w1 = R(0f, 6f), w2 = R(0f, 6f);
+        Vector3 On(int j, int i)
+        {
+            float t = Mathf.Pi * j / rings, a = Mathf.Tau * i / sides, k = 1f + lumps * Mathf.Sin(t) * (Mathf.Sin(a * 3f + w1 + t * 2f) + 0.7f * Mathf.Sin(a * 2f - w2 + t * 3f));
+            return at + new Vector3(Mathf.Sin(t) * Mathf.Sin(a), -Mathf.Cos(t), Mathf.Sin(t) * Mathf.Cos(a)) * r * k;
+        }
+        Vector3 N(int j, int i) { if (j == 0) return Vector3.Down; if (j == rings) return Vector3.Up; return (On(j, i + 1) - On(j, i - 1)).Cross(On(j + 1, i) - On(j - 1, i)).Normalized(); }
+        Color Tone(int j) => col.Darkened(Mathf.Clamp(1f - Mathf.Lerp(low, 1f, j / (float)rings), 0f, 1f));
+        for (int j = 0; j < rings; j++) for (int i = 0; i < sides; i++)
+            Soft(new[] { On(j, i), On(j, i + 1), On(j + 1, i + 1), On(j + 1, i) }, new[] { N(j, i), N(j, i + 1), N(j + 1, i + 1), N(j + 1, i) }, new[] { Tone(j), Tone(j), Tone(j + 1), Tone(j + 1) }, new Vector2[] { new(i * 0.3f, j * 0.3f), new((i + 1) * 0.3f, j * 0.3f), new((i + 1) * 0.3f, (j + 1) * 0.3f), new(i * 0.3f, (j + 1) * 0.3f) }, p);
+    }
+
     /// <summary>A sloping roof face in overlapping courses: a-b the eave, c-d the ridge. A triangle when c and d meet.</summary>
     public void Slope(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col, Pat p, int courses, float lip = 0.07f)
     {
