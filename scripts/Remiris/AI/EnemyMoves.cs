@@ -185,7 +185,7 @@ public partial class EnemyAI
     /// <summary>On entering Strike: a lunging move drives the body forward through the strike.</summary>
     void BeginMoveStrike()
     {
-        if (CurMove == null || CurMove.Lunge <= 0f) return;
+        if (CurMove == null || CurMove.Lunge <= 0f || Leapt) return;   // 12/31: a body that came in before the blow does not travel again
         var f = Forward; f.Y = 0f;
         float v = CurMove.Lunge / Mathf.Max(0.05f, CurMove.Strike);
         LinearVelocity = new Vector3(f.X * v, LinearVelocity.Y, f.Z * v);
