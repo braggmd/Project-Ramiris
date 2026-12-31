@@ -394,6 +394,7 @@ public static class StoryDraft
     public const string OtSlip = "They come straight out onto the ice, and their feet go four different ways.";
     public const string OtLine = "Up ahead a Binder draws a green line across half of the road.";
     public const string OtWard = "The ward round him dims where you hit it. It's filling again already.";
+    public const string OtStep = "What he took from the farms is still in him. The air bends round his blade.";
     public const string OtShared = "The thralls round him jerk with the blow and he hardly moves. They've seen you now, though, and they come after the bike.";
     public const string OtThrust = "He sets one foot back and looks along the blade at you.";
     public static readonly string[] OtHurry = { "Two windows left at the steading.", "Two lights left in the camp.", "Two windows left in the village." };
@@ -515,6 +516,7 @@ public static class StoryDraft
     public const string DrillCalledHold = "One blast. They fall in, facing where you're standing.", DrillCalledMarch = "Two blasts. The line walks straight ahead, and it isn't going to stop.", DrillCallLoose = "\"Loose!\" The line breaks up, and they come at you each in their own way.";
     public const string DrillCallCoat = "One blast. They fall in, facing the cadet.";
     public const string DrillFront = "From the front it's all shield. They haven't been told to look behind them.";
+    public const string DrillWary = "The rest have looked down at the two in the water. They stop at the edge now.";
     public const string DrillDitch = "The line reached the ditch before it reached another order.";
     public const string DrillFoul = "\"Powers! In my yard!\" There are no more calls. They all come at once.";
     public const string DrillTaken = "The whistle comes off the captain's belt. It's warm. The line looks at it, and then at you.";

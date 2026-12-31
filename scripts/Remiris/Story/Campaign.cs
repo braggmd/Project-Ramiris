@@ -2278,6 +2278,7 @@ public partial class Campaign : Node3D
         {
             ClearEnemies();
             BossRunner runner = null;
+            if (id == "cassius" && BossRunner.CassiusStep(data)) Say(StoryDraft.OtStep);
             var boss = data != null ? FinaleBoss(data, id, p.Name, at, out runner)
                 : Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
             for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
