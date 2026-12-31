@@ -30,6 +30,24 @@ public partial class EnemyAI
         return (to - f * to.Dot(f)).Length() <= Def.Radius + Constants.FoeLeapWide;
     }
 
+    /// <summary>How near its middle may come to the player's after a leap: its own nose, and room for the player. The long bodies are
+    /// far longer than the round shape they push with, so they ended up with the player inside them.</summary>
+    public float NoseRoom => Constants.FoeStandRoom + ((Tag ?? "").Contains("hollowhorn") ? 1.35f : (Tag ?? "").Contains("brinejaw") ? 1.15f : Def.Id switch
+    {
+        "wl_bear" or "wl_thunderhoof" => 1.15f, "wl_wolf" or "wl_boar" or "wl_deer" => 1.1f, "beast" => 1.15f, "binder" => 0.55f, _ => 0.65f,
+    });
+    /// <summary>After the blow the body pulls up short of whoever stands in its way, and gives back a step if it came too near.
+    /// Someone who stepped off its line is not in its way: it goes past them as before.</summary>
+    Vector3 PullUp(Vector3 h)
+    {
+        if (!Leapt || State is not (AiState.Strike or AiState.Recover) || Target?.Body is not { } b || !IsInstanceValid(b)) return h;
+        var to = Flat(b.GlobalPosition - GlobalPosition); float gap = to.Length();
+        if (gap < 0.05f || !OnLine(to) && gap > NoseRoom) return h;
+        var dir = to / gap; float into = h.Dot(dir), room = gap - NoseRoom;
+        float most = room > 0f ? room * Constants.FoePullUp : Mathf.Max(room * Constants.FoePullUp, -Constants.FoeStepBack);
+        return into <= most ? h : h + dir * (most - into);
+    }
+
     public int LandWaits { get; private set; }
     /// <summary>Two foes never land on a grown player in the same instant: the later one to start holds its blow a moment longer,
     /// so each can be answered. Returns the seconds to add.</summary>
@@ -62,7 +80,7 @@ public partial class EnemyAI
         if (m == null || Target?.Body is Remiris.Player.PlayerController { ChildMode: true }) return false;   // thralls have no moves: the child's Prologue stays as it was
         float left = _t / Mathf.Max(0.1f, SpeedFactor);
         var to = Flat(Target.Body.GlobalPosition - GlobalPosition);
-        float way = Mathf.Min(to.Length() - Def.AttackReach * 0.85f, m.ReachAdd + m.Lunge + 0.3f);
+        float way = Mathf.Min(to.Length() - Mathf.Max(Def.AttackReach * 0.85f, NoseRoom), m.ReachAdd + m.Lunge + 0.3f);
         if (m.ReachAdd + m.Lunge * 0.6f >= Constants.FoeLeapFrom && m.Lunge > 0f)
         {
             float need = Mathf.Min(Mathf.Max(way, 0f) / Constants.FoeLeapSpeed, WindupLen * Constants.FoeLeapShare);

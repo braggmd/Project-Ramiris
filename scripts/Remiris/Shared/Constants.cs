@@ -1733,6 +1733,7 @@ public static class Constants
     public const float FoeCommit = 0.1f, FoeThrustCommit = 0.25f, FoeThrustCone = 32f, FoeLeapWide = 0.4f;   // PROTOTYPE (12/31) s before the blow a foe stops turning after the player (a thrust: sooner), how wide a thrust lands (degrees either side), and how far past its own flank a leaping body still catches somebody (m)
     public const float FoeLandGap = 0.22f, FoeLandWaitMost = 0.5f;   // PROTOTYPE (12/31) s kept between two foes' blows at one player, and the longest a foe holds its own back for that
     public const float FoeSpringHeight = 0.7f, FoeSpringTilt = 0.35f, FoeDipDepth = 0.6f, FoeLeanTilt = 0.22f, FoeSwingThrough = 0.05f;   // PROTOTYPE (12/31) looks of a leap: metres up, radians, metres down for a flyer, lean of a thrust; the arm is through this long after a clip's marked hit
+    public const float FoeStandRoom = 0.4f, FoePullUp = 12f, FoeStepBack = 2.5f;   // PROTOTYPE (12/31) m of the player's own room after a leap, how hard the body pulls up (1/s), and m/s it gives back if it came too near
     public const float HitJolt = 0.28f, HitJoltElite = 0.17f, HitJoltHulk = 0.07f, HitJoltSeconds = 0.28f, HitJoltRise = 0.05f;   // PROTOTYPE (12/31) radians a struck body rocks away from the blow
     public const float FoeChainWindup = 0.18f;         // PROTOTYPE [GUESS]: windup of a chained follow-up strike
     public const float FoeAntiTurtleSeconds = 1.2f;    // PROTOTYPE [GUESS]: a block held this long draws perilous moves (x4 weight)
