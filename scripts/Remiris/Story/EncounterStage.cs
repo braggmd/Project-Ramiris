@@ -234,6 +234,7 @@ public partial class EncounterStage : Node
             int live = Live(Spawned).Count(e => !Beaten(e) && (e.Rank != WardenRank.Herald || e.WaveCaller == null));
             if (w.When == FieldClear)
             {   // 12/16 bot tuning: an elite wave that waits for an empty field (elites duel; the thinning rule stacked them)
+                if (!force && Live(Spawned).Any(e => e.Rank == WardenRank.Herald && e.WaveCaller != null && e.WavesLeft != 0)) return;   // 1/1: nor before a Herald's horn: the Hulk came first, then the horn put four more round it
                 if (!force && live > 0) return;
                 SpawnWave(w, null);
                 _pending[i] = (w, true);

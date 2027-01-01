@@ -104,9 +104,9 @@
         "windup": 1.2,
         "active": 0.3,
         "recover": 0.9,
-        "damage": 18,
+        "damage": 14,
         "range": 14,
-        "cooldown": 10,
+        "cooldown": 12,
         "fromStage": 1,
         "tell": {
           "sight": "a ring of white light under you",
@@ -125,7 +125,7 @@
         "recover": 0.8,
         "damage": 0,
         "range": 30,
-        "cooldown": 14,
+        "cooldown": 20,
         "fromStage": 2,
         "tell": {
           "sight": "she drinks from the lamp",
@@ -141,9 +141,9 @@
         "windup": 1.0,
         "active": 0.3,
         "recover": 0.9,
-        "damage": 18,
+        "damage": 14,
         "range": 4,
-        "cooldown": 9,
+        "cooldown": 11,
         "fromStage": 3,
         "tell": {
           "sight": "she drops low with the candle",

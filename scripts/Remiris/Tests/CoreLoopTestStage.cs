@@ -54,7 +54,10 @@ public partial class CoreLoopTest
         var herald = st.Spawned.FirstOrDefault(e => e.Rank == WardenRank.Herald);
         int first = st.Spawned.Count;
         bool riding = herald != null && herald.WaveCaller != null && herald.WavesLeft == 1;
-        int called = herald?.WaveCaller?.Invoke(herald, 1).Count() ?? 0;
+        var early = st.Spawned.Where(e => e.Def.Id == "thrall_pack").ToList(); Kill(early);
+        for (int i = 0; i < 20; i++) await Frame();
+        bool hornFirst = st.Bosses.Count == 0;   // 1/1: the pack is down and the horn still to come
+        int called = herald?.WaveCaller?.Invoke(herald, 1).Count() ?? 0; if (herald != null) herald.WavesLeft = 0;
         Kill(st.Spawned.Where(e => e.Def.Id == "thrall_pack"));
         for (int i = 0; i < 20 && st.Bosses.Count == 0; i++) await Frame();
         Hold();
@@ -63,9 +66,9 @@ public partial class CoreLoopTest
         bool notYet = !st.Ended;
         Kill(st.Bosses);
         for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
-        Check(first == 5 && riding && called == 4 && chained && notYet && st.Outcome == "won" && Encounters.Won("enc_2_06"),
-            "stage enc_2_06: the Herald's wave rides its horn, the boss Hulk comes chained to it when the field thins; the Hulk down wins",
-            $"first={first} riding={riding} called={called} chained={chained} notYet={notYet} outcome={st.Outcome} won={Encounters.Won("enc_2_06")}", "stage");
+        Check(first == 5 && riding && hornFirst && called == 4 && chained && notYet && st.Outcome == "won" && Encounters.Won("enc_2_06"),
+            "stage enc_2_06: the Herald's wave rides its horn, the boss Hulk comes chained to it once the horn has blown and the field is clear; the Hulk down wins",
+            $"first={first} riding={riding} hornFirst={hornFirst} called={called} chained={chained} notYet={notYet} outcome={st.Outcome} won={Encounters.Won("enc_2_06")}", "stage");
         await Done();
 
         // ---- all_down with mixed kinds and a cue wave
