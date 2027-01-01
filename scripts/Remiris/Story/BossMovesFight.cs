@@ -411,7 +411,7 @@ public partial class BossMoves
         if (SilentLeft > 0f) { SilentLeft -= d; LastTell = ""; }
         if (EclipseLeft > 0f) EclipseLeft -= d;
         if (_waveR >= 0f) WaveTick(d);
-        if (_secondToll >= 0f && (_secondToll -= d) < 0f) TollHit(Body.GlobalPosition, Constants.BellDoubleTollRange);
+        if (_secondToll >= 0f && (_secondToll -= d) < 0f) TollHit(Body.GlobalPosition, Constants.BellDoubleTollRange, true);
     }
 
     /// <summary>The player cast: in an eclipse, Dawnlight or Pyre lights a safe circle where they stand.</summary>
@@ -473,16 +473,16 @@ public partial class BossMoves
         Tolls++;
         TollHook?.Invoke(twice ? new[] { 0, 1, 2 } : new[] { Tolls % 3 });
         if (twice) _secondToll = Constants.BellTollGap;
-        bool miss = TollHit(me, Current.Range);
+        bool miss = TollHit(me, Current.Range, twice);
         _landHandled = !miss;
         return miss;
     }
 
-    bool TollHit(Vector3 me, float range)
+    bool TollHit(Vector3 me, float range, bool twice)
     {
         if (me.DistanceTo(_p.GlobalPosition) > range || _p.Invulnerable) return true;
         var to = _p.GlobalPosition - me; to.Y = 0f;
-        float dmg = (Data.Moves.FirstOrDefault(m => m.Kind is "toll")?.Damage ?? 12f) * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
+        float dmg = (Data.Moves.FirstOrDefault(m => m.Kind == (twice ? "double_toll" : "toll"))?.Damage ?? 12f) * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
         _p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback, Body);
         return false;
     }

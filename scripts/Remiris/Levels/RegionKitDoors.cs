@@ -20,7 +20,7 @@ public partial class RegionKit
     {
         if (_doorsUp || (_doorsT += d) < 0.5f || GetWorld3D()?.DirectSpaceState is not { } space) return; _doorsUp = true; Settle(space);
         foreach (var s in Shops)
-            if (Room(space, s.At, new(4.8f, 2.8f, 2.6f), out var at)) { s.At = at.Origin; Raise("shop", s.Kind, s.District, s.Id, at); } else NoRoom.Add(s.Id);
+            if (Room(space, s.At, new(4.8f, 2.8f, 2.6f), out var at)) { s.At = at.Origin; Raise("shop", s.Kind, s.District, s.Id, at); Keep(s, at); } else NoRoom.Add(s.Id);
         foreach (var h in Homes)
             if (Room(space, h.At, new(6.6f, 4.4f, 5.6f), out var at)) { h.At = at.Origin; Raise("home", "", h.Place, h.Id, at); } else NoRoom.Add("home_" + h.Id);
         if (_hatchAt is { } hp) if (Room(space, hp, new(3.6f, 2.6f, 3.2f), out var at)) { if (Doors.FirstOrDefault(x => x.Id == "shelter_door") is { } dr) dr.At = at.Origin; Raise("hatch", "", "warrenrow", "shelter", at); } else NoRoom.Add("shelter");
@@ -47,6 +47,27 @@ public partial class RegionKit
     }
     /// <summary>What <see cref="Settle"/> moved and how far.</summary>
     public readonly List<string> Moved = new();
+
+    readonly Dictionary<string, Transform3D> _counterAt = new();
+    /// <summary>Counters are kept from dawn until night, as their hours are (PassTime.ShopShut).</summary>
+    public static bool ShopOpen => Remiris.World.CityClock.Part != Remiris.World.DayPart.Night;
+    void Keep(Shop s, Transform3D at)
+    {
+        _counterAt[s.District + "|" + s.Kind] = at; if (!_lifeOn) return;
+        var n = new Npc { Id = "keeper_" + s.Id, District = s.District, Job = s.Kind switch { "bakery" => "bread_seller", "forge" => "smith", _ => "stall_keeper" }, Keeps = s, Word = ShopOpen ? "counter" : "home" };
+        _schedules[n.Id] = Npcs.FirstOrDefault(x => x.District == s.District) is { } other ? _schedules[other.Id] : default; n.Pos = Target(n); Npcs.Add(n);
+    }
+    /// <summary>The keeper stands between the counter and the shelves; everybody else who comes to the shop stays on the street side.</summary>
+    Vector3? CounterTarget(Npc n)
+    {
+        if (n.Keeps is { } s) return _counterAt[s.District + "|" + s.Kind] * new Vector3(0f, 0f, Constants.ShopKeeperIn);
+        return ShopWords.Contains(n.Word) && _counterAt.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at * new Vector3(n.Jitter.X, 0f, -0.9f - Mathf.Abs(n.Jitter.Z) * 0.6f) : null;
+    }
+    /// <summary>A keeper looks out over the counter, and at a customer who comes up to it.</summary>
+    float KeeperFacing(Npc n, Vector3 me)
+    {
+        var at = _counterAt[n.Keeps.District + "|" + n.Keeps.Kind]; var to = -at.Basis.Z; var l = at.AffineInverse() * me; if (l.Z < 1.4f && l.Length() < 4f) to = me - n.Pos; return Mathf.Atan2(to.X, to.Z);
+    }
 
     /// <summary>A frame whose origin is where a customer stands and whose +Z runs into the thing, with nothing in the way of either.</summary>
     bool Room(PhysicsDirectSpaceState3D space, Vector3 want, Vector3 size, out Transform3D at)

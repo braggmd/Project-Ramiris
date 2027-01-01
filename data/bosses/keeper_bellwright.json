@@ -6,7 +6,7 @@
   "name": "The Bellwright",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 1200,
+  "health": 1050,
   "tier": 3,
   "startWard": "Kinetic",
   "reformMax": 3,
@@ -102,7 +102,7 @@
         "windup": 0.83,
         "active": 0.6,
         "recover": 0.8,
-        "damage": 8,
+        "damage": 7,
         "range": 9,
         "tell": {
           "sight": "two roots lift",
