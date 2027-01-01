@@ -98,7 +98,11 @@
      ],
      "behaviour": "idle",
      "wake": "on_sight"
-    }
+    },
+    {"id": "d1_c1_mate1", "body": "cultist", "tier": 1, "pos": [12.6, 0, 11.2], "behaviour": "idle", "wake": "on_sight"},
+    {"id": "d1_c1_mate2", "body": "thrall_pack", "tier": 1, "pos": [9, 0, 7.4], "behaviour": "idle", "wake": "on_sight"},
+    {"id": "d1_c2_mate1", "body": "cultist", "tier": 1, "pos": [-12.6, 0, 13.2], "behaviour": "idle", "wake": "on_sight"},
+    {"id": "d1_c2_mate2", "body": "thrall_pack", "tier": 1, "pos": [-9, 0, 9.4], "behaviour": "idle", "wake": "on_sight"}
    ],
    "minutes": 4,
    "notes": [
@@ -214,7 +218,9 @@
      "behaviour": "idle",
      "ward": "Resonant",
      "wake": "on_sight"
-    }
+    },
+    {"id": "d4_w_mate1", "body": "thrall_pack", "tier": 1, "pos": [3, 0, 16.5], "behaviour": "idle", "wake": "on_sight"},
+    {"id": "d4_w_mate2", "body": "thrall_pack", "tier": 1, "pos": [-3, 0, 16.5], "behaviour": "idle", "wake": "on_sight"}
    ],
    "minutes": 4
   },
@@ -252,7 +258,9 @@
      "behaviour": "idle",
      "ward": "per room",
      "wake": "on_sight"
-    }
+    },
+    {"id": "d5_mix_mate1", "body": "cultist", "tier": 1, "pos": [3, 0, 31.5], "behaviour": "idle", "wake": "on_sight"},
+    {"id": "d5_mix_mate2", "body": "thrall_paviser", "tier": 1, "pos": [-3, 0, 28.5], "behaviour": "idle", "wake": "on_sight"}
    ],
    "minutes": 8
   },

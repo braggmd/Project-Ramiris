@@ -156,7 +156,11 @@
       -10
      ],
      "behaviour": "patrol"
-    }
+    },
+    {"id": "t2_p1_mate1", "body": "thrall", "tier": 1, "pos": [22.4, 0, 8.5], "behaviour": "patrol"},
+    {"id": "t2_p1_mate2", "body": "thrall_pack", "tier": 1, "pos": [17.6, 0, 8.5], "behaviour": "patrol"},
+    {"id": "t2_p2_mate1", "body": "thrall", "tier": 1, "pos": [-17.6, 0, -11.5], "behaviour": "patrol"},
+    {"id": "t2_p2_mate2", "body": "thrall_pack", "tier": 1, "pos": [-22.4, 0, -11.5], "behaviour": "patrol"}
    ],
    "echo": {
     "after": "first cast or 60 s",
@@ -224,7 +228,9 @@
       -88
      ],
      "behaviour": "patrol"
-    }
+    },
+    {"id": "t3_h1_mate1", "body": "thrall_pack", "tier": 1, "pos": [-94, 0, -110.2], "behaviour": "patrol"},
+    {"id": "t3_h2_mate1", "body": "thrall_pack", "tier": 1, "pos": [-173, 0, -86.2], "behaviour": "patrol"}
    ],
    "echo": {
     "after": "on arrival",

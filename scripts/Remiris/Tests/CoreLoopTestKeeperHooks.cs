@@ -179,6 +179,13 @@ public partial class CoreLoopTest
                 body.QueueFree(); await Frames(3);
             }
             Check(held == 6, "keeperhooks every Keeper you fight reels when their ward breaks, starts nothing until it is over, and then fights on", bad, "keeperhooks");
+            {   // 01/01: the double toll's second ring died with the move only on paper: it still hit from a reeling Bellwright
+                var (body, run) = await Keeper("keeper_bellwright", P.GlobalPosition + Vector3.Forward * 3f); body.Freeze_(false); P.Health.SetCurrent(9999f);
+                run.Moves.DebugStart("double_toll"); int t0 = run.Moves.Tolls; for (int i = 0; i < 300 && run.Moves.Tolls == t0; i++) await Frame();
+                bool rang = run.Moves.Tolls > t0; await Frames(2); run.Ward?.Break("test"); float hp = P.Health.Current; await Frames(120);
+                Check(rang && run.Moves.ReelLeft > 0f && P.Health.Current >= hp, "keeperhooks the second ring of a double toll dies with the ward: a reeling Bellwright hurts nobody", $"rang={rang} reel={run.Moves.ReelLeft:0.0} hp={hp:0}->{P.Health.Current:0}", "keeperhooks");
+                body.QueueFree(); await Frames(3);
+            }
             {   // 01/01: the Warden's berserk rush belongs to the body, not to the boss file, so the reel has to stop it too, in its wind-up and on the run
                 var (body, run) = await Keeper("keeper_cinder_warden", P.GlobalPosition + Vector3.Forward * 5f); body.Freeze_(false); await Frames(20);
                 body.DebugRush(); await Frames(5); bool winds = body.Rushing; run.Ward?.Break("test"); await Frames(3); bool stopped = !body.Rushing && body.State is AiState.Stunned;
