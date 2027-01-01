@@ -274,12 +274,21 @@ public partial class CoreLoopTest
         await Place(foe.GlobalPosition + new Vector3(1.2f, 0.05f, 0f), 0f, 2);
         foe.Host.SetTimed(StatusIds.Burn, 1, 8f);
         P.Afflictions.Hit(Polarity.Thermal, foe, 0.01f);
-        for (int i = 0; i < 40; i++) await Frame();
+        // in a long run the foe stands on ground that burns: set alight, it lights the cell under it, and burning ground dries a wet
+        // body (ElementWorld.Bodies). That is right in play, but here it undid the soak between two ticks, so that ground is kept out
+        int groundFires = 0;
+        var fireGrid = ElementWorld.Grid;
+        for (int i = 0; i < 40; i++)
+        {
+            await Frame();
+            foreach (var cell in fireGrid.In(foe.GlobalPosition, 4f).Concat(fireGrid.In(foe.GlobalPosition + Vector3.Down, 4f)).ToList())
+                if (cell.Burning) { groundFires++; fireGrid.Load(cell, cell.Base, 0f); }
+        }
         bool tide = tideOn && emb.Fireproof && Mathf.IsEqualApprox(emb.SpeedMult, Constants.TideSpeedMult, 0.01f)
                     && foe.Host.Has(StatusIds.Wet) && !foe.Host.Has(StatusIds.Burn) && !P.Afflictions.Burning && emb.TideSoaks >= 1 && !far.Host.Has(StatusIds.Wet);
         Check(tide,
             "powersync Aqua's embodiment is a water body: faster, cannot be set alight, soaks the foe it brushes and puts out that foe's fire, and leaves a far foe dry",
-            $"on={tideOn} fireproof={emb.Fireproof} speed={emb.SpeedMult:0.00} foe wet={foe.Host.Has(StatusIds.Wet)} foe burning={foe.Host.Has(StatusIds.Burn)} me burning={P.Afflictions.Burning} soaks={emb.TideSoaks}", "powersync");
+            $"on={tideOn} fireproof={emb.Fireproof} speed={emb.SpeedMult:0.00} foe wet={foe.Host.Has(StatusIds.Wet)} foe burning={foe.Host.Has(StatusIds.Burn)} me burning={P.Afflictions.Burning} soaks={emb.TideSoaks} ground fires put out={groundFires}", "powersync");
         emb.Deactivate();
         P.Afflictions.Clear();
         Clean();
