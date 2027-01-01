@@ -379,7 +379,8 @@ public partial class RegionKit
         LivingBodies.NextStep();
         int made = 0;
         long madeFrom = System.Diagnostics.Stopwatch.GetTimestamp();
-        foreach (var n in Npcs)
+        if (_makeOrder.Count != Npcs.Count) { _makeOrder.Clear(); _makeOrder.AddRange(Npcs.OrderBy(n => n.Keeps == null)); }   // 1/1: whoever keeps a shop is there before its customers are
+        foreach (var n in _makeOrder)
         {
             // r9 perf: a few new bodies a step, not a district's worth at once. v10 clean-up: and only while the step's
             // body budget lasts (one model costs ~4 ms), with the model already loaded on a worker thread
@@ -413,6 +414,7 @@ public partial class RegionKit
     Func<string> _newsDistrict;
     static readonly NodePath LookPath = ProxyArt.LookName;   // v10 clean-up: no new NodePath per body per step
     readonly List<(float d, Npc n)> _outList = new();
+    readonly List<Npc> _makeOrder = new();
     public static int BodiesPerStep = 4;
     readonly HashSet<Npc> _out = new();
     readonly Dictionary<Npc, int> _hashes = new();
