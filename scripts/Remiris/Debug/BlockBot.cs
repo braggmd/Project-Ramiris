@@ -231,7 +231,7 @@ public sealed partial class BlockBot
     /// <summary>Walk to a spot; fights on the way come first. Slides along what is in the way, and says so when it gets stuck.</summary>
     IEnumerator<object> Go(System.Func<Vector3> to, float near, DistrictBlock.PlotNode at = null)
     {
-        float best = 1e9f, stuck = 0f; var last = _p.GlobalPosition; int dead = _deaths;
+        var trail = new List<string>(); float best = 1e9f, stuck = 0f; var last = _p.GlobalPosition; int dead = _deaths;
         while (true)
         {
             if (First(at)) { best = 1e9f; stuck = 0f; last = _p.GlobalPosition; if (_deaths != dead) yield break; yield return null; continue; }
@@ -242,10 +242,13 @@ public sealed partial class BlockBot
             if (d < best - 0.3f) { best = d; stuck = 0f; }
             else if ((stuck += _dt) > StuckAfter)
             {
+                Note("    trail: " + string.Join(" | ", trail.Take(6))); trail.Clear();
                 _stucks++; Note($"    STUCK {d:0.0} m short of {_b.ToLocal(to()).Snapped(0.1f)} at {_b.ToLocal(_p.GlobalPosition).Snapped(0.1f)} on {_b.Data.Id}, against {string.Join(" ", Enumerable.Range(0, _p.GetSlideCollisionCount()).Select(i => _p.GetSlideCollision(i).GetCollider() as Node).Where(x => x != null).Select(x => x.GetPath()))} lock={_p.CutsceneLock} v={_p.Velocity.Length():0.0}");
                 Hop(to() + (_p.GlobalPosition - to()).Normalized() * near * 0.8f, 0f); best = 1e9f; stuck = 0f;
             }
-            float off = stuck > 0.6f ? ((int)((stuck - 0.6f) / 2.4f) % 2 == 0 ? 1.4f : -1.4f) : 0f;
+            if (stuck == 0f) trail.Clear();
+            else if (stuck > 0.3f && trail.Count < stuck * 3f) trail.Add($"{stuck:0.0}s {_b.ToLocal(_p.GlobalPosition).Snapped(0.1f)} v{_b.GlobalBasis.Inverse() * _p.Velocity:0.0} keys={string.Join("+", _pilot.HeldNames)} ducked={_p.CrouchLatched} at{_p.GlobalPosition.Y:0.0} d{d:0.0} [{string.Join(" ", Enumerable.Range(0, _p.GetSlideCollisionCount()).Select(i => (_p.GetSlideCollision(i).GetCollider() as Node)?.Name))}]");
+            float off = stuck > 0.6f ? (((int)((stuck - 0.6f) / 1.2f) % 4) switch { 0 => 1.4f, 2 => -1.4f, _ => 0f }) : 0f;   // along it one way, straight on again, then the other way
             _pilot.WalkTo(_p, _p.GlobalPosition + ((to() - _p.GlobalPosition) with { Y = 0f }).Rotated(Vector3.Up, off), _dt);
             yield return null;
         }

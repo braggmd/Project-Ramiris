@@ -115,5 +115,38 @@ public partial class CoreLoopTest
         h.QueueFree();
         await Frames(2);
         P.Health.SetCurrent(P.Health.MaxHealth);
+
+        // ---- 1/1: berserk (its Warden fell), its one swing is there for a person to read and to answer
+        var said = new System.Collections.Generic.List<string>();
+        async Task<(float warn, float hurt, bool ring, float rest)> Berserk(string how, float late)
+        {   // late: seconds before the blow at which the player first moves
+            await Place(home, 0f, 4); P.Health.SetCurrent(P.Health.MaxHealth);
+            var b = Hulk(new Vector3(0f, 0f, -6f)); await Frames(3);
+            b.Target = P; b.SnapLeash();
+            for (int i = 0; i < 240 && b.State != AiState.Windup; i++) await Frame();
+            float hp = Hp(), warn = 0f, rest = 0f; bool ring = true, moved = false; var side = P.GlobalTransform.Basis.X with { Y = 0f };
+            while (b.State == AiState.Windup && warn < 3f)
+            {
+                if (warn > 0.05f) ring &= b.TellOn && !b.TellPeril;
+                if (how != "stand" && b.WindupLeft <= late)
+                {
+                    if (how is "walk aside" or "walk back") { Input.ActionPress(how == "walk aside" ? Remiris.Core.InputActions.MoveLeft : Remiris.Core.InputActions.MoveBack); moved = true; }
+                    else if (!moved) { moved = true; Input.ActionPress(Remiris.Core.InputActions.MoveLeft); Input.ActionPress(Remiris.Core.InputActions.Dodge); }
+                    else if (how == "dodge") Input.ActionRelease(Remiris.Core.InputActions.Dodge);
+                }
+                await Frame(); warn += 1f / 60f;
+            }
+            await Frames(8); ReleaseAll(); float hurt = hp - Hp();
+            for (int i = 0; i < 300 && b.State != AiState.Windup; i++) { if (how == "stand") { P.GlobalPosition = home; P.Health.SetCurrent(P.Health.MaxHealth); } await Frame(); rest += 1f / 60f; }
+            said.Add($"{how}@{late:0.00}: warn {warn:0.00} hurt {hurt:0} ring {ring} next after {rest:0.00}");
+            b.QueueFree(); await Frames(4);
+            return (warn, hurt, ring, rest);
+        }
+        var stand = await Berserk("stand", 0f);
+        var d1 = await Berserk("dodge", 0.25f); var d2 = await Berserk("dodge", 0.15f);
+        var w1 = await Berserk("walk aside", 0.45f); var w2 = await Berserk("walk aside", 0.3f); var w3 = await Berserk("walk back", 0.45f); var w4 = await Berserk("walk back", 0.3f);
+        Check(stand.warn >= 0.8f && stand.ring && stand.hurt > 20f && stand.rest >= 0.5f && d1.hurt <= 0f && w1.hurt <= 0f && w3.hurt <= 0f,
+            "brute A berserk Hulk shows its tell through the whole windup, leaves time to answer it by stepping away or dodging, and rests between swings", string.Join("; ", said), "brute");
+        P.Health.SetCurrent(P.Health.MaxHealth);
     }
 }
