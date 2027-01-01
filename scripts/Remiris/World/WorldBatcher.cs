@@ -197,7 +197,6 @@ public partial class WorldBatcher : Node3D
             _srcs.Add(s);
             if (!_byChunk.TryGetValue(s.Chunk, out var inChunk)) _byChunk[s.Chunk] = inChunk = new();
             inChunk.Add(s);
-            if (s.Band != Never) { var fk = FarKey(s); if (!_byFar.TryGetValue(fk, out var inFar)) _byFar[fk] = inFar = new(); inFar.Add(s); }
             LayerSwap.Set(g, 0); g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // the merged copy draws it now
             // 12/16: only the block itself (or a part of the level under the batcher) hidden counts. When the whole level is
             // hidden (WorldHome.SetAway while the player is in a pocket place) the merged copies hide with it; counting
@@ -206,12 +205,19 @@ public partial class WorldBatcher : Node3D
             g.TreeExiting += () => { Why("lost: freed"); Lost(s); };
         }
         _ancestorWhy.Clear();
+        // 12/31: a far copy shows by the distance to the middle of its cell, a near one to the middle of its chunk. With 512 m cells the two did not meet: whatever
+        // stood over 260 m off in the player's own cell had neither, so from the city's north the Citadel hung in the air. Crowded cells have a far copy per chunk
+        var crowded = _srcs.GroupBy(s => s.District).Where(g => g.Count() > CrowdedCell).Select(g => g.Key).ToHashSet(); if (GapTest) crowded.Clear();
+        foreach (var s in _srcs) if (crowded.Contains(s.District)) { s.District = s.Chunk + PerChunk; if (s.Band != Never) s.Band = 0; }   // one draw a chunk: the haze has the rest
+        foreach (var s in _srcs) if (s.Band != Never) { var fk = FarKey(s); if (!_byFar.TryGetValue(fk, out var inFar)) _byFar[fk] = inFar = new(); inFar.Add(s); }
     }
 
     /// <summary>The kit fades each block out at size x 25 m (180-3000). Blocks that fade before the near range never get a
     /// far copy; the rest share far meshes per band, each fading at its band's end (0 = never fades).</summary>
     const int Never = -1;
     static int BandOf(float rangeEnd) => rangeEnd <= 0f ? 0 : rangeEnd <= NearRange ? Never : rangeEnd <= 1000f ? 1000 : 0;   // 12/30: two bands (there were four): a far copy is one draw a band now, and the haze has the rest
+    const int CrowdedCell = 150; static readonly Vector2I PerChunk = new(100000, 100000);   // PROTOTYPE
+    static bool GapTest => OS.GetCmdlineUserArgs().Contains("--far-gaps");
     static Vector3I FarKey(Src s) => new(s.District.X, s.District.Y, s.Band);
 
     bool HiddenOnItsOwn(GeometryInstance3D g) => !g.Visible || IsInsideTree() && IsVisibleInTree() && g.IsInsideTree() && !g.IsVisibleInTree();
@@ -429,7 +435,7 @@ void fragment() {
             Name = (far ? $"Far{cell.Z}_" : "Near_") + cell.X + "_" + cell.Y, Mesh = am,
             CastShadow = far ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
         };
-        if (far) { mi.VisibilityRangeBegin = NearRange; if (cell.Z > 0) { mi.VisibilityRangeEnd = cell.Z; mi.VisibilityRangeEndMargin = 20f; } }
+        if (far) { mi.VisibilityRangeBegin = cell.X > 50000 ? NearRange - 12f : NearRange; if (cell.Z > 0) { mi.VisibilityRangeEnd = cell.Z; mi.VisibilityRangeEndMargin = 20f; } }
         else mi.VisibilityRangeEnd = NearRange;
         AddChild(mi);
         if (far) _far[cell] = mi; else _near[c2] = mi;

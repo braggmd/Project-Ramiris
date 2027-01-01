@@ -1351,6 +1351,7 @@ public static class Constants
     public const float FallBackToFloorBeyond = 40f;     // PROTOTYPE m: a fall out of the world this far (flat) from the return point comes back to the floor stood on a moment before instead
     // ---- 12/16 world home (design audit blocker 1): the world level stands round the Lumen Ring plaza (Levels/WorldHome.cs)
     public const float WorldHeartDrop = 0.2f;           // PROTOTYPE m: the world's ground sits this far under the plaza floor (its paving and ground wash draw 0.17 to 0.2 m over its ground)
+    public const float WorldFootRise = 0.18f;           // PROTOTYPE m: the open world is stood on this far over its flat ground, where its wash (0.17), paving (0.18) and lanes (0.2) are drawn; feet sank to the ankle before
     public const float WorldHeartRampSink = 0.1f;       // PROTOTYPE m: an exit road's outer end goes this far under the street
     public const float WorldHeartClear = 80f;           // PROTOTYPE m: nothing of the city's own stands nearer the plaza's centre than this (terraces to 57, exit roads to 73)
     public const float WorldHeartLaneHalf = 9f;         // PROTOTYPE m: half the width kept clear along each road out of the plaza
