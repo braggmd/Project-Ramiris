@@ -375,7 +375,7 @@ public sealed partial class FightBot
         noAnswer: ;
         // answer a tell from a foe close enough to land it
         var threat = foes.Where(e => e.State == AiState.Windup && e.GlobalPosition.DistanceTo(p.GlobalPosition) <= e.Def.AttackReach + 1.6f)
-                         .OrderBy(e => e.WindupLen - e.StateTime).FirstOrDefault();
+                         .OrderBy(e => e.WindupSeconds).FirstOrDefault();
         Hold(InputActions.Context, false);
         if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); Hold(_dodgeDir, false); } return; }
         // 12/30: a foe's cast about to land where the player stands: out of the ring (a misread one is stood in)
@@ -392,7 +392,7 @@ public sealed partial class FightBot
         if (BruteTick(p, foes, dt)) { _stuckT = 0f; return; }   // a Hulk: its hand, its back (FightBotFoes.cs)
         if (threat != null && (!_answered.TryGetValue(threat.GetInstanceId(), out var w) || w != threat.Windups))
         {
-            float left = threat.WindupLen - threat.StateTime;
+            float left = threat.WindupSeconds;
             var peril = threat.CurrentPeril;
             bool due = peril is Peril.Sweep or Peril.Grab ? left <= Constants.FightBotDodgeLead : left <= Constants.FightBotParryLead;
             if (due && Skill < 1f && _rng.Randf() > Skill) { _answered[threat.GetInstanceId()] = threat.Windups; Missed++; due = false; }   // a player who misreads this one

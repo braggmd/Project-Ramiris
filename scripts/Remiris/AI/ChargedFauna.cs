@@ -40,7 +40,7 @@ public static class FaunaKits
         },
         ["wl_trench_behemoth"] = new FoeMove[]
         {
-            new("gape_bite",  "Gape and bite", 2.00f, 0.35f, 1.80f, 3.0f, 2.2f, 2.6f, Peril.Sweep, 0.0f, 0, 0f, 3f,  0f),
+            new("gape_bite",  "Gape and bite", 2.00f, 0.35f, 1.80f, 3.0f, 1.4f, 2.6f, Peril.Sweep, 0.0f, 0, 0f, 3f,  0f),
             new("lure",       "Lure pulse",  0.70f, 0.20f, 0.80f, 4.0f, 0.5f, 1.4f, Peril.None,  0.0f, 0, 0f,   1f,   9f),
         },
         ["wl_veil_phantom"] = new FoeMove[]

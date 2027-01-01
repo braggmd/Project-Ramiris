@@ -386,7 +386,7 @@ public static class EnemyDefs
             22f, 70f, 2.5f, 2.4f, 0.6f, 1.4f, 1.2f, 0.25f, 0.3f, 2.5f, 6f,
             1.6f, 3.0f, 6.0f, 24f,
             9f, 5.0f, 2.4f, 1.8f, 12f, 3f, 0.6f, 0.15f, 0.8f, 1.6f, 2.6f),
-        ["wl_trench_behemoth"] = new("wl_trench_behemoth", "Trench behemoth", false, 3200f, 9000f, 3.0f, 4.0f, "#1A1E26", Remiris.Shared.MaterialKind.Stone, true,
+        ["wl_trench_behemoth"] = new("wl_trench_behemoth", "Trench behemoth", false, 1000f, 9000f, 3.0f, 4.0f, "#1A1E26", Remiris.Shared.MaterialKind.Stone, true,
             40f, 120f, 6.0f, 2.0f, 0.5f, 1.0f, 1.0f, 0.2f, 0.3f, 4f, 8f,
             0.01f, 0.01f, 0.01f, 1f,
             14f, 9.0f, 0.0f, 3.0f, 40f, 9f, 2.0f, 0.3f, 1.4f, 4.6f, 4.6f),
