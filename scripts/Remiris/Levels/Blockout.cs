@@ -1061,7 +1061,7 @@ public static class LevelTuning
     public const float StairTopReach = 3f;         // PROTOTYPE [GUESS]. Standing this close to the top socket is "at the top".
     public const float SealSeconds = 12f;          // ending_places seal_stone: the powers go out over about twelve seconds.
     public const float LetGoGrace = 2.5f;          // PROTOTYPE [GUESS] 12/31. Hands off the stone or the anchor (a parry, a step aside): this long before it counts as letting go.
-    public const float CaughtGrace = 4f;           // PROTOTYPE [GUESS] 12/31. Thrown back mid-hold: seconds to get hands on it again.
+    public const float CaughtGrace = 6f;           // PROTOTYPE [GUESS] 12/31. Thrown back mid-hold: seconds to get hands on it again.
     public const float SealReach = 1.8f;           // PROTOTYPE [GUESS]. Hands on the stone (or the anchor) from this close.
     public const float SealRing = 6f;              // moon lr_seal_stone ringRadius.
     public const float RingReach = 3f;             // PROTOTYPE [GUESS]. The iron ring takes tokens from this close.

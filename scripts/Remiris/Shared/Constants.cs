@@ -1534,7 +1534,8 @@ public static class Constants
     public const float CassiusHurtSoft = 0.6f;       // PROTOTYPE: how much lighter his blows land for the hurt he carried in (x the share: 0.7 open takes 0.42 off)
     public const float OtStepHealth = 1.15f, OtStepBlow = 1.1f;                      // DECIDED (Oriid's card 12/31) that he gains a power step if he succeeds out there; how much is a draft: x his health and x his blows at the door
     public const float OtShare = 0.14f, OtShareNear = 7f, OtRamRest = 1f;            // of each blow, for each thrall standing by him; m; s between two rams
-    public const int OtRing = 6; public const float OtRingSee = 10f;                   // thralls round him in the village; m they come from
+    public const int OtRing = 6; public const float OtRingSee = 10f, OtRingBlow = 0.6f;                   // thralls round him in the village; m they come from; x their blows
+    public const int OtRingFoot = 3, OtRingLeast = 2;                                 // how many come at once for somebody on foot; the fewest left standing however many tries it took
     public const float OtSpinRest = 4.2f, OtStrand = 5f, OtSnag = 1f, OtSnagHurt = 3f, OtIce = 14f, OtAhead = 8f;   // s between lines; s one stays; s it holds; health; s the river stays frozen; s for a player who remembers the road
 
     // 12/31: the Cult's scaffold (Levels/CultScaffold.cs), all PROTOTYPE
@@ -1572,7 +1573,7 @@ public static class Constants
     public const float DoorFirst = 7f, DoorGapMin = 3.4f, DoorGapMax = 5.6f, DoorTell = 1f, DoorHeave = 0.9f;   // s to the first beat; s between beats; s the fist is up before one; s their weight is on the door
     public const float DoorBite = 0.13f, DoorBrace = 0.08f, DoorBarAgain = 0.7f, DoorHulkBite = 0.55f, DoorSlam = 18f;   // of the bar per heave; less for each one who holds it; the bar once it is back in; what a Hulk takes off it; health the leaves cost whoever stands behind them
     public const float DoorSprawl = 7f, DoorStartle = 9f, DoorFollow = 3.5f, DoorShutAfter = 2.6f, DoorTie = 1.8f, DoorFriendPace = 4.2f;   // s on the ground; s an open door stands before the next row comes; s behind the row before; s before it can be shut; s a rope takes; m/s
-    public const float DoorBlow = 0.8f, DoorHealth = 1f, DoorBack = 2.5f, DoorDownMult = 2.5f, DoorDuelNear = 6.5f;   // x a soldier's blow and health; x a blow from behind, and on the ground; m to Wade before he salutes
+    public const float DoorBlow = 0.8f, DoorHealth = 1f, DoorBack = 2.5f, DoorDownMult = 2.5f, DoorDuelNear = 6.5f, DoorBreath = 0.7f;   // x a soldier's blow and health; x a blow from behind, and on the ground; m to Wade before he salutes; at least this share of health when he does (he lets them get their breath)
     public const float DoorHulkWind = 1.8f, DoorHulkPace = 10f, DoorHulkBlow = 28f, DoorHulkFall = 0.6f, DoorHulkDaze = 5f;   // s before it runs; m/s; health it costs whoever stands there; share of its health the trough takes; s dazed
 
     // 12/31: the causeway (Levels/Causeway.cs), all PROTOTYPE
@@ -1651,6 +1652,7 @@ public static class Constants
     public const float CompanionStepInStaggerFoe = 0.9f; // PROTOTYPE s: the foe's swing is broken for this long
     public const float CompanionStepInPosture = 0.35f;   // PROTOTYPE: share of the foe's break bar the step-in blow fills
     // quest encounters (EncounterStage)
+    public const float TurnBreath = 0.7f;                // PROTOTYPE share of health a player has at least when the next pair of elites comes to an empty field
     public const float EncounterSpawnRadius = 11f;       // PROTOTYPE m: waves come in on a ring this far from the centre
     public const int EncounterNextWaveAt = 2;            // PROTOTYPE: the next wave comes when the field is down to this many
     public const float EncounterSurviveSeconds = 90f;    // PROTOTYPE s: survive's clock
