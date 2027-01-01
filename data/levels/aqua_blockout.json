@@ -366,8 +366,8 @@
      ],
      "behaviour": "idle"
     },
-    {"id": "a4_b1_mate1", "body": "thrall", "tier": 1, "pos": [-1.4, 0, -9], "behaviour": "idle"},
-    {"id": "a4_b2_mate1", "body": "thrall_pack", "tier": 1, "pos": [1.4, 0, 16], "behaviour": "idle"},
+    {"id": "a4_b1_mate1", "body": "thrall", "tier": 1, "pos": [-4, 0, -12.6], "behaviour": "idle"},
+    {"id": "a4_b2_mate1", "body": "thrall_pack", "tier": 1, "pos": [4, 0, 17.6], "behaviour": "idle"},
     {"id": "a4_t1_mate1", "body": "thrall_pack", "tier": 1, "pos": [2.4, 0, 29.5], "behaviour": "idle"},
     {"id": "a4_t1_mate2", "body": "thrall", "tier": 1, "pos": [-2.4, 0, 29.5], "behaviour": "idle"}
    ],
