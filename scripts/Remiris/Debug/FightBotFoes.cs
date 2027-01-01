@@ -159,6 +159,7 @@ public sealed partial class FightBot
     {
         var h = foes.FirstOrDefault(e => e.Kind == EnemyAI.ThrallKind.Hulk && !Boss(e) && e.GlobalPosition.DistanceTo(p.GlobalPosition) <= 14f);
         if (h == null) return false;
+        if (h.Unleashed) return false;   // 1/1: berserk it has no smash, charge or plate to play round: read its swing like any foe's, and strike while it is bent over
         float dist = h.GlobalPosition.DistanceTo(p.GlobalPosition);
         // the tell: one answer per wind-up
         int tellId = h.BruteSmashes + h.BruteCharges + h.HandMoves + h.Stamps;

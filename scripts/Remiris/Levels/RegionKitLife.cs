@@ -34,7 +34,9 @@ public partial class RegionKit
     public sealed class Npc { public string Id = "", District = "", Job = ""; public Vector3 Pos, Jitter; public Node3D Body; public string Word = "";
         internal int WordPart = -1; internal string BaseWord = "home"; internal bool Late;
         /// <summary>12/30: somebody who saw a crime runs here for help (Story/LawWitness.cs); nothing else moves them meanwhile.</summary>
-        public Vector3? Errand; }   // r9 perf: the schedule word, read once a day part
+        public Vector3? Errand;
+        /// <summary>1/1: whoever keeps this shop stands behind its counter while it is open (RegionKitDoors.cs).</summary>
+        public Shop Keeps; }   // r9 perf: the schedule word, read once a day part
     public sealed class Shop { public string Id = "", District = "", Kind = ""; public Vector3 At; }
     public sealed class Home { public string Id = "", Place = "", Talk = ""; public Vector3 At; public bool World; }
     public sealed class GatherNode { public string Kind = "", Region = ""; public string[] Gives = Array.Empty<string>(); public string[] Parts = Array.Empty<string>(); public int Respawn; public Vector3 At; public int TakenDay = -999; public MultiMesh Mesh; public int Index; }
@@ -243,7 +245,7 @@ public partial class RegionKit
         }
         return n.BaseWord;
     }
-    Vector3 Target(Npc n) => StrollTarget(n) ?? (Places.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
+    Vector3 Target(Npc n) => CounterTarget(n) ?? StrollTarget(n) ?? (Places.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
     readonly Dictionary<(string, string), string> _placeKeys = new();
     string PlaceKey(string district, string word)
     {
@@ -335,13 +337,14 @@ public partial class RegionKit
         foreach (var n in Npcs)
         {
             n.Word = WordFor(n, _schedules[n.Id]);
-            bool late = OutLate(n);   // 12/30: a few are still in the streets at night (RegionKitStroll.cs)
+            if (n.Keeps != null) n.Word = ShopOpen ? "counter" : "home";
+            bool late = n.Keeps == null && OutLate(n);   // 12/30: a few are still in the streets at night (RegionKitStroll.cs)
             if (late) n.Word = "street";
             n.Late = late;
             if (Panicking(n)) n.Word = "fleeing";
-            else if (Shaken(n) || ShelteredNow(n)) n.Word = "home";   // shaken, or the weather says get under cover
+            else if (Shaken(n) || n.Keeps == null && ShelteredNow(n)) n.Word = "home";   // shaken, or the weather says get under cover
             if (n.Errand != null) n.Word = "fetching";
-            var target = n.Errand ?? PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
+            var target = n.Errand ?? PanicTarget(n) ?? (n.Keeps == null ? AsideTarget(n, me) : null) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
             if (n.Body == null) n.Pos = target;
             else
             {
@@ -353,6 +356,7 @@ public partial class RegionKit
                 if (n.Body.GetNodeOrNull<Node3D>(LookPath) is { } look)   // v9 art: the townsperson's model plays the pose word
                 {
                     if (moving) look.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
+                    else if (n.Keeps != null && n.Word == "counter") look.GlobalRotation = new Vector3(0, KeeperFacing(n, me), 0);
                     else if (Facing(n, me)) { var tp = (me - n.Pos) with { Y = 0 }; if (tp.LengthSquared() > 0.01f) look.GlobalRotation = new Vector3(0, Mathf.Atan2(tp.X, tp.Z), 0); }   // a known hero passing
                     LivingBodies.Play(look, FolkWord(n, moving));
                 }
@@ -365,7 +369,7 @@ public partial class RegionKit
         var meFlat = me with { Y = 0 };
         foreach (var n in Npcs)
         {
-            if (n.Word == "home" || n.Errand == null && (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
+            if (n.Word == "home" || n.Errand == null && n.Keeps == null && (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
             float dist = (n.Pos with { Y = 0 }).DistanceTo(meFlat);
             if (dist <= NpcRange) _outList.Add((dist, n));
         }
@@ -375,7 +379,8 @@ public partial class RegionKit
         LivingBodies.NextStep();
         int made = 0;
         long madeFrom = System.Diagnostics.Stopwatch.GetTimestamp();
-        foreach (var n in Npcs)
+        if (_makeOrder.Count != Npcs.Count) { _makeOrder.Clear(); _makeOrder.AddRange(Npcs.OrderBy(n => n.Keeps == null)); }   // 1/1: whoever keeps a shop is there before its customers are
+        foreach (var n in _makeOrder)
         {
             // r9 perf: a few new bodies a step, not a district's worth at once. v10 clean-up: and only while the step's
             // body budget lasts (one model costs ~4 ms), with the model already loaded on a worker thread
@@ -409,6 +414,7 @@ public partial class RegionKit
     Func<string> _newsDistrict;
     static readonly NodePath LookPath = ProxyArt.LookName;   // v10 clean-up: no new NodePath per body per step
     readonly List<(float d, Npc n)> _outList = new();
+    readonly List<Npc> _makeOrder = new();
     public static int BodiesPerStep = 4;
     readonly HashSet<Npc> _out = new();
     readonly Dictionary<Npc, int> _hashes = new();

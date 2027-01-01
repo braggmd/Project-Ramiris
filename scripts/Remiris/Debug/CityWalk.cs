@@ -95,6 +95,7 @@ public static class CityWalk
             _done = true; foreach (var a in nears.Split(';'))
             {
                 var v = a.Split(',').Select(t => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); var mid = city.ToGlobal(new Vector3(v[0], 1.8f, v[1])); GD.Print($"[near] {a}");
+                foreach (var n in kit.Npcs.Where(n => (n.Pos with { Y = 0f }).DistanceTo(mid with { Y = 0f }) < 8f)) GD.Print($"[near]   person {n.Id} {n.Word} at {city.ToLocal(n.Pos):0.0} body {n.Body != null}{(n.Keeps != null ? " keeps the counter" : "")}"); foreach (var c in kit.Counters.Where(c => c.at.Origin.DistanceTo(mid) < 8f)) GD.Print($"[near]   {c.kind} {c.id} customer at {city.ToLocal(c.at.Origin):0.0}, inside {city.ToLocal(c.at * new Vector3(0f, 0f, 2.3f)):0.0}");
                 foreach (var n in tree.Root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()) { if (!n.IsVisibleInTree()) continue; var box = n.GlobalTransform * n.GetAabb(); if (box.Size.Length() < 25f && box.Grow(6f).HasPoint(mid)) GD.Print($"[near]   {box.Size:0.0} at {city.ToLocal(box.GetCenter()):0.0} layers {n.Layers} {n.GetPath().ToString()[^Mathf.Min(110, n.GetPath().ToString().Length)..]}"); }
             }
             tree.Quit(); return;
@@ -169,10 +170,11 @@ public static class CityWalk
         if (_wait < 0)
         {
             if (_look.Count == 0) { _done = true; tree.Quit(); return; }
-            var (at, yaw, name) = _look.Dequeue(); _name = name; _wait = 90; float a = Mathf.DegToRad(yaw); var fwd = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var eye = city.ToGlobal(at + Vector3.Up * 1.75f);
+            var (at, yaw, name) = _look.Dequeue(); _name = name; _wait = 240; float a = Mathf.DegToRad(yaw); var fwd = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var eye = city.ToGlobal(at + Vector3.Up * 1.75f);
             p.TeleportTo(city.ToGlobal(at + Vector3.Up * 0.1f), 0f); _cam.LookAtFromPosition(eye, eye + city.GlobalBasis * fwd * 10f + Vector3.Up * 0.3f); if (_name.EndsWith('p')) _cam.LookAtFromPosition(eye - city.GlobalBasis * fwd * 2.2f + Vector3.Down * 1.1f, eye + Vector3.Down * 1.5f);   // the player's own feet, from low behind _cam.MakeCurrent(); return;
         }
         p.Visible = _name.EndsWith('p'); _cam.MakeCurrent(); if (--_wait == 3) RenderingServer.RenderLoopEnabled = true;
+        if (_wait == 1) foreach (var n in kit.Npcs.Where(n => n.Keeps != null && (n.Pos with { Y = 0f }).DistanceTo(p.GlobalPosition with { Y = 0f }) < 12f)) GD.Print($"[eyes]   {n.Id} {n.Word} body {n.Body != null} pose {kit.PoseOf(n)}, clock {CityClock.Hour:0.0} {CityClock.Part}");
         if (_wait == 0) { tree.Root.GetTexture().GetImage().SaveJpg($"{dir}/{_name}.jpg", 0.85f); GD.Print($"[eyes] {_name}: {tree.Root.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame)} draws, {tree.Root.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame) / 1000}k triangles, {Time.GetTicksMsec() / 1000} s"); RenderingServer.RenderLoopEnabled = false; _wait = -1; }
     }
 }

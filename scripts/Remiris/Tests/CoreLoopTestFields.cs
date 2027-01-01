@@ -63,6 +63,18 @@ public partial class CoreLoopTest
         }
         Check(shops == k.Shops.Count && k.Shops.All(s => k.Counters.Any(c => c.id == s.Id && c.at.Origin.DistanceTo(s.At) < 0.1f)) && bad.Count == 0, $"fields {shops} shops and {k.Homes.Count} homes stand where a player can walk up to them", string.Join("; ", bad.Take(8)), T);
 
+        // 5b. each open shop has its keeper behind the counter, customers stay on the street side, and at night the counters are empty
+        CityClock.SkipTo(11f); bad.Clear(); var shop = k.Counters.First(c => c.id == "shop_lumen_ring_bakery"); P.TeleportTo(shop.at.Origin + Vector3.Up * 0.3f, 0f); for (int i = 0; i < 12; i++) k.LifeStep(P.GlobalPosition, 0.25f); await Frames(2);
+        foreach (var (id, what, t) in k.Counters.Where(c => c.kind == "shop"))
+        {
+            var who = k.Npcs.FirstOrDefault(n => n.Keeps?.Id == id); if (who == null) { bad.Add(id + " nobody"); continue; }
+            if (who.Word != "counter" || (t.AffineInverse() * who.Pos).Z is < 1.9f or > 3f || Hit(who.Pos) is { Length: > 0 }) bad.Add($"{id} {who.Word} {t.AffineInverse() * who.Pos} {Hit(who.Pos)}");
+            foreach (var n in k.Npcs.Where(n => n.Keeps == null && n.Body == null && n.Errand == null && id == $"shop_{n.District}_{n.Word}")) if ((t.AffineInverse() * n.Pos).Z > 0.5f) bad.Add($"{n.Id} behind {id}");
+        }
+        var baker = k.Npcs.First(n => n.Keeps?.Id == shop.id); var seen = baker.Body?.GetNodeOrNull<Node3D>(ProxyArt.LookName); bool faces = seen != null && seen.GlobalBasis.Z.Dot(-shop.at.Basis.Z) > 0.9f;
+        CityClock.SkipTo(23.5f); k.LifeStep(P.GlobalPosition, 0.25f); bool shut = k.Npcs.Where(n => n.Keeps != null).All(n => n.Word == "home" && n.Body == null); CityClock.SkipTo(11f);
+        Check(bad.Count == 0 && faces && shut, "fields every shop has its keeper behind the counter by day, facing the street, and nobody there at night", $"body={baker.Body != null} look={seen != null} faces={faces} {(seen?.GlobalBasis.Z ?? default).Dot(-shop.at.Basis.Z):0.0} shut={shut} {string.Join("; ", bad.Take(8))}", T);
+
         // 6. no place or speaker inside a wall
         bad.Clear(); foreach (var (id, p) in k.Places) if (new Vector2(p.X - k.CityCentre.X, p.Z - k.CityCentre.Z).Length() < k.CityRadius && space.IntersectRay(PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 100f, p + Vector3.Up * 1.5f, 1u, skip)).Count > 0) bad.Add(id);
         foreach (var s in k.Spots.Where(s => s.Id.StartsWith("talk_") || s.Id.StartsWith("works_"))) if (new Vector2(s.At.X - k.CityCentre.X, s.At.Z - k.CityCentre.Z).Length() < k.CityRadius && space.IntersectRay(PhysicsRayQueryParameters3D.Create(s.At + Vector3.Up * 100f, s.At + Vector3.Up * 1.5f, 1u, skip)).Count > 0) bad.Add(s.Id);
