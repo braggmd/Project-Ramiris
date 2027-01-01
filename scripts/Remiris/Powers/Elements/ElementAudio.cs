@@ -170,7 +170,7 @@ public partial class ElementAudio : Node
         if (!p.IsInsideTree()) return;
         p.GlobalPosition = near.Center + Vector3.Up * 0.5f;
         // one cell sits 12 dB under the catalog level; a big blaze (100+ cells) reaches it
-        p.VolumeDb = AudioCatalog.Tones[id].VolumeDb - 12f + 6f * Mathf.Log(Mathf.Min(cells, 100)) / Mathf.Log(10f);
+        Remiris.Core.EngineCalls.Volume(p, AudioCatalog.Tones[id].VolumeDb - 12f + 6f * Mathf.Log(Mathf.Min(cells, 100)) / Mathf.Log(10f));
         // fire refinement: a big blaze roars lower than a crackling patch
         if (id == "el_fire_loop") p.PitchScale = FirePitch(cells);
         if (!p.Playing) p.Play();

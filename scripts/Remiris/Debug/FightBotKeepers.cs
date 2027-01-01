@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Player;
@@ -210,7 +211,7 @@ public sealed partial class FightBot
     {
         Done = true; ReleaseAll();
         var report = new Godot.Collections.Dictionary { ["skill"] = Skill, ["keepers"] = _keeperRows, ["run_seconds"] = RunSeconds };
-        using (var f = FileAccess.Open(ReportPath, FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(report, "  "));
+        using (var f = FileAccess.Open(ReportPath, FileAccess.ModeFlags.Write)) f?.StoreString(EngineCalls.Json(report, "  "));
         Note($"keeper run done: {_keeperRows.Count} keepers, report {ReportPath}");
         tree.Quit(0);
     }

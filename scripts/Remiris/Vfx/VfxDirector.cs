@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Vfx;
 
@@ -97,7 +98,7 @@ public partial class VfxDirector : Node3D
     public Material MaterialFor(VfxRow r)
     {
         if (_mats.TryGetValue(r.Id, out var m)) return m;
-        var sm = new ShaderMaterial { Shader = GD.Load<Shader>($"res://vfx/vfx_band_{r.Shader}.gdshader") };
+        var sm = new ShaderMaterial { Shader = EngineCalls.Load<Shader>($"res://vfx/vfx_band_{r.Shader}.gdshader") };
         sm.SetShaderParameter("core_color", r.Ramp[0]);
         sm.SetShaderParameter("mid_color", r.Ramp[1]);
         sm.SetShaderParameter("edge_color", r.Ramp[2]);

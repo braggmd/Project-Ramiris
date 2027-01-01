@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.AI;
 using Remiris.Player;
 using Remiris.Story;
@@ -74,7 +75,7 @@ public partial class CelestialBody : Node3D
     {
         var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max);
         a[(int)Mesh.ArrayType.Vertex] = v.ToArray(); a[(int)Mesh.ArrayType.Normal] = n.ToArray(); if (uv != null) a[(int)Mesh.ArrayType.TexUV] = uv.ToArray(); if (uv2 != null) a[(int)Mesh.ArrayType.TexUV2] = uv2.ToArray(); if (c != null) a[(int)Mesh.ArrayType.Color] = c.ToArray(); a[(int)Mesh.ArrayType.Index] = ix.ToArray();
-        var m = new ArrayMesh(); m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a); GC.KeepAlive(a); return m;
+        var m = new ArrayMesh(); m.Surface(Mesh.PrimitiveType.Triangles, a); GC.KeepAlive(a); return m;
     }
     static void Grid(List<int> ix, int from, int rows, int cols)
     {   // rows x cols quads over (rows + 1) x (cols + 1) points
@@ -131,7 +132,7 @@ public partial class CelestialBody : Node3D
     public override void _Ready()
     {
         _hang = ProxyArt.Mark(new Node3D { Name = "Hang", Position = new Vector3(0f, High, 0f) }); AddChild(_hang);
-        _skinShader ??= GD.Load<Shader>("res://art/toon/celestial.gdshader"); _eyeShader ??= GD.Load<Shader>("res://art/toon/celestial_eye.gdshader");
+        _skinShader ??= EngineCalls.Load<Shader>("res://art/toon/celestial.gdshader"); _eyeShader ??= EngineCalls.Load<Shader>("res://art/toon/celestial_eye.gdshader");
         _skin = new ShaderMaterial { Shader = _skinShader };
         var flesh = Flesh(); _hang.AddChild(ProxyArt.Mark(new MeshInstance3D { Name = "Flesh", Mesh = flesh, MaterialOverride = _skin }));
         _face = ProxyArt.Mark(new MeshInstance3D { Name = "Face", Mesh = FaceMesh(), MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.62f, CullMode = BaseMaterial3D.CullModeEnum.Disabled, EmissionEnabled = true, Emission = new Color("#6A606E"), EmissionEnergyMultiplier = 0.3f } }); _hang.AddChild(_face);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -176,7 +177,7 @@ public static class GroundLook
         var pts = Shore(size, seed, 0.02f); var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); st.SetNormal(Vector3.Up);
         // across, strip by strip, so that a long bank stays whole
         int n = pts.Count; bool wide = size.X >= size.Y; for (int i = 0; i < n; i++) { var a = pts[i]; var b = pts[(i + 1) % n]; Vector3 Mid(Vector3 v) => wide ? new(Mathf.Clamp(v.X, -(size.X - size.Y) * 0.5f, (size.X - size.Y) * 0.5f), v.Y, 0f) : new(0f, v.Y, Mathf.Clamp(v.Z, -(size.Y - size.X) * 0.5f, (size.Y - size.X) * 0.5f)); var c = Mid(a); var d = Mid(b); foreach (var v in new[] { a, c, b, b, c, d }) { st.SetNormal(Vector3.Up); st.AddVertex(v); } }
-        return st.Commit();
+        return st.Built();
     }
     /// <summary>The worn edge itself, going round.</summary>
     public static List<Vector3> Shore(Vector2 size, int seed, float y)
@@ -238,7 +239,7 @@ public static class GroundLook
         var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); const int n = 26, k = 10;
         Vector3 P(int i, int j) { float x = (i / (float)n - 0.5f) * wide, t = j / (float)k, a = Mathf.Pi * t; float h = high * (1f + 0.12f * Mathf.Sin(x * 0.9f) + 0.07f * Mathf.Sin(x * 2.3f + 1f)); return new Vector3(x, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.55f) * h, -Mathf.Cos(a) * deep * 0.5f - (t > 0.25f && t < 0.6f ? 0.7f * Mathf.Sin((t - 0.25f) / 0.35f * Mathf.Pi) : 0f)); }
         for (int i = 0; i < n; i++) for (int j = 0; j < k; j++) foreach (var v in new[] { P(i, j), P(i + 1, j + 1), P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1) }) st.AddVertex(v);
-        st.Index(); st.GenerateNormals(); return st.Commit();
+        st.Index(); st.GenerateNormals(); return st.Built();
     }
 
     // ------------------------------------------------------------------ Ironroot

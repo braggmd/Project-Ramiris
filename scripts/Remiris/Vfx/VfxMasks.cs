@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Vfx;
 
@@ -19,7 +20,7 @@ public static class VfxMasks
         if (!Known(name)) name = "puff";
         if (_tex.TryGetValue(name, out var t)) return t;
         string file = $"res://vfx/masks/{name}.png";
-        if (ResourceLoader.Exists(file)) return _tex[name] = GD.Load<Texture2D>(file);
+        if (ResourceLoader.Exists(file)) return _tex[name] = EngineCalls.Load<Texture2D>(file);
         var img = Image.CreateEmpty(Size, Size, true, Image.Format.L8);
         for (int y = 0; y < Size; y++)
             for (int x = 0; x < Size; x++)

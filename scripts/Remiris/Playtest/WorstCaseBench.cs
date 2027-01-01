@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
 using Remiris.AI;
 using Remiris.Coop;
 using Remiris.Player;
@@ -237,7 +238,7 @@ public partial class WorstCaseBench : Node
         foreach (var kv in sys) sd[kv.Key] = kv.Value;
         d["systems_ms"] = sd;
         ResultPath = $"{dir}/worst_{stamp}.json";
-        using (var f = FileAccess.Open(ResultPath, FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(d, "  "));
+        using (var f = FileAccess.Open(ResultPath, FileAccess.ModeFlags.Write)) f?.StoreString(EngineCalls.Json(d, "  "));
         var csv = new StringBuilder("i,frame_ms,process_ms,physics_ms,gpu_a_ms,cpu_a_ms,draws_a,gpu_b_ms,cpu_b_ms,draws_b,draws_total,objects,video_mb,gc_ms,systems_ms,burning\n");
         foreach (var r in _rows)
             csv.Append(string.Join(",", r.I, F(r.FrameMs), F(r.ProcessMs), F(r.PhysicsMs), F(r.GpuA), F(r.CpuA), r.DrawA, F(r.GpuB), F(r.CpuB), r.DrawB, r.DrawsTotal, r.Objects, F(r.VideoMb), F(r.GcMs), F(r.SystemsMs), r.Burning)).Append('\n');

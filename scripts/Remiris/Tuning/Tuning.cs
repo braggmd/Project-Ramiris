@@ -397,7 +397,7 @@ public static partial class LiveTuning
             changes[key] = entry;
         }
         root["changes"] = changes;
-        return Json.Stringify(root, "\t");
+        return EngineCalls.Json(root, "\t");
     }
 
     /// <summary>Human-readable notes (used by older tests / clipboard of deltas). Same change set as BuildExportJson.</summary>
@@ -441,7 +441,7 @@ public static partial class LiveTuning
         var d = new Godot.Collections.Dictionary();
         foreach (var key in ChangedKeys()) d[key] = _values[key];
         using var f = Godot.FileAccess.Open(OverridePath, Godot.FileAccess.ModeFlags.Write);
-        f.StoreString(Json.Stringify(d, "\t"));
+        f.StoreString(EngineCalls.Json(d, "\t"));
         StampMtimes();
     }
 
@@ -506,7 +506,7 @@ public static partial class LiveTuning
             _values[key] = v;
             n++;
         }
-        System.IO.File.WriteAllText(defaultsAbs, Json.Stringify(defaults, "\t") + "\n");
+        System.IO.File.WriteAllText(defaultsAbs, EngineCalls.Json(defaults, "\t") + "\n");
         StampMtimes();
         return $"baked {n} keys into {DefaultsPath}";
     }
@@ -582,7 +582,7 @@ public static partial class LiveTuning
                     ["name"] = rawName,
                     ["values"] = values,
                 };
-                System.IO.File.WriteAllText(dest, Json.Stringify(wrapped, "\t"));
+                System.IO.File.WriteAllText(dest, EngineCalls.Json(wrapped, "\t"));
             }
         }
         catch (Exception ex) { LastPresetError = ex.Message; }
@@ -638,7 +638,7 @@ public static partial class LiveTuning
                 foreach (var e in _meta.Values) values[e.Key] = _values[e.Key];
                 root["values"] = values;
             }
-            System.IO.File.WriteAllText(path, Json.Stringify(root, "\t"));
+            System.IO.File.WriteAllText(path, EngineCalls.Json(root, "\t"));
             LastPreset = safe;
             LastPresetError = "";
             RememberLast(tags ? null : safe, tags ? safe : null);
@@ -757,7 +757,7 @@ public static partial class LiveTuning
                 root = parsed;
             if (tuning != null) root["tuningPreset"] = tuning;
             if (tags != null) root["tagGroup"] = tags;
-            System.IO.File.WriteAllText(LastChoicePath, Json.Stringify(root, "\t"));
+            System.IO.File.WriteAllText(LastChoicePath, EngineCalls.Json(root, "\t"));
         }
         catch (Exception ex) { LastPresetError = ex.Message; }
     }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 using Remiris.Field;
 using Remiris.Shared;
@@ -484,7 +485,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             st.AddVertex(new Vector3(Mathf.Sin(a0) * r, 0, -Mathf.Cos(a0) * r));
             st.AddVertex(new Vector3(Mathf.Sin(a1) * r, 0, -Mathf.Cos(a1) * r));
         }
-        return st.Commit();
+        return st.Built();
     }
 
     /// <summary>Nearest registered player, or the single player in the group when the roster is empty.</summary>

@@ -76,7 +76,7 @@ public partial class CoreLoopTest
             XpMultiplier = 1f,
         };
         var exported = guest.ExportUnchanged();
-        bool unchanged = exported.SameAs(remote) && Json.Stringify(exported.ToDict()) == Json.Stringify(remote.ToDict());
+        bool unchanged = exported.SameAs(remote) && EngineCalls.Json(exported.ToDict()) == EngineCalls.Json(remote.ToDict());
         const string path = "user://saves/ws0_guest_roundtrip.json";
         guest.Write(path);
         var back = GuestProfile.Read(path);

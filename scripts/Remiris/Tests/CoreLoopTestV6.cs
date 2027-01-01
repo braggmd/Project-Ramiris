@@ -173,6 +173,7 @@ public partial class CoreLoopTest
         if (TagOn("weather")) await WeatherVariantTests();   // Oriid 12/04 weather list: mist, snow variants, sleet, gales, strike fires
         if (TagOn("soundrt")) await SoundRuntimeTests();   // v9 audio runtime (DRAFT)
         if (TagOn("soundpass")) await SoundPassTests();   // sound pass for the first two hours (12/10)
+        if (TagOn("enginecalls")) EngineCallTests();   // 12/31: no bare engine call that can lose its arguments to the garbage collector
         if (TagOn("soundfeel")) await SoundFeelTests();   // sound feel 12/16: variety, voices, foot-plant steps, eased ducking, the unhooked pack
         if (TagOn("drawcalls")) await DrawCallTests();   // v9 draw-call pass (DRAFT)
         if (TagOn("bodymerge")) { await BodyMergeTests(); await BodyMergeProxyTests(); }   // v9 draw-call pass 2: body merge (DRAFT)

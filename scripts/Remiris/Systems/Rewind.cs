@@ -90,7 +90,7 @@ public static class Knowledge
         var facts = new Godot.Collections.Dictionary();
         foreach (var (k, v) in _facts) facts[k] = v;
         var d = new Godot.Collections.Dictionary { ["schema"] = 1, ["playthrough"] = _id, ["seq"] = _seq, ["broken"] = BrokenBranches, ["facts"] = facts };
-        SaveSystem.WriteSafely(PathOf(_id), Json.Stringify(d, "  "));
+        SaveSystem.WriteSafely(PathOf(_id), EngineCalls.Json(d, "  "));
     }
 
     /// <summary>The number the ledger stands at now (a save records it).</summary>

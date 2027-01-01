@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.World;
 
@@ -512,7 +513,7 @@ public partial class BodyMerge : Node
         {
             var mk = (key.Item2, key.Item3);
             if (!meshes.TryGetValue(mk, out var am)) { am = new ArrayMesh(); meshes[mk] = am; }
-            var arrays = groups[key].Arrays(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
+            var arrays = groups[key].Arrays(); am.Surface(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
             am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, key.Item1);
         }
         int k = 0;
@@ -581,7 +582,7 @@ public partial class BodyMerge : Node
     /// the same foe builds its shapes once.</summary>
     static Godot.Collections.Array ArraysOf(Mesh m, int surface, Vector3 scale)
     {
-        if (m is not PrimitiveMesh pm || surface != 0) return m.SurfaceGetArrays(surface);
+        if (m is not PrimitiveMesh pm || surface != 0) return m.Arrays(surface);
         float k = Mathf.Max(scale.X, Mathf.Max(scale.Y, scale.Z));
         string key; PrimitiveMesh lo = null;
         int Seg(float diameter, int was) => Mathf.Clamp(Mathf.CeilToInt(diameter * k * Remiris.Shared.Constants.MergeSegmentsPerMetre), 10, Mathf.Max(10, was));
@@ -613,9 +614,9 @@ public partial class BodyMerge : Node
                 if (!_arrays.ContainsKey(key)) lo = bx;
                 break;
             default:
-                return m.SurfaceGetArrays(surface);
+                return m.Arrays(surface);
         }
-        if (pm.FlipFaces) return m.SurfaceGetArrays(surface);
+        if (pm.FlipFaces) return m.Arrays(surface);
         if (!_arrays.TryGetValue(key, out var a))
         {
             a = lo.GetMeshArrays();
@@ -818,7 +819,7 @@ void fragment() {
             _tried = true;
             var path = Remiris.Art.ProxyArt.ToonShaderPath;
             if (!ResourceLoader.Exists(path)) return null;
-            _src = GD.Load<Shader>(path);
+            _src = EngineCalls.Load<Shader>(path);
             var code = _src.Code;
             if (code.Contains("void vertex(") || !code.Contains("uniform vec4 albedo") || !code.Contains("uniform vec4 shade")) return null;   // not the shape this knows: leave the toon look alone
             var lines = code.Split('\n').ToList();

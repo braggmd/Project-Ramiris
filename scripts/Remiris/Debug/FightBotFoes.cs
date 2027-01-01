@@ -148,7 +148,7 @@ public sealed partial class FightBot
     {
         Done = true; ReleaseAll();
         var report = new Godot.Collections.Dictionary { ["skill"] = Skill, ["foes"] = _keeperRows, ["run_seconds"] = RunSeconds };
-        using (var f = FileAccess.Open(ReportPath, FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(report, "  "));
+        using (var f = FileAccess.Open(ReportPath, FileAccess.ModeFlags.Write)) f?.StoreString(EngineCalls.Json(report, "  "));
         Note($"foe run done: {_keeperRows.Count} foes, report {ReportPath}");
         tree.Quit(0);
     }

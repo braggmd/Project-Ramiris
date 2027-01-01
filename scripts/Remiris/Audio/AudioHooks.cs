@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Audio;
 
@@ -134,7 +135,7 @@ public partial class AudioHooks : Node
     {
         if (_any.TryGetValue(id, out var a)) return a;
         string ogg = SfxFolder + id + ".ogg";
-        a = UseFiles && ResourceLoader.Exists(ogg) ? ResourceLoader.Load<AudioStream>(ogg) : null;
+        a = UseFiles && ResourceLoader.Exists(ogg) ? EngineCalls.Load<AudioStream>(ogg) : null;
         a ??= Stream(id);
         _any[id] = a;
         return a;
@@ -146,7 +147,7 @@ public partial class AudioHooks : Node
     {
         if (_takes.TryGetValue(id, out var t)) return t;
         var all = new List<AudioStream> { StreamAny(id) };
-        for (int k = 2; UseFiles && ResourceLoader.Exists($"{SfxFolder}takes/{id}_{k}.ogg"); k++) all.Add(ResourceLoader.Load<AudioStream>($"{SfxFolder}takes/{id}_{k}.ogg"));
+        for (int k = 2; UseFiles && ResourceLoader.Exists($"{SfxFolder}takes/{id}_{k}.ogg"); k++) all.Add(EngineCalls.Load<AudioStream>($"{SfxFolder}takes/{id}_{k}.ogg"));
         return _takes[id] = all.ToArray();
     }
     /// <summary>The takes go round in order, so the same one never plays twice running (the pitch walk is longer: they don't line up).</summary>
@@ -162,7 +163,7 @@ public partial class AudioHooks : Node
         if (_cache.TryGetValue(id, out var s)) return s;
         // v9: the placeholder pack (res://audio/sfx/<id>.wav, story thread 171f370); the generated tone stays the fallback
         string path = SfxFolder + id + ".wav";
-        s = UseFiles && ResourceLoader.Exists(path) ? ResourceLoader.Load<AudioStreamWav>(path) : null;
+        s = UseFiles && ResourceLoader.Exists(path) ? EngineCalls.Load<AudioStreamWav>(path) : null;
         s ??= Generate(AudioCatalog.Tones[id], id.GetHashCode());
         _cache[id] = s;
         return s;

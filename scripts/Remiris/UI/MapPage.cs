@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Systems;
 
 namespace Remiris.UI;
@@ -160,7 +161,7 @@ public partial class MapPage : Control
             DrawRect(new Rect2(Vector2.Zero, Size), Paper);
             if (Page?.District.Length > 0) { DrawClose(); DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f); Marks(); return; }
             if (City) { DrawCity(); DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f); Marks(); return; }
-            _art ??= ResourceLoader.Exists(SheetArt) ? GD.Load<Texture2D>(SheetArt) : null;
+            _art ??= ResourceLoader.Exists(SheetArt) ? EngineCalls.Load<Texture2D>(SheetArt) : null;
             if (_art != null) DrawTextureRect(_art, new Rect2(Vector2.Zero, Size), false);   // the sheet spans the same +-Span square
             DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f);
             var font = UiKit.Body;

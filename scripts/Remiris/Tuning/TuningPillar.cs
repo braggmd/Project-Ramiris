@@ -26,14 +26,14 @@ public partial class TuningPillar : Node3D
         // Framer: small hologram board under dial labeled F2 PANEL (gold accent sparingly)
         var boardMat = new StandardMaterial3D
         {
-            AlbedoTexture = GD.Load<Texture2D>("res://textures/ui/tuning/readout_backing.png"),
+            AlbedoTexture = EngineCalls.Load<Texture2D>("res://textures/ui/tuning/readout_backing.png"),
             AlbedoColor = Colors.White,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             EmissionEnabled = true,
             Emission = TuningStation.ColGold,
             EmissionEnergyMultiplier = 1.4f,
-            EmissionTexture = GD.Load<Texture2D>("res://textures/ui/tuning/readout_backing.png"),
+            EmissionTexture = EngineCalls.Load<Texture2D>("res://textures/ui/tuning/readout_backing.png"),
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
         var board = new MeshInstance3D

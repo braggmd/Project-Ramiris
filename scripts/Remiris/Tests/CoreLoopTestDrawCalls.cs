@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -76,7 +77,7 @@ public partial class CoreLoopTest
                 for (int q = 0; q < ts; q++)
                 {
                     if (tn.Mesh.SurfaceGetMaterial(q) is ShaderMaterial pm && pm.NextPass != null) pass = true;
-                    var arr = tn.Mesh.SurfaceGetArrays(q);
+                    var arr = tn.Mesh.Arrays(q);
                     if (arr[(int)Mesh.ArrayType.TexUV2].VariantType != Variant.Type.Nil) foreach (var uv in arr[(int)Mesh.ArrayType.TexUV2].AsVector2Array()) tintSlot = Mathf.Max(tintSlot, uv.Y);
                 }
                 var tshown = tb.TintShown(burnOv);

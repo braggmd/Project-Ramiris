@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -432,7 +433,7 @@ public static partial class BlockLook
         foreach (float f in new[] { 1f, -1f })
         {
             var l = new Label3D { Name = f > 0f ? "In" : "Out", Text = root.GetNodeOrNull<Label3D>($"Signs/{sign}")?.Text ?? "", FontSize = 72, PixelSize = 0.0052f, Position = new(0f, 6.35f, f * 0.09f), Rotation = new(0f, f > 0f ? 0f : Mathf.Pi, 0f), Modulate = C("#F2E7C9"), OutlineSize = 0, Width = 990f, VisibilityRangeEnd = 75f, DoubleSided = false };
-            if (GD.Load<FontFile>("res://fonts/Cinzel.ttf") is { } font) l.Font = font; l.SetMeta("sign", sign); l.AddToGroup(GateGroup); body.AddChild(l);
+            if (EngineCalls.Load<FontFile>("res://fonts/Cinzel.ttf") is { } font) l.Font = font; l.SetMeta("sign", sign); l.AddToGroup(GateGroup); body.AddChild(l);
         }
     }
 }

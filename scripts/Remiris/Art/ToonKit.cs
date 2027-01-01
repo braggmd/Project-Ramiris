@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -19,7 +20,7 @@ public static class ToonKit
     static Shader _shader;
     static readonly Dictionary<Material, ShaderMaterial> Cache = new();
 
-    public static Shader ToonShader => _shader ??= GD.Load<Shader>(ShaderPath);
+    public static Shader ToonShader => _shader ??= EngineCalls.Load<Shader>(ShaderPath);
 
     /// <summary>A toon material in one flat colour, with optional glow (lamps, windows, power colours).</summary>
     public static ShaderMaterial Make(Color albedo, Color? emission = null, float emissionEnergy = 0f)
@@ -93,7 +94,7 @@ public static class ToonKit
     /// <summary>Put the dusk Environment on a WorldEnvironment (or make one under <paramref name="root"/>).</summary>
     public static WorldEnvironment UseDusk(Node root)
     {
-        var env = GD.Load<Godot.Environment>(DuskEnvironmentPath);
+        var env = EngineCalls.Load<Godot.Environment>(DuskEnvironmentPath);
         var we = root.FindChildren("*", "WorldEnvironment", true, false) is { Count: > 0 } list
             ? (WorldEnvironment)list[0]
             : null;

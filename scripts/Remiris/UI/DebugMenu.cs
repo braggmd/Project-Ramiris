@@ -450,7 +450,7 @@ public partial class DebugMenu : CanvasLayer
     public Node3D SpawnDummy()
     {
         if (_p == null) return null;
-        var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<Node3D>();
+        var d = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<Node3D>();
         Spawned++;
         d.Name = $"SpawnedDummy{Spawned}";
         var fwd = -_p.GlobalBasis.Z; fwd.Y = 0f;

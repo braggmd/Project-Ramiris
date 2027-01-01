@@ -260,7 +260,7 @@ public partial class SoundManager : Node
         {
             float target = i == _front ? 1f : 0f;
             _bedLevel[i] = Mathf.MoveToward(_bedLevel[i], target, d / BedFade);
-            _bed[i].VolumeDb = _bedLevel[i] <= 0.001f ? -80f : Mathf.LinearToDb(_bedLevel[i]);
+            Remiris.Core.EngineCalls.Volume(_bed[i], _bedLevel[i] <= 0.001f ? -80f : Mathf.LinearToDb(_bedLevel[i]));
             if (_bedLevel[i] <= 0.001f && i != _front && _bed[i].Playing) _bed[i].Stop();
         }
 
@@ -279,7 +279,7 @@ public partial class SoundManager : Node
                 AddChild(p); _wx[id] = p;
             }
             if (!p.Playing) p.Play();
-            p.VolumeDb = Mathf.LinearToDb(now) - 2f;
+            Remiris.Core.EngineCalls.Volume(p, Mathf.LinearToDb(now) - 2f);
         }
 
         // thunder

@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 using Remiris.Player;
 using Remiris.Shared;
@@ -164,6 +165,6 @@ void fragment() {
                 st.AddVertex(At(i, j));
                 st.AddVertex(At(i + 1, j));
             }
-        return st.Commit();
+        return st.Built();
     }
 }

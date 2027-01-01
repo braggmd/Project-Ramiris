@@ -31,11 +31,24 @@ public partial class GcPacer : Node
     {
         long now = System.GC.GetTotalAllocatedBytes(false);
         int g0 = System.GC.CollectionCount(0);
-        if (g0 != _gen0) { _gen0 = g0; _base = now; return; }   // the runtime collected on its own
+        if (g0 != _gen0) { Settle(); _gen0 = System.GC.CollectionCount(0); _base = now; return; }   // the runtime collected on its own
         if (now - _base < (long)(Remiris.Shared.Constants.GcPacerMegabytes * 1048576f)) return;
         System.GC.Collect(0, System.GCCollectionMode.Forced, blocking: true);
+        Settle();
         Collections++;
         _gen0 = System.GC.CollectionCount(0);
         _base = System.GC.GetTotalAllocatedBytes(false);
     }
+
+    /// <summary>12/31: wait here, between two frames, until what was collected is really gone. Godot's C# objects let go of their engine half on another
+    /// thread, and doing that while the game was making or loading something was behind a rare crash (see Core/EngineCalls).</summary>
+    static void Settle()
+    {
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        System.GC.WaitForPendingFinalizers();
+        float ms = (float)System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds; WaitMs += ms; Waits++; if (ms > WorstWaitMs) WorstWaitMs = ms;
+    }
+    public static float WaitMs { get; private set; }
+    public static float WorstWaitMs { get; private set; }
+    public static int Waits { get; private set; }
 }
