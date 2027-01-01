@@ -140,4 +140,44 @@ public static partial class BlockLook
                 break;
         }
     }
+
+    // ------------------------------------------------------------------ 12/31, found on a walk through the whole city
+    /// <summary>A rock face round a round hill, its middle at the frame's origin: broken tiers that stand out from the drum behind by no more than a stride,
+    /// with grass coming over the lip. <paramref name="road"/> (radians, atan2(z, x)) is where a road lies against it: the rock keeps back there.</summary>
+    public static void Crag(Mason m, float radius, float high, float road)
+    {
+        const int n = 84; float[] up = { 0f, 0.13f, 0.17f, 0.36f, 0.4f, 0.62f, 0.67f, 0.88f, 1f }; float[] stand = { 1.5f, 1.2f, 0.7f, 1.1f, 0.5f, 1f, 0.45f, 0.8f, 0.5f }; int k = up.Length;
+        var at = new Vector3[k, n]; var rock = C("#7C7464"); var grass = C("#5F6A4E");
+        for (int i = 0; i < n; i++)
+        {
+            float a = i * Mathf.Tau / n; bool back = Mathf.Abs(Mathf.AngleDifference(a, road)) < 0.24f; float buttress = 0.7f * Mathf.Max(0f, Mathf.Sin(a * 13f)) + 0.5f * Mathf.Max(0f, Mathf.Sin(a * 29f + 1f));
+            for (int j = 0; j < k; j++) { float o = back ? 0.16f : Mathf.Max(0.2f, stand[j] * m.R(0.5f, 1.15f) + buttress * (1f - up[j] * 0.6f)); at[j, i] = new(Mathf.Cos(a) * (radius + o), high * up[j] + (j is 0 or 8 || back ? 0f : m.R(-0.9f, 0.9f)), Mathf.Sin(a) * (radius + o)); }
+        }
+        for (int j = 0; j + 1 < k; j++) for (int i = 0; i < n; i++)
+            {
+                int q = (i + 1) % n; bool ledge = j % 2 == 1; var c = ledge && m.Chance(0.6f) || j == k - 2 && m.Chance(0.45f) ? grass.Darkened(m.R(0f, 0.12f)) : rock.Darkened(m.R(0f, 0.16f)).Lerp(C("#8A7A62"), j % 4 * 0.12f);
+                m.Tri(at[j, q], at[j, i], at[j + 1, i], c, Pat.Earth, j == 0 ? 0.62f : 0.86f, 1f); m.Tri(at[j, q], at[j + 1, i], at[j + 1, q], c.Darkened(m.R(0f, 0.07f)), Pat.Earth, j == 0 ? 0.62f : 0.86f, 1f);
+            }
+        for (int i = 0; i < 60; i++)
+        {   // fallen stone at the foot, and bushes that found a hold
+            float a = m.R(0f, Mathf.Tau); if (Mathf.Abs(Mathf.AngleDifference(a, road)) < 0.5f) continue; var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            if (i % 3 != 0) m.Ball(Vector3.One * m.R(0.5f, 1.3f), way * (radius + m.R(1.2f, 2f)) + Vector3.Up * 0.3f, rock.Darkened(m.R(0f, 0.2f)), Pat.Earth, false, 6, 3, 0.25f); else m.Ball(new(m.R(0.8f, 1.5f), m.R(0.5f, 0.9f), m.R(0.8f, 1.5f)), way * (radius + 0.9f) + Vector3.Up * high * m.R(0.15f, 0.9f), C("#4B6A34").Darkened(m.R(0f, 0.2f)), Pat.Plain, false, 7, 4, 0.2f);
+        }
+    }
+
+    /// <summary>A flat-roofed workshop to run over, its foot's middle at the frame's origin. The roof itself is bare and level.</summary>
+    public static void RoofShed(Mason m, Style s, Vector3 size)
+    {
+        float w = size.X, d = size.Z, h = size.Y; var trim = C(s.Trim); var up = C(s.Up[(int)m.R(0f, s.Up.Length - 0.01f)]);
+        m.Box(new(w - 0.1f, h - 0.06f, d - 0.1f), new(0f, (h - 0.06f) * 0.5f, 0f), up, s.UpPat, 0.75f, 1f); m.Box(new(w + 0.14f, 1.15f, d + 0.14f), new(0f, 0.575f, 0f), C(s.Low), s.LowPat, 0.65f, 1f);
+        m.Box(new(w + 0.3f, 0.16f, d + 0.3f), new(0f, h - 0.09f, 0f), trim, Pat.Planks); m.Quad(new(-w * 0.5f, h + 0.012f, d * 0.5f), new(w * 0.5f, h + 0.012f, d * 0.5f), new(w * 0.5f, h + 0.012f, -d * 0.5f), new(-w * 0.5f, h + 0.012f, -d * 0.5f), C(s.RoofCol).Darkened(0.15f), Pat.Planks);
+        for (int q = 0; q < 4; q++)
+        {
+            int side = q; Side(m, side, w, d, run =>
+            {
+                int n = Mathf.Max(2, Mathf.RoundToInt(run / 2.8f)); float step = run / n; for (int i = 0; i <= n; i++) m.Box(new(0.2f, h - 1.2f, 0.12f), new(-run * 0.5f + i * step, 1.15f + (h - 1.2f) * 0.5f - 0.05f, 0.03f), trim, Pat.Planks);
+                for (int i = 0; i < n; i++) { float x = -run * 0.5f + (i + 0.5f) * step; if (side % 2 == 1 && i == n / 2) { m.Frame(new Vector3(x, 0f, 0.09f), 0f, () => Door(m, s, 1.2f, 2.2f, trim)); if (h < 4.2f) continue; } if (h > 5.5f) Window(m, new(x, h - 1.3f, 0f), 0.9f, 1.05f, s, Win.Shutters, trim); if (side % 2 == 0 || i != n / 2) Window(m, new(x, 2.3f, 0f), 0.95f, 1.1f, s, Win.Shutters, trim); }
+            });
+        }
+    }
 }

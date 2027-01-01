@@ -55,7 +55,7 @@ public sealed class StreetGrid
             foreach (var o in space.IntersectShape(q, 6)) if (Fixed(o["collider"].AsGodotObject())) { block = true; break; }
             // 12/31: somebody's room is no street: a floor with a ceiling low over it is left to whoever lives there
             if (!block && space.IntersectRay(PhysicsRayQueryParameters3D.Create(p with { Y = y + 1f }, p with { Y = y + Indoors })) is { Count: > 0 } over && Fixed(over["collider"].AsGodotObject())) block = true;
-            _next.Yard[_at] = !block && Remiris.Levels.SideStreets.InYard(p);   // nor is a yard: the way out of one counts, but only its own people walk there
+            _next.Yard[_at] = !block && (Remiris.Levels.SideStreets.InYard(p) || Remiris.Levels.CityFields.InPlot(p));   // nor is a yard: the way out of one counts, but only its own people walk there
             _next.Y[_at] = y; _next.Free[_at] = !block;
         }
         if (_at < Side * Side) return;

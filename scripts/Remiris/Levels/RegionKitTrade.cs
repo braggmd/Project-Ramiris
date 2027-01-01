@@ -71,7 +71,7 @@ public partial class RegionKit
 
     void AddTrader(Trader t, string colour)
     {
-        t.Body = Block("Trader_" + t.Id, t.At + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), Mat(colour, 0.25f), false);
+        t.Body = Block("Trader_" + t.Id, t.At, new Vector3(0.6f, 1.8f, 0.6f), Mat(colour, 0.25f), false);
         Traders.Add(t);
     }
 

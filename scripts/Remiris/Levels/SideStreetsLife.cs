@@ -54,7 +54,7 @@ public partial class SideStreets
     public sealed class Worker
     {
         public string Id = "", Who = "", Job = "", District = "", State = "work";   // coming, work, leaving
-        public string[] Lines = Array.Empty<string>(); public int Yard = -1, House = -1, Slot, Seed; public bool Named; public Spot Square;
+        public string[] Lines = Array.Empty<string>(); public int Yard = -1, House = -1, Field = -1, Slot, Seed; public bool Named; public Spot Square;
         public Node3D Body; public Vector3 Pos, Face; public readonly Queue<Vector3> Way = new(); public float Pause; public bool Walking; public int Said;
         internal Vector3[] Stands = Array.Empty<Vector3>(); internal int At;
         public bool Seller => Square != null;
@@ -179,7 +179,7 @@ public partial class SideStreets
 
     void Place(Worker w, bool walkIn)
     {
-        if (w.House >= 0) { PlaceAtDoor(w); return; }
+        if (w.House >= 0) { PlaceAtDoor(w); return; } if (w.Field >= 0) { PlaceInField(w, walkIn); return; }
         if (w.Seller)
         {
             float a = CartAngle(w.Square, w.Slot); w.Pos = OnRim(w.Square, a, CartR + 1.05f) + Vector3.Up * 0.23f; w.Face = new Vector3(-Mathf.Cos(a), 0f, -Mathf.Sin(a)); w.Stands = new[] { w.Pos };
@@ -197,7 +197,7 @@ public partial class SideStreets
     void Leave(Worker w)
     {
         if (w.State == "leaving") return;
-        w.State = "leaving"; w.Way.Clear(); if (w.House >= 0) { w.Way.Enqueue(HouseFrame(w.House) * new Vector3(0f, Floor, Houses[w.House].D * 0.5f + 0.25f)); return; }   // in at their own door
+        w.State = "leaving"; w.Way.Clear(); if (w.Field >= 0) { foreach (var q in FieldWay(w, w.Pos)) w.Way.Enqueue(q); return; } if (w.House >= 0) { w.Way.Enqueue(HouseFrame(w.House) * new Vector3(0f, Floor, Houses[w.House].D * 0.5f + 0.25f)); return; }   // in at their own door
         if (w.Seller)
         {
             var (l, seg, at) = NearestLane(new(w.Pos.X, w.Pos.Z)); float a = CartAngle(w.Square, w.Slot); w.Way.Enqueue(OnRim(w.Square, a + 0.32f, CartR + 1.4f) + Vector3.Up * 0.23f);
@@ -211,12 +211,12 @@ public partial class SideStreets
     /// <summary>Everyone near has a body, everyone else has none. A yard first seen already has its people at work in it.</summary>
     void LifeRoll(Vector3 me)
     {
-        var want = Wanted(me).Concat(Newcomers(me)).OrderBy(x => x.d).Take(Constants.LaneFolkCap).ToList(); var ids = want.Select(x => x.id).ToHashSet();
+        var want = Wanted(me).Concat(Newcomers(me)).Concat(FieldHands(me)).OrderBy(x => x.d).Take(Constants.LaneFolkCap).ToList(); var ids = want.Select(x => x.id).ToHashSet();
         foreach (var w in People.ToList())
         {
             float d = Flat(w.Pos, me);
             if (d > Constants.LaneFolkSee * 1.25f || w.State == "leaving" && (w.Way.Count == 0 || d > Constants.LaneFolkSee)) { w.Body?.QueueFree(); People.Remove(w); continue; }
-            if (!ids.Contains(w.Id)) { bool hours = w.Seller || w.House >= 0 || YardJobs[Yards[w.Yard].Kind] is var j && Open(CityClock.Hour, j.From, j.To); if (!hours || d < Constants.LaneFolkSee && People.Count <= Constants.LaneFolkCap || w.Seller || w.House >= 0) Leave(w); else if (d > 30f) { w.Body?.QueueFree(); People.Remove(w); } }
+            if (!ids.Contains(w.Id)) { bool hours = w.Seller || w.House >= 0 || (w.Field >= 0 ? FieldHours(FieldOf(w)) : YardJobs[Yards[w.Yard].Kind] is var j && Open(CityClock.Hour, j.From, j.To)); if (!hours || d < Constants.LaneFolkSee && People.Count <= Constants.LaneFolkCap || w.Seller || w.House >= 0) Leave(w); else if (d > 30f) { w.Body?.QueueFree(); People.Remove(w); } }
         }
         foreach (var (id, d, make) in want)
         {
@@ -227,6 +227,7 @@ public partial class SideStreets
         }
         // whoever is in range counts as met, at work or not: from now on they come and go by the lane
         for (int i = 0; i < Yards.Count; i++) { bool near = new Vector2(Yards[i].X - me.X, Yards[i].Z - me.Z).Length() < Constants.LaneFolkSee; for (int s = 0; s < 2; s++) { string id = $"yard{i}.{s}"; if (!near) _seen.Remove(id); else if (People.Any(w => w.Id == id) || !ids.Contains(id)) _seen.Add(id); } }
+        if (!CityFields.Off) for (int i = 0; i < CityFields.Plots.Count; i++) { string id = "field" + i; if (new Vector2(CityFields.Plots[i].X - me.X, CityFields.Plots[i].Z - me.Z).Length() >= Constants.LaneFolkSee) _seen.Remove(id); else if (People.Any(w => w.Id == id) || !ids.Contains(id)) _seen.Add(id); }
         HensNear(me);
     }
 

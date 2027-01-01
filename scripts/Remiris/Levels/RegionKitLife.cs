@@ -107,6 +107,8 @@ public partial class RegionKit
         if (life.TryGetProperty("districts", out var ds)) foreach (var d in ds.EnumerateObject()) DistrictAt[d.Name] = (P2(d.Value.GetProperty("at")), d.Value.GetProperty("r").GetSingle());
         if (life.TryGetProperty("regions", out var rs)) foreach (var r in rs.EnumerateObject()) RegionAreas[r.Name] = (new Vector2(r.Value[0].GetSingle(), r.Value[1].GetSingle()), r.Value[2].GetSingle());
 
+        foreach (var (id, c) in CityDistricts) if (DistrictAt.TryGetValue(id, out var dc)) DistrictAt[id] = (dc.at with { Y = c.Y }, dc.r);   // the Citadel's people live on its hill
+
         // people and places
         foreach (var (did, (centre, rad)) in DistrictAt)
         {
@@ -130,8 +132,8 @@ public partial class RegionKit
                     {
                         float a = i * Mathf.Tau / Mathf.Clamp(ppl / 5, 2, 8) + 0.4f;
                         var hAt = at + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * 24f, 0, Mathf.Sin(a) * 24f);
-                        Block($"VHouse_{id}_{i}", hAt + Vector3.Up * 3f, new Vector3(8f, 6f, 7f), HouseMat, true);
-                        Block($"VRoof_{id}_{i}", hAt + Vector3.Up * 6.5f, new Vector3(9f, 1f, 8f), RoofMat, false);
+                        Block($"VHouse_{id}_{i}", hAt, new Vector3(8f, 6f, 7f), HouseMat, true);
+                        Block($"VRoof_{id}_{i}", hAt + Vector3.Up * 6f, new Vector3(9f, 1f, 8f), RoofMat, false);
                     }
                     Sign(v.GetProperty("name").GetString(), at + Vector3.Up * 36f, 0.7f);
                     DistrictAt[id] = (at, 40f);
@@ -145,7 +147,6 @@ public partial class RegionKit
             var parts = key.Split('|');
             if (!ShopWords.Contains(parts[1]) || !DistrictAt.ContainsKey(parts[0])) continue;
             var shop = new Shop { Id = $"shop_{parts[0]}_{parts[1]}", District = parts[0], Kind = parts[1], At = at };
-            Block("Shop_" + shop.Id, at + Vector3.Up * 2f, new Vector3(5f, 4f, 0.5f), Mat("#B08040", 0.4f), false);
             Shops.Add(shop);
         }
         BuildTraders();   // v9 living world r4: yard keepers and Verge traders (RegionKitTrade.cs)
@@ -165,14 +166,14 @@ public partial class RegionKit
         {
             var at = Places.TryGetValue("warrenrow|shelter", out var s0) ? s0 : P2(sh.GetProperty("at"));
             Doors.Add(new LevelDoor { Id = "shelter_door", Level = sh.GetProperty("level").GetString(), Name = "The lockdown shelter", At = at, Reach = 3f });
-            Block("ShelterDoor", at + Vector3.Up * 2.5f, new Vector3(4f, 5f, 0.6f), Mat("#5A4A3A", 0.3f), false);
+            _hatchAt = at;   // raised with the counters (RegionKitDoors.cs)
         }
         BuildNodes(life);
         if (life.TryGetProperty("cultSites", out var cs))
             foreach (var c in cs.EnumerateArray())
             {
                 var site = new CultSite { Id = c.GetProperty("id").GetString(), Region = c.GetProperty("region").GetString(), At = P2(c.GetProperty("at")) };
-                site.Body = Block("CultSite_" + site.Id, site.At + Vector3.Up * 6f, new Vector3(3f, 12f, 3f), site.Cleared ? CultClearMat : CultMat, true);
+                site.Body = Block("CultSite_" + site.Id, site.At, new Vector3(3f, 12f, 3f), site.Cleared ? CultClearMat : CultMat, true);
                 CultSites.Add(site);
                 CultLife.SiteRegion[site.Id] = site.Region;   // AI r6: a cleared site hurts the Cult in its region
             }
@@ -182,7 +183,7 @@ public partial class RegionKit
                 string id = h.GetProperty("id").GetString();
                 var at = P2(h.GetProperty("at"));
                 var name = ReadJson(BossData.Folder + id + ".json").TryGetValue("name", out var n) ? n.GetString() : id;
-                Block("Lair_" + id, at + Vector3.Up * 4f, new Vector3(14f, 8f, 14f), Mat("#4A3A2A"), true);
+                Block("Lair_" + id, at, new Vector3(14f, 8f, 14f), Mat("#4A3A2A"), true);
                 Sign("Lair: " + name, at + Vector3.Up * 30f, 0.8f);
             }
     }
@@ -254,7 +255,6 @@ public partial class RegionKit
     {
         string talk = FileAccess.FileExists($"res://data/dialogue/hm_{id}.json") ? "hm_" + id : "";
         Homes.Add(new Home { Id = id, Place = place, At = at, World = world, Talk = talk });
-        Block($"HomeDoor_{id}_{place}", at + Vector3.Up * 1.5f, new Vector3(2f, 3f, 0.4f), Mat(world ? "#7A5A3A" : "#5A4A6A", 0.3f), false);
     }
 
     void BuildNodes(JsonElement life)
@@ -349,7 +349,7 @@ public partial class RegionKit
                 float step = LivingBodies.PaceOf(n.Body.GetNodeOrNull<Node3D>(LookPath), Panicking(n) || n.Errand != null) * d;   // 12/29: each body at its own pace
                 bool moving = to.Length() > 0.05f;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
-                n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
+                n.Body.GlobalPosition = n.Pos + Vector3.Up * (0.9f + Constants.WorldFootRise);
                 if (n.Body.GetNodeOrNull<Node3D>(LookPath) is { } look)   // v9 art: the townsperson's model plays the pose word
                 {
                     if (moving) look.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
@@ -387,7 +387,7 @@ public partial class RegionKit
                 LivingBodies.MarkBusy();   // no first-time model planning after a body in the same step
                 n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(n.Body);
-                n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
+                n.Body.GlobalPosition = n.Pos + Vector3.Up * (0.9f + Constants.WorldFootRise);
                 if (LivingBodies.Folk(n.Job, n.District, Hash(n.Id)) is { } look)   // v9 art: a townsperson by job and place, in place of the capsule
                 {
                     ((MeshInstance3D)n.Body).Mesh = null;

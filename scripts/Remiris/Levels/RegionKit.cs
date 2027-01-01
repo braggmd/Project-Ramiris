@@ -87,18 +87,18 @@ public partial class RegionKit : SliceKit
                     case "raider_camp": BuildCamp(o.Str("party"), at); break;
                     case "waystone":
                         var ws = new Waystone { Id = o.Id, Region = o.Str("region"), Flag = o.Str("flag") is { Length: > 0 } f ? f : "travel." + o.Id.Replace('_', '.'), At = at };
-                        ws.Body = Block("Waystone_" + o.Id, at + Vector3.Up * 1.6f, new Vector3(1.4f, 3.2f, 1.4f), Mat("#8A8F9A"), true);
+                        ws.Body = Block("Waystone_" + o.Id, at, new Vector3(1.4f, 3.2f, 1.4f), Mat("#8A8F9A"), true);
                         ws.Light = new OmniLight3D { Name = "WaystoneLight_" + o.Id, LightColor = new Color("#9AD0FF"), OmniRange = 14f, LightEnergy = 2f };
                         AddChild(ws.Light); ws.Light.GlobalPosition = at + Vector3.Up * 3.6f; ws.Light.Visible = ws.Lit; ws.Light.AddToGroup(Remiris.AI.StealthWorld.LightGroup);   // r7: a lit waystone lights whoever stands by it
                         Waystones.Add(ws);
                         break;
                     case "chime_storm":
                         _storms.Add((at, o.Num("radius", 150f)));
-                        Block("ChimeTree_" + o.Id, at + Vector3.Up * 13f, new Vector3(3f, 26f, 3f), Mat("#E8F4FF", 2.2f), false);
+                        Block("ChimeTree_" + o.Id, at, new Vector3(3f, 26f, 3f), Mat("#E8F4FF", 2.2f), false);
                         break;
                     case "level_door":
                         var dr = new LevelDoor { Id = o.Id, Level = o.Str("level"), Name = r.Name, At = at, Reach = o.Num("reach", 6f) };
-                        Block("Door_" + o.Id, at + Vector3.Up * 2.5f, new Vector3(4f, 5f, 0.6f), Mat("#3A2E24"), false);
+                        Block("Door_" + o.Id, at, new Vector3(4f, 5f, 0.6f), Mat("#3A2E24"), false);
                         Doors.Add(dr);
                         break;
                     case "landmark":
@@ -501,6 +501,7 @@ public partial class RegionKit : SliceKit
     {
         base.Tick(d);
         TalkerStep(d);   // 12/30: speakers stand there as people (RegionKitTalkers)
+        TickDoors(d);   // 12/31: shops and homes stand up once their room can be asked for
         CityTick(d);   // plan phase 2 job 12 (12/10): Lucendra switched on (RegionKitCity)
         var me = PlayerAt;
         bool real = me.X < 9e5f;
@@ -587,10 +588,15 @@ public partial class RegionKit : SliceKit
     /// <summary>World home: city pieces left out because they stood on the plaza or across one of its roads (tests).</summary>
     public int HeartCleared { get; private set; }
 
+    public CityFields Fields { get; private set; }
+
     void BuildCity(Vector2 centre, float radius)
     {
         var c = W(centre.X, centre.Y);
         CityCentre = c; CityRadius = radius;
+        // 12/31: the world is stood on where its ground is drawn. The wash, the paving and the lanes lie up to 0.2 m over the flat ground, so everybody's feet were in it
+        var o = Level.OpenGround; var foot = new StaticBody3D { Name = "FootGround" }; AddChild(foot); foot.GlobalTransform = Level.GlobalTransform * new Transform3D(Basis.Identity, new(o.GetCenter().X, Constants.WorldFootRise - 1f, o.GetCenter().Y));
+        foot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new(o.Size.X, 2f, o.Size.Y) } });
         var wall = new CsgCylinder3D { Name = "CityWall", Radius = radius + 4f, Height = 14f, Sides = 64, Material = Mat("#A89A84"), UseCollision = true };
         AddChild(wall);
         wall.GlobalPosition = c + Vector3.Up * 7f;
@@ -611,7 +617,7 @@ public partial class RegionKit : SliceKit
             var at = c + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * r, 0, -Mathf.Sin(a) * r);
             if (id == "lumen_ring" && !Heart)   // round the plaza the Ring's own dais and lamps are the centre
             {
-                Block("LumenPillar", at + Vector3.Up * 40f, new Vector3(6f, 80f, 6f), Mat("#E8D9A8", 1.2f), true);
+                Block("LumenPillar", at, new Vector3(6f, 80f, 6f), Mat("#E8D9A8", 1.2f), true);
                 var l = new OmniLight3D { Name = "LumenLight", OmniRange = 300f, LightEnergy = 3f, LightColor = new Color("#FFF1E0") };
                 AddChild(l); l.GlobalPosition = at + Vector3.Up * 82f;
             }
@@ -619,7 +625,7 @@ public partial class RegionKit : SliceKit
             {   // canon 12/03: the Citadel is a castle on a raised hill, west of the plaza and a bit north
                 var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = Constants.WorldCitadelHillRadius, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
                 AddChild(hill); hill.GlobalPosition = at + Vector3.Up * 20f;
-                var keep = Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
+                var keep = Block("CitadelKeep", at + Vector3.Up * 40f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
                 // v9 art swap: the proxy castle on the hilltop; the keep block keeps its collision
                 if (Remiris.Art.ProxyLevel.Citadel(this, Vector3.Zero, 90f, new GeometryInstance3D[] { keep }) is Node3D castle)
                     castle.GlobalPosition = at + Vector3.Up * 40f;
@@ -635,6 +641,7 @@ public partial class RegionKit : SliceKit
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
                 // the landmark's ground stays clear (the random draws above still happen, so the other houses don't move)
                 if (Heart && id == "lumen_ring") hr = Mathf.Lerp(Constants.WorldHeartClear + 14f, 124f, (hr - 60f) / 60f);   // the Ring's houses stand back from the plaza's terraces
+                if (id == "citadel_spine") hr = Mathf.Min(hr, Constants.WorldCitadelHillRadius - 3f - new Vector2(hs.X, hs.Z).Length() * 0.5f);   // 12/31: none sticks out over the cliff
                 var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);   // feet on the street (Block lifts by half the height; it used to be lifted twice and float)
                 if (Heart && WorldHome.HeartBlocked(hp - c, new Vector2(hs.X, hs.Z).Length() * 0.5f)) { HeartCleared++; continue; }   // not on the plaza, not across a road out of it
                 if (markR > 0f && (hp with { Y = 0f }).DistanceTo(mark with { Y = 0f }) < markR + new Vector2(hs.X, hs.Z).Length() * 0.5f + 3f) continue;
@@ -651,7 +658,7 @@ public partial class RegionKit : SliceKit
             Remiris.Art.ProxyCity.Streets(this, id, at, id == "lumen_ring" ? 110f : id == "citadel_spine" ? 60f : 85f, Array.IndexOf(DistrictRing, DistrictRing.First(d => d.id == id)), blocked, lampR);
             Sign(name, at + Vector3.Up * 50f, 1.4f);
         }
-        if (Heart) { HeartStreets(c); Lanes = SideStreets.Build(this); }   // 12/31: and the lanes between them
+        if (Heart) { HeartStreets(c); Lanes = SideStreets.Build(this); Fields = CityFields.Build(this); }   // 12/31: and the lanes between them
     }
 
     /// <summary>World home: the city's own talk spots and street people wait while the campaign is in a talk or a fight.</summary>
@@ -773,6 +780,8 @@ public partial class RegionKit : SliceKit
         var upAlong = ((tp + Vector3.Up * rise) - foot).Normalized();
         var basis = Basis.LookingAt(-upAlong, Vector3.Up);    // local +Z runs uphill
         float len = (tp + Vector3.Up * rise - foot).Length();
+        var face = new Node3D { Name = "CitadelCrag" }; Remiris.Art.ProxyArt.Mark(face); AddChild(face); face.GlobalTransform = new Transform3D(Basis.Identity, h);
+        var stone = new Remiris.Art.Mason(230); Remiris.Art.BlockLook.Crag(stone, hillR, rise, Mathf.Atan2(radial.Z, radial.X)); stone.Build(face, 0f);   // 12/31: the hill was a smooth drum
         var pave = Mat("#7C7468");
         var ramp = new CsgBox3D { Name = "CitadelRoad", Size = new Vector3(half * 2f, 1f, len + 2f), Material = pave, UseCollision = true };
         AddChild(ramp);
@@ -797,6 +806,15 @@ public partial class RegionKit : SliceKit
         var far = new CsgBox3D { Name = "CitadelRoadLandingRailFar", Size = new Vector3(0.5f, 1.1f, half * 2f), Material = railMat, UseCollision = true };
         AddChild(far);
         far.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half) + tangent * (half * 2f - 0.25f) + Vector3.Up * (rise + 0.58f));
+        // 12/31: a low wall round the hilltop, open where the road comes in: a step too far was a 40 m fall
+        const int Rim = 64; float rimR = hillR - 1.4f, each = Mathf.Tau / Rim, seg = rimR * each + 0.25f; var solid = new StaticBody3D { Name = "CitadelRim" }; AddChild(solid); solid.GlobalTransform = face.GlobalTransform; var wall = new Remiris.Art.Mason(231); var rimAt = new Node3D { Name = "CitadelRimLook" }; Remiris.Art.ProxyArt.Mark(rimAt); AddChild(rimAt); rimAt.GlobalTransform = face.GlobalTransform;
+        for (int i = 0; i < Rim; i++)
+        {
+            float a = i * each; var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); var on = o * rimR; if (o.Dot(radial) > 0f && Mathf.Abs(on.Dot(tangent) - half) < half + seg * 0.5f) continue;
+            float yaw = Mathf.Pi * 0.5f - a; solid.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new(seg, 1.4f, 0.8f) }, Position = on + Vector3.Up * (rise + 0.5f), Rotation = new(0f, yaw, 0f) });
+            wall.Box(new(seg, 1.3f, 0.7f), on + Vector3.Up * (rise + 0.45f), new Color("#7E766A"), Remiris.Art.Pat.Ashlar, 0.7f, 1f, rot: new(0f, yaw, 0f)); wall.Box(new(seg + 0.05f, 0.16f, 0.9f), on + Vector3.Up * (rise + 1.15f), new Color("#968D7F"), Remiris.Art.Pat.Plain, rot: new(0f, yaw, 0f));
+        }
+        wall.Build(rimAt, 0f);
         CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise; CitadelRoadIn = -radial; CitadelRoadOnward = tangent;
         HeartStreetPaths["citadel_road"] = new List<Vector3> { foot, tp };
     }
@@ -865,15 +883,15 @@ public partial class RegionKit : SliceKit
         {
             float a = i * Mathf.Tau / houses, r = 22f + i % 2 * 10f;
             var hAt = at + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
-            var h = Block($"House_{id}_{i}", hAt + Vector3.Up * 3f, new Vector3(8f, burned ? 2f : 6f, 7f), burned ? BurnMat : HouseMat, true);
+            var h = Block($"House_{id}_{i}", hAt, new Vector3(8f, burned ? 2f : 6f, 7f), burned ? BurnMat : HouseMat, true);
             s.Houses.Add(h);
             if (!burned) Remiris.Art.ProxyCity.Building(h, "timber", null, i);   // v9 art swap (DRAFT)
-            if (!burned && Block($"Roof_{id}_{i}", hAt + Vector3.Up * 6.5f, new Vector3(9f, 1f, 8f), rebuilding && i % 2 == 0 ? ScaffoldMat : RoofMat, false) is { } roof
+            if (!burned && Block($"Roof_{id}_{i}", hAt + Vector3.Up * 6f, new Vector3(9f, 1f, 8f), rebuilding && i % 2 == 0 ? ScaffoldMat : RoofMat, false) is { } roof
                 && !(rebuilding && i % 2 == 0)) Remiris.Art.ProxyCity.RoofBlock(roof, "thatch");
             if (raided && i % 3 == 0) { var f = new OmniLight3D { Name = $"Fire_{id}_{i}", LightColor = new Color("#FF7A30"), OmniRange = 18f, LightEnergy = 3f }; AddChild(f); f.GlobalPosition = hAt + Vector3.Up * 7f; f.AddToGroup(Remiris.AI.StealthWorld.LightGroup); }
         }
-        if (s.State is "safe" or "growing") Block($"Bonfire_{id}", at + Vector3.Up * 0.5f, new Vector3(2f, 1f, 2f), Mat("#FFB060", 1.5f), false);
-        if (s.State == "growing") Block($"TraderStall_{id}", at + Level.GlobalBasis * new Vector3(8f, 1.2f, 0), new Vector3(4f, 2.4f, 2f), Mat("#8E3A2E"), true);
+        if (s.State is "safe" or "growing") Block($"Bonfire_{id}", at, new Vector3(2f, 1f, 2f), Mat("#FFB060", 1.5f), false);
+        if (s.State == "growing") Block($"TraderStall_{id}", at + Level.GlobalBasis * new Vector3(8f, 0f, 0), new Vector3(4f, 2.4f, 2f), Mat("#8E3A2E"), true);
         string talk = "rd_settle_" + (s.State is "safe" or "growing" ? "freed" : s.State == "watched" ? "thriving" : s.State);
         s.Talk = AddSpot($"{id}_talk", talk, at + Level.GlobalBasis * new Vector3(0, 0, 6f), "");
         Sign(Level.Data.AllRooms.FirstOrDefault(r => r.Objects.Any(o => o.Id == id))?.Name ?? id, at + Vector3.Up * 40f, 0.8f);
@@ -906,7 +924,7 @@ public partial class RegionKit : SliceKit
     Spot AddSpot(string id, string talk, Vector3 at, string need)
     {
         var s = new Spot { Id = id, Talk = talk, Need = need, At = at };
-        s.Body = Block("Speaker_" + id, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), Mat("#C8A070", 0.2f), false);
+        s.Body = Block("Speaker_" + id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat("#C8A070", 0.2f), false);
         Talker(s.Body, "leader", "", id);
         Spots.Add(s);
         return s;
