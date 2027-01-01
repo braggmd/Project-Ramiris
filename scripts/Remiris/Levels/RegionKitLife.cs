@@ -36,7 +36,9 @@ public partial class RegionKit
         /// <summary>12/30: somebody who saw a crime runs here for help (Story/LawWitness.cs); nothing else moves them meanwhile.</summary>
         public Vector3? Errand;
         /// <summary>1/1: whoever keeps this shop stands behind its counter while it is open (RegionKitDoors.cs).</summary>
-        public Shop Keeps; }   // r9 perf: the schedule word, read once a day part
+        public Shop Keeps;
+        /// <summary>1/1: a street moment has them (Story/StreetDirector.cs): it moves the body, and the day goes on from where it leaves them.</summary>
+        public bool Directed; }   // r9 perf: the schedule word, read once a day part
     public sealed class Shop { public string Id = "", District = "", Kind = ""; public Vector3 At; }
     public sealed class Home { public string Id = "", Place = "", Talk = ""; public Vector3 At; public bool World; }
     public sealed class GatherNode { public string Kind = "", Region = ""; public string[] Gives = Array.Empty<string>(); public string[] Parts = Array.Empty<string>(); public int Respawn; public Vector3 At; public int TakenDay = -999; public MultiMesh Mesh; public int Index; }
@@ -227,10 +229,10 @@ public partial class RegionKit
             var (job, _) = jobs[i % jobs.Count];
             int h = Hash(place + i);
             var n = new Npc { Id = $"{place}_{job}_{i}", District = place, Job = job, Jitter = new Vector3(h % 13 - 6f, 0, h / 13 % 13 - 6f) };
+            Npcs.Add(n);   // 1/1: counted among their trade before their first step: whoever was out of doors at load got the first pair's place, and whole trades walked as one
             n.Word = WordFor(n, schedules);
             n.Pos = Target(n);
             _schedules[n.Id] = schedules;
-            Npcs.Add(n);
         }
         if (Npcs.Count > 0) LivingBodies.WarmFolk(Npcs[^1].Job, Npcs[^1].District, Hash(Npcs[^1].Id));   // v10 clean-up: first-body costs at load, not in the street
     }
@@ -336,6 +338,7 @@ public partial class RegionKit
         AsideNow = 0; _strollT += d;
         foreach (var n in Npcs)
         {
+            if (n.Directed) { if (n.Body != null && !Panicking(n)) { n.Pos = n.Body.GlobalPosition - Vector3.Up * (0.9f + Constants.WorldFootRise); continue; } n.Directed = false; }
             n.Word = WordFor(n, _schedules[n.Id]);
             if (n.Keeps != null) n.Word = ShopOpen ? "counter" : "home";
             bool late = n.Keeps == null && OutLate(n);   // 12/30: a few are still in the streets at night (RegionKitStroll.cs)
@@ -369,6 +372,7 @@ public partial class RegionKit
         var meFlat = me with { Y = 0 };
         foreach (var n in Npcs)
         {
+            if (n.Directed) { _outList.Add((0f, n)); continue; }
             if (n.Word == "home" || n.Errand == null && n.Keeps == null && (HashOf(n) % 100) >= crowd * 100f && !(n.Late && mood.Crowd >= StrollLateCrowd)) continue;
             float dist = (n.Pos with { Y = 0 }).DistanceTo(meFlat);
             if (dist <= NpcRange) _outList.Add((dist, n));

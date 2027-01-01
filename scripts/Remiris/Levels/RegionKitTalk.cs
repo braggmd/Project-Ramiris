@@ -131,7 +131,7 @@ public partial class RegionKit
         foreach (var n in _talkedAt.Keys.ToList()) if ((_talkedAt[n] -= d) <= 0f) _talkedAt.Remove(n);
         if (_talkT > 0f) return;
         if (P != null && IsInstanceValid(P) && P.InCombat) return;
-        var who = Npcs.Where(n => n.Body != null && n.Word is not ("home" or "fleeing") && !Panicking(n) && !_talkedAt.ContainsKey(n)
+        var who = Npcs.Where(n => n.Body != null && !n.Directed && n.Word is not ("home" or "fleeing") && !Panicking(n) && !_talkedAt.ContainsKey(n)
                                   && (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= TalkReach)
                       .OrderBy(n => (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 })).FirstOrDefault();
         if (who == null) return;
@@ -153,7 +153,7 @@ public partial class RegionKit
         if (standing == "wanted") return guard ? ("guard", LivingWorldText.Next("guard.player")) : ("wanted", NextTalk("wanted"));
         if (guard && armed) return ("guard", LivingWorldText.Next("guard.player"));
         if (PacingDirector.Fight.Now == PacingDirector.Fight.Phase.Relax) return ("after_fight", LivingWorldText.Next("player.after_fight"));
-        if (armed && Hash(n.Id) % 3 == 0) return ("armed", LivingWorldText.Next("player.armed"));
+        if (armed && Hash(n.Id) % 3 == 0) return ("armed", NextTalk("armed"));
         if (Deeds.StreetLine(n.District, guard, Hash(n.Id) & 0xffff) is { Line.Length: > 0 } deed) return (deed.Kind, deed.Line);   // 12/30: what this street remembers of the player
         foreach (var news in HeardIn(n.District))
         {
@@ -168,7 +168,9 @@ public partial class RegionKit
         if (standing == "feared") return ("feared", LivingWorldText.Next("player.known_feared"));
         string w = WeatherWordFor(n);
         if (w.Length > 0 && (Hash(n.Id) + CityClock.Day) % 3 == 0) { var wl = LivingWorldText.Next(w); if (wl.Length > 0) return ("weather", wl); }
-        return ("greet", LivingWorldText.Next("player.greet"));
+        // 1/1: a word for the hour, or from their trade (the old three said good evening in the morning)
+        string own = "greet.by_job." + n.Job;
+        return ("greet", NextTalk(TalkLines(own) > 0 && (Hash(n.Id) + Talks) % 2 == 0 ? own : "greet." + WorldTime.PartWord(CityClock.Part)));
     }
 
     string WeatherWordFor(Npc n)

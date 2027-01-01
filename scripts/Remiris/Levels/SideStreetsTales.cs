@@ -112,7 +112,7 @@ public partial class SideStreets
                 foreach (var t in Tales) if (t.Due && Named(t.Lane) is { } a && Named(t.Fam) is { } b && AtCart(a) && AtCart(b) && a.Hold <= 0f && b.Hold <= 0f && Flat((a.Pos + b.Pos) * 0.5f, me) < Constants.TaleHear && Mathf.Abs(me.Y - a.Pos.Y) < 2.5f)
                     { (_tale, _hearer, _teller, _taleLine, _taleT) = (t, a, b, 0, 0.8f); a.With = b; b.With = a; break; }
             }
-            if (!busy) Greet(d, me); return;
+            if (!busy) { Carry(d, me); Greet(d, me); } return;
         }
         var part = _tale.Parts[Mathf.Min(_tale.Heard, _tale.Parts.Length - 1)];
         // called away or walked off: it starts again from the first line, today or another day
@@ -122,7 +122,19 @@ public partial class SideStreets
         if (_taleLine >= part.Length) { WorldState.Set(_tale.Key + ".day", CityClock.Day); WorldState.Set(_tale.Key, _tale.Heard + 1); EndTale(); return; }
         var (fam, line) = part[_taleLine++]; _taleSaid = $"{(fam ? _teller : _hearer).First}: {line}"; Tell(_taleSaid); _taleT = Constants.TaleLineBase + line.Length * Constants.TaleLineLetter;
     }
+    /// <summary>Has somebody a story still to tell, or told a part of one today? (The same all day, so nobody's dinner ends under them.)</summary>
+    static bool Telling(string id) => !TalesOff && Tales.FirstOrDefault(t => t.Lane == id || t.Fam == id) is { } t && (!t.Over || WorldState.GetInt(t.Key + ".day", -9) == CityClock.Day);
     void EndTale() { _teller.With = _hearer.With = null; _teller.Hold = _hearer.Hold = 0f; _tale = null; _teller = _hearer = null; }
+
+    float _carryT;
+    /// <summary>1/1: talk at the food cart carries: whoever passes the square hears there is something to hear, once a day.</summary>
+    void Carry(float d, Vector3 me)
+    {
+        if ((_carryT -= d) > 0f) return; _carryT = 0.5f; if (Player is not { } p || p.LastMessageAge < 4f) return;
+        foreach (var t in Tales)
+            if (t.Due && _greeted.GetValueOrDefault(t.Key, -9) != CityClock.Day && Named(t.Lane) is { } a && Named(t.Fam) is { } b && AtCart(a) && AtCart(b) && Flat(a.Pos, me) is > Constants.TaleHear and < Constants.TaleCarry)
+            { _greeted[t.Key] = CityClock.Day; Tell(string.Format(_taleSays["carry"], a.First, b.First)); return; }
+    }
 
     /// <summary>Somebody glad calls to the player in passing, once a day.</summary>
     void Greet(float d, Vector3 me)

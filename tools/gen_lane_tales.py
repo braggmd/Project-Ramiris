@@ -113,7 +113,7 @@ TALES = {
    ["f:They've come down by themselves. They've moved into your messenger's bag.", "l:Gate to gate in four minutes, that bag used to do.", "f:I can get them out.", "l:Leave them be. It's the most it's been used in years."]],
    "They've got my bag and I've got honey. I'd call that a fair delivery.", "It's hanging on the square. He tells people it's still faster than the post."),
 }
-SAYS = {"greet": ["There you are!", "Mind how you go.", "Come and sit with us, one of these evenings.", "I was just talking about you."], "paid": "Put your purse away. {0} has paid for yours.", "prompt": "Look at it",
+SAYS = {"greet": ["There you are!", "Mind how you go.", "Come and sit with us, one of these evenings.", "I was just talking about you."], "paid": "Put your purse away. {0} has paid for yours.", "prompt": "Look at it", "carry": "{0} and {1} have their heads together at the food cart. Their voices carry across the square.",
  "pot": "A big blue pot with a dent in its side. It's still warm.", "lizard": "A clay lizard on a post. It has somebody's nose.", "marrow": "A marrow as long as your arm, with a ribbon round it.",
  "book": "The margins are full, in two different hands. Somebody has drawn a duck.", "stone": "DOV HARL, THIRD GALLERY. The wind comes through the hole in it and whistles, a little flat.",
  "doors": "", "bunting": "", "cask": "THE LONG WATCH, it says on the cask, in two people's handwriting.", "satchel": "A messenger's bag on a hook. It hums."}

@@ -118,12 +118,19 @@ public partial class SideStreets
         return day;
     }
 
+    static readonly Dictionary<Trip, Trip> _longNoons = new();
     /// <summary>What somebody is out for now, or null: they are at home.</summary>
     public static Trip TripOf(string id)
     {
         if (DayOff || DayHeld || Off || Wet || Errand is { } e && (e.Giver == id || e.To == id)) return null; var def = DefOf(id); if (FamilyBy(id) != null && (Empty(def.House) || MovingIn(def.House))) return null;
         float h = CityClock.Hour; if (h < Wake || h > Constants.SitFrom) return null;
-        foreach (var t in DayOf(id, CityWorks.DistrictStage(Houses[def.House].District))) if (h >= t.From && h < t.To) return t;
+        var day = DayOf(id, CityWorks.DistrictStage(Houses[def.House].District));
+        if (Telling(id) && day.FindIndex(t => t.Kind == "noon") is >= 0 and var noon)
+        {   // 1/1: two with a story to tell sit over their dinner till well into the afternoon, and leave the shopping for another day
+            if (!_longNoons.TryGetValue(day[noon], out var sit)) _longNoons[day[noon]] = sit = day[noon] with { Stay = Mathf.Max(day[noon].Stay, Mathf.Min(Constants.TaleStay, Constants.SitFrom - 0.05f - day[noon].There - day[noon].Walk)) };
+            if (h >= sit.From) return h < sit.To ? sit : null;
+        }
+        foreach (var t in day) if (h >= t.From && h < t.To) return t;
         return null;
     }
 

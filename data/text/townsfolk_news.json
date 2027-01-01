@@ -275,5 +275,141 @@
   "Don't look at them. Keep walking.",
   "Guard's looking for someone like you.",
   "Walk on, please. I've got children."
- ]
+ ],
+ "armed": [
+  "Put that away in the market, please.",
+  "Careful where you point that.",
+  "Is that thing going to stay out all day?",
+  "My eyes are down here. So is the floor you're about to trip on.",
+  "You'll frighten the pigeons. And me.",
+  "If that's for show, it's working."
+ ],
+ "greet": {
+  "dawn": [
+   "Morning. You're up with the bakers.",
+   "Cold feet, warm bread. That's a morning.",
+   "Mind the step, it's still wet.",
+   "I haven't said a word to anyone yet. You're the first.",
+   "The kettle's on somewhere. I can smell it.",
+   "You're early. Or very late."
+  ],
+  "day": [
+   "Good day to you.",
+   "Busy street today. I like it busy.",
+   "Mind the cart.",
+   "You look as if you know where you're going. Lucky you.",
+   "Dry underfoot, for once.",
+   "If you're after the square, follow the noise.",
+   "I've walked past you twice now. We should learn each other's names.",
+   "Half the day gone, and I've only dropped one thing."
+  ],
+  "dusk": [
+   "Evening, friend.",
+   "My feet say it's late. My feet are right.",
+   "Somebody's frying onions. I'm going to find out who.",
+   "That's the lamps lit. Home, then.",
+   "One more errand and I'm done. That's what I said an hour ago.",
+   "Long day? Mine too."
+  ],
+  "night": [
+   "Safe roads.",
+   "You're out late.",
+   "Walk on the lit side.",
+   "I know the way home with my eyes shut. I'd still like them open.",
+   "Quiet tonight. I'm not complaining.",
+   "Get some sleep, when you find some."
+  ],
+  "by_job": {
+   "smith": [
+    "If it's bent, bring it. If it's broken, bring it sooner.",
+    "My arms are off duty. Ask my legs."
+   ],
+   "letter_runner": [
+    "Can't stop. Well, I can. Don't tell anyone.",
+    "Four letters for a street with three doors. You work it out.",
+    "If you ever move house, tell me first."
+   ],
+   "sweeper": [
+    "I did this bit an hour ago. Look at it.",
+    "You'd be amazed what people drop. I've furnished a room.",
+    "Lift your feet, love."
+   ],
+   "clerk": [
+    "There's a form for that. There's always a form.",
+    "I've ink on my chin, haven't I?"
+   ],
+   "flame": [
+    "Keep warm.",
+    "I'm on an errand. It's a dull one, so don't follow me."
+   ],
+   "house_servant": [
+    "She wants pears. In this season.",
+    "I'm not late. The clock in the hall is early."
+   ],
+   "gardener": [
+    "Something's been at my beans, and it wears shoes.",
+    "It wants rain. I don't, but it does.",
+    "You're standing on a bulb. It's fine, it's a tough one."
+   ],
+   "stall_keeper": [
+    "Look all you like. Looking's free until noon.",
+    "I'm down to my last good one. I've six more last good ones behind."
+   ],
+   "dock_porter": [
+    "Heavy? It's only heavy if you put it down.",
+    "I've carried a piano up those stairs. Nobody plays it."
+   ],
+   "busker": [
+    "Any requests? I know four songs, and three of them are the same.",
+    "A man paid me to stop yesterday. Best day all week."
+   ],
+   "beggar": [
+    "I'm not asking today. I'm only sitting.",
+    "There's soup at the hall, if you're short. It's better than it smells.",
+    "I had a house on this street. You're looking at the good bit of it."
+   ],
+   "scholar": [
+    "Don't speak to me, I'm carrying a thought.",
+    "I left the house with two books and I've got three."
+   ],
+   "lamp_trimmer": [
+    "Ninety lamps, and I know which ones sulk.",
+    "If a light goes out behind you, it wasn't me."
+   ],
+   "bread_seller": [
+    "Yesterday's loaves are half price. They've twice the chew.",
+    "Smell that? That's the good batch.",
+    "I've been up since before the birds. I've told the birds so."
+   ],
+   "royal_servant": [
+    "I can't say where I've been. It was only the laundry.",
+    "Polish, polish, polish. Who looks at a hinge?"
+   ],
+   "settler": [
+    "We've a roof on. It faces the right way and everything.",
+    "The ground here's stubborn. So's my wife, so I know how to ask."
+   ],
+   "stable_hand": [
+    "She bites. The horse, I mean.",
+    "You smell of roads. They like that."
+   ],
+   "crane_worker": [
+    "Don't stand under it. I say that to everyone, and they look up.",
+    "You can see the whole city from my seat. Mostly I see the hook."
+   ],
+   "rabbit_folk_listener": [
+    "The ground's quiet today. I like it quiet.",
+    "You walk loud. It's all right, I've heard louder.",
+    "Something's digging, two streets over. It's only a cellar."
+   ],
+   "farmer": [
+    "Up with the hens, and the hens are fed up with it.",
+    "Good soil, bad fence. It could be the other way round."
+   ],
+   "carter": [
+    "Wheel's squeaking again. I've started to miss it when it stops.",
+    "Two loads down, one to go, and a horse with opinions."
+   ]
+  }
+ }
 }
