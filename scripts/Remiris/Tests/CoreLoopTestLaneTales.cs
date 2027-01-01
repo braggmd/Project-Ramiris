@@ -86,6 +86,25 @@ public partial class CoreLoopTest
         CityClock.Advance(1440); CityClock.SkipTo(12.3f); WorldState.Set(t0.Key + ".day", CityClock.Day); Afresh(); P.Post(" "); P.DismissPost(); Go(at0 + in0 * 4f); string call = ""; for (int i = 0; i < 80 && call == ""; i++) { ss.LifeTick(0.1f, P.GlobalPosition); P.DismissPost(); if (P.LastMessage.Contains("There you are") || P.LastMessage.Contains("how you go") || P.LastMessage.Contains("sit with us") || P.LastMessage.Contains("talking about you")) call = P.LastMessage; }
         var stall = SideStreets.CartAt(q0, 0); Go(stall + (new Vector3(q0.X, 0f, q0.Z) - stall with { Y = 0f }).Normalized() * -3.2f); Run(6f, () => ss.People.Any(w => w.Seller)); Purse.Earn(50); int before = Purse.Marks; string paid = ""; for (int i = 0; i < 3 && paid == ""; i++) { Run(0.3f); ss.Use(P.GlobalPosition); if (P.LastMessage.Contains("paid for yours")) paid = P.LastMessage; }
         Check(began && stopped && anew && hint && call != "" && paid != "" && Purse.Marks == before, "lanetales a part left half way is told again; at home somebody says where to listen; the glad call out and now and then pay for a dinner", $"began={began} stopped={stopped} anew={anew} hint={hint} call=\"{call}\" paid=\"{paid}\" \"{P.LastMessage}\" marks {before}->{Purse.Marks}", T);
+        // 1/1: a trade spreads along its street in pairs (whole trades stood on one spot), and a street moment can start with anybody in the crowd
+        CityClock.SkipTo(11f); for (int i = 0; i < 4; i++) { k.Step(0.6f); await Frame(); }
+        var heap = k.Npcs.Where(n => n.Keeps == null && n.Errand == null && n.Word == "street").GroupBy(n => (n.District, n.Job)).Select(g => (g.Key, most: g.Max(a => g.Count(b => (RegionKit.Goal(k, a) - RegionKit.Goal(k, b)).Length() < 0.3f)))).Where(x => x.most > 3).ToList();
+        Check(heap.Count == 0, "lanetales the crowd: a trade spreads along its street", string.Join("; ", heap.Take(6)), T);
+        var dir = StreetDirector.Instance ?? StreetDirector.Attach(plaza, P); bool sw0 = StreetDirector.Enabled; StreetDirector.Enabled = true; string moment = ""; bool let = false; RegionKit.Npc hand = null; bool man0 = dir?.Manual ?? false;
+        if (dir != null)
+        {
+            dir.Manual = true; var street = k.WatchPath("warrenrow"); int offered = dir.Offered;
+            for (int i = 0; i < 60 && dir.Offered == offered; i++) { P.TeleportTo(street[0].Lerp(street[1], (i % 12) / 12f) + Vector3.Up * 0.2f, 0f); k.Step(0.5f); await Frames(2); for (int j = 0; j < 6; j++) dir.Step(1f, P.GlobalPosition + new Vector3(j, 0f, 0f)); }
+            hand = k.Npcs.FirstOrDefault(n => n.Directed); moment = $"{dir.Active} {dir.ActiveName} ({dir.Why})"; var from = hand?.Pos ?? Vector3.Zero;
+            for (int i = 0; i < 30 && dir.Active != null; i++) { dir.Step(1f, P.GlobalPosition + new Vector3(60f, 0f, 0f)); k.Step(0.1f); }
+            k.Step(0.1f); let = hand is { Directed: false } && dir.Active == null && Mathf.Abs(hand.Pos.Y - from.Y) < 0.4f; dir.Manual = man0; StreetDirector.Enabled = sw0;
+        }
+        Check(hand != null && let, "lanetales the crowd: away from the Ring a street moment starts with one of the crowd, who goes back to their day after it", $"{moment} let={let}", T);
+        // 1/1: two with a story sit over their dinner till well past two, and whoever goes by the square is told once; with nothing to tell dinner is half an hour
+        CityClock.Advance(1440); WorldState.Set(t0.Key, 2); WorldState.Set(t0.Key + ".day", CityClock.Day - 1); CityClock.SkipTo(14.1f); Afresh(); P.Post(" "); P.DismissPost(); Go(at0 + in0 * 18f); string carry = ""; int carried = 0;
+        for (int i = 0; i < 300; i++) { ss.LifeTick(0.1f, P.GlobalPosition); if (P.LastMessage != carry && P.LastMessage.Contains("heads together")) { carry = P.LastMessage; carried++; } if (i == 200) { P.Post(" "); carry = ""; } }
+        bool late = SideStreets.TripOf(t0.Fam)?.Kind == "noon" && SideStreets.TripOf(t0.Lane)?.Kind == "noon"; WorldState.Set(t0.Key, 4); bool shortDay = SideStreets.TripOf(t0.Fam)?.Kind != "noon";
+        Check(carried == 1 && late && shortDay, "lanetales a story lasts past two in the afternoon and is heard of across the square, once a day", $"carried={carried} late={late} short={shortDay} last=\"{P.LastMessage}\"", T);
         LivingBodies.Immediate = imm; Weather.Forced = forced; CityWorks.Reset(); StoryFlags.Clear(); P.Health.Heal(9999f); P.TeleportTo(at + Vector3.Up * 0.3f, 0f); WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; await Frames(3);
     }
 }

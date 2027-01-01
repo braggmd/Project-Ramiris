@@ -46,7 +46,7 @@ public partial class SideStreets
         int never = Enumerable.Range(0, Houses.Count).Count(i => EmptyAt(i, 0)) - Families_.Count; if (_surnames.Length < never) errs.Add($"lane return: {never} families and only {_surnames.Length} names");
     }
     /// <summary>Whoever has a room in the lanes, there from the start or come back.</summary>
-    static HomeDef DefOf(string id) => HomeDefs.FirstOrDefault(h => h.Id == id) ?? Families_.First(f => f.Def.Id == id).Def;
+    internal static HomeDef DefOf(string id) => HomeDefs.FirstOrDefault(h => h.Id == id) ?? Families_.First(f => f.Def.Id == id).Def;
     static Family FamilyBy(string id) => id.StartsWith("fam_") ? Families_.FirstOrDefault(f => f.Def.Id == id) : null;
     static int SeedFor(Kinsman k, string district, int from) { for (int i = 0; i < 24; i++) if (CrowdLooks.For(CrowdLooks.OffWork(k.Job), district, from + i).Woman == k.She) return from + i; return from; }
 

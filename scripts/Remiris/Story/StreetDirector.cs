@@ -42,7 +42,7 @@ public partial class StreetDirector : Node
     Vector3 _lastPos; bool _hasLast;
     float _tickT, _moved, _nudgeT;
     int _next;
-    Node3D _npc, _prop;
+    Node3D _npc, _prop; Remiris.Levels.RegionKit.Npc _walker;   // 1/1: somebody of the city's own crowd, where the Ring's named people are not
     Vector3 _npcGoal, _playerAtStart;
     Label _overlay;
 
@@ -115,7 +115,14 @@ public partial class StreetDirector : Node
         if (SinceNudge < Gap) { Why = "low, waiting out the gap"; return; }
         var folk = RingFolk.Instance;
         var near = folk?.NearestOut(at, Constants.DirectorNpcRange);
-        if (near == null) { Why = "low, but nobody is near"; return; }
+        if (near == null)
+        {   // 1/1: anywhere else in the city it is one of the crowd. Until now nothing ever happened outside the Ring
+            if (Remiris.Levels.WorldHome.Kit is not { } kit || !IsInstanceValid(kit) || kit.WalkerNear(at, Constants.DirectorNpcRange) is not { } w) { Why = "low, but nobody is near"; return; }
+            var what = (Nudge)(_next++ % 5);
+            if (what == Nudge.Thief && !kit.OpenLine(w.Pos, at + Flat(at - w.Pos).Normalized() * 14f)) what = Nudge.Help;   // no running through a wall
+            if (what == Nudge.Parcel && !kit.OpenLine(w.Pos, w.Pos + Flat(w.Pos - at).Normalized() * 8f)) what = Nudge.Argument;
+            _walker = w; w.Directed = true; Begin(what, "the " + w.Job.Replace('_', ' '), w.Body, at); return;
+        }
         Begin((Nudge)(_next++ % 5), near.Value.who.Name, near.Value.body, at);
     }
 
@@ -135,13 +142,13 @@ public partial class StreetDirector : Node
                 _npcGoal = from + Flat(from - at).Normalized() * 8f; call = "(a parcel slips from their arm)";
                 _prop = new MeshInstance3D { Name = "DroppedParcel", Mesh = new BoxMesh { Size = new Vector3(0.4f, 0.3f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#8A6A45") } };
                 GetParent().AddChild(_prop);
-                _prop.GlobalPosition = from + Vector3.Up * 0.15f;
+                _prop.GlobalPosition = from + Vector3.Up * (_walker != null ? 0.15f - 0.9f : 0.15f);   // the crowd's bodies are held at the waist
                 break;
             case Nudge.Help: _npcGoal = from; call = "You there! Lend a hand?"; break;
             default: _npcGoal = at; call = ""; break;   // a pickpocket says nothing
         }
         Why = $"nudge: {n}";
-        if (call != "") Say(npc.GlobalPosition, call);
+        if (call != "") Say(npc.GlobalPosition - (_walker != null ? Vector3.Up * 0.9f : Vector3.Zero), call);
     }
 
     void Say(Vector3 at, string text) =>
@@ -157,8 +164,9 @@ public partial class StreetDirector : Node
         if (to.Length() > 0.3f)
         {
             _npc.GlobalPosition += to.Normalized() * Mathf.Min(to.Length(), speed * d);
-            _npc.LookAt(_npc.GlobalPosition + to.Normalized(), Vector3.Up);
+            if (_walker == null) _npc.LookAt(_npc.GlobalPosition + to.Normalized(), Vector3.Up);
         }
+        if (_walker != null) Remiris.Levels.RegionKit.Act(_walker, to.Length() > 0.3f ? to : Flat(at - _npc.GlobalPosition), to.Length() <= 0.3f ? Active is Nudge.Argument or Nudge.Help ? "shout" : "idle" : Active == Nudge.Thief ? "run" : "walk");
         float gap = Flat(at - _npc.GlobalPosition).Length();
         switch (Active)
         {
@@ -188,12 +196,13 @@ public partial class StreetDirector : Node
         if (Active == null) return;
         Last = $"{Active} ({(engaged ? "engaged" : "ignored")})";
         IgnoredRun = engaged ? 0 : IgnoredRun + 1;
-        if (engaged && Active is Nudge.Help or Nudge.Argument) _talkOwed = true;   // the campaign answers with a written street scene
+        if (engaged && _walker == null && Active is Nudge.Help or Nudge.Argument) _talkOwed = true;   // the campaign answers with a written street scene
         if (engaged) { Engaged++; Interest = 100f; } else { Ignored++; Interest = Mathf.Min(100f, Interest + Constants.DirectorIgnoredBack); }
         if (text != "" && _p != null && IsInstanceValid(_p)) _p.Post(text);
         if (_prop != null && IsInstanceValid(_prop)) _prop.QueueFree();
         _prop = null;
         RingFolk.Instance?.Directed.Remove(ActiveName);
+        if (_walker != null) { _walker.Directed = false; _walker = null; }
         Active = null; ActiveName = ""; _npc = null;
         Why = "nudge over";
     }

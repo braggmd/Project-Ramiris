@@ -59,6 +59,7 @@ public partial class CoreLoopTest
         Check(empty && two && asks && said && shut && gone, "laneday at noon the two neighbours eat at the cart the player brought back, say so, and their houses are shut behind them", $"empty={empty} two={two} ({mab.Pos.DistanceTo(cart0):0.0}, {hask.Pos.DistanceTo(cart0):0.0}) asks={asks} said={said} shut={shut} gone={gone}", T);
 
         // 4. seen from the door: they set out, never jump, get there on time and come home with it in their hands
+        foreach (var t in SideStreets.Tales) WorldState.Set(t.Key, t.Parts.Length);   // no story left to tell: an ordinary half hour at the cart (1/1: a story keeps them there till past two)
         var trip = SideStreets.DayOf("mabet", 3).First(t => t.Kind == "noon"); Afresh(); CityClock.SkipTo(trip.From - 0.1f); Go(mab.Frame * new Vector3(6f, 0f, 9f)); Run(3f); bool home = mab.Out == null && mab.Body != null;
         float jump = 0f; var last = mab.Pos; int beat = 0; void Watch(float s) { for (int i = 0; i < s * 10f; i++) { if (beat++ % 10 == 0) CityClock.Advance(1); ss.LifeTick(0.1f, P.GlobalPosition); jump = Mathf.Max(jump, last.DistanceTo(mab.Pos)); last = mab.Pos; } }
         Watch(20f); bool off = mab.Out != null; Watch(trip.Walk * 60f); float late = mab.Along / trip.Length; Watch(Constants.LaneTripStay * 60f); bool carries = mab.Has == "parcel"; Watch(trip.Walk * 60f + 20f); bool back = mab.Out == null && mab.At is "door" or "bench" && mab.Has == "";

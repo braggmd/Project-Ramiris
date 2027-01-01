@@ -40,6 +40,34 @@ public partial class RegionKit
         return (path, len, spot * len, side, i % 2 * 1.4f, (pair * 7f + Hash(n.Job) % 11) % (StrollWalk + StrollStand));
     }
 
+    /// <summary>1/1: the nearest person out walking with nothing between them and a spot, for a moment in the street (Story/StreetDirector.cs). Nobody on watch, behind a counter or frightened.</summary>
+    public Npc WalkerNear(Vector3 at, float range)
+    {
+        Npc best = null; float near = range;
+        foreach (var n in Npcs)
+        {
+            if (n.Body == null || n.Directed || n.Keeps != null || n.Errand != null || n.Word is "home" or "fleeing" || Panicking(n) || Shaken(n) || n.Job.Contains("guard") || n.Job == "noble") continue;
+            float d = Flat(n.Pos - at); if (d < near && d > 2f && OpenLine(n.Pos, at)) { near = d; best = n; }
+        }
+        return best;
+    }
+    /// <summary>Nothing that stands still between two spots, at the height of a chest.</summary>
+    public bool OpenLine(Vector3 a, Vector3 b)
+    {
+        a.Y = b.Y = CityCentre.Y + Constants.WorldFootRise + 1.1f; var q = PhysicsRayQueryParameters3D.Create(a, b, 1);
+        if (P != null && IsInstanceValid(P)) q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+        return GetWorld3D().DirectSpaceState.IntersectRay(q) is var hit && (hit.Count == 0 || hit["collider"].AsGodotObject() is not StaticBody3D and not CsgShape3D);
+    }
+    /// <summary>Tests: where somebody's day sends them now.</summary>
+    public static Vector3 Goal(RegionKit k, Npc n) => k.Target(n);
+    /// <summary>A street moment moves somebody: which way they go and what they are doing.</summary>
+    public static void Act(Npc n, Vector3 to, string word)
+    {
+        if (n.Body?.GetNodeOrNull<Node3D>(LookPath) is not { } look) return;
+        if ((to with { Y = 0f }).LengthSquared() > 0.01f) look.GlobalRotation = new Vector3(0f, Mathf.Atan2(to.X, to.Z), 0f);
+        Remiris.Art.LivingBodies.Play(look, word);
+    }
+
     /// <summary>The n-th of their trade in their district (0, 1 = the first pair).</summary>
     int TradeIndex(Npc n)
     {
