@@ -90,9 +90,9 @@ public partial class CoreLoopTest
             {
                 ElementWorld.Reset(); await Frames(3); int ice0 = ev.IceShapes, box0 = ev.IceBoxes; g.Paint(ElemO, new Vector2(50, 40), Surface.Water); await Frames(3);
                 ulong t0 = Time.GetTicksMsec(); ElementWorld.ApplyElementAt(ElemO, Polarity.Kinetic, 3f, 16f); await Frames(4); ulong took = Time.GetTicksMsec() - t0;
-                int cells = ev.IceShapes - ice0, boxes = ev.IceBoxes - box0; var mid = g.At(ElemO + Vector3.Down * 0.8f); var side = g.Peek(mid.X + 6, mid.Z, mid.Level); bool whole = ev.IceSolidAt(mid) && ev.IceSolidAt(side);
-                ElementWorld.ApplyElementAt(ElemO, Polarity.Thermal, 3f, 1f); ElementWorld.ApplyElementAt(ElemO, Polarity.Thermal, 3f, 1f); await Frames(4); bool hole = !ev.IceSolidAt(mid) && ev.IceSolidAt(side);
-                Check(cells > 400 && boxes < cells / 5 && whole && hole, "elements a frozen lake stands on a few boxes, and a hole melted in it is a hole", $"cells={cells} boxes={boxes} whole={whole} hole={hole} now={mid.Now} ms={took}", "chem");
+                int cells = ev.IceShapes - ice0, boxes = ev.IceBoxes - box0; var heart = g.At(ElemO + Vector3.Down * 0.8f); var side = g.Peek(heart.X + 6, heart.Z, heart.Level); bool whole = ev.IceSolidAt(heart) && ev.IceSolidAt(side);
+                ElementWorld.ApplyElementAt(ElemO, Polarity.Thermal, 3f, 1f); ElementWorld.ApplyElementAt(ElemO, Polarity.Thermal, 3f, 1f); await Frames(4); bool hole = !ev.IceSolidAt(heart) && ev.IceSolidAt(side);
+                Check(cells > 400 && boxes < cells / 5 && whole && hole, "elements a frozen lake stands on a few boxes, and a hole melted in it is a hole", $"cells={cells} boxes={boxes} whole={whole} hole={hole} now={heart.Now} ms={took}", "chem");
             }
 
             // ---- water: frost makes a walkable sheet that thaws back; heat makes steam; fire beside ice melts it
