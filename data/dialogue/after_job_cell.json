@@ -14,6 +14,14 @@
       "id": "voice",
       "who": "Cult reader",
       "line": "The moon is quiet but the moon is not gone. The priests fell because they were weak. We are not weak. We are patient. When the city forgets, and it always forgets, we will light the censers again.",
+      "alts": [
+        {
+          "need": [
+            "ws.ending=best|ws.ending=final_king"
+          ],
+          "line": "The moon is gone. We were an army before there was a moon. The priests fell because they were weak. We are not weak. We are patient. When the city forgets, and it always forgets, we will light the censers again."
+        }
+      ],
       "options": [
         {
           "text": "(Step into the lamplight.) The city has a better memory these days.",
