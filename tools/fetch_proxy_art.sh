@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # v9 art swap (DRAFT, art thread): unpack the proxy models the game wears in place of the greybox.
-# The .glb files are not in git. Give this the art set as a folder or as the Drive zip:
+# Since 2027-01-01 the models are in git (Git LFS), so a normal clone needs only `git lfs pull`. This script is for putting in a newer set.
+# Give this the art set as a folder or as the Drive zip:
 #   tools/fetch_proxy_art.sh                                   # project files art/models/ (default below)
 #   tools/fetch_proxy_art.sh /path/to/models                   # a folder with cast/ weapons/ foes/ keepers/ bosses/ wildlife/ pieces/ anim/
 #   tools/fetch_proxy_art.sh ramiris_proxy_models_v6_DRAFT.zip # the zip from the Drive art folder

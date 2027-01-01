@@ -1,5 +1,7 @@
 # AGENTS.md — working on Remiris (Godot 4.7 .NET)
 
+New to the project? `HANDOVER.md` says where everything is and what comes next. The design is in Oriid's vault, not here.
+
 ## Build and test
 - Build: `dotnet build` (needs DOTNET_ROOT set to a .NET 8+ SDK).
 - Full suite: `godot --headless --path . --fixed-fps 60 res://tests/core_loop_test.tscn`. It writes `tests/last_test_results.txt`.
@@ -19,4 +21,4 @@
 - A new scenario is a JSON file in `debug/scenarios/` and needs no code.
 - In player-facing text, write "sync", not "combo".
 - Story words live in `scripts/Remiris/Story/StoryDraft.cs` (tagged `[DRAFT - Claude]`) or `data/story/overrides.json`. Cutscenes are `data/cutscenes/*.json`. Don't put story strings in gameplay code.
-- Work on a `claude/<feature>` branch. Don't push to `main` or `cursor/*`.
+- Work on one working branch (until 2027-01-01 that was `claude/v9-integration`). `main` moves only when Oriid asks for it, always as a plain fast-forward of a commit whose full suite passed. No force-push, no branch deletion without Oriid.

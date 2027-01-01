@@ -1,0 +1,1598 @@
+{
+ "K": {
+  "ready": {
+   "wid": "street_cleaver",
+   "h": [
+    0.28,
+    -1
+   ],
+   "w": -55,
+   "b": [
+    0.02,
+    -1.02
+   ],
+   "ff": [
+    0.22,
+    0
+   ],
+   "fb": [
+    -0.24,
+    0
+   ],
+   "lean": 4,
+   "cr": 0.03
+  },
+  "rc_a": {
+   "wid": "street_cleaver",
+   "h": [
+    -0.12,
+    -0.7
+   ],
+   "w": 120,
+   "b": [
+    0.15,
+    -1.05
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": -6,
+   "cr": 0.08
+  },
+  "rc_h": {
+   "wid": "street_cleaver",
+   "h": [
+    0.42,
+    -1.42
+   ],
+   "w": -70,
+   "b": [
+    -0.12,
+    -1
+   ],
+   "ff": [
+    0.32,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 6,
+   "cr": 0.02,
+   "head": -8
+  },
+  "rc_f": {
+   "wid": "street_cleaver",
+   "h": [
+    0.2,
+    -1.6
+   ],
+   "w": -120,
+   "b": [
+    -0.15,
+    -1.05
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 2
+  },
+  "rt_h": {
+   "wid": "street_cleaver",
+   "h": [
+    0.5,
+    -0.85
+   ],
+   "w": 40,
+   "b": [
+    -0.18,
+    -1
+   ],
+   "ff": [
+    0.36,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 14,
+   "cr": 0.1
+  },
+  "rt_f": {
+   "wid": "street_cleaver",
+   "h": [
+    0.1,
+    -0.65
+   ],
+   "w": 150,
+   "b": [
+    -0.15,
+    -1.05
+   ],
+   "ff": [
+    0.34,
+    0
+   ],
+   "fb": [
+    -0.28,
+    0
+   ],
+   "lean": 10,
+   "cr": 0.1
+  },
+  "cl_a": {
+   "wid": "street_cleaver",
+   "h": [
+    -0.35,
+    -1.25
+   ],
+   "w": -160,
+   "b": [
+    0.25,
+    -1.1
+   ],
+   "ff": [
+    0.28,
+    0
+   ],
+   "fb": [
+    -0.36,
+    0
+   ],
+   "lean": -12,
+   "cr": 0.12,
+   "head": 6
+  },
+  "cl_h": {
+   "wid": "street_cleaver",
+   "h": [
+    0.6,
+    -1.05
+   ],
+   "w": 0,
+   "b": [
+    0.4,
+    -1.15
+   ],
+   "ff": [
+    0.55,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 16,
+   "cr": 0.14,
+   "rx": 0.15
+  },
+  "cl_f": {
+   "wid": "street_cleaver",
+   "h": [
+    0.15,
+    -1.1
+   ],
+   "w": 165,
+   "b": [
+    0.55,
+    -1.2
+   ],
+   "ff": [
+    0.55,
+    0
+   ],
+   "fb": [
+    -0.25,
+    0
+   ],
+   "lean": 12,
+   "cr": 0.12,
+   "rx": 0.2
+  },
+  "fl_r": {
+   "wid": "flechette",
+   "h": [
+    0.12,
+    -0.95
+   ],
+   "w": -5,
+   "b": [
+    -0.05,
+    -1
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 2,
+   "cr": 0.05
+  },
+  "th_h": {
+   "wid": "flechette",
+   "h": [
+    0.58,
+    -1.1
+   ],
+   "w": 0,
+   "b": [
+    -0.3,
+    -0.95
+   ],
+   "ff": [
+    0.36,
+    0
+   ],
+   "fb": [
+    -0.28,
+    0
+   ],
+   "lean": 12,
+   "cr": 0.08
+  },
+  "tw_c": {
+   "wid": "flechette",
+   "h": [
+    0.05,
+    -1.05
+   ],
+   "w": -3,
+   "b": [
+    -0.2,
+    -0.98
+   ],
+   "ff": [
+    0.34,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 4,
+   "cr": 0.08
+  },
+  "tw_h": {
+   "wid": "flechette",
+   "h": [
+    0.6,
+    -1.18
+   ],
+   "w": -3,
+   "b": [
+    -0.32,
+    -0.95
+   ],
+   "ff": [
+    0.4,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 14,
+   "cr": 0.08
+  },
+  "dl_a": {
+   "wid": "flechette",
+   "h": [
+    -0.2,
+    -0.95
+   ],
+   "w": -2,
+   "b": [
+    0.25,
+    -1.1
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.45,
+    0
+   ],
+   "lean": -8,
+   "cr": 0.22
+  },
+  "dl_h": {
+   "wid": "flechette",
+   "h": [
+    0.7,
+    -0.82
+   ],
+   "w": 3,
+   "b": [
+    -0.5,
+    -0.95
+   ],
+   "ff": [
+    0.62,
+    0
+   ],
+   "fb": [
+    -0.5,
+    0
+   ],
+   "lean": 24,
+   "cr": 0.26,
+   "rx": 0.6
+  },
+  "dl_f": {
+   "wid": "flechette",
+   "h": [
+    0.55,
+    -0.9
+   ],
+   "w": 2,
+   "b": [
+    -0.3,
+    -1
+   ],
+   "ff": [
+    0.58,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 14,
+   "cr": 0.18,
+   "rx": 0.75
+  },
+  "nd_r": {
+   "wid": "shadow_needle",
+   "h": [
+    0.2,
+    -1.1
+   ],
+   "w": -10,
+   "b": [
+    0.05,
+    -1.15
+   ],
+   "ff": [
+    0.2,
+    0
+   ],
+   "fb": [
+    -0.24,
+    0
+   ],
+   "lean": 6,
+   "cr": 0.1
+  },
+  "jb_h": {
+   "wid": "shadow_needle",
+   "h": [
+    0.5,
+    -1.2
+   ],
+   "w": -4,
+   "b": [
+    0.08,
+    -1.18
+   ],
+   "ff": [
+    0.26,
+    0
+   ],
+   "fb": [
+    -0.24,
+    0
+   ],
+   "lean": 12,
+   "cr": 0.1
+  },
+  "jb_h2": {
+   "wid": "shadow_needle",
+   "h": [
+    0.52,
+    -1.08
+   ],
+   "w": 2,
+   "b": [
+    0.06,
+    -1.2
+   ],
+   "ff": [
+    0.28,
+    0
+   ],
+   "fb": [
+    -0.22,
+    0
+   ],
+   "lean": 13,
+   "cr": 0.12
+  },
+  "jb_h3": {
+   "wid": "shadow_needle",
+   "h": [
+    0.48,
+    -1.28
+   ],
+   "w": -8,
+   "b": [
+    0.1,
+    -1.15
+   ],
+   "ff": [
+    0.26,
+    0
+   ],
+   "fb": [
+    -0.24,
+    0
+   ],
+   "lean": 10,
+   "cr": 0.1
+  },
+  "gs_a": {
+   "wid": "shadow_needle",
+   "h": [
+    -0.05,
+    -0.85
+   ],
+   "w": -25,
+   "b": [
+    0.3,
+    -1.15
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 6,
+   "cr": 0.2
+  },
+  "gs_h": {
+   "wid": "shadow_needle",
+   "h": [
+    0.55,
+    -0.95
+   ],
+   "w": -25,
+   "b": [
+    0.35,
+    -1.12
+   ],
+   "ff": [
+    0.5,
+    0
+   ],
+   "fb": [
+    -0.26,
+    0
+   ],
+   "lean": 22,
+   "cr": 0.22,
+   "rx": 0.25
+  },
+  "ml_r": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    0.22,
+    -0.95
+   ],
+   "w": -40,
+   "b": [
+    0.08,
+    -0.88
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.28,
+    0
+   ],
+   "lean": 4,
+   "cr": 0.06
+  },
+  "bs_h": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    0.5,
+    -1.05
+   ],
+   "w": -8,
+   "b": [
+    0.32,
+    -1
+   ],
+   "ff": [
+    0.4,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 14,
+   "cr": 0.1
+  },
+  "bh_a": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    0.45,
+    -1.15
+   ],
+   "w": -100,
+   "b": [
+    0.3,
+    -1.05
+   ],
+   "ff": [
+    0.36,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 10,
+   "cr": 0.1
+  },
+  "bh_h": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    -0.1,
+    -1
+   ],
+   "w": 170,
+   "b": [
+    0.05,
+    -1
+   ],
+   "ff": [
+    0.32,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": -4,
+   "cr": 0.1
+  },
+  "oh_a": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    -0.1,
+    -1.75
+   ],
+   "w": -150,
+   "b": [
+    -0.02,
+    -1.6
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.32,
+    0
+   ],
+   "lean": -14,
+   "cr": 0.04,
+   "head": -6
+  },
+  "oh_h": {
+   "wid": "iron_maul",
+   "two": 1,
+   "h": [
+    0.55,
+    -0.55
+   ],
+   "w": 75,
+   "b": [
+    0.4,
+    -0.6
+   ],
+   "ff": [
+    0.45,
+    0
+   ],
+   "fb": [
+    -0.35,
+    0
+   ],
+   "lean": 34,
+   "cr": 0.3
+  },
+  "gd": {
+   "wid": "street_cleaver",
+   "h": [
+    0.3,
+    -1.05
+   ],
+   "w": -80,
+   "b": [
+    0.32,
+    -1.32
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.32,
+    0
+   ],
+   "lean": -2,
+   "cr": 0.14
+  },
+  "pr_a": {
+   "wid": "street_cleaver",
+   "h": [
+    0.36,
+    -1.2
+   ],
+   "w": -60,
+   "b": [
+    0,
+    -1.05
+   ],
+   "ff": [
+    0.26,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 2,
+   "cr": 0.1
+  },
+  "pr_h": {
+   "wid": "street_cleaver",
+   "h": [
+    0.42,
+    -1.32
+   ],
+   "w": -110,
+   "b": [
+    -0.05,
+    -1
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.32,
+    0
+   ],
+   "lean": -6,
+   "cr": 0.12
+  },
+  "pr_r": {
+   "wid": "street_cleaver",
+   "h": [
+    0.48,
+    -1.05
+   ],
+   "w": -20,
+   "b": [
+    -0.08,
+    -1.02
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.28,
+    0
+   ],
+   "lean": 12,
+   "cr": 0.1
+  },
+  "dg_a": {
+   "wid": "street_cleaver",
+   "h": [
+    0.2,
+    -0.8
+   ],
+   "w": -30,
+   "b": [
+    -0.05,
+    -0.85
+   ],
+   "ff": [
+    0.2,
+    0
+   ],
+   "fb": [
+    -0.22,
+    0
+   ],
+   "lean": 10,
+   "cr": 0.3
+  },
+  "dg_m": {
+   "wid": "street_cleaver",
+   "h": [
+    -0.2,
+    -0.65
+   ],
+   "w": -20,
+   "b": [
+    -0.45,
+    -0.75
+   ],
+   "ff": [
+    0.1,
+    -0.25
+   ],
+   "fb": [
+    -0.4,
+    -0.1
+   ],
+   "lean": -22,
+   "cr": 0.25,
+   "rx": -0.6
+  },
+  "dg_l": {
+   "wid": "street_cleaver",
+   "h": [
+    0.1,
+    -0.8
+   ],
+   "w": -40,
+   "b": [
+    -0.2,
+    -0.9
+   ],
+   "ff": [
+    0.24,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 6,
+   "cr": 0.22,
+   "rx": -1
+  },
+  "fn_a": {
+   "wid": "street_cleaver",
+   "h": [
+    -0.05,
+    -1.75
+   ],
+   "w": -140,
+   "b": [
+    0.05,
+    -1.7
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": -6,
+   "cr": 0.05
+  },
+  "fn_h": {
+   "wid": "street_cleaver",
+   "h": [
+    0.55,
+    -0.5
+   ],
+   "w": 60,
+   "b": [
+    0.35,
+    -0.75
+   ],
+   "ff": [
+    0.5,
+    0
+   ],
+   "fb": [
+    -0.32,
+    0
+   ],
+   "lean": 36,
+   "cr": 0.35
+  },
+  "pw_a": {
+   "wid": "street_cleaver",
+   "h": [
+    0.45,
+    -1.1
+   ],
+   "w": -30,
+   "b": [
+    -0.25,
+    -1.05
+   ],
+   "ff": [
+    0.3,
+    0
+   ],
+   "fb": [
+    -0.3,
+    0
+   ],
+   "lean": 8,
+   "cr": 0.08
+  },
+  "pw_p": {
+   "wid": "street_cleaver",
+   "h": [
+    0.2,
+    -1.3
+   ],
+   "w": -100,
+   "b": [
+    0.55,
+    -1.15
+   ],
+   "ff": [
+    0.34,
+    0
+   ],
+   "fb": [
+    -0.28,
+    0
+   ],
+   "lean": 12,
+   "cr": 0.1
+  }
+ },
+ "moves": [
+  {
+   "id": "slash",
+   "w": "street_cleaver",
+   "rows": [
+    {
+     "n": "Rising cut",
+     "keys": [
+      [
+       "ready",
+       0,
+       "ready",
+       null,
+       null
+      ],
+      [
+       "low wind",
+       4,
+       "rc_a",
+       null,
+       null
+      ],
+      [
+       "contact",
+       9,
+       "rc_h",
+       "hit",
+       null
+      ],
+      [
+       "follow",
+       14,
+       "rc_f",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       6
+      ],
+      [
+       "active",
+       5
+      ],
+      [
+       "recovery",
+       10
+      ],
+      [
+       "cancel to next",
+       12
+      ]
+     ]
+    },
+    {
+     "n": "Return cut (120 deg arc)",
+     "keys": [
+      [
+       "from high",
+       0,
+       "rc_f",
+       null,
+       null
+      ],
+      [
+       "contact",
+       6,
+       "rt_h",
+       "hit",
+       null
+      ],
+      [
+       "follow",
+       12,
+       "rt_f",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       4
+      ],
+      [
+       "active",
+       5
+      ],
+      [
+       "recovery",
+       10
+      ],
+      [
+       "cancel to next",
+       12
+      ]
+     ]
+    },
+    {
+     "n": "Cleave (finisher: 170 deg, x1.6, shove)",
+     "keys": [
+      [
+       "coil",
+       0,
+       "rc_f",
+       null,
+       null
+      ],
+      [
+       "wind back",
+       8,
+       "cl_a",
+       null,
+       null
+      ],
+      [
+       "contact",
+       15,
+       "cl_h",
+       "hit",
+       null
+      ],
+      [
+       "shove",
+       20,
+       "cl_f",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       12
+      ],
+      [
+       "active",
+       6
+      ],
+      [
+       "shove",
+       4
+      ],
+      [
+       "recovery",
+       18
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pierce",
+   "w": "flechette",
+   "rows": [
+    {
+     "n": "Thrust",
+     "keys": [
+      [
+       "ready",
+       0,
+       "fl_r",
+       null,
+       null
+      ],
+      [
+       "contact",
+       6,
+       "th_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       4
+      ],
+      [
+       "active",
+       4
+      ],
+      [
+       "recovery",
+       9
+      ],
+      [
+       "cancel to next",
+       12
+      ]
+     ]
+    },
+    {
+     "n": "Twin thrust (long reach)",
+     "keys": [
+      [
+       "retract",
+       0,
+       "tw_c",
+       null,
+       null
+      ],
+      [
+       "first",
+       4,
+       "th_h",
+       "hit",
+       null
+      ],
+      [
+       "retract",
+       8,
+       "tw_c",
+       null,
+       null
+      ],
+      [
+       "second",
+       12,
+       "tw_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "active",
+       4
+      ],
+      [
+       "retract",
+       4
+      ],
+      [
+       "active",
+       4
+      ],
+      [
+       "recovery",
+       10
+      ],
+      [
+       "cancel to next",
+       12
+      ]
+     ]
+    },
+    {
+     "n": "Driving lunge (finisher: x1.7, 2.2 m)",
+     "keys": [
+      [
+       "load",
+       0,
+       "dl_a",
+       null,
+       null
+      ],
+      [
+       "launch",
+       6,
+       "dl_h",
+       "hit",
+       null
+      ],
+      [
+       "plant",
+       16,
+       "dl_f",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       10
+      ],
+      [
+       "lunge (travel 2.2 m)",
+       10
+      ],
+      [
+       "recovery",
+       16
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jab",
+   "w": "shadow_needle",
+   "rows": [
+    {
+     "n": "Jab, jab, jab (x0.7 time)",
+     "keys": [
+      [
+       "ready",
+       0,
+       "nd_r",
+       null,
+       null
+      ],
+      [
+       "jab 1",
+       3,
+       "jb_h",
+       "hit",
+       null
+      ],
+      [
+       "jab 2",
+       8,
+       "jb_h2",
+       "hit",
+       null
+      ],
+      [
+       "jab 3",
+       13,
+       "jb_h3",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "active",
+       3
+      ],
+      [
+       "reset",
+       5
+      ],
+      [
+       "active",
+       3
+      ],
+      [
+       "reset",
+       5
+      ],
+      [
+       "active",
+       3
+      ],
+      [
+       "cancel to next",
+       10
+      ]
+     ]
+    },
+    {
+     "n": "Gut stab (finisher, x2 from behind)",
+     "keys": [
+      [
+       "dip",
+       0,
+       "gs_a",
+       null,
+       null
+      ],
+      [
+       "stab",
+       7,
+       "gs_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       6
+      ],
+      [
+       "active",
+       4
+      ],
+      [
+       "hold",
+       6
+      ],
+      [
+       "recovery",
+       14
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blunt",
+   "w": "iron_maul",
+   "rows": [
+    {
+     "n": "Bash",
+     "keys": [
+      [
+       "ready",
+       0,
+       "ml_r",
+       null,
+       null
+      ],
+      [
+       "bash",
+       8,
+       "bs_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       7
+      ],
+      [
+       "active",
+       5
+      ],
+      [
+       "recovery",
+       12
+      ],
+      [
+       "cancel to next",
+       14
+      ]
+     ]
+    },
+    {
+     "n": "Backhand",
+     "keys": [
+      [
+       "high wind",
+       0,
+       "bh_a",
+       null,
+       null
+      ],
+      [
+       "backhand",
+       9,
+       "bh_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       8
+      ],
+      [
+       "active",
+       6
+      ],
+      [
+       "recovery",
+       12
+      ],
+      [
+       "cancel to next",
+       14
+      ]
+     ]
+    },
+    {
+     "n": "Overhead (finisher: x1.9, 40 posture)",
+     "keys": [
+      [
+       "raise",
+       0,
+       "ml_r",
+       null,
+       null
+      ],
+      [
+       "top",
+       14,
+       "oh_a",
+       null,
+       null
+      ],
+      [
+       "slam",
+       22,
+       "oh_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       18
+      ],
+      [
+       "active",
+       6
+      ],
+      [
+       "recovery",
+       24
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "defence",
+   "w": "street_cleaver",
+   "rows": [
+    {
+     "n": "Dodge (back-step)",
+     "keys": [
+      [
+       "load",
+       0,
+       "dg_a",
+       null,
+       null
+      ],
+      [
+       "airborne",
+       5,
+       "dg_m",
+       null,
+       null
+      ],
+      [
+       "land",
+       14,
+       "dg_l",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "startup",
+       3
+      ],
+      [
+       "invulnerable",
+       10
+      ],
+      [
+       "recovery",
+       8
+      ]
+     ]
+    },
+    {
+     "n": "Parry (timed)",
+     "keys": [
+      [
+       "guard",
+       0,
+       "gd",
+       null,
+       null
+      ],
+      [
+       "parry",
+       3,
+       "pr_h",
+       "flash",
+       null
+      ],
+      [
+       "riposte ready",
+       10,
+       "pr_r",
+       null,
+       null
+      ]
+     ],
+     "t": [
+      [
+       "parry window",
+       8
+      ],
+      [
+       "recover",
+       10
+      ],
+      [
+       "counter open",
+       14
+      ]
+     ]
+    },
+    {
+     "n": "Block (guard, held)",
+     "keys": [
+      [
+       "raise",
+       0,
+       "pr_a",
+       null,
+       null
+      ],
+      [
+       "guard",
+       5,
+       "gd",
+       null,
+       null
+      ],
+      [
+       "braced hit",
+       8,
+       "gd",
+       "block",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "raise",
+       5
+      ],
+      [
+       "held",
+       20
+      ],
+      [
+       "drop",
+       6
+      ]
+     ]
+    },
+    {
+     "n": "Finisher (crushing blow on a broken foe)",
+     "keys": [
+      [
+       "raise",
+       0,
+       "fn_a",
+       null,
+       null
+      ],
+      [
+       "crush",
+       8,
+       "fn_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "anticipation",
+       8
+      ],
+      [
+       "active",
+       4
+      ],
+      [
+       "hold",
+       10
+      ],
+      [
+       "recovery",
+       16
+      ]
+     ]
+    },
+    {
+     "n": "Power-hand press (weave, mid-string)",
+     "keys": [
+      [
+       "in the string",
+       0,
+       "pw_a",
+       null,
+       null
+      ],
+      [
+       "press",
+       3,
+       "pw_p",
+       null,
+       "#FF7A2E"
+      ],
+      [
+       "art swing",
+       8,
+       "rc_h",
+       "hit",
+       null
+      ]
+     ],
+     "t": [
+      [
+       "press",
+       3
+      ],
+      [
+       "tint",
+       5
+      ],
+      [
+       "art (replaces next step)",
+       10
+      ],
+      [
+       "recovery",
+       10
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

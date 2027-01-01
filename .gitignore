@@ -89,8 +89,9 @@ desktop.ini
 secrets/
 credentials/
 
-# v9 art swap: proxy models, unpacked by tools/fetch_proxy_art.sh (not in git)
-art/proxy/
+# the models in art/proxy/ and art/anim/ are in Git LFS since 2027-01-01; Godot writes their .import files itself
+art/proxy/**/*.import
+art/anim/*_anims.glb.import
 
 # 12/11 run recorder: run logs and crash reports when the game runs from the project folder
 /logs/

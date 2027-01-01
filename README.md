@@ -3,6 +3,8 @@
 An action-adventure with light RPG parts, in the style of the Jak and Daxter trilogy (genre locked by Oriid, 12/05).
 Godot 4.7.2 .NET / C#. Working branch: `claude/v9-integration`. `main` moves only when a build is solid.
 
+**Work stopped on 2027-01-01 (Oriid's pause). `main` and the working branch then held the same version.** New here? Read `HANDOVER.md` next.
+
 This file says what the game is now and how to work on it. The version history (v6 to v9 notes, old controls tables)
 is in `docs/history/README_v6_to_v9_history.md`. Old held-branch notes are in `docs/history/PENDING_FIXES_v7_held_branches.md`.
 
@@ -19,20 +21,21 @@ is in `docs/history/README_v6_to_v9_history.md`. Old held-branch notes are in `d
 - **Chapter 5, The Break:** the seal, Wade, the accounts, the First King's tomb (Dawnlight), Cassius, the ending.
 - **After:** the morning after, writ jobs, the echo on the temple steps and New Game+.
 
-The story runs from quest files (`data/quests/`, routes in `data/tests/routes/act1..act5.json`, `after.json`) inside
-the Lumen Ring plaza scene and its pocket levels (slice rooms, labyrinths, arenas). The open `world` level (districts,
-work board, shops, bounties, rooftop runs) is built but loads only with a dev switch: see the 12/16 design audit
-(vault `Claude/plan/Design_audit_2026-12-16_v1_OPTION.md`) for what that means and the ranked work list.
+The story runs from quest files (`data/quests/`, routes in `data/tests/routes/act1..act5.json`, `after.json`). The campaign starts in
+the Lumen Ring plaza scene, with the open city standing round it from Chapter 1 (all nine districts can be walked) and pocket places far
+off for labyrinths and set pieces. `--no-world` leaves only the plaza. `--level=world` opens the city alone.
 
 ## Set up, build, test
 
 ```
 bash scripts/dev/setup.sh            # Godot + .NET; in the cloud: apt-get install dotnet-sdk-8.0, DOTNET_ROOT=/usr/lib/dotnet
-tools/fetch_proxy_art.sh && godot --headless --path . --import    # proxy models (git lfs pull for art/anim/*.glb)
+git lfs pull && godot --headless --path . --import    # the models (art/proxy/, art/anim/) are in Git LFS
 dotnet build RemirisTest.sln
 bash scripts/dev/check.sh            # build, format, data check, the tags for files you changed; last line RESULT: PASS|FAIL
 bash scripts/dev/test.sh             # full suite (about 16 to 30 minutes); --tag <name> for one tag
-scripts/dev/suite_split.sh          # the same checks over four processes at once, sooner on a box with 4 cores and 16 GB
+scripts/dev/suite_split.sh          # the same checks over four processes at once (about 30 minutes on 4 cores and 16 GB)
+scripts/dev/export_builds.sh         # packaged Windows and Linux games
+scripts/dev/whole_game_bot.sh DIR    # a bot plays the packaged game from New Game to the credits
 ```
 
 Known in a cloud box: the anim/castanim/lefthand tags fail when `art/anim/*.glb` are LFS pointers; `openai`
