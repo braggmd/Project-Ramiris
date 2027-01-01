@@ -124,10 +124,9 @@ public sealed partial class FightBot
     {
         var e = k.Endings; if (e.Committed != "" || EndingPlaces.Chosen.Length > 0) { if (_moonActed != "done") { _moonActed = "done"; Note($"  ENDING chosen: {EndingPlaces.Chosen} at {e.Committed}"); } MoonStop(); return false; }
         bool Open(string id) => EndingPlaces.Of(id) is { } pl && EndingPlaces.Answers(pl);
-        string way = EndingWay;
+        string way = e.RefusalsSaid > 0 ? "auto" : EndingWay;   // it said no: take a place that answers, as a player would, or wait when none does (1/1: it stood there for good)
         if (way == "auto") way = Open("stair_of_seven") ? "stair" : Open("seal_stone") ? "seal" : Open("iron_ring") && e.HasTokens("companions") ? "iron" : Open("tether_line") ? "tether" : "wait";
         if (_moonActed.Length == 0) p.Caster.HearCasts(lv, (pol, _, end, _, hit) => { if (way.StartsWith("s") && !e.StairLit) Note($"   cast {pol} from {lv.ToLocal(p.GlobalPosition).Snapped(0.1f)} landed {lv.ToLocal(end).Snapped(0.1f)} hit={hit} socket {lv.ToLocal(e.Sockets[Mathf.Min(6, e.SocketsLit)]).Snapped(0.1f)}"); });
-        if (e.RefusalsSaid > 0) way = "wait";   // it said no: nothing more to do here
         if (_moonActed != way) { _moonActed = way; Note($"  the window room: going for '{way}'"); }
         var middle = lv.World(lv.Data.RoomById("moon_last_room"), new Vector3(0f, 0f, 30f));
         Vector3 By(string id, float r) => e.Spots[id].At + (middle - e.Spots[id].At).Normalized() * r;
