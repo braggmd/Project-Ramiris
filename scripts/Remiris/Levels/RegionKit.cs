@@ -641,6 +641,7 @@ public partial class RegionKit : SliceKit
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
                 // the landmark's ground stays clear (the random draws above still happen, so the other houses don't move)
                 if (Heart && id == "lumen_ring") hr = Mathf.Lerp(Constants.WorldHeartClear + 14f, 124f, (hr - 60f) / 60f);   // the Ring's houses stand back from the plaza's terraces
+                if (id == "citadel_spine") hr = Mathf.Min(hr, Constants.WorldCitadelHillRadius - 3f - new Vector2(hs.X, hs.Z).Length() * 0.5f);   // 12/31: none sticks out over the cliff
                 var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);   // feet on the street (Block lifts by half the height; it used to be lifted twice and float)
                 if (Heart && WorldHome.HeartBlocked(hp - c, new Vector2(hs.X, hs.Z).Length() * 0.5f)) { HeartCleared++; continue; }   // not on the plaza, not across a road out of it
                 if (markR > 0f && (hp with { Y = 0f }).DistanceTo(mark with { Y = 0f }) < markR + new Vector2(hs.X, hs.Z).Length() * 0.5f + 3f) continue;

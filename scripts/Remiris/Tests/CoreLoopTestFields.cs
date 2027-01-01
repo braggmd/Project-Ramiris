@@ -72,6 +72,9 @@ public partial class CoreLoopTest
         var top = k.CityDistricts["citadel_spine"]; int open = 0; for (int i = 0; i < 180; i++) { float a = i * Mathf.Tau / 180f; var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); if (space.IntersectRay(PhysicsRayQueryParameters3D.Create(top + o * 90f + Vector3.Up * 0.8f, top + o * 97f + Vector3.Up * 0.8f, 1u, skip)).Count == 0) open++; }
         Check(open is > 0 and < 16, "fields a low wall runs round the Citadel's hilltop, open only where the road comes in", $"{open * 2} degrees open", T);
 
+        var over = k.GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("CityHouse_citadel_spine") && new Vector2(b.GlobalPosition.X - top.X, b.GlobalPosition.Z - top.Z).Length() + new Vector2(b.Size.X, b.Size.Z).Length() * 0.5f > Constants.WorldCitadelHillRadius).Select(b => b.Name.ToString()).ToList();
+        Check(over.Count == 0, "fields no house on the Citadel's hill sticks out over the cliff", string.Join("; ", over), T);
+
         WorldHome.Close(plaza); plaza.QueueFree(); WorldHome.Quiet = true; LivingBodies.Immediate = imm; Weather.Forced = forced; CityClock.SkipTo(12f); await Frames(2);
     }
 }
