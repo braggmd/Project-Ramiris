@@ -36,6 +36,9 @@ public partial class EnemyAI
     public int RageRushes { get; private set; }
     public int RageRushHits { get; private set; }
     float _duelT, _contemptCd, _rushT, _rushWind;
+    /// <summary>The berserk rush is winding up or running.</summary>
+    public bool Rushing => _rushWind > 0f || _rushT > 0f;
+    public void DebugRush() { _rushWind = Constants.WardenRushWindup; }
     /// <summary>A named Warden's story id (flags warden.&lt;id&gt;.*), or null.</summary>
     public string WardenId;
     /// <summary>combat 12/04: a captain's last duel is to the death, so its one mercy is spent (Warden_rivals_v1).</summary>
@@ -239,6 +242,10 @@ public partial class EnemyAI
         { _contemptCd = Constants.WardenContemptGap; Remiris.Story.CombatBarks.Foe(this, "contempt"); }
 
         // ---- rage: the berserk rush (wind with a perilous tell, then a straight run that hits once)
+        if (Rushing && (State is AiState.Stunned || PostureBroken))
+        {   // 01/01: a broken ward, a broken guard or a stun ends it; the Cinder Warden still ran the player down while it reeled
+            _rushWind = _rushT = 0f; AccelOverride = 0f; BossTellLeft = 0f; BossPeril = Peril.None; BossUnblockable = false; _desired = Vector3.Zero;
+        }
         if (_rushWind > 0f)
         {
             _drive = true; _desired = Vector3.Zero;
