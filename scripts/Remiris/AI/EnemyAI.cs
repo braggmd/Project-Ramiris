@@ -109,6 +109,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public float WindupLen { get; private set; }
     /// <summary>Seconds of the windup still to run (0 outside one).</summary>
     public float WindupLeft => State == AiState.Windup ? Mathf.Max(0f, _t) : 0f;
+    /// <summary>1/1: real seconds until the blow lands. A chilled or wet foe winds up slower, and the fight bot, counting from the start, dodged long before the blow.</summary>
+    public float WindupSeconds => WindupLeft / Mathf.Max(0.05f, SpeedFactor);
     public string LastReaction { get; private set; } = "";
     public Vector3 Forward => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
     public Vector3 Eye => GlobalPosition + Vector3.Up * (Def.Height * 0.85f);

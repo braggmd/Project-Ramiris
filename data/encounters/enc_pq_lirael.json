@@ -26,7 +26,8 @@
           "count": 1,
           "boss": true
         }
-      ]
+      ],
+      "when": "field_clear"
     }
   ],
   "companion": "lirael"

@@ -1500,7 +1500,7 @@ public static class Constants
     public const float ChargeFirst = 2f, ChargeEvery = 3f, ChargeGiveUp = 14f;     // s to the first foe that goes for it, between two, before one drops the idea
     public const float ChargeWindup = 0.9f, ChargeBlowEvery = 1.1f;                    // s standing at it before the first blow, and between blows
     public const int ChargeBlows = 4;                                                  // blows before that foe turns back to the player
-    public const float ChargeBlowSmall = 11f, ChargeBlowBeast = 16f, ChargeBlowHulk = 20f;   // what one blow takes
+    public const float ChargeBlowSmall = 11f, ChargeBlowBeast = 12f, ChargeBlowHulk = 20f;   // what one blow takes
     public const float ChargePace = 0.9f, ChargeStay = 6f;                             // times its chase speed; s they stay in sight once it is won
     public const int ChargeWhole = 70, ChargeHurt = 40, ChargeTrust = 4;               // % left that counts as whole, and under which it came through badly (talks remember both); trust it earns with a companion
 
