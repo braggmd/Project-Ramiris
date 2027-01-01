@@ -283,10 +283,11 @@ public partial class Campaign
                 RescueFallen(watch ? camp : centre);
                 if (watch && stage.Hot && stage.Slip == null && _markers.Count > 0) ClearMarkers();   // seen: the camp's light goes (the way past stays lit)
                 int left = Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead && !e.HasMeta(EncounterStage.OwnMeta));
-                Objective = d.Win == "survive" ? $"{d.Title}: hold out" : watch && !stage.Hot ? $"{d.Title}: {(stage.Slip != null ? StoryDraft.WatchSlip : StoryDraft.WatchUnseen)}"
+                string now = d.Win == "survive" ? $"{d.Title}: hold out" : watch && !stage.Hot ? $"{d.Title}: {(stage.Slip != null ? StoryDraft.WatchSlip : StoryDraft.WatchUnseen)}"
                     : StoryAwareness.Quiet > 3f ? $"{d.Title} ({left} left): {StoryDraft.WatchLost}" : $"{d.Title} ({left} left)";
-                if (stage.Shelves is { } still) Objective += $"\nShelves standing: {still.Standing} of {still.Shelves.Count}";
-                if (stage.Kept is { } kept) Objective += "\n" + kept.HudLine;
+                if (stage.Shelves is { } still) now += $"\nShelves standing: {still.Standing} of {still.Shelves.Count}";
+                if (stage.Kept is { } kept) now += "\n" + kept.HudLine;
+                Objective = now;   // 01/01: set once; set in two steps it wrote two new goals into the run log every frame
                 await Frame();
             }
             Fighting = false; HuntAll = false;

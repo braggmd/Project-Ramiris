@@ -1,3 +1,4 @@
+using Remiris.Shared;
 using System.Linq;
 using Godot;
 using Remiris.AI;
@@ -128,6 +129,10 @@ public partial class CoreLoopTest
         float d1 = new Vector2(runner.GlobalPosition.X - P.GlobalPosition.X, runner.GlobalPosition.Z - P.GlobalPosition.Z).Length();
         bool ran = runner.FleeingNow && runner.FleeFrames > 10 && d1 > d0 + 0.5f;
         Check(ran, "morale a broken (fleeing) enemy runs from the player instead of closing in", $"flee frames={runner.FleeFrames} dist {d0:0.0} -> {d1:0.0} m", "morale");
+        // 01/01: a runner gets winded; the last raider at Saiya's cart ran laps of the whole city just ahead of the player
+        rm.Value = 10f; rm.Fleeing = true; rm.BrokenLeft = 5f; float fresh = new Vector2(runner.LinearVelocity.X, runner.LinearVelocity.Z).Length(); bool whole = runner.Winded > 0.99f;
+        runner.DebugRanFor(Constants.AiFleeFresh + Constants.AiFleeTires); await Frames(40); float tired = new Vector2(runner.LinearVelocity.X, runner.LinearVelocity.Z).Length();
+        Check(whole && runner.FleeingNow && tired > 0.5f && tired < fresh * 0.7f, "morale a runner gets winded, so that he is caught or left behind", $"fresh={fresh:0.0} tired={tired:0.0} m/s flee={runner.FleeingNow}", "morale");
         runner.QueueFree();
         foreach (var e in new[] { a, b, far }) if (e != null && GodotObject.IsInstanceValid(e)) e.QueueFree();
         await Frames(2);
