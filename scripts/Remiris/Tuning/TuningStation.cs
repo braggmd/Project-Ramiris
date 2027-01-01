@@ -103,9 +103,9 @@ public partial class TuningStation : Node3D
             TuningStationKind.Weight => "rail_plate",
             _ => "dial_plate"
         };
-        _texBlue = GD.Load<Texture2D>($"{PlateDir}{stem}_blue.png");
-        _texAmber = GD.Load<Texture2D>($"{PlateDir}{stem}_amber.png");
-        _texRed = GD.Load<Texture2D>($"{PlateDir}{stem}_red.png");
+        _texBlue = EngineCalls.Load<Texture2D>($"{PlateDir}{stem}_blue.png");
+        _texAmber = EngineCalls.Load<Texture2D>($"{PlateDir}{stem}_amber.png");
+        _texRed = EngineCalls.Load<Texture2D>($"{PlateDir}{stem}_red.png");
     }
 
     static StandardMaterial3D MetalMat(bool goldTrim = false) => new()
@@ -214,7 +214,7 @@ public partial class TuningStation : Node3D
         }
 
         // readout backing plate (Framer)
-        var backTex = GD.Load<Texture2D>($"{PlateDir}readout_backing.png");
+        var backTex = EngineCalls.Load<Texture2D>($"{PlateDir}readout_backing.png");
         var backMat = PlateMat(backTex);
         backMat.Emission = ColBlue;
         backMat.EmissionEnergyMultiplier = 1.4f;

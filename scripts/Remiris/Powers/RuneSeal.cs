@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.Field;
@@ -28,8 +29,8 @@ public partial class RuneSeal : MeshInstance3D
 
     public static RuneSeal Create(float radius, Polarity p, bool negative = false)
     {
-        _shader ??= GD.Load<Shader>(ShaderPath);
-        _atlas ??= GD.Load<Texture2D>(RuneScript.AtlasPath);
+        _shader ??= EngineCalls.Load<Shader>(ShaderPath);
+        _atlas ??= EngineCalls.Load<Texture2D>(RuneScript.AtlasPath);
         var s = new RuneSeal
         {
             Mesh = new QuadMesh { Size = new Vector2(radius * 2f, radius * 2f) },

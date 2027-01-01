@@ -108,7 +108,7 @@ public partial class CoreLoopTest
             restoreRoot["changes"] = ch;
             string restorePath = Path.Combine(LiveTuning.ResolveExportFolder(), "_v627_restore_defaults.json");
             DirAccess.MakeDirRecursiveAbsolute(LiveTuning.ResolveExportFolder());
-            File.WriteAllText(restorePath, Json.Stringify(restoreRoot, "\t"));
+            File.WriteAllText(restorePath, EngineCalls.Json(restoreRoot, "\t"));
             LiveTuning.BakeExportToDefaults(restorePath);
             File.WriteAllText(defaultsAbs, backup); // keep on-disk defaults pristine
         }

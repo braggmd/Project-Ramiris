@@ -263,7 +263,7 @@ public partial class TestRoom : Node3D
         var ceilMat = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.24f, 0.30f), Roughness = 1f };
         if (floor)
         {
-            var grid = GD.Load<Texture2D>("res://textures/grid_1m.png");
+            var grid = EngineCalls.Load<Texture2D>("res://textures/grid_1m.png");
             var floorMat = new StandardMaterial3D
             {
                 AlbedoTexture = grid,
@@ -343,7 +343,7 @@ public partial class TestRoom : Node3D
         shell.AddChild(MetalProp("MetalCrate", new Vector3(MetalAt.X, FloorTop + 0.45f, MetalAt.Z), new Vector3(0.8f, 0.8f, 0.8f), mat));
         shell.AddChild(MetalProp("MetalBar", new Vector3(MetalAt.X + 2.4f, FloorTop + 0.18f, MetalAt.Z + 0.2f), new Vector3(1.5f, 0.22f, 0.22f), mat));
         shell.AddChild(MetalProp("MetalScrap", new Vector3(MetalAt.X - 1.8f, FloorTop + 0.16f, MetalAt.Z + 2.2f), new Vector3(0.5f, 0.18f, 0.7f), mat));
-        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        var dummy = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = "ArmoredDummy";
         dummy.Position = new Vector3(MetalAt.X, FloorTop + 0.06f, MetalAt.Z - 6f);
         shell.AddChild(dummy);
@@ -382,7 +382,7 @@ public partial class TestRoom : Node3D
 
     static void PracticeDummy(Node parent, string name, Vector3 at, bool ally, string group, float startHealth = 0f)
     {
-        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        var dummy = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = name;
         dummy.Position = at;
         dummy.IsAlly = ally;
@@ -457,7 +457,7 @@ public partial class TestRoom : Node3D
 
     void BuildCombat(Node3D root)
     {
-        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn");
+        var dummy = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn");
         var a = dummy.Instantiate<TrainingDummy>();
         a.Name = "CombatDummy";
         a.Position = Course(-2.5f, 0f, 12f);
@@ -467,7 +467,7 @@ public partial class TestRoom : Node3D
         ally.IsAlly = true;
         ally.Position = Course(2.5f, 0f, 12f);
         root.AddChild(ally);
-        var crate = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
+        var crate = EngineCalls.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
         crate.Name = "CombatCrate";
         crate.Position = Course(0f, 0.4f, 16f);
         root.AddChild(crate);
@@ -482,20 +482,20 @@ public partial class TestRoom : Node3D
             if (Elements.Name(p) == ElementId) power = p;
         var mat = new StandardMaterial3D { AlbedoColor = PolarityVisuals.Color(power), Roughness = 0.7f };
         root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), Course(0f, 0.04f, 14f), mat));
-        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        var dummy = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = "ElementDummy";
         dummy.Position = Course(0f, 0f, 18f);
         root.AddChild(dummy);
         if (power == Polarity.Thermal)
         {
-            var timber = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
+            var timber = EngineCalls.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
             timber.Name = "ElementTimber";
             timber.Position = Course(-2f, 0.4f, 14f);
             root.AddChild(timber);
         }
         else if (power == Polarity.Aqua)
         {
-            var wet = GD.Load<PackedScene>("res://scenes/crate_wet.tscn").Instantiate<Node3D>();
+            var wet = EngineCalls.Load<PackedScene>("res://scenes/crate_wet.tscn").Instantiate<Node3D>();
             wet.Name = "ElementWet";
             wet.Position = Course(-2f, 0.4f, 14f);
             root.AddChild(wet);

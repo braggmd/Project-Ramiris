@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
 using Remiris.World;
@@ -51,7 +52,7 @@ public partial class ElementsSandbox : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--elements-wait=")) is { } w) _wait = float.Parse(w["--elements-wait=".Length..], CultureInfo.InvariantCulture);
         if (_shot == null && !args.Contains("--elements-demo2") && !args.Contains("--elements-heat") || args.Contains("--elements-player"))
         {
-            Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
+            Player = EngineCalls.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
             Player.Name = "Player";
             Player.Position = new Vector3(0f, 0.1f, 14f);
             AddChild(Player);
@@ -244,7 +245,7 @@ public partial class ElementsSandbox : Node3D
 
     TrainingDummy Dummy(string name, Vector3 at)
     {
-        var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        var d = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         d.Name = name;
         d.Position = at;
         d.RespawnDelay = 2f;

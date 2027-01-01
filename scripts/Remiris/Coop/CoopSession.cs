@@ -205,7 +205,7 @@ public partial class CoopSession : Node
         JoinPending = false;
         CoopInput.End();
         CoopInput.Begin(Seat1Pad, Seat2Pad == Seat1Pad ? (Seat1Pad == 0 ? 1 : 0) : Seat2Pad);
-        var p2 = GD.Load<PackedScene>(CoopYard.PlayerScenePath).Instantiate<PlayerController>();
+        var p2 = EngineCalls.Load<PackedScene>(CoopYard.PlayerScenePath).Instantiate<PlayerController>();
         p2.Name = "Player2"; p2.Seat = 1;
         P1.GetParent().AddChild(p2);
         p2.GlobalPosition = Beside();

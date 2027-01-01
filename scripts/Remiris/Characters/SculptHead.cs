@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Characters;
 
@@ -175,7 +176,7 @@ public static class SculptHead
         arr[(int)Mesh.ArrayType.Color] = b.Col.ToArray();
         arr[(int)Mesh.ArrayType.Index] = b.I.ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr);
+        mesh.Surface(Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr);
         var mat = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.78f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
         // the face does not cast onto itself (a low-res shadow map turned the nose's shadow into a blotch on the cheek);
         // a plain egg inside the skull casts the head's shadow instead

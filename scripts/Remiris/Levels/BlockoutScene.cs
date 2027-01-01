@@ -42,7 +42,7 @@ public partial class BlockoutScene : Node3D
             Environment = new Environment { BackgroundMode = Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = sky }, AmbientLightSource = Environment.AmbientSource.Sky, AmbientLightEnergy = 0.6f, TonemapMode = Environment.ToneMapper.Filmic },
         });
         AddChild(new DirectionalLight3D { Name = "DuskSun", LightEnergy = 0.7f, LightColor = new Color("#F0A070"), ShadowEnabled = true, RotationDegrees = new Vector3(-35f, 150f, 0f) });
-        Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
+        Player = EngineCalls.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
         Player.Name = "Player";
         AddChild(Player);
         Saves = new WorldSaves { Name = "WorldSaves", Player = Player, LevelOf = () => Level };
@@ -216,7 +216,7 @@ public partial class BlockoutScene : Node3D
             ["trees"] = k.Trees,
             ["rows"] = rows
         };
-        using (var f = FileAccess.Open(file, FileAccess.ModeFlags.Write)) f.StoreString(Json.Stringify(outp, "  "));
+        using (var f = FileAccess.Open(file, FileAccess.ModeFlags.Write)) f.StoreString(EngineCalls.Json(outp, "  "));
         GetTree().Quit();
     }
 

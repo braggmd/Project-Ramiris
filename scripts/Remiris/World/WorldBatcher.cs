@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.World;
 
@@ -521,7 +522,7 @@ void fragment() {
         {
             var key = (mesh.GetInstanceId(), surface);
             if (Cache.TryGetValue(key, out var s)) return s;
-            var a = mesh.SurfaceGetArrays(surface);
+            var a = mesh.Arrays(surface);
             s = new Surf(a[(int)Mesh.ArrayType.Vertex].AsVector3Array(),
                 a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Normal].AsVector3Array(),
                 a[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.TexUV].AsVector2Array(),
@@ -567,7 +568,7 @@ void fragment() {
             if (_hasUv2) arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
             if (_hasC) arrays[(int)Mesh.ArrayType.Color] = _c.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = _i.ToArray();
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
+            am.Surface(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
         }
     }
 
@@ -576,7 +577,7 @@ void fragment() {
 
     internal static int Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false, int tintSlot = 0)
     {
-        var a = mesh.SurfaceGetArrays(surface);
+        var a = mesh.Arrays(surface);
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var nrm = a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var uv = a[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.TexUV].AsVector2Array();

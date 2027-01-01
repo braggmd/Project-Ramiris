@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 using Remiris.Shared;
 
@@ -106,7 +107,7 @@ public partial class CoopYard : Node3D
 
     public override void _Ready()
     {
-        _plaza = GD.Load<PackedScene>(Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
+        _plaza = EngineCalls.Load<PackedScene>(Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
         StandIns = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop-standins") >= 0;
         foreach (var n in StandIns ? new[] { "Player", "Prologue", "Dummies" } : new[] { "Prologue", "Dummies" })
         {

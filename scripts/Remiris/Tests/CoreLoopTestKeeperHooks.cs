@@ -179,6 +179,13 @@ public partial class CoreLoopTest
                 body.QueueFree(); await Frames(3);
             }
             Check(held == 6, "keeperhooks every Keeper you fight reels when their ward breaks, starts nothing until it is over, and then fights on", bad, "keeperhooks");
+            {   // 01/01: the Warden's berserk rush belongs to the body, not to the boss file, so the reel has to stop it too, in its wind-up and on the run
+                var (body, run) = await Keeper("keeper_cinder_warden", P.GlobalPosition + Vector3.Forward * 5f); body.Freeze_(false); await Frames(20);
+                body.DebugRush(); await Frames(5); bool winds = body.Rushing; run.Ward?.Break("test"); await Frames(3); bool stopped = !body.Rushing && body.State is AiState.Stunned;
+                float hp = P.Health.Current; int hits = body.RageRushHits; await Frames(150);
+                Check(winds && stopped && body.RageRushHits == hits && P.Health.Current >= hp, "keeperhooks the Cinder Warden's berserk rush stops when its ward breaks", $"winds={winds} stopped={stopped} hits={body.RageRushHits - hits} state={body.State}", "keeperhooks");
+                body.QueueFree(); await Frames(3);
+            }
         }
 
         // ---- 12/31: her own ice doesn't break the Rime Bride's ward; the player's does

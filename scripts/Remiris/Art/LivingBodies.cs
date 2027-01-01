@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -92,7 +93,7 @@ public static class LivingBodies
         {
             _folkLoads[path] = fl = new FolkLoad();
             if (!FolkFileListed(file)) { fl.Ready = true; return true; }   // no import: Folk reads the .glb itself
-            if (ResourceLoader.HasCached(path)) { fl.Ready = true; fl.Scene = ResourceLoader.Load<PackedScene>(path); return ReadyToMake(path, file, fl.Scene); }
+            if (ResourceLoader.HasCached(path)) { fl.Ready = true; fl.Scene = EngineCalls.Load<PackedScene>(path); return ReadyToMake(path, file, fl.Scene); }
             if (_requestStep == _step && _requests >= MaxRequestsPerStep) { _folkLoads.Remove(path); return false; }   // asked again next step
             if (_requestStep != _step) { _requestStep = _step; _requests = 0; }
             _requests++;
@@ -453,7 +454,7 @@ public static class LivingBodies
     static Node3D Load(string path)
     {
         if (!ProxyArt.On) return null;
-        if (ResourceLoader.Exists(path) && ResourceLoader.Load<PackedScene>(path) is { } ps && ps.Instantiate() is Node3D n) return n;
+        if (ResourceLoader.Exists(path) && EngineCalls.Load<PackedScene>(path) is { } ps && ps.Instantiate() is Node3D n) return n;
         var abs = ProjectSettings.GlobalizePath(path);
         if (!System.IO.File.Exists(abs)) return null;
         var doc = new GltfDocument(); var st = new GltfState();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 
 namespace Remiris.Art;
@@ -91,7 +92,7 @@ public partial class StreetCrowd : Node3D
     }
 
     static Shader _shader;
-    static Shader Shader => _shader ??= GD.Load<Shader>("res://art/toon/street_crowd.gdshader");
+    static Shader Shader => _shader ??= EngineCalls.Load<Shader>("res://art/toon/street_crowd.gdshader");
     static readonly Dictionary<string, Kind> Cache = new();
 
     public static Kind KindFor(string job, string district, int variant)
@@ -210,7 +211,7 @@ public partial class StreetCrowd : Node3D
         for (int pass = 0; pass < 2; pass++)
             for (int s = 0; s < src.GetSurfaceCount(); s++)
             {
-                var arr = src.SurfaceGetArrays(s);
+                var arr = src.Arrays(s);
                 var sv = arr[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
                 var sn = arr[(int)Godot.Mesh.ArrayType.Normal].AsVector3Array();
                 var scv = arr[(int)Godot.Mesh.ArrayType.Color]; var sc = scv.VariantType == Variant.Type.Nil ? null : scv.AsColorArray();
@@ -248,9 +249,9 @@ public partial class StreetCrowd : Node3D
         outA[(int)Godot.Mesh.ArrayType.Index] = idx.ToArray();
         ulong fmt = (ulong)Godot.Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift;
         var im = new ImporterMesh();
-        im.AddSurface(Godot.Mesh.PrimitiveType.Triangles, outA, null, null, null, "crowd", fmt); System.GC.KeepAlive(outA);
-        if (!SkinnedBody.NoCrowdLods) im.GenerateLods(25f, 60f, new Godot.Collections.Array());
-        var whole = im.GetMesh(null);
+        im.Surface(Godot.Mesh.PrimitiveType.Triangles, outA, null, "crowd", fmt); System.GC.KeepAlive(outA);
+        if (!SkinnedBody.NoCrowdLods) im.Lods(25f, 60f);
+        var whole = im.Finished();
         // the lighter body: the same vertices, the triangles of the level nearest a quarter of them
         int[] few = null;
         for (int l = 0; l < im.GetSurfaceLodCount(0); l++)
@@ -269,7 +270,7 @@ public partial class StreetCrowd : Node3D
         fa[(int)Godot.Mesh.ArrayType.Vertex] = fv.ToArray(); fa[(int)Godot.Mesh.ArrayType.Normal] = fn.ToArray();
         fa[(int)Godot.Mesh.ArrayType.Color] = fc.ToArray(); fa[(int)Godot.Mesh.ArrayType.Custom0] = fu.ToArray(); fa[(int)Godot.Mesh.ArrayType.Index] = fi;
         var far = new ArrayMesh();
-        far.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, fa, null, null, (Godot.Mesh.ArrayFormat)fmt); System.GC.KeepAlive(fa);
+        far.Surface(Godot.Mesh.PrimitiveType.Triangles, fa, (Godot.Mesh.ArrayFormat)fmt); System.GC.KeepAlive(fa);
         return (whole, far);
     }
 

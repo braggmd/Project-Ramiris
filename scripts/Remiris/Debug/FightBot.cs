@@ -162,7 +162,7 @@ public sealed partial class FightBot
         if (p.FellOut != _fellSeen) { _fellSeen = p.FellOut; Falls.Add($"{c.Objective}: last stood at {p.LastFellFrom.Snapped(0.1f)}"); Note($"  FELL out of the world ({c.Objective}); last stood at {p.LastFellFrom.Snapped(0.1f)}, now at {p.GlobalPosition.Snapped(0.1f)}"); }
         // deaths and damage taken
         bool dead = p.Health.IsDead;
-        if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var bm = (src as EnemyAI)?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves; var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{(bm != null ? "boss " + (bm.Current?.Id ?? "own blow") : p.Health.LastKind.ToString())}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; }; }
+        if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var bm = (src as EnemyAI)?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves; var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{(bm != null ? "boss " + (bm.Current?.Id ?? "own blow") : p.Health.LastKind.ToString())}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; if (bm != null && bm.ReelLeft > 0f && amt > 0f) Note($"  HIT BY A REELING BOSS: {k} {amt:0}, {bm.ReelLeft:0.0} s of the reel left"); }; }
         if (dead && !_wasDead)
         {
             Deaths++;
@@ -572,7 +572,7 @@ public sealed partial class FightBot
         Done = true; ReleaseAll();
         if (Walks) SliceReport();
         else foreach (var l in Clock.Lines) Note(l);
-        Note($"done ({why}): {Summary}");
+        Note($"garbage: {GcPacer.Waits} waits, mean {GcPacer.WaitMs / System.Math.Max(1, GcPacer.Waits):0.00} ms, worst {GcPacer.WorstWaitMs:0.0} ms"); Note($"done ({why}): {Summary}");
         if (ReportPath.Length > 0)
         {
             var report = new Godot.Collections.Dictionary
@@ -583,7 +583,7 @@ public sealed partial class FightBot
                 ["chapters"] = new Godot.Collections.Array(Clock.Lines.Select(l => (Variant)l).ToArray()), ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
-            f?.StoreString(Json.Stringify(report, "  "));
+            f?.StoreString(EngineCalls.Json(report, "  "));
             tree.Quit(Passed ? 0 : 1);
         }
     }

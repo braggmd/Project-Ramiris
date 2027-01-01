@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.Coop;
@@ -67,7 +68,7 @@ public partial class DynamicSplitCamera : Node
 
         var layer = new CanvasLayer { Name = "CoopSplitLayer", Layer = 5 };
         AddChild(layer);
-        _mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/coop_split.gdshader") };
+        _mat = new ShaderMaterial { Shader = EngineCalls.Load<Shader>("res://shaders/coop_split.gdshader") };
         Overlay = new TextureRect { Name = "CoopSplitOverlay", Texture = ViewB.GetTexture(), Material = _mat, Visible = false,
             StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
         Overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);

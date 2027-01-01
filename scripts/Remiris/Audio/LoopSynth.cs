@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Audio;
 
@@ -116,7 +117,7 @@ public static class LoopSynth
     static AudioStream LoadFile(string stem)
     {
         foreach (var ext in new[] { ".wav", ".ogg" })
-            if (ResourceLoader.Exists(stem + ext)) return ResourceLoader.Load<AudioStream>(stem + ext);
+            if (ResourceLoader.Exists(stem + ext)) return EngineCalls.Load<AudioStream>(stem + ext);
         return null;
     }
 

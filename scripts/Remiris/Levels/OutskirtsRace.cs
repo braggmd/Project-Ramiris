@@ -135,7 +135,7 @@ public partial class OutskirtsRace : Node3D
             if (la is { } pa && lb is { } pb) foreach (var v in new[] { pa, a, pb, pb, a, b }) { st.SetNormal(Vector3.Up); st.AddVertex(v); }
             la = a; lb = b;
         }
-        var mat = (StandardMaterial3D)m.Duplicate(); mat.CullMode = BaseMaterial3D.CullModeEnum.Disabled; AddChild(new MeshInstance3D { Mesh = st.Commit(), MaterialOverride = mat });
+        var mat = (StandardMaterial3D)m.Duplicate(); mat.CullMode = BaseMaterial3D.CullModeEnum.Disabled; AddChild(new MeshInstance3D { Mesh = st.Built(), MaterialOverride = mat });
     }
 
     void Build()

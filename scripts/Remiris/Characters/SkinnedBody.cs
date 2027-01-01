@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.Characters;
@@ -225,11 +226,11 @@ public partial class SkinnedBody : Node3D
         var im = new ImporterMesh();
         for (int i = 0; i < m.GetSurfaceCount(); i++)
         {
-            var a = m.SurfaceGetArrays(i);
-            im.AddSurface(m.SurfaceGetPrimitiveType(i), a, null, null, m.SurfaceGetMaterial(i), m.SurfaceGetName(i), 0UL); System.GC.KeepAlive(a);
+            var a = m.Arrays(i);
+            im.Surface(m.SurfaceGetPrimitiveType(i), a, m.SurfaceGetMaterial(i), m.SurfaceGetName(i), 0UL); System.GC.KeepAlive(a);
         }
-        im.GenerateLods(25f, 60f, new Godot.Collections.Array());
-        var lm = im.GetMesh(null);
+        im.Lods(25f, 60f);
+        var lm = im.Finished();
         if (lm == null || lm.GetSurfaceCount() != m.GetSurfaceCount()) return m;
         CrowdLodMeshes++;
         return lm;
@@ -921,7 +922,7 @@ public partial class SkinnedBody : Node3D
             arr[(int)Godot.Mesh.ArrayType.Bones] = b.ToArray();
             arr[(int)Godot.Mesh.ArrayType.Weights] = w.ToArray();
             arr[(int)Godot.Mesh.ArrayType.Index] = idx.ToArray();
-            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr);
+            am.Surface(Godot.Mesh.PrimitiveType.Triangles, arr); System.GC.KeepAlive(arr);
             am.SurfaceSetMaterial(si, mat);
             if (shirtSurf) _shirtSurface = si;
             si++;

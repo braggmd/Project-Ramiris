@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Godot;
+using Remiris.Core;
 using Remiris.AI;
 using Remiris.Shared;
 
@@ -125,7 +126,7 @@ public static class CombatAnim
         if (_failedModels.Contains(file)) return null;
         // the imported scene when the editor has imported it; else straight from the file
         if (_fromFile.TryGetValue(file, out var cached)) return cached.Instantiate() as Node3D;
-        if (ResourceLoader.Exists(Folder + file) && ResourceLoader.Load<PackedScene>(Folder + file, "", ResourceLoader.CacheMode.Reuse) is { } ps && ps.Instantiate() is Node3D n) return n;
+        if (ResourceLoader.Exists(Folder + file) && EngineCalls.Load<PackedScene>(Folder + file) is { } ps && ps.Instantiate() is Node3D n) return n;
         var path = ProjectSettings.GlobalizePath(Folder + file);
         if (!OS.HasFeature("editor") || !System.IO.File.Exists(path)) { _failedModels.Add(file); GD.Print($"anim: {file} is not in this build"); return null; }
         var doc = new GltfDocument(); var state = new GltfState();

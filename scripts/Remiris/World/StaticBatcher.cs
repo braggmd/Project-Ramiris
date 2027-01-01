@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.World;
@@ -126,7 +127,7 @@ public static class StaticBatcher
         foreach (var ((mat, shadow, cellKey), st) in groups)
         {
             st.SetMaterial(mat);
-            var merged = st.Commit();
+            var merged = st.Built();
             holder.AddChild(new MeshInstance3D
             {
                 Name = $"Batch{i++}_{cellKey.X}_{cellKey.Y}",
@@ -145,14 +146,14 @@ public static class StaticBatcher
         foreach (var ((mat, shadow, cellKey, _), st) in art)
         {
             st.SetMaterial(mat);
-            holder.AddChild(new MeshInstance3D { Name = $"Art{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Commit(), CastShadow = shadow });
+            holder.AddChild(new MeshInstance3D { Name = $"Art{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Built(), CastShadow = shadow });
             rep.Batches++;
         }
         if (shadows != null)
             foreach (var ((cellKey, cullOff), st) in shadows)
             {
                 st.SetMaterial(cullOff ? ShadowMatTwoSided : ShadowMat);
-                holder.AddChild(new MeshInstance3D { Name = $"Shadow{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+                holder.AddChild(new MeshInstance3D { Name = $"Shadow{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Built(), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
                 rep.Batches++; rep.ShadowCells++;
             }
         Last = rep;
@@ -177,7 +178,7 @@ public static class StaticBatcher
     static bool ShadowOnly(Dictionary<(Vector2I, bool), SurfaceTool> shadows, Material mat, Mesh mesh, int surface, Transform3D xf, Vector2I cell)
     {
         if (shadows == null || !PlainShadow(mat, out bool cullOff)) return false;
-        var a = mesh.SurfaceGetArrays(surface);
+        var a = mesh.Arrays(surface);
         if (a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil) return false;
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var nrm = a[(int)Mesh.ArrayType.Normal].AsVector3Array();

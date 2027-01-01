@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Art;
 
 namespace Remiris.UI;
@@ -37,7 +38,7 @@ public partial class TitleDiorama : SubViewportContainer
     public static ShaderMaterial DuskSky()
     {
         if (!ResourceLoader.Exists(DuskSkyShader)) return null;
-        var m = new ShaderMaterial { Shader = GD.Load<Shader>(DuskSkyShader) };
+        var m = new ShaderMaterial { Shader = EngineCalls.Load<Shader>(DuskSkyShader) };
         m.SetShaderParameter("top_color", new Color("#2a3850"));
         m.SetShaderParameter("horizon_color", new Color("#e8a874"));
         m.SetShaderParameter("haze_color", new Color("#8a8088"));

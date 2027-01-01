@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -42,7 +43,7 @@ public static class ProxyArt
         var path = $"{Root}/{rel}";
         if (!Cache.TryGetValue(path, out var ps))
         {
-            ps = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+            ps = ResourceLoader.Exists(path) ? EngineCalls.Load<PackedScene>(path) : null;
             Cache[path] = ps;
         }
         var n = ps?.Instantiate() as Node3D;
@@ -90,7 +91,7 @@ public static class ProxyArt
     /// art/toon/apply_toon.gd, done at run time so it holds whatever import settings a file has). Returns slots changed.</summary>
     public static int Toon(Node root)
     {
-        _toon ??= ResourceLoader.Exists(ToonShaderPath) ? GD.Load<Shader>(ToonShaderPath) : null;
+        _toon ??= ResourceLoader.Exists(ToonShaderPath) ? EngineCalls.Load<Shader>(ToonShaderPath) : null;
         if (_toon == null) return 0;
         int n = 0;
         void Walk(Node node)

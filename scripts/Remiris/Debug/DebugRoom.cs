@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 using Remiris.World;
 
@@ -27,7 +28,7 @@ public partial class DebugRoom : Node3D
         AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.16f, 0.18f, 0.22f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.55f, 0.55f, 0.6f), AmbientLightEnergy = 0.8f } });
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 35, 0), LightEnergy = 1.1f, ShadowEnabled = true });
         var level = new Node3D { Name = "Level" }; AddChild(level);
-        var grid = GD.Load<Texture2D>("res://textures/grid_1m.png");
+        var grid = EngineCalls.Load<Texture2D>("res://textures/grid_1m.png");
         var floorMat = new StandardMaterial3D { AlbedoTexture = grid, Uv1Scale = new Vector3(S, S, 1f) * 1f, AlbedoColor = new Color(0.62f, 0.64f, 0.68f), Roughness = 0.95f, TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic };
         level.AddChild(new CsgBox3D { Name = "Floor", Size = new Vector3(S, 1f, S), Position = new Vector3(0, -0.5f, 0), UseCollision = true, Material = floorMat });
         var wallMat = Mat(new Color(0.32f, 0.34f, 0.4f));
@@ -54,7 +55,7 @@ public partial class DebugRoom : Node3D
         dirt.AddChild(new DirtPatch { Name = "DirtA", Position = new Vector3(-10f, 0f, 2f) });
         dirt.AddChild(new DirtPatch { Name = "DirtB", Position = new Vector3(10f, 0f, 2f) });
         var dummies = new Node3D { Name = "Dummies" }; AddChild(dummies);
-        var dummyScene = GD.Load<PackedScene>("res://scenes/dummy.tscn");
+        var dummyScene = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn");
         var t = dummyScene.Instantiate<TrainingDummy>(); t.Name = "Teacher"; t.IsTeacher = true; t.Position = new Vector3(14f, 0f, -12f); dummies.AddChild(t);
         Label(level, "TEACHER (debug placeholder, x1.5 XP)", t.Position + new Vector3(0, 2.6f, 0), 32);
         var dd = dummyScene.Instantiate<TrainingDummy>(); dd.Name = "DuelDummy"; dd.Position = DuelPos + new Vector3(0, 0, -2f); dummies.AddChild(dd);

@@ -21,7 +21,14 @@ public partial class GcPacer : Node
         _gen0 = System.GC.CollectionCount(0);
     }
 
-    public override void _Process(double delta) => Step();
+    public override void _Process(double delta)
+    {
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        _slow = System.Diagnostics.Stopwatch.GetElapsedTime(_frameAt, t).TotalMilliseconds > 50.0; _frameAt = t;
+        Step();
+    }
+    public const int MostWaitMs = 3;
+    static bool _slow; static long _frameAt;
 
     static long _base;
     static int _gen0;
@@ -31,11 +38,26 @@ public partial class GcPacer : Node
     {
         long now = System.GC.GetTotalAllocatedBytes(false);
         int g0 = System.GC.CollectionCount(0);
-        if (g0 != _gen0) { _gen0 = g0; _base = now; return; }   // the runtime collected on its own
+        if (g0 != _gen0) { Settle(); _gen0 = System.GC.CollectionCount(0); _base = now; return; }   // the runtime collected on its own
         if (now - _base < (long)(Remiris.Shared.Constants.GcPacerMegabytes * 1048576f)) return;
         System.GC.Collect(0, System.GCCollectionMode.Forced, blocking: true);
+        Settle();
         Collections++;
         _gen0 = System.GC.CollectionCount(0);
         _base = System.GC.GetTotalAllocatedBytes(false);
     }
+
+    /// <summary>12/31: wait here, between two frames, until what was collected is really gone. Godot's C# objects let go of their engine half on another
+    /// thread, and doing that while the game was making or loading something made a load fail (see Core/EngineCalls). In play it waits no longer than
+    /// MostWaitMs, since the whole wait was about 10 ms, a stutter every second or two; in a slow frame (loading, building a place) it waits to the end.</summary>
+    static void Settle()
+    {
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (_slow) System.GC.WaitForPendingFinalizers();
+        else System.Threading.Tasks.Task.Run(System.GC.WaitForPendingFinalizers).Wait(MostWaitMs);
+        float ms = (float)System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds; WaitMs += ms; Waits++; if (ms > WorstWaitMs) WorstWaitMs = ms;
+    }
+    public static float WaitMs { get; private set; }
+    public static float WorstWaitMs { get; private set; }
+    public static int Waits { get; private set; }
 }

@@ -80,7 +80,7 @@ public partial class ScenarioRunner : Node
         DebugSettings.Reset(); GrabRules.Reset(); StealthTuning.Mode = Difficulty.Harsh; _named.Clear(); _marks.Clear();
         string scene = sc.ContainsKey("scene") ? sc["scene"].AsString() : "debug_room";
         _scene?.QueueFree(); await Frames(2);
-        _scene = GD.Load<PackedScene>(scene == "plaza" ? SceneSwitcher.PlazaPath : scene == "yard" ? SceneSwitcher.YardPath : DebugRoom.ScenePath).Instantiate<Node3D>();
+        _scene = EngineCalls.Load<PackedScene>(scene == "plaza" ? SceneSwitcher.PlazaPath : scene == "yard" ? SceneSwitcher.YardPath : DebugRoom.ScenePath).Instantiate<Node3D>();
         AddChild(_scene);
         P = _scene.GetNode<PlayerController>("Player");
         await Frames(30);

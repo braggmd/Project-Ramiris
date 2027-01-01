@@ -42,7 +42,7 @@ public partial class TitleSound : Node
         _t += (float)delta;
         float k = Level;
         if (k <= 0.001f) return;
-        _bed.VolumeDb = Mathf.LinearToDb(k) + BedDb;
-        foreach (var a in _music) a.VolumeDb = Mathf.LinearToDb(k) + MusicDb;
+        Remiris.Core.EngineCalls.Volume(_bed, Mathf.LinearToDb(k) + BedDb);
+        foreach (var a in _music) Remiris.Core.EngineCalls.Volume(a, Mathf.LinearToDb(k) + MusicDb);
     }
 }
