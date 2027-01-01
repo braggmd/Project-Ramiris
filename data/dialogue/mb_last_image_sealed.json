@@ -12,6 +12,7 @@
   ],
   "need": [
     "ws.ending",
-    "!ws.ending=best"
+    "!ws.ending=best",
+    "!ws.ending=final_king"
   ]
 }

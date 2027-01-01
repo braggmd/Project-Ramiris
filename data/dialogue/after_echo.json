@@ -3,12 +3,26 @@
   "id": "after_echo",
   "draft": true,
   "start": "dusk",
+  "start_alts": [
+    {
+      "need": [
+        "ws.ending=final_king"
+      ],
+      "start": "quiet"
+    }
+  ],
   "nodes": [
     {
       "id": "dusk",
       "who": "Narration",
-      "line": "At dusk you climb to the temple steps where it began. The false moon is gone, or sealed, or scarred, depending on how you left it, and the city below is lit as far as you can see. Then the echo comes, the same pull you felt every time you reached back for a moment you got wrong. Only this time it reaches back much further.",
+      "line": "At dusk you climb to the temple steps where it began. The small gold moon hangs quiet over the Spine, and the city below is lit as far as you can see. Then the echo comes, the same pull you felt every time you reached back for a moment you got wrong. Only this time it reaches back much further.",
       "alts": [
+        {
+          "need": [
+            "ws.ending=best"
+          ],
+          "line": "At dusk you climb to the temple steps where it began. Only the old pale moon is up, and the city below is lit as far as you can see. Then the echo comes, the same pull you felt every time you reached back for a moment you got wrong. Only this time it reaches back much further."
+        },
         {
           "need": [
             "!after.open"
@@ -78,6 +92,33 @@
       "id": "stay",
       "who": "Narration",
       "line": "The pull fades. Below, Ida is shouting up the stair about supper. The echo will come back if you climb these steps again."
+    },
+    {
+      "id": "quiet",
+      "who": "Narration",
+      "line": "At dusk you climb to the temple steps where it began. Only the old pale moon is up, and the city below is lit as far as you can see. You wait for the pull you felt at the end of every other life. It doesn't come. Two streets down, somebody is learning the fiddle and getting it wrong.",
+      "next": "rest"
+    },
+    {
+      "id": "rest",
+      "who": "Ramiris",
+      "line": "I have nothing left to turn back for you, and you have nothing left to go back for. That was the last one. Go home.",
+      "options": [
+        {
+          "text": "Home, then.",
+          "goto": "home",
+          "tone": "kind",
+          "short": "Go home",
+          "set": [
+            "after.stayed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "who": "Narration",
+      "line": "Below, Ida is shouting up the stair about supper. You take the steps two at a time."
     },
     {
       "id": "back",

@@ -65,7 +65,8 @@ public partial class CoreLoopTest
         bool why = carry.LastEnding == "the_unmaking" && carry.UnmakingCause == "city" && Dialogue.Playable("ec_unmaking_why_city") && !Dialogue.Playable("ec_unmaking_why_window");
         Run("the_final_king", () => { Best(); foreach (var s in new[] { "ascension", "saiyas_ascension", "the_watch", "the_parting", "redemption", "iron_seal", "damnation" }) StoryFlags.Set("ngplus.seen." + s); },
             () => Act("stair_of_seven"), "a5_final_king", "ep_final_king");
-        bool fk = WorldState.Get("ending") == "final_king" && !EndingRun.Rebirths("the_final_king") && !EndingRun.Credits("the_unmaking");
+        bool fk = WorldState.Get("ending") == "final_king" && !EndingRun.Rebirths("the_final_king") && !EndingRun.Credits("the_unmaking")
+            && Dialogue.Playable("mb_last_image_ended") && !Dialogue.Playable("mb_last_image_sealed") && Dialogue.Load("after_echo", new()).StartNow == "quiet";   // 01/01: the moon broke, yet two moons rose over the last picture, and the echo still offered a way back
 
         StoryFlags.Load(keep); EndingPlaces.Reset();
         await Frames(1);
