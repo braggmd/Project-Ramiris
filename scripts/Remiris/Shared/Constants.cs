@@ -269,6 +269,7 @@ public static class Constants
     public static float AiPackPanicSeconds = 1.2f;      // PROTOTYPE [GUESS] s. Oriid 12/04 (Halo Grunts): leaderless Pack Hunters panic this long, then break away.
     public static int AiPackRoutAtOrBelow = 2;          // PROTOTYPE [GUESS]. Leaderless Pack Hunters this few (or fewer) together run for it.
     public static float AiFleeDespawn = 32f;            // PROTOTYPE [GUESS] m. A running Pack Hunter this far from every seat got away: it despawns.
+    public const float AiFleeFresh = 6f, AiFleeTires = 5f, AiFleeWinded = 0.5f;   // PROTOTYPE s at full pace, s to slow down, and the share of his pace a winded runner keeps
     public static float AiSquadRadius = 14f;            // PROTOTYPE [GUESS] m. Awake foes of one side this close form a squad.
     public static float AiCalloutRadius = 20f;          // PROTOTYPE [GUESS] m. A spotter's shout reaches squad mates and idle kin this far.
     public static float AiCalloutDelay = 0.7f;          // PROTOTYPE [GUESS] s. Kill or stun the spotter before this and nobody hears.

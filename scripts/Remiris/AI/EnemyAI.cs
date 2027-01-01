@@ -1085,15 +1085,22 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (!can)
         {
             if (FleeingNow) { FleeingNow = false; if (HasToken) AttackToken.Release(this); }
+            _ranFor = Mathf.Max(0f, _ranFor - d);
             return false;
         }
-        FleeingNow = true; FleeFrames++;
+        FleeingNow = true; FleeFrames++; _ranFor += d;
         if (HasToken) AttackToken.Release(this);
         var away = Flat(GlobalPosition - Target.Body.GlobalPosition);
         if (away.LengthSquared() < 0.01f) away = -Forward;
-        MoveTo(GlobalPosition + away.Normalized() * 6f, Def.ChaseSpeed * sf);
+        // 01/01: nobody runs for ever. The last raider at Saiya's cart kept 20 m ahead of a locked-on player for laps of the whole city: too near to
+        // have got away, too fast to catch. A runner gets his breath taken, so he is caught, or left behind and gone.
+        MoveTo(GlobalPosition + away.Normalized() * 6f, Def.ChaseSpeed * sf * Winded);
         return true;
     }
+    float _ranFor;
+    public void DebugRanFor(float seconds) => _ranFor = seconds;
+    /// <summary>A runner's pace: whole for AiFleeFresh seconds, then down to AiFleeWinded of it.</summary>
+    public float Winded => Mathf.Lerp(1f, Constants.AiFleeWinded, Mathf.Clamp((_ranFor - Constants.AiFleeFresh) / Constants.AiFleeTires, 0f, 1f));
 
     public void DebugGoTo(Vector3 p) { Sense.LastKnown = p; Sense.HasLastKnown = true; Enter(AiState.Search); _moveTarget = p; }
 
