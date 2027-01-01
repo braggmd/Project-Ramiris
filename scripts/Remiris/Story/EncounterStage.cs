@@ -237,7 +237,7 @@ public partial class EncounterStage : Node
                 if (!force && live > 0) return;
                 SpawnWave(w, null);
                 _pending[i] = (w, true);
-                if (Captain == null) Turn = i;
+                if (Captain == null) { Turn = i; Breath(); }
                 return;
             }
             if (w.When.Length > 0 && Encounters.IsCue(w.When) && !_cues.Contains(w.When)) continue;
@@ -248,6 +248,14 @@ public partial class EncounterStage : Node
             if (i == 0) continue;   // the first wave and any cue-free follow-up wait for the fight to thin
             return;
         }
+    }
+
+    /// <summary>12/31: a defeat here is taken up again at this turn with full health, so whoever won their way to it with one point left was worse off
+    /// than whoever fell. A breath, up to a share of their health, for everybody still standing.</summary>
+    void Breath()
+    {
+        foreach (var p in GetTree().GetNodesInGroup("player").OfType<PlayerController>().Append(_p).Distinct())
+            if (p != null && IsInstanceValid(p) && !p.Health.IsDead) p.Health.Heal(Mathf.Max(0f, p.Health.MaxHealth * Constants.TurnBreath - p.Health.Current));
     }
 
     List<EnemyAI> SpawnWave(Encounters.Wave w, Vector3? near)

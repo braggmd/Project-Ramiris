@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: waves edited here by hand.
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; 12/30: waves edited here by hand. 12/31: four Pack Hunters to begin with, where it was six and a Warden (all eight average bots were worn out before the Hulks came).
 {
   "id": "enc_5_01",
   "draft": true,
@@ -13,15 +13,19 @@
   "waves": [
     {
       "foes": [
-        { "kind": "herald", "count": 1 },
-        { "kind": "thrall_pack", "count": 6 }
+        { "kind": "thrall_pack", "count": 4 }
       ]
     },
     {
       "when": "field_clear",
-      "note": "12/30: elites duel, so each pair waits for an empty stair (all three waves used to stack; the fight bot never won)",
+      "note": "12/30: elites duel, so each turn waits for an empty stair (all three waves used to stack; the fight bot never won)",
       "foes": [
-        { "kind": "paviser", "count": 1 },
+        { "kind": "thrall_warden", "count": 1 }
+      ]
+    },
+    {
+      "when": "field_clear",
+      "foes": [
         { "kind": "herald", "count": 1 }
       ]
     },

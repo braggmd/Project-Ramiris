@@ -174,7 +174,8 @@ public static class StoryDraft
         ["5.moon_scaffold"] = new("The Cult's scaffold", "Climb the Cult's scaffold to the way out at the top."),
         ["5.moon_ramp"] = new("The long ramp", "Walk up the ramp to the light."),
         ["5.moon_door"] = new("The window room", "The door is open. Go through."),
-        ["5.moon_places"] = new("The window room", "Five places answer to what you have become. Walk to one and act."),
+        ["5.moon_places"] = new("The window room", "Five places wait here for what you have become. Walk to one and act."),
+        ["5.moon_none"] = new("The window room", "Nothing in this room knows you this time. The next place you touch will be the end of it, and so will the window if you only stand and watch."),
         // [DRAFT - Claude] design audit 12/16, job 9: the goal line while the Celestial's last two tiers are fought
         // [DRAFT - Claude] design audit 12/16, job 8: the Ring hub's shrine
         ["hub.shrine_rest"] = new("The Ring Shrine", "You sit with your back to the crystal until the ache goes out of you."),

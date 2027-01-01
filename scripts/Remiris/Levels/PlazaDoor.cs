@@ -321,6 +321,7 @@ public partial class PlazaDoor : Node3D
     // ------------------------------------------------------------------ the duel
     void StartDuel()
     {
+        if (_p != null && IsInstanceValid(_p) && !_p.Health.IsDead) _p.Health.Heal(Mathf.Max(0f, _p.Health.MaxHealth * Constants.DoorBreath - _p.Health.Current));   // 12/31: he waits for them to get their breath
         Duel = true; _heave = 0f; _beat = 0f; _fist = 0f; if (!Open) Swing();
         var ring = Left.ToList(); int n = ring.Count, i = 0;
         foreach (var m in ring)

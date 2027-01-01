@@ -74,7 +74,7 @@
         "windup": 0.6,
         "active": 0.2,
         "recover": 0.7,
-        "damage": 16,
+        "damage": 14,
         "range": 2.5,
         "tell": {
           "sight": "sword drawn back to the shoulder, two-handed grip",

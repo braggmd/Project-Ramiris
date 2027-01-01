@@ -39,7 +39,7 @@ public sealed partial class FightBot
             {   // a walk no body can do is a finding: say so, and be put there
                 WalkStucks.Add($"moon {leg}"); Note($"  STUCK in the prison on the way to {leg}: me {place.ToLocal(p.GlobalPosition).Snapped(0.1f)} to {place.ToLocal(at).Snapped(0.1f)}"); p.TeleportTo(at + Vector3.Up * 0.1f, p.Rotation.Y); Teleports++; _moonTries = 0; return false;
             }
-            var path = BodyPath.Find(place, p.GlobalPosition, at, new[] { p.GetRid() }, most: 20000, leaps: leaps);
+            var path = BodyPath.Find(place, p.GlobalPosition, at, new[] { p.GetRid() }, most: 80000, leaps: leaps);
             if (!path.Found) { Note($"  no way to {leg}: {path.Why(at)}"); _pressRest = 1f; return false; }
             ReleaseAll(); _moonWalk = new StepWalker(path.Steps) { High = 0.5f };
         }

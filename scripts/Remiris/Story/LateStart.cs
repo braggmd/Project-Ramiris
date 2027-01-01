@@ -51,7 +51,12 @@ public static class LateStart
             else if (s == "best") StoryFlags.Set(EndingRule.FlagBestReady);
             else if (s == "powers") foreach (var l in Labyrinths.All) StoryFlags.Set("power." + l.Id);
             else if (s == "priests") foreach (var p in StoryDraft.Priests.Where(p => p.Id != "cassius")) StoryFlags.Set(Campaign.FlagPriestDead + p.Id);
-            else if (s == "cruel") { Remiris.Systems.HeartBands.Hook(); if (Remiris.Systems.HeartBands.Choices.FirstOrDefault(c => c.Main && c.Options.ContainsKey("evil")) is { } worst) { Remiris.Systems.HeartBands.Pick(worst.Id, "evil"); Remiris.Systems.Virtues.StampEvilRun(); } }
+            else if (s == "cruel" || s.StartsWith("cruel="))
+            {   // 12/31: cruel=4 takes that many of them: a bot that plays all of Chapter 5 kindly had made up for one, and nothing answered it at the end
+                int n = s.Contains('=') && int.TryParse(s["cruel=".Length..], out int many) ? many : 1; Remiris.Systems.HeartBands.Hook();
+                foreach (var worst in Remiris.Systems.HeartBands.Choices.Where(c => c.Main && c.Options.ContainsKey("evil")).Take(n).ToList()) Remiris.Systems.HeartBands.Pick(worst.Id, "evil");
+                Remiris.Systems.Virtues.StampEvilRun();
+            }
             else StoryFlags.Set(s);
         return Given = string.Join(", ", set);
     }
