@@ -95,7 +95,7 @@ public partial class BossMoves
     {
         if (Data.StaggerSeconds <= 0f || Data.Kind == "army" || !WardsReel) return;
         if (Now is Step.Windup or Step.Active) { Interrupts++; LastTell = "staggered out of " + Current?.Name; }
-        Now = Step.Idle; Current = null; Body.Freeze_(false); ReelLeft = Data.StaggerSeconds;
+        Now = Step.Idle; Current = null; Body.Freeze_(false); ReelLeft = Data.StaggerSeconds; _secondToll = -1f;   // 01/01: the second ring of a double toll still hit while he reeled
     }
 
     void ActiveTick(float d)

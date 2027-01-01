@@ -151,7 +151,7 @@ public partial class BellFight : Node
         Misses++;
         Remiris.Story.EndgameLines.Keeper("thrum", "beat_missed", Runner?.Body);
         var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
-        if (p == null || !IsInstanceValid(p) || p.Invulnerable) return;
+        if (p == null || !IsInstanceValid(p) || p.Invulnerable || Runner.Moves is { ReelLeft: > 0f }) return;   // 01/01: a bell missed while he reels costs nothing but the run
         var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 10f) * Constants.BellMissMult * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
         p.TakeHit(dmg, Vector3.Zero, Runner.Body);
     }
