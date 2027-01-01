@@ -140,7 +140,9 @@
       10
      ],
      "behaviour": "idle"
-    }
+    },
+    {"id": "v2_t1_mate1", "body": "thrall_pack", "tier": 1, "pos": [17.6, 0, -3.8], "behaviour": "idle"},
+    {"id": "v2_t2_mate1", "body": "thrall", "tier": 1, "pos": [-17.4, 0, 11.2], "behaviour": "idle"}
    ],
    "echo": {
     "after": "first cast or 60 s",

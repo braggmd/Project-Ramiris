@@ -181,8 +181,19 @@ public partial class SceneSwitcher : Node
         if (DryRun) return;
         Remiris.Diagnostics.FlightRecorder.SceneRequested(path);
         // festival scenes lane 12/11: a campaign start or a save load is covered until the start is built (UI/LoadVeil)
-        if (path == PlazaPath && (Remiris.Story.Campaign.PendingChapter != null || SaveSystem.Pending != null)) Remiris.UI.LoadVeil.Cover(GetTree(), "campaign");
-        GetTree().ChangeSceneToFile(path);
+        if (path == PlazaPath && (Remiris.Story.Campaign.PendingChapter != null || SaveSystem.Pending != null)) { Remiris.UI.LoadVeil.Cover(GetTree(), "campaign"); ChangeUnderCover(path); return; }
+        _covered++; GetTree().ChangeSceneToFile(path);
+    }
+
+    int _covered;
+    /// <summary>01/01: the old scene stands still for two frames so that the cover is drawn, then the world is swapped. It was swapped in the
+    /// frame that raised the cover, so loading a save left the last picture of the fight standing for some four seconds.</summary>
+    async void ChangeUnderCover(string path)
+    {
+        int mine = ++_covered; var tree = GetTree();
+        if (tree.CurrentScene is { } old) old.ProcessMode = ProcessModeEnum.Disabled;
+        for (int i = 0; i < 2; i++) await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        if (mine == _covered) tree.ChangeSceneToFile(path);
     }
 }
 

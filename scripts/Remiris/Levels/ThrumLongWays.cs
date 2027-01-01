@@ -136,7 +136,7 @@ public partial class ThrumKit
         }
         if (!_huntersSet && Level.SpawnFoes && P != null && Level.FoesByRoom.TryGetValue("thrum_r3", out var first) && Level.FoesByRoom.TryGetValue("thrum_r6", out var pair)) { _huntersSet = true; SetHunters(first, pair); }
     }
-    /// <summary>Their beats, along the ways: one alone behind the first roots, one behind the second, the pair before the deaf ones.</summary>
+    /// <summary>Their beats, along the ways: two behind the first roots, two behind the second, the pair before the deaf ones.</summary>
     void SetHunters(IReadOnlyList<EnemyAI> first, IReadOnlyList<EnemyAI> pair)
     {
         void Beat(EnemyAI e, IReadOnlyList<Vector2> way, float a, float b, float off)
@@ -144,7 +144,7 @@ public partial class ThrumKit
             var pts = Enumerable.Range(0, 5).Select(i => On(way, Mathf.Lerp(a, b, i / 4f))).Select(o => Level.ToGlobal(new Vector3(o.At.X + o.Dir.Y * off, 0.05f, o.At.Y - o.Dir.X * off))).ToList(); pts.AddRange(Enumerable.Reverse(pts).Skip(1).SkipLast(1).ToList());
             e.GlobalPosition = pts[0]; e.StandWatch(e.Target, pts, 0f);
         }
-        if (first.Count > 0) Beat(first[0], LoopWay, 0.235f, 0.33f, 0f); if (first.Count > 1) Beat(first[1], LoopWay, 0.51f, 0.62f, 0f);
+        for (int i = 0; i < first.Count; i++) { float off = first.Count <= 2 ? 0f : i < 2 ? -0.9f : 0.9f; if (i % 2 == 0) Beat(first[i], LoopWay, 0.235f, 0.33f, off); else Beat(first[i], LoopWay, 0.51f, 0.62f, off); }   // 01/01: each of the two has a mate beside him (the third and fourth in the file)
         for (int i = 0; i < pair.Count; i++) Beat(pair[i], FarWay, 0.815f, 0.72f, i == 0 ? -0.9f : 0.9f); _pair = pair;
     }
 

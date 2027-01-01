@@ -619,7 +619,8 @@
       70
      ],
      "behaviour": "patrol"
-    }
+    },
+    {"id": "r4_t1_mate1", "body": "thrall_pack", "tier": 1, "pos": [10, 0, 42.4], "behaviour": "patrol"}
    ],
    "echo": {
     "appears": true,
