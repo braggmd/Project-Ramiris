@@ -146,7 +146,7 @@
         "windup": 0.7,
         "active": 0.25,
         "recover": 0.9,
-        "damage": 22,
+        "damage": 18,
         "range": 7,
         "tell": {
           "sight": "he sets his back foot",
@@ -155,7 +155,7 @@
         "defend": "parry or side-dodge",
         "fromStage": 0,
         "does": "Closes 7 m in one step; punishes backing off",
-        "cooldown": 4
+        "cooldown": 5
       },
       {
         "id": "ward_turn",

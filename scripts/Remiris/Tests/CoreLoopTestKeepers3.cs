@@ -124,12 +124,12 @@ public partial class CoreLoopTest
         await Frames(30);
         await Place(home + new Vector3(0f, 0f, 4f), 0f, 3);
         await Frames(40);
-        bool twice = P.Health.Current < firstRing;
+        bool twice = P.Health.Current < firstRing; float own = bell.Moves.First(m => m.Kind == "double_toll").Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(true); bool its = Mathf.Abs(firstRing - P.Health.Current - own) < 0.6f;   // 12/31: it did the single toll's damage whatever its file said
         await Rest();
         bool stays = body.FrozenByDirector;
-        Check(afterOne < P.Health.MaxHealth && twice && rung.Count == 2 && rung[1].Length == 3 && stays,
+        Check(afterOne < P.Health.MaxHealth && twice && its && rung.Count == 2 && rung[1].Length == 3 && stays,
             "keepers3 The Bellwright's toll rings out round him and sets the bells going; a double toll rings twice; he never leaves the tree's foot",
-            $"hp1={afterOne:0} twice={twice} patterns={rung.Count} stays={stays}", "keepers3");
+            $"hp1={afterOne:0} twice={twice} its={its} ({firstRing - P.Health.Current:0.0}) patterns={rung.Count} stays={stays}", "keepers3");
 
         await RunMove("silence");
         bool hush = mv.Silenced && mv.LastTell == "";
