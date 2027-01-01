@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.Tuning;
@@ -1780,10 +1781,10 @@ public partial class PolarityCaster : Node
 
     void BuildAimMarker()
     {
-        _texGround = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_ground_512.png");
-        _texAir = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_air_512.png");
-        _texBlocked = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_blocked_512.png");
-        var dropTex = GD.Load<Texture2D>("res://textures/v72/markers/tp_air_dropline_512.png");
+        _texGround = EngineCalls.Load<Texture2D>("res://textures/v72/markers/tp_marker_ground_512.png");
+        _texAir = EngineCalls.Load<Texture2D>("res://textures/v72/markers/tp_marker_air_512.png");
+        _texBlocked = EngineCalls.Load<Texture2D>("res://textures/v72/markers/tp_marker_blocked_512.png");
+        var dropTex = EngineCalls.Load<Texture2D>("res://textures/v72/markers/tp_air_dropline_512.png");
         _matPlate = MarkerMat(_texGround);
         _matDrop = MarkerMat(dropTex);
         _aimMark = new Node3D { Name = "AimMarker", TopLevel = true, Visible = false };

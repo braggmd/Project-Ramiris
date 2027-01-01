@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.World;
 
@@ -21,7 +22,7 @@ public static class Skyline
     public static bool Off => OS.GetCmdlineUserArgs().Contains("--no-skyline");
 
     static ShaderMaterial _mat;
-    public static ShaderMaterial Mat => _mat ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://art/toon/skyline.gdshader") };
+    public static ShaderMaterial Mat => _mat ??= new ShaderMaterial { Shader = EngineCalls.Load<Shader>("res://art/toon/skyline.gdshader") };
 
     readonly record struct Look(Color Col, Color Shade, Color Glow, float Energy, int Kind, bool Vertex, bool TwoSided, bool Glows = false);
     static readonly Dictionary<ulong, Look?> _looks = new();
@@ -117,7 +118,7 @@ public static class Skyline
 
         public bool Take(Mesh mesh, int surface, Material mat, Transform3D xf)
         {
-            var a = mesh.SurfaceGetArrays(surface);
+            var a = mesh.Arrays(surface);
             T[] Arr<[MustBeVariant] T>(Mesh.ArrayType t) => a[(int)t].VariantType == Variant.Type.Nil ? null : a[(int)t].As<T[]>();
             var v = Arr<Vector3>(Mesh.ArrayType.Vertex); var nrm = Arr<Vector3>(Mesh.ArrayType.Normal); var idx = Arr<int>(Mesh.ArrayType.Index);
             var col = Arr<Color>(Mesh.ArrayType.Color); var slot = Arr<Vector2>(Mesh.ArrayType.TexUV2); System.GC.KeepAlive(a);
@@ -139,7 +140,7 @@ public static class Skyline
             var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = _v.ToArray(); arrays[(int)Mesh.ArrayType.Normal] = _n.ToArray(); arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray(); arrays[(int)Mesh.ArrayType.Color] = _c.ToArray(); arrays[(int)Mesh.ArrayType.Index] = _i.ToArray();
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
+            am.Surface(Mesh.PrimitiveType.Triangles, arrays); System.GC.KeepAlive(arrays);
             am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, Mat);
         }
     }

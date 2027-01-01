@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.AI;
 
@@ -76,7 +77,7 @@ public static class LightSystem
         // shadow pools beside the hide spots
         var poolRoot = new Node3D { Name = "ShadowPools" };
         plazaRoot.AddChild(poolRoot);
-        var tex = GD.Load<Texture2D>("res://textures/lamps/shadowpool_256.png");
+        var tex = EngineCalls.Load<Texture2D>("res://textures/lamps/shadowpool_256.png");
         var mat = new StandardMaterial3D { AlbedoTexture = tex, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         foreach (var h in HideSpot.All.Where(h => GodotObject.IsInstanceValid(h) && h.IsInsideTree()))
         {

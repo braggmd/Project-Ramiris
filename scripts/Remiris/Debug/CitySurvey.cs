@@ -25,8 +25,8 @@ public static class CitySurvey
             for (int x = 0; x < Side; x++)
             {
                 var at = c + basis * new Vector3((x + 0.5f - Side * 0.5f) * Cell, 0f, (z + 0.5f - Side * 0.5f) * Cell);
-                var hit = space.IntersectRay(new PhysicsRayQueryParameters3D { From = at + Vector3.Up * 140f, To = at + Vector3.Up * 0.3f, CollisionMask = 1 });
-                float h = hit.Count > 0 ? hit["position"].AsVector3().Y - c.Y : 0f;
+                var hit = space.IntersectRay(new PhysicsRayQueryParameters3D { From = at + Vector3.Up * 140f, To = at + Vector3.Up * 0.4f, CollisionMask = 1 });
+                float h = hit.Count > 0 ? hit["position"].AsVector3().Y - c.Y - Shared.Constants.WorldFootRise : 0f;
                 row.Append((char)('0' + Mathf.Clamp(Mathf.CeilToInt(h / 1.5f), 0, 40)));   // 1.5 m a step
             }
             rows.Add(row.ToString());

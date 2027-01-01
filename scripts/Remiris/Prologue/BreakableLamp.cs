@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Audio;
 
 namespace Remiris.AI;
@@ -108,7 +109,7 @@ public partial class BreakableLamp : StaticBody3D
         _headMat = Head?.MaterialOverride;
         if (Pool == null && Light != null)
         {
-            var tex = GD.Load<Texture2D>(lum ? "res://textures/lamps/lightpool_luminous_FFE296_512.png" : "res://textures/lamps/lightpool_gas_FFB866_512.png");
+            var tex = EngineCalls.Load<Texture2D>(lum ? "res://textures/lamps/lightpool_luminous_FFE296_512.png" : "res://textures/lamps/lightpool_gas_FFB866_512.png");
             float size = lum ? StealthTuning.LampPoolDecalLuminous : StealthTuning.LampPoolDecalGas;
             Pool = new Decal { Name = $"{LampName}Pool", TextureEmission = tex, TextureAlbedo = tex, EmissionEnergy = 0.6f, AlbedoMix = 0f, NormalFade = 0.5f, Size = new Vector3(size, 6f, size), CullMask = 1 };
             Light.AddChild(Pool);

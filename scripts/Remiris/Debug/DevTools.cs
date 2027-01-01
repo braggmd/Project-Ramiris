@@ -147,7 +147,7 @@ public static class DevTools
     public static void Tick(SceneTree tree, float dt)
     {
         _t += dt;
-        CitySurvey.Tick(tree, dt); BlockWays.Tick(tree, dt);
+        CitySurvey.Tick(tree, dt); BlockWays.Tick(tree, dt); CityWalk.Tick(tree, dt);
         // needs --fixed-fps 60, or undrawn frames pass too fast to count; GPU particles would not advance while it is off
         if (ShotFast && ShotPath.Length > 0) RenderingServer.RenderLoopEnabled = _t >= ShotAfter - 0.5f;
         if (ShotClean && ShotPath.Length > 0 && _t >= ShotAfter - 0.2f) foreach (var n in tree.Root.FindChildren("*", "CanvasLayer", true, false)) if (n is CanvasLayer c) c.Visible = false;

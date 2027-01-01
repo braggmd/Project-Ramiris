@@ -143,4 +143,32 @@ public static partial class BlockLook
     /// <summary>A lamp on a post at a lane's side, dark until <see cref="LaneFlame"/>.</summary>
     public static void LaneLamp(Mason m, Style s) { Standard(m, s, Vector3.Zero, 2.7f); m.Box(new(0.26f, 0.38f, 0.26f), new(0f, 2.95f, 0f), Char, Pat.Glass, 1f, 1f, new(0f, 0.78f, 0f)); }
     public static void LaneFlame(Node3D lamp) { var m = new Mason(5); m.Lamp(new(0.3f, 0.42f, 0.3f), new(0f, 2.95f, 0f), C("#FFC982"), new(0f, 0.78f, 0f)); m.Build(lamp, 120f); }
+
+    /// <summary>A covered counter, feet at y 0: the customer stands at the origin and looks along +Z. <paramref name="trade"/> is a shop's kind.</summary>
+    public static void Counter(Mason m, Style s, string trade)
+    {
+        var wood = C("#6A5236"); var dark = C("#4A3826"); const float z = 1.4f, back = 3.3f; m.Box(new(4f, 0.92f, 0.62f), new(0f, 0.46f, z), C(s.Accent).Lerp(wood, 0.55f), Pat.Planks, 0.7f, 1f); m.Box(new(4.2f, 0.09f, 0.86f), new(0f, 0.97f, z), wood, Pat.Boards);
+        foreach (float k in new[] { -1f, 1f }) { m.Box(new(0.16f, 2.5f, 0.16f), new(k * 2.15f, 1.25f, 0.9f), dark, Pat.Boards); m.Box(new(0.18f, 3f, 0.18f), new(k * 2.15f, 1.5f, back), dark, Pat.Boards); }
+        m.Box(new(4.3f, 2.3f, 0.1f), new(0f, 1.2f, back), wood.Darkened(0.12f), Pat.Planks, 0.7f, 0.95f); foreach (float y in new[] { 1.25f, 1.85f }) m.Box(new(4f, 0.06f, 0.4f), new(0f, y, back - 0.24f), dark, Pat.Boards);
+        m.Slope(new(2.5f, 2.45f, 0.45f), new(-2.5f, 2.45f, 0.45f), new(-2.4f, 3.05f, back + 0.2f), new(2.4f, 3.05f, back + 0.2f), C(s.Accent), Pat.Plaster, 4); m.Slope(new(-2.5f, 2.4f, 0.45f), new(2.5f, 2.4f, 0.45f), new(2.4f, 3f, back + 0.2f), new(-2.4f, 3f, back + 0.2f), C(s.Accent).Darkened(0.35f), Pat.Plaster, 1);
+        m.Box(new(0.05f, 0.4f, 0.05f), new(1.75f, 2.2f, 0.8f), Iron); m.Lamp(new(0.17f, 0.24f, 0.17f), new(1.75f, 1.92f, 0.8f), C(s.Light)); m.Box(new(0.8f, 0.55f, 0.07f), new(-1.7f, 2.05f, 0.7f), dark, Pat.Planks);
+        float U(int i, int n) => -1.7f + 3.4f * i / (n - 1f); float top = 1.02f;
+        switch (trade)
+        {
+            case "bakery": for (int i = 0; i < 9; i++) m.Ball(new(0.17f, 0.11f, 0.12f), new(U(i, 9), top + 0.1f, z + (i % 2 == 0 ? 0.15f : -0.15f)), C("#B98048").Darkened(m.R(0f, 0.2f)), Pat.Earth, false, 7, 5); for (int i = 0; i < 8; i++) m.Box(new(0.38f, 0.13f, 0.14f), new(U(i, 8), 1.36f + i % 2 * 0.6f, back - 0.25f), C("#A56E3C").Darkened(m.R(0f, 0.2f)), Pat.Earth); m.Ball(new(0.2f, 0.12f, 0.06f), new(-1.7f, 2.05f, 0.65f), C("#D09A58"), Pat.Plain, false, 8, 4); break;
+            case "tavern": for (int i = 0; i < 6; i++) { m.Drum(0.1f, 0.1f, 0.2f, new(U(i, 6), top, z - 0.1f), C("#8A6A42"), Pat.Planks, 8); m.Drum(0.07f, 0.09f, 0.32f, new(U(i, 6) + 0.2f, 1.28f + i % 2 * 0.6f, back - 0.25f), C("#4B6A4A"), Pat.Glass, 7); } m.Frame(new Transform3D(new Basis(Vector3.Right, Mathf.Pi * 0.5f), new(1.1f, top + 0.34f, z - 0.3f)), () => m.Drum(0.3f, 0.3f, 0.6f, Vector3.Zero, C("#6A4C30"), Pat.Planks, 10)); m.Drum(0.13f, 0.12f, 0.24f, new(-1.7f, 1.94f, 0.62f), C("#C8B27A"), Pat.Metal, 8); break;
+            case "forge": for (int i = 0; i < 7; i++) m.Box(new(0.07f, 0.03f, 0.55f + i % 3 * 0.12f), new(U(i, 7), top + 0.02f, z), C("#9AA0A6"), Pat.Metal, rot: new(0f, m.R(-0.3f, 0.3f), 0f)); m.Box(new(0.7f, 0.3f, 0.3f), new(1.2f, 0.75f, 2.4f), Iron, Pat.Metal); m.Box(new(0.4f, 0.6f, 0.4f), new(1.2f, 0.3f, 2.4f), dark, Pat.Boards); for (int i = 0; i < 6; i++) m.Drum(0.03f, 0.2f, 0.06f, new(U(i, 6), 1.3f + i % 2 * 0.6f, back - 0.25f), C("#7A8088"), Pat.Metal, 8); m.Box(new(0.42f, 0.1f, 0.05f), new(-1.7f, 2.08f, 0.64f), C("#B8BEC4"), Pat.Metal); break;
+            default: for (int i = 0; i < 6; i++) { m.Box(new(0.46f, 0.2f, 0.5f), new(U(i, 6), top + 0.08f, z), dark, Pat.Planks); for (int k = 0; k < 4; k++) m.Ball(Vector3.One * 0.1f, new(U(i, 6) + (k % 2 - 0.5f) * 0.2f, top + 0.22f, z + (k / 2 - 0.5f) * 0.22f), Blooms[i % 3].Lerp(C("#7A8A3E"), i % 2 * 0.6f), Pat.Plain, false, 6, 4); } for (int i = 0; i < 7; i++) m.Drum(0.12f, 0.1f, 0.26f, new(U(i, 7), 1.28f + i % 2 * 0.6f, back - 0.25f), C(s.Trim).Darkened(m.R(0f, 0.3f)), Pat.Plaster, 8); m.Ball(new(0.16f, 0.16f, 0.06f), new(-1.7f, 2.05f, 0.65f), C("#B4472E"), Pat.Plain, false, 8, 4); break;
+        }
+    }
+    /// <summary>A small board by a door: this one is to be had.</summary>
+    static void ForSaleBoard(Mason m, Vector3 at, Style s) { m.Box(new(0.09f, 1.3f, 0.09f), at + Vector3.Up * 0.65f, C("#5A4630"), Pat.Boards); m.Box(new(0.85f, 0.5f, 0.06f), at + Vector3.Up * 1.2f, C("#E4DCC6"), Pat.Planks); m.Box(new(0.95f, 0.07f, 0.09f), at + Vector3.Up * 1.48f, C(s.Accent), Pat.Boards); for (int i = 0; i < 2; i++) m.Box(new(0.6f - i * 0.16f, 0.05f, 0.08f), at + Vector3.Up * (1.3f - i * 0.15f), C("#4A4038")); }
+    public static void ForSale(Mason m, Vector3 at, Style s) => ForSaleBoard(m, at, s);
+    /// <summary>Stone cheeks round a stair that goes under the street, its doors shut.</summary>
+    public static void Hatch(Mason m, Style s)
+    {
+        var stone = C(s.Low); m.Box(new(3.4f, 2.2f, 0.4f), new(0f, 1.1f, 3.6f), stone, Pat.Ashlar, 0.65f, 1f); m.Box(new(3.7f, 0.18f, 0.6f), new(0f, 2.28f, 3.6f), C(s.Trim).Lerp(stone, 0.5f), Pat.Plain);
+        foreach (float k in new[] { -1f, 1f }) { m.Box(new(0.4f, 1.8f, 2.6f), new(k * 1.5f, 0.9f, 2.3f), stone.Darkened(0.05f), Pat.Ashlar, 0.65f, 1f); m.Box(new(0.52f, 0.14f, 2.75f), new(k * 1.5f, 1.86f, 2.3f), C(s.Trim).Lerp(stone, 0.5f), Pat.Plain); m.Box(new(1.24f, 0.1f, 2.3f), new(k * 0.64f, 0.72f, 2.35f), C("#4A3524"), Pat.Planks, rot: new(-0.38f, 0f, 0f)); m.Box(new(1.1f, 0.12f, 0.12f), new(k * 0.64f, 0.8f, 2.2f), Iron, Pat.Metal, rot: new(-0.38f, 0f, 0f)); m.Drum(0.1f, 0.1f, 0.04f, new(k * 0.2f, 0.72f, 1.95f), Iron, Pat.Metal, 8); }
+        m.Lamp(new(0.18f, 0.26f, 0.18f), new(0f, 1.75f, 3.32f), C(s.Light));
+    }
 }

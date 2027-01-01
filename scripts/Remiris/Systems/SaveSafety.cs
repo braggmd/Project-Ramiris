@@ -20,7 +20,7 @@ public static class SaveSafety
             string slot = "slot1", path = SaveSystem.JsonPath(slot);
             var a = new SaveData { Slot = slot, Location = "first" }.ToDict();
             var b = new SaveData { Slot = slot, Location = "second" }.ToDict();
-            if (!SaveSystem.WriteSafely(path, Json.Stringify(a)) || !SaveSystem.WriteSafely(path, Json.Stringify(b)))
+            if (!SaveSystem.WriteSafely(path, EngineCalls.Json(a)) || !SaveSystem.WriteSafely(path, EngineCalls.Json(b)))
                 errs.Add("save safety self-test: WriteSafely failed");
             if (FileAccess.FileExists(path + ".tmp")) errs.Add("save safety self-test: a .tmp file was left behind");
             if (SaveSystem.Read(slot)?.Location != "second") errs.Add("save safety self-test: the new save did not read back");

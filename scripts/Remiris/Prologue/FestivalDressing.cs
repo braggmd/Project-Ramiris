@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.AI;
 
@@ -46,7 +47,7 @@ public static class FestivalDressing
         }
         if (gone.Count == 0) return;
         var am = new ArrayMesh(); sheet.Commit(am);
-        foreach (var (mat, st) in tools) { st.Commit(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
+        foreach (var (mat, st) in tools) { st.BuiltInto(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
         foreach (var mi in gone) { mi.GetParent().RemoveChild(mi); mi.Free(); }
         root.AddChild(new MeshInstance3D { Name = "MergedDressing", Mesh = am });
     }
@@ -58,7 +59,7 @@ public static class FestivalDressing
     static Label3D Sign(Node3D parent, string text, Vector3 local, int size = 64)
     {
         var l = new Label3D { Text = text, FontSize = size, PixelSize = 0.006f, Position = local, Modulate = new Color("#E8C98A"), OutlineSize = 8, OutlineModulate = new Color(0.08f, 0.06f, 0.04f) };
-        var f = GD.Load<FontFile>("res://fonts/Cinzel.ttf"); if (f != null) l.Font = f;
+        var f = EngineCalls.Load<FontFile>("res://fonts/Cinzel.ttf"); if (f != null) l.Font = f;
         parent.AddChild(l); Signs.Add(text); return l;
     }
 

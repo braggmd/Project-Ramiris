@@ -113,7 +113,7 @@ public static class SoulSave
         int slash = FilePath.LastIndexOf('/');
         if (slash > "user://".Length) DirAccess.MakeDirRecursiveAbsolute(FilePath[..slash]);
         // .tmp then move, keeping a .bak: the soul is every life's work, so it is never half-written (settings and saves audit)
-        if (!Remiris.Core.SaveSystem.WriteSafely(FilePath, Json.Stringify(d, "  "))) GD.PushWarning($"[soul] cannot write {FilePath}");
+        if (!Remiris.Core.SaveSystem.WriteSafely(FilePath, EngineCalls.Json(d, "  "))) GD.PushWarning($"[soul] cannot write {FilePath}");
     }
 
     /// <summary>The player picks one item from the pack to carry into the next life (any kind).</summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.UI;
 
@@ -26,7 +27,7 @@ public static class UiKit
     {
         path = Skin(path);
         if (_tex.TryGetValue(path, out var t) && t != null) return t;
-        t = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        t = ResourceLoader.Exists(path) ? EngineCalls.Load<Texture2D>(path) : null;
         _tex[path] = t;
         return t;
     }
@@ -146,8 +147,8 @@ public static class UiKit
     public static Texture2D TellMark(bool perilous) => Tex(WorkshopDir + (perilous ? "tell_mark_perilous_64.png" : "tell_mark_ordinary_64.png"));
     public static Texture2D PostureBack => Workshop ? Tex(WorkshopDir + "hud_posture_back_256x32.png") : null;
     public static Texture2D PostureFill => Workshop ? Tex(WorkshopDir + "hud_posture_fill_256x16.png") : null;
-    public static FontFile Display => _display ??= GD.Load<FontFile>("res://fonts/Cinzel.ttf");
-    public static FontFile Body => _body ??= GD.Load<FontFile>("res://fonts/CormorantGaramond.ttf");
+    public static FontFile Display => _display ??= EngineCalls.Load<FontFile>("res://fonts/Cinzel.ttf");
+    public static FontFile Body => _body ??= EngineCalls.Load<FontFile>("res://fonts/CormorantGaramond.ttf");
 
     public static StyleBoxTexture Box(string path, int margin)
     {

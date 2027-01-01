@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.AI;
@@ -20,7 +21,7 @@ public partial class EnemyAI
     StandardMaterial3D _feelArtMat;
     Sprite3D _feelMark;
     public const string TellArtDir = "res://textures/ui/workshop/";
-    static Texture2D TellTex(string file) { var path = TellArtDir + file; return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null; }
+    static Texture2D TellTex(string file) { var path = TellArtDir + file; return ResourceLoader.Exists(path) ? EngineCalls.Load<Texture2D>(path) : null; }
     static Texture2D _ringOrd, _ringPer, _markOrd, _markPer; static bool _tellArtLooked;
     public float TellEdgeScaleNow => _feelEdge?.Scale.X ?? 0f;
     OmniLight3D _hurtFlash;

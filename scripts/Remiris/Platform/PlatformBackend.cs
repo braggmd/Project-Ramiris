@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Platform;
 
@@ -64,7 +65,7 @@ public sealed class LocalBackend : IPlatformBackend
         int slash = FilePath.LastIndexOf('/');
         if (slash > "user://".Length) DirAccess.MakeDirRecursiveAbsolute(FilePath[..slash]);
         using var f = Godot.FileAccess.Open(FilePath, Godot.FileAccess.ModeFlags.Write);
-        f?.StoreString(Json.Stringify(new Godot.Collections.Array(_unlocked.OrderBy(x => x).Select(x => Variant.From(x)))));
+        f?.StoreString(EngineCalls.Json(new Godot.Collections.Array(_unlocked.OrderBy(x => x).Select(x => Variant.From(x)))));
     }
 
     public bool IsUnlocked(string api) => _unlocked.Contains(api);

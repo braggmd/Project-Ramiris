@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -158,8 +159,8 @@ public partial class PlaytestLog : Node
         double t = Now();
         _lastEventAt = t;
         var sb = new StringBuilder(96);
-        sb.Append("{\"t\":").Append(t.ToString("0.000", CultureInfo.InvariantCulture)).Append(",\"ev\":").Append(Json.Stringify(type));
-        foreach (var key in fields.Keys) sb.Append(',').Append(Json.Stringify(key)).Append(':').Append(Json.Stringify(fields[key]));
+        sb.Append("{\"t\":").Append(t.ToString("0.000", CultureInfo.InvariantCulture)).Append(",\"ev\":").Append(EngineCalls.Json(type));
+        foreach (var key in fields.Keys) sb.Append(',').Append(EngineCalls.Json(key)).Append(':').Append(EngineCalls.Json(fields[key]));
         sb.Append('}');
         _file.StoreLine(sb.ToString());
         _file.Flush();

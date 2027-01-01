@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Godot;
+using Remiris.Core;
 using Remiris.Levels;
 
 namespace Remiris.Art;
@@ -133,7 +134,7 @@ public partial class ClimateDress : Node3D
             Walk(root, Transform3D.Identity * root.Transform.AffineInverse());
             foreach (var (mat, st) in byMat)
             {
-                st.Commit(am);
+                st.BuiltInto(am);
                 am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat is StandardMaterial3D sm && ToonKit.Convertible(sm) ? ToonKit.From(sm) : mat);
             }
             root.Free();

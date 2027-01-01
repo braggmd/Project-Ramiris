@@ -102,13 +102,13 @@ public partial class CityRail : Node3D
             var a = c.Way[i - 1] + Vector3.Up * roof; var b = c.Way[i] + Vector3.Up * roof; var box = new BoxMesh { Size = new Vector3(half * 2f, half * 2f, a.DistanceTo(b)) };
             st.AppendFrom(box, 0, new Transform3D(Basis.LookingAt((b - a).Normalized(), Vector3.Up), (a + b) * 0.5f));
         }
-        AddChild(new MeshInstance3D { Name = "Cable_" + d, Mesh = st.Commit(), MaterialOverride = _cable, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, TopLevel = true });
+        AddChild(new MeshInstance3D { Name = "Cable_" + d, Mesh = st.Built(), MaterialOverride = _cable, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, TopLevel = true });
         // the car: its body in one mesh, its windows in another
         Mesh Boxes(params (Vector3 Size, Vector3 At)[] parts)
         {
             var s = new SurfaceTool(); s.Begin(Mesh.PrimitiveType.Triangles);
             foreach (var (size, at) in parts) s.AppendFrom(new BoxMesh { Size = size }, 0, new Transform3D(Basis.Identity, at));
-            return s.Commit();
+            return s.Built();
         }
         c.Body = new Node3D { Name = "RailCar_" + d }; c.Body.AddToGroup("no_batch"); AddChild(c.Body);
         c.Body.AddChild(new MeshInstance3D { Mesh = Boxes((new(1.8f, 0.9f, 3.6f), new(0f, 0.75f, 0f)), (new(2f, 0.16f, 3.9f), new(0f, 2.15f, 0f)), (new(0.14f, 0.8f, 0.14f), new(0.83f, 1.6f, 1.73f)), (new(0.14f, 0.8f, 0.14f), new(-0.83f, 1.6f, 1.73f)),

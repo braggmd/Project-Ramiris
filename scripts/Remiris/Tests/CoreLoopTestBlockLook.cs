@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Art;
 using Remiris.Levels;
 using Remiris.Systems;

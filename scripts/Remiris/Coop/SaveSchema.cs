@@ -185,7 +185,7 @@ public sealed class GuestProfile
         var dir = path.GetBaseDir();
         if (!string.IsNullOrEmpty(dir)) DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(dir));
         using var file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
-        file?.StoreString(Json.Stringify(ExportUnchanged().ToDict(), "  "));
+        file?.StoreString(EngineCalls.Json(ExportUnchanged().ToDict(), "  "));
     }
 
     public static GuestProfile Read(string path)

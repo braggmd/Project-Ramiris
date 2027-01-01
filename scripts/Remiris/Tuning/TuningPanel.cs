@@ -501,7 +501,7 @@ public partial class TuningPanel : CanvasLayer
         _rowRed = RowStyle("f2_row_red.png");
 
         _root = new PanelContainer { Visible = false, Name = "TuningPanelRoot", MouseFilter = Control.MouseFilterEnum.Stop, ClipContents = true };
-        var panelTex = GD.Load<Texture2D>(PlateDir + "f2_panel_9slice_32px_margin.png");
+        var panelTex = EngineCalls.Load<Texture2D>(PlateDir + "f2_panel_9slice_32px_margin.png");
         var sb = new StyleBoxTexture
         {
             Texture = panelTex,
@@ -633,7 +633,7 @@ public partial class TuningPanel : CanvasLayer
 
     static StyleBoxTexture RowStyle(string file)
     {
-        var tex = GD.Load<Texture2D>(PlateDir + file);
+        var tex = EngineCalls.Load<Texture2D>(PlateDir + file);
         var s = new StyleBoxTexture { Texture = tex };
         s.TextureMarginLeft = s.TextureMarginRight = 12;
         s.TextureMarginTop = s.TextureMarginBottom = 8;

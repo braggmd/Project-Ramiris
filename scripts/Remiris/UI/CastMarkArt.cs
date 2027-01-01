@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 
 namespace Remiris.UI;
@@ -36,7 +37,7 @@ public static class CastMarkArt
         Texture2D loaded = null;
         if (ResourceLoader.Exists(res))
         {
-            loaded = ResourceLoader.Load<Texture2D>(res);
+            loaded = EngineCalls.Load<Texture2D>(res);
             LastLoadHow = loaded != null ? "imported" : "";
         }
         if (loaded == null)

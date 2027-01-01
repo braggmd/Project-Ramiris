@@ -58,7 +58,7 @@ public partial class RegionKit
         var at = P.GlobalPosition + fwd.Normalized() * StreetMomentAhead;
         string who = t.Nodes.Values.Select(n => n.Who).FirstOrDefault(w => w.Length > 0 && w != "Narration") ?? "";
         var spot = new Spot { Id = "street_" + e.Id, Talk = e.Talk, Speaker = who, At = at, Open = () => true };
-        spot.Body = Block("StreetMoment_" + e.Id, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), QuestSpeakerMat, false);
+        spot.Body = Block("StreetMoment_" + e.Id, at, new Vector3(0.6f, 1.8f, 0.6f), QuestSpeakerMat, false);
         Talker(spot.Body, who, CityDistrictNow ?? "", "street_" + e.Id);
         Spots.Add(spot);
         StreetMomentSpot = spot; _momentAge = 0f;
@@ -145,6 +145,11 @@ public partial class RegionKit
             if (CityRun == null) return;
             CityRun.GlobalPosition = start;
             CityRun.Rotation = new Vector3(0f, a, 0f);
+            foreach (var b in CityRun.GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("Roof")).ToList())
+            {   // 12/31: a row of workshops, where plain boxes stood in the middle of Warrenrow
+                var look = new Node3D { Name = b.Name + "_Look" }; Remiris.Art.ProxyArt.Mark(look); CityRun.AddChild(look); look.Position = b.Position + Vector3.Down * b.Size.Y * 0.5f;
+                var m = new Remiris.Art.Mason(41 + b.GetIndex()); Remiris.Art.BlockLook.RoofShed(m, Remiris.Art.BlockLook.Of("warrenrow"), b.Size); m.Build(look, 450f); b.Layers = 0;
+            }
             Sign(def.Name, start + Vector3.Up * 6f, 0.6f);
             return;
         }

@@ -57,7 +57,7 @@ public partial class KneelRing : Node3D
     static Node3D MakeBody(string id)
     {
         var path = $"res://art/anim/priest_{id}_anims.glb";
-        if (ResourceLoader.Exists(path) && GD.Load<PackedScene>(path)?.Instantiate() is Node3D n) { n.Name = "Kneel_" + id; return n; }
+        if (ResourceLoader.Exists(path) && EngineCalls.Load<PackedScene>(path)?.Instantiate() is Node3D n) { n.Name = "Kneel_" + id; return n; }
         var m = new MeshInstance3D { Name = "Kneel_" + id, Mesh = new CapsuleMesh { Radius = 0.3f, Height = 1.1f } };
         m.Position = Vector3.Up * 0.55f;
         var root = new Node3D { Name = "Kneel_" + id }; root.AddChild(m);

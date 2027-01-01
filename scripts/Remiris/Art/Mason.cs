@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Art;
 
@@ -22,7 +23,7 @@ public sealed class Mason
     public bool Chance(float p) => Rng.Randf() < p;
 
     static ShaderMaterial _solidMat, _glowMat;
-    static ShaderMaterial Load(string f) => new() { Shader = GD.Load<Shader>($"res://art/toon/{f}.gdshader") };
+    static ShaderMaterial Load(string f) => new() { Shader = EngineCalls.Load<Shader>($"res://art/toon/{f}.gdshader") };
     public static ShaderMaterial SolidMat => _solidMat ??= Load("mason");
     public static ShaderMaterial GlowMat => _glowMat ??= Load("mason_glow");
     /// <summary>The same surfaces for a CSG wall: one colour, the pattern taken from object space.</summary>
@@ -241,7 +242,7 @@ public sealed class Mason
             var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max);
             a[(int)Mesh.ArrayType.Vertex] = s.V.ToArray(); a[(int)Mesh.ArrayType.Normal] = s.N.ToArray(); a[(int)Mesh.ArrayType.TexUV] = s.U.ToArray();
             a[(int)Mesh.ArrayType.Color] = s.C.ToArray(); a[(int)Mesh.ArrayType.Index] = s.I.ToArray();
-            var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a); GC.KeepAlive(a);
+            var mesh = new ArrayMesh(); mesh.Surface(Mesh.PrimitiveType.Triangles, a); GC.KeepAlive(a);
             // 12/31: KeepAlive because C# may free a Godot array while the engine still reads it, in optimised builds. Without it about one packaged start in
             // seven lost a piece here ("p_arrays.size() != ARRAY_MAX") and some died. Every place that makes or reads mesh arrays needs it. A lost piece is made again.
             if (mesh.GetSurfaceCount() == 0) { if (again) return null; GD.Print($"[mason] {name} came back empty, once more"); return One(s, m, name, true); }

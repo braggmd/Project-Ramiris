@@ -121,7 +121,7 @@ public partial class FeelYard : Node3D
         float drop = Snap(Drop);
         starts.Add(At(z, 0.05f - drop));
         Box("PitFloor", new Vector3(6f, 0.5f, 6f), At(z + 2f, -drop - 0.25f), Greybox.Walk);
-        Dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        Dummy = EngineCalls.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         Dummy.Name = "FeelDummy";
         Dummy.Freeze = true;
         AddChild(Dummy);

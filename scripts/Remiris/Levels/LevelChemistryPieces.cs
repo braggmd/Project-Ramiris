@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.World;
 
 namespace Remiris.Levels;
@@ -236,7 +237,7 @@ public partial class LevelChemistry
             }
         }
         st.GenerateNormals();
-        body.AddChild(new MeshInstance3D { Name = look == "bars" ? "Bars" : "Model", Mesh = st.Commit(), MaterialOverride = mat });
+        body.AddChild(new MeshInstance3D { Name = look == "bars" ? "Bars" : "Model", Mesh = st.Built(), MaterialOverride = mat });
         return body;
     }
 

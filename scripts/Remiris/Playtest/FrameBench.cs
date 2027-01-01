@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -269,7 +270,7 @@ public partial class FrameBench : Node
             ["steamDeck"] = OS.GetEnvironment("SteamDeck") == "1",
         };
         var doc = new Godot.Collections.Dictionary { ["machine"] = machine, ["seconds"] = _seconds, ["results"] = new Godot.Collections.Array(summaries.Select(s => (Variant)s)) };
-        using (var f = FileAccess.Open($"{dir}/bench_{stamp}.json", FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(doc, "  "));
+        using (var f = FileAccess.Open($"{dir}/bench_{stamp}.json", FileAccess.ModeFlags.Write)) f?.StoreString(EngineCalls.Json(doc, "  "));
         var csv = new StringBuilder("path,mode,i,frameMs,processMs,physicsMs,cpuA,gpuA,cpuB,gpuB,drawA,drawB,objects,videoMb,staticMb,gcMs\n");
         foreach (var r in _frames)
             csv.Append(string.Join(",", r.Path, r.Mode, r.I, F(r.FrameMs), F(r.ProcessMs), F(r.PhysicsMs), F(r.CpuA), F(r.GpuA), F(r.CpuB), F(r.GpuB), r.DrawA, r.DrawB, r.Objects, F(r.VideoMb), F(r.StaticMb), F(r.GcMs))).Append('\n');

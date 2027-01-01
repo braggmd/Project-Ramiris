@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.Skills;
@@ -108,7 +109,7 @@ public partial class CoreLoopTest
         {
             var who = CrowdLooks.For("stall_keeper", "lumen_ring", 0, false); who.Look.CrowdKey = null;
             var rig = HumanRig.MakeCrowd(hold, 1.83f, who.Look, sh);
-            var v = rig.Skinned.Mesh.Mesh.SurfaceGetArrays(0)[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
+            var v = rig.Skinned.Mesh.Mesh.Arrays(0)[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
             float hip = rig.Hips.Position.Y;
             return -v.Where(q => q.Y > hip + 0.05f && q.Y < hip + 0.2f && Mathf.Abs(q.X) < 0.1f).Min(q => q.Z);
         }

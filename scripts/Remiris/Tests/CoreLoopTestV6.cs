@@ -173,6 +173,7 @@ public partial class CoreLoopTest
         if (TagOn("weather")) await WeatherVariantTests();   // Oriid 12/04 weather list: mist, snow variants, sleet, gales, strike fires
         if (TagOn("soundrt")) await SoundRuntimeTests();   // v9 audio runtime (DRAFT)
         if (TagOn("soundpass")) await SoundPassTests();   // sound pass for the first two hours (12/10)
+        if (TagOn("enginecalls")) EngineCallTests();   // 12/31: no bare engine call that can lose its arguments to the garbage collector
         if (TagOn("soundfeel")) await SoundFeelTests();   // sound feel 12/16: variety, voices, foot-plant steps, eased ducking, the unhooked pack
         if (TagOn("drawcalls")) await DrawCallTests();   // v9 draw-call pass (DRAFT)
         if (TagOn("bodymerge")) { await BodyMergeTests(); await BodyMergeProxyTests(); }   // v9 draw-call pass 2: body merge (DRAFT)
@@ -269,6 +270,7 @@ public partial class CoreLoopTest
         if (TagOn("block")) { Levels.SideStreets.DayHeld = true; await DistrictBlockTests(); Levels.SideStreets.DayHeld = false; }   // rebuilding districts 12/29: Tallow Lane in Warrenrow
         if (TagOn("lanes")) await SideStreetTests();   // 12/31: the lanes, yards and small squares between the high streets
         if (TagOn("lanelife")) await LaneLifeTests();   // 12/31: who works, sells and needs a hand in the side streets
+        if (TagOn("fields")) await FieldTests();   // 12/31: the ground between the blocks, and what the walk over the city found
         if (TagOn("lanehomes")) await LaneHomeTests();   // 12/31: the lane houses that are lived in, and the jobs at their doors
         if (TagOn("laneday")) await LaneDayTests();   // 12/31: the lane neighbours go down to their square and home again
         if (TagOn("lanereturn")) await LaneReturnTests();   // 12/31: empty houses fill, prices ease and jobs open as a district is rebuilt

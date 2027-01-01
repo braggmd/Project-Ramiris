@@ -339,7 +339,7 @@ public static class SaveSystem
             if (!Exists(from)) return;
             foreach (var (f, t) in new[] { (JsonPath(from), JsonPath(to)), (ThumbPath(from), ThumbPath(to)) })
                 if (FileAccess.FileExists(f)) DirAccess.CopyAbsolute(G(f), G(t));
-            if (Read(to) is { } moved && moved.Slot != to) { moved.Slot = to; WriteSafely(JsonPath(to), Json.Stringify(moved.ToDict(), "  ")); }
+            if (Read(to) is { } moved && moved.Slot != to) { moved.Slot = to; WriteSafely(JsonPath(to), EngineCalls.Json(moved.ToDict(), "  ")); }
         }
         Move(Auto2, Auto3);
         Move(Checkpoint, Auto2);
@@ -368,7 +368,7 @@ public static class SaveSystem
         if (s.KnowMark <= 0) { Remiris.Systems.Knowledge.Absorb(); s.KnowMark = Remiris.Systems.Knowledge.Mark; }
         Saving?.Invoke(s.Slot);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
-        WriteSafely(JsonPath(s.Slot), Json.Stringify(s.ToDict(), "  "));
+        WriteSafely(JsonPath(s.Slot), EngineCalls.Json(s.ToDict(), "  "));
         var img = thumb ?? GrabThumb();
         img.SavePng(ProjectSettings.GlobalizePath(ThumbPath(s.Slot)));
         Saves++;
