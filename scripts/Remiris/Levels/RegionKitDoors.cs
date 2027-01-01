@@ -61,7 +61,7 @@ public partial class RegionKit
                 {
                     float a = face + (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * Mathf.Tau / 12f; var b = new Basis(Vector3.Up, a); var mid = stand + b * new Vector3(0f, 0f, size.Z * 0.5f + 0.9f);
                     q.Transform = new Transform3D(b, mid + Vector3.Up * 1.5f); if (space.IntersectShape(q, 1).Count > 0) continue;
-                    if (city && OnWay(mid, size)) continue; if (Counters.Any(c => Flat(c.at * new Vector3(0f, 0f, 2f) - mid) < 7f) || Spots.Any(s => Flat(s.At - mid) < size.X * 0.5f + 1.5f)) continue;
+                    if (city && OnWay(mid, size)) continue; if (Counters.Any(c => Flat(c.at * new Vector3(0f, 0f, 2f) - mid) < 7f) || Spots.Any(s => Flat(s.At - mid) < size.X * 0.5f + 1.5f) || NightWatch.Instance?.Patrols.Any(w => w.Round.Any(o => Flat(o - mid) < new Vector2(size.X, size.Z).Length() * 0.5f + 1f)) == true) continue;
                     at = new Transform3D(b, stand); return true;
                 }
             }
