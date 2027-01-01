@@ -107,6 +107,7 @@ public sealed partial class FightBot
         if (on) { if (_held.Add(action)) Input.ActionPress(action); }
         else if (_held.Remove(action)) Input.ActionRelease(action);
     }
+    public IEnumerable<string> HeldNames => _held;
     public void ReleaseAll() { foreach (var a in _held.ToList()) Hold(a, false); }
 
     static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible && !e.IsQueuedForDeletion();
@@ -523,7 +524,9 @@ public sealed partial class FightBot
             if (_guardSeen != gm.GuardsRaised) { _guardSeen = gm.GuardsRaised; _guardWait = _rng.Randf() <= Skill; }
             if (_guardWait) swing = false;
         }
-        Hold(InputActions.MoveForward, !close);
+        // 1/1: on a walk it turns first and goes after: running while it turned, it circled a near spot for ever
+        bool turning = !swing && to.LengthSquared() > 0.01f && Mathf.Abs(Mathf.Wrap(Mathf.Atan2(-to.X, -to.Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)) > 0.8f;
+        Hold(InputActions.MoveForward, !close && !turning);
         _pressT -= dt;
         if (swing && close && _pressT <= 0f)
         {
