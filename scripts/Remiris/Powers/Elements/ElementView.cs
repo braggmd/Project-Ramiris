@@ -43,13 +43,11 @@ public partial class ElementView : Node3D
     }
     public static ElementView Instance { get; private set; }
     MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet, _smoke;
-    StaticBody3D _iceBody;
-    readonly Dictionary<ElementCell, CollisionShape3D> _iceShapes = new();
     readonly List<RigidBody3D> _debris = new();
     readonly List<float> _debrisAge = new();
     float _t, _redraw;
     int _flashN;
-    static readonly BoxShape3D IceBox = new() { Size = new Vector3(1f, 0.3f, 1f) };
+    static readonly Vector3 IceCell = new(1f, 0.3f, 1f);
 
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree() { if (Instance == this) Instance = null; }
@@ -108,14 +106,12 @@ public partial class ElementView : Node3D
         _steam = Layer("Steam", new QuadMesh { Size = new Vector2(1.4f, 1.4f) }, new Color(1, 1, 1, 0.45f), true, true, 0f, true);
         _smoke = Layer("Smoke", new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 12, Rings = 6 }, new Color(1, 1, 1, 0.5f), true, false, 0f, true);   // smoke and steam clouds
         _sparks = Layer("Sparks", new BoxMesh { Size = new Vector3(0.08f, 0.08f, 0.5f) }, new Color(0.6f, 0.95f, 1f), true, false, 3f);
-        _iceBody = new StaticBody3D { Name = "IceSheets" };
-        AddChild(_iceBody);
     }
 
     public void Clear()
     {
-        foreach (var s in _iceShapes.Values) if (IsInstanceValid(s)) s.QueueFree();
-        _iceShapes.Clear();
+        foreach (var (body, _) in _iceOf.Values) if (IsInstanceValid(body)) body.QueueFree();
+        _iceOf.Clear();
         ClearDebris();
         foreach (var mi in new[] { _tufts, _ash, _mud, _ice, _wet, _flames, _steam, _sparks }) if (mi != null) { mi.Multimesh.InstanceCount = 0; _buf.Remove(mi); }
         foreach (var l in _chunks.Values) foreach (var mi in new[] { l.Tufts, l.Ash, l.Mud, l.Ice }) { _buf.Remove(mi); if (IsInstanceValid(mi)) mi.QueueFree(); }
@@ -228,7 +224,6 @@ public partial class ElementView : Node3D
 
     readonly List<(Transform3D, Color)> _lFlames = new(), _lSteam = new(), _lSparks = new(), _lWet = new();
     readonly HashSet<ElementCell> _keepIce = new();
-    readonly List<ElementCell> _dropIce = new();
     readonly List<(Vector3 at, int cells, bool sludge, ElementCell key)> _lFires = new();
     readonly List<Vector3> _lSteamAt = new(), _lLiveWater = new(), _lLiveMetal = new();
 
@@ -335,19 +330,11 @@ public partial class ElementView : Node3D
                     if (sheet)
                     {
                         keepIce.Add(c);
-                        if (!_iceShapes.ContainsKey(c))
-                        {
-                            var s = new CollisionShape3D { Shape = IceBox, Position = p + Vector3.Up * -0.12f };
-                            _iceBody.AddChild(s);
-                            _iceShapes[c] = s;
-                        }
                     }
                     break;
             }
         }
-        _dropIce.Clear();
-        foreach (var k in _iceShapes.Keys) if (DrawKeyOf(k) == chunk && !keepIce.Contains(k)) _dropIce.Add(k);
-        foreach (var c in _dropIce) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
+        LayIce(chunk, keepIce);
         if (cells.Count == 0 || tufts.N + ash.N + mud.N + ice.N == 0)
         {
             if (_chunks.Remove(chunk, out var dead)) foreach (var mi in new[] { dead.Tufts, dead.Ash, dead.Mud, dead.Ice }) { _buf.Remove(mi); mi.QueueFree(); }
@@ -360,8 +347,38 @@ public partial class ElementView : Node3D
     }
 
     /// <summary>True when walkable ice stands at this cell (tests read it).</summary>
-    public bool IceSolidAt(ElementCell c) => c != null && _iceShapes.ContainsKey(c);
-    public int IceShapes => _iceShapes.Count;
+    public bool IceSolidAt(ElementCell c) => c != null && _iceOf.TryGetValue(DrawKeyOf(c), out var l) && l.Cells.Contains(c);
+    /// <summary>Cells one can walk on, and the boxes that carry them.</summary>
+    public int IceShapes { get { int n = 0; foreach (var l in _iceOf.Values) n += l.Cells.Count; return n; } }
+    public int IceBoxes { get { int n = 0; foreach (var l in _iceOf.Values) n += l.Body.GetChildCount(); return n; } }
+
+    readonly Dictionary<long, (StaticBody3D Body, HashSet<ElementCell> Cells)> _iceOf = new();
+    /// <summary>01/01: the walkable ice of one square, as few boxes as will do on a body of its own, which enters the world with all of them on it.
+    /// It was one shape a cell on one body: a cold night froze every canal (7,000 cells) and each new shape made the physics go through all the
+    /// others again, so the game stood still for eight seconds, and for seven more at the thaw.</summary>
+    void LayIce(long chunk, HashSet<ElementCell> keep)
+    {
+        bool had = _iceOf.TryGetValue(chunk, out var old);
+        if (had ? old.Cells.SetEquals(keep) : keep.Count == 0) return;
+        if (keep.Count > 0)
+        {
+            var body = new StaticBody3D { Name = "Ice_" + chunk }; var left = new HashSet<ElementCell>(keep); var at = new Dictionary<(int, int, int), ElementCell>();
+            foreach (var c in keep) at[(c.X, c.Z, c.Level)] = c;
+            bool Free(int x, int z, ElementCell o) => at.TryGetValue((x, z, o.Level), out var c) && left.Contains(c) && Mathf.IsEqualApprox(c.Center.Y, o.Center.Y);
+            foreach (var c in System.Linq.Enumerable.ThenBy(System.Linq.Enumerable.OrderBy(keep, c => c.Z), c => c.X))
+            {   // as wide as it goes, then as deep as the whole width goes
+                if (!left.Contains(c)) continue;
+                int w = 1, d = 1; while (Free(c.X + w, c.Z, c)) w++;
+                while (true) { bool row = true; for (int i = 0; i < w && row; i++) row = Free(c.X + i, c.Z + d, c); if (!row) break; d++; }
+                for (int i = 0; i < w; i++) for (int k = 0; k < d; k++) left.Remove(at[(c.X + i, c.Z + k, c.Level)]);
+                var mid = (c.Center + at[(c.X + w - 1, c.Z + d - 1, c.Level)].Center) * 0.5f;
+                body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(IceCell.X + w - 1, IceCell.Y, IceCell.Z + d - 1) }, Position = mid + Vector3.Up * -0.12f });
+            }
+            AddChild(body); _iceOf[chunk] = (body, new HashSet<ElementCell>(keep));
+        }
+        else _iceOf.Remove(chunk);
+        if (had && IsInstanceValid(old.Body)) old.Body.QueueFree();
+    }
 
     static bool FarFromAll(List<Vector3> list, Vector3 p, float r)
     {
